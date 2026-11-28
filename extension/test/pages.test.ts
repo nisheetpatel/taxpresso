@@ -236,7 +236,7 @@ describe('the questions the next step waits for', () => {
 });
 
 describe('how sure the tax is', () => {
-  it('goes from none to rough, close and exact as the documents come in', async () => {
+  it('goes from none to rough and close as the documents come in, never exact on an unpublished amount', async () => {
     const ws = await workspace({ today: '2027-02-10' });
     await answerAll(ws, MARTIN);
     // No income yet: no tax, so no word on the bar.
@@ -261,19 +261,45 @@ describe('how sure the tax is', () => {
     s = await state(ws);
     expect(s.requirements.find((r) => r.id === 'health_premiums:p1')?.status).toBe('missing');
     expect(s.confidence).toBe('close');
-    // Everything in and confirmed, nothing estimated: Exact.
+    // Everything in and confirmed. For 2026 the tax still rests on an amount Geneva has not
+    // published yet (the limit for health premiums, SPEC.md section 7): the breakdown says
+    // "Estimate", so the bar can't say Exact.
     await document(ws, 'health_premiums', 'p1', [['health.premiums', "4'800.00"]]);
     s = await state(ws);
-    expect(s.confidence).toBe('exact');
+    expect(ws.estimate().result?.estimates.map((e) => e.id)).toEqual(['ge-2026-unpublished']);
+    expect(s.estimate).toMatchObject({ computed: true, estimate: true });
+    expect(s.journey.stages.find((x) => x.id === 'tax')?.status).toBe('estimate');
+    expect(s.confidence).toBe('close');
     // Any income figure from a rough number makes it rough again: a pension without its attestation.
     await ws.setPlan('p1', 'plan.pension_income', 12_000, 'chat');
     expect((await state(ws)).confidence).toBe('rough');
     await ws.setPlan('p1', 'plan.pension_income', 0, 'chat');
-    expect((await state(ws)).confidence).toBe('exact');
+    expect((await state(ws)).confidence).toBe('close');
+  });
+
+  it('is exact once everything is in, confirmed and from official values only (2025)', async () => {
+    const ws = await workspace({ today: '2026-02-10', year: 2025 });
+    await answerAll(ws, MARTIN);
+    const cert = await document(
+      ws,
+      'salary_certificate',
+      'p1',
+      [['salary.gross', "88'000.00"]],
+      false,
+    );
+    await document(ws, 'health_premiums', 'p1', [['health.premiums', "4'800.00"]]);
+    // A value still waits for the user's OK.
+    expect((await state(ws)).confidence).toBe('close');
+    await ws.confirmDocument(cert, 'dashboard');
+    const s = await state(ws);
+    expect(ws.estimate().result?.estimates).toEqual([]);
+    expect(s.estimate).toMatchObject({ computed: true, estimate: false });
+    expect(s.journey.stages.find((x) => x.id === 'tax')?.status).toBe('computed');
+    expect(s.confidence).toBe('exact');
   });
 
   it('is close, not exact, while an input is an estimate', async () => {
-    const ws = await workspace({ today: '2027-02-10' });
+    const ws = await workspace({ today: '2026-02-10', year: 2025 });
     await answerAll(ws, MARTIN);
     await document(ws, 'salary_certificate', 'p1', [['salary.gross', "88'000.00"]]);
     await document(ws, 'health_premiums', 'p1', [['health.premiums', "4'800.00"]]);

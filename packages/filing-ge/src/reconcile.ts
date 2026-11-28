@@ -15,6 +15,7 @@ import type { FactStatus } from '@taxpresso/ledger';
 import { PART_LABELS, type CopyRow, type Lang } from './copy-panel.js';
 import {
   roundToFranc,
+  shownLabel,
   weakestStatus,
   type FormColumn,
   type FormMap,
@@ -467,7 +468,7 @@ export function reconcileDeclaration({
     if (!s) {
       s = {
         page: key,
-        title: formPage?.title ?? '',
+        title: formPage ? shownLabel(form, formPage.title) : '',
         gloss: formPage?.gloss[lang] ?? OTHER_PAGES[lang],
         lines: [],
         computed: [],
@@ -498,7 +499,7 @@ export function reconcileDeclaration({
   const common = (e: Expected) => ({
     ref: e.ref,
     code: e.rubric.code ?? e.rubric.key,
-    label: e.rubric.label,
+    label: shownLabel(form, e.rubric.label),
     gloss: e.rubric.gloss[lang],
     person: e.rubric.person,
     ...(e.part ? { part: partOf(e.part) } : {}),
@@ -545,7 +546,7 @@ export function reconcileDeclaration({
       page: e.page,
       order: rubricIndex.get(e.rubric) ?? 0,
       ref: e.ref,
-      label: e.rubric.label,
+      label: shownLabel(form, e.rubric.label),
       gloss: e.rubric.gloss[lang],
       person: e.rubric.person,
       ...(e.part ? { part: partOf(e.part) } : {}),
@@ -624,7 +625,7 @@ export function reconcileDeclaration({
               id: `${g.page}|${g.rubric.key}|${part}`,
               ref: g.rubric.code ?? g.rubric.key,
               code: g.rubric.code ?? g.rubric.key,
-              label: g.rubric.label,
+              label: shownLabel(form, g.rubric.label),
               gloss: g.rubric.gloss[lang],
               person: g.rubric.person,
               part: partOf(part),
@@ -708,7 +709,7 @@ export function reconcileDeclaration({
           id: `${g.page}|${g.rubric.key}|pdf${p.line.page}-${p.line.occurrence}`,
           ref,
           code: g.rubric.code ?? g.rubric.key,
-          label: g.rubric.label,
+          label: shownLabel(form, g.rubric.label),
           gloss: g.rubric.gloss[lang],
           person: g.rubric.person,
           outcome: 'pdf_only',
@@ -759,7 +760,7 @@ export function reconcileDeclaration({
       id,
       ref: code,
       code,
-      label: alias?.label ?? rubric.label,
+      label: alias?.label ?? shownLabel(form, rubric.label),
       gloss: alias?.gloss[lang] ?? rubric.gloss[lang],
       person: p.line.person,
       cells,

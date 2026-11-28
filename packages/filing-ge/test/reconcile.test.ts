@@ -39,6 +39,15 @@ const lineOf = (c: ReturnType<typeof check>, page: string, ref: string, part?: s
     ?.lines.find((l) => l.ref === ref && (part === undefined || l.part?.id === part));
 
 describe('checking the official PDF against the values to type', () => {
+  it('keeps the borrowed 2025 form’s year out of the page titles of a 2026 check', () => {
+    const c = check(
+      [item('11.10', 'p1', chf(98_000), { instance: 'cert' })],
+      [at('A1', '11.10', 'A', { icc: chf(98_000), ifd: chf(98_000) }, 5)],
+    );
+    expect(c).toMatchObject({ taxYear: 2026, formYear: 2025 });
+    expect(c.sections.map((s) => [s.page, s.title])).toEqual([['A1', 'Activité dépendante']]);
+  });
+
   it('finds what matches, what differs, and what is only on one side', () => {
     const c = check(
       [

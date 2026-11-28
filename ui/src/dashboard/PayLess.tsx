@@ -95,7 +95,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         )}
       </div>
       <PlanQuestions p={p} id="pillar3a" />
-      {result.saving ? (
+      {result.roomCentimes === 0 ? null : result.saving ? (
         <p class="saving">
           {pg(lang, 'save.saves', {
             amount: aboutFrancs(result.saving.totalCentimes, lang),
@@ -103,12 +103,9 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         </p>
       ) : noTax ? (
         <p class="muted small-text">{t(lang, noTax)}</p>
-      ) : counted ? (
-        // The total reads the salary certificate too; this card only a rough salary.
-        <p class="muted small-text">{pg(lang, 'p3a.inTotal')}</p>
-      ) : result.roomCentimes > 0 ? (
+      ) : (
         <p class="muted small-text">{pg(lang, 'save.needIncome')}</p>
-      ) : null}
+      )}
       {state.planning.needsTou ? (
         <p class="banner banner-estimate">{tp(lang, 'onlyWithTou')}</p>
       ) : null}
@@ -120,17 +117,24 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
             return (
               <div class="person" key={input.person}>
                 {couple ? <span class="person-name">{who(input.person)}</span> : null}
-                <AmountInput
-                  key={`${input.person}:${input.paid}`}
-                  id={`p3a-paid-${input.person}`}
-                  label={
-                    couple
-                      ? pg(lang, 'p3a.paidOf', { year, who: who(input.person) })
-                      : pg(lang, 'p3a.paid', { year })
-                  }
-                  centimes={input.paid || null}
-                  onSave={(v) => void act(() => api.plan(input.person, 'paid', v, lang))}
-                />
+                {input.paidFromDocuments ? (
+                  // This year's 3a attestations say what was paid: a fact, nothing to type.
+                  <p class="field-label">
+                    {pg(lang, 'p3a.paidDocs', { year, amount: francs(input.paid, lang) })}
+                  </p>
+                ) : (
+                  <AmountInput
+                    key={`${input.person}:${input.paid}`}
+                    id={`p3a-paid-${input.person}`}
+                    label={
+                      couple
+                        ? pg(lang, 'p3a.paidOf', { year, who: who(input.person) })
+                        : pg(lang, 'p3a.paid', { year })
+                    }
+                    centimes={input.paid || null}
+                    onSave={(v) => void act(() => api.plan(input.person, 'paid', v, lang))}
+                  />
+                )}
                 <span class="field-label" id={fund}>
                   {pg(lang, 'p3a.fund')}
                 </span>

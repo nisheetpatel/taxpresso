@@ -172,7 +172,7 @@ const MODELE: [string, unknown][] = [
 /** The questions only Vaud asks, left out for another canton. */
 const VAUD_ONLY = new Set(['rent', 'contents_high', 'contents_value', 'savings_interest']);
 
-async function modele(canton: 'VD' | 'GE' | 'BE' = 'VD') {
+async function modele(canton: 'VD' | 'GE' | 'BE' = 'VD', attested3a = true) {
   const commune = canton === 'VD' ? 'Lausanne' : canton === 'BE' ? 'Biel/Bienne' : 'Vernier';
   const asked = ([id]: [string, unknown]) => canton === 'VD' || !VAUD_ONLY.has(id);
   await answer([
@@ -196,7 +196,8 @@ async function modele(canton: 'VD' | 'GE' | 'BE' = 'VD') {
     ['salary.lpp_ordinary', "4'250.00"],
     ['salary.net', "75'310.00"],
   ]);
-  await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
+  // Left out to plan the year's 3a from what the user says: no attestation yet.
+  if (attested3a) await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
 }
 
 interface TaxOut {
@@ -405,7 +406,8 @@ describe('a Vaud return', () => {
   });
 
   it('plans 3a, a buy-in and the 3a catch-up on Vaud’s tax, and keeps TOU Geneva’s', async () => {
-    await modele();
+    // No 3a attestation yet: what was paid this year is what the user says, so there is room.
+    await modele('VD', false);
     await ws.setPlan('p1', 'plan.gross_salary', 85_000, 'chat');
     await ws.setPlan('p1', 'plan.pillar3a_paid', 3_000, 'chat');
     await ws.setPlan('p1', 'plan.lpp_buyin_amount', 10_000, 'chat');
@@ -429,6 +431,12 @@ describe('a Vaud return', () => {
     expect(text).toMatch(/Rachats? d’années d’assurance \(2e pilier\)/i);
     expect(text).toMatch(/For Vaud, taxation at source/);
     expect(text).toMatch(/Vaud is a preview/);
+    // The attestation then says the year's 3a is paid in full: no room left, whatever was said.
+    await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
+    const full = (await call('list_optimizations')).structuredContent as {
+      pillar3a: { roomCentimes: number; people: { paidCentimes: number }[] };
+    };
+    expect(full.pillar3a).toMatchObject({ roomCentimes: 0, people: [{ paidCentimes: 725_800 }] });
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

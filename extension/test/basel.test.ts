@@ -176,7 +176,7 @@ const MUSTER: [string, unknown][] = [
   ['special', []],
 ];
 
-async function muster(canton: 'BS' | 'GE' | 'ZH' = 'BS') {
+async function muster(canton: 'BS' | 'GE' | 'ZH' = 'BS', attested3a = true) {
   const commune = canton === 'BS' ? 'Basel' : canton === 'ZH' ? 'Zürich' : 'Vernier';
   // Geneva and Zurich ask neither the reference age nor the work rate; Geneva no church, and
   // Zurich asks the church by name.
@@ -198,7 +198,8 @@ async function muster(canton: 'BS' | 'GE' | 'ZH' = 'BS') {
     ['salary.lpp_ordinary', "4'250.00"],
     ['salary.net', "75'310.00"],
   ]);
-  await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
+  // Left out to plan the year's 3a from what the user says: no attestation yet.
+  if (attested3a) await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
 }
 
 interface TaxOut {
@@ -375,7 +376,8 @@ describe('a Basel-Stadt return', () => {
   });
 
   it('plans 3a, a buy-in and the 3a catch-up on Basel-Stadt’s tax, and keeps TOU Geneva’s', async () => {
-    await muster();
+    // No 3a attestation yet: what was paid this year is what the user says, so there is room.
+    await muster('BS', false);
     await ws.setPlan('p1', 'plan.gross_salary', 85_000, 'chat');
     await ws.setPlan('p1', 'plan.pillar3a_paid', 3_000, 'chat');
     await ws.setPlan('p1', 'plan.lpp_buyin_amount', 10_000, 'chat');

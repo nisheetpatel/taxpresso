@@ -111,6 +111,10 @@ export function TaxCard(p: PageProps): JSX.Element {
               <span class="tnum">{figure.amount}</span>
             </p>
             {c ? <Meter confidence={c} lang={lang} /> : null}
+            {c === 'close' && est?.computed && est.estimates.length ? (
+              // Everything may be in and still not exact: the breakdown says which part.
+              <p class="hero-line">{pg(lang, 'tax.estimate')}</p>
+            ) : null}
             {Math.abs(moved) >= 1000 ? (
               <p class="hero-line">
                 {pg(lang, moved < 0 ? 'tax.less' : 'tax.more', {

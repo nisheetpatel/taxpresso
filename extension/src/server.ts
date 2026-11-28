@@ -591,6 +591,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       const plan = ws.plan();
       const planning = planningView(ws);
       const canton = ws.canton().canton;
+      // What was paid: this year's 3a attestations where there are some, else what the user said.
+      const attested = ws.planHousehold().paidFromDocuments;
       const lines = [
         `Before 31 December ${ws.taxYear}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
       ];
@@ -599,11 +601,14 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           ? `up to ${chf(p.capCentimes)} (no pension fund: 20 % of earned income)`
           : chf(p.capCentimes);
         lines.push(
-          `- ${WHO[p.person]}: room left ${chf(p.roomCentimes)} (limit ${cap}, already paid ${chf(p.paidCentimes)})`,
+          `- ${WHO[p.person]}: room left ${chf(p.roomCentimes)} (limit ${cap}, already paid ${chf(p.paidCentimes)}${attested.includes(p.person) ? ', from this year’s 3a attestations: never ask for it' : ''})`,
         );
       }
       const noTax = canton?.plan?.noTax;
-      if (plan.saving) {
+      if (plan.roomCentimes === 0) {
+        // Paid in full: there is no room, so no saving to estimate.
+        lines.push(`Pillar 3a is full for ${ws.taxYear}: nothing is left to pay in this year.`);
+      } else if (plan.saving) {
         lines.push(
           `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );

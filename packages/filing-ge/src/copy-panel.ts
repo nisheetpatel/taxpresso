@@ -7,6 +7,7 @@ import {
   formText,
   isFinal,
   rubricRef,
+  shownLabel,
   weakestStatus,
   type FormColumn,
   type FormItem,
@@ -309,7 +310,7 @@ export function buildCopyPanel({
       key: rubric.key,
       ref: rubricRef(rubric, line),
       ...(rubric.code ? { code: rubric.code } : {}),
-      label: rubric.label,
+      label: shownLabel(form, rubric.label),
       gloss: item.gloss ? (item.gloss[lang] ?? item.gloss.en) : rubric.gloss[lang],
       person: rubric.person,
       ...(cell.part
@@ -356,7 +357,14 @@ export function buildCopyPanel({
         .filter((r) => r.page === page.id && r.section === s.id)
         .flatMap((r) => rows.get(r) ?? []);
       return inSection.length
-        ? [{ section: s.id, title: s.title, gloss: s.gloss[lang], rows: inSection }]
+        ? [
+            {
+              section: s.id,
+              title: shownLabel(form, s.title),
+              gloss: s.gloss[lang],
+              rows: inSection,
+            },
+          ]
         : [];
     });
     if (groups.length === 0) continue;
@@ -364,7 +372,7 @@ export function buildCopyPanel({
     const toType = all.filter((r) => r.role === 'input');
     sections.push({
       page: page.id,
-      title: page.title,
+      title: shownLabel(form, page.title),
       gloss: page.gloss[lang],
       ...(page.person ? { person: page.person } : {}),
       pdfPage: page.pdfPage,

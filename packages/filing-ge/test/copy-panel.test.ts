@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCopyPanel,
   enteredValue,
+  FORM_2025,
   FORM_2026,
   formText,
   roundToFranc,
@@ -41,6 +42,56 @@ const ITEMS: FormItem[] = [
 
 const panel = (lang: 'en' | 'fr' = 'en', entered?: (id: string) => string | undefined) =>
   buildCopyPanel({ form: FORM_2026, items: ITEMS, lang, ...(entered ? { entered } : {}) });
+
+describe('a form borrowed from another year', () => {
+  /** The children's line of annexe G: its page, its section and its label all name the year. */
+  const CHILD: FormItem = {
+    code: 'G1',
+    person: 'household',
+    instance: 'child-1',
+    fields: { name: 'Léa Essai' },
+    status: 'stated',
+  };
+  const texts = (p: ReturnType<typeof panel>) =>
+    p.sections.flatMap((s) => [
+      s.title,
+      ...s.groups.flatMap((g) => [g.title, ...g.rows.map((r) => r.label)]),
+    ]);
+
+  it('keeps that year out of its titles and labels: the 2026 return on the 2025 form', () => {
+    const p = buildCopyPanel({ form: FORM_2026, items: [...ITEMS, CHILD], lang: 'en' });
+    expect(p).toMatchObject({ taxYear: 2026, formYear: 2025, provisional: true });
+    expect(p.sections.map((s) => [s.page, s.title])).toEqual([
+      ['PG1', 'Déclaration fiscale'],
+      ['PG2', 'Récapitulation'],
+      ['PG3', 'Récapitulation'],
+      ['A1', 'Activité dépendante'],
+      ['C3', 'Autres déductions'],
+      ['G1', 'Charge(s) de famille'],
+    ]);
+    const children = p.sections.at(-1)!.groups[0]!;
+    expect(children.title).toBe('Enfant(s) à charge, étudiant-e-s ou apprenti-e-s durant l’année');
+    expect(children.rows[0]!.label).toBe(children.title);
+    expect(texts(p).filter((t) => /\b20\d\d\b/.test(t))).toEqual([]);
+    // Whose form it is stays said, in the note.
+    expect(p.note).toMatch(/2025 form/);
+  });
+
+  it('shows the form’s year on its own tax year’s return', () => {
+    const p = buildCopyPanel({ form: FORM_2025, items: [...ITEMS, CHILD], lang: 'en' });
+    expect(p.sections.map((s) => s.title)).toEqual([
+      'Déclaration fiscale 2025',
+      'Récapitulation 2025',
+      'Récapitulation 2025',
+      'Activité dépendante 2025',
+      'Autres déductions 2025',
+      'Charge(s) de famille 2025',
+    ]);
+    expect(p.sections.at(-1)!.groups[0]!.rows[0]!.label).toBe(
+      'Enfant(s) à charge, étudiant-e-s ou apprenti-e-s durant l’année 2025',
+    );
+  });
+});
 
 describe('the copy panel', () => {
   it('goes page by page in the official order, rubric by rubric', () => {
