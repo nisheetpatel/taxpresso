@@ -113,7 +113,8 @@ describe('the copy panel in the dashboard', () => {
       entered: 0,
       total: 4,
       pending: 6,
-      title: 'Activité dépendante 2025',
+      // The 2025 form, borrowed for 2026: its year stays out of the titles.
+      title: 'Activité dépendante',
     });
   });
 
@@ -224,10 +225,10 @@ describe('get_form_values', () => {
     const all = await client.callTool({ name: 'get_form_values', arguments: {} });
     expect(text(all)).toMatch(/Entered: 0 of 5; 10 not final yet/);
     expect(text(all)).toMatch(
-      /- PG1 Déclaration fiscale 2025 \(Cover page: about you\): 0 of 1 entered\n/,
+      /- PG1 Déclaration fiscale \(Cover page: about you\): 0 of 1 entered\n/,
     );
     expect(text(all)).toMatch(
-      /- A1 Activité dépendante 2025 \(Salaried work, taxpayer A\): 0 of 4 entered, 6 not final/,
+      /- A1 Activité dépendante \(Salaried work, taxpayer A\): 0 of 4 entered, 6 not final/,
     );
     expect(all.structuredContent).toMatchObject({
       provisional: true,

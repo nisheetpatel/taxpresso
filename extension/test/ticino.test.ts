@@ -168,7 +168,7 @@ const FERRARI: [string, unknown][] = [
 
 type Canton = 'TI' | 'SG' | 'ZG' | 'BL' | 'BE' | 'GE' | 'ZH';
 
-async function ferrari(canton: Canton = 'TI') {
+async function ferrari(canton: Canton = 'TI', attested3a = true) {
   const commune = {
     TI: 'Lugano',
     SG: 'St. Gallen',
@@ -211,7 +211,8 @@ async function ferrari(canton: Canton = 'TI') {
     ['salary.lpp_ordinary', "4'100.00"],
     ['salary.net', "72'650.00"],
   ]);
-  await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
+  // Left out to plan the year's 3a from what the user says: no attestation yet.
+  if (attested3a) await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
 }
 
 interface TaxOut {
@@ -450,7 +451,8 @@ describe('a Ticino return', () => {
   });
 
   it('plans 3a, a buy-in and the 3a catch-up on Ticino’s tax, and keeps TOU Geneva’s', async () => {
-    await ferrari();
+    // No 3a attestation yet: what was paid this year is what the user says, so there is room.
+    await ferrari('TI', false);
     await ws.setPlan('p1', 'plan.gross_salary', 82_000, 'chat');
     await ws.setPlan('p1', 'plan.pillar3a_paid', 3_000, 'chat');
     await ws.setPlan('p1', 'plan.lpp_buyin_amount', 10_000, 'chat');

@@ -234,6 +234,15 @@ function profitOf(
 }
 export type PlanKey = (typeof PLAN_KEYS)[number];
 
+/** The household the plans run on (Workspace.planHousehold). */
+export interface PlanHousehold {
+  h: HouseholdInput;
+  /** A figure taken from a document still waits for the user's OK. */
+  unconfirmed: boolean;
+  /** Whose pillar 3a payments this year's attestations give, not the user's own figure. */
+  paidFromDocuments: ('p1' | 'p2')[];
+}
+
 export class Workspace {
   readonly config: Config;
   /** The cantons, their questionnaires and keys (./cantons.ts). */
@@ -654,7 +663,10 @@ export class Workspace {
     });
   }
 
-  /** The household as the 3a planner sees it: questionnaire answers plus planning inputs. */
+  /**
+   * The household from the questionnaire's answers and the planning inputs alone: what the user
+   * gave. The plans run on planHousehold(), which puts this year's documents on top.
+   */
   planInput(): HouseholdInput {
     const snap = this.snapshot();
     const answer = (key: string) => snap.answers.get(`${key}|household`);
@@ -784,8 +796,63 @@ export class Workspace {
     return typeof v === 'number' && v > 0 ? v : undefined;
   }
 
+  /**
+   * A money value read from this year's documents, summed per person (one per certificate or
+   * attestation), and whether any of it still waits for the user's OK.
+   */
+  documentMoney(
+    key: string,
+    person: 'p1' | 'p2',
+  ): { centimes: number; unconfirmed: boolean } | undefined {
+    const otherYear = new Set(
+      this.activeDocuments()
+        .filter((d) => d.taxYear !== undefined && d.taxYear !== this.engine.taxYear)
+        .map((d) => d.id),
+    );
+    const facts = this.countedFacts().filter(
+      (f) =>
+        f.key === key &&
+        f.person === person &&
+        f.source.docId !== undefined &&
+        !otherYear.has(f.source.docId) &&
+        typeof f.value === 'number',
+    );
+    if (!facts.length) return undefined;
+    return {
+      centimes: facts.reduce((sum, f) => sum + (f.value as number), 0),
+      unconfirmed: facts.some((f) => f.status === 'extracted'),
+    };
+  }
+
+  /**
+   * The household every plan runs on (the 3a room, the buy-in, the 3a catch-up, TOU and the total
+   * of "Pay less"): the planning inputs, with this year's documents where they exist. The salary
+   * certificate's net salary and what the 3a attestations say was paid replace the figures the
+   * user gave, as they do in the tax itself.
+   */
+  planHousehold(): PlanHousehold {
+    return this.memo('plan.household', '', () => {
+      const base = this.planInput();
+      let unconfirmed = false;
+      const paidFromDocuments: ('p1' | 'p2')[] = [];
+      const people = base.people.map((p) => {
+        const net = this.documentMoney('salary.net', p.person);
+        const paid = this.documentMoney('pillar3a.paid', p.person);
+        unconfirmed ||= Boolean(net?.unconfirmed || paid?.unconfirmed);
+        if (paid) paidFromDocuments.push(p.person);
+        return {
+          ...p,
+          ...(net ? { netCentimes: net.centimes } : {}),
+          ...(paid ? { paidCentimes: paid.centimes } : {}),
+        };
+      });
+      return { h: { ...base, people }, unconfirmed, paidFromDocuments };
+    });
+  }
+
+  /** Pillar 3a before 31 December: the room and what it saves, on the plans' household. */
   plan(): Pillar3aResult {
-    return this.memo('plan', '', () => pillar3aPlan(this.planInput()));
+    return this.memo('plan', '', () => pillar3aPlan(this.planHousehold().h));
   }
 
   /**

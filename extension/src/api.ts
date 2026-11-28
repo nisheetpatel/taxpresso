@@ -310,12 +310,15 @@ export function dashboardState(
     plan: ws.yearOver()
       ? null
       : {
-          inputs: ws.planInput().people.map((p) => ({
+          // The figures the plan runs on: this year's documents where they exist, else the user's.
+          inputs: ws.planHousehold().h.people.map((p) => ({
             person: p.person,
             gross: p.grossCentimes ?? null,
             net: p.netCentimes ?? null,
             hasPensionFund: p.hasPensionFund,
             paid: p.paidCentimes,
+            /** What was paid comes from this year's 3a attestations: shown, not typed. */
+            paidFromDocuments: ws.planHousehold().paidFromDocuments.includes(p.person),
           })),
           result: ws.plan(),
         },

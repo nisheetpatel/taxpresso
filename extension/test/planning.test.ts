@@ -53,6 +53,93 @@ const planning = async (api: ReturnType<typeof createApi>, p: string, body: unkn
   return { status: res.status, state: res.body as DashboardState };
 };
 
+/** Sophie Essai, Carouge: single, one salary, not taxed at source (made up). */
+const ESSAI: [string, unknown][] = [
+  ['canton', 'GE'],
+  ['civil_status', 'single'],
+  ['children', 0],
+  ['commune', 'carouge'],
+  ['moved', 'no'],
+  ['income_sources:p1', ['salary']],
+  ['employers:p1', 1],
+  ['residence:p1', 'swiss'],
+];
+
+/** A document of this year read by Claude (synthetic bytes), then confirmed by the user. */
+async function read(
+  ws: Workspace,
+  name: string,
+  kind: 'salary_certificate' | 'pillar3a_attestation',
+  values: [string, string][],
+) {
+  const { document } = await ws.addDocument(
+    Buffer.from(`%PDF-1.7 synthetic ${name}`),
+    name,
+    'dashboard',
+  );
+  await ws.proposeExtraction(
+    document.id,
+    { kind, taxYear: 2026, person: 'p1' },
+    values.map(([key, value]) => ({ key, value, page: 1 })),
+  );
+  await ws.confirmDocument(document.id, 'dashboard');
+}
+
+const stateOf = async (api: ReturnType<typeof createApi>) =>
+  (await api(req('GET', '/state'))).body as DashboardState;
+
+describe('pillar 3a in the dashboard', () => {
+  it('reads the salary and what was paid from this year’s documents, as the other plans do', async () => {
+    const ws = await makeWorkspace();
+    for (const [id, value] of ESSAI) await ws.answer(id, value, 'dashboard');
+    const api = createApi(ws);
+    // The salary certificate: the saving is worked out from it, no rough salary is asked for.
+    await read(ws, 'certificat-essai.pdf', 'salary_certificate', [
+      ['salary.gross', "96'000.00"],
+      ['salary.net', "84'200.00"],
+    ]);
+    let state = await stateOf(api);
+    expect(state.plan!.result.people[0]).toMatchObject({ paidCentimes: 0, roomCentimes: 725_800 });
+    expect(state.plan!.result.saving?.totalCentimes).toBeGreaterThan(0);
+    expect(state.plan!.inputs[0]).toMatchObject({ paid: 0, paidFromDocuments: false });
+    // A 3a attestation for part of the year: the room is what is left, and the card's saving is
+    // the one the total at the top counts.
+    await read(ws, 'attestation-3a-mars.pdf', 'pillar3a_attestation', [
+      ['pillar3a.paid', "3'000.00"],
+    ]);
+    state = await stateOf(api);
+    expect(state.plan!.result.people[0]).toMatchObject({
+      paidCentimes: 300_000,
+      roomCentimes: 425_800,
+    });
+    expect(state.plan!.inputs[0]).toMatchObject({ paid: 300_000, paidFromDocuments: true });
+    expect(state.journey.savings?.parts).toEqual(['pillar3a']);
+    expect(state.plan!.result.saving?.totalCentimes).toBe(state.journey.savings?.totalCentimes);
+    // The rest paid in: full, nothing left to pay, nothing to save.
+    await read(ws, 'attestation-3a-novembre.pdf', 'pillar3a_attestation', [
+      ['pillar3a.paid', "4'258.00"],
+    ]);
+    state = await stateOf(api);
+    expect(state.plan!.result).toMatchObject({ roomCentimes: 0 });
+    expect(state.plan!.result.people[0]).toMatchObject({ paidCentimes: 725_800, roomCentimes: 0 });
+    expect(state.journey.savings).toBeNull();
+  });
+
+  it('keeps the figure the user gave while no attestation says what was paid', async () => {
+    const ws = await makeWorkspace();
+    for (const [id, value] of ESSAI) await ws.answer(id, value, 'dashboard');
+    const api = createApi(ws);
+    await api(req('POST', '/plan', { person: 'p1', field: 'gross', value: 96_000 }));
+    await api(req('POST', '/plan', { person: 'p1', field: 'paid', value: 2_000 }));
+    const state = await stateOf(api);
+    expect(state.plan!.inputs[0]).toMatchObject({ paid: 200_000, paidFromDocuments: false });
+    expect(state.plan!.result.people[0]).toMatchObject({
+      paidCentimes: 200_000,
+      roomCentimes: 525_800,
+    });
+  });
+});
+
 describe('TOU in the dashboard', () => {
   it('compares, then records the decision only with the "can\'t be withdrawn" OK', async () => {
     const ws = await makeWorkspace();
@@ -290,6 +377,29 @@ describe('the MCP tools', () => {
       expect(text(ok)).toMatch(/DRIS\/TOU form/);
       expect(text(await call('list_optimizations'))).toMatch(/Decision recorded: will request TOU/);
       expect(ws.activity()[0]).toMatchObject({ by: 'claude', what: 'decide' });
+    } finally {
+      await close();
+    }
+  });
+
+  it('tells Claude what the 3a attestation and the salary certificate already say', async () => {
+    const { ws, call, close } = await connect();
+    try {
+      for (const [id, value] of ESSAI) await call('answer_question', { id, value });
+      await read(ws, 'certificat-essai.pdf', 'salary_certificate', [
+        ['salary.gross', "96'000.00"],
+        ['salary.net', "84'200.00"],
+      ]);
+      await read(ws, 'attestation-3a.pdf', 'pillar3a_attestation', [['pillar3a.paid', "7'258.00"]]);
+      const list = text(await call('list_optimizations'));
+      expect(list).toMatch(
+        /- you: room left CHF 0 \(limit CHF 7,258, already paid CHF 7,258, from this year’s 3a attestations: never ask for it\)/,
+      );
+      // The salary certificate gives the income: no rough salary to ask for. Nothing is left to
+      // pay in, so no saving of zero is shown.
+      expect(list).not.toMatch(/No salary yet/);
+      expect(list).toMatch(/Pillar 3a is full for 2026: nothing is left to pay in/);
+      expect(list).not.toMatch(/Estimated tax saving if the room is paid in/);
     } finally {
       await close();
     }

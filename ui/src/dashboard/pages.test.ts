@@ -252,7 +252,16 @@ function household(change: Record<string, unknown> = {}): State {
       lastYear: [],
     },
     plan: {
-      inputs: [{ person: 'p1', gross: 9_500_000, net: null, hasPensionFund: true, paid: 0 }],
+      inputs: [
+        {
+          person: 'p1',
+          gross: 9_500_000,
+          net: null,
+          hasPensionFund: true,
+          paid: 0,
+          paidFromDocuments: false,
+        },
+      ],
       result: {
         people: [
           {
@@ -659,6 +668,20 @@ describe('the number', () => {
     expect(shown.replace(/'/g, ',')).toBe(amount);
   });
 
+  it('says part of it is still an estimate when the tax is close and the breakdown flags one', () => {
+    const line = "Part of it is still an estimate. See how it's worked out, below.";
+    const flagged = {
+      ...household().estimate,
+      estimates: ['Geneva has not published two of its 2026 amounts yet.'],
+    };
+    expect(plain(textOf(card('close', { estimate: flagged })))).toContain(line);
+    // Nothing flagged (a value waits for your OK, a document is missing): no such line.
+    expect(plain(textOf(card('close')))).not.toContain(line);
+    // "Rough estimate" says it already, and an exact tax has none.
+    expect(plain(textOf(card('rough', { estimate: flagged })))).not.toContain(line);
+    expect(plain(textOf(card('exact')))).not.toContain(line);
+  });
+
   it('asks for a rough income instead of showing CHF 0', () => {
     let opened = 0;
     const tree = expand(
@@ -955,6 +978,47 @@ describe('only what applies', () => {
     });
     // Biggest saving first: TOU's 3,000 before the 3a's 1,820.
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
+  });
+
+  it('Pay less takes what was paid into 3a from the attestations, and asks only without one', () => {
+    const paidInput = (tree: Tree[]) =>
+      ofType(tree, 'AmountInput').filter((e) => e.props.id === 'p3a-paid-p1');
+    // No attestation: the user says what they paid; the room and what it saves show.
+    let tree = expand(PayLess(props(household())));
+    expect(paidInput(tree)).toHaveLength(1);
+    expect(plain(textOf(tree))).toContain("You can still pay in up to CHF 7'258");
+    expect(plain(textOf(tree))).toContain("You'd save about CHF 1'820");
+    // This year's attestations say it is paid in full: a fact, nothing to type, no saving of zero.
+    const base = household();
+    const full = household({
+      journey: { ...base.journey, savings: null },
+      plan: {
+        inputs: [
+          {
+            person: 'p1',
+            gross: null,
+            net: 8_420_000,
+            hasPensionFund: true,
+            paid: 725_800,
+            paidFromDocuments: true,
+          },
+        ],
+        result: {
+          ...base.plan!.result,
+          people: [{ ...base.plan!.result.people[0]!, paidCentimes: 725_800, roomCentimes: 0 }],
+          roomCentimes: 0,
+          saving: { totalCentimes: 0, cantonalCentimes: 0, federalCentimes: 0 },
+        },
+      },
+    });
+    tree = expand(PayLess(props(full)));
+    const text = plain(textOf(tree));
+    expect(paidInput(tree)).toHaveLength(0);
+    expect(text).toContain('Your pillar 3a is full for 2026.');
+    expect(text).toContain("Already paid in 2026: CHF 7'258, from your documents.");
+    expect(text).not.toContain('You can still pay in');
+    expect(text).not.toContain("You'd save");
+    expect(text).not.toContain('Add a rough income');
   });
 
   it('Pay less, for a year that is over, points to the year whose plans apply', () => {

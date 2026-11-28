@@ -171,6 +171,20 @@ export interface FormMap<Page extends string = FormPageId> {
   rubrics: readonly FormRubric<Page>[];
 }
 
+/**
+ * A title or label of the form, as shown for the tax year. A form borrowed from another year (the
+ * 2026 return on the 2025 form, until its own is published) keeps that year out: "Récapitulation
+ * 2025" under tax year 2026 reads as a mistake, and what the next form prints is not known yet.
+ * Whose form it is stays said once, in the map's note.
+ */
+export function shownLabel(
+  form: Pick<FormMap<string>, 'taxYear' | 'formYear'>,
+  text: string,
+): string {
+  if (form.formYear === form.taxYear) return text;
+  return text.replace(new RegExp(`\\s+${form.formYear}\\b`, 'g'), '');
+}
+
 // ---------------------------------------------------------------------------------------------
 // What the engine (or, until it lands, the ledger) gives for a rubric.
 

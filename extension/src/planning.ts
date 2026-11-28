@@ -70,35 +70,6 @@ export function currentDecision(ws: Workspace, id: string): StoredDecision | und
     .at(-1);
 }
 
-/** A value read from this year's documents, summed per person (one per certificate). */
-function fromDocuments(
-  ws: Workspace,
-  key: string,
-  person: Who,
-): { centimes: number; unconfirmed: boolean } | undefined {
-  const otherYear = new Set(
-    ws
-      .activeDocuments()
-      .filter((d) => d.taxYear !== undefined && d.taxYear !== ws.engine.taxYear)
-      .map((d) => d.id),
-  );
-  const facts = ws
-    .countedFacts()
-    .filter(
-      (f) =>
-        f.key === key &&
-        f.person === person &&
-        f.source.docId !== undefined &&
-        !otherYear.has(f.source.docId) &&
-        typeof f.value === 'number',
-    );
-  if (!facts.length) return undefined;
-  return {
-    centimes: facts.reduce((sum, f) => sum + (f.value as number), 0),
-    unconfirmed: facts.some((f) => f.status === 'extracted'),
-  };
-}
-
 /** A planning figure; 0 means "cleared", except where 0 is a real answer (paid nothing). */
 function planMoney(ws: Workspace, key: string, person: Who, zeroCounts = false) {
   const v = ws.ledger.get(key, person)?.value;
@@ -110,22 +81,8 @@ function planFlag(ws: Workspace, key: string): boolean | undefined {
   return typeof v === 'boolean' ? v : undefined;
 }
 
-/** The household for the plans: the planning inputs, with this year's documents where they exist. */
-function household(ws: Workspace): { h: HouseholdInput; unconfirmed: boolean } {
-  const base = ws.planInput();
-  let unconfirmed = false;
-  const people = base.people.map((p) => {
-    const net = fromDocuments(ws, 'salary.net', p.person);
-    const paid = fromDocuments(ws, 'pillar3a.paid', p.person);
-    unconfirmed ||= Boolean(net?.unconfirmed || paid?.unconfirmed);
-    return {
-      ...p,
-      ...(net ? { netCentimes: net.centimes } : {}),
-      ...(paid ? { paidCentimes: paid.centimes } : {}),
-    };
-  });
-  return { h: { ...base, people }, unconfirmed };
-}
+/** The household for the plans: the same one the 3a room is worked out on (Workspace.planHousehold). */
+const household = (ws: Workspace) => ws.planHousehold();
 
 export function lppView(ws: Workspace): LppBuyInResult {
   return ws.memo('plan.lpp', '', () => lppViewOf(ws));
@@ -156,13 +113,8 @@ export function room2026(ws: Workspace): Record<Who, number> {
 }
 
 function room2026Of(ws: Workspace): Record<Who, number> {
-  const { h } = household(ws);
-  const caps = ws.plan().people;
   const room: Record<Who, number> = { p1: 0, p2: 0 };
-  for (const p of h.people) {
-    const cap = caps.find((r) => r.person === p.person)?.capCentimes ?? 0;
-    room[p.person] = Math.max(0, cap - p.paidCentimes);
-  }
+  for (const p of ws.plan().people) room[p.person] = p.roomCentimes;
   return room;
 }
 
@@ -301,7 +253,7 @@ function touViewOf(ws: Workspace, today: string): TouView {
       deductions.push({ person: p.person, kind: 'pillar3a', centimes: p.paidCentimes });
     }
     const buyIn =
-      fromDocuments(ws, 'lpp.buyin', p.person)?.centimes ??
+      ws.documentMoney('lpp.buyin', p.person)?.centimes ??
       planMoney(ws, 'plan.lpp_buyin_amount', p.person);
     if (buyIn) deductions.push({ person: p.person, kind: 'lpp_buyin', centimes: buyIn });
     const tou = answer('profile.tou', p.person);

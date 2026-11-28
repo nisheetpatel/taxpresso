@@ -67,7 +67,7 @@ For `save`, Claude also gets the step after it, so it moves on when the user doe
 | Ways to save | "Ask Claude …" | "Ask Claude …" | "You could save about CHF X" | the total, while before 31 December |
 | File | "When you're ready to file" | the same | the same | open |
 
-Never before an income figure: the estimate, its breakdown, the copy panel's computed lines (net income, taxable income, the engine's deductions), a saving. Never before the year is over: the copy panel's note that the codes come from the previous year's form (the form isn't filled in before January). Never for a compulsory TOU or one already in place: a "Decide" card.
+Never before an income figure: the estimate, its breakdown, the copy panel's computed lines (net income, taxable income, the engine's deductions), a saving. Never before the year is over: the copy panel's note that the codes come from the previous year's form (the form isn't filled in before January). Never, under one tax year, another year in a page title or label of the form: a form borrowed from the year before (the 2026 return on the 2025 form) keeps its own year out of them, since without the note "Récapitulation 2025" reads as a mistake and what the next form prints is not known yet (`shownLabel`, `packages/filing-ge/src/form.ts`; 26 November 2026). Never for a compulsory TOU or one already in place: a "Decide" card.
 
 ## 5. Claude's flow
 

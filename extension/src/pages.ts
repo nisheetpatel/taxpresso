@@ -89,8 +89,9 @@ export function replacedByDocument(ws: Workspace, before: RoughBasis): boolean {
 
 /**
  * Null when there is no tax (the tax stage waits for an income). Rough when an income figure comes
- * from a rough plan figure. Exact when no input is an estimate, no value waits for the user's OK
- * and no required document is missing. Otherwise close.
+ * from a rough plan figure. Exact when the tax itself is no estimate (no input is one, no amount
+ * it rests on is one the canton has not published yet, none is known only in part), no value waits
+ * for the user's OK and no required document is missing. Otherwise close.
  */
 export function confidenceOf(ws: Workspace, j: Journey, inputs = taxInputs(ws)): Confidence | null {
   // The tax stage shows a tax (estimate or computed), or waits for an income figure.
@@ -98,9 +99,13 @@ export function confidenceOf(ws: Workspace, j: Journey, inputs = taxInputs(ws)):
   if (!tax || tax.status === 'waiting') return null;
   const rough = ws.countedFacts().some((f) => ROUGH_KEYS.has(f.key) && inputs.used.has(f.id));
   if (rough) return 'rough';
+  // What the breakdown flags as an estimate, the bar never calls exact (SPEC.md section 9): the
+  // tax stage is "estimate" for every reason the result gives, an input or Geneva's 2026 amounts
+  // that come with the guide in January 2027 (section 7).
+  const estimate = inputs.estimate || tax.status === 'estimate';
   const waiting = ws.toConfirm().length > 0;
   const missing = ws.requirements().some((r) => r.status === 'missing' && !r.optional);
-  return !inputs.estimate && !waiting && !missing ? 'exact' : 'close';
+  return !estimate && !waiting && !missing ? 'exact' : 'close';
 }
 
 /**

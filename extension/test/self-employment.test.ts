@@ -512,7 +512,7 @@ describe('self-employment in Geneva, end to end', () => {
     // Nothing new in the dashboard: the same planning inputs, no field for the profit.
     const s = await state();
     expect(Object.keys(s.plan!.inputs[0]!).sort()).toEqual(
-      ['gross', 'hasPensionFund', 'net', 'paid', 'person'].sort(),
+      ['gross', 'hasPensionFund', 'net', 'paid', 'paidFromDocuments', 'person'].sort(),
     );
     // Once the accounts are read, they replace the rough profit (and nothing comes from nothing
     // before: annexe B appears with them).
@@ -542,6 +542,7 @@ describe('self-employment in Geneva, end to end', () => {
       net: null,
       hasPensionFund: false,
       paid: 0,
+      paidFromDocuments: false,
     });
     // Asked in the chat in plain words: the profit after AVS, 70'000, gives 20 % = 14'000.
     const said = await call('set_fact', { key: 'plan.business_profit', value: 70_000 });

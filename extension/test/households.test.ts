@@ -255,7 +255,8 @@ async function runKit(slug: string, year: number) {
     }
     expect(got, `${slug} ${year}: the app and the hand calculation`).toEqual(want);
 
-    // 5. Everything is in: the dashboard says the tax is exact.
+    // 5. Everything is in: the dashboard says the tax is exact, unless the tax itself is still an
+    // estimate (2026: the amounts Geneva publishes with its guide in January 2027).
     const state = (await api({
       method: 'GET',
       path: '/state',
@@ -265,7 +266,21 @@ async function runKit(slug: string, year: number) {
       csrf: 'csrf-token',
     })) as { status: number; body: DashboardState & { confidence?: string } };
     expect(state.status).toBe(200);
-    expect(state.body.confidence).toBe('exact');
+    expect(state.body.confidence).toBe(out.estimates.length ? 'close' : 'exact');
+    if (year === 2025) expect(out.estimates, '2025: official values only').toEqual([]);
+    // The 2026 return borrows the 2025 form: no page of the copy panel is headed with another year.
+    expect(
+      state.body.copyPanel.sections
+        .map((s) => s.title)
+        .filter((t) => /\b20\d\d\b/.test(t) && !t.includes(String(year))),
+    ).toEqual([]);
+    // The 3a room is what the attestations leave: nothing more to pay in once they show the limit.
+    const paid3a = readings
+      .filter((r) => r.kind === 'pillar3a_attestation')
+      .flatMap((r) => r.values ?? []).length;
+    if (state.body.plan && paid3a) {
+      expect(state.body.plan.inputs.some((i) => i.paidFromDocuments)).toBe(true);
+    }
 
     // 6. Each salary line of the copy panel carries the code of the commune where it is earned
     // ("Code commune", ge-2025-declaration-specimen p. 5 and 6; ge-2025-guide-declaration-pp p. 17).

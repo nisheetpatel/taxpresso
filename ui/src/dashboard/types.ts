@@ -205,7 +205,10 @@ export interface State extends DocumentsState, PagesFields {
       gross: number | null;
       net: number | null;
       hasPensionFund: boolean;
+      /** What the plan counts as paid this year, in centimes. */
       paid: number;
+      /** It comes from this year's 3a attestations: shown as a fact, not typed. */
+      paidFromDocuments: boolean;
     }[];
     result: {
       people: {
