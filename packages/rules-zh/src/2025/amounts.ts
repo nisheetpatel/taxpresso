@@ -33,7 +33,7 @@ export const AMOUNTS_2025: ZhAmounts = {
   },
   pillar3a: {
     value: { withFund: 725_800, withoutFundMax: 3_628_800, withoutFundShareBp: 2000 },
-    source: `zh-na-deductions-merkblatt-saeule-3a p. 1 (ab 2025); ${GUIDE} p. 15 (Ziffer 14)`,
+    source: `zh-na-deductions-merkblatt-saeule-3a p. 1 (2025/2026); ${GUIDE} p. 15 (Ziffer 14)`,
   },
   insurance: {
     value: { married: 580_000, other: 290_000, noPensionBp: 15_000, perChild: 130_000 },

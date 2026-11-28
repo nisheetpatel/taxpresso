@@ -170,10 +170,10 @@
     "format": "zip",
     "publisher": "Swissdec (Suva, AVS/AI, Conférence suisse des impôts with the AFC, OFS, ASA)",
     "published": "2026-03-06",
-    "verified_on": "2026-10-14",
+    "verified_on": "2026-11-29",
     "priority": "core",
     "why_needed": "ELM 6.0 edition of the salary certificate barcode specification: same control bytes and ZIP packing, new TxAB namespace and schema",
-    "notes": "ZIP archive with the guide in German, French and Italian: pdf/Richtlinien_Barcode_fr.pdf (p. 10 section 2.1 ZIP and entry txab, p. 10-11 section 2.2 control bytes, p. 11-12 symbol: EC level 2, aspect ratio 1.2), schema/SalaryDeclarationTxAB.xsd (namespace urn:ch:swissdec:elm:v6:20260306:SalaryDeclarationTxAB) and ELMv6SalaryDeclaration_Tax_noNS.xsd (S and A add CreationDate and @addresseeIDRef)"
+    "notes": "ZIP archive with the guide in German, French and Italian: pdf/Richtlinien_Barcode_fr.pdf (p. 10 section 2.1 ZIP and entry txab, p. 10-11 section 2.2 control bytes, p. 11-12 symbol: EC level 2, aspect ratio 1.2), schema/SalaryDeclarationTxAB.xsd (namespace urn:ch:swissdec:elm:v6:20260306:SalaryDeclarationTxAB) and ELMv6SalaryDeclaration_Tax_noNS.xsd (S and A add CreationDate and @addresseeIDRef) Re-issued at the same address on 25 November 2026 as version 6.0.1 (build 06034d3116): both schemas now state \"State of Standardization: FINAL\" (the edition of 6 March 2026 said PROPOSAL); same namespace, and the schema files differ in that header only (compared on 2026-11-29). The samples gained an addressee."
   },
   {
     "id": "std-eCH-0196-v2-2-0-xsd",

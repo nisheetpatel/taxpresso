@@ -71,3 +71,9 @@ Facts below come from automated fetch summaries of the official PDFs and pages. 
 - Salary certificate 2D barcode specification: found 2026-10-14 at Swissdec, see the section below; CSI migration PDF (https://www.ssk-csi.ch/fileadmin/dokumente/lohnausweis/eLohnausweis_Migration_fr.pdf) not fetched
 - German edition of the eCH-0196 barcode annex and eCH-0270 XSD (none published with eCH-0270): not checked
 - Swissdec ELM salary data standard document: the salary certificate parts are in the library (std-swissdec-elm5-lohnausweis-richtlinien-fr, std-swissdec-elm6-barcode-annexe5); the full ELM guidelines are not
+
+## Re-check of 29 November 2026: what has been published since October
+
+One research agent per group of cantons opened the official pages again, and `node scripts/fetch-sources.mjs --check` was run over the whole library. "Read by the agent" means the coordinator did not open that document itself: read it before relying on it.
+
+- std-swissdec-elm6-barcode-annexe5 was re-issued on 25 November 2026 as version 6.0.1 (build 06034d3116). Both schemas (SalaryDeclarationTxAB.xsd and ELMv6SalaryDeclaration_Tax_noNS.xsd) now carry "State of Standardization: FINAL"; the edition of 6 March 2026 said PROPOSAL. Compared file by file: the schemas differ in that header only, the namespace is the same (urn:ch:swissdec:elm:v6:20260306:SalaryDeclarationTxAB), the XSL and the remarks are identical, and the two samples gained an addressee and a new producer header. The decoder needs no change.

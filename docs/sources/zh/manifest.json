@@ -649,11 +649,11 @@
     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-1/zstb-nr-31-1.pdf",
     "format": "pdf",
     "publisher": "Kantonales Steueramt Zürich (Zürcher Steuerbuch Nr. 31.1)",
-    "published": "2024-09-11",
-    "verified_on": "2026-10-13",
+    "published": "2026-10-19",
+    "verified_on": "2026-11-29",
     "priority": "useful",
     "why_needed": "Pillar 3a maximum deductions per year, with and without a pension fund.",
-    "notes": "One page, Merkblatt of 11 September 2024. Last row reads ab 2025; no separate 2026 row. Older versions are kept on the ZStB 31.1 page."
+    "notes": "Two pages, Merkblatt of 19 October 2026 (ZStB Nr. 31.1); it replaces the edition of 11 September 2024 at the same address. The table on p. 1 now has one row for 2025/2026 (the same amounts as the former row \"ab 2025\") and a new row \"ab 2027\". Older versions are kept on the ZStB 31.1 page."
   },
   {
     "id": "zh-na-deductions-merkblatt-krankheitskosten",
@@ -666,10 +666,10 @@
     "format": "pdf",
     "publisher": "Kantonales Steueramt Zürich (Zürcher Steuerbuch Nr. 32.1)",
     "published": "2013-06-05",
-    "verified_on": "2026-11-25",
+    "verified_on": "2026-11-29",
     "priority": "useful",
     "why_needed": "Rules for medical and accident costs (with the 5 percent threshold) and disability costs.",
-    "notes": "6 pages, version of 19 July 2005 as amended 18 September 2012 and 5 June 2013. Header still shows the old number 19/002."
+    "notes": "6 pages, version of 19 July 2005 as amended 18 September 2012 and 5 June 2013. Header still shows the old number 19/002. Re-issued at the same address by 2026-11-29 with a notice on p. 1: the Merkblatt is repealed on 31.12.2026, applies for the last time to tax period 2026, and from tax period 2027 the practice follows the ESTV circular no. 11a. The rest of the text is unchanged."
   },
   {
     "id": "zh-2025-form-steuererklaerung-hauptformular",

@@ -153,3 +153,10 @@ Found while giving rules-bl its federal column and wiring Basel-Landschaft as a 
 - Communes: by name, as the canton's table prints them, with its abbreviations ("Burg i.L."); no BFS numbers. The plans assume Liestal when no commune is answered.
 - Asking for more time to file: "Gesuch um Fristerstreckung", online at www.steuern.bl.ch, two months granted tacitly (bl-2026-wegleitung p. 9); the final check links that page. The official software is E-Tax BL (etax.bl.ch).
 - The check of the official PDF and last year's declaration stay Geneva's (both say so); taxation at source (Quellensteuer, NOV) is not supported.
+
+## Re-check of 29 November 2026: what has been published since October
+
+One research agent per group of cantons opened the official pages again, and `node scripts/fetch-sources.mjs --check` was run over the whole library. "Read by the agent" means the coordinator did not open that document itself: read it before relying on it.
+
+- Could not be told: whether a later edition of the 2026 return than that of 20 March 2026, or a later 2026 Wegleitung, exists. The research agent could not open baselland.ch (403 to scripts) and its downloads from the canton's file server were blocked. `fetch-sources.mjs --check` found the library's PDFs unchanged at their addresses, but a later edition would carry another file name. To settle it, open https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026 in a browser and compare the file names with the print code 260320.
+- Still not published by the canton: the parishes' church tax rates of 2025 (the statistics export is unchanged and has the church columns for 2026 only).
