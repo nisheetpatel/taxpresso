@@ -134,7 +134,7 @@ describe('the values to type on the Lucerne return', () => {
     expect(order('380')! < order('400')!).toBe(true);
     expect(order('480')! < order('E1')!).toBe(true);
     expect(filing.formNote(2025)).toBeUndefined();
-    expect(filing.formNote(2026)?.en).toMatch(/2025 Lucerne forms/);
+    expect(filing.formNote(2026)?.en).toMatch(/2026 Lucerne forms as the 2026 guide prints them/);
     expect(filing.words.guide).toMatch(/eSteuern\.LU/);
     expect(filing.checksPdf).toBe(false);
     expect(filing.formValues!(rules.computeReturn(MEIER)).length).toBeGreaterThan(20);

@@ -15,7 +15,7 @@ const BOOK: Record<LuTaxYear, string> = {
 };
 const GUIDE: Record<LuTaxYear, string> = {
   2025: 'lu-2025-guide-wegleitung',
-  2026: 'lu-2026-guide-wegleitung-unterjaehrig',
+  2026: 'lu-2026-guide-wegleitung',
 };
 /** A page of the Steuerbuch, in the 2025 or the 2026 edition. */
 const page = (year: LuTaxYear, p2025: number, p2026: number) => (year === 2025 ? p2025 : p2026);

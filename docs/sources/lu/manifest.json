@@ -16,6 +16,22 @@
     "notes": "64 pages, form code 930109, main edition (HA). PDF created 2025-11-05, modified 2026-03-30. Names eSteuern.lu.ch as the online channel and the Scan-Center address for paper. Contains a filled example of the forms (Steuererklärung, B, WV, S/V, L), since the forms themselves cannot be downloaded."
   },
   {
+    "id": "lu-2026-guide-wegleitung",
+    "canton": "LU",
+    "doc_type": "guide",
+    "title": "Wegleitung zur Steuererklärung 2026, Natürliche Personen, Kantons-, Gemeinde-, direkte Bundessteuer",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf",
+    "format": "pdf",
+    "publisher": "Dienststelle Steuern des Kantons Luzern (Finanzdepartement)",
+    "published": null,
+    "verified_on": "2026-11-29",
+    "priority": "core",
+    "why_needed": "Main guide for the 2026 return of natural persons: every Ziffer of the forms, deductions, worked example, rental value rates and the tariffs, with the 2026 amounts.",
+    "notes": "64 pages, form code 930109, main edition (HA), listed on https://steuern.lu.ch/publikationen/nav_wegleitungen (row Wegleitung, column 2026). PDF created 2026-10-21. Same page numbering as the part-year edition (lu-2026-guide-wegleitung-unterjaehrig). Its sample return prints the 2026 forms (Form. 930100 (2026) 12.26 and 930101 (2026) 12.26); the blank 2026 forms and a regular 2026 Ergänzungsblatt are not published as of 2026-11-29. Gives the Dienststelle Steuern's new address, Bahnhofplatz 1, 6020 Emmenbrücke."
+  },
+  {
     "id": "lu-2025-guide-informationen-steuererklaerung",
     "canton": "LU",
     "doc_type": "guide",
@@ -44,8 +60,8 @@
     "published": null,
     "verified_on": "2026-10-13",
     "priority": "useful",
-    "why_needed": "Only 2026 guide published so far; meant for tax liability that ends during 2026 (death, emigration), but it is a full guide with 2026 amounts.",
-    "notes": "64 pages, form code 930109, edition VA. The forms page lists it as Wegleitung zur Steuererklärung (unterjährige Steuerpflicht), PDF only. Gives the 2026 extension maxima (31 August and 30 November 2027). The regular 2026 guide is not published as of 2026-10-13."
+    "why_needed": "The 2026 guide for a tax liability that ends during 2026 (death, emigration); a full guide with 2026 amounts, used before the regular 2026 guide (lu-2026-guide-wegleitung) was published.",
+    "notes": "64 pages, form code 930109, edition VA. The forms page lists it as Wegleitung zur Steuererklärung (unterjährige Steuerpflicht), PDF only. Gives the 2026 extension maxima (31 August and 30 November 2027). The regular 2026 guide was not published as of 2026-10-13; it is now lu-2026-guide-wegleitung (checked 2026-11-29)."
   },
   {
     "id": "lu-2026-guide-merkblatt-unterjaehrig",

@@ -98,6 +98,12 @@ export const LU_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://steuerbuch.lu.ch/-/media/Steuerbuch/Dokumente/Archiv/01_01_2026/LUStB_Band1_2026_01_01.pdf',
     pdf: true,
   },
+  'lu-2026-guide-wegleitung': {
+    title:
+      'Wegleitung zur Steuererklärung 2026, Natürliche Personen, Kantons-, Gemeinde-, direkte Bundessteuer',
+    url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf',
+    pdf: true,
+  },
   'lu-2026-guide-merkblatt-unterjaehrig': {
     title: 'Unterjährige Steuerpflicht 2026',
     url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Merkblatt_2026_Unterjhrige_Steuerpflicht_01_CD23.pdf',

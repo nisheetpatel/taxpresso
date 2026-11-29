@@ -91,8 +91,8 @@ export function zgQuestionnaire2026(): QuestionnaireFile {
 }
 
 /**
- * The Lucerne questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the
- * regular 2026 guide is not published yet (data/lu/2026/questionnaire.yaml).
+ * The Lucerne questionnaire for tax year 2026, validated. Its wording follows the 2026 guide
+ * (data/lu/2026/questionnaire.yaml).
  */
 export function luQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(lu2026, ch2026);

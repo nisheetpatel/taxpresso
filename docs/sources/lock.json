@@ -6060,5 +6060,15 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-11-29T00:00:00.000Z",
     "status": "ok"
+  },
+  "lu-2026-guide-wegleitung": {
+    "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf",
+    "final_url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf",
+    "file": "lu/files/lu-2026-guide-wegleitung.pdf",
+    "bytes": 2997027,
+    "sha256": "be14a57ed5ab5115c32c7213dd00143459821c509b4cf7a409b1cff851ebc09f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-11-28T23:45:51.895Z",
+    "status": "ok"
   }
 }

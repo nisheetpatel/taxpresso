@@ -1,7 +1,8 @@
-// The canton's own worked examples: the 2025 guide's sample return (lu-2025-guide-wegleitung p. 13
-// to 19, Familie Beispiel-Muster in Luzern), and the Steuerbuch's examples of the rules. The guide's
-// sample was not updated in full for 2025: its form V and page 3 use the 2024 amounts of a few
-// deductions (docs/sources/lu/NOTES.md, Open points), so only the lines it computes with the 2025
+// The canton's own worked examples: the 2025 and 2026 guides' sample return (lu-2025-guide-wegleitung
+// and lu-2026-guide-wegleitung p. 13 to 19, Familie Beispiel-Muster in Luzern, the same family with
+// the same figures in both), and the Steuerbuch's and the guide's examples of the rules. The sample
+// was not updated in full: in both guides its form V and page 3 use the 2024 amounts of a few
+// deductions (docs/sources/lu/NOTES.md, Open points), so only the lines it computes with the year's
 // rules are checked here. The tariffs' tables and examples are in tariffs.test.ts.
 import { describe, expect, it } from 'vitest';
 import {
@@ -97,6 +98,81 @@ describe('lu-2025-guide-wegleitung p. 14: the flat costs of keeping securities (
   it('0.3 % of the tax value 449,642 = 1,348.93 -> 1,349, below the income 14,791', () => {
     // Total Steuerwert 449,642; gross income A 5,317 + B 9,474 = 14,791; Ziffer 6: 1,349.
     const am = luParamsFor(2025).amounts.assetManagement.value;
+    expect(assetManagementFlat(am, { value: c(449_642), income: c(14_791) })).toBe(c(1_349));
+  });
+});
+
+describe('lu-2026-guide-wegleitung p. 14 to 19: the same sample family in 2026', () => {
+  // The 2026 sample prints the same salaries (p. 14: 99,520 gross, 7,309 AHV, 4,801 pension fund,
+  // net 87,410; 30,520, 2,506, 2,121, net 25,893) and the same form B (p. 16: meals 110 days x 15 =
+  // 1,650, 212; 3 % of 87,410 = 2,622, 220; total 4,272, 238; box F ticked, no travel costs), with
+  // the 2026 amounts unchanged for these lines (CHF 15 a day, 3 %, at least 2,000 and at most
+  // 4,000: p. 27 and 28). Page 3 (p. 17) again prints 4,900 (326), 7,000 (350) and 1,100 (353),
+  // while its own labels print the 2026 amounts, max. CHF 5,000, CHF 8,100 and CHF 2,000.
+  const r = computeReturn({
+    taxYear: 2026,
+    commune: 'Luzern',
+    civilStatus: 'married',
+    people: [
+      {
+        id: 'p1',
+        employments: [
+          {
+            gross: amt(99_520),
+            socialContributions: amt(7_309),
+            pensionFund: amt(4_801),
+            freeTransport: true,
+          },
+        ],
+        mealDays: 110,
+      },
+      {
+        id: 'p2',
+        employments: [
+          {
+            gross: amt(30_520),
+            socialContributions: amt(2_506),
+            pensionFund: amt(2_121),
+            canteen: true,
+          },
+        ],
+      },
+    ],
+    children: [{ custody: 'full', under14: true }],
+  });
+
+  it('the net salaries (100, 101) and Markus’s form B (238 = 4,272)', () => {
+    expect(item(r, '100')).toBe(87_410);
+    expect(item(r, '101')).toBe(25_893);
+    expect(item(r, '212')).toBe(-1_650);
+    expect(item(r, '220')).toBe(-2_622);
+    expect(item(r, '208t')).toBe(0);
+  });
+
+  it('page 3 with the 2026 amounts: 326 = 5,000, 350 = 8,100, 353 = 2,000', () => {
+    expect(item(r, '326')).toBe(-5_000);
+    expect(item(r, '350')).toBe(-8_100);
+    expect(item(r, '353')).toBe(-2_000);
+  });
+
+  it('the tax-free wealth (472 = 125,000, 474 = 12,500; p. 19 and 36)', () => {
+    const w = r.icc!.wealth.items;
+    expect(w.find((i) => i.code === '472')?.amount).toBe(c(-125_000));
+    expect(w.find((i) => i.code === '474')?.amount).toBe(c(-12_500));
+  });
+
+  it('the degressive social deduction (p. 33): 50,400 - 30,400 and 80,700 - 50,700, 14 % each', () => {
+    // Single: 14 % of 20,000 = 2,800; family: 14 % of 30,000 = 4,200.
+    const p = luParamsFor(2026).amounts.degressive.value;
+    expect(degressiveDeduction(p, { family: false, netIncome: c(30_400) }).deduction).toBe(
+      c(2_800),
+    );
+    expect(degressiveDeduction(p, { family: true, netIncome: c(50_700) }).deduction).toBe(c(4_200));
+  });
+
+  it('the flat costs of keeping securities (WV Ziffer 6): 0.3 % of 449,642 -> 1,349', () => {
+    // The 2026 sample's securities list prints the same totals (p. 14).
+    const am = luParamsFor(2026).amounts.assetManagement.value;
     expect(assetManagementFlat(am, { value: c(449_642), income: c(14_791) })).toBe(c(1_349));
   });
 });

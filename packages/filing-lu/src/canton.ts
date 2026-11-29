@@ -33,7 +33,8 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   },
   lineOf: lucerneLineOf,
   salaryLine: (person) => lucerneLineOf('salary.gross', person)!,
-  // Tax year 2026 uses the 2025 forms until the 2026 ones are published: flagged provisional.
+  // Tax year 2026: the 2026 forms as the guide prints them and the 2025 Ergänzungsblatt, until the
+  // blank 2026 forms and sheet are published: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : LU_FORM_NOTE),
   formValues: (result) => lucerneFormItems(result as LuTaxResult),
   labels: LU_COPY_LABELS,

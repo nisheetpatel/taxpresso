@@ -3,7 +3,7 @@
 # (packages/rules-lu, src/keys.ts; a test checks).
 #
 # The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), in the order
-# of the Lucerne return (lu-2025-guide-wegleitung p. 13 to 19, the sample return: page 1 the people
+# of the Lucerne return (lu-2026-guide-wegleitung p. 13 to 19, the sample return: page 1 the people
 # and the children, then the income, the deductions and the wealth), with Lucerne's own explanations
 # and official pages. The questions only Lucerne asks are written out here, as packages/rules-lu reads
 # them (LucerneCantonal): whether the family tariff is yours in shared custody without child
@@ -12,10 +12,9 @@
 # the commune by name from the 79 and the move, and each adult's and each child's confession (the
 # church tax).
 #
-# Wording and documents follow the Lucerne guide for 2025 (lu-2025-guide-wegleitung): the regular
-# 2026 guide is not published yet (docs/sources/lu/NOTES.md, Gaps), so the questions say "2026" and
-# link the 2025 guide, whose Ziffern the return keeps until it appears. "p." is the page of the PDF
-# file, as in the links, and the guide prints the same page numbers. The return and the guide are in
+# Wording and documents follow the Lucerne guide for 2026 (lu-2026-guide-wegleitung), which prints
+# the 2026 return in its example and has the 2025 guide's pages. "p." is the page of the PDF file,
+# as in the links, and the guide prints the same page numbers. The return and the guide are in
 # German: the questions give the German term next to the gloss.
 #
 # German: informal "du", Swiss spelling (ss), the official German term next to its gloss. French:
@@ -50,48 +49,48 @@ notSupported:
 questions:
   - use: canton
 
-  # lu-2025-guide-wegleitung p. 7 (Heirat, Scheidung oder Trennung: the situation at the end of the
+  # lu-2026-guide-wegleitung p. 7 (Heirat, Scheidung oder Trennung: the situation at the end of the
   # year) and p. 20 (Person 1 and Person 2 for couples taxed together, registered partners too).
   - use: civil_status
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=7'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=7'
       label:
-        en: 'Lucerne tax guide 2025, p. 7: marriage, divorce or separation'
-        fr: 'Guide fiscal de Lucerne 2025, p. 7 : Mariage, divorce ou séparation'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 7: Heirat, Scheidung oder Trennung'
-        it: 'Guida fiscale di Lucerna 2025, p. 7: matrimonio, divorzio o separazione'
+        en: 'Lucerne tax guide 2026, p. 7: marriage, divorce or separation'
+        fr: 'Guide fiscal de Lucerne 2026, p. 7 : Mariage, divorce ou séparation'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 7: Heirat, Scheidung oder Trennung'
+        it: 'Guida fiscale di Lucerna 2026, p. 7: matrimonio, divorzio o separazione'
     help:
       en: 'A registered partnership files like a married couple, on one return.'
       fr: 'Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration.'
       de: 'Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus.'
       it: 'Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata.'
 
-  # lu-2025-guide-wegleitung p. 34 (350, Kinderabzug: minors, and children in school or vocational
+  # lu-2026-guide-wegleitung p. 34 (350, Kinderabzug: minors, and children in school or vocational
   # training whose upkeep you bear); page 1 of the return lists them (Ziffer 3).
   - use: children
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: child deductions'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Déductions pour enfants'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Kinderabzüge'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: deduzioni per i figli'
+        en: 'Lucerne tax guide 2026, p. 34: child deductions'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Déductions pour enfants'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Kinderabzüge'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: deduzioni per i figli'
     help:
       en: 'Minors, and older children in school or training whose upkeep you bear. On page 1 of the return, Ziffer 3: Minderjährige oder in Ausbildung stehende Kinder.'
       fr: 'Les mineurs, et les enfants plus âgés en formation dont vous assumez l’entretien. En page 1 de la déclaration, Ziffer 3 : Minderjährige oder in Ausbildung stehende Kinder (enfants mineurs ou en formation).'
       de: 'Minderjährige und ältere Kinder in Ausbildung, deren Unterhalt du bestreitest. Auf Seite 1 der Steuererklärung, Ziffer 3: Minderjährige oder in Ausbildung stehende Kinder.'
       it: 'I figli minorenni, e quelli più grandi a scuola o in formazione che mantieni tu. A pagina 1 della dichiarazione, Ziffer 3: Minderjährige oder in Ausbildung stehende Kinder.'
 
-  # lu-2025-guide-wegleitung p. 20 (Ziffer 3: each child, whether in your household, whether the
+  # lu-2026-guide-wegleitung p. 20 (Ziffer 3: each child, whether in your household, whether the
   # other parent pays child support; the tariff with joint parental authority).
   - use: children_custody
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=20'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=20'
       label:
-        en: 'Lucerne tax guide 2025, p. 20: personal details and children'
-        fr: 'Guide fiscal de Lucerne 2025, p. 20 : Situation personnelle et enfants'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Personalien und Familienverhältnisse'
-        it: 'Guida fiscale di Lucerna 2025, p. 20: dati personali e figli'
+        en: 'Lucerne tax guide 2026, p. 20: personal details and children'
+        fr: 'Guide fiscal de Lucerne 2026, p. 20 : Situation personnelle et enfants'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Personalien und Familienverhältnisse'
+        it: 'Guida fiscale di Lucerna 2026, p. 20: dati personali e figli'
     help:
       en: 'Parents taxed apart attach the custody and child support agreement (Sorgerechts- und Unterhaltsvereinbarung) to their return.'
       fr: 'Les parents taxés séparément joignent à leur déclaration la convention sur l’autorité parentale et l’entretien (Sorgerechts- und Unterhaltsvereinbarung).'
@@ -109,12 +108,12 @@ questions:
       de: 'Bei geteilter Obhut entscheiden die Unterhaltsbeiträge, wer die Kinder zählt. Wer sie erhält, zählt die Kinder; ohne Unterhaltsbeiträge hat jeder Elternteil die Hälfte der Kinderabzüge, und die Bundessteuer gibt den Elterntarif, einen tieferen Satz, dem, der mehr verdient.'
       it: 'Con la custodia alternata, sono i contributi di mantenimento a decidere chi conta i figli. Li conta il genitore che li riceve; senza contributi, ogni genitore ha metà delle deduzioni per i figli (Kinderabzug), e l’imposta federale dà la tariffa per genitori (Elterntarif), un’aliquota più bassa, a chi guadagna di più.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=20'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=20'
       label:
-        en: 'Lucerne tax guide 2025, p. 20: personal details and children'
-        fr: 'Guide fiscal de Lucerne 2025, p. 20 : Situation personnelle et enfants'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Personalien und Familienverhältnisse'
-        it: 'Guida fiscale di Lucerna 2025, p. 20: dati personali e figli'
+        en: 'Lucerne tax guide 2026, p. 20: personal details and children'
+        fr: 'Guide fiscal de Lucerne 2026, p. 20 : Situation personnelle et enfants'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Personalien und Familienverhältnisse'
+        it: 'Guida fiscale di Lucerna 2026, p. 20: dati personali e figli'
     help:
       en: 'Child support (Unterhaltsbeiträge, Alimente) is a regular amount for the children, set by a judgment or an agreement. Earning more means a higher net income.'
       fr: 'La contribution d’entretien (Unterhaltsbeiträge, Alimente) est un montant régulier pour les enfants, fixé par un jugement ou une convention. Gagner plus signifie un revenu net plus élevé.'
@@ -124,7 +123,7 @@ questions:
   # Without child support, the family tariff (Familientarif, StG § 57 Abs. 2,
   # lu-2026-law-steuergesetz p. 30) goes to the parent who cares for the children longer, or, at equal
   # time, earns more; living with the other parent, to the one who bears more of their costs
-  # (lu-2025-guide-wegleitung p. 20). packages/rules-lu asks rather than guess (NOTE.familyTariff).
+  # (lu-2026-guide-wegleitung p. 20). packages/rules-lu asks rather than guess (NOTE.familyTariff).
   - id: family_tariff
     key: lu.family_tariff
     group: detail
@@ -140,12 +139,12 @@ questions:
       de: 'Bei geteilter Obhut ohne Unterhaltsbeiträge gibt Luzern den Familientarif, einen tieferen Satz, nur einem Elternteil: dem, der die Kinder länger betreut oder, bei gleicher Zeit, mehr verdient; leben die Kinder beim anderen Elternteil, dem, der mehr an ihre Kosten beiträgt.'
       it: 'Con la custodia alternata e senza contributi di mantenimento, Lucerna concede la tariffa per famiglie (Familientarif), un’aliquota più bassa, a un solo genitore: quello che si occupa dei figli più a lungo o, a parità di tempo, guadagna di più; se i figli vivono con l’altro genitore, quello che sostiene la parte maggiore delle loro spese.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=20'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=20'
       label:
-        en: 'Lucerne tax guide 2025, p. 20: the tariff with joint parental authority'
-        fr: 'Guide fiscal de Lucerne 2025, p. 20 : Le barème en cas d’autorité parentale conjointe'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Tarif bei gemeinsamer elterlicher Sorge'
-        it: 'Guida fiscale di Lucerna 2025, p. 20: la tariffa con autorità parentale congiunta'
+        en: 'Lucerne tax guide 2026, p. 20: the tariff with joint parental authority'
+        fr: 'Guide fiscal de Lucerne 2026, p. 20 : Le barème en cas d’autorité parentale conjointe'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Tarif bei gemeinsamer elterlicher Sorge'
+        it: 'Guida fiscale di Lucerna 2026, p. 20: la tariffa con autorità parentale congiunta'
     text:
       en: 'In 2026, did the family tariff go to you rather than to the other parent?'
       fr: 'En 2026, le barème des familles vous revenait-il plutôt qu’à l’autre parent ?'
@@ -164,7 +163,7 @@ questions:
         it: 'Tariffa per famiglie',
       }
 
-  # Page 1 of the return asks for each child "In Ihrem Haushalt?" (lu-2025-guide-wegleitung p. 20,
+  # Page 1 of the return asks for each child "In Ihrem Haushalt?" (lu-2026-guide-wegleitung p. 20,
   # Ziffer 3): the family tariff of a single parent, own care (353) and childcare (360) go with the
   # children who live with you (StG § 42 Abs. 1 lit. b and § 57 Abs. 2, lu-2026-law-steuergesetz
   # p. 24 and 30).
@@ -183,12 +182,12 @@ questions:
       de: 'Seite 1 der Steuererklärung fragt für jedes Kind, ob es im Haushalt lebt: Der Familientarif eines alleinstehenden Elternteils, der Eigenbetreuungsabzug und der Fremdbetreuungsabzug gelten für die Kinder, die bei dir leben.'
       it: 'A pagina 1 la dichiarazione chiede per ogni figlio se vive nella tua economia domestica: la tariffa per famiglie di un genitore solo, la deduzione per la custodia da parte dei genitori e quella per le spese di custodia valgono per i figli che vivono con te.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=20'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=20'
       label:
-        en: 'Lucerne tax guide 2025, p. 20: personal details and children'
-        fr: 'Guide fiscal de Lucerne 2025, p. 20 : Situation personnelle et enfants'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Personalien und Familienverhältnisse'
-        it: 'Guida fiscale di Lucerna 2025, p. 20: dati personali e figli'
+        en: 'Lucerne tax guide 2026, p. 20: personal details and children'
+        fr: 'Guide fiscal de Lucerne 2026, p. 20 : Situation personnelle et enfants'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Personalien und Familienverhältnisse'
+        it: 'Guida fiscale di Lucerna 2026, p. 20: dati personali e figli'
     text:
       en: 'Did child {n} live in your household at the end of 2026?'
       fr: 'L’enfant {n} vivait-il dans votre ménage à la fin de 2026 ?'
@@ -200,8 +199,8 @@ questions:
       de: 'Bei geteilter Obhut ja, wenn das Kind mindestens die Hälfte der Zeit bei dir lebt. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
       it: 'In custodia alternata, sì se il figlio vive con te almeno metà del tempo. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
 
-  # lu-2025-guide-wegleitung p. 34 (353, Abzug für Eigenbetreuung: each child under 14 living with
-  # you, born in 2012 or later for 2025; 360, Fremdbetreuungskosten up to 14); StG § 42 Abs. 1
+  # lu-2026-guide-wegleitung p. 34 (353, Abzug für Eigenbetreuung: each child under 14 living with
+  # you, born in 2013 or later for 2026; 360, Fremdbetreuungskosten up to 14); StG § 42 Abs. 1
   # lit. b (lu-2026-law-steuergesetz p. 24).
   - id: child_under14
     key: lu.child_under14
@@ -219,12 +218,12 @@ questions:
       de: 'Luzern gewährt für jedes Kind unter 14, das bei dir lebt, einen Abzug für Eigenbetreuung, und die Fremdbetreuungskosten zählen ebenfalls für diese Kinder.'
       it: 'Lucerna concede una deduzione per la custodia da parte dei genitori di ogni figlio sotto i 14 anni che vive con te (Abzug für Eigenbetreuung), e per questi figli contano anche le spese di custodia da parte di terzi (Fremdbetreuungskosten).'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: own care and childcare'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Garde par les parents et par des tiers'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Eigenbetreuung und Fremdbetreuungskosten'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: custodia da parte dei genitori e di terzi'
+        en: 'Lucerne tax guide 2026, p. 34: own care and childcare'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Garde par les parents et par des tiers'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Eigenbetreuung und Fremdbetreuungskosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: custodia da parte dei genitori e di terzi'
     text:
       en: 'Was child {n} still under 14 at the end of 2026?'
       fr: 'L’enfant {n} avait-il encore moins de 14 ans à la fin de 2026 ?'
@@ -236,7 +235,7 @@ questions:
       de: 'Ja für ein Kind mit Jahrgang 2013 oder jünger.'
       it: 'Sì per un figlio nato nel 2013 o dopo.'
 
-  # lu-2025-guide-wegleitung p. 34 (352: a child in school or vocational training who stays away
+  # lu-2026-guide-wegleitung p. 34 (352: a child in school or vocational training who stays away
   # from home for it all the time has the higher child deduction); StG § 42 Abs. 1 lit. a
   # (lu-2026-law-steuergesetz p. 24). Not asked for a child under 14 living with you.
   - id: child_away
@@ -257,12 +256,12 @@ questions:
       de: 'Ein Kind in schulischer oder beruflicher Ausbildung, das dafür ständig am auswärtigen Ausbildungsort wohnt, gibt einen höheren Kinderabzug.'
       it: 'Un figlio in formazione scolastica o professionale che per questo deve vivere sempre fuori casa (ständiger Aufenthalt am auswärtigen Ausbildungsort) dà diritto a una deduzione per figli più alta.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: child deductions'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Déductions pour enfants'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Kinderabzüge'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: deduzioni per i figli'
+        en: 'Lucerne tax guide 2026, p. 34: child deductions'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Déductions pour enfants'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Kinderabzüge'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: deduzioni per i figli'
     text:
       en: 'In 2026, did child {n} stay away from home all the time for school or training?'
       fr: 'En 2026, l’enfant {n} séjournait-il en permanence hors du domicile pour sa formation ?'
@@ -274,16 +273,16 @@ questions:
       de: 'Zum Beispiel ein Zimmer nahe der Universität oder eine Lehre weit weg von zu Hause, wegen der Ausbildung selbst. Am Wochenende heimkommen ändert nichts.'
       it: 'Per esempio una camera vicino all’università o un apprendistato lontano da casa, a causa della formazione stessa. Tornare a casa il fine settimana non cambia niente.'
 
-  # lu-2025-guide-wegleitung p. 34 (360, Fremdbetreuungskosten: for each child under 14, costs due
+  # lu-2026-guide-wegleitung p. 34 (360, Fremdbetreuungskosten: for each child under 14, costs due
   # to work, training or an inability to work; form U/F).
   - use: childcare
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: childcare by others'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Frais de garde par des tiers'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Fremdbetreuungskosten'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: custodia da parte di terzi'
+        en: 'Lucerne tax guide 2026, p. 34: childcare by others'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Frais de garde par des tiers'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Fremdbetreuungskosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: custodia da parte di terzi'
     help:
       en: 'A crèche (Kita), day care or a nanny, for a child under 14, while you work or train. On the return: 360, Fremdbetreuungskosten (form U/F).'
       fr: 'Une crèche (Kita), une garderie ou une nourrice, pour un enfant de moins de 14 ans, pendant que vous travaillez ou êtes en formation. Sur la déclaration : 360, Fremdbetreuungskosten (formulaire U/F, frais de garde par des tiers).'
@@ -292,7 +291,7 @@ questions:
 
   # The limit is per child (StG § 42 Abs. 1 lit. b, lu-2026-law-steuergesetz p. 24): with several
   # children, how the invoices' total splits can decide the deduction, so it is asked per child
-  # (form U/F lists each child, lu-2025-guide-wegleitung p. 34).
+  # (form U/F lists each child, lu-2026-guide-wegleitung p. 34).
   - id: child_care
     key: lu.child_care
     group: deduction
@@ -308,12 +307,12 @@ questions:
       de: 'Der Höchstbetrag für die Fremdbetreuung gilt in Luzern pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
       it: 'A Lucerna il limite per le spese di custodia vale per ogni figlio, quindi la ripartizione tra i tuoi figli può cambiare la deduzione. Il totale lo trovi nelle tue fatture.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: childcare by others'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Frais de garde par des tiers'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Fremdbetreuungskosten'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: custodia da parte di terzi'
+        en: 'Lucerne tax guide 2026, p. 34: childcare by others'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Frais de garde par des tiers'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Fremdbetreuungskosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: custodia da parte di terzi'
     text:
       en: 'How much of the childcare you paid in 2026 was for child {n}?'
       fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
@@ -357,7 +356,7 @@ questions:
       it: 'Il nome ufficiale, per esempio Luzern, Kriens o Escholzmatt-Marbach.'
 
   # Who files in Lucerne: arriving from another canton, Lucerne taxes the whole year
-  # (lu-2025-guide-wegleitung p. 8, Zuzug in den Kanton Luzern); leaving for another canton, the new
+  # (lu-2026-guide-wegleitung p. 8, Zuzug in den Kanton Luzern); leaving for another canton, the new
   # canton does; arriving from or leaving for abroad means part of the year only (p. 7 and 8): not
   # covered by rules-lu.
   - id: moved
@@ -370,12 +369,12 @@ questions:
       de: 'Ein Umzug innerhalb des Kantons ändert nichts: Die Gemeinde, in der du am 31. Dezember gewohnt hast, besteuert das ganze Jahr. Ein Zuzug aus einem anderen Kanton ändert auch nichts: Luzern besteuert dein ganzes Jahr, als hättest du seit Januar hier gewohnt. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
       it: 'Un trasloco all’interno del Cantone non cambia niente: il Comune in cui vivevi il 31 dicembre ti tassa per tutto l’anno. Nemmeno arrivare da un altro Cantone cambia qualcosa: Lucerna ti tassa per tutto l’anno, come se avessi vissuto qui da gennaio. Arrivare dall’estero, o lasciare la Svizzera, significa che qui pagavi le imposte solo per una parte dell’anno.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=8'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=8'
       label:
-        en: 'Lucerne tax guide 2025, p. 8: arriving during the year'
-        fr: 'Guide fiscal de Lucerne 2025, p. 8 : Arrivée en cours d’année'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 8: Beginn der Steuerpflicht'
-        it: 'Guida fiscale di Lucerna 2025, p. 8: arrivo nel corso dell’anno'
+        en: 'Lucerne tax guide 2026, p. 8: arriving during the year'
+        fr: 'Guide fiscal de Lucerne 2026, p. 8 : Arrivée en cours d’année'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 8: Beginn der Steuerpflicht'
+        it: 'Guida fiscale di Lucerna 2026, p. 8: arrivo nel corso dell’anno'
     text:
       en: 'Did you move in 2026?'
       fr: 'Avez-vous déménagé en 2026 ?'
@@ -598,16 +597,16 @@ questions:
             it: 'Nessuna di queste',
           }
 
-  # lu-2025-guide-wegleitung p. 21 (100/101, the net salary of the salary certificate) to p. 23
+  # lu-2026-guide-wegleitung p. 21 (100/101, the net salary of the salary certificate) to p. 23
   # (140/141, daily allowances and unemployment benefits; 160/161, alimony and child support).
   - use: income_sources
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=21'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=21'
       label:
-        en: 'Lucerne tax guide 2025, p. 21: income'
-        fr: 'Guide fiscal de Lucerne 2025, p. 21 : Revenus'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Einkünfte im In- und Ausland'
-        it: 'Guida fiscale di Lucerna 2025, p. 21: reddito'
+        en: 'Lucerne tax guide 2026, p. 21: income'
+        fr: 'Guide fiscal de Lucerne 2026, p. 21 : Revenus'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 21: Einkünfte im In- und Ausland'
+        it: 'Guida fiscale di Lucerna 2026, p. 21: reddito'
     options:
       - {
           value: salary,
@@ -660,15 +659,15 @@ questions:
             it: 'L’attività lucrativa indipendente (selbständige Erwerbstätigkeit, Ziffer da 110 a 119)',
           }
 
-  # lu-2025-guide-wegleitung p. 21 (100/101: the net salary of each salary certificate).
+  # lu-2026-guide-wegleitung p. 21 (100/101: the net salary of each salary certificate).
   - use: employers
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=21'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=21'
       label:
-        en: 'Lucerne tax guide 2025, p. 21: salaried work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 21 : Activité salariée'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Einkünfte aus unselbständiger Erwerbstätigkeit'
-        it: 'Guida fiscale di Lucerna 2025, p. 21: attività dipendente'
+        en: 'Lucerne tax guide 2026, p. 21: salaried work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 21 : Activité salariée'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 21: Einkünfte aus unselbständiger Erwerbstätigkeit'
+        it: 'Guida fiscale di Lucerna 2026, p. 21: attività dipendente'
     help:
       en: 'Each one gives you a salary certificate (Lohnausweis).'
       fr: 'Chacun vous remet un certificat de salaire (Lohnausweis).'
@@ -701,31 +700,31 @@ questions:
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
 
-  # lu-2025-guide-wegleitung p. 30 (260/261: only with the attestations).
+  # lu-2026-guide-wegleitung p. 30 (260/261: only with the attestations).
   - use: pillar3a
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=30'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=30'
       label:
-        en: 'Lucerne tax guide 2025, p. 30: pillar 3a'
-        fr: 'Guide fiscal de Lucerne 2025, p. 30 : Pilier 3a'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Säule 3a'
-        it: 'Guida fiscale di Lucerna 2025, p. 30: pilastro 3a'
+        en: 'Lucerne tax guide 2026, p. 30: pillar 3a'
+        fr: 'Guide fiscal de Lucerne 2026, p. 30 : Pilier 3a'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 30: Säule 3a'
+        it: 'Guida fiscale di Lucerna 2026, p. 30: pilastro 3a'
     help:
       en: 'Your bank or insurer sends an attestation (Bescheinigung): attach it to your return. On the return: 260, Beiträge an anerkannte Formen der gebundenen Selbstvorsorge.'
       fr: 'Votre banque ou votre assurance vous envoie une attestation (Bescheinigung) : joignez-la à votre déclaration. Sur la déclaration : 260, Beiträge an anerkannte Formen der gebundenen Selbstvorsorge (cotisations au 3e pilier A).'
       de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung: Leg sie der Steuererklärung bei. Auf der Steuererklärung: 260, Beiträge an anerkannte Formen der gebundenen Selbstvorsorge.'
       it: 'La tua banca o la tua assicurazione ti manda un’attestazione (Bescheinigung): allegala alla dichiarazione. Nella dichiarazione: 260, Beiträge an anerkannte Formen der gebundenen Selbstvorsorge.'
 
-  # lu-2025-guide-wegleitung p. 31 (280/282: only what the salary certificate doesn't already show;
+  # lu-2026-guide-wegleitung p. 31 (280/282: only what the salary certificate doesn't already show;
   # attach the fund's attestation and the pension certificate).
   - use: lpp_buyin
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=31'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=31'
       label:
-        en: 'Lucerne tax guide 2025, p. 31: pension fund buy-ins'
-        fr: 'Guide fiscal de Lucerne 2025, p. 31 : Rachats au 2e pilier'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 31: Beiträge an die 2. Säule'
-        it: 'Guida fiscale di Lucerna 2025, p. 31: riscatti nella cassa pensione'
+        en: 'Lucerne tax guide 2026, p. 31: pension fund buy-ins'
+        fr: 'Guide fiscal de Lucerne 2026, p. 31 : Rachats au 2e pilier'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 31: Beiträge an die 2. Säule'
+        it: 'Guida fiscale di Lucerna 2026, p. 31: riscatti nella cassa pensione'
     help:
       en: 'A voluntary payment on top of the usual contributions. Count only a buy-in your salary certificate doesn’t show. On the return: 280, Beiträge an 2. Säule, davon Einkauf.'
       fr: 'Un versement volontaire en plus des cotisations habituelles. Ne comptez qu’un rachat que votre certificat de salaire n’indique pas. Sur la déclaration : 280, Beiträge an 2. Säule, davon Einkauf (rachats au 2e pilier).'
@@ -733,7 +732,7 @@ questions:
       it: 'Un versamento volontario in aggiunta ai contributi abituali. Conta solo un riscatto che il tuo certificato di salario non indica. Nella dichiarazione: 280, Beiträge an 2. Säule, davon Einkauf.'
 
   # Travel to work (form B, 202 to 208t: Fahrkosten zwischen Wohn- und Arbeitsstätte), for the
-  # cantonal and the federal tax, each up to its own yearly limit (lu-2025-guide-wegleitung p. 27 and
+  # cantonal and the federal tax, each up to its own yearly limit (lu-2026-guide-wegleitung p. 27 and
   # p. 54; ch-2026-ifd-instructions-personnes-physiques p. 6). No "over 2 hours a day" choice: only
   # Geneva's meal rule needs it.
   - use: commute
@@ -743,12 +742,12 @@ questions:
       de: 'Der Arbeitsweg wird als Fahrkosten abgezogen, bei der Staats- und bei der Bundessteuer, jeweils bis zu einem eigenen jährlichen Höchstbetrag. Wie du hinkommst, entscheidet, wie sie gezählt werden.'
       it: 'Il tragitto per andare al lavoro si deduce come spese di trasporto (Fahrkosten), per l’imposta cantonale e per l’imposta federale, ognuna fino al proprio limite annuo. Il mezzo che usi decide come vengono calcolate.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel to work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Frais de déplacement'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto casa-lavoro'
+        en: 'Lucerne tax guide 2026, p. 27: travel to work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Frais de déplacement'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto casa-lavoro'
     help:
       en: 'Choose how you went on most work days. On form B (Berufsauslagen): Fahrkosten zwischen Wohn- und Arbeitsstätte.'
       fr: 'Choisissez comment vous y alliez la plupart des jours de travail. Sur le formulaire B (Berufsauslagen, frais professionnels) : Fahrkosten zwischen Wohn- und Arbeitsstätte (frais de déplacement).'
@@ -791,7 +790,7 @@ questions:
           }
         chip: { en: 'Works from home', fr: 'Télétravail', de: 'Homeoffice', it: 'Telelavoro' }
 
-  # lu-2025-guide-wegleitung p. 27 (202/203: public transport passes, park and ride, the cost).
+  # lu-2026-guide-wegleitung p. 27 (202/203: public transport passes, park and ride, the cost).
   - use: commute_transit_cost
     explain:
       en: 'You deduct the public transport you paid to get to work, for the cantonal and the federal tax, each up to its own yearly limit.'
@@ -799,14 +798,14 @@ questions:
       de: 'Du ziehst den bezahlten öffentlichen Verkehr zur Arbeit ab, bei der Staats- und bei der Bundessteuer, jeweils bis zu einem eigenen jährlichen Höchstbetrag.'
       it: 'Deduci i trasporti pubblici che hai pagato per andare al lavoro, per l’imposta cantonale e per l’imposta federale, ognuna fino al proprio limite annuo.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel to work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Frais de déplacement'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto casa-lavoro'
+        en: 'Lucerne tax guide 2026, p. 27: travel to work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Frais de déplacement'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto casa-lavoro'
 
-  # A private vehicle needs a reason (form B, lu-2025-guide-wegleitung p. 16 and 27): no public
+  # A private vehicle needs a reason (form B, lu-2026-guide-wegleitung p. 16 and 27): no public
   # transport, over an hour saved a day, the vehicle needed at work at the employer's request, or
   # illness or infirmity. Otherwise what public transport would have cost.
   - use: commute_transit_usable
@@ -816,12 +815,12 @@ questions:
       de: 'Wer fährt, zieht ab, was der öffentliche Verkehr gekostet hätte, bei beiden Steuern. Die Kilometer zählen nur mit einem Grund: kein öffentliches Verkehrsmittel für diesen Weg, über eine Stunde Zeitersparnis pro Tag, das Fahrzeug auf Verlangen des Arbeitgebers für die Arbeit nötig, oder Krankheit oder Gebrechlichkeit.'
       it: 'Chi va in auto deduce quanto sarebbero costati i trasporti pubblici, per entrambe le imposte. I chilometri contano solo se avevi un motivo: nessun trasporto pubblico per quel tragitto, più di un’ora risparmiata al giorno, il veicolo necessario al lavoro su richiesta del datore di lavoro, oppure malattia o infermità.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel to work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Frais de déplacement'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto casa-lavoro'
+        en: 'Lucerne tax guide 2026, p. 27: travel to work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Frais de déplacement'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto casa-lavoro'
     options:
       - value: 'yes'
         label:
@@ -847,14 +846,14 @@ questions:
       de: 'Diesen Preis ziehst du für die Fahrt zur Arbeit ab, bei beiden Steuern, jeweils bis zu einem eigenen jährlichen Höchstbetrag.'
       it: 'È questo prezzo che deduci per il tragitto in veicolo, per entrambe le imposte, ognuna fino al proprio limite annuo.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel to work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Frais de déplacement'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto casa-lavoro'
+        en: 'Lucerne tax guide 2026, p. 27: travel to work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Frais de déplacement'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto casa-lavoro'
 
-  # lu-2025-guide-wegleitung p. 27 (208/209: cars and motorbikes per km; 220 working days a year
+  # lu-2026-guide-wegleitung p. 27 (208/209: cars and motorbikes per km; 220 working days a year
   # as a rule, form B p. 16).
   - use: commute_distance
     explain:
@@ -863,21 +862,21 @@ questions:
       de: 'Mit einem dieser Gründe zählen beide Steuern einen festen Betrag pro Kilometer, einmal hin und zurück pro Tag, jeweils bis zu einem eigenen jährlichen Höchstbetrag.'
       it: 'Con uno di questi motivi, entrambe le imposte contano un importo fisso per chilometro, andata e ritorno una volta al giorno, ognuna fino al proprio limite annuo.'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel by car'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Trajets en voiture'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Privatfahrzeug'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto in auto'
+        en: 'Lucerne tax guide 2026, p. 27: travel by car'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Trajets en voiture'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Privatfahrzeug'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto in auto'
 
   - use: commute_drive_days
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: travel by car'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Trajets en voiture'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Privatfahrzeug'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: tragitto in auto'
+        en: 'Lucerne tax guide 2026, p. 27: travel by car'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Trajets en voiture'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Privatfahrzeug'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: tragitto in auto'
     help:
       en: 'The days you actually worked there; a full year of work is usually 220 days. Leave out holidays, sick days and days worked from home (Homeoffice).'
       fr: 'Les jours effectivement travaillés sur place ; une année entière de travail compte en général 220 jours. Sans les vacances, les jours de maladie et les jours de télétravail (Homeoffice).'
@@ -885,7 +884,7 @@ questions:
       it: 'I giorni in cui hai lavorato davvero sul posto; un anno intero di lavoro conta di solito 220 giorni. Escludi le vacanze, i giorni di malattia e i giorni di lavoro da casa (Homeoffice).'
 
   # Meals away from home (form B, 212 to 215: Mehrkosten der Verpflegung), for both taxes:
-  # lu-2025-guide-wegleitung p. 27.
+  # lu-2026-guide-wegleitung p. 27.
   - use: meal_days
     explain:
       en: 'Lunch away from home because of work costs more than at home (Mehrkosten der Verpflegung). A fixed amount per day counts for both taxes, up to a yearly limit, half of it when your employer pays part of your meals (box G of your salary certificate).'
@@ -893,49 +892,49 @@ questions:
       de: 'Auswärts essen wegen der Arbeit kostet mehr als zu Hause (Mehrkosten der Verpflegung). Für beide Steuern zählt ein fester Betrag pro Tag, bis zu einem jährlichen Höchstbetrag, die Hälfte davon, wenn dein Arbeitgeber einen Teil deiner Mahlzeiten bezahlt (Feld G des Lohnausweises).'
       it: 'Pranzare fuori casa per lavoro costa più che a casa (Mehrkosten der Verpflegung). Per entrambe le imposte conta un importo fisso al giorno, fino a un limite annuo, la metà se il tuo datore di lavoro paga una parte dei tuoi pasti (casella G del certificato di salario).'
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=27'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=27'
       label:
-        en: 'Lucerne tax guide 2025, p. 27: meals'
-        fr: 'Guide fiscal de Lucerne 2025, p. 27 : Frais de repas'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 27: Mehrkosten der Verpflegung'
-        it: 'Guida fiscale di Lucerna 2025, p. 27: pasti fuori casa'
+        en: 'Lucerne tax guide 2026, p. 27: meals'
+        fr: 'Guide fiscal de Lucerne 2026, p. 27 : Frais de repas'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 27: Mehrkosten der Verpflegung'
+        it: 'Guida fiscale di Lucerna 2026, p. 27: pasti fuori casa'
 
-  # lu-2025-guide-wegleitung p. 38 (Wertschriften- und Guthabenverzeichnis: 150 and 400).
+  # lu-2026-guide-wegleitung p. 38 (Wertschriften- und Guthabenverzeichnis: 150 and 400).
   - use: banks
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=38'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=38'
       label:
-        en: 'Lucerne tax guide 2025, p. 38: securities and accounts'
-        fr: 'Guide fiscal de Lucerne 2025, p. 38 : Titres et avoirs'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 38: Wertschriften- und Guthabenverzeichnis'
-        it: 'Guida fiscale di Lucerna 2025, p. 38: titoli e conti'
+        en: 'Lucerne tax guide 2026, p. 38: securities and accounts'
+        fr: 'Guide fiscal de Lucerne 2026, p. 38 : Titres et avoirs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 38: Wertschriften- und Guthabenverzeichnis'
+        it: 'Guida fiscale di Lucerna 2026, p. 38: titoli e conti'
     help:
       en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. On the return: Wertschriften- und Guthabenverzeichnis (WV).'
       fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Sur la déclaration : Wertschriften- und Guthabenverzeichnis (WV, état des titres et avoirs).'
       de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Auf der Steuererklärung: Wertschriften- und Guthabenverzeichnis (WV).'
       it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Nella dichiarazione: Wertschriften- und Guthabenverzeichnis (WV).'
 
-  # lu-2025-guide-wegleitung p. 41 (Kryptowährungen: in the securities list, at their value on 31
+  # lu-2026-guide-wegleitung p. 41 (Kryptowährungen: in the securities list, at their value on 31
   # December).
   - use: crypto
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=41'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=41'
       label:
-        en: 'Lucerne tax guide 2025, p. 41: cryptocurrencies'
-        fr: 'Guide fiscal de Lucerne 2025, p. 41 : Cryptomonnaies'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 41: Kryptowährungen'
-        it: 'Guida fiscale di Lucerna 2025, p. 41: criptovalute'
+        en: 'Lucerne tax guide 2026, p. 41: cryptocurrencies'
+        fr: 'Guide fiscal de Lucerne 2026, p. 41 : Cryptomonnaies'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 41: Kryptowährungen'
+        it: 'Guida fiscale di Lucerna 2026, p. 41: criptovalute'
 
-  # lu-2025-guide-wegleitung p. 32 (320, Krankheits-, Unfall- und behinderungsbedingte Kosten; 324,
+  # lu-2026-guide-wegleitung p. 32 (320, Krankheits-, Unfall- und behinderungsbedingte Kosten; 324,
   # Freiwillige Zuwendungen), p. 33 (325, politische Parteien), p. 29 (252) and p. 30 (254, 255).
   - use: payments
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=32'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=32'
       label:
-        en: 'Lucerne tax guide 2025, p. 32: medical costs and donations'
-        fr: 'Guide fiscal de Lucerne 2025, p. 32 : Frais de maladie et dons'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 32: Zusätzliche Abzüge'
-        it: 'Guida fiscale di Lucerna 2025, p. 32: spese di malattia e donazioni'
+        en: 'Lucerne tax guide 2026, p. 32: medical costs and donations'
+        fr: 'Guide fiscal de Lucerne 2026, p. 32 : Frais de maladie et dons'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 32: Zusätzliche Abzüge'
+        it: 'Guida fiscale di Lucerna 2026, p. 32: spese di malattia e donazioni'
 
   # What Taxpresso can't prepare for Lucerne yet: property (Ziffer 190, 420, form L), inheritances
   # and gifts, income from abroad, capital benefits from pension schemes (taxed apart, StG § 58).
@@ -1010,145 +1009,145 @@ questions:
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
           }
 
-# The documents, with the page of the Lucerne guide for 2025 (lu-2025-guide-wegleitung p. 37 lists
+# The documents, with the page of the Lucerne guide for 2025 (lu-2026-guide-wegleitung p. 37 lists
 # the attachments).
 requirements:
   - use: salary_certificate
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=21'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=21'
       label:
-        en: 'Lucerne tax guide 2025, p. 21: salaried work'
-        fr: 'Guide fiscal de Lucerne 2025, p. 21 : Activité salariée'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Einkünfte aus unselbständiger Erwerbstätigkeit'
-        it: 'Guida fiscale di Lucerna 2025, p. 21: attività dipendente'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 21'
+        en: 'Lucerne tax guide 2026, p. 21: salaried work'
+        fr: 'Guide fiscal de Lucerne 2026, p. 21 : Activité salariée'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 21: Einkünfte aus unselbständiger Erwerbstätigkeit'
+        it: 'Guida fiscale di Lucerna 2026, p. 21: attività dipendente'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 21'
 
   - use: replacement_income
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=23'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=23'
       label:
-        en: 'Lucerne tax guide 2025, p. 23: daily allowances and unemployment benefits'
-        fr: 'Guide fiscal de Lucerne 2025, p. 23 : Indemnités journalières et de chômage'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 23: Erwerbsausfallentschädigung'
-        it: 'Guida fiscale di Lucerna 2025, p. 23: indennità giornaliere e di disoccupazione'
-    source: 'lu-2025-guide-wegleitung p. 23'
+        en: 'Lucerne tax guide 2026, p. 23: daily allowances and unemployment benefits'
+        fr: 'Guide fiscal de Lucerne 2026, p. 23 : Indemnités journalières et de chômage'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 23: Erwerbsausfallentschädigung'
+        it: 'Guida fiscale di Lucerna 2026, p. 23: indennità giornaliere e di disoccupazione'
+    source: 'lu-2026-guide-wegleitung p. 23'
 
   - use: pension
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=22'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=22'
       label:
-        en: 'Lucerne tax guide 2025, p. 22: pensions'
-        fr: 'Guide fiscal de Lucerne 2025, p. 22 : Rentes'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 22: Einkünfte aus Sozial- und anderen Versicherungen'
-        it: 'Guida fiscale di Lucerna 2025, p. 22: rendite'
-    source: 'lu-2025-guide-wegleitung p. 22'
+        en: 'Lucerne tax guide 2026, p. 22: pensions'
+        fr: 'Guide fiscal de Lucerne 2026, p. 22 : Rentes'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 22: Einkünfte aus Sozial- und anderen Versicherungen'
+        it: 'Guida fiscale di Lucerna 2026, p. 22: rendite'
+    source: 'lu-2026-guide-wegleitung p. 22'
 
   - use: pillar3a
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=30'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=30'
       label:
-        en: 'Lucerne tax guide 2025, p. 30: pillar 3a'
-        fr: 'Guide fiscal de Lucerne 2025, p. 30 : Pilier 3a'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Säule 3a'
-        it: 'Guida fiscale di Lucerna 2025, p. 30: pilastro 3a'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 30'
+        en: 'Lucerne tax guide 2026, p. 30: pillar 3a'
+        fr: 'Guide fiscal de Lucerne 2026, p. 30 : Pilier 3a'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 30: Säule 3a'
+        it: 'Guida fiscale di Lucerna 2026, p. 30: pilastro 3a'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 30'
 
   - use: lpp_buyin
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=31'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=31'
       label:
-        en: 'Lucerne tax guide 2025, p. 31: pension fund buy-ins'
-        fr: 'Guide fiscal de Lucerne 2025, p. 31 : Rachats au 2e pilier'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 31: Beiträge an die 2. Säule'
-        it: 'Guida fiscale di Lucerna 2025, p. 31: riscatti nella cassa pensione'
-    source: 'lu-2025-guide-wegleitung p. 31'
+        en: 'Lucerne tax guide 2026, p. 31: pension fund buy-ins'
+        fr: 'Guide fiscal de Lucerne 2026, p. 31 : Rachats au 2e pilier'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 31: Beiträge an die 2. Säule'
+        it: 'Guida fiscale di Lucerna 2026, p. 31: riscatti nella cassa pensione'
+    source: 'lu-2026-guide-wegleitung p. 31'
 
   - use: health_premiums
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=31'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=31'
       label:
-        en: 'Lucerne tax guide 2025, p. 31: insurance premiums'
-        fr: 'Guide fiscal de Lucerne 2025, p. 31 : Primes d’assurances'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 31: Versicherungsprämien'
-        it: 'Guida fiscale di Lucerna 2025, p. 31: premi assicurativi'
-    source: 'lu-2025-guide-wegleitung p. 31'
+        en: 'Lucerne tax guide 2026, p. 31: insurance premiums'
+        fr: 'Guide fiscal de Lucerne 2026, p. 31 : Primes d’assurances'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 31: Versicherungsprämien'
+        it: 'Guida fiscale di Lucerna 2026, p. 31: premi assicurativi'
+    source: 'lu-2026-guide-wegleitung p. 31'
 
   - use: banks
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=38'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=38'
       label:
-        en: 'Lucerne tax guide 2025, p. 38: securities and accounts'
-        fr: 'Guide fiscal de Lucerne 2025, p. 38 : Titres et avoirs'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 38: Wertschriften- und Guthabenverzeichnis'
-        it: 'Guida fiscale di Lucerna 2025, p. 38: titoli e conti'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 38'
+        en: 'Lucerne tax guide 2026, p. 38: securities and accounts'
+        fr: 'Guide fiscal de Lucerne 2026, p. 38 : Titres et avoirs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 38: Wertschriften- und Guthabenverzeichnis'
+        it: 'Guida fiscale di Lucerna 2026, p. 38: titoli e conti'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 38'
 
   - use: crypto
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=41'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=41'
       label:
-        en: 'Lucerne tax guide 2025, p. 41: cryptocurrencies'
-        fr: 'Guide fiscal de Lucerne 2025, p. 41 : Cryptomonnaies'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 41: Kryptowährungen'
-        it: 'Guida fiscale di Lucerna 2025, p. 41: criptovalute'
-    source: 'lu-2025-guide-wegleitung p. 41'
+        en: 'Lucerne tax guide 2026, p. 41: cryptocurrencies'
+        fr: 'Guide fiscal de Lucerne 2026, p. 41 : Cryptomonnaies'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 41: Kryptowährungen'
+        it: 'Guida fiscale di Lucerna 2026, p. 41: criptovalute'
+    source: 'lu-2026-guide-wegleitung p. 41'
 
   - use: childcare
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=34'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
       label:
-        en: 'Lucerne tax guide 2025, p. 34: childcare by others'
-        fr: 'Guide fiscal de Lucerne 2025, p. 34 : Frais de garde par des tiers'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Fremdbetreuungskosten'
-        it: 'Guida fiscale di Lucerna 2025, p. 34: custodia da parte di terzi'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 34'
+        en: 'Lucerne tax guide 2026, p. 34: childcare by others'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Frais de garde par des tiers'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Fremdbetreuungskosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: custodia da parte di terzi'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 34'
 
   - use: medical
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=32'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=32'
       label:
-        en: 'Lucerne tax guide 2025, p. 32: medical costs'
-        fr: 'Guide fiscal de Lucerne 2025, p. 32 : Frais de maladie et d’accident'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 32: Krankheits- und Unfallkosten'
-        it: 'Guida fiscale di Lucerna 2025, p. 32: spese di malattia'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 32'
+        en: 'Lucerne tax guide 2026, p. 32: medical costs'
+        fr: 'Guide fiscal de Lucerne 2026, p. 32 : Frais de maladie et d’accident'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 32: Krankheits- und Unfallkosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 32: spese di malattia'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 32'
 
   - use: donations
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=32'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=32'
       label:
-        en: 'Lucerne tax guide 2025, p. 32: donations'
-        fr: 'Guide fiscal de Lucerne 2025, p. 32 : Dons'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 32: Freiwillige Zuwendungen'
-        it: 'Guida fiscale di Lucerna 2025, p. 32: donazioni'
-    source: 'lu-2025-guide-wegleitung p. 32'
+        en: 'Lucerne tax guide 2026, p. 32: donations'
+        fr: 'Guide fiscal de Lucerne 2026, p. 32 : Dons'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 32: Freiwillige Zuwendungen'
+        it: 'Guida fiscale di Lucerna 2026, p. 32: donazioni'
+    source: 'lu-2026-guide-wegleitung p. 32'
 
   - use: loan_interest
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=29'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=29'
       label:
-        en: 'Lucerne tax guide 2025, p. 29: debt interest'
-        fr: 'Guide fiscal de Lucerne 2025, p. 29 : Intérêts passifs'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 29: Schuldzinsen'
-        it: 'Guida fiscale di Lucerna 2025, p. 29: interessi passivi'
-    source: 'lu-2025-guide-wegleitung p. 37, p. 29'
+        en: 'Lucerne tax guide 2026, p. 29: debt interest'
+        fr: 'Guide fiscal de Lucerne 2026, p. 29 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
+        it: 'Guida fiscale di Lucerna 2026, p. 29: interessi passivi'
+    source: 'lu-2026-guide-wegleitung p. 37, p. 29'
 
   - use: alimony
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=30'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=30'
       label:
-        en: 'Lucerne tax guide 2025, p. 30: alimony and child support'
-        fr: 'Guide fiscal de Lucerne 2025, p. 30 : Contributions d’entretien'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Unterhaltsbeiträge'
-        it: 'Guida fiscale di Lucerna 2025, p. 30: alimenti e contributi di mantenimento'
-    source: 'lu-2025-guide-wegleitung p. 23, p. 30'
+        en: 'Lucerne tax guide 2026, p. 30: alimony and child support'
+        fr: 'Guide fiscal de Lucerne 2026, p. 30 : Contributions d’entretien'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 30: Unterhaltsbeiträge'
+        it: 'Guida fiscale di Lucerna 2026, p. 30: alimenti e contributi di mantenimento'
+    source: 'lu-2026-guide-wegleitung p. 23, p. 30'
 
   - use: separation_judgment
     learnMore:
-      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf#page=7'
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=7'
       label:
-        en: 'Lucerne tax guide 2025, p. 7: marriage, divorce or separation'
-        fr: 'Guide fiscal de Lucerne 2025, p. 7 : Mariage, divorce ou séparation'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 7: Heirat, Scheidung oder Trennung'
-        it: 'Guida fiscale di Lucerna 2025, p. 7: matrimonio, divorzio o separazione'
-    source: 'lu-2025-guide-wegleitung p. 7, p. 20'
+        en: 'Lucerne tax guide 2026, p. 7: marriage, divorce or separation'
+        fr: 'Guide fiscal de Lucerne 2026, p. 7 : Mariage, divorce ou séparation'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 7: Heirat, Scheidung oder Trennung'
+        it: 'Guida fiscale di Lucerna 2026, p. 7: matrimonio, divorzio o separazione'
+    source: 'lu-2026-guide-wegleitung p. 7, p. 20'

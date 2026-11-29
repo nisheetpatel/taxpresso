@@ -4,8 +4,7 @@
 // - lu-2026-tariff-tariftabellen-abzuege p. 2: the canton's table of the indexed deductions 2026;
 // - lu-2026-deductions-abzuege-auf-einen-blick: the one-page overview, by Ziffer of the return;
 // - lu-2026-deductions-steuerbuch-band1: the Luzerner Steuerbuch, Stand 1 January 2026;
-// - lu-2026-guide-wegleitung-unterjaehrig: the 2026 guide for a tax liability ending during the
-//   year (the regular 2026 guide is not published; this edition prints the 2026 amounts).
+// - lu-2026-guide-wegleitung: the 2026 guide, by page (the same pages as the 2025 guide's).
 // Pillar 3a: the federal limits (StG § 40 Abs. 1 lit. e), from packages/rules-ch, which the guide
 // prints (test/sources.test.ts checks they agree).
 import { ifdParamsFor } from '@taxpresso/rules-ch';
@@ -16,7 +15,7 @@ const STV = 'lu-2026-law-steuerverordnung';
 const TABLE = 'lu-2026-tariff-tariftabellen-abzuege p. 2';
 const GLANCE = 'lu-2026-deductions-abzuege-auf-einen-blick p. 1';
 const BOOK = 'lu-2026-deductions-steuerbuch-band1';
-const GUIDE = 'lu-2026-guide-wegleitung-unterjaehrig';
+const GUIDE = 'lu-2026-guide-wegleitung';
 
 export const AMOUNTS_2026: LuAmounts = {
   commuteMax: {
