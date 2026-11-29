@@ -5751,6 +5751,19 @@
     "retrieved_at": "2026-10-14T02:47:05.938Z",
     "status": "ok"
   },
+  "fr-2026-communal-coefficients-scom": {
+    "url": "https://www.fr.ch/diaf/scom/statistiques-financieres-des-collectivites-perequation",
+    "final_url": "https://www.fr.ch/cafcom/print/xls?rapport=coefficients_et_taux_impots&year=2026&entityType=COMMUNE",
+    "file": "fr/files/fr-2026-communal-coefficients-scom.xlsx",
+    "bytes": 16307,
+    "sha256": null,
+    "content_sha256": "13d741e411dd288ec05554cb4d2fc34eaa25927a3be17dcd7f8f13b9f208b7ce",
+    "content_sha256_of": "the lines '<N° OFS>;<column C coefficient with two decimals>' of the 119 communes, sorted, joined with a line feed (scripts/fr-communes.mjs)",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "retrieved_at": "2026-11-29T00:42:45.000Z",
+    "status": "ok",
+    "manual": "Saved by hand from a browser: the canton builds the export anew on every request (no stable sha256), and its link answers 404 outside the browser session that submitted the report's form. See the manifest entry."
+  },
   "fr-2025-parish-coefficients-catholic": {
     "url": "https://www.fr.ch/document/570376",
     "final_url": "https://www.fr.ch/sites/default/files/2025-09/coefficients-paroisses-catholiques-2025.pdf?v=1757923932",

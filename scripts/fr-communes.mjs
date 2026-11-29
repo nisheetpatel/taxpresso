@@ -6,8 +6,8 @@
 // al. 3), and the Roman Catholic and Evangelical Reformed parishes that cover it, each with its
 // coefficients on income and on wealth. Percentages are stored in hundredths (74.3 -> 7430).
 //
-// Inputs, downloaded by scripts/fetch-sources.mjs into docs/sources/fr/files (each sha256 must
-// match docs/sources/lock.json):
+// Inputs, in docs/sources/fr/files, downloaded by scripts/fetch-sources.mjs (each sha256 must match
+// docs/sources/lock.json) but for the 2026 report, saved by hand:
 // - 2025: fr-2025-communal-coefficients-opendata.csv (open data export of dataset
 //   18_03_coefficients for 2025: annee;commune;commune_id;district;coefficients;valeur;unite, five
 //   rows per commune; the one read is "Impôt sur le revenu et la fortune, en % de l’impôt cantonal
@@ -17,12 +17,23 @@
 //   number: their communes are matched to the CSV's by name (a bilingual name such as
 //   "Murten / Morat" matches either part), and every commune must be found in both. Their text is
 //   read with unpdf (packages/intake's dependency).
-// - 2026: fr-2026-parish-coefficients-catholic-opendata.csv and
+// - 2026: fr-2026-communal-coefficients-scom.xlsx, the Service des communes' report "Coefficients et
+//   taux d’impôts" for the communes and 2026 (its Excel export: one sheet, per district a title row,
+//   then per commune A N° OFS, B Commune, C "Impôt sur le revenu et la fortune, en % de l'impôt
+//   cantonal de base", then four other rates), read without a dependency (the same ZIP and sheet
+//   reading as scripts/be-communes.mjs). The canton builds this export anew on every request, so its
+//   bytes, and their sha256, change each time, and its link only answers inside a browser session
+//   that submitted the report's form: scripts/fetch-sources.mjs can't download it (its manifest
+//   entry says "fetch": "manual" and how to get it by hand). Instead of the file's sha256, the script
+//   checks a fingerprint of its content against docs/sources/lock.json ("content_sha256": the sha256
+//   of the lines "<OFS>;<coefficient with two decimals>", sorted, joined with "\n").
+//   With it, fr-2026-parish-coefficients-catholic-opendata.csv and
 //   fr-2026-parish-coefficients-reformed-opendata.csv (open data exports for 2026, with commune_id),
-//   which also give the communes of 2026 (Fétigny-Ménières appears in place of Fétigny and
-//   Ménières; Ulmiz is not listed any more). No document of the sources library gives the communal coefficients for 2026:
-//   the open data dataset of communal coefficients stops at 2025. Each 2026 commune's rate is null,
-//   and the engine does not compute the tax for 2026 until a table is published and added here.
+//   which give the communes of 2026 with their parishes (Fétigny-Ménières appears in place of
+//   Fétigny and Ménières, merged on 1 January 2026; Ulmiz, merged into Gurmels, is not listed any
+//   more). Every commune of the parish tables must have a coefficient in the report, and every
+//   commune of the report must be in the parish tables: the script fails otherwise, so no commune
+//   reaches the engine without its coefficient.
 //
 // Usage:
 //   node scripts/fr-communes.mjs              every year in YEARS
@@ -35,11 +46,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import * as prettier from 'prettier';
 
 const YEARS = [2025, 2026];
 const COMMUNAL_2025 = 'fr-2025-communal-coefficients-opendata';
 const COMMUNAL_COEFFICIENT = 'Impôt sur le revenu et la fortune, en % de l’impôt cantonal de base';
+const COMMUNAL_2026 = 'fr-2026-communal-coefficients-scom';
+/** The report's own wording of the same coefficient (column C), with a straight apostrophe. */
+const COMMUNAL_COEFFICIENT_SCOM =
+  "Impôt sur le revenu et la fortune, en % de l'impôt cantonal de base";
 const PARISH_PDF = {
   catholic: 'fr-2025-parish-coefficients-catholic',
   reformed: 'fr-2025-parish-coefficients-reformed',
@@ -66,6 +82,133 @@ async function verified(id, ext, lock) {
     );
   }
   return buf;
+}
+
+/**
+ * A file the fetch script can't download and whose bytes change on every export (the 2026 SCom
+ * report): read without the sha256 check; its content is checked against the lock's
+ * "content_sha256" once read (contentFingerprint).
+ */
+async function savedByHand(id, ext, lock) {
+  const file = path.join(filesDir, `${id}.${ext}`);
+  const buf = await readFile(file).catch(() => {
+    throw new Error(
+      `${id}: not in docs/sources/fr/files. Save it by hand, as its entry in docs/sources/fr/manifest.json says.`,
+    );
+  });
+  if (lock[id]?.status !== 'ok' || !/^[0-9a-f]{64}$/.test(lock[id].content_sha256 ?? '')) {
+    throw new Error(`${id}: no content_sha256 in docs/sources/lock.json.`);
+  }
+  return buf;
+}
+
+/** Every entry of a ZIP archive (stored or deflated), by name (as in scripts/be-communes.mjs). */
+function unzip(buf, id) {
+  const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (eocd < 0) throw new Error(`${id}: not a ZIP file.`);
+  const count = buf.readUInt16LE(eocd + 10);
+  let p = buf.readUInt32LE(eocd + 16);
+  const files = new Map();
+  for (let i = 0; i < count; i++) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error(`${id}: broken ZIP directory.`);
+    const method = buf.readUInt16LE(p + 10);
+    const compressed = buf.readUInt32LE(p + 20);
+    const size = buf.readUInt32LE(p + 24);
+    const nameLength = buf.readUInt16LE(p + 28);
+    const offset = buf.readUInt32LE(p + 42);
+    const name = buf.toString('utf8', p + 46, p + 46 + nameLength);
+    p += 46 + nameLength + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
+    if (buf.readUInt32LE(offset) !== 0x04034b50)
+      throw new Error(`${id}: broken ZIP entry ${name}.`);
+    const start = offset + 30 + buf.readUInt16LE(offset + 26) + buf.readUInt16LE(offset + 28);
+    const raw = buf.subarray(start, start + compressed);
+    const data = method === 8 ? inflateRawSync(raw) : method === 0 ? raw : undefined;
+    if (!data || data.length !== size) throw new Error(`${id}: unreadable ZIP entry ${name}.`);
+    files.set(name, data.toString('utf8'));
+  }
+  return files;
+}
+
+const decode = (s) =>
+  s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+
+/** The workbook's only sheet as rows of { column letter: text }, shared strings resolved. */
+function onlySheetRows(files, id) {
+  const wb = files.get('xl/workbook.xml');
+  const sheets = [...(wb ?? '').matchAll(/<sheet [^>]*r:id="(rId\d+)"/g)];
+  if (sheets.length !== 1) throw new Error(`${id}: ${sheets.length} sheets, not one.`);
+  const rid = sheets[0][1];
+  const target = [...files.get('xl/_rels/workbook.xml.rels').matchAll(/<Relationship [^>]*>/g)]
+    .map((m) => m[0])
+    .find((r) => r.includes(`Id="${rid}"`))
+    ?.match(/Target="([^"]+)"/)?.[1];
+  const sheet = target && files.get(`xl/${target.replace(/^\/?xl\//, '')}`);
+  if (!sheet) throw new Error(`${id}: no sheet data.`);
+  const strings = [...files.get('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(
+    (m) => decode([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join('')),
+  );
+  const rows = new Map();
+  for (const row of sheet.matchAll(/<row [^>]*r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)) {
+    const cells = {};
+    for (const c of row[2].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const v = /<v>([\s\S]*?)<\/v>/.exec(c[3] ?? '')?.[1];
+      if (v === undefined) continue;
+      cells[c[1]] = (/t="s"/.test(c[2]) ? strings[Number(v)] : decode(v)).trim();
+    }
+    rows.set(Number(row[1]), cells);
+  }
+  return rows;
+}
+
+/**
+ * The 2026 communal coefficients from the SCom report: Map BFS -> { name, district, rate }. The
+ * title rows must say 2026 and the coefficient's column must be the income and wealth one.
+ */
+function communal2026(rows) {
+  const id = COMMUNAL_2026;
+  const sorted = [...rows.entries()].sort((a, b) => a[0] - b[0]);
+  const titles = sorted.slice(0, 3).map(([, cells]) => cells.C);
+  if (titles[0] !== 'Statistiques 2026' || titles[2] !== 'Coefficients et taux d’impôts')
+    throw new Error(`${id}: title rows ${JSON.stringify(titles)}.`);
+  const header = sorted.findIndex(([, cells]) => cells.C === COMMUNAL_COEFFICIENT_SCOM);
+  if (header < 0) throw new Error(`${id}: no column "${COMMUNAL_COEFFICIENT_SCOM}".`);
+  const communes = new Map();
+  let district;
+  for (const [n, cells] of sorted.slice(header + 1)) {
+    const where = `${id} row ${n}`;
+    if (cells.A === undefined) {
+      if (cells.B && cells.C === undefined) district = cells.B;
+      else if (Object.keys(cells).length) throw new Error(`${where}: ${JSON.stringify(cells)}.`);
+      continue;
+    }
+    const bfs = Number(cells.A);
+    if (!Number.isInteger(bfs) || bfs < 2000 || bfs > 2400)
+      throw new Error(`${where}: N° OFS ${cells.A}.`);
+    if (!district) throw new Error(`${where}: a commune before any district.`);
+    if (communes.has(bfs)) throw new Error(`${id}: commune ${bfs} twice.`);
+    communes.set(bfs, {
+      name: cells.B,
+      district,
+      rate: hundredths(String(cells.C ?? ''), `${where} (${cells.B})`),
+    });
+  }
+  if (communes.size < 100) throw new Error(`${id}: only ${communes.size} communes read.`);
+  return communes;
+}
+
+/** sha256 of "<OFS>;<coefficient, two decimals>" per commune, sorted, joined with "\n". */
+function contentFingerprint(communes) {
+  const lines = [...communes.entries()]
+    .map(([bfs, c]) => `${bfs};${(c.rate / 100).toFixed(2)}`)
+    .sort();
+  return createHash('sha256').update(lines.join('\n')).digest('hex');
 }
 
 /** A semicolon CSV with a header row (no quoted semicolons in these exports), BOM dropped. */
@@ -226,6 +369,16 @@ async function year2025(lock, pdfjs) {
 }
 
 async function year2026(lock) {
+  const id2026 = COMMUNAL_2026;
+  const report = communal2026(
+    onlySheetRows(unzip(await savedByHand(id2026, 'xlsx', lock), id2026), id2026),
+  );
+  const fingerprint = contentFingerprint(report);
+  if (fingerprint !== lock[id2026].content_sha256) {
+    throw new Error(
+      `${id2026}: its content differs from docs/sources/lock.json (content_sha256 ${fingerprint}). Check what changed before re-locking.`,
+    );
+  }
   const communes = new Map();
   for (const [confession, id] of Object.entries(PARISH_CSV)) {
     const seen = new Set();
@@ -240,11 +393,16 @@ async function year2026(lock) {
       if (!commune) {
         if (confession !== 'catholic')
           throw new Error(`${where}: commune ${bfs} not in ${PARISH_CSV.catholic}.`);
+        const coefficient = report.get(bfs);
+        if (!coefficient)
+          throw new Error(
+            `${where}: commune ${bfs} (${r.commune}) has no coefficient in ${id2026}.`,
+          );
         commune = {
           bfs,
           name: r.commune.trim(),
           district: r.district.trim(),
-          rate: null,
+          rate: coefficient.rate,
           catholic: [],
           reformed: [],
         };
@@ -266,10 +424,20 @@ async function year2026(lock) {
       throw new Error(`${id}: ${seen.size} communes, not ${communes.size}.`);
   }
   if (communes.size < 100) throw new Error(`2026: only ${communes.size} communes read.`);
+  for (const [bfs, c] of report) {
+    const commune = communes.get(bfs);
+    if (!commune)
+      throw new Error(`${id2026}: commune ${bfs} (${c.name}) is not in ${PARISH_CSV.catholic}.`);
+    if (fold(commune.name) !== fold(c.name) || fold(commune.district) !== fold(c.district))
+      throw new Error(
+        `${id2026}: ${c.name} (${c.district}) differs from ${commune.name} (${commune.district}).`,
+      );
+  }
   const list = [...communes.values()].sort((a, b) => a.bfs - b.bfs);
   const source =
+    `${id2026} (sheet Worksheet, column C "${COMMUNAL_COEFFICIENT_SCOM}", by N° OFS in column A); ` +
     `${PARISH_CSV.catholic} (columns commune_id, commune, district, paroisse_catholique, coefficient_impot_revenu, coefficient_impot_fortune); ` +
-    `${PARISH_CSV.reformed} (the same, paroisse_reformee); no communal coefficient for 2026 in the sources library`;
+    `${PARISH_CSV.reformed} (the same, paroisse_reformee); fr-na-law-lico art. 3 al. 3, art. 4 al. 1 and 3 (p. 2)`;
   return { list, source };
 }
 
@@ -277,8 +445,8 @@ function source(year, { list, source: cited }) {
   return (
     `// Fribourg's communes for tax year ${year}: the federal number (BFS), the name and district, the\n` +
     `// communal coefficient on the income and wealth tax in hundredths of a percent of the cantonal\n` +
-    `// base tax (74.3 % -> 7430; null: not published for the year), and the Roman Catholic and\n` +
-    `// Evangelical Reformed parishes with their coefficients on income and on wealth.\n` +
+    `// base tax (74.3 % -> 7430), and the Roman Catholic and Evangelical Reformed parishes with their\n` +
+    `// coefficients on income and on wealth.\n` +
     `// Generated by scripts/fr-communes.mjs; do not edit, re-run the script.\n` +
     `import type { Cited } from '@taxpresso/rules-ch';\n` +
     `import type { FrCommune } from '../communes.js';\n\n` +

@@ -12,6 +12,10 @@
 //                                                  whose content changed since lock.json
 //   node scripts/fetch-sources.mjs --dir <path>    use another sources folder (tests)
 //
+// An entry with "fetch": "manual" is never downloaded: its file can only be saved by hand from a
+// browser (its manifest notes say how), and its lock entry is written by hand too. The script only
+// says when such a file is missing.
+//
 // Node 18+ only, no dependencies. Exits 1 if any core document fails.
 
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
@@ -93,7 +97,7 @@ async function main() {
     (e) => (!cantons || cantons.includes(e.canton)) && (!coreOnly || e.priority === 'core'),
   );
 
-  const results = { ok: 0, skipped: 0, changed: [], failed: [] };
+  const results = { ok: 0, skipped: 0, changed: [], failed: [], manual: [] };
   const queue = [...entries];
 
   async function worker() {
@@ -102,6 +106,11 @@ async function main() {
       const file = path.join(dir, `${e.id}.${e.format}`);
       const rel = path.relative(srcDir, file);
 
+      if (e.fetch === 'manual') {
+        if (!(await exists(file))) results.manual.push(`${e.id}: save ${rel} by hand (see its manifest notes)`);
+        results.skipped++;
+        continue;
+      }
       if (!force && !checkOnly && lock[e.id]?.status === 'ok' && (await exists(file))) {
         results.skipped++;
         continue;
@@ -143,6 +152,9 @@ async function main() {
   if (!checkOnly) await writeFile(lockPath, JSON.stringify(lock, null, 2) + '\n');
 
   console.log(`\n${results.ok} ok, ${results.skipped} already present, ${results.failed.length} failed`);
+  if (results.manual.length) {
+    console.log(`\nNot downloadable, missing:\n  ${results.manual.join('\n  ')}`);
+  }
   if (results.changed.length) {
     console.log(`\nChanged since last download (re-check rules that cite them):\n  ${results.changed.join('\n  ')}`);
   }

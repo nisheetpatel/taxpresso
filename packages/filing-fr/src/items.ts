@@ -1,8 +1,7 @@
 // The values to type on the Fribourg return, from Fribourg's engine (@taxpresso/rules-fr): every line
 // of the return it computes, deductions as positive amounts, each person's on their part; the totals
 // of annex 01 and annex 02, which carry to 3.210 and 4.210; the net income (4.910), the income after
-// the social deductions and the net wealth (6.910), and the taxable income and wealth (7.910). From
-// the return's lines (`form`), so also in 2026, whose taxes wait for the communal coefficients. In
+// the social deductions and the net wealth (6.910), and the taxable income and wealth (7.910). In
 // whole francs. The return has no federal part: the tax office derives the federal tax, so no value
 // of it is typed. Pure: the copy panel (@taxpresso/filing-ge, buildCopyPanel) places them on the form
 // map (./form-map.ts).

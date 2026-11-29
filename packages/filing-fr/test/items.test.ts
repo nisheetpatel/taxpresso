@@ -1,10 +1,9 @@
 // The values to type on the Fribourg return, from Fribourg's engine, laid out by the shared copy
 // panel: every value finds its line, each person's on their part, the annexes' totals carry to 3.210
-// and 4.210, and 2026's lines show though its taxes wait for the communal coefficients. Synthetic
-// households only.
+// and 4.210, in 2025 and in 2026. Synthetic households only.
 import { buildCopyPanel, type CopyRow } from '@taxpresso/filing-ge';
 import type { HouseholdInput } from '@taxpresso/rules-ch';
-import { NOTE, rules, type FribourgCantonal } from '@taxpresso/rules-fr';
+import { rules, type FribourgCantonal } from '@taxpresso/rules-fr';
 import { describe, expect, it } from 'vitest';
 import {
   filing,
@@ -110,10 +109,10 @@ describe('the values to type on the Fribourg return', () => {
     ]);
   });
 
-  it('2026: the lines of the return though the taxes wait for the communal coefficients', () => {
+  it('2026: the lines of the return, with the taxes, flagged provisional', () => {
     const { result, built, row } = panel({ ...BERSET, taxYear: 2026 });
-    expect(result.icc).toBeNull();
-    expect(result.unsupported).toEqual([NOTE.communes2026]);
+    expect(result.icc).not.toBeNull();
+    expect(result.unsupported).toEqual([]);
     expect(built.unplaced).toEqual([]);
     expect(built.provisional).toBe(true);
     expect(copies(row('V', '1.110'))).toEqual(['83720', '37810']);

@@ -2,9 +2,8 @@
 // Tax years 2025 and 2026: the income and wealth scales (LICD art. 37 and 62, the SCC's tariffs),
 // the cantonal coefficients (the annual coefficient laws), the deduction amounts (the LICD, two
 // ordinances, the 2025 guide) and the communes with their communal and parish coefficients (the
-// canton's tables). The communal coefficients of 2026 are not in any document of the sources library:
-// each 2026 commune's rate is null, and the engine says so instead of computing (./compute.ts). Any
-// other year fails closed.
+// canton's tables: for 2026, the Service des communes' report of communal coefficients and the
+// parish open data). Any other year fails closed.
 import type { BracketScale, Cited } from '@taxpresso/rules-ch';
 import { AMOUNTS_2025 } from './2025/amounts.js';
 import { COMMUNES_2025 } from './2025/communes.js';

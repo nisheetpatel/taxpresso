@@ -56,7 +56,6 @@ const LABEL = {
 function lines(r: FrTaxResult): ViewLine[] {
   const out: ViewLine[] = [];
   const i = r.icc;
-  const f = r.form;
   if (i) {
     const x = i.taxes;
     out.push(
@@ -78,18 +77,6 @@ function lines(r: FrTaxResult): ViewLine[] {
       ...(x.churchIncome ? [{ id: 'icc.churchIncome', line: x.churchIncome }] : []),
       ...(x.churchWealth ? [{ id: 'icc.churchWealth', line: x.churchWealth }] : []),
       { id: 'icc.total', line: x.total },
-    );
-  } else if (f) {
-    // The return's lines without the taxes (2026, no communal coefficients yet).
-    out.push(
-      { id: 'form.grossIncome', line: f.grossIncome },
-      { id: 'form.netIncome', line: f.netIncome },
-      { id: 'form.incomeAfterCosts', line: f.incomeAfterCosts },
-      { id: 'form.socialIncome', line: f.socialIncome },
-      { id: 'form.taxableIncome', line: f.taxableIncome },
-      { id: 'form.wealth.grossWealth', line: f.wealth.grossWealth },
-      { id: 'form.wealth.netWealth', line: f.wealth.netWealth },
-      { id: 'form.wealth.taxableWealth', line: f.wealth.taxableWealth },
     );
   }
   const d = r.ifd;
@@ -113,11 +100,7 @@ export const view: ResultView<FrTaxResult> = {
   preview: true,
   german: true,
   where: (r) =>
-    `canton of Fribourg, commune ${r.commune.name} (BFS ${r.commune.bfs}; ${
-      r.commune.rate === null
-        ? `its communal coefficient for ${r.taxYear} is not published yet`
-        : `communal coefficient ${pc(r.commune.rate, 'en')} of the cantonal base tax`
-    })`,
+    `canton of Fribourg, commune ${r.commune.name} (BFS ${r.commune.bfs}; communal coefficient ${pc(r.commune.rate, 'en')} of the cantonal base tax)`,
   previewNote: "Fribourg is a preview: the rules the documents don't spell out are listed below.",
   cantonal(icc) {
     const x = icc.taxes;

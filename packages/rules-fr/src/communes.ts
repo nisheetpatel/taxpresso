@@ -28,9 +28,10 @@ export interface FrCommune {
   district: string;
   /**
    * The communal coefficient on income and wealth, in hundredths of a percent of the cantonal base
-   * tax (74.3 % -> 7430); null when no document gives it for the year.
+   * tax (74.3 % -> 7430). Every commune of a year has one: scripts/fr-communes.mjs fails when the
+   * canton's table lacks a commune, so the engine never meets a commune without its coefficient.
    */
-  rate: number | null;
+  rate: number;
   catholic: readonly FrParish[];
   reformed: readonly FrParish[];
 }

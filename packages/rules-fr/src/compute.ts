@@ -4,8 +4,7 @@
 // here (household figures to the lines of the return, every cap, floor, threshold and taper of the
 // Fribourg documents, in the order of the guide's codes, with the limits each applied for the final
 // check), second stage in ./assess.ts (lines to taxes). The same two stages, with the same names, as
-// packages/rules-vd, rules-zh and rules-be. Tax year 2026 has no communal coefficients yet: its
-// lines are computed (the values to type), its taxes are not.
+// packages/rules-vd, rules-zh and rules-be.
 import {
   answered,
   chf,
@@ -19,15 +18,7 @@ import {
   type Amount,
   type LimitApplied,
 } from '@taxpresso/rules-ch';
-import {
-  assess,
-  communeOf,
-  communeRef,
-  formLines,
-  FrInputError,
-  FrUnsupported,
-  subtotals,
-} from './assess.js';
+import { assess, communeOf, communeRef, FrInputError, FrUnsupported, subtotals } from './assess.js';
 import { parishOf, type FrParish } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { federalLines, federalReturn, type FederalChild } from './ifd.js';
@@ -52,7 +43,6 @@ import type {
   ChildInput,
   EmploymentInput,
   FrEngineInput,
-  FrReturnLines,
   FrTaxResult,
   Item,
   ItemPerson,
@@ -575,7 +565,8 @@ function churchOf(
 export function computeReturn(input: FrEngineInput): FrTaxResult {
   const P = frParamsFor(input.taxYear);
   const A = P.amounts;
-  const commune = communeOf(input.taxYear, input.commune);
+  // An unknown commune fails first.
+  const ref = communeRef(input.taxYear, input.commune);
   const notes = new Notes();
   const couple = input.civilStatus === 'married';
   const people = [...input.people].sort((a, b) => a.id.localeCompare(b.id));
@@ -587,10 +578,6 @@ export function computeReturn(input: FrEngineInput): FrTaxResult {
     throw new FrInputError('each person once');
   }
   const hh = input.household ?? {};
-  // Tax year 2026: no communal coefficients yet. The lines of the return are computed (the values
-  // to type), the taxes are not: the result says why, first.
-  const noRate = commune.rate === null;
-  if (noRate) notes.add(notes.unsupported, NOTE.communes2026);
   if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   notes.add(notes.assumptions, NOTE.wholeYear);
   notes.add(notes.assumptions, NOTE.healthFlat);
@@ -599,9 +586,7 @@ export function computeReturn(input: FrEngineInput): FrTaxResult {
 
   const ownChildren = withHouseholdChildcare(input, A, couple, notes);
   const fam = familyOf({ ...input, children: ownChildren }, couple, notes);
-  // The church tax only where a tax is computed (2026 has none yet).
-  const parish = noRate ? undefined : churchOf(input, couple, notes);
-  const ref = communeRef(input.taxYear, input.commune);
+  const parish = churchOf(input, couple, notes);
   const early = (): FrTaxResult => ({
     canton: 'FR',
     taxYear: input.taxYear,
@@ -621,8 +606,8 @@ export function computeReturn(input: FrEngineInput): FrTaxResult {
     limits: [],
   });
   // Something every line rests on is missing or not supported (a question about the family or the
-  // church, self-employment): the result says that first, with the 2026 coefficients if missing.
-  if (notes.unsupported.length > (noRate ? 1 : 0)) return early();
+  // church, self-employment): the result says that first.
+  if (notes.unsupported.length) return early();
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes));
@@ -1074,24 +1059,20 @@ export function computeReturn(input: FrEngineInput): FrTaxResult {
     assumptions: notes.assumptions,
     notCounted: notes.notCounted,
   };
-  const unsupported = (form: FrReturnLines | null = null): FrTaxResult => ({
+  const unsupported = (): FrTaxResult => ({
     ...base,
     unsupported: notes.unsupported,
     icc: null,
     ifd: null,
-    form,
+    form: null,
     total: null,
-    unverifiedRules: form ? notes.unverified : [],
-    limits: form ? notes.limits : [],
+    unverifiedRules: [],
+    limits: [],
   });
 
   // In the order of the codes, person 1 before person 2 (the sort is stable).
   items.sort((x, y) => x.code.localeCompare(y.code));
   wealthItems.sort((x, y) => x.code.localeCompare(y.code));
-  // Only the 2026 coefficients are missing: the lines of the return, without the taxes.
-  if (noRate && notes.unsupported.length === 1) {
-    return unsupported(formLines({ incomeItems: items, wealthItems }));
-  }
   if (notes.unsupported.length) return unsupported();
   try {
     const icc = assess({

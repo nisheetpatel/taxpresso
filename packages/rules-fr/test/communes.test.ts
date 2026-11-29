@@ -1,8 +1,8 @@
 // The communal and parish coefficients, generated from the official tables by
 // scripts/fr-communes.mjs (--check compares them with the files). Spot values read in
 // fr-2025-communal-coefficients-opendata, fr-2025-parish-coefficients-catholic and -reformed (the
-// SCC's PDFs, état au 1er août 2025), and fr-2026-parish-coefficients-catholic-opendata and
-// -reformed-opendata.
+// SCC's PDFs, état au 1er août 2025), fr-2026-communal-coefficients-scom (the Service des communes'
+// report, column C) and fr-2026-parish-coefficients-catholic-opendata and -reformed-opendata.
 import { describe, expect, it } from 'vitest';
 import { communeByRef, communesFor, foldName, parishOf } from '../src/index.js';
 
@@ -30,12 +30,17 @@ describe('communes', () => {
     });
   }
 
-  it('2025: the communal coefficient of every commune, at most 125 % (LICo art. 4)', () => {
-    for (const c of communesFor(2025).value) {
-      expect(Number.isInteger(c.rate), c.name).toBe(true);
-      expect(c.rate, c.name).toBeGreaterThan(0);
-      expect(c.rate, c.name).toBeLessThanOrEqual(12_500);
-    }
+  for (const year of [2025, 2026]) {
+    it(`${year}: the communal coefficient of every commune, at most 125 % (LICo art. 4)`, () => {
+      for (const c of communesFor(year).value) {
+        expect(Number.isInteger(c.rate), c.name).toBe(true);
+        expect(c.rate, c.name).toBeGreaterThan(0);
+        expect(c.rate, c.name).toBeLessThanOrEqual(12_500);
+      }
+    });
+  }
+
+  it('2025: spot values', () => {
     const rate = (name: string) => communeByRef(2025, name)?.rate;
     expect(rate('Fribourg')).toBe(8_000);
     expect(rate('Bulle')).toBe(7_430);
@@ -47,10 +52,25 @@ describe('communes', () => {
     expect(rate('Jaun')).toBe(10_000);
   });
 
-  it('2026: the communes of the parish tables, without a communal coefficient', () => {
-    const all = communesFor(2026).value;
-    expect(all.every((c) => c.rate === null)).toBe(true);
+  it('2026: spot values, the same as 2025 or changed', () => {
+    const rate = (name: string) => communeByRef(2026, name)?.rate;
+    expect(rate('Fribourg')).toBe(8_000);
+    expect(rate('Bulle')).toBe(7_430);
+    expect(rate('Murten')).toBe(6_200);
+    expect(rate('Villars-sur-Glâne')).toBe(6_390);
+    expect(rate('Düdingen')).toBe(8_200);
+    expect(rate('Delley-Portalban')).toBe(4_990);
+    // Changed from 2025: Lully 80 % to 85 %, Ursy 77 % to 89 %, Muntelier 58 % to 55 %.
+    expect(rate('Lully (FR)')).toBe(8_500);
+    expect(rate('Ursy')).toBe(8_900);
+    expect(rate('Muntelier')).toBe(5_500);
+    expect(communeByRef(2025, 'Ursy')?.rate).toBe(7_700);
+  });
+
+  it('2026: the mergers of 1 January 2026, Fétigny-Ménières and Ulmiz into Gurmels', () => {
     expect(communeByRef(2026, 2056)?.name).toBe('Fétigny-Ménières');
+    expect(communeByRef(2026, 2056)?.rate).toBe(8_600);
+    expect(communeByRef(2026, 'Gurmels')?.rate).toBe(8_000);
     expect(communeByRef(2026, 'Fétigny')).toBeUndefined();
     expect(communeByRef(2026, 'Ménières')).toBeUndefined();
     expect(communeByRef(2026, 'Ulmiz')).toBeUndefined();
