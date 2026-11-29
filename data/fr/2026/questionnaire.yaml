@@ -19,8 +19,7 @@
 # Wording and documents follow the Fribourg guide for 2025 (Instructions générales, the latest
 # published): the 2026 guide is not published yet (docs/sources/fr/NOTES.md, Gaps). "p." is the page
 # of the PDF file, as in the links; the guide prints one less. Tax year 2026's communal coefficients
-# are not published either: the questions, documents and values to type work, the tax waits for them
-# (packages/rules-fr, NOTE.communes2026).
+# come from the Service des communes' report (fr-2026-communal-coefficients-scom).
 #
 # Fribourg is bilingual: the guide in the library is the French one, so the official terms are its
 # French ones, next to the gloss in English and German. German: informal "du", Swiss spelling (ss).
@@ -312,7 +311,8 @@ questions:
   # The commune taxes with its coefficient, the same on income and wealth, in percent of the cantonal
   # base tax (fr-na-law-lico art. 3 al. 3, art. 4 al. 3, p. 2). The list is Fribourg's 2026 communes
   # by their federal number (packages/rules-fr, communeOptions(2026), from the canton's 2026 parish
-  # tables, which give each commune's number). Their 2026 coefficients are not published yet.
+  # tables, which give each commune's number), each with its 2026 coefficient (the Service des
+  # communes' report, fr-2026-communal-coefficients-scom).
   - id: commune
     key: profile.commune
     group: basics

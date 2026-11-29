@@ -1699,6 +1699,23 @@
       "notes": "Amending act, not the consolidated text. Subject to optional referendum; entry into force set by the Conseil d'Etat, no later than 1 January 2026. Status not confirmed."
     },
     {
+      "id": "fr-2026-communal-coefficients-scom",
+      "canton": "FR",
+      "doc_type": "communal_rates",
+      "title": "Coefficients et taux d'impôts 2026, communes (rapport Excel du Service des communes)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/diaf/scom/statistiques-financieres-des-collectivites-perequation",
+      "format": "xlsx",
+      "publisher": "Service des communes (SCom), DIAF, canton de Fribourg",
+      "published": null,
+      "verified_on": "2026-11-29",
+      "priority": "core",
+      "fetch": "manual",
+      "why_needed": "The communal coefficient on income and wealth of every Fribourg commune for tax year 2026 (column C, Impôt sur le revenu et la fortune, en % de l'impôt cantonal de base), by N° OFS: the communal tax of 2026.",
+      "notes": "Not downloadable by scripts/fetch-sources.mjs, which skips it (fetch: manual). Get it by hand in a browser: on the url above, open the report Coefficients et taux d'impôts, choose the collectivity type Communes and the year 2026, submit, then click Rapport Excel (https://www.fr.ch/cafcom/print/xls?rapport=coefficients_et_taux_impots&year=2026&entityType=COMMUNE, which answers 404 outside the browser session that submitted the form). Save it as fr/files/fr-2026-communal-coefficients-scom.xlsx. The canton builds the export anew on every request, so it has no stable sha256: lock.json records a content_sha256 instead (the sorted lines N° OFS;coefficient with two decimals), which scripts/fr-communes.mjs checks. One sheet: the title rows Statistiques 2026 and Coefficients et taux d'impôts, then per district its communes, columns A N° OFS, B Commune, C the income and wealth coefficient, then the rates of inheritance and gift tax, profit and capital tax, property transfer duties and property tax. 119 communes, Fétigny-Ménières (OFS 2056) included and Ulmiz (merged into Gurmels) not listed, as in the 2026 parish open data. The form offered the years 2020 to 2027 on 2026-11-29. Saved 2026-11-29, 16,307 bytes."
+    },
+    {
       "id": "fr-2026-parish-coefficients-catholic-opendata",
       "canton": "FR",
       "doc_type": "communal_rates",
@@ -1792,7 +1809,7 @@
       "verified_on": "2026-10-13",
       "priority": "core",
       "why_needed": "Official source for communal coefficients and rates by commune",
-      "notes": "Interactive report Coefficients et taux d'impôts, available by year from 2024; 2025 and 2026 not confirmed on the page; cantonal rate not shown"
+      "notes": "Interactive report Coefficients et taux d'impôts, by collectivity type and year (the form offered 2020 to 2027 on 2026-11-29); cantonal rate not shown. Its Excel export for the communes and 2026 is fr-2026-communal-coefficients-scom."
     },
     {
       "id": "fr-na-deductions-frais-professionnels",

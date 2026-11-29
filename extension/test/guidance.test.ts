@@ -655,22 +655,6 @@ const ROWS: Row[] = [
     },
   },
   {
-    guidance: 'compute_tax: a year without a tax is never estimated by Claude (Fribourg 2026)',
-    pattern: /never estimate the tax, a rate or a saving yourself/,
-    when: async () => {
-      const h = await household();
-      await h.answer([['canton', 'FR']]);
-      await h.finish();
-      return (await h.call('compute_tax')).text;
-    },
-    whenNot: async () => {
-      const h = await household();
-      await h.answer([['canton', 'TI']]);
-      await h.finish();
-      return (await h.call('compute_tax')).text;
-    },
-  },
-  {
     guidance: 'compute_tax: the tax on pension capital, apart from the total',
     pattern: /Say it is a tax of its own, and never add it to the total/,
     when: async () => {

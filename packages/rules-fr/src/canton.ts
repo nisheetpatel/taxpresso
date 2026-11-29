@@ -129,8 +129,7 @@ export function fribourgInput(input: HouseholdInput<FribourgCantonal>): FrEngine
 
 /**
  * Fribourg's communes for a tax year, by their BFS number, with their coefficient on income and
- * wealth in hundredths of a percent of the cantonal base tax (74.3 % -> 7430), cited; no rate when
- * no document gives it for the year (2026).
+ * wealth in hundredths of a percent of the cantonal base tax (74.3 % -> 7430), cited.
  */
 function communes(taxYear: number): Commune[] {
   const table = communesFor(taxYear);
@@ -138,7 +137,7 @@ function communes(taxYear: number): Commune[] {
     bfs: c.bfs,
     slug: slugOf(c.name),
     name: c.name,
-    rates: { value: c.rate === null ? [] : [c.rate], source: table.source },
+    rates: { value: [c.rate], source: table.source },
   }));
 }
 

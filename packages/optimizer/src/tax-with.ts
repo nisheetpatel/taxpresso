@@ -83,9 +83,9 @@ export interface CantonPlan {
    */
   catchUp: { field: 'pillar3a' | 'pillar3aCatchUp'; unknownRule?: Assumption };
   /**
-   * The years whose tax the canton's engine can't compute for anyone, and the assumption that says
-   * why (Fribourg 2026: its communal coefficients are not published): no saving is shown (fail
-   * closed), the room and the facts still are.
+   * The years whose tax the canton's engine can't compute for anyone (say, a year whose communal
+   * rates are not published), and the assumption that says why: no saving is shown (fail closed),
+   * the room and the facts still are. No canton sets it at present.
    */
   noTax?: { years: readonly number[]; assumption: Assumption };
 }

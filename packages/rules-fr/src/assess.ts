@@ -14,7 +14,6 @@
 // and the parish, when asked for, its coefficients on income and on wealth.
 import { chf, round5, Trace, type Cited } from '@taxpresso/rules-ch';
 import { communeByRef, type FrCommune, type FrParish } from './communes.js';
-import { NOTE } from './explain.js';
 import { amountSteps, coefficientRule, communalTax, familyRate } from './law.js';
 import { frParamsFor, type FrTaxYear } from './params.js';
 import {
@@ -271,7 +270,6 @@ export function formLines(
 export function assess(input: FrAssessInput): FrIccResult {
   const P = frParamsFor(input.taxYear);
   const C = communeOf(input.taxYear, input.commune);
-  if (C.rate === null) throw new FrUnsupported(NOTE.communes2026);
   const communalRate = C.rate;
   const form = formLines(input);
   const { taxableIncome } = form;

@@ -218,7 +218,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   if (r.unverifiedRules.length) {
     say.push(`Rules the documents don't spell out: ${en(r.unverifiedRules).join(' ')}`);
   }
-  // A canton whose tax can't be computed for the year (Fribourg 2026: no communal coefficients).
+  // A canton whose tax can't be computed for the year (its plan's `noTax`; none at present).
   if (ws.canton().canton?.plan?.noTax?.years.includes(r.taxYear)) {
     say.push(
       'Say so plainly; never estimate the tax, a rate or a saving yourself, not even from another year’s.',

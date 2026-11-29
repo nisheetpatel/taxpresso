@@ -1,7 +1,7 @@
 // Fribourg's figures for its reference page, read from packages/rules-fr (see ./shared.ts). Terms
 // as the package prints them (rules-fr rubrics.ts and explain.ts, from the Fribourg return) and as
-// the law on the yearly coefficient is titled (fr-2026-law-coefficient-annuel). The sources library
-// has no communal coefficients for 2026 yet: the table shows 2025's, and the 2026 parishes.
+// the law on the yearly coefficient is titled (fr-2026-law-coefficient-annuel). The table shows the
+// communal coefficients of both years and the 2026 parishes.
 
 import { COMMUNES_2025 } from '../../../packages/rules-fr/src/2025/communes.ts';
 import { COEFFICIENTS_2025 } from '../../../packages/rules-fr/src/2025/tariffs.ts';

@@ -157,7 +157,6 @@ import {
   FR_TERMS,
   FRIBOURG_READING,
   frParamsFor,
-  NOTE as FR_NOTE,
   NOTE_VALUABLES as FR_NOTE_VALUABLES,
   rules as fribourgRules,
   view as fribourgView,
@@ -734,9 +733,6 @@ const FRIBOURG: CantonEntry = {
     // The LICD adopts the federal 3a limits (art. 34 al. 1 let. e), the catch-up included
     // (packages/rules-fr computes it from 2026).
     catchUp: { field: 'pillar3aCatchUp' },
-    // Tax year 2026: no communal coefficients published yet, so no tax and no saving (fail closed).
-    noTax: { years: [2026], assumption: 'fr_no_tax' },
-    noTaxText: FR_NOTE.communes2026,
   },
   tou: false,
 };
