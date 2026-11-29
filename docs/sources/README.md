@@ -39,9 +39,9 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | Folder | Entries | Core | PDFs | Tax year 2026 items |
 |---|---|---|---|---|
 | ge | 51 | 39 | 18 | 8 |
-| vd | 42 | 24 | 35 | 12 |
+| vd | 42 | 24 | 35 | 13 |
 | vs | 13 | 11 | 5 | 3 |
-| fr | 53 | 38 | 36 | 14 |
+| fr | 54 | 39 | 36 | 15 |
 | ne | 17 | 11 | 10 | 2 |
 | ju | 21 | 14 | 9 | 5 |
 | be | 39 | 23 | 22 | 7 |
@@ -49,11 +49,11 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | bs | 29 | 16 | 25 | 5 |
 | bl | 51 | 25 | 41 | 9 |
 | zh | 70 | 42 | 55 | 24 |
-| lu | 35 | 17 | 27 | 12 |
+| lu | 36 | 18 | 28 | 13 |
 | ag | 33 | 16 | 23 | 12 |
 | sg | 35 | 20 | 31 | 7 |
 | zg | 35 | 17 | 22 | 16 |
-| ch | 27 | 22 | 22 | 6 |
+| ch | 28 | 22 | 23 | 7 |
 | standards | 14 | 9 | 8 | 0 |
 
 "html" entries are official pages, either because the document only exists as a page or because the PDF behind it couldn't be fetched by the collecting tool. The fetch script saves a snapshot of each page; the first person to run it should open these and add the direct PDF links they lead to.
