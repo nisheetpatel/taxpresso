@@ -323,7 +323,7 @@ export const OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = {
   },
   'ch-na-law-lifd': {
     title: "Loi fédérale sur l'impôt fédéral direct (LIFD), RS 642.11",
-    url: 'https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf',
+    url: 'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf',
     pdf: true,
   },
   'ch-na-law-lpp': {
