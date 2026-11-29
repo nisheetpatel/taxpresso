@@ -92,7 +92,7 @@ describe('citations', () => {
   });
 
   it('pillar 3a: the federal limits are the ones the guides print (7,258; 20 %, 36,288)', () => {
-    // lu-2025-guide-wegleitung p. 30, lu-2026-guide-wegleitung-unterjaehrig p. 30.
+    // lu-2025-guide-wegleitung p. 30, lu-2026-guide-wegleitung p. 30.
     for (const year of [2025, 2026]) {
       expect(luParamsFor(year).amounts.pillar3a.value).toEqual({
         withFund: 725_800,
@@ -106,7 +106,9 @@ describe('citations', () => {
   it('the amounts that changed from 2025 to 2026, as the canton’s tables give them', () => {
     // lu-2025-tariff-tariftabellen-abzuege p. 2 and lu-2026-tariff-tariftabellen-abzuege p. 2:
     // child 8,000 -> 8,100; childcare 18,000 -> 18,200 on top of own care; degressive limits
-    // 50,000 / 80,000 -> 50,400 / 80,700. lu-2026-deductions-steuerbuch-band1 p. 97: car 0.75.
+    // 50,000 / 80,000 -> 50,400 / 80,700. lu-2026-deductions-steuerbuch-band1 p. 97: car 0.75, as
+    // the 2026 guide prints it in its text and on form B (lu-2026-guide-wegleitung p. 16, 27 to 29;
+    // the part-year edition's form B printed –.70 on p. 27 to 29).
     const a = luParamsFor(2025).amounts;
     const b = luParamsFor(2026).amounts;
     expect([a.child.value.base, b.child.value.base]).toEqual([800_000, 810_000]);

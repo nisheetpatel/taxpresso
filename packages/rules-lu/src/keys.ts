@@ -20,8 +20,8 @@ import {
 import { communeByName, communesFor, slugOf } from './communes.js';
 import { luParamsFor, type LuTaxYear } from './params.js';
 
-/** The guide: the 2025 one for both years, the regular 2026 guide is not published yet. */
-const GUIDE = 'lu-2025-guide-wegleitung';
+/** The guide of the year: the 2026 guide has the 2025 guide's pages. */
+const guide = (y: LuTaxYear) => `lu-${y}-guide-wegleitung`;
 const law = (y: LuTaxYear) => `lu-${y}-law-steuergesetz`;
 const stv = (y: LuTaxYear) => `lu-${y}-law-steuerverordnung`;
 
@@ -48,7 +48,7 @@ const H = KEYS_HOUSEHOLD_2026;
 
 /**
  * German terms of the Lucerne return for the values read from the attestations (document cards),
- * with the page of the 2025 guide that explains each line.
+ * with the page of the year's guide that explains each line.
  */
 const ATTESTATION_TERMS: Record<string, [string, string]> = {
   'pillar3a.paid': [
@@ -70,11 +70,11 @@ const ATTESTATION_TERMS: Record<string, [string, string]> = {
   'pension.amount': ['AHV-/IV-Renten, Renten/Pensionen (130 bis 137)', 'p. 22'],
 };
 
-function luTerms(keys: KeyRegistry): KeyRegistry {
+function luTerms(y: LuTaxYear, keys: KeyRegistry): KeyRegistry {
   return Object.fromEntries(
     Object.entries(keys).map(([k, def]) => {
       const term = ATTESTATION_TERMS[k];
-      return [k, term ? { ...def, official: term[0], source: `${GUIDE} ${term[1]}` } : def];
+      return [k, term ? { ...def, official: term[0], source: `${guide(y)} ${term[1]}` } : def];
     }),
   );
 }
@@ -88,7 +88,7 @@ function luOwn(taxYear: number): KeyRegistry {
   const choice = (def: Omit<KeyDef, 'type'>): KeyDef => ({ type: 'enum', ...def });
   const TABLE = communesFor(y).source;
   const communes = communeOptions(y).map((c) => c.slug);
-  const church = `${law(y)} § 240 Abs. 1 and 2 (p. 96); ${GUIDE} p. 20 (Konfession)`;
+  const church = `${law(y)} § 240 Abs. 1 and 2 (p. 96); ${guide(y)} p. 20 (Konfession)`;
   return {
     'profile.commune': choice({
       values: communes,
@@ -105,7 +105,7 @@ function luOwn(taxYear: number): KeyRegistry {
       values: ['no', 'within_lu', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
       label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
-      source: `${GUIDE} p. 7 (Beendigung der Steuerpflicht), p. 8 (Beginn der Steuerpflicht)`,
+      source: `${guide(y)} p. 7 (Beendigung der Steuerpflicht), p. 8 (Beginn der Steuerpflicht)`,
     }),
     'lu.church': choice({
       values: CONFESSIONS,
@@ -134,7 +134,7 @@ function luOwn(taxYear: number): KeyRegistry {
         de: 'Lebt in deinem Haushalt',
       },
       official: 'In Ihrem Haushalt?',
-      source: `${GUIDE} p. 20 (Ziffer 3); ${law(y)} § 42 Abs. 1 lit. b (p. 24), § 57 Abs. 2 (p. 30)`,
+      source: `${guide(y)} p. 20 (Ziffer 3); ${law(y)} § 42 Abs. 1 lit. b (p. 24), § 57 Abs. 2 (p. 30)`,
     },
     'lu.child_under14': {
       type: 'boolean',
@@ -145,7 +145,7 @@ function luOwn(taxYear: number): KeyRegistry {
         de: 'Ende Jahr jünger als 14 Jahre',
       },
       official: 'Abzug für Eigenbetreuung (353), Fremdbetreuungskosten (360)',
-      source: `${law(y)} § 42 Abs. 1 lit. b (p. 24); ${GUIDE} p. 34 (353, 360)`,
+      source: `${law(y)} § 42 Abs. 1 lit. b (p. 24); ${guide(y)} p. 34 (353, 360)`,
     },
     'lu.child_away': {
       type: 'boolean',
@@ -156,7 +156,7 @@ function luOwn(taxYear: number): KeyRegistry {
         de: 'Ständiger Aufenthalt am auswärtigen Ausbildungsort',
       },
       official: 'Kinderabzug bei ständigem Aufenthalt am auswärtigen Ausbildungsort (352)',
-      source: `${law(y)} § 42 Abs. 1 lit. a (p. 24); ${GUIDE} p. 34 (352)`,
+      source: `${law(y)} § 42 Abs. 1 lit. a (p. 24); ${guide(y)} p. 34 (352)`,
     },
     'lu.family_tariff': {
       type: 'boolean',
@@ -167,7 +167,7 @@ function luOwn(taxYear: number): KeyRegistry {
         de: 'Der Familientarif steht dir zu (geteilte Obhut, ohne Unterhaltsbeiträge)',
       },
       official: 'Familientarif (§ 57 Abs. 2)',
-      source: `${law(y)} § 57 Abs. 2 and 4 (p. 30); ${GUIDE} p. 20`,
+      source: `${law(y)} § 57 Abs. 2 and 4 (p. 30); ${guide(y)} p. 20`,
     },
     'lu.child_care': {
       type: 'money',
@@ -178,7 +178,7 @@ function luOwn(taxYear: number): KeyRegistry {
         de: 'Für dieses Kind bezahlte Fremdbetreuungskosten',
       },
       official: 'Fremdbetreuungskosten (360, Formular U/F)',
-      source: `${law(y)} § 42 Abs. 1 lit. b (p. 24); ${stv(y)} § 14b (p. 6); ${GUIDE} p. 34 (360)`,
+      source: `${law(y)} § 42 Abs. 1 lit. b (p. 24); ${stv(y)} § 14b (p. 6); ${guide(y)} p. 34 (360)`,
     },
   };
 }
@@ -196,18 +196,18 @@ export function luKeys(taxYear: number): KeyRegistry {
       ...H['profile.commute'],
       values: H['profile.commute'].values.filter((v) => v !== 'public_transport_long'),
       official: 'Fahrkosten zwischen Wohn- und Arbeitsstätte',
-      source: `${GUIDE} p. 27 (202 to 208t, Fahrkosten zwischen Wohn- und Arbeitsstätte); ch-2026-ifd-instructions-personnes-physiques p. 6`,
+      source: `${guide(y)} p. 27 (202 to 208t, Fahrkosten zwischen Wohn- und Arbeitsstätte); ch-2026-ifd-instructions-personnes-physiques p. 6`,
     },
     'commute.transit_usable': {
       ...H['commute.transit_usable'],
       values: H['commute.transit_usable'].values.filter((v) => v !== 'yes_long'),
-      source: `${GUIDE} p. 27 (Privatfahrzeug: Fehlen eines öffentlichen Verkehrsmittels, Zeitersparnis); ch-2026-ifd-instructions-personnes-physiques p. 6`,
+      source: `${guide(y)} p. 27 (Privatfahrzeug: Fehlen eines öffentlichen Verkehrsmittels, Zeitersparnis); ch-2026-ifd-instructions-personnes-physiques p. 6`,
     },
     ...luOwn(y),
     ...KEYS_SECURITIES_2026,
     ...KEYS_WEALTH_2026,
     ...KEYS_SALARY_CERTIFICATE_2026,
-    ...luTerms(KEYS_ATTESTATIONS_2026),
+    ...luTerms(y, KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
