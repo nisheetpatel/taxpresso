@@ -9,25 +9,32 @@ const lock = JSON.parse(
   readFileSync(new URL('../../../docs/sources/lock.json', import.meta.url), 'utf8'),
 ) as Record<string, { status: string }>;
 
-/** Every manifest id in a source ("id p. 2; other-id p. 10") is an ok entry of the library. */
-function expectCited(source: string, what: string) {
+/**
+ * Every source starts where the line is printed: the year's guide's sample, or the Ergänzungsblatt
+ * (the 2025 one for both years); every manifest id in it ("id p. 2; other-id p. 10") is an ok entry
+ * of the library, and a guide cited is the year's.
+ */
+function expectCited(source: string, what: string, year: number) {
   expect(source, what).toMatch(
-    /^(lu-2025-guide-wegleitung p\. 1[4-9] \(Beispiel|lu-2025-form-ergaenzungsblatt-dbst p\. 1 \()/,
+    new RegExp(
+      `^(lu-${year}-guide-wegleitung p\\. 1[4-9] \\(Beispiel|lu-2025-form-ergaenzungsblatt-dbst p\\. 1 \\()`,
+    ),
   );
   for (const part of source.split(';')) {
     const id = part.trim().split(' ')[0]!;
     expect(lock[id]?.status, `${what}: ${id}`).toBe('ok');
+    if (id.includes('-guide-')) expect(id, what).toBe(`lu-${year}-guide-wegleitung`);
   }
 }
 
 describe('the Lucerne form map', () => {
   for (const form of [FORM_LU_2025, FORM_LU_2026]) {
-    it(`${form.taxYear}: pages in the order the guide advises, each cited from the 2025 forms`, () => {
+    it(`${form.taxYear}: pages in the order the guide advises, each cited from the year’s forms`, () => {
       expect(form.pages.map((p) => p.id)).toEqual([...LU_PAGE_IDS]);
       for (const p of form.pages) {
         expect(p.title, p.id).toMatch(new RegExp(String(form.taxYear)));
         expect(p.gloss.en && p.gloss.fr, p.id).toBeTruthy();
-        expectCited(p.source, p.id);
+        expectCited(p.source, p.id, form.taxYear);
       }
     });
 
@@ -44,7 +51,7 @@ describe('the Lucerne form map', () => {
           page.sections.map((s) => s.id),
           where,
         ).toContain(r.section);
-        expectCited(r.source, where);
+        expectCited(r.source, where, form.taxYear);
         const k = `${r.page}|${r.key}|${r.person}`;
         expect(seen.has(k), `${where} twice`).toBe(false);
         seen.add(k);
@@ -82,11 +89,26 @@ describe('the Lucerne form map', () => {
     expect(at('110')[0]!.supported).toBe(false);
   });
 
-  it('flags 2026 as provisional: the 2025 forms until the 2026 ones are published', () => {
+  it('flags 2026 as provisional: the 2026 forms from the guide’s example, the 2025 Ergänzungsblatt', () => {
     expect(FORM_LU_2025.provisional).toBe(false);
-    expect(FORM_LU_2026).toMatchObject({ taxYear: 2026, formYear: 2025, provisional: true });
-    expect(FORM_LU_2026.note?.en).toMatch(/2025 Lucerne forms/);
+    expect(FORM_LU_2026).toMatchObject({ taxYear: 2026, formYear: 2026, provisional: true });
+    expect(FORM_LU_2026.note?.en).toMatch(/2026 Lucerne forms as the 2026 guide prints them/);
+    expect(FORM_LU_2026.note?.en).toMatch(/2025 Ergänzungsblatt/);
+    expect(`${FORM_LU_2026.note?.en} ${FORM_LU_2026.note?.fr}`).not.toMatch(/[–—]/);
     expect(lucerneFormMap(2026)).toBe(FORM_LU_2026);
     expect(() => lucerneFormMap(2027)).toThrow(/No Lucerne form map/);
+  });
+
+  it('2026: the lines the 2026 form changed (lu-2026-guide-wegleitung p. 15 and 17)', () => {
+    const label = (form: typeof FORM_LU_2026, key: string) =>
+      form.rubrics.find((r) => r.key === key)!;
+    // Life annuities: the annuity received, no longer a percentage.
+    expect(label(FORM_LU_2025, '134').label).toBe('Leibrenten, Person 1');
+    expect(label(FORM_LU_2026, '134').label).toBe('Leibrenten, erhaltene Rente, Person 1');
+    expect(label(FORM_LU_2026, '135').supported).toBe(false);
+    // Pillar 3a: a box "davon Einkauf" for a catch-up payment, which Taxpresso does not prepare.
+    expect(label(FORM_LU_2025, '260').gloss.en).toBe('Pillar 3a, person 1');
+    expect(label(FORM_LU_2026, '260').gloss.en).toMatch(/davon Einkauf .* catch-up payment/);
+    expect(label(FORM_LU_2026, '261').gloss.fr).toMatch(/davon Einkauf/);
   });
 });

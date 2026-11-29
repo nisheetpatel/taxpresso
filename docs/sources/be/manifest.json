@@ -150,14 +150,14 @@
     "title": "Steueranlagen der Gemeinden und Steuersätze der Kirchgemeinden für 2026 (Dokument 556.6)",
     "tax_year": 2026,
     "language": "de",
-    "url": "https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf",
+    "url": "https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf",
     "format": "pdf",
     "publisher": "Finanzverwaltung des Kantons Bern",
-    "published": "2026-02-01",
-    "verified_on": "2026-10-13",
+    "published": "2026-08-27",
+    "verified_on": "2026-11-29",
     "priority": "core",
     "why_needed": "Municipal quotas for 2026 for each commune",
-    "notes": "Marked Stand 01.02.2026, used as the published date. French version under the same document number (not separately verified)."
+    "notes": "Definitive edition (file name ending _2026_def; the PDF is dated 27 August 2026, used as the published date, and is on the server since 27 October 2026). It replaces the edition marked Stand 01.02.2026, in which Attiswil and Brienzwiler carried a provisional Steueranlage: the two texts were compared on 2026-11-29 and no number differs, only the provisional marks and the Stand line are gone (Rebévelier keeps its mark in tables 2.1 and 2.2). Same 56 pages. French version under the same document number (not separately verified)."
   },
   {
     "id": "be-2026-quellensteuer-tabellen-de",
@@ -186,10 +186,10 @@
     "format": "pdf",
     "publisher": "Steuerverwaltung des Kantons Bern",
     "published": null,
-    "verified_on": "2026-10-13",
+    "verified_on": "2026-11-29",
     "priority": "core",
     "why_needed": "Rules on who may request NOV from source tax, the deadline, irrevocability and submission",
-    "notes": "Request due by 31 March of the following year. Deadline ends at deregistration when leaving Switzerland. No rectification deadline stated. No version number or publication date printed."
+    "notes": "Request due by 31 March of the following year. Deadline ends at deregistration when leaving Switzerland. No rectification deadline stated. No version number or publication date printed. Re-issued at the same address by 2026-11-29: the header now reads \"ab 2026\" and the print number changed; the text is otherwise the same."
   },
   {
     "id": "be-2025-nov-antrag-ansaessig-de",

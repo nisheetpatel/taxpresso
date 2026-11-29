@@ -2,18 +2,22 @@
 // Bundessteuer) as printed, in the order the guide advises to fill it in: the helper forms first
 // (form B, Berufsauslagen; the securities list, Wertschriften- und Guthabenverzeichnis), then the
 // return's page 2 (Einkünfte), page 3 (Abzüge, Einkommensberechnung) and page 4 (Vermögen), each in
-// its one column, "CHF ohne Rappen" (lu-2025-guide-wegleitung p. 10: "füllen Sie mit Vorteil
+// its one column, "CHF ohne Rappen" (lu-2025-guide-wegleitung p. 10, the same in 2026: "füllen Sie mit Vorteil
 // zunächst die Hilfsformulare aus ... Erst jetzt beginnen Sie mit dem Ausfüllen der
 // Steuererklärung"). Then the optional Ergänzungsblatt Direkte Bundessteuer, which derives the
 // federal taxable income from the return (lu-2025-form-ergaenzungsblatt-dbst p. 1): the tax office
 // derives it anyway, so its page is there to check. Every line with its Ziffer and its German label
 // as printed; the gloss says what it is in plain words.
 //
-// Source (docs/sources/lu/manifest.json): the 2025 forms as the guide prints them, filled in for its
-// sample family (lu-2025-guide-wegleitung p. 13 to 19, Beispiel: form B p. 16, the securities list
-// p. 14, pages 2 to 4 p. 15, 17 and 19), each Ziffer explained on the guide's pages 21 to 41. The
-// blank forms cannot be downloaded (they exist printed or inside eSteuern.LU) and the 2026 ones are
-// not out (docs/sources/lu/NOTES.md, Gaps): tax year 2026 uses the 2025 forms, flagged provisional.
+// Source (docs/sources/lu/manifest.json): the year's forms as the year's guide prints them, filled
+// in for its sample family (lu-2025-guide-wegleitung and lu-2026-guide-wegleitung p. 13 to 19,
+// Beispiel: form B p. 16, the securities list p. 14, pages 2 to 4 p. 15, 17 and 19), each Ziffer
+// explained on the guide's pages 21 to 41. The blank forms cannot be downloaded (they exist printed
+// or inside eSteuern.LU; docs/sources/lu/NOTES.md, Gaps). The 2026 guide prints the 2026 forms
+// (Form. 930100 (2026) 12.26): they keep the 2025 Ziffern and labels, but for the annuity received
+// on 134/135 and a box for a 3a catch-up payment on 260/261. The Ergänzungsblatt of both years is
+// the 2025 one, the regular 2026 sheet is not published. Tax year 2026 stays flagged provisional:
+// what it reads comes from the guide's sample and the 2025 sheet, not from the blank 2026 forms.
 // The back of form B (person 2) is not printed in the guide: its Ziffern are the overview's
 // (lu-2025-deductions-abzuege-auf-einen-blick p. 1: 202/203, 208t/209t...) and page 3's (238, 239).
 //
@@ -53,7 +57,9 @@ const g = (en: string, fr: string, de?: string): Gloss => ({
   ...(de ? { de } : {}),
 });
 
-const GUIDE = 'lu-2025-guide-wegleitung';
+/** The guide of the year: the 2026 guide prints the 2026 forms on the 2025 guide's pages. */
+const guide = (y: number) => `lu-${y}-guide-wegleitung`;
+/** The Ergänzungsblatt: the 2025 one for both years, the 2026 sheet is not published yet. */
 const SHEET = 'lu-2025-form-ergaenzungsblatt-dbst';
 
 const RETURN: readonly FormColumn[] = ['icc'];
@@ -66,18 +72,18 @@ const TOTAL = { role: 'total' as const };
 const REPORT = { role: 'report' as const };
 const COMPUTED = { role: 'computed' as const };
 
-/** Where each page is printed: the guide's sample, or the Ergänzungsblatt itself. */
-const PRINTED: Record<LuPageId, string> = {
-  B: `${GUIDE} p. 16 (Beispiel, Formular B Berufsauslagen)`,
-  WV: `${GUIDE} p. 14 (Beispiel, Wertschriften- und Guthabenverzeichnis)`,
-  S2: `${GUIDE} p. 15 (Beispiel, Steuererklärung Seite 2)`,
-  S3: `${GUIDE} p. 17 (Beispiel, Steuererklärung Seite 3)`,
-  S4: `${GUIDE} p. 19 (Beispiel, Steuererklärung Seite 4)`,
+/** Where each page is printed: the year's guide's sample, or the Ergänzungsblatt itself. */
+const printed = (y: number): Record<LuPageId, string> => ({
+  B: `${guide(y)} p. 16 (Beispiel, Formular B Berufsauslagen)`,
+  WV: `${guide(y)} p. 14 (Beispiel, Wertschriften- und Guthabenverzeichnis)`,
+  S2: `${guide(y)} p. 15 (Beispiel, Steuererklärung Seite 2)`,
+  S3: `${guide(y)} p. 17 (Beispiel, Steuererklärung Seite 3)`,
+  S4: `${guide(y)} p. 19 (Beispiel, Steuererklärung Seite 4)`,
   EB: `${SHEET} p. 1 (Ergänzungsblatt Direkte Bundessteuer)`,
-};
+});
 
-/** A line maker for one section of one page, with that section's defaults. */
-function on(page: LuPageId, section: string, defaults: Options) {
+/** A line maker for one section of one page of a year's form, with that section's defaults. */
+function on(y: number, page: LuPageId, section: string, defaults: Options) {
   return (key: string, label: string, en: string, fr: string, options: Options = {}) => {
     const o = { ...defaults, ...options };
     const rubric: FormRubric<LuPageId> = {
@@ -93,7 +99,7 @@ function on(page: LuPageId, section: string, defaults: Options) {
       format: o.format ?? 'money',
       columns: o.columns ?? RETURN,
       supported: o.supported ?? true,
-      source: `${PRINTED[page]}${o.guide !== undefined ? `; ${GUIDE} p. ${o.guide}` : ''}`,
+      source: `${printed(y)[page]}${o.guide !== undefined ? `; ${guide(y)} p. ${o.guide}` : ''}`,
     };
     return rubric;
   };
@@ -101,13 +107,13 @@ function on(page: LuPageId, section: string, defaults: Options) {
 
 // ---- Formular B: Berufsauslagen (person 1 on the front, person 2 on the back) ----------------------
 
-function formB(): FormRubric<LuPageId>[] {
-  const travel = on('B', 'fahrkosten', { guide: '27' });
-  const meals = on('B', 'verpflegung', { guide: '27 and 28' });
-  const other = on('B', 'uebrige', { guide: '28' });
-  const week = on('B', 'wochenaufenthalt', { ...OUT, guide: '28' });
-  const side = on('B', 'nebenerwerb', { guide: '29' });
-  const total = on('B', 'total', { ...TOTAL, guide: '27' });
+function formB(y: number): FormRubric<LuPageId>[] {
+  const travel = on(y, 'B', 'fahrkosten', { guide: '27' });
+  const meals = on(y, 'B', 'verpflegung', { guide: '27 and 28' });
+  const other = on(y, 'B', 'uebrige', { guide: '28' });
+  const week = on(y, 'B', 'wochenaufenthalt', { ...OUT, guide: '28' });
+  const side = on(y, 'B', 'nebenerwerb', { guide: '29' });
+  const total = on(y, 'B', 'total', { ...TOTAL, guide: '27' });
   const both = (
     make: ReturnType<typeof on>,
     [k1, k2]: readonly [string, string],
@@ -217,8 +223,8 @@ function formB(): FormRubric<LuPageId>[] {
 
 // ---- Wertschriften- und Guthabenverzeichnis: its summary -----------------------------------------
 
-function securities(): FormRubric<LuPageId>[] {
-  const wv = on('WV', 'zusammenfassung', { guide: '38 to 41' });
+function securities(y: number): FormRubric<LuPageId>[] {
+  const wv = on(y, 'WV', 'zusammenfassung', { guide: '38 to 41' });
   return [
     wv(
       'WV4',
@@ -239,14 +245,14 @@ function securities(): FormRubric<LuPageId>[] {
 
 // ---- Seite 2: Einkünfte im In- und Ausland -------------------------------------------------------
 
-function page2(): FormRubric<LuPageId>[] {
-  const job = on('S2', 'unselbstaendig', { nature: 'income', guide: '21' });
-  const self = on('S2', 'selbstaendig', { nature: 'income', ...OUT, guide: '21' });
-  const social = on('S2', 'versicherungen', { nature: 'income', guide: '22' });
-  const wv = on('S2', 'wertschriften', { nature: 'income', guide: '23' });
-  const other = on('S2', 'uebrige', { nature: 'income', guide: '23' });
-  const property = on('S2', 'liegenschaften', { nature: 'income', ...OUT, guide: '24' });
-  const total = on('S2', 'total', { nature: 'income', ...TOTAL, guide: '21' });
+function page2(y: number): FormRubric<LuPageId>[] {
+  const job = on(y, 'S2', 'unselbstaendig', { nature: 'income', guide: '21' });
+  const self = on(y, 'S2', 'selbstaendig', { nature: 'income', ...OUT, guide: '21' });
+  const social = on(y, 'S2', 'versicherungen', { nature: 'income', guide: '22' });
+  const wv = on(y, 'S2', 'wertschriften', { nature: 'income', guide: '23' });
+  const other = on(y, 'S2', 'uebrige', { nature: 'income', guide: '23' });
+  const property = on(y, 'S2', 'liegenschaften', { nature: 'income', ...OUT, guide: '24' });
+  const total = on(y, 'S2', 'total', { nature: 'income', ...TOTAL, guide: '21' });
   const pair = (
     make: ReturnType<typeof on>,
     [k1, k2]: readonly [string, string],
@@ -304,7 +310,16 @@ function page2(): FormRubric<LuPageId>[] {
       'Pension fund pension',
       'Rente de prévoyance professionnelle',
     ),
-    ...pair(social, ['134', '135'], 'Leibrenten', 'Life annuity', 'Rente viagère', OUT),
+    // From the 2026 form the line asks the annuity received, where the 2025 form had a percentage
+    // box (lu-2026-guide-wegleitung p. 15 and 22; lu-2025-guide-wegleitung p. 15).
+    ...pair(
+      social,
+      ['134', '135'],
+      y >= 2026 ? 'Leibrenten, erhaltene Rente' : 'Leibrenten',
+      'Life annuity',
+      'Rente viagère',
+      OUT,
+    ),
     ...pair(social, ['136', '137'], 'übrige Renten', 'Other pensions', 'Autres rentes'),
     ...pair(
       social,
@@ -372,19 +387,25 @@ function page2(): FormRubric<LuPageId>[] {
 
 // ---- Seite 3: Abzüge, Einkommensberechnung ----------------------------------------------------------
 
-function page3(): FormRubric<LuPageId>[] {
-  const prof = on('S3', 'berufsauslagen', { ...REPORT, guide: '27' });
-  const training = on('S3', 'weiterbildung', { guide: '29' });
-  const debt = on('S3', 'schuldzinsen', { ...REPORT, guide: '29' });
-  const alimony = on('S3', 'unterhalt', { guide: '30' });
-  const p3a = on('S3', 'vorsorge', { guide: '30' });
-  const insurance = on('S3', 'versicherung', { ...REPORT, guide: '31' });
-  const more = on('S3', 'weitere', { guide: '31' });
-  const total = on('S3', 'total', { ...TOTAL, guide: '31' });
-  const income = on('S3', 'einkommen', { ...TOTAL, guide: '32' });
-  const extra = on('S3', 'zusaetzlich', { guide: '32 and 33' });
-  const social = on('S3', 'sozialabzuege', { ...COMPUTED, guide: '33 and 34' });
-  const taxable = on('S3', 'steuerbar', { ...TOTAL, guide: '34' });
+/** The 2026 form's box for a 3a catch-up payment, which Taxpresso does not prepare. */
+const CATCH_UP = {
+  en: ' (its box davon Einkauf is for a catch-up payment, which Taxpresso does not prepare)',
+  fr: ' (sa case davon Einkauf est pour un rachat, que Taxpresso ne prépare pas)',
+};
+
+function page3(y: number): FormRubric<LuPageId>[] {
+  const prof = on(y, 'S3', 'berufsauslagen', { ...REPORT, guide: '27' });
+  const training = on(y, 'S3', 'weiterbildung', { guide: '29' });
+  const debt = on(y, 'S3', 'schuldzinsen', { ...REPORT, guide: '29' });
+  const alimony = on(y, 'S3', 'unterhalt', { guide: '30' });
+  const p3a = on(y, 'S3', 'vorsorge', { guide: '30' });
+  const insurance = on(y, 'S3', 'versicherung', { ...REPORT, guide: '31' });
+  const more = on(y, 'S3', 'weitere', { guide: '31' });
+  const total = on(y, 'S3', 'total', { ...TOTAL, guide: '31' });
+  const income = on(y, 'S3', 'einkommen', { ...TOTAL, guide: '32' });
+  const extra = on(y, 'S3', 'zusaetzlich', { guide: '32 and 33' });
+  const social = on(y, 'S3', 'sozialabzuege', { ...COMPUTED, guide: '33 and 34' });
+  const taxable = on(y, 'S3', 'steuerbar', { ...TOTAL, guide: '34' });
   return [
     prof(
       '238',
@@ -447,18 +468,21 @@ function page3(): FormRubric<LuPageId>[] {
       OUT,
     ),
     alimony('258', 'Wohnrecht', 'Right of residence granted', 'Droit d’habitation accordé', OUT),
+    // The 2026 form adds a box "davon Einkauf" before 260 and 261, for a catch-up payment
+    // (lu-2026-guide-wegleitung p. 17); the guide's text on 260/261 says nothing of it (p. 30), and
+    // Lucerne's engine computes no tax when one is given.
     p3a(
       '260',
       'Beiträge an anerkannte Formen der gebundenen Selbstvorsorge (Säule 3a), Person 1',
-      'Pillar 3a, person 1',
-      'Pilier 3a, personne 1',
+      `Pillar 3a, person 1${y >= 2026 ? CATCH_UP.en : ''}`,
+      `Pilier 3a, personne 1${y >= 2026 ? CATCH_UP.fr : ''}`,
       A,
     ),
     p3a(
       '261',
       'Beiträge an anerkannte Formen der gebundenen Selbstvorsorge (Säule 3a), Person 2',
-      'Pillar 3a, person 2',
-      'Pilier 3a, personne 2',
+      `Pillar 3a, person 2${y >= 2026 ? CATCH_UP.en : ''}`,
+      `Pilier 3a, personne 2${y >= 2026 ? CATCH_UP.fr : ''}`,
       B,
     ),
     insurance(
@@ -606,16 +630,16 @@ function page3(): FormRubric<LuPageId>[] {
 
 // ---- Seite 4: Vermögen im In- und Ausland --------------------------------------------------------
 
-function page4(): FormRubric<LuPageId>[] {
+function page4(y: number): FormRubric<LuPageId>[] {
   const w = { nature: 'wealth' as const, columns: WEALTH };
-  const movable = on('S4', 'beweglich', { ...w, guide: '35' });
-  const property = on('S4', 'liegenschaften', { ...w, ...OUT, guide: '36' });
-  const business = on('S4', 'geschaeft', { ...w, ...OUT, guide: '36' });
-  const total = on('S4', 'total', { ...w, ...TOTAL, guide: '36' });
-  const debts = on('S4', 'schulden', { ...w, ...REPORT, guide: '36' });
-  const net = on('S4', 'reinvermoegen', { ...w, ...TOTAL, guide: '36' });
-  const free = on('S4', 'steuerfrei', { ...w, ...COMPUTED, guide: '36' });
-  const taxable = on('S4', 'steuerbar', { ...w, ...TOTAL, guide: '36' });
+  const movable = on(y, 'S4', 'beweglich', { ...w, guide: '35' });
+  const property = on(y, 'S4', 'liegenschaften', { ...w, ...OUT, guide: '36' });
+  const business = on(y, 'S4', 'geschaeft', { ...w, ...OUT, guide: '36' });
+  const total = on(y, 'S4', 'total', { ...w, ...TOTAL, guide: '36' });
+  const debts = on(y, 'S4', 'schulden', { ...w, ...REPORT, guide: '36' });
+  const net = on(y, 'S4', 'reinvermoegen', { ...w, ...TOTAL, guide: '36' });
+  const free = on(y, 'S4', 'steuerfrei', { ...w, ...COMPUTED, guide: '36' });
+  const taxable = on(y, 'S4', 'steuerbar', { ...w, ...TOTAL, guide: '36' });
   return [
     movable(
       '400',
@@ -706,12 +730,12 @@ function page4(): FormRubric<LuPageId>[] {
 
 // ---- Ergänzungsblatt Direkte Bundessteuer --------------------------------------------------------
 
-function sheet(): FormRubric<LuPageId>[] {
+function sheet(y: number): FormRubric<LuPageId>[] {
   const f = { columns: FEDERAL, guide: '54 and 55' };
-  const add = on('EB', 'zurechnungen', { ...f, ...REPORT });
-  const sub = on('EB', 'abrechnungen', { ...f, ...COMPUTED });
-  const ded = on('EB', 'abzuege', { ...f, ...COMPUTED });
-  const soc = on('EB', 'sozialabzuege', { ...f, ...COMPUTED });
+  const add = on(y, 'EB', 'zurechnungen', { ...f, ...REPORT });
+  const sub = on(y, 'EB', 'abrechnungen', { ...f, ...COMPUTED });
+  const ded = on(y, 'EB', 'abzuege', { ...f, ...COMPUTED });
+  const soc = on(y, 'EB', 'sozialabzuege', { ...f, ...COMPUTED });
   const n = (k: string) => ({ code: k.slice(1) });
   return [
     add(
@@ -924,7 +948,7 @@ function pages(y: number): FormPage<LuPageId>[] {
         section('nebenerwerb', 'Auslagen bei Nebenerwerb', 'Side job', 'Activité accessoire'),
         section('total', 'Total Berufsauslagen', 'Total', 'Total'),
       ],
-      source: PRINTED.B,
+      source: printed(y).B,
     },
     {
       id: 'WV',
@@ -936,7 +960,7 @@ function pages(y: number): FormPage<LuPageId>[] {
       pdfPage: 14,
       supported: true,
       sections: [section('zusammenfassung', 'Zusammenfassung', 'Summary', 'Récapitulatif')],
-      source: PRINTED.WV,
+      source: printed(y).WV,
     },
     {
       id: 'S2',
@@ -981,7 +1005,7 @@ function pages(y: number): FormPage<LuPageId>[] {
         ),
         section('total', 'Total der Einkünfte', 'Total income', 'Total des revenus'),
       ],
-      source: PRINTED.S2,
+      source: printed(y).S2,
     },
     {
       id: 'S3',
@@ -1036,7 +1060,7 @@ function pages(y: number): FormPage<LuPageId>[] {
         section('sozialabzuege', 'Sozialabzüge', 'Social deductions', 'Déductions sociales'),
         section('steuerbar', 'Steuerbares Einkommen', 'Taxable income', 'Revenu imposable'),
       ],
-      source: PRINTED.S3,
+      source: printed(y).S3,
     },
     {
       id: 'S4',
@@ -1067,7 +1091,7 @@ function pages(y: number): FormPage<LuPageId>[] {
         section('steuerfrei', 'Steuerfreie Beträge', 'Tax-free amounts', 'Montants exonérés'),
         section('steuerbar', 'Steuerbares Vermögen', 'Taxable wealth', 'Fortune imposable'),
       ],
-      source: PRINTED.S4,
+      source: printed(y).S4,
     },
     {
       id: 'EB',
@@ -1084,25 +1108,25 @@ function pages(y: number): FormPage<LuPageId>[] {
         section('abzuege', 'Abzüge', 'Deductions', 'Déductions'),
         section('sozialabzuege', 'Sozialabzüge', 'Social deductions', 'Déductions sociales'),
       ],
-      source: PRINTED.EB,
+      source: printed(y).EB,
     },
   ];
 }
 
-const rubrics = (): FormRubric<LuPageId>[] => [
-  ...formB(),
-  ...securities(),
-  ...page2(),
-  ...page3(),
-  ...page4(),
-  ...sheet(),
+const rubrics = (y: number): FormRubric<LuPageId>[] => [
+  ...formB(y),
+  ...securities(y),
+  ...page2(y),
+  ...page3(y),
+  ...page4(y),
+  ...sheet(y),
 ];
 
-/** Shown with tax year 2026: its Ziffern come from the 2025 forms. */
+/** Shown with tax year 2026: the forms are the guide's sample, the Ergänzungsblatt is 2025's. */
 export const LU_FORM_NOTE: Text = {
-  en: 'The Ziffern and German terms come from the 2025 Lucerne forms, as the 2025 guide prints them (lu-2025-guide-wegleitung p. 13 to 19), and the 2025 Ergänzungsblatt: the 2026 forms are not published yet, so check each line on the form you get in 2027.',
-  fr: 'Les Ziffern et les termes allemands viennent des formulaires lucernois 2025, tels que les imprime le guide 2025 (lu-2025-guide-wegleitung p. 13 à 19), et de l’Ergänzungsblatt 2025 : les formulaires 2026 ne sont pas encore publiés, vérifiez donc chaque ligne sur celui que vous recevrez en 2027.',
-  de: 'Die Ziffern und Begriffe stammen aus den Luzerner Formularen 2025, wie sie die Wegleitung 2025 abdruckt (lu-2025-guide-wegleitung S. 13 bis 19), und aus dem Ergänzungsblatt 2025: Die Formulare 2026 sind noch nicht veröffentlicht, prüfe also jede Zeile auf dem Formular, das du 2027 erhältst.',
+  en: 'The Ziffern and German terms come from the 2026 Lucerne forms as the 2026 guide prints them in its example (lu-2026-guide-wegleitung p. 13 to 19), and from the 2025 Ergänzungsblatt, as the 2026 one is not published yet. The blank 2026 forms are not published either, so check each line on the form you get in 2027.',
+  fr: 'Les Ziffern et les termes allemands viennent des formulaires lucernois 2026 tels que les imprime l’exemple du guide 2026 (lu-2026-guide-wegleitung p. 13 à 19), et de l’Ergänzungsblatt 2025, celui de 2026 n’étant pas encore publié. Les formulaires 2026 vierges ne sont pas publiés non plus : vérifiez donc chaque ligne sur celui que vous recevrez en 2027.',
+  de: 'Die Ziffern und Begriffe stammen aus den Luzerner Formularen 2026, wie sie das Beispiel der Wegleitung 2026 abdruckt (lu-2026-guide-wegleitung S. 13 bis 19), und aus dem Ergänzungsblatt 2025, da jenes für 2026 noch nicht veröffentlicht ist. Die leeren Formulare 2026 sind ebenfalls noch nicht veröffentlicht: Prüfe also jede Zeile auf dem Formular, das du 2027 erhältst.',
 };
 
 export const FORM_LU_2025: FormMap<LuPageId> = {
@@ -1110,17 +1134,20 @@ export const FORM_LU_2025: FormMap<LuPageId> = {
   formYear: 2025,
   provisional: false,
   pages: pages(2025),
-  rubrics: rubrics(),
+  rubrics: rubrics(2025),
 };
 
-/** Tax year 2026: the 2025 forms, until the 2026 ones are published; flagged provisional. */
+/**
+ * Tax year 2026: the 2026 forms as the 2026 guide's example prints them, and the 2025
+ * Ergänzungsblatt; flagged provisional until the blank 2026 forms and sheet are published.
+ */
 export const FORM_LU_2026: FormMap<LuPageId> = {
   taxYear: 2026,
-  formYear: 2025,
+  formYear: 2026,
   provisional: true,
   note: LU_FORM_NOTE,
   pages: pages(2026),
-  rubrics: rubrics(),
+  rubrics: rubrics(2026),
 };
 
 export function lucerneFormMap(taxYear: number): FormMap<LuPageId> {

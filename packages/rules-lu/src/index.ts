@@ -6,7 +6,8 @@
 // the helpers every canton shares are in packages/rules-ch.
 // Citations: "p." is the page of the PDF file; the guides print the same page numbers. The
 // return's Ziffern are those of the 2025 forms as the guide prints them (lu-2025-guide-wegleitung
-// p. 13 to 19); the forms themselves cannot be downloaded.
+// p. 13 to 19), which the 2026 forms keep (lu-2026-guide-wegleitung p. 13 to 19); the forms
+// themselves cannot be downloaded.
 export { computeReturn, allLines } from './compute.js';
 export {
   assess,

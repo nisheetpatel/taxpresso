@@ -6,8 +6,8 @@
 // are in packages/rules-ch.
 // Citations: "p." is the page of the PDF file (the 2025 guide prints one less). The return's codes
 // are those the 2025 guide explains (fr-2025-guide-instructions-generales); the return itself is
-// not in the sources library. Tax year 2026's taxes are not computed: its communal coefficients are
-// not published in any document of the library (docs/sources/fr/NOTES.md); its lines are.
+// not in the sources library. The communal coefficients of 2026 come from the Service des communes'
+// report (fr-2026-communal-coefficients-scom, docs/sources/fr/NOTES.md).
 export { computeReturn, allLines, COMPUTE_RULES } from './compute.js';
 export {
   assess,

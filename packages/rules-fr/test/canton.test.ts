@@ -265,7 +265,7 @@ describe('Fribourg through the canton interface', () => {
     expect(() => rules.computeReturn({ ...h, taxYear: 2024 })).toThrow(/not supported/);
   });
 
-  it('lists the communes with their numbers and coefficients, cited; none for 2026', () => {
+  it('lists the communes with their numbers and coefficients, cited', () => {
     const communes = rules.communes(2025);
     const table = communesFor(2025);
     expect(communes).toHaveLength(121);
@@ -278,7 +278,14 @@ describe('Fribourg through the canton interface', () => {
     });
     const c2026 = rules.communes(2026);
     expect(c2026).toHaveLength(119);
-    expect(c2026.every((c) => c.rates.value.length === 0)).toBe(true);
+    // Ursy: 89 % in 2026 (fr-2026-communal-coefficients-scom), 77 % in 2025.
+    expect(c2026.find((c) => c.slug === 'ursy')).toEqual({
+      bfs: 2102,
+      slug: 'ursy',
+      name: 'Ursy',
+      rates: { value: [8_900], source: communesFor(2026).source },
+    });
+    expect(c2026.every((c) => c.rates.value.length === 1)).toBe(true);
     expect(() => rules.communes(2027)).toThrow(/not supported/);
   });
 
@@ -388,14 +395,22 @@ describe('childcare given for the household, each child’s answers, and the ans
 });
 
 describe('tax year 2026 through the interface', () => {
-  it('says why the tax waits, and gives the lines of the return', () => {
-    const r = rules.computeReturn(household({ ...HOUSEHOLDS[0]!, taxYear: 2026, commune: 2196 }));
-    expect(r.icc).toBeNull();
-    expect(r.ifd).toBeNull();
-    expect(r.total).toBeNull();
-    expect(r.unsupported).toEqual([NOTE.communes2026]);
-    expect(r.unsupported[0]!.de).toMatch(/noch nicht veröffentlicht/);
-    expect(r.form?.items.length).toBeGreaterThan(3);
-    expect(r.limits.length).toBeGreaterThan(0);
+  it('computes the tax with the 2026 communal coefficient', () => {
+    // As test/households.test.ts, "tax year 2026": single in Ursy, gross salary 68,600, taxable
+    // income 61,700, base tax 5,528.20 (fr-2026-bareme-revenu p. 15); cantonal 96 %: 5,307.05;
+    // Ursy 89 % (fr-2026-communal-coefficients-scom): 4,920.10.
+    const r = rules.computeReturn(
+      household({
+        taxYear: 2026,
+        commune: 2102,
+        civilStatus: 'single',
+        people: [{ id: 'p1', employments: [{ gross: amt(68_600) }] }],
+      }),
+    );
+    expect(r.unsupported).toEqual([]);
+    expect(r.icc?.taxes.cantonalIncome.amount).toBe(chf(5_307.05));
+    expect(r.icc?.taxes.communalIncome.amount).toBe(chf(4_920.1));
+    expect(r.icc?.taxes.total.amount).toBe(chf(10_227.15));
+    expect(r.total).toBe(r.icc!.taxes.total.amount + r.ifd!.tax.amount);
   });
 });

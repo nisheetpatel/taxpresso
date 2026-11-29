@@ -230,14 +230,14 @@
     "title": "Loi fédérale sur l'impôt fédéral direct (LIFD), RS 642.11",
     "tax_year": null,
     "language": "fr",
-    "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-fr-pdf-a.pdf",
+    "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf",
     "format": "pdf",
     "publisher": "Chancellerie fédérale (Fedlex)",
-    "published": "2026-01-01",
-    "verified_on": "2026-10-13",
+    "published": "2026-09-02",
+    "verified_on": "2026-11-29",
     "priority": "core",
     "why_needed": "Federal direct tax law: notification of the assessment (art. 116, art. 131) and objection (réclamation, art. 132 and 133), and every federal rule the engine cites.",
-    "notes": "Consolidated text, état le 1er janvier 2026 (Fedlex filestore PDF/A, 116 pages). Art. 132 and 133 are on p. 71 of the PDF. The fedlex.admin.ch page needs a browser; this filestore link downloads the PDF directly. Check for a newer consolidation before each release."
+    "notes": "Consolidated text, état le 2 septembre 2026 (Fedlex filestore PDF/A, 116 pages). Art. 132 and 133 are on p. 71 of the PDF. The fedlex.admin.ch page needs a browser; this filestore link downloads the PDF directly. Check for a newer consolidation before each release. Replaced on 2026-11-29 by the consolidation of 2 September 2026 (same 116 pages): art. 36 al. 1 now gives 1 152.50 for 76 200 francs of income (RO 2025 579, 621), as the ESTV circular and Form. 58c do; the edition of 1 January 2026 printed 1 152.55. The only other change is a footnote on an erratum to the Italian text (RO 2026 448)."
   },
   {
     "id": "ch-na-law-lia",
@@ -430,5 +430,21 @@
     "priority": "core",
     "why_needed": "Federal professional costs: the flat deduction for other professional costs is reduced appropriately for a salaried activity of part of the year or part time (art. 7 al. 2, p. 3), without saying how; travel (art. 5) and meals (art. 6).",
     "notes": "Consolidated text, état le 1er janvier 2023, 6 pages, the Fedlex filestore PDF. Added by the arrival and departure agent on 14 October 2026."
+  },
+  {
+    "id": "ch-2026-ordonnance-frais-professionnels",
+    "canton": "CH",
+    "doc_type": "law",
+    "title": "Ordonnance du DFF sur la déduction des frais professionnels des personnes exerçant une activité lucrative dépendante en matière d’impôt fédéral direct (Ordonnance sur les frais professionnels), RS 642.118.1",
+    "tax_year": 2026,
+    "language": "fr",
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1993/1363_1363_1363/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1993-1363_1363_1363-20260101-fr-pdf-a.pdf",
+    "format": "pdf",
+    "publisher": "Chancellerie fédérale (Fedlex)",
+    "published": "2026-01-01",
+    "verified_on": "2026-11-29",
+    "priority": "useful",
+    "why_needed": "The federal professional-expense ordinance as in force for tax year 2026: its annex gives the rate per kilometre by car that applies from 1 January 2026.",
+    "notes": "Consolidated text, état le 1er janvier 2026, 6 pages, the Fedlex filestore PDF. Against the edition of 1 January 2023 (ch-na-ordonnance-frais-professionnels, kept for tax year 2025) only the annex changes: the rate for cars (ch. I of the DFF ordinance of 10 September 2025, RO 2025 578). Added on 2026-11-29."
   }
 ]

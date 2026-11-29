@@ -70,7 +70,7 @@ const GE_LIPP = 'https://silgeneve.ch/legis/data/rsg_d3_08.htm'; // ge-na-law-li
 const GE_LPFISC = 'https://silgeneve.ch/legis/data/rsg_d3_17.htm'; // ge-na-law-lpfisc
 const CH_FORM_2A_2026 = 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf'; // ch-2026-ifd-instructions-personnes-physiques
 const CH_LIFD =
-  'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-fr-pdf-a.pdf'; // ch-na-law-lifd
+  'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf'; // ch-na-law-lifd
 const at = (pdf: string, page: number) => `${pdf}#page=${page}`;
 
 /** The official pages each guide ends with, the same in every language. */

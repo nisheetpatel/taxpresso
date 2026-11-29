@@ -3,7 +3,8 @@
 // income is the one the SCC's detailed tariff prints (test/tariffs.test.ts gives pages); the
 // cantonal, communal and church taxes are rounded to the nearest 5 centimes (NOTE.rounding).
 // Communal coefficients 2025: fr-2025-communal-coefficients-opendata; parishes:
-// fr-2025-parish-coefficients-catholic and -reformed.
+// fr-2025-parish-coefficients-catholic and -reformed. 2026: fr-2026-communal-coefficients-scom;
+// parishes: fr-2026-parish-coefficients-catholic-opendata and -reformed-opendata.
 import { describe, expect, it } from 'vitest';
 import { allLines, computeReturn, FrInputError, NOTE, type FrEngineInput } from '../src/index.js';
 
@@ -469,24 +470,49 @@ describe('H5: alternating custody, Düdingen, 2025', () => {
 });
 
 describe('tax year 2026', () => {
-  it('is not computed: no communal coefficients for 2026 in the documents', () => {
-    const r = computeReturn({
-      taxYear: 2026,
-      commune: 'Bulle',
-      civilStatus: 'single',
-      people: [{ id: 'p1', employments: [{ gross: amt(60_000) }] }],
-    });
-    expect(r.icc).toBeNull();
-    expect(r.ifd).toBeNull();
-    expect(r.total).toBeNull();
-    expect(r.unsupported).toEqual([NOTE.communes2026]);
-    expect(r.commune).toEqual({ bfs: 2125, name: 'Bulle', rate: null });
-    // The lines of the return are computed all the same: the values to type need no coefficient.
-    expect(r.form?.items.map((i) => i.code)).toEqual(['1.110', '2.130', '4.110']);
-    expect(r.form?.taxableIncome.amount).toBeGreaterThan(0);
+  // Single, Ursy, employed, gross salary 68,600, no church tax.
+  // 1.110: 68,600. 2.130: 3 % of 68,600 = 2,058 (between 2,000 and 4,000). 4.110: flat 4,810.
+  // 4.910 and 6.910: 68,600 - 2,058 - 4,810 = 61,732. 7.110: above 40,300, nothing. 7.910: 61,700.
+  // Base tax: fr-2026-bareme-revenu p. 15, 61,700 at 8.9598 %: 5,528.20.
+  // Cantonal 96 % (fr-2026-law-coefficient-annuel art. 1): 5,307.072, 5,307.05.
+  // Ursy 89 % in 2026 (fr-2026-communal-coefficients-scom, 77 % in 2025): 4,920.098, 4,920.10.
+  // No wealth: no tax on it. Total 10,227.15.
+  const ursy: FrEngineInput = {
+    taxYear: 2026,
+    commune: 'Ursy',
+    civilStatus: 'single',
+    people: [{ id: 'p1', employments: [{ gross: amt(68_600) }] }],
+  };
+
+  it('is computed with the 2026 communal coefficient', () => {
+    const r = computeReturn(ursy);
+    expect(r.unsupported).toEqual([]);
+    expect(r.commune).toEqual({ bfs: 2102, name: 'Ursy', rate: 8_900 });
+    expect(r.icc?.items.map((i) => [i.code, i.amount])).toEqual([
+      ['1.110', chf(68_600)],
+      ['2.130', chf(-2_058)],
+      ['4.110', chf(-4_810)],
+    ]);
+    expect(r.icc?.taxableIncome.amount).toBe(chf(61_700));
+    const x = r.icc!.taxes;
+    expect(x.incomeBase.amount).toBe(chf(5_528.2));
+    expect(x.cantonalIncome.amount).toBe(chf(5_307.05));
+    expect(x.communalIncome.amount).toBe(chf(4_920.1));
+    expect(x.cantonalWealth.amount).toBe(0);
+    expect(x.communalWealth.amount).toBe(0);
+    expect(x.total.amount).toBe(chf(10_227.15));
+    expect(r.ifd).not.toBeNull();
+    expect(r.total).toBe(x.total.amount + r.ifd!.tax.amount);
+    expect(r.form?.taxableIncome.amount).toBe(chf(61_700));
   });
 
-  it('a household the lines can’t be computed for says so too, after the coefficients', () => {
+  it('the same household in 2025: Ursy at 77 %, 4,256.714, 4,256.70', () => {
+    const r = computeReturn({ ...ursy, taxYear: 2025 });
+    expect(r.icc?.taxes.incomeBase.amount).toBe(chf(5_528.2));
+    expect(r.icc?.taxes.communalIncome.amount).toBe(chf(4_256.7));
+  });
+
+  it('a household the lines can’t be computed for says why, and only that', () => {
     const r = computeReturn({
       taxYear: 2026,
       commune: 'Bulle',
@@ -496,19 +522,28 @@ describe('tax year 2026', () => {
       childSupport: 'none',
     });
     expect(r.form).toBeNull();
-    expect(r.unsupported).toEqual([NOTE.communes2026, NOTE.sharedNoSupport]);
+    expect(r.icc).toBeNull();
+    expect(r.unsupported).toEqual([NOTE.sharedNoSupport]);
   });
 
-  it('the church tax waits for the coefficients: a parish not given doesn’t stop the lines', () => {
-    const r = computeReturn({
+  it('the church tax of a commune whose parishes differ needs the parish (Tafers)', () => {
+    const input: FrEngineInput = {
       taxYear: 2026,
       commune: 'Tafers',
       civilStatus: 'single',
       church: { p1: 'catholic' },
       people: [{ id: 'p1', employments: [{ gross: amt(60_000) }] }],
-    });
-    expect(r.unsupported).toEqual([NOTE.communes2026]);
-    expect(r.form).not.toBeNull();
+    };
+    const r = computeReturn(input);
+    expect(r.icc).toBeNull();
+    expect(r.unsupported).toEqual([NOTE.parish]);
+    // The parish Tafers: 10 % on income, 20 % on wealth (fr-2026-parish-coefficients-catholic-opendata).
+    // 60,000 - 2,000 (3 % is 1,800, at least 2,000) - 4,810 = 53,190; 7.910: 53,100; base tax
+    // fr-2026-bareme-revenu p. 13: 4,442.55; church 10 %: 444.255, 444.25.
+    const named = computeReturn({ ...input, church: { p1: 'catholic', parish: 'Tafers' } });
+    expect(named.unsupported).toEqual([]);
+    expect(named.icc?.taxes.incomeBase.amount).toBe(chf(4_442.55));
+    expect(named.icc?.taxes.churchIncome?.amount).toBe(chf(444.25));
   });
 
   it('knows the communes of 2026: Fétigny-Ménières, not Fétigny', () => {

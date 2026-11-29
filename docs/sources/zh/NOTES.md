@@ -122,3 +122,12 @@ packages/rules-zh/test/estv-golden.test.ts compares rules-zh with what the Feder
 - Everything else agrees: the Staatssteuerfuss of both years (95 % for 2026, the Kantonsrat's, not the 98 % of the source-tax sheet), every other multiplier, both tariffs on income and on wealth at every step of the grid, the married tariff for a parent alone with a child, the church tax of the three churches, half a rate each for spouses, and the Personalsteuer of 24 francs for each adult. Each figure is within 52 centimes of the calculator's whole franc (its franc is the exact amount rounded, the engine's amount is rounded to 5 Rappen).
 - Not checked by the calculator: wealth that is not a whole 1,000 francs (its grid has none; the rule is the Weisung's), communes with several multipliers by part (the calculator holds one), the deductions.
 - For the owner: docs/sources/README.md (the Zurich line of the known conflicts) and docs/design/cantons.md (line on Zurich's rounding) still say the rounding is in none of the documents.
+
+## Re-check of 29 November 2026: what has been published since October
+
+One research agent per group of cantons opened the official pages again, and `node scripts/fetch-sources.mjs --check` was run over the whole library. "Read by the agent" means the coordinator did not open that document itself: read it before relying on it.
+
+- Still not published: the full-year 2026 Wegleitung and the full-year 2026 forms. The return page links only the 2026 part-year set next to the 2025 set; the guessed full-year file names answer 404. The forms are sent in January 2027 (zh-2026-efiling-aufforderung-steuererklaerung-2027 p. 2).
+- Staatssteuerfuss 2026: the Kantonsrat decision and the 2026 source-tax parameter sheet are both unchanged, so the conflict stands as recorded. Read by the agent, not in the library: the canton's page on current multipliers (https://www.zh.ch/de/steuern-finanzen/steuern/steuerstatistiken/aktuelle-gemeinde-steuerfuesse.html) states the multiplier of the Kantonsrat decision for 2026 and 2027, which is the one rules-zh uses.
+- The communal multipliers (xlsx and both csv files) are unchanged.
+- Two leaflets were re-issued at their addresses: zh-na-deductions-merkblatt-saeule-3a (edition of 19 October 2026: the row for 2025 and 2026 keeps the amounts of the former row "ab 2025", and a row "ab 2027" is new; the citations in rules-zh now name the row "2025/2026") and zh-na-deductions-merkblatt-krankheitskosten (a notice that it applies for the last time to tax period 2026).

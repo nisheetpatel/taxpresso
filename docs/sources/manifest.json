@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-25",
+  "generated": "2026-11-29",
   "note": "Merged from the per-canton manifest.json files. Edit those, then run scripts/merge-manifests.mjs.",
   "entries": [
     {
@@ -1315,6 +1315,22 @@
       "notes": "108-page BLV PDF, version in force 1 January to 31 December 2025 (generated 12 May 2026). Replaces the html shell listed as a gap in the first pass"
     },
     {
+      "id": "vd-2025-frontaliers",
+      "canton": "VD",
+      "doc_type": "source_tax",
+      "title": "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Directives_concernant_l_imposition_des_travailleurs_frontaliers.pdf",
+      "format": "pdf",
+      "publisher": "Administration cantonale des impôts (ACI), Vaud",
+      "published": null,
+      "verified_on": "2026-11-29",
+      "priority": "useful",
+      "why_needed": "Source-tax rules for cross-border workers living in France (frontaliers).",
+      "notes": "Reference 21.045, dated Lausanne, November 2025. Covers the French residence certificate (ARF) and the telework limit for frontalier status. Does not cover TOU options. By 2026-11-29 the same address serves the edition for 2026; the id keeps \"2025\". The 2026 edition adds the first automatic exchange of salary data with France, due by 28 February 2027 for 2026."
+    },
+    {
       "id": "vd-2026-law-ris",
       "canton": "VD",
       "doc_type": "source_tax",
@@ -1377,22 +1393,6 @@
       "priority": "useful",
       "why_needed": "Source-tax tariff G for replacement income paid by compensation funds, 2026.",
       "notes": "5 pages; applied only by compensation funds"
-    },
-    {
-      "id": "vd-2025-frontaliers",
-      "canton": "VD",
-      "doc_type": "source_tax",
-      "title": "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2025",
-      "tax_year": 2025,
-      "language": "fr",
-      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Directives_concernant_l_imposition_des_travailleurs_frontaliers.pdf",
-      "format": "pdf",
-      "publisher": "Administration cantonale des impôts (ACI), Vaud",
-      "published": null,
-      "verified_on": "2026-10-13",
-      "priority": "useful",
-      "why_needed": "Source-tax rules for cross-border workers living in France (frontaliers).",
-      "notes": "Reference 21.045, dated Lausanne, November 2025. Covers the French residence certificate (ARF) and the telework limit for frontalier status. Does not cover TOU options."
     },
     {
       "id": "vd-2025-source-tax",
@@ -1699,6 +1699,23 @@
       "notes": "Amending act, not the consolidated text. Subject to optional referendum; entry into force set by the Conseil d'Etat, no later than 1 January 2026. Status not confirmed."
     },
     {
+      "id": "fr-2026-communal-coefficients-scom",
+      "canton": "FR",
+      "doc_type": "communal_rates",
+      "title": "Coefficients et taux d'impôts 2026, communes (rapport Excel du Service des communes)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/diaf/scom/statistiques-financieres-des-collectivites-perequation",
+      "format": "xlsx",
+      "publisher": "Service des communes (SCom), DIAF, canton de Fribourg",
+      "published": null,
+      "verified_on": "2026-11-29",
+      "priority": "core",
+      "fetch": "manual",
+      "why_needed": "The communal coefficient on income and wealth of every Fribourg commune for tax year 2026 (column C, Impôt sur le revenu et la fortune, en % de l'impôt cantonal de base), by N° OFS: the communal tax of 2026.",
+      "notes": "Not downloadable by scripts/fetch-sources.mjs, which skips it (fetch: manual). Get it by hand in a browser: on the url above, open the report Coefficients et taux d'impôts, choose the collectivity type Communes and the year 2026, submit, then click Rapport Excel (https://www.fr.ch/cafcom/print/xls?rapport=coefficients_et_taux_impots&year=2026&entityType=COMMUNE, which answers 404 outside the browser session that submitted the form). Save it as fr/files/fr-2026-communal-coefficients-scom.xlsx. The canton builds the export anew on every request, so it has no stable sha256: lock.json records a content_sha256 instead (the sorted lines N° OFS;coefficient with two decimals), which scripts/fr-communes.mjs checks. One sheet: the title rows Statistiques 2026 and Coefficients et taux d'impôts, then per district its communes, columns A N° OFS, B Commune, C the income and wealth coefficient, then the rates of inheritance and gift tax, profit and capital tax, property transfer duties and property tax. 119 communes, Fétigny-Ménières (OFS 2056) included and Ulmiz (merged into Gurmels) not listed, as in the 2026 parish open data. The form offered the years 2020 to 2027 on 2026-11-29. Saved 2026-11-29, 16,307 bytes."
+    },
+    {
       "id": "fr-2026-parish-coefficients-catholic-opendata",
       "canton": "FR",
       "doc_type": "communal_rates",
@@ -1792,7 +1809,7 @@
       "verified_on": "2026-10-13",
       "priority": "core",
       "why_needed": "Official source for communal coefficients and rates by commune",
-      "notes": "Interactive report Coefficients et taux d'impôts, available by year from 2024; 2025 and 2026 not confirmed on the page; cantonal rate not shown"
+      "notes": "Interactive report Coefficients et taux d'impôts, by collectivity type and year (the form offered 2020 to 2027 on 2026-11-29); cantonal rate not shown. Its Excel export for the communes and 2026 is fr-2026-communal-coefficients-scom."
     },
     {
       "id": "fr-na-deductions-frais-professionnels",
@@ -3161,14 +3178,14 @@
       "title": "Steueranlagen der Gemeinden und Steuersätze der Kirchgemeinden für 2026 (Dokument 556.6)",
       "tax_year": 2026,
       "language": "de",
-      "url": "https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf",
+      "url": "https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf",
       "format": "pdf",
       "publisher": "Finanzverwaltung des Kantons Bern",
-      "published": "2026-02-01",
-      "verified_on": "2026-10-13",
+      "published": "2026-08-27",
+      "verified_on": "2026-11-29",
       "priority": "core",
       "why_needed": "Municipal quotas for 2026 for each commune",
-      "notes": "Marked Stand 01.02.2026, used as the published date. French version under the same document number (not separately verified)."
+      "notes": "Definitive edition (file name ending _2026_def; the PDF is dated 27 August 2026, used as the published date, and is on the server since 27 October 2026). It replaces the edition marked Stand 01.02.2026, in which Attiswil and Brienzwiler carried a provisional Steueranlage: the two texts were compared on 2026-11-29 and no number differs, only the provisional marks and the Stand line are gone (Rebévelier keeps its mark in tables 2.1 and 2.2). Same 56 pages. French version under the same document number (not separately verified)."
     },
     {
       "id": "be-2025-steueranlagen-gemeinden-de",
@@ -3421,10 +3438,10 @@
       "format": "pdf",
       "publisher": "Steuerverwaltung des Kantons Bern",
       "published": null,
-      "verified_on": "2026-10-13",
+      "verified_on": "2026-11-29",
       "priority": "core",
       "why_needed": "Rules on who may request NOV from source tax, the deadline, irrevocability and submission",
-      "notes": "Request due by 31 March of the following year. Deadline ends at deregistration when leaving Switzerland. No rectification deadline stated. No version number or publication date printed."
+      "notes": "Request due by 31 March of the following year. Deadline ends at deregistration when leaving Switzerland. No rectification deadline stated. No version number or publication date printed. Re-issued at the same address by 2026-11-29: the header now reads \"ab 2026\" and the print number changed; the text is otherwise the same."
     },
     {
       "id": "be-2025-quellensteuer-tabellen-de",
@@ -6525,10 +6542,10 @@
       "format": "pdf",
       "publisher": "Kantonales Steueramt Zürich (Zürcher Steuerbuch Nr. 32.1)",
       "published": "2013-06-05",
-      "verified_on": "2026-11-25",
+      "verified_on": "2026-11-29",
       "priority": "useful",
       "why_needed": "Rules for medical and accident costs (with the 5 percent threshold) and disability costs.",
-      "notes": "6 pages, version of 19 July 2005 as amended 18 September 2012 and 5 June 2013. Header still shows the old number 19/002."
+      "notes": "6 pages, version of 19 July 2005 as amended 18 September 2012 and 5 June 2013. Header still shows the old number 19/002. Re-issued at the same address by 2026-11-29 with a notice on p. 1: the Merkblatt is repealed on 31.12.2026, applies for the last time to tax period 2026, and from tax period 2027 the practice follows the ESTV circular no. 11a. The rest of the text is unchanged."
     },
     {
       "id": "zh-na-deductions-merkblatt-saeule-3a",
@@ -6540,11 +6557,11 @@
       "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-1/zstb-nr-31-1.pdf",
       "format": "pdf",
       "publisher": "Kantonales Steueramt Zürich (Zürcher Steuerbuch Nr. 31.1)",
-      "published": "2024-09-11",
-      "verified_on": "2026-10-13",
+      "published": "2026-10-19",
+      "verified_on": "2026-11-29",
       "priority": "useful",
       "why_needed": "Pillar 3a maximum deductions per year, with and without a pension fund.",
-      "notes": "One page, Merkblatt of 11 September 2024. Last row reads ab 2025; no separate 2026 row. Older versions are kept on the ZStB 31.1 page."
+      "notes": "Two pages, Merkblatt of 19 October 2026 (ZStB Nr. 31.1); it replaces the edition of 11 September 2024 at the same address. The table on p. 1 now has one row for 2025/2026 (the same amounts as the former row \"ab 2025\") and a new row \"ab 2027\". Older versions are kept on the ZStB 31.1 page."
     },
     {
       "id": "zh-2026-efiling-aufforderung-steuererklaerung-2027",
@@ -6995,6 +7012,22 @@
       "notes": "Links https://esteuern.lu.ch/ (a JavaScript web app whose page metadata names it eTax LU). The 2024 backup software for Windows, macOS and Linux downloads from webupdate.ringler.ch; the page says the 2024 return can now only be filed on paper."
     },
     {
+      "id": "lu-2026-guide-wegleitung",
+      "canton": "LU",
+      "doc_type": "guide",
+      "title": "Wegleitung zur Steuererklärung 2026, Natürliche Personen, Kantons-, Gemeinde-, direkte Bundessteuer",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf",
+      "format": "pdf",
+      "publisher": "Dienststelle Steuern des Kantons Luzern (Finanzdepartement)",
+      "published": null,
+      "verified_on": "2026-11-29",
+      "priority": "core",
+      "why_needed": "Main guide for the 2026 return of natural persons: every Ziffer of the forms, deductions, worked example, rental value rates and the tariffs, with the 2026 amounts.",
+      "notes": "64 pages, form code 930109, main edition (HA), listed on https://steuern.lu.ch/publikationen/nav_wegleitungen (row Wegleitung, column 2026). PDF created 2026-10-21. Same page numbering as the part-year edition (lu-2026-guide-wegleitung-unterjaehrig). Its sample return prints the 2026 forms (Form. 930100 (2026) 12.26 and 930101 (2026) 12.26); the blank 2026 forms and a regular 2026 Ergänzungsblatt are not published as of 2026-11-29. Gives the Dienststelle Steuern's new address, Bahnhofplatz 1, 6020 Emmenbrücke."
+    },
+    {
       "id": "lu-2025-guide-informationen-steuererklaerung",
       "canton": "LU",
       "doc_type": "guide",
@@ -7231,8 +7264,8 @@
       "published": null,
       "verified_on": "2026-10-13",
       "priority": "useful",
-      "why_needed": "Only 2026 guide published so far; meant for tax liability that ends during 2026 (death, emigration), but it is a full guide with 2026 amounts.",
-      "notes": "64 pages, form code 930109, edition VA. The forms page lists it as Wegleitung zur Steuererklärung (unterjährige Steuerpflicht), PDF only. Gives the 2026 extension maxima (31 August and 30 November 2027). The regular 2026 guide is not published as of 2026-10-13."
+      "why_needed": "The 2026 guide for a tax liability that ends during 2026 (death, emigration); a full guide with 2026 amounts, used before the regular 2026 guide (lu-2026-guide-wegleitung) was published.",
+      "notes": "64 pages, form code 930109, edition VA. The forms page lists it as Wegleitung zur Steuererklärung (unterjährige Steuerpflicht), PDF only. Gives the 2026 extension maxima (31 August and 30 November 2027). The regular 2026 guide was not published as of 2026-10-13; it is now lu-2026-guide-wegleitung (checked 2026-11-29)."
     },
     {
       "id": "lu-2026-law-steuerverordnung",
@@ -9209,14 +9242,14 @@
       "title": "Loi fédérale sur l'impôt fédéral direct (LIFD), RS 642.11",
       "tax_year": null,
       "language": "fr",
-      "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-fr-pdf-a.pdf",
+      "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf",
       "format": "pdf",
       "publisher": "Chancellerie fédérale (Fedlex)",
-      "published": "2026-01-01",
-      "verified_on": "2026-10-13",
+      "published": "2026-09-02",
+      "verified_on": "2026-11-29",
       "priority": "core",
       "why_needed": "Federal direct tax law: notification of the assessment (art. 116, art. 131) and objection (réclamation, art. 132 and 133), and every federal rule the engine cites.",
-      "notes": "Consolidated text, état le 1er janvier 2026 (Fedlex filestore PDF/A, 116 pages). Art. 132 and 133 are on p. 71 of the PDF. The fedlex.admin.ch page needs a browser; this filestore link downloads the PDF directly. Check for a newer consolidation before each release."
+      "notes": "Consolidated text, état le 2 septembre 2026 (Fedlex filestore PDF/A, 116 pages). Art. 132 and 133 are on p. 71 of the PDF. The fedlex.admin.ch page needs a browser; this filestore link downloads the PDF directly. Check for a newer consolidation before each release. Replaced on 2026-11-29 by the consolidation of 2 September 2026 (same 116 pages): art. 36 al. 1 now gives 1 152.50 for 76 200 francs of income (RO 2025 579, 621), as the ESTV circular and Form. 58c do; the edition of 1 January 2026 printed 1 152.55. The only other change is a footnote on an erratum to the Italian text (RO 2026 448)."
     },
     {
       "id": "ch-na-law-lpp",
@@ -9443,6 +9476,22 @@
       "notes": "Lettre circulaire ref 2-220-D-2026-f. Interest rates and income-in-kind valuation unchanged."
     },
     {
+      "id": "ch-2026-ordonnance-frais-professionnels",
+      "canton": "CH",
+      "doc_type": "law",
+      "title": "Ordonnance du DFF sur la déduction des frais professionnels des personnes exerçant une activité lucrative dépendante en matière d’impôt fédéral direct (Ordonnance sur les frais professionnels), RS 642.118.1",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1993/1363_1363_1363/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1993-1363_1363_1363-20260101-fr-pdf-a.pdf",
+      "format": "pdf",
+      "publisher": "Chancellerie fédérale (Fedlex)",
+      "published": "2026-01-01",
+      "verified_on": "2026-11-29",
+      "priority": "useful",
+      "why_needed": "The federal professional-expense ordinance as in force for tax year 2026: its annex gives the rate per kilometre by car that applies from 1 January 2026.",
+      "notes": "Consolidated text, état le 1er janvier 2026, 6 pages, the Fedlex filestore PDF. Against the edition of 1 January 2023 (ch-na-ordonnance-frais-professionnels, kept for tax year 2025) only the annex changes: the rate for cars (ch. I of the DFF ordinance of 10 September 2025, RO 2025 578). Added on 2026-11-29."
+    },
+    {
       "id": "ch-na-cryptoactifs-document-de-travail",
       "canton": "CH",
       "doc_type": "other",
@@ -9645,10 +9694,10 @@
       "format": "zip",
       "publisher": "Swissdec (Suva, AVS/AI, Conférence suisse des impôts with the AFC, OFS, ASA)",
       "published": "2026-03-06",
-      "verified_on": "2026-10-14",
+      "verified_on": "2026-11-29",
       "priority": "core",
       "why_needed": "ELM 6.0 edition of the salary certificate barcode specification: same control bytes and ZIP packing, new TxAB namespace and schema",
-      "notes": "ZIP archive with the guide in German, French and Italian: pdf/Richtlinien_Barcode_fr.pdf (p. 10 section 2.1 ZIP and entry txab, p. 10-11 section 2.2 control bytes, p. 11-12 symbol: EC level 2, aspect ratio 1.2), schema/SalaryDeclarationTxAB.xsd (namespace urn:ch:swissdec:elm:v6:20260306:SalaryDeclarationTxAB) and ELMv6SalaryDeclaration_Tax_noNS.xsd (S and A add CreationDate and @addresseeIDRef)"
+      "notes": "ZIP archive with the guide in German, French and Italian: pdf/Richtlinien_Barcode_fr.pdf (p. 10 section 2.1 ZIP and entry txab, p. 10-11 section 2.2 control bytes, p. 11-12 symbol: EC level 2, aspect ratio 1.2), schema/SalaryDeclarationTxAB.xsd (namespace urn:ch:swissdec:elm:v6:20260306:SalaryDeclarationTxAB) and ELMv6SalaryDeclaration_Tax_noNS.xsd (S and A add CreationDate and @addresseeIDRef) Re-issued at the same address on 25 November 2026 as version 6.0.1 (build 06034d3116): both schemas now state \"State of Standardization: FINAL\" (the edition of 6 March 2026 said PROPOSAL); same namespace, and the schema files differ in that header only (compared on 2026-11-29). The samples gained an addressee."
     },
     {
       "id": "std-eCH-0196-v2-2-0-fr",

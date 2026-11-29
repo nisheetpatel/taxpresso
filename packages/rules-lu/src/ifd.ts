@@ -2,8 +2,7 @@
 // from the return. The return has no federal column: "Bei der direkten Bundessteuer sind die
 // steuerbaren Einkünfte und Abzüge gleich wie bei den Staats- und Gemeindesteuern geregelt, soweit
 // in der nachstehenden Übersicht nichts anderes vermerkt wird" (lu-2025-guide-wegleitung p. 54,
-// the differences on p. 54 and 55; the same in lu-2026-guide-wegleitung-unterjaehrig p. 54 and
-// 55), and the optional Ergänzungsblatt Direkte Bundessteuer (lu-2025-form-ergaenzungsblatt-dbst
+// the differences on p. 54 and 55; the same in lu-2026-guide-wegleitung p. 54 and 55), and the optional Ergänzungsblatt Direkte Bundessteuer (lu-2025-form-ergaenzungsblatt-dbst
 // p. 1) lays those differences out, Ziffer by Ziffer:
 //   1. the Nettoeinkommen of Ziffer 310; plus 2. and 3. the cantonal travel costs (208t, 209t) and
 //   5. the cantonal insurance deduction (270): 7. Zwischentotal; less 8. and 9. the federal travel
@@ -477,7 +476,7 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
   items.sort((x, z) => order.indexOf(x.code) - order.indexOf(z.code));
   const totals = federalTotals(items);
   const grossIncome = new Trace()
-    .src('lu-2025-guide-wegleitung p. 54')
+    .src(`lu-${input.taxYear}-guide-wegleitung p. 54`)
     .from(icc.grossIncome)
     .line(
       icc.grossIncome.amount,

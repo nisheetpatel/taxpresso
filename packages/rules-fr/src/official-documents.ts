@@ -180,6 +180,11 @@ export const FR_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.fr.ch/document/574991',
     pdf: true,
   },
+  'fr-2026-communal-coefficients-scom': {
+    title: "Coefficients et taux d'impôts 2026, communes (rapport Excel du Service des communes)",
+    url: 'https://www.fr.ch/diaf/scom/statistiques-financieres-des-collectivites-perequation',
+    pdf: false,
+  },
   'fr-2026-deductions-enfants-calculette': {
     title:
       "Calcul des déductions sociales pour enfants, valable dès l'année fiscale 2026 (calculette)",

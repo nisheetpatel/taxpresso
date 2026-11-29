@@ -1,15 +1,13 @@
 // A Fribourg return end to end through the extension (docs/design/cantons.md, "As built: Fribourg"):
-// the questions, the documents, the values to type and the plans of tax year 2026, whose communal
-// coefficients are not published (the estimate, the final check and the plans say so, in the user's
-// language, and never guess them); then the same households on the 2025 rules through the engine,
-// where the coefficients are published, through the same tools and the dashboard (the app prepares
-// 2026 only, so the test reads the ledger as 2025's). Synthetic households on a temporary vault,
-// never the real one: the Berset family in Bulle and Léa Rossier, single, in Fribourg.
+// the questions, the documents, the estimate, the values to type, the final check and the plans of
+// tax year 2026, with its communal coefficients (fr-2026-communal-coefficients-scom); then the same
+// households on the 2025 rules through the same tools and the dashboard (the app prepares 2026 only,
+// so the test reads the ledger as 2025's). Synthetic households on a temporary vault, never the real
+// one: the Berset family in Bulle and Léa Rossier, single, in Fribourg.
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import type { DocumentKind } from '@taxpresso/ledger';
-import { NOTE } from '@taxpresso/rules-fr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FinalCheckState } from '../../ui/src/dashboard/types-final-check.js';
 import { createApi, type DashboardState } from '../src/api.js';
@@ -187,8 +185,8 @@ async function rossier() {
 }
 
 /**
- * The 2025 rules through the engine: the ledger read as tax year 2025's, whose communal
- * coefficients are published. The app prepares 2026 only (config.ts, CURRENT_TAX_YEAR).
+ * The 2025 rules through the engine: the ledger read as tax year 2025's. The app prepares 2026
+ * only (config.ts, CURRENT_TAX_YEAR).
  */
 function as2025() {
   const read = ws.ledgerContext.bind(ws);
@@ -216,8 +214,8 @@ interface TaxOut {
   notSupported: string[];
 }
 
-describe('a Fribourg return, tax year 2026: no communal coefficients yet', () => {
-  it('asks Fribourg’s questions, then says plainly why the estimate waits, and never guesses', async () => {
+describe('a Fribourg return, tax year 2026', () => {
+  it('asks Fribourg’s questions, then computes the tax with the 2026 communal coefficient', async () => {
     await berset();
     const status = await call('get_status');
     expect(status.structuredContent).toMatchObject({ canton: 'FR' });
@@ -226,40 +224,53 @@ describe('a Fribourg return, tax year 2026: no communal coefficients yet', () =>
 
     const res = await call('compute_tax');
     const out = res.structuredContent as TaxOut;
-    expect(out).toMatchObject({ computed: true, canton: 'FR', total: null, icc: null, ifd: null });
-    expect(out.commune).toEqual({ bfs: 2125, name: 'Bulle', rate: null });
-    expect(out.unsupported).toEqual([NOTE.communes2026.en]);
+    expect(out).toMatchObject({ computed: true, canton: 'FR' });
+    // Bulle: 74.3 % in 2026 (fr-2026-communal-coefficients-scom); the cantonal coefficient 96 %
+    // (fr-2026-law-coefficient-annuel art. 1). Both multiply the same base tax, each rounded to 5
+    // centimes: the communal tax on income is the cantonal one x 74.3 / 96, within 10 centimes.
+    expect(out.commune).toEqual({ bfs: 2125, name: 'Bulle', rate: 7_430 });
+    expect(out.unsupported).toEqual([]);
     expect(out.notSupported).toEqual([]);
-    const text = texts(res);
-    expect(text).toMatch(/its communal coefficient for 2026 is not published yet/);
-    expect(text).toMatch(
-      /Not computed: Tax year 2026: Fribourg’s communal tax rates for 2026 \(coefficients communaux\) aren’t published yet/,
+    const icc = out.icc!;
+    expect(icc.cantonalIncome).toBeGreaterThan(0);
+    expect(Math.abs(icc.communalIncome - (icc.cantonalIncome * 74.3) / 96)).toBeLessThanOrEqual(10);
+    expect(icc.church).toBeGreaterThan(0);
+    expect(icc.total).toBe(
+      icc.cantonalIncome +
+        icc.communalIncome +
+        icc.cantonalWealth +
+        icc.communalWealth +
+        (icc.church ?? 0),
     );
-    expect(text).toMatch(/your estimate comes once they are/);
-    expect(text).toMatch(/node scripts\/fr-communes\.mjs/);
-    expect(text).not.toMatch(/Total:/);
+    expect(out.ifd!.scale).toBe('married');
+    expect(out.total).toBe(icc.total + out.ifd!.tax);
+    const text = texts(res);
+    expect(text).toMatch(
+      /canton of Fribourg, commune Bulle \(BFS 2125; communal coefficient 74\.3/,
+    );
+    expect(text).not.toMatch(/communal tax rates for 2026|not published yet/);
+    expect(text).toMatch(/Total:/);
   });
 
-  it('says it in the dashboard in the user’s language', async () => {
+  it('shows the estimate in the dashboard in the user’s language', async () => {
     await berset();
-    for (const [lang, words] of [
-      ['en', /aren’t published yet/],
-      ['fr', /ne sont pas encore publiés/],
-      ['de', /noch nicht veröffentlicht/],
+    for (const [lang, label] of [
+      ['en', /cantonal and communal/i],
+      ['fr', /^Impôts cantonal et communal$/],
+      ['de', /^Kantons- und Gemeindesteuern \(impôts cantonal et communal\)$/],
     ] as const) {
       const s = await state(lang);
       expect(s.canton).toMatchObject({ code: 'FR' });
       const est = s.estimate as (DashboardState['estimate'] & { canton?: string }) | undefined;
       if (!est?.computed) throw new Error(`${lang}: no estimate`);
       expect(est.canton).toBe('FR');
-      expect(est.total).toBeNull();
-      expect(est.rows).toEqual([]);
-      expect(est.notes[0], lang).toMatch(words);
+      expect(est.total).toBeGreaterThan(0);
+      expect(est.rows[0]?.label, lang).toMatch(label);
     }
     expect((await state('de')).canton).toMatchObject({ name: 'Freiburg' });
   });
 
-  it('gives the values to type all the same, code by code, flagged provisional', async () => {
+  it('gives the values to type, code by code, flagged provisional', async () => {
     await berset();
     const list = await call('get_form_values');
     const out = list.structuredContent as { sections: { page: string }[]; provisional: boolean };
@@ -288,20 +299,18 @@ describe('a Fribourg return, tax year 2026: no communal coefficients yet', () =>
     expect(texts(pdf)).toMatch(/FriTax/);
   });
 
-  it('fails the final check closed, with the same explanation', async () => {
+  it('runs the final check, every tax computed', async () => {
     await berset();
     const res = await call('final_check');
     const out = res.structuredContent as FinalCheckState;
-    expect(out.verdict).toBe('not_ready');
-    const waits = out.fix.find((i) => i.kind === 'not_computed');
-    expect(waits?.detail).toBe(NOTE.communes2026.en);
-    expect(texts(res)).toMatch(/A tax not computed: Tax year 2026: Fribourg’s communal tax rates/);
+    expect(out.fix.some((i) => i.kind === 'not_computed')).toBe(false);
+    expect(texts(res)).not.toMatch(/communal tax rates for 2026/);
     expect(texts(res)).not.toMatch(/GeTax|ZHprivateTax|TaxMe|E-Tax|eTax\.zug|eSteuern/);
-    // The limits the lines applied are still there to know (the 3a at its cap, both taxes).
     expect(out.know.some((i) => i.kind === 'limit' && i.code === '4.130')).toBe(true);
+    expect(out.know.some((i) => i.kind === 'form_provisional')).toBe(true);
   });
 
-  it('fails the plans closed: the room, no saving, and why', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on the 2026 tax', async () => {
     await rossier();
     await ws.setPlan('p1', 'plan.gross_salary', 85_000, 'chat');
     await ws.setPlan('p1', 'plan.pillar3a_paid', 3_000, 'chat');
@@ -310,22 +319,31 @@ describe('a Fribourg return, tax year 2026: no communal coefficients yet', () =>
     await ws.setPlan('p1', 'plan.pillar3a_paid_2025', 2_000, 'chat');
     const res = await call('list_optimizations');
     const out = res.structuredContent as {
-      pillar3a: { saving?: unknown; assumptions: string[]; roomCentimes: number };
-      lppBuyIn: { saving?: unknown; problem?: string; assumptions: string[] };
-      pillar3aCatchUp: { saving?: unknown; assumptions: string[] };
+      pillar3a: {
+        saving?: { totalCentimes: number };
+        assumptions: string[];
+        roomCentimes: number;
+        sources: string[];
+      };
+      lppBuyIn: {
+        saving?: { cantonalCentimes: number; federalCentimes: number };
+        problem?: string;
+      };
+      pillar3aCatchUp: { assumptions: string[] };
       tou: { applies: boolean };
     };
     expect(out.pillar3a.roomCentimes).toBe(725_800 - 300_000);
-    expect(out.pillar3a.saving).toBeUndefined();
-    expect(out.pillar3a.assumptions).toContain('fr_no_tax');
-    expect(out.lppBuyIn).toMatchObject({ problem: 'no_tax', assumptions: ['fr_no_tax'] });
-    expect(out.lppBuyIn.saving).toBeUndefined();
-    expect(out.pillar3aCatchUp.saving).toBeUndefined();
-    expect(out.pillar3aCatchUp.assumptions).toContain('fr_no_tax');
+    expect(out.pillar3a.saving?.totalCentimes).toBeGreaterThan(0);
+    expect(out.pillar3a.assumptions).toContain('fr_preview');
+    expect(out.pillar3a.assumptions).not.toContain('fr_no_tax');
+    expect(out.pillar3a.sources.join(' ')).toMatch(/fr-2026-bareme-revenu/);
+    expect(out.lppBuyIn.problem).toBeUndefined();
+    expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
+    expect(out.lppBuyIn.saving?.federalCentimes).toBeGreaterThan(0);
+    expect(out.pillar3aCatchUp.assumptions).not.toContain('fr_no_tax');
     const text = texts(res);
     expect(text).toMatch(/room left CHF 4,258/);
-    expect(text).toMatch(/No saving shown: Tax year 2026: Fribourg’s communal tax rates/);
-    expect(text).not.toMatch(/No salary yet/);
+    expect(text).not.toMatch(/No saving shown/);
     expect(text).toMatch(/For Fribourg, taxation at source \(impôt à la source\)/);
     const decided = await call('decide_optimization', {
       id: 'tou',
@@ -334,8 +352,8 @@ describe('a Fribourg return, tax year 2026: no communal coefficients yet', () =>
     });
     expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Fribourg/);
     const plan = (await state('fr')).plan!;
-    expect(plan.result.saving).toBeUndefined();
-    expect(plan.result.assumptions).toContain('fr_no_tax');
+    expect(plan.result.saving).toBeDefined();
+    expect(plan.result.assumptions).not.toContain('fr_no_tax');
   });
 
   it('asks Fribourg’s own questions only where they apply', async () => {

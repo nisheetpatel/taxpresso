@@ -54,7 +54,7 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   },
   'vd-2025-frontaliers': {
     title:
-      "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2025",
+      "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2026",
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Directives_concernant_l_imposition_des_travailleurs_frontaliers.pdf',
     pdf: true,
   },

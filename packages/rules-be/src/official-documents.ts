@@ -94,7 +94,7 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'be-2026-steueranlagen-gemeinden-de': {
     title:
       'Steueranlagen der Gemeinden und Steuersätze der Kirchgemeinden für 2026 (Dokument 556.6)',
-    url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf',
+    url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf',
     pdf: true,
   },
   'be-2026-stg-de': {

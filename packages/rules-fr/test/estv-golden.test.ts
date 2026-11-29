@@ -19,20 +19,13 @@
 //    to the first rate of the next, reads a family's rate at exactly half the income and starts
 //    its line for families at half an income of CHF 5,250. The engine follows the detailed tariff,
 //    row for row; the calculator is up to CHF 3.80 away from it on these cases.
-// 2. The communal coefficients of 2026: the calculator holds them; the canton's open data table
-//    still stops at 2025, so the engine has none and computes no tax for 2026 (open point).
+// The communal coefficients of both years are the canton's (2025: its open data table; 2026: the
+// Service des communes' report, fr-2026-communal-coefficients-scom), and the calculator holds the
+// same for every commune.
 import { readFileSync } from 'node:fs';
 import { ifdParamsFor, ifdTax, Trace, type IfdScale } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
-import {
-  assess,
-  frParamsFor,
-  FrUnsupported,
-  incomeBaseTax,
-  NOTE,
-  parishOf,
-  wealthBaseTax,
-} from '../src/index.js';
+import { assess, frParamsFor, incomeBaseTax, parishOf, wealthBaseTax } from '../src/index.js';
 
 interface Rates {
   canton: number;
@@ -190,38 +183,27 @@ describe.each([2025, 2026] as const)('the federal calculator, Fribourg %i', (tax
     expect(choice).toBe(15);
   });
 
-  it(
-    taxYear === 2025
-      ? 'has the coefficient of every commune'
-      : 'has no communal coefficient for 2026, where the calculator holds one (open point)',
-    () => {
-      const differences: string[] = [];
-      for (const r of golden.rates) {
-        const c = byBfs.get(r.bfs)!;
-        // One coefficient for income and wealth (LICo art. 3 al. 3, art. 4 al. 3).
-        expect(r.wealth.commune, r.name).toBe(r.income.commune);
-        if (taxYear === 2026) {
-          // Difference 2: nothing here, a coefficient there.
-          if (c.rate !== null) differences.push(`${r.name} (BFS ${r.bfs}): ${c.rate} here`);
-          expect(r.income.commune, r.name).toBeGreaterThan(0);
-        } else if (c.rate !== Math.round(r.income.commune * 100)) {
-          differences.push(
-            `${r.name} (BFS ${r.bfs}): ${(c.rate ?? 0) / 100} here, ${r.income.commune} there`,
-          );
-        }
+  it('has the coefficient of every commune', () => {
+    const differences: string[] = [];
+    for (const r of golden.rates) {
+      const c = byBfs.get(r.bfs)!;
+      // One coefficient for income and wealth (LICo art. 3 al. 3, art. 4 al. 3).
+      expect(r.wealth.commune, r.name).toBe(r.income.commune);
+      if (c.rate !== Math.round(r.income.commune * 100)) {
+        differences.push(
+          `${r.name} (BFS ${r.bfs}): ${c.rate / 100} here, ${r.income.commune} there`,
+        );
       }
-      expect(differences).toEqual([]);
-    },
-  );
+    }
+    expect(differences).toEqual([]);
+  });
 
   it('gives the calculator’s taxes in the City of Fribourg, to the franc, but for its income scale', () => {
     expect(golden.capital).toEqual({ bfs: 2196, name: 'Fribourg' });
     expect(golden.cases.length).toBe(174);
     const commune = byBfs.get(golden.capital.bfs)!;
-    const theirs = golden.rates.find((r) => r.bfs === golden.capital.bfs)!;
     const differences: string[] = [];
     let largest = { centimes: 0, at: '' };
-    let declined = 0;
     for (const c of golden.cases) {
       const h = HOUSEHOLDS[c.household]!;
       const e = c.estv;
@@ -256,24 +238,6 @@ describe.each([2025, 2026] as const)('the federal calculator, Fribourg %i', (tax
         incomeItems: [{ code: '1.110', person: 'p1', amount: c.income * 100 }],
         wealthItems: [{ code: '3.210', person: 'p1', amount: c.wealth * 100 }],
       } as const;
-      if (taxYear === 2026) {
-        // Difference 2: no communal coefficient, no tax (the scales above are compared all the
-        // same; the calculator's cantonal tax is its line at 96 %, its wealth tax at 100 %).
-        try {
-          assess(input);
-        } catch (err) {
-          if (!(err instanceof FrUnsupported)) throw err;
-          expect(err.note).toEqual(NOTE.communes2026);
-          declined++;
-        }
-        near(
-          'the calculator’s cantonal tax',
-          (line * theirs.income.canton) / 100,
-          e.IncomeTaxCanton,
-        );
-        near('the calculator’s cantonal tax on wealth', wealthBase, e.FortuneTaxCanton);
-        continue;
-      }
       const x = assess(input).taxes;
       expect(x.incomeBase.amount, at).toBe(base);
       expect(x.wealthBase.amount, at).toBe(wealthBase);
@@ -284,7 +248,7 @@ describe.each([2025, 2026] as const)('the federal calculator, Fribourg %i', (tax
         less(x.cantonalIncome.amount, P.coefficients.value.income),
         e.IncomeTaxCanton,
       );
-      near('communal tax on income', less(x.communalIncome.amount, commune.rate!), e.IncomeTaxCity);
+      near('communal tax on income', less(x.communalIncome.amount, commune.rate), e.IncomeTaxCity);
       near('cantonal tax on wealth', x.cantonalWealth.amount, e.FortuneTaxCanton);
       near('communal tax on wealth', x.communalWealth.amount, e.FortuneTaxCity);
       near(
@@ -297,7 +261,6 @@ describe.each([2025, 2026] as const)('the federal calculator, Fribourg %i', (tax
       if (e.PersonalTax !== 0) differences.push(`personal tax, ${at}: ${e.PersonalTax} there`);
     }
     expect(differences).toEqual([]);
-    expect(declined).toBe(taxYear === 2026 ? 174 : 0);
     // The furthest the engine is from the calculator's figure on these cases: a married couple
     // with 400,000, 53,578.80 in the detailed tariff (p. 102), 53,575 there.
     expect(largest).toEqual({ centimes: 380, at: 'married, income 400000, wealth 0' });

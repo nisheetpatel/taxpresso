@@ -7,7 +7,7 @@
 //   published yet; the 2026 guide for a liability ending in the year (zh-2026-guide-unterjaehrig)
 //   prints the same amounts.
 // - pillar 3a: the federal 2026 instructions (ch-2026-ifd-instructions-personnes-physiques), which
-//   the Zurich Merkblatt (ZStB 31.1, "ab 2025") repeats; never carried over from 2025.
+//   the Zurich Merkblatt (ZStB 31.1, edition of 19 October 2026, row "2025/2026") repeats; never carried over from 2025.
 import type { ZhAmounts } from '../amounts.js';
 
 const LAW = 'zh-2026-law-steuergesetz-631-1-stand-2026';
@@ -37,7 +37,7 @@ export const AMOUNTS_2026: ZhAmounts = {
   pillar3a: {
     value: { withFund: 725_800, withoutFundMax: 3_628_800, withoutFundShareBp: 2000 },
     source:
-      'ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13); zh-na-deductions-merkblatt-saeule-3a p. 1 (ab 2025)',
+      'ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13); zh-na-deductions-merkblatt-saeule-3a p. 1 (2025/2026)',
   },
   insurance: {
     value: { married: 580_000, other: 290_000, noPensionBp: 15_000, perChild: 130_000 },

@@ -150,7 +150,7 @@ function fribourgOwn(h: Shared): FribourgCantonal {
 function four(h: Shared) {
   const fr = fribourg.computeReturn({
     ...h,
-    commune: pick(communesFor(2025).value).bfs,
+    commune: pick(communesFor(h.taxYear).value).bfs,
     cantonal: fribourgOwn(h),
   });
   const ge = geneva.computeReturn({ ...h, commune: pick(COMMUNES_2026).slug });
@@ -177,10 +177,8 @@ describe('the federal tax of a Fribourg household', () => {
     let compared = 0;
     let skipped = 0;
     for (let i = 0; i < 2_000; i++) {
-      // 2026 has no communal coefficients: the federal tax is compared on 2025's communes, whose
-      // federal amounts are 2025's; the 2026 federal amounts are checked by the same households
-      // through the federal column below (the tax year itself picks them).
-      const h = { ...household(), taxYear: 2025 as const };
+      // Tax years 2025 and 2026, each with its own communes and federal amounts.
+      const h = household();
       const { fr, ge, zh, lu } = four(h);
       const what = JSON.stringify(h);
       // Fribourg's own tax not computed (docs/sources/fr/NOTES.md): nothing to compare.
@@ -209,8 +207,8 @@ describe('the federal tax of a Fribourg household', () => {
   }, 120_000);
 
   it('the 2026 federal amounts, through the federal column alone (2,000 households)', async () => {
-    // The 2026 taxes are not computed (no communal coefficients), so the federal column is run on
-    // the 2026 lines with a 2025 commune: the same household then gives Geneva's 2026 federal tax.
+    // The federal column run by itself on the 2026 lines of the return: the same household gives
+    // Geneva's 2026 federal tax.
     const { federalReturn, computeReturn, fribourgInput } = await import('../src/index.js');
     let compared = 0;
     for (let i = 0; i < 2_000; i++) {

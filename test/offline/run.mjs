@@ -1574,11 +1574,11 @@ describe('offline end to end', { timeout: 60_000 }, () => {
     }
   });
 
-  test('a Fribourg return: its questions, the values to type, and why 2026 waits, offline', async () => {
+  test('a Fribourg return: its questions, its tax and the values to type, offline', async () => {
     // Another household in its own folder, in its own server process with the same guard: Léa
     // Rossier, single, in Fribourg, Roman Catholic, with the synthetic salary certificate read from
-    // its barcode. Tax year 2026 has no communal coefficients: the estimate says so and never
-    // guesses them; the values to type work all the same.
+    // its barcode. Tax year 2026 is computed with the 2026 communal coefficients (the city of
+    // Fribourg: 80 % of the cantonal base tax, fr-2026-communal-coefficients-scom).
     const frVault = path.join(work, 'Fribourg');
     const frTransport = new StdioClientTransport({
       command: process.execPath,
@@ -1635,10 +1635,16 @@ describe('offline end to end', { timeout: 60_000 }, () => {
       assert.ok(!tax.isError, tax.content?.[0]?.text);
       assert.equal(tax.structuredContent.canton, 'FR');
       assert.equal(tax.structuredContent.commune.bfs, 2196);
-      assert.equal(tax.structuredContent.commune.rate, null);
-      assert.equal(tax.structuredContent.icc, null);
-      assert.equal(tax.structuredContent.total, null);
-      assert.match(tax.content[0].text, /communal tax rates for 2026 \(coefficients communaux\)/);
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      assert.equal(tax.structuredContent.commune.rate, 8000);
+      const frIcc = tax.structuredContent.icc;
+      assert.ok(frIcc.total > 0, tax.content[0].text);
+      assert.ok(frIcc.incomeBaseTax > 0);
+      // The communal tax is the coefficient times the base tax, to 5 centimes.
+      assert.ok(Math.abs(frIcc.communalIncome - frIcc.incomeBaseTax * 0.8) <= 5);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(tax.structuredContent.total, frIcc.total + tax.structuredContent.ifd.tax);
+      assert.doesNotMatch(tax.content[0].text, /published yet/);
 
       const sections = await fr.callTool({ name: 'get_form_values', arguments: {} });
       assert.deepEqual(
@@ -1650,7 +1656,8 @@ describe('offline end to end', { timeout: 60_000 }, () => {
 
       const check = await fr.callTool({ name: 'final_check', arguments: {} });
       assert.ok(!check.isError, check.content?.[0]?.text);
-      assert.equal(check.structuredContent.verdict, 'not_ready');
+      // Every answer is in, the certificate is verified by its barcode and the tax is computed.
+      assert.equal(check.structuredContent.verdict, 'ready');
       const pdf = await fr.callTool({ name: 'reconcile_official_pdf', arguments: {} });
       assert.match(pdf.content[0].text, /reads Geneva declarations only/);
     } finally {

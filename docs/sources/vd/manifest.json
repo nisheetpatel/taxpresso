@@ -275,17 +275,17 @@
     "id": "vd-2025-frontaliers",
     "canton": "VD",
     "doc_type": "source_tax",
-    "title": "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2025",
-    "tax_year": 2025,
+    "title": "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2026",
+    "tax_year": 2026,
     "language": "fr",
     "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Directives_concernant_l_imposition_des_travailleurs_frontaliers.pdf",
     "format": "pdf",
     "publisher": "Administration cantonale des impôts (ACI), Vaud",
     "published": null,
-    "verified_on": "2026-10-13",
+    "verified_on": "2026-11-29",
     "priority": "useful",
     "why_needed": "Source-tax rules for cross-border workers living in France (frontaliers).",
-    "notes": "Reference 21.045, dated Lausanne, November 2025. Covers the French residence certificate (ARF) and the telework limit for frontalier status. Does not cover TOU options."
+    "notes": "Reference 21.045, dated Lausanne, November 2025. Covers the French residence certificate (ARF) and the telework limit for frontalier status. Does not cover TOU options. By 2026-11-29 the same address serves the edition for 2026; the id keeps \"2025\". The 2026 edition adds the first automatic exchange of salary data with France, due by 28 February 2027 for 2026."
   },
   {
     "id": "vd-2025-delais-directive",

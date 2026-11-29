@@ -183,3 +183,10 @@ Found while giving rules-zg its federal column and wiring Zug as a preview. Each
 - Communes: by name, the canton's 11; no BFS numbers. The plans assume the town of Zug when no commune is answered.
 - Asking for more time to file: online at www.zg.ch/tax with the Pers ID, or in writing to the Steuerverwaltung (zg-2025-guide-wegleitung p. 9 and 10); the final check cites those pages. The official software is eTax.zug, online only, with an AGOV login (zg-na-efiling-etax-zug).
 - The check of the official PDF and last year's declaration stay Geneva's (both say so); taxation at source (Quellensteuer, NOV) is not supported.
+
+## Re-check of 29 November 2026: what has been published since October
+
+One research agent per group of cantons opened the official pages again, and `node scripts/fetch-sources.mjs --check` was run over the whole library. "Read by the agent" means the coordinator did not open that document itself: read it before relying on it.
+
+- Still not published: the 2026 Wegleitung and the 2026 forms (the forms page links the 2025 guide only). The Steuerfüsse 2026 are unchanged.
+- Read by the agent: the Steuerbuch pages on professional costs give no limit on the days driven for 2026, so that point stays as recorded under "2026 professional costs".

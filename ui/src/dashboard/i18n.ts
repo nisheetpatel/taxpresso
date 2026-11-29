@@ -106,8 +106,6 @@ export const messages = {
     'assume.fr_commune_default': 'Commune not answered yet: the city of Fribourg assumed.',
     'assume.fr_preview':
       'Fribourg is a preview: the rules its documents don’t spell out are applied as in your estimate.',
-    'assume.fr_no_tax':
-      'No saving for Fribourg yet: its communal tax rates for 2026 (coefficients communaux) aren’t published, so Taxpresso doesn’t compute your tax. The saving comes once they are, in a Taxpresso update.',
     planExplainFr:
       'Pillar 3a (3e pilier a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.ti_commune_default': 'Commune not answered yet: Lugano assumed.',
@@ -207,7 +205,6 @@ export const messages = {
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.fr_commune_default': `Commune pas encore indiquée${NB}: la ville de Fribourg par défaut.`,
     'assume.fr_preview': `Fribourg est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
-    'assume.fr_no_tax': `Pas encore d’économie pour Fribourg${NB}: ses coefficients d’impôt communaux 2026 ne sont pas publiés, Taxpresso ne calcule donc pas votre impôt. L’économie viendra dès leur publication, avec une mise à jour de Taxpresso.`,
     planExplainFr:
       'Le pilier 3a (3e pilier a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.ti_commune_default': `Commune pas encore indiquée${NB}: Lugano par défaut.`,
@@ -317,8 +314,6 @@ export const messages = {
     'assume.fr_commune_default': 'Gemeinde noch nicht angegeben: Stadt Freiburg angenommen.',
     'assume.fr_preview':
       'Freiburg ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
-    'assume.fr_no_tax':
-      'Noch keine Ersparnis für Freiburg: Seine Gemeindesteuerfüsse 2026 (coefficients communaux) sind nicht veröffentlicht, deshalb berechnet Taxpresso deine Steuer nicht. Die Ersparnis kommt, sobald sie veröffentlicht sind, mit einem Update von Taxpresso.',
     planExplainFr:
       'Die Säule 3a (3e pilier a) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.ti_commune_default': 'Gemeinde noch nicht angegeben: Lugano angenommen.',
@@ -431,8 +426,6 @@ export const messages = {
     'assume.fr_commune_default': 'Comune non ancora indicato: consideriamo la Città di Friburgo.',
     'assume.fr_preview':
       'Friburgo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
-    'assume.fr_no_tax':
-      'Ancora nessun risparmio per Friburgo: i suoi coefficienti d’imposta comunali 2026 (coefficients communaux) non sono pubblicati, quindi Taxpresso non calcola la tua imposta. Il risparmio arriverà quando lo saranno, con un aggiornamento di Taxpresso.',
     planExplainFr:
       'Il pilastro 3a (3e pilier a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.ti_commune_default': 'Comune non ancora indicato: consideriamo Lugano.',

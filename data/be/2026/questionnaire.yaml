@@ -398,7 +398,7 @@ questions:
       de: 'Die Gemeinde, in der du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr. Jede Gemeinde legt ihre eigene Steueranlage fest, ein Vielfaches der einfachen Steuer, wie der Kanton.'
       it: 'Il Comune in cui abitavi il 31 dicembre ti tassa per tutto l’anno. Ogni Comune fissa la propria Steueranlage, un multiplo dell’imposta semplice (einfache Steuer), come fa il Cantone.'
     learnMore:
-      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf#page=13'
+      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf#page=13'
       label:
         en: 'Communal tax multipliers and church tax rates 2026, p. 13'
         fr: 'Quotités d’impôt des communes et taux des impôts paroissiaux 2026, p. 13'
@@ -522,7 +522,7 @@ questions:
       de: 'Mitglieder der reformierten, der römisch-katholischen oder der christkatholischen Kirche zahlen Kirchensteuer, einen Bruchteil der einfachen Steuer, den ihre Kirchgemeinde festlegt. Taxpresso rechnet sie nur für Mitglieder dazu.'
       it: 'I membri della Chiesa riformata, cattolica romana o cattolica cristiana pagano l’imposta di culto (Kirchensteuer), una frazione dell’imposta semplice (einfache Steuer) fissata dalla loro parrocchia (Kirchgemeinde). Taxpresso la aggiunge solo per chi ne è membro.'
     learnMore:
-      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf#page=13'
+      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf#page=13'
       label:
         en: 'Communal tax multipliers and church tax rates 2026, p. 13'
         fr: 'Quotités d’impôt des communes et taux des impôts paroissiaux 2026, p. 13'
@@ -638,7 +638,7 @@ questions:
       de: 'Deine Gemeinde hat Teile, deren Kirchgemeinden für deine Kirche verschiedene Kirchensteuersätze erheben. Wähl den Teil, in dem du am 31. Dezember gewohnt hast. Die Namen sind die der Tabelle des Kantons, teils abgekürzt.'
       it: 'Il tuo Comune ha delle parti le cui parrocchie prelevano aliquote diverse per l’imposta di culto della tua Chiesa. Scegli la parte in cui abitavi il 31 dicembre. I nomi sono quelli della tabella del Cantone, a volte abbreviati.'
     learnMore:
-      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_1.pdf#page=13'
+      url: 'https://www.fin.be.ch/content/dam/fin/dokumente/de/finanzverwaltung/finanzausgleich/publikationen/fv-stat-steueranlage_2026_def.pdf#page=13'
       label:
         en: 'Communal tax multipliers and church tax rates 2026, p. 13'
         fr: 'Quotités d’impôt des communes et taux des impôts paroissiaux 2026, p. 13'

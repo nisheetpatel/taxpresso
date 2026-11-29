@@ -144,3 +144,10 @@ packages/rules-sg/test/estv-golden.test.ts compares rules-sg with what the Feder
 - Not checked by the calculator: wealth that is not a whole CHF 1,000; the church areas of a commune with several; a mixed marriage; the deductions.
 - The 2026 tariff file changed at its address: created 27 October 2026 instead of 26 March 2026, with the same page 1 and the same 5,191 rows (scripts/sg-tariff.mjs --check passes on the new file, which was downloaded again; lock.json and the manifest note say so).
 - For the owner: the St. Gallen line of the known conflicts in docs/sources/README.md does not mention the open point on incomes that are not whole hundreds. A question to the Kantonales Steueramt would settle it: is the taxable income rounded down to 100 francs before the tariff of Art. 50, as the tariff's rows and the federal calculator suggest?
+
+## Re-check of 29 November 2026: what has been published since October
+
+One research agent per group of cantons opened the official pages again, and `node scripts/fetch-sources.mjs --check` was run over the whole library. "Read by the agent" means the coordinator did not open that document itself: read it before relying on it.
+
+- Still not published: the 2026 Wegleitung and the full-year 2026 forms (the page lists the 2025 set and the 2026 part-year forms). The Steuerfüsse 2026 are unchanged.
+- A lead on the OPEN point about rounding the taxable income, read by the agent, not in the library, not applied: the Steuerbuch chapter StB 66 Nr. 2 "Bemessung bei unterjähriger Steuerpflicht" (edition of 1 January 2009, https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf.ocFile/066_2.pdf) has two worked examples (p. 5 and 6) in which line 26 "Steuerbares Einkommen" is the net income of line 22 cut to the hundred francs below, with nothing deducted in between, in both the "steuerbar" and the "Satz" column. That is what the federal calculator does. It is an example, not a rule text, and the earlier note that this chapter says nothing on the point missed it. The engine is unchanged until the owner decides.

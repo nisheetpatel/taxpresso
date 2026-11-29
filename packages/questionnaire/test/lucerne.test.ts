@@ -41,7 +41,7 @@ const urls = (path: string): Set<string> => {
 const LU_URLS = urls('../../../docs/sources/lu/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 const GUIDE =
-  'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2025/Wegleitung930109LU2025HADEFneu.pdf';
+  'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf';
 
 /** A single employee in Luzern (synthetic). */
 const SINGLE_IN_LUCERNE = {
@@ -178,21 +178,21 @@ describe('Lucerne questionnaire 2026', () => {
       // A page of the guide is named by the page the link opens.
       if (url.startsWith(`${GUIDE}#page=`)) {
         const page = url.slice(`${GUIDE}#page=`.length);
-        expect(label.en, item.id).toMatch(new RegExp(`^Lucerne tax guide 2025, p\\. ${page}: `));
+        expect(label.en, item.id).toMatch(new RegExp(`^Lucerne tax guide 2026, p\\. ${page}: `));
         expect(label.fr, item.id).toMatch(
-          new RegExp(`^Guide fiscal de Lucerne 2025, p\\. ${page}${NBSP}: `),
+          new RegExp(`^Guide fiscal de Lucerne 2026, p\\. ${page}${NBSP}: `),
         );
         expect(label.de, item.id).toMatch(
-          new RegExp(`^Wegleitung zur Steuererklärung 2025, S\\. ${page}: `),
+          new RegExp(`^Wegleitung zur Steuererklärung 2026, S\\. ${page}: `),
         );
         expect(label.it, item.id).toMatch(
-          new RegExp(`^Guida fiscale di Lucerna 2025, p\\. ${page}: `),
+          new RegExp(`^Guida fiscale di Lucerna 2026, p\\. ${page}: `),
         );
       }
     }
     // Every document cites the Lucerne guide, by the page of the PDF.
     for (const r of file.requirements) {
-      expect(r.source, r.id).toMatch(/^lu-2025-guide-wegleitung p\. \d+(, p\. \d+)*$/);
+      expect(r.source, r.id).toMatch(/^lu-2026-guide-wegleitung p\. \d+(, p\. \d+)*$/);
     }
     // Informal German: no "Sie" addressed to the user in Taxpresso's text.
     const de = JSON.stringify(file.questions.map((q) => [q.text, q.help, q.explain]));
@@ -220,10 +220,10 @@ describe('Lucerne questionnaire 2026', () => {
       '1 bank',
     ]);
     expect(e.requirements(snap, []).map((r) => [r.id, r.source])).toEqual([
-      ['salary_certificate:p1', 'lu-2025-guide-wegleitung p. 37, p. 21'],
-      ['pillar3a:p1', 'lu-2025-guide-wegleitung p. 37, p. 30'],
-      ['health_premiums:p1', 'lu-2025-guide-wegleitung p. 31'],
-      ['banks', 'lu-2025-guide-wegleitung p. 37, p. 38'],
+      ['salary_certificate:p1', 'lu-2026-guide-wegleitung p. 37, p. 21'],
+      ['pillar3a:p1', 'lu-2026-guide-wegleitung p. 37, p. 30'],
+      ['health_premiums:p1', 'lu-2026-guide-wegleitung p. 31'],
+      ['banks', 'lu-2026-guide-wegleitung p. 37, p. 38'],
     ]);
   });
 

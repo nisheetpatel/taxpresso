@@ -31,11 +31,6 @@ export const NOTE = {
     fr: `Formation et perfectionnement${NB}: la loi et le guide donnent un seul montant (LICD art. 34 al. 1 let. j)${NB}; Taxpresso l’applique à chaque conjoint.`,
   },
   // Why the tax is not computed (unsupported).
-  communes2026: {
-    en: 'Tax year 2026: Fribourg’s communal tax rates for 2026 (coefficients communaux) aren’t published yet, so Taxpresso doesn’t estimate your tax: your estimate comes once they are, in a Taxpresso update (node scripts/fr-communes.mjs adds them). Taxpresso never guesses a rate. Your questions, your documents and the values to type on your return don’t need them and work already.',
-    fr: `Année fiscale 2026${NB}: les coefficients d’impôt communaux 2026 de Fribourg ne sont pas encore publiés, Taxpresso n’estime donc pas votre impôt${NB}: votre estimation viendra dès leur publication, avec une mise à jour de Taxpresso (node scripts/fr-communes.mjs les ajoute). Taxpresso ne devine jamais un coefficient. Vos questions, vos documents et les valeurs à saisir dans votre déclaration n’en ont pas besoin et fonctionnent déjà.`,
-    de: 'Steuerjahr 2026: Die Gemeindesteuerfüsse 2026 von Freiburg (coefficients communaux, Gemeindesteuerkoeffizienten) sind noch nicht veröffentlicht, deshalb schätzt Taxpresso deine Steuer nicht: Deine Schätzung kommt, sobald sie veröffentlicht sind, mit einem Update von Taxpresso (node scripts/fr-communes.mjs fügt sie hinzu). Taxpresso rät nie einen Steuerfuss. Deine Fragen, deine Dokumente und die Werte für deine Steuererklärung brauchen sie nicht und funktionieren schon.',
-  },
   selfEmployed: {
     en: 'Self-employment (activité indépendante, codes 1.210 and 1.220) is not supported yet: the tax is not computed.',
     fr: `L’activité indépendante (codes 1.210 et 1.220) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,

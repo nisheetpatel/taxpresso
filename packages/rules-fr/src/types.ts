@@ -202,8 +202,8 @@ export interface ItemAmount {
 export interface CommuneRef {
   bfs: number;
   name: string;
-  /** The communal coefficient applied, in hundredths of a percent; null when not published. */
-  rate: number | null;
+  /** The communal coefficient applied, in hundredths of a percent. */
+  rate: number;
 }
 
 /**
@@ -282,10 +282,7 @@ export interface FrTaxResult {
   icc: FrIccResult | null;
   /** The federal tax the tax office derives from the return (./ifd.ts), or null. */
   ifd: FrIfdResult | null;
-  /**
-   * The lines of the return, whenever they can be computed: also when the taxes can't be (2026,
-   * whose communal coefficients are not published), so the values to type still show.
-   */
+  /** The lines of the return (the values to type), when the taxes are computed; else null. */
   form: FrReturnLines | null;
   /** The cantonal, communal (and church, when asked for) tax and the federal tax, when both are. */
   total: number | null;

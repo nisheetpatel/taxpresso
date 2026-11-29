@@ -75,7 +75,7 @@ questions:
       de: 'Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für {cantons} vor.'
       it: 'Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: {cantons}.'
     learnMore:
-      url: 'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-fr-pdf-a.pdf#page=58'
+      url: 'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58'
       label:
         en: 'Federal tax law (LIFD), art. 105: the canton at the end of the year, in French'
         fr: 'LIFD, art. 105 : Rattachement personnel'
@@ -660,7 +660,7 @@ questions:
       de: 'Wer in der Schweiz wohnt und keine Niederlassungsbewilligung C hat, dem wird die Steuer vom Lohn und von Taggeldern wie der Arbeitslosenentschädigung abgezogen, bevor er sie erhält: die Quellensteuer (impôt à la source). Nicht bei Schweizerinnen und Schweizern oder Personen mit Ausweis C, und auch nicht bei Personen, die mit einer von ihnen verheiratet sind. Daraus und aus deinen Einkünften leitet Taxpresso ab, wer an der Quelle besteuert wird.'
       it: 'Chi vive in Svizzera senza permesso C paga l’imposta sul salario, e sulle indennità come quelle di disoccupazione, prima di riceverli: è l’imposta alla fonte (impôt à la source). Non la pagano i cittadini svizzeri né i titolari di un permesso C, e nemmeno chi è sposato con uno di loro. Da questo e dai tuoi redditi, Taxpresso deduce chi paga l’imposta alla fonte.'
     learnMore:
-      url: 'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260101-fr-pdf-a.pdf#page=49'
+      url: 'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=49'
       label:
         en: 'Federal tax law (LIFD), art. 83: who is taxed at source, in French'
         fr: 'LIFD, art. 83 : Travailleurs soumis à l’impôt à la source'
