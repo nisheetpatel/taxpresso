@@ -24,6 +24,19 @@ export const multipliedTax = (y: SgTaxYear) =>
   );
 
 /**
+ * The tax is computed on the taxable income rounded down to the next hundred francs. No rule text
+ * says so (the law has the rule for wealth only, Art. 65 Abs. 2): the Steuerbuch's worked examples
+ * do it, a Reineinkommen of 53'880 is a taxable income of 53'800 and 45'117 is 45'100, in the
+ * column that is taxed and in the column that sets the rate (StB 66 Nr. 2, 2.3 Fallbeispiele), and
+ * the tariff of the year prints a row for every 100 francs. The return's own line (Ziffer 24) stays
+ * the subtraction, in whole francs. The step in centimes.
+ */
+export const tariffRounding = (y: SgTaxYear): Cited<{ income: number }> => ({
+  value: { income: 10_000 },
+  source: `sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 5 and 6 (2.3 Fallbeispiele: Reineinkommen 53'880, Steuerbares Einkommen 53'800; Nettoeinkommen 45'117, Steuerbares Einkommen 45'100); sg-${y}-tariff-einkommen-vermoegen p. 2 (a row for every 100 francs)`,
+});
+
+/**
  * Vollsplitting: married couples, and widowed, separated, divorced and single taxpayers who live
  * with children and mainly bear their upkeep, pay the rate of half their taxable income (StG Art. 50
  * Abs. 3 and 4), half the income rounded down to 100 francs (the tariff, p. 1).
@@ -122,8 +135,9 @@ export const buyInRule = (y: SgTaxYear) =>
   rule(`${law(y)} Art. 45 Abs. 1 lit. d (p. 23)${guide(y, '15 and 26 (1.1, 13.2)')}`);
 
 /** For the sources test: every rule of this module for a year. */
-export const LAW_RULES = (y: SgTaxYear): Cited<null>[] => [
+export const LAW_RULES = (y: SgTaxYear): Cited<unknown>[] => [
   multipliedTax(y),
+  tariffRounding(y),
   splittingRule(y),
   childRule(y),
   sharedCustody(y),

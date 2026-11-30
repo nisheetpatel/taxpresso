@@ -11,7 +11,8 @@
 // the rate is the one for half the income rounded down to 100 francs, and above twice the top amount
 // the whole income pays 8.5 percent. scripts/sg-tariff.mjs --check runs this module against every
 // row of each year's tariff table, for a single person and with Vollsplitting;
-// test/tariffs.test.ts keeps a sample with the table's page.
+// test/tariffs.test.ts keeps a sample with the table's page. The assessment (assess.ts) gives this
+// module the taxable income already rounded down to CHF 100 (law.ts, tariffRounding).
 //
 // Exact integers throughout: a rate in tenths of a percent times francs is tenths of centimes.
 // No imports of values: scripts/sg-tariff.mjs reads this module with Node's type stripping.

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-11-30",
   "note": "Merged from the per-canton manifest.json files. Edit those, then run scripts/merge-manifests.mjs.",
   "entries": [
     {
@@ -8306,6 +8306,22 @@
       "priority": "core",
       "why_needed": "Table of the einfache Steuer on income (single tariff, Vollsplitting for couples and single parents) and the flat einfache Steuer on wealth for 2025.",
       "notes": "105 pages, created 30 Sep 2025 from Tarif 2025 SG Def.xlsx. Page 1 states the rounding rules, the top flat-rate threshold for singles and for couples, and that the couple rate is the single rate on half the income rounded down to 100 francs. Amounts are einfache Steuer at 100 percent; multiply by the Steuerfüsse."
+    },
+    {
+      "id": "sg-na-tariff-bemessung-unterjaehrig-stb-66-2",
+      "canton": "SG",
+      "doc_type": "tariff",
+      "title": "StB 66 Nr. 2: Bemessung bei unterjähriger Steuerpflicht",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt St.Gallen (Finanzdepartement), St.Galler Steuerbuch",
+      "published": null,
+      "verified_on": "2026-11-30",
+      "priority": "core",
+      "why_needed": "Its two worked examples (2.3 Fallbeispiele) show the taxable income cut to the hundred francs below before the tax. It is the only St. Gallen document read that shows how a taxable income that is not a whole hundred is taken.",
+      "notes": "7 pages, Stand 01.01.2009 (replaces 01.10.2002). p. 5, a single person: Reineinkommen 53'880 (Satz 68'960), Steuerbares Einkommen 53'800 (68'900). p. 6, a married couple: Nettoeinkommen 45'117 (57'480), Steuerbares Einkommen 45'100 (57'400). Worked examples, not a rule text; the line numbers are those of the return of that edition. Its amounts (flat deductions, child deduction) are 2009's: never take an amount from it. The sg.ch link ends in .pdf.ocFile/066_2.pdf and redirects here."
     },
     {
       "id": "sg-2025-guide-kurzuebersicht",

@@ -7,9 +7,10 @@
 // assets less the debts are the net wealth (326, Ziffer 35); less the social deductions (36.1 to
 // 36.3), the taxable wealth (338, Ziffer 37).
 //
-// Taxes (StG Art. 5, 6, 50, 65): the tariff gives the einfache Steuer on the taxable income, at the
-// rate of half of it with Vollsplitting, and on the taxable wealth; the canton, the political commune
-// and, for its members, the church each levy their multiplier on it.
+// Taxes (StG Art. 5, 6, 50, 65): the tariff gives the einfache Steuer on the taxable income rounded
+// down to CHF 100 (the Steuerbuch's worked examples, StB 66 Nr. 2), at the rate of half of it with
+// Vollsplitting, and on the taxable wealth; the canton, the political commune and, for its members,
+// the church each levy their multiplier on it.
 import { chf, roundTo, Trace, type Cited } from '@taxpresso/rules-ch';
 import { communeByName, type SgCommune } from './communes.js';
 import {
@@ -18,6 +19,7 @@ import {
   familySituation,
   multipliedTax,
   splittingRule,
+  tariffRounding,
 } from './law.js';
 import { sgParamsFor, type SgTaxYear } from './params.js';
 import {
@@ -216,27 +218,31 @@ export function assess(input: SgAssessInput): SgIccResult {
       ),
     );
 
-  // The rate and the einfache Steuer on income.
+  // The rate and the einfache Steuer on income, on the taxable income in whole CHF 100 (the
+  // Steuerbuch's worked examples, StB 66 Nr. 2).
   const f = P.income.value;
-  const tariff = incomeTariffTax(f, taxable, input.splitting);
   const trRate = new Trace().from(taxableIncome).src(...(input.familySources ?? []));
   trRate.p(P.income);
+  const step = trRate.p(tariffRounding(y)).income;
+  const tariffIncome = Math.floor(taxable / step) * step;
+  const tariff = incomeTariffTax(f, tariffIncome, input.splitting);
   if (input.splitting) trRate.p(splittingRule(y));
   const rateIncome = trRate.line(
     tariff.rateIncome * 100,
     t('Income that sets the rate', 'Revenu déterminant le taux'),
     input.splitting
       ? t(
-          `Vollsplitting (married couple or single parent): half the taxable income, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
-          `Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié du revenu imposable, arrondie à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          `The tax is computed on the taxable income rounded down to 100 francs: ${chf(tariffIncome)}. Vollsplitting (married couple or single parent): half of it, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
+          `L’impôt est calculé sur le revenu imposable arrondi à la centaine de francs inférieure${NB}: ${chf(tariffIncome)}. Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié de ce montant, arrondie à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
         )
       : t(
-          `The taxable income itself: ${chf(tariff.rateIncome * 100)}.`,
-          `Le revenu imposable lui-même${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          `The taxable income, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
+          `Le revenu imposable, arrondi à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
         ),
   );
   const trSimple = new Trace().from(rateIncome, taxableIncome);
   trSimple.p(P.income);
+  trSimple.p(tariffRounding(y));
   const top = input.splitting ? 2 * f.topFrom : f.topFrom;
   const simpleIncome = trSimple.line(
     tariff.tax,
@@ -254,12 +260,12 @@ export function assess(input: SgAssessInput): SgIccResult {
         )
       : tariff.top
         ? t(
-            `Taxable income above CHF ${thousands(top)}: ${ratePercent(tariff.rate, 'en')} of the whole income, to 5 centimes: ${chf(tariff.tax)}.`,
-            `Revenu imposable supérieur à CHF ${thousands(top)}${NB}: ${ratePercent(tariff.rate, 'fr')} de tout le revenu, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+            `Taxable income above CHF ${thousands(top)}: ${ratePercent(tariff.rate, 'en')} of the whole income, taken in whole CHF 100 (${chf(tariffIncome)}), to 5 centimes: ${chf(tariff.tax)}.`,
+            `Revenu imposable supérieur à CHF ${thousands(top)}${NB}: ${ratePercent(tariff.rate, 'fr')} de tout le revenu, pris par CHF 100 entiers (${chf(tariffIncome)}), à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
           )
         : t(
-            `The tariff at ${chf(tariff.rateIncome * 100)} gives a rate of ${ratePercent(tariff.rate, 'en')}; ${chf(taxable)} at that rate, to 5 centimes: ${chf(tariff.tax)}.`,
-            `Le tarif à ${chf(tariff.rateIncome * 100)} donne un taux de ${ratePercent(tariff.rate, 'fr')}${NB}; ${chf(taxable)} à ce taux, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+            `The tariff at ${chf(tariff.rateIncome * 100)} gives a rate of ${ratePercent(tariff.rate, 'en')}; ${chf(tariffIncome)} (the taxable income in whole CHF 100) at that rate, to 5 centimes: ${chf(tariff.tax)}.`,
+            `Le tarif à ${chf(tariff.rateIncome * 100)} donne un taux de ${ratePercent(tariff.rate, 'fr')}${NB}; ${chf(tariffIncome)} (le revenu imposable par CHF 100 entiers) à ce taux, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
           ),
   );
 
@@ -469,6 +475,7 @@ export function assess(input: SgAssessInput): SgIccResult {
 /** For the sources test: the cited rules this module applies. */
 export const ASSESS_RULES = (y: SgTaxYear): Cited<unknown>[] => [
   multipliedTax(y),
+  tariffRounding(y),
   splittingRule(y),
   familySituation(y),
   communeAtYearEnd(y),
