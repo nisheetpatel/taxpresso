@@ -11,8 +11,8 @@
 //   multipliers and the church tax. Nothing about the deductions.
 //
 // The calculator is evidence, not the authority: where it and the canton's documents differ, the
-// documents decide, and the difference is pinned below with the document that decides it, or as
-// open where no document does (docs/sources/sg/NOTES.md, "Against the federal calculator").
+// documents decide, and the difference is pinned below with the document that decides it
+// (docs/sources/sg/NOTES.md, "Against the federal calculator").
 //
 // The calculator answers in whole francs: the exact amount rounded. The engine rounds the einfache
 // Steuer and each tax to 5 Rappen, so the two are at most 52 centimes apart. The church tax is
@@ -147,64 +147,17 @@ const TOP: Record<TaxYear, string[]> = {
 };
 
 /**
- * OPEN: a taxable income that is not a whole hundred francs. The calculator drops the part under
- * CHF 100 before the tariff. No St. Gallen document of the library says so: the law has the rule
- * for wealth only ("Restbeträge des steuerbaren Vermögens unter Fr. 1000.– fallen für die
- * Steuerberechnung ausser Betracht", sg-2025-law-steuergesetz Art. 65 Abs. 2, p. 30) and none in
- * Art. 50 (p. 26); the tariff of the year prints a row for every 100 francs and rounds only the
- * half income of Vollsplitting down to 100 francs (sg-2025-tariff-einkommen-vermoegen p. 1); the
- * ordinance, the guide and the Steuerbuch chapters read say nothing. The engine applies the
- * brackets to the taxable income in whole francs (and, with Vollsplitting, the rate of half of
- * it rounded down to 100 francs to the whole of it), which is higher by the tariff on the part
- * dropped: 9.31 francs of einfache Steuer at most (99 francs at 9.4 %). Both figures are kept
- * here until a document settles it (docs/sources/sg/NOTES.md, "Against the federal calculator").
- *
- * Each line: the einfache Steuer, the cantonal tax (105 %) and the city's tax (138 %). By hand
- * for the first of 2025: 13,333 less 11,600 is 1,733 at 4 % = 69.32, to 5 Rappen 69.30; the
- * calculator: 1,700 at 4 % = 68. And 33,333: 168 + 17,533 at 6 % (1,051.98) = 1,219.98, to 5
- * Rappen 1,220.00; the calculator: 168 + 17,500 at 6 % = 1,218. With Vollsplitting, 33,333: half
- * is 16,666, taken as 16,600; the tariff there is 168 + 800 at 6 % = 216, a rate of 1.3012 %;
- * 33,333 at that rate is 433.73, to 5 Rappen 433.75; the calculator: 33,300 at that rate, 433.
- * A married couple at 13,333 owes nothing either way. The higher incomes, 2025: 99,999 is 6,865.20
- * at 98,300 (168 + 1,080 + 2,112 + 3,505.20) and 1,699 at 9.4 % (159.71): 7,024.90; the
- * calculator, 1,600 at 9.4 %: 7,015.60. For 2026 the fourth bracket is 26,500 wide (the law's
- * lit. d), so 6,873.20 at 98,400 and 1,599 at 9.4 % (150.31): 7,023.50; the calculator 7,014.20.
- * With Vollsplitting, 123,456: half is 61,728, taken as 61,700; the tariff there is 3,360 + 1,500
- * at 9.2 % = 3,498 in 2025 (3,368 + 1,400 at 9.2 % = 3,496.80 in 2026), and 123,456 at that
- * rate is 6,999.15 (6,996.75); the calculator: 123,400 at that rate, 6,996 (6,994).
+ * A taxable income that is not a whole hundred francs: the calculator drops the part under CHF 100
+ * before the tariff, and so does the engine, as the worked examples of the Steuerbuch do
+ * (sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 5 and 6: 53'880 is taxed as 53'800, 45'117 as
+ * 45'100; test/official-example.test.ts). Until 30 November 2026 the engine applied the brackets
+ * to the income in whole francs and 13 cases a year differed, by 9.31 francs of einfache Steuer at
+ * most; none is left. By hand for the first of 2025: 13,333 counts as 13,300; less 11,600 is 1,700
+ * at 4 % = 68. And 33,333 as 33,300: 168 + 17,500 at 6 % = 1,218. With Vollsplitting, 33,300: half
+ * is 16,650, taken as 16,600; the tariff there is 168 + 800 at 6 % = 216, a rate of 1.3012 %;
+ * 33,300 at that rate is 433.30.
  */
-const NOT_A_HUNDRED: Record<TaxYear, string[]> = {
-  2025: [
-    'single, income 13333: engine 69.30 / 72.75 / 95.65, calculator 68 / 71 / 94',
-    'single, income 33333: engine 1220.00 / 1281.00 / 1683.60, calculator 1218 / 1279 / 1681',
-    'single, income 99999: engine 7024.90 / 7376.15 / 9694.35, calculator 7016 / 7366 / 9682',
-    'single, income 123456: engine 9229.85 / 9691.35 / 12737.20, calculator 9225 / 9686 / 12730',
-    'married, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'married, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'married, income 123456: engine 6999.15 / 7349.10 / 9658.85, calculator 6996 / 7346 / 9654',
-    'married2, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'married2, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'married2, income 123456: engine 6999.15 / 7349.10 / 9658.85, calculator 6996 / 7346 / 9654',
-    'single1, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'single1, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'single1, income 123456: engine 6999.15 / 7349.10 / 9658.85, calculator 6996 / 7346 / 9654',
-  ],
-  2026: [
-    'single, income 13333: engine 69.30 / 72.75 / 95.65, calculator 68 / 71 / 94',
-    'single, income 33333: engine 1220.00 / 1281.00 / 1683.60, calculator 1218 / 1279 / 1681',
-    'single, income 99999: engine 7023.50 / 7374.70 / 9692.45, calculator 7014 / 7365 / 9680',
-    'single, income 123456: engine 9228.45 / 9689.85 / 12735.25, calculator 9223 / 9684 / 12728',
-    'married, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'married, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'married, income 123456: engine 6996.75 / 7346.60 / 9655.50, calculator 6994 / 7343 / 9651',
-    'married2, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'married2, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'married2, income 123456: engine 6996.75 / 7346.60 / 9655.50, calculator 6994 / 7343 / 9651',
-    'single1, income 33333: engine 433.75 / 455.45 / 598.60, calculator 433 / 455 / 598',
-    'single1, income 99999: engine 5082.10 / 5336.20 / 7013.30, calculator 5077 / 5331 / 7006',
-    'single1, income 123456: engine 6996.75 / 7346.60 / 9655.50, calculator 6994 / 7343 / 9651',
-  ],
-};
+const NOT_A_HUNDRED: Record<TaxYear, string[]> = { 2025: [], 2026: [] };
 
 describe.each([2025, 2026] as const)('the federal calculator, St. Gallen %i', (taxYear) => {
   const golden = load(taxYear);
@@ -286,6 +239,7 @@ describe.each([2025, 2026] as const)('the federal calculator, St. Gallen %i', (t
     const differences: string[] = [];
     const aboveTop: string[] = [];
     const notAHundred: string[] = [];
+    let notWhole = 0;
     for (const c of golden.cases) {
       const h = HOUSEHOLDS[c.household]!;
       const at = `${c.household}, income ${c.income}, wealth ${c.wealth}`;
@@ -315,12 +269,10 @@ describe.each([2025, 2026] as const)('the federal calculator, St. Gallen %i', (t
         // 8.5 % of the whole income, exactly.
         expect(onIncome.simpleIncome.amount, at).toBe(c.income * 8.5);
       }
-      // Not a whole hundred (NOT_A_HUNDRED): the calculator's figures are the engine's for the
-      // income rounded down to CHF 100, which is what is compared; the engine's own for the
-      // income as given are pinned where they differ.
-      const down = Math.floor(c.income / 100) * 100;
-      const compared = down === c.income ? onIncome : taxes(c.household, down, 0);
-      if (down !== c.income) {
+      // Not a whole hundred: the engine's figures for the income as given are compared, like
+      // every other case (NOT_A_HUNDRED stays empty), and the cases are counted.
+      if (c.income % 100 !== 0) {
+        notWhole += 1;
         const ours = [onIncome.simpleIncome, onIncome.cantonalIncome, onIncome.communalIncome];
         const theirs = [e.IncomeSimpleTaxCanton, e.IncomeTaxCanton, e.IncomeTaxCity];
         if (ours.some((line, i) => Math.abs(line.amount - theirs[i]! * 100) > 52))
@@ -328,20 +280,20 @@ describe.each([2025, 2026] as const)('the federal calculator, St. Gallen %i', (t
             `${c.household}, income ${c.income}: engine ${ours.map((l) => money(l.amount)).join(' / ')}, calculator ${theirs.join(' / ')}`,
           );
       }
-      near('simple tax on income', compared.simpleIncome.amount, e.IncomeSimpleTaxCanton, excess);
+      near('simple tax on income', onIncome.simpleIncome.amount, e.IncomeSimpleTaxCanton, excess);
       near(
         'cantonal tax on income',
-        compared.cantonalIncome.amount,
+        onIncome.cantonalIncome.amount,
         e.IncomeTaxCanton,
         (excess * P.multiplier.value) / 10_000,
       );
       near(
         'communal tax on income',
-        compared.communalIncome.amount,
+        onIncome.communalIncome.amount,
         e.IncomeTaxCity,
         (excess * city.rate) / 10_000,
       );
-      near('church tax on income', compared.church?.amount ?? 0, e.IncomeTaxChurch);
+      near('church tax on income', onIncome.church?.amount ?? 0, e.IncomeTaxChurch);
 
       near('simple tax on wealth', onWealth.simpleWealth.amount, e.FortuneSimpleTaxCanton);
       near('cantonal tax on wealth', onWealth.cantonalWealth.amount, e.FortuneTaxCanton);
@@ -367,5 +319,7 @@ describe.each([2025, 2026] as const)('the federal calculator, St. Gallen %i', (t
     expect(differences).toEqual([]);
     expect(aboveTop).toEqual(TOP[taxYear]);
     expect(notAHundred).toEqual(NOT_A_HUNDRED[taxYear]);
+    // The grid has such incomes: 13,333, 33,333, 99,999 and 123,456.
+    expect(notWhole).toBeGreaterThanOrEqual(13);
   });
 });

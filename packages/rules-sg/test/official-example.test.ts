@@ -10,8 +10,16 @@
 // - sg-2025-guide-wegleitung p. 50 (Beispiel für Ehepaar X): taxable wealth CHF 400,000, einfache
 //   Steuer CHF 680, at a Gesamtsteuerfuss of 270 % CHF 1,836. Its income line does not match the
 //   2025 tariff: see the last test and docs/sources/sg/NOTES.md, "Open points for the rules".
+// - sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 5 and 6 (2.3 Fallbeispiele): two worked
+//   examples of the Steuerbuch, each with a column "steuerbar" and a column "Satz". p. 5, a single
+//   person: "22./24. Nettoeinkommen = Reineinkommen 53'880" (Satz 68'960), then "26. Steuerbares
+//   Einkommen 53'800" (68'900). p. 6, a married couple: "22. Nettoeinkommen 45'117" (57'480), then
+//   "26. Steuerbares Einkommen 45'100" (57'400). Nothing is deducted in between: the taxable
+//   income is the hundred francs below, in both columns. The line numbers are those of the return
+//   of that edition (1 January 2009).
 import { describe, expect, it } from 'vitest';
 import {
+  assess,
   incomeTariffTax,
   percentOf,
   ratePercent,
@@ -43,6 +51,52 @@ describe('Merkblatt 8 (2026), partial-year examples', () => {
 
   it('the child deduction for a child in school or training: CHF 10,800', () => {
     expect(P.amounts.child.value.school).toBe(chf(10_800));
+  });
+});
+
+describe('Steuerbuch StB 66 Nr. 2 (p. 5 and 6): the tax is on the taxable income in whole CHF 100', () => {
+  const STB = 'sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 5 and 6';
+  const on = (income: number, splitting: boolean) =>
+    assess({
+      taxYear: 2025,
+      commune: 'St. Gallen',
+      splitting,
+      incomeItems: [{ code: '100', person: 'p1', amount: chf(income) }],
+      wealthItems: [],
+    });
+
+  it('p. 5, a single person: CHF 53,880 is taxed as CHF 53,800', () => {
+    const r = on(53_880, false);
+    // The return's own line (Ziffer 24) stays the subtraction, in whole francs.
+    expect(r.taxableIncome.amount).toBe(chf(53_880));
+    expect(r.rateIncome.amount).toBe(chf(53_800));
+    // 2025 (Art. 50 Abs. 1): 168 + 1,080 at 33,800, then 20,000 at 8 % = 1,600.
+    expect(r.taxes.simpleIncome.amount).toBe(chf(2_848));
+    expect(r.taxes.simpleIncome.sources.join('; ')).toContain(STB);
+  });
+
+  it('p. 6, a married couple: CHF 45,117 is taxed as CHF 45,100, at the rate of CHF 22,500', () => {
+    const r = on(45_117, true);
+    expect(r.taxableIncome.amount).toBe(chf(45_117));
+    // Half of 45,100 is 22,550, taken as 22,500 (the tariff, p. 1).
+    expect(r.rateIncome.amount).toBe(chf(22_500));
+    // The tariff at 22,500: 168 + 6,700 at 6 % (402) = 570, a rate of 2.5333 %; 45,100 at that
+    // rate is 1,142.53, to 5 Rappen 1,142.55 (45,117 would give 1,142.95).
+    expect(r.taxes.simpleIncome.amount).toBe(chf(1_142.55));
+    expect(r.taxes.simpleIncome.sources.join('; ')).toContain(STB);
+  });
+
+  it('the top amount is compared with the income in whole CHF 100 (Art. 50 Abs. 2)', () => {
+    // 264,250 counts as 264,200, which is not above Fr. 264 200: the brackets, 22,459.80
+    // (sg-2025-tariff-einkommen-vermoegen, the row of 264,200), not 8.5 % of it.
+    expect(on(264_250, false).taxes.simpleIncome.amount).toBe(chf(22_459.8));
+    // 264,300 is above: 8.5 % of the whole income.
+    expect(on(264_300, false).taxes.simpleIncome.amount).toBe(chf(22_465.5));
+  });
+
+  it('a whole hundred is taxed as it is', () => {
+    expect(on(53_800, false).taxes.simpleIncome.amount).toBe(chf(2_848));
+    expect(on(53_800, false).rateIncome.amount).toBe(chf(53_800));
   });
 });
 

@@ -189,4 +189,9 @@ export const SG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.sg.ch/steuern-finanzen/steuern/formulare-wegleitungen/quellensteuern.html',
     pdf: false,
   },
+  'sg-na-tariff-bemessung-unterjaehrig-stb-66-2': {
+    title: 'StB 66 Nr. 2: Bemessung bei unterjähriger Steuerpflicht',
+    url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf',
+    pdf: true,
+  },
 };

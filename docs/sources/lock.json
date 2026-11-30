@@ -6083,5 +6083,15 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-11-28T23:45:51.895Z",
     "status": "ok"
+  },
+  "sg-na-tariff-bemessung-unterjaehrig-stb-66-2": {
+    "url": "https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf",
+    "final_url": "https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf",
+    "file": "sg/files/sg-na-tariff-bemessung-unterjaehrig-stb-66-2.pdf",
+    "bytes": 99789,
+    "sha256": "ebb356f906923bf7f84b105914131824d6bcad63e2321890be0e9323d19f6e57",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-11-30T20:52:46.422Z",
+    "status": "ok"
   }
 }

@@ -252,7 +252,10 @@ export interface SgIccResult {
   taxableIncome: Line;
   /** Vollsplitting: married couples and single parents (StG Art. 50 Abs. 3 and 4). */
   splitting: boolean;
-  /** The income that sets the rate: the taxable income, or half of it rounded down to 100. */
+  /**
+   * The income that sets the rate: the taxable income in whole CHF 100, or with Vollsplitting half
+   * of that, rounded down to 100.
+   */
   rateIncome: Line;
   wealth: {
     items: Item[];
