@@ -1,5 +1,6 @@
 // The dashboard's API (/api/*). Same state and same rules as the MCP tools: answering here or in
 // the chat with Claude is the same thing (SPEC.md section 6).
+import path from 'node:path';
 import { DOCUMENT_KINDS, LedgerError, VaultError } from '@taxpresso/ledger';
 import { NBSP, QuestionnaireError } from '@taxpresso/questionnaire';
 import { displayPath, isUiLanguage } from './config.js';
@@ -34,7 +35,7 @@ import { CANTONS } from './cantons.js';
 import { TaxYears } from './years.js';
 import { journey, pageOf } from './journey.js';
 import { documentStatus, pagesState, ROUGH_INCOME } from './pages.js';
-import type { FolderOpener } from './open-folder.js';
+import { type FolderOpener, VIEWABLE } from './open-folder.js';
 
 const Answer = z.object({
   id: z.string().max(80),
@@ -84,6 +85,24 @@ const FILE_MANAGER_IN: Partial<Record<NodeJS.Platform, Record<Lang, string>>> = 
     it: ' in Esplora file',
   },
 };
+
+/** A document "See the document" won't or couldn't open: where it is, to open it by hand. */
+export function documentNotOpened(file: string, lang: Lang, viewable: boolean): string {
+  const where = displayPath(file);
+  return viewable
+    ? {
+        en: `Taxpresso couldn’t open this document. Open it yourself: ${where}`,
+        fr: `Taxpresso n’a pas pu ouvrir ce document. Ouvrez-le vous-même${NBSP}: ${where}`,
+        de: `Taxpresso konnte dieses Dokument nicht öffnen. Öffne es selbst: ${where}`,
+        it: `Taxpresso non è riuscito ad aprire questo documento. Aprilo tu: ${where}`,
+      }[lang]
+    : {
+        en: `Taxpresso opens only PDFs and pictures. This one is in your folder: ${where}`,
+        fr: `Taxpresso n’ouvre que les PDF et les images. Celui-ci est dans votre dossier${NBSP}: ${where}`,
+        de: `Taxpresso öffnet nur PDFs und Bilder. Dieses liegt in deinem Ordner: ${where}`,
+        it: `Taxpresso apre solo PDF e immagini. Questo è nella tua cartella: ${where}`,
+      }[lang];
+}
 
 /** The folder couldn't be opened: where it is, to open it by hand, in the page's language. */
 export function folderNotOpened(dir: string, lang: Lang, platform = process.platform): string {
@@ -195,6 +214,7 @@ export function dashboardState(
       savings: j.savings,
       touChoice: j.touChoice,
       documentsIn: j.documentsIn,
+      ...(j.atSource ? { atSource: j.atSource } : {}),
       // Before 31 December of the year, its documents mostly don't exist yet.
       yearEnded: ws.today() > `${ws.taxYear}-12-31`,
     },
@@ -473,6 +493,24 @@ export function createApi(
         case '/documents/confirm':
           await ws.confirmDocument(parse(Id, req.body).id, 'dashboard');
           return state();
+        case '/documents/open': {
+          // "See the document": the file itself in the computer's viewer, to compare the values
+          // read from it. Only a document of this year's folder, only a PDF or a picture.
+          const { id } = parse(Id, req.body);
+          const doc = ws.activeDocuments().find((d) => d.id === id);
+          if (!doc) return { status: 400, body: { error: 'This document isn’t in your folder.' } };
+          const file = path.resolve(ws.vault.dir, doc.path);
+          const inside = !path.relative(ws.vault.dir, file).startsWith('..');
+          const viewable = inside && VIEWABLE.has(path.extname(file).toLowerCase());
+          try {
+            if (!viewable) throw new Error('Not a PDF or a picture.');
+            if (!options.openFolder) throw new Error('No viewer here.');
+            await options.openFolder(file);
+          } catch {
+            return { status: 400, body: { error: documentNotOpened(file, lang, viewable) } };
+          }
+          return state();
+        }
         case '/documents/replace': {
           const { id, by } = parse(Replace, req.body);
           await ws.replaceDocument(id, by);

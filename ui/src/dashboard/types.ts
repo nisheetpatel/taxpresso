@@ -162,6 +162,21 @@ export interface Journey {
   documentsIn: boolean;
   /** 31 December of the tax year has passed. */
   yearEnded: boolean;
+  /** Tax withheld at source next to the tax (extension/src/journey.ts, AtSource). */
+  atSource?: AtSource;
+}
+
+export interface AtSource {
+  /** Centimes, everyone together. */
+  withheldCentimes: number;
+  /** Partly estimated from the barème. */
+  estimate: boolean;
+  /** Every amount withheld is known. */
+  complete: boolean;
+  /** counts: set against this tax. final: without TOU it is the tax. open: TOU decides. */
+  how: 'counts' | 'final' | 'open';
+  /** Centimes: the tax less the tax withheld; below 0, back to you. */
+  balanceCentimes?: number;
 }
 
 /** Values read from documents, checks and the assessment: ./types-docs.ts. */

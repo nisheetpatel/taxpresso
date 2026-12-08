@@ -292,6 +292,24 @@ async function runKit(slug: string, year: number) {
     expect(lines.map((r) => r.fields.find((f) => f.id === 'commune')?.value).sort()).toEqual(
       salaries.map((s) => s.workCommuneCode ?? kit.communeCode).sort(),
     );
+
+    // 7. Taxed at source: what was withheld (box 12 of each salary certificate) is set against the
+    // tax, and what is left to pay or comes back is said next to it (TOU in place: LISP art. 4 al. 6).
+    const withheld = (salaries as { sourceTax?: number }[]).reduce(
+      (sum, s) => sum + (s.sourceTax ?? 0),
+      0,
+    );
+    expect(state.body.journey.atSource).toEqual(
+      withheld
+        ? {
+            withheldCentimes: withheld,
+            estimate: false,
+            complete: true,
+            how: 'counts',
+            balanceCentimes: out.total - withheld,
+          }
+        : undefined,
+    );
     return { out, expected };
   } finally {
     await client.close();

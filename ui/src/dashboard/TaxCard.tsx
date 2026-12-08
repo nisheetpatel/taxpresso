@@ -17,7 +17,11 @@ import { Review } from './Review';
 import { SourceList } from './Sources';
 import type { Confidence, PagesFields } from './state-adapter';
 import type { JourneyVars, State } from './types';
-import { Why } from './ui';
+import { AskClaude, Why } from './ui';
+
+/** The tax waits for a check on an income document to be settled (extension/src/journey.ts). */
+export const heldBack = (state: State): boolean =>
+  state.journey.stages.some((s) => s.id === 'tax' && s.status === 'check');
 
 /** The tax as the card says it: "about CHF 8,900", "at least …", or exact francs. */
 export function taxFigure(
@@ -27,11 +31,52 @@ export function taxFigure(
 ): { prefix: string; amount: string } | null {
   const est = state.estimate;
   if (!state.journey.hasFigures || !est?.computed || est.total === null) return null;
+  // A check sets an income document aside: a figure now would leave that income out.
+  if (heldBack(state)) return null;
   const exact = confidence === 'exact';
   return {
     prefix: !est.complete ? pg(lang, 'tax.atLeast') : exact ? '' : pg(lang, 'tax.about'),
     amount: exact ? francs(est.total, lang) : roughFrancs(est.total, lang),
   };
+}
+
+/**
+ * The tax withheld at source next to the tax (extension/src/journey.ts, AtSource), in words: what
+ * was withheld, then what comes back or is left to pay when it counts, or why that isn't said.
+ * Whole francs when the tax is exact and every amount withheld is read from a document, else about.
+ */
+export function atSourceLines(
+  state: State,
+  confidence: Confidence | null,
+  lang: Language,
+): string[] {
+  const a = state.journey.atSource;
+  if (!a) return [];
+  const exact = confidence === 'exact' && !a.estimate;
+  const money = (c: number) => (exact ? francs(c, lang) : roughFrancs(c, lang));
+  const withheld = pg(lang, a.estimate ? 'tax.withheldAbout' : 'tax.withheld', {
+    amount: a.estimate ? roughFrancs(a.withheldCentimes, lang) : francs(a.withheldCentimes, lang),
+  });
+  if (a.how === 'final') {
+    return [
+      pg(lang, 'tax.withheldFinal', {
+        year: state.taxYear,
+        amount: francs(a.withheldCentimes, lang),
+      }),
+    ];
+  }
+  if (a.how === 'open') return [`${withheld} ${pg(lang, 'tax.withheldOpen')}`];
+  if (a.balanceCentimes === undefined) {
+    return [pg(lang, 'tax.withheldSoFar', { amount: francs(a.withheldCentimes, lang) })];
+  }
+  const b = a.balanceCentimes;
+  const rest =
+    Math.abs(b) < 100
+      ? pg(lang, 'tax.even')
+      : b < 0
+        ? pg(lang, exact ? 'tax.back' : 'tax.backAbout', { amount: money(-b) })
+        : pg(lang, exact ? 'tax.owe' : 'tax.oweAbout', { amount: money(b) });
+  return [`${withheld} ${rest}`];
 }
 
 /** The how-sure bar: three steps and the word, never color alone. */
@@ -98,6 +143,13 @@ export function TaxCard(p: PageProps): JSX.Element {
   const rests = restsOn(state, pages, lang);
   const facts = state.journey.about;
   const lastYear = state.lastYear || (state.review && state.review.status !== 'none');
+  const held = heldBack(state);
+  // Documents the assistant hasn't read yet (not identified, or known but unread).
+  const toRead = state.documents.filter(
+    (d) => d.status === 'unknown' || d.status === 'read',
+  ).length;
+  // The breakdown only next to a figure: never "Computed, CHF 0.00" with nothing counted.
+  const breakdown = Boolean(figure && est?.computed);
   return (
     <>
       <section class="hero" aria-labelledby="tax-title">
@@ -115,6 +167,11 @@ export function TaxCard(p: PageProps): JSX.Element {
               // Everything may be in and still not exact: the breakdown says which part.
               <p class="hero-line">{pg(lang, 'tax.estimate')}</p>
             ) : null}
+            {atSourceLines(state, c, lang).map((line) => (
+              <p key={line} class="hero-line hero-strong">
+                {line}
+              </p>
+            ))}
             {Math.abs(moved) >= 1000 ? (
               <p class="hero-line">
                 {pg(lang, moved < 0 ? 'tax.less' : 'tax.more', {
@@ -135,11 +192,28 @@ export function TaxCard(p: PageProps): JSX.Element {
         ) : (
           <>
             <p class="hero-empty">
-              {est && !est.computed && est.missing.length && state.journey.hasFigures
-                ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
-                : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
+              {held
+                ? pg(lang, 'tax.held')
+                : toRead && !over
+                  ? pg(lang, toRead === 1 ? 'tax.toReadOne' : 'tax.toRead')
+                  : est && !est.computed && est.missing.length && state.journey.hasFigures
+                    ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
+                    : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
             </p>
-            {over ? null : (
+            {over || held ? null : toRead ? (
+              // A document waits: the assistant reads it first; a rough income is the other way.
+              <div class="hero-actions">
+                <AskClaude
+                  text={pg(lang, 'doc.readPrompt')}
+                  label={pg(lang, 'doc.askRead')}
+                  primary
+                  lang={lang}
+                />
+                <button type="button" class="hero-link" onClick={p.openBasics}>
+                  {pg(lang, 'tax.orRough')}
+                </button>
+              </div>
+            ) : (
               <button type="button" class="hero-btn" onClick={p.openBasics}>
                 {pg(lang, 'tax.addIncome')}
               </button>
@@ -147,7 +221,7 @@ export function TaxCard(p: PageProps): JSX.Element {
           </>
         )}
       </section>
-      {facts.length || lastYear || est?.computed ? (
+      {facts.length || lastYear || breakdown ? (
         <div class="card disclosures">
           {facts.length ? (
             <details class="disclosure">
@@ -166,7 +240,7 @@ export function TaxCard(p: PageProps): JSX.Element {
               </div>
             </details>
           ) : null}
-          {est?.computed ? (
+          {breakdown && est?.computed ? (
             <details class="disclosure">
               <summary>{pg(lang, 'tax.why')}</summary>
               <div class="disclosure-body">
@@ -178,6 +252,18 @@ export function TaxCard(p: PageProps): JSX.Element {
       ) : null}
     </>
   );
+}
+
+/** Under the tax on the strip: "CHF 1,900 back" or "CHF 1,200 to pay", when the tax at source counts. */
+function stripBalance(state: State, confidence: Confidence | null, lang: Language): string | null {
+  const a = state.journey.atSource;
+  const b = a?.balanceCentimes;
+  if (!a || a.how !== 'counts' || b === undefined || Math.abs(b) < 100) return null;
+  const amount =
+    confidence === 'exact' && !a.estimate
+      ? francs(Math.abs(b), lang)
+      : `${pg(lang, 'tax.about')} ${roughFrancs(Math.abs(b), lang)}`;
+  return pg(lang, b < 0 ? 'strip.back' : 'strip.owe', { amount });
 }
 
 /** The thin strip on "Pay less" and "File": the tax, and what the page adds to it. */
@@ -193,6 +279,7 @@ export function TaxStrip({
   children?: ComponentChildren;
 }): JSX.Element {
   const figure = taxFigure(state, pages.confidence, lang);
+  const balance = figure ? stripBalance(state, pages.confidence, lang) : null;
   return (
     <div class="strip">
       <div class="strip-part">
@@ -204,9 +291,12 @@ export function TaxStrip({
               <span class="tnum">{figure.amount}</span>
             </>
           ) : (
-            <span class="strip-none">{pg(lang, 'tax.noIncome')}</span>
+            <span class="strip-none">
+              {pg(lang, heldBack(state) ? 'strip.held' : 'tax.noIncome')}
+            </span>
           )}
         </span>
+        {balance ? <span class="strip-sub">{balance}</span> : null}
       </div>
       {children ??
         (figure && pages.confidence ? (

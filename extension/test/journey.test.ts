@@ -13,7 +13,7 @@ import { CantonRegistry } from '../src/cantons.js';
 import { readConfig } from '../src/config.js';
 import { Dashboard } from '../src/dashboard.js';
 import type { ApiRequest } from '../src/dashboard.js';
-import { STAGES, type NextId } from '../src/journey.js';
+import { atSourceText, STAGES, type NextId } from '../src/journey.js';
 import { planningReady } from '../src/planning.js';
 import { createTaxpressoServer } from '../src/server.js';
 import { Workspace } from '../src/workspace.js';
@@ -502,7 +502,7 @@ describe('the dashboard words every step and stage', () => {
         'done',
         'empty',
       ],
-      tax: ['estimate', 'computed', 'waiting'],
+      tax: ['estimate', 'computed', 'waiting', 'check'],
       save: ['total', 'tou', 'ask', 'over'],
       file: ['later', 'open'],
     };
@@ -516,5 +516,24 @@ describe('the dashboard words every step and stage', () => {
         }
       }
     }
+  });
+});
+
+describe('the tax withheld at source, for Claude', () => {
+  it('says what is left to pay or comes back when it counts, and why not otherwise', () => {
+    const base = { withheldCentimes: 1_079_400, estimate: false, complete: true } as const;
+    expect(atSourceText({ ...base, how: 'counts', balanceCentimes: -466_660 })).toBe(
+      'Tax withheld at source: CHF 10,794. It is set against the tax: CHF 4,667 comes back to the user. Say so with the tax.',
+    );
+    expect(atSourceText({ ...base, how: 'counts', balanceCentimes: 120_000 })).toMatch(
+      /CHF 1,200 is left to pay/,
+    );
+    expect(atSourceText({ ...base, complete: false, how: 'counts' })).toBe(
+      'Tax withheld at source: so far CHF 10,794. It is set against the tax; what is left to pay or comes back shows once every amount withheld is known.',
+    );
+    expect(atSourceText({ ...base, estimate: true, how: 'final' })).toBe(
+      'Tax withheld at source: CHF 10,794 (partly estimated from the barème). Without TOU it is the tax for the year; the tax computed is what TOU would give.',
+    );
+    expect(atSourceText({ ...base, how: 'open' })).toMatch(/depends on TOU \(list_optimizations\)/);
   });
 });

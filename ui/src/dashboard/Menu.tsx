@@ -18,6 +18,32 @@ const NAMES: Record<Language, string> = {
   it: 'Italiano',
 };
 
+/** Where problems go: the project's public address and its issues on GitHub (site/src/content.ts). */
+const CONTACT_EMAIL = 'hello@taxpresso.ch';
+const ISSUES_URL = 'https://github.com/nisheetpatel/taxpresso/issues/new';
+
+/**
+ * "Report a problem": where to write, the version to give, and never the user's documents or
+ * figures. The address is plain text to copy (a mail link may do nothing inside the chat's panel);
+ * the issues page opens in the user's browser. Taxpresso itself sends nothing.
+ */
+export function ReportProblem({ version, lang }: { version: string; lang: Language }): JSX.Element {
+  return (
+    <details class="menu-more">
+      <summary>{pg(lang, 'menu.report')}</summary>
+      <p class="small-text">
+        {pg(lang, 'menu.reportHow')} <span class="select-all">{CONTACT_EMAIL}</span>{' '}
+        {pg(lang, 'menu.reportOr')}{' '}
+        <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+          {pg(lang, 'menu.reportIssues')}
+        </a>
+        .
+      </p>
+      <p class="small-text muted">{pg(lang, 'menu.reportSay', { version })}</p>
+    </details>
+  );
+}
+
 /** What the assistant and you did, last first (the activity card of before, now in the menu). */
 export function ActivityLog({ state, lang }: { state: State; lang: Language }) {
   const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
@@ -135,6 +161,7 @@ export function Menu({
           {extra}
           <ExportCard state={state} lang={lang} busy={busy} act={act} />
           <ActivityLog state={state} lang={lang} />
+          <ReportProblem version={state.version} lang={lang} />
           <p class="small-text muted tnum">
             {pg(lang, 'menu.version', { version: state.version })}
           </p>

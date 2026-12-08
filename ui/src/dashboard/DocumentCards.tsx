@@ -1,6 +1,7 @@
-// A value Claude read in a document, inline in "Make it exact" (three-pages.md, A4): the value,
-// "Is that right?", Yes or Fix it, the same one-tap OK and correction as before (SPEC.md 5.5).
-// One value at a time; the others of the same document wait their turn, or "All of it is right".
+// The values the assistant read in a document, inline in "Make it exact" (three-pages.md, A4): every value
+// still waiting for your OK is on screen, each with its page and "Fix it", then one "Yes, these are
+// right" for exactly what is listed (SPEC.md 5.5). Never an OK for values you haven't seen. "See
+// the document" opens the file itself, to compare.
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { api, ApiError } from './api';
@@ -8,7 +9,7 @@ import type { Language } from './i18n';
 import { formatChf, td } from './i18n-docs';
 import { pg } from './i18n-pages';
 import type { Act } from './page-props';
-import type { DocumentCard } from './types-docs';
+import type { CardValue, DocumentCard } from './types-docs';
 
 export function ValueCheck({
   card,
@@ -20,11 +21,60 @@ export function ValueCheck({
   act: Act;
 }): JSX.Element | null {
   const pending = card.values.filter((v) => v.status === 'extracted');
-  const v = pending[0];
+  if (!pending.length) return null;
+  const single = pending.length === 1;
+  return (
+    <div class="value-check">
+      {single ? null : (
+        <p class="small-text muted value-intro">
+          {pg(lang, 'doc.checkEach', { n: pending.length })}
+        </p>
+      )}
+      <ul class="value-list">
+        {pending.map((v) => (
+          <ValueRow key={v.factId} value={v} single={single} lang={lang} act={act} />
+        ))}
+      </ul>
+      <div class="row-actions">
+        {single ? null : (
+          <button
+            type="button"
+            class="primary"
+            onClick={() => void act(() => api.confirmDocument(card.docId, lang))}
+          >
+            {pg(lang, 'doc.allRightN', { n: pending.length })}
+          </button>
+        )}
+        <button
+          type="button"
+          class="link"
+          onClick={() => void act(() => api.openDocument(card.docId, lang))}
+        >
+          {pg(lang, 'doc.see')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One value, its page and "Fix it". On its own (the document's only value left) it also asks "Yes";
+ * with others, the one button under the list says they are all right.
+ */
+export function ValueRow({
+  value: v,
+  single,
+  lang,
+  act,
+}: {
+  value: CardValue;
+  single: boolean;
+  lang: Language;
+  act: Act;
+}): JSX.Element {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(v?.copy ?? '');
+  const [draft, setDraft] = useState(v.copy ?? '');
   const [problem, setProblem] = useState('');
-  if (!v) return null;
   const shown = v.centimes !== undefined ? formatChf(v.centimes, lang) : (v.text ?? '');
   const numeric = v.centimes !== undefined || v.type === 'date' || v.type === 'integer';
   // Saved here rather than through `act`, so a value Taxpresso can't read is explained next to it.
@@ -41,16 +91,15 @@ export function ValueCheck({
       );
     }
   };
-  const rest = pending.length - 1;
   return (
-    <div class="value-check">
+    <li class="value-row">
       <p class="value-line">
         <span>{v.item ? `${v.item} · ${v.label}` : v.label}</span>{' '}
         <strong class={numeric ? 'tnum' : undefined}>{shown}</strong>
         {v.page ? (
           <span class="muted small-text"> · {pg(lang, 'doc.page', { page: v.page })}</span>
         ) : null}
-        <span class="value-ask"> {pg(lang, 'doc.right')}</span>
+        {single ? <span class="value-ask"> {pg(lang, 'doc.right')}</span> : null}
       </p>
       {editing && v.type === 'boolean' ? (
         <div class="row-actions" role="group" aria-label={v.label}>
@@ -87,17 +136,20 @@ export function ValueCheck({
         </form>
       ) : (
         <div class="row-actions">
-          <button
-            type="button"
-            class="primary"
-            onClick={() => void act(() => api.confirmFact(v.factId, lang))}
-          >
-            {pg(lang, 'yes')}
-          </button>
+          {single ? (
+            <button
+              type="button"
+              class="primary"
+              onClick={() => void act(() => api.confirmFact(v.factId, lang))}
+            >
+              {pg(lang, 'yes')}
+            </button>
+          ) : null}
           {v.copy !== undefined || v.type === 'boolean' ? (
             <button
               type="button"
-              class="ghost"
+              class={single ? 'ghost' : 'link'}
+              aria-label={single ? undefined : `${pg(lang, 'fix')}: ${v.label}`}
               onClick={() => {
                 setDraft(v.copy ?? '');
                 setProblem('');
@@ -114,19 +166,7 @@ export function ValueCheck({
           {td(lang, 'editProblem')} <span class="muted">{problem}</span>
         </p>
       ) : null}
-      {rest > 0 ? (
-        <p class="small-text muted value-rest">
-          {pg(lang, rest === 1 ? 'doc.moreOne' : 'doc.more', { n: rest })}{' '}
-          <button
-            type="button"
-            class="link"
-            onClick={() => void act(() => api.confirmDocument(card.docId, lang))}
-          >
-            {pg(lang, 'doc.allRight')}
-          </button>
-        </p>
-      ) : null}
-    </div>
+    </li>
   );
 }
 

@@ -298,6 +298,34 @@ describe('how sure the tax is', () => {
     expect(s.confidence).toBe('exact');
   });
 
+  it('holds the tax back while a check sets an income document aside, until it is settled', async () => {
+    const ws = await workspace({ today: '2027-02-10', year: 2026 });
+    await answerAll(ws, MARTIN);
+    await ws.setPlan('p1', 'plan.gross_salary', 90_000, 'chat');
+    const tax = (s: DashboardState) => s.journey.stages.find((x) => x.id === 'tax')?.status;
+    expect(tax(await state(ws))).toBe('estimate');
+    // Last year's salary certificate in this year's folder: a check, and the tax doesn't count it.
+    const { document: doc } = await ws.addDocument(
+      new TextEncoder().encode('%PDF-1.7 synthetic 2025 certificate'),
+      'certificate-2025.pdf',
+      'dashboard',
+    );
+    await ws.proposeExtraction(
+      doc.id,
+      { kind: 'salary_certificate', taxYear: 2025, person: 'p1' },
+      [{ key: 'salary.gross', value: "88'000.00", page: 1 }],
+    );
+    let s = await state(ws);
+    expect(s.checks.map((c) => c.rule)).toEqual(['other_year']);
+    // No figure until the check is settled: not "about CHF 0, Getting close".
+    expect(tax(s)).toBe('check');
+    expect(s.confidence).toBeNull();
+    // Settled with a note (the user keeps it on purpose): the tax shows again.
+    s = await post(ws, '/checks/resolve', { id: s.checks[0]!.id, note: 'Kept to compare.' });
+    expect(tax(s)).not.toBe('check');
+    expect(s.confidence).not.toBeNull();
+  });
+
   it('is close, not exact, while an input is an estimate', async () => {
     const ws = await workspace({ today: '2026-02-10', year: 2025 });
     await answerAll(ws, MARTIN);

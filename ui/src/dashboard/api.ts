@@ -104,6 +104,8 @@ export const api = {
   setFormEntered: (id: string, entered: boolean, lang: Language) =>
     post('/form/entered', lang, { id, entered }),
   confirmDocument: (id: string, lang: Language) => post('/documents/confirm', lang, { id }),
+  /** Opens the document in the computer's own viewer, to compare (extension/src/api.ts). */
+  openDocument: (id: string, lang: Language) => post('/documents/open', lang, { id }),
   replaceDocument: (id: string, by: string, lang: Language) =>
     post('/documents/replace', lang, { id, by }),
   resolveCheck: (id: string, note: string, lang: Language) =>

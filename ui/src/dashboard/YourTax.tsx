@@ -72,7 +72,12 @@ function DocRow({ p, d }: { p: PageProps; d: DocumentView }): JSX.Element {
         {status === 'done' ? <span class="row-hint">{pg(lang, 'doc.done')}</span> : null}
         {status === 'unknown' ? (
           <>
-            <span class="row-hint">{pg(lang, 'doc.unknown')}</span>
+            <span class="row-hint">{pg(lang, 'doc.notRead')}</span>
+            <AskClaude
+              text={pg(lang, 'doc.readPrompt')}
+              label={pg(lang, 'doc.askRead')}
+              lang={lang}
+            />
             <details class="more">
               <summary>{pg(lang, 'doc.sayWhat')}</summary>
               <label class="sr-only" for={`kind-${d.id}`}>
@@ -195,9 +200,18 @@ export function MakeItExact(p: PageProps): JSX.Element | null {
       <div class="section-head">
         <h2 id="exact-title">
           {docs.length
-            ? docs.length === 1
-              ? pg(lang, 'exact.sortedOne')
-              : pg(lang, 'exact.sorted', { n: docs.length })
+            ? pg(
+                lang,
+                // "Sorted" only once every file is known.
+                docs.some((d) => d.status === 'unknown')
+                  ? docs.length === 1
+                    ? 'exact.inFolderOne'
+                    : 'exact.inFolder'
+                  : docs.length === 1
+                    ? 'exact.sortedOne'
+                    : 'exact.sorted',
+                { n: docs.length },
+              )
             : pg(lang, 'exact.title')}
         </h2>
         {docs.length ? null : <span class="muted small-text">{pg(lang, 'exact.optional')}</span>}

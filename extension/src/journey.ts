@@ -12,7 +12,7 @@ import { cantonNames, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
 import { hasFigures } from './estimate.js';
-import { planningView, savingsTotal, type SavingsTotal } from './planning.js';
+import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
 import type { Workspace } from './workspace.js';
 
@@ -143,8 +143,58 @@ export interface Journey {
   touChoice: boolean;
   /** The documents are in: the File stage opens. */
   documentsIn: boolean;
+  /** Tax taken at source in the year, set against the tax: only when someone had tax withheld. */
+  atSource?: AtSource;
   /** Claude's instruction for the next step (get_status nextStep). */
   claude: string;
+}
+
+/**
+ * The tax withheld at source in the year next to the tax (./source-tax.ts), Geneva only. With TOU
+ * in place, compulsory or asked for, the tax withheld counts towards the ordinary tax (LISP art. 4
+ * al. 6), as it does for someone no longer taxed at source for the year (RISP art. 10); without
+ * TOU it is final (LISP art. 5 al. 4); while TOU is still to decide, it depends on that choice.
+ */
+export interface AtSource {
+  /** Centimes: the tax withheld that is known, everyone together. */
+  withheldCentimes: number;
+  /** Part of it is estimated from the barème, not read from a document. */
+  estimate: boolean;
+  /** Every amount withheld is known. */
+  complete: boolean;
+  /** counts: set against this tax. final: without TOU it is the tax. open: TOU decides. */
+  how: 'counts' | 'final' | 'open';
+  /** Centimes: the tax less the tax withheld, when it counts and is complete. Below 0: back to you. */
+  balanceCentimes?: number;
+}
+
+/** The tax withheld at source next to the tax (AtSource), or undefined when nothing was withheld. */
+function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource | undefined {
+  const st = sourceTaxOf(ws);
+  if (!st) return undefined;
+  // No longer taxed at source for the year, though tax was taken at source: it counts.
+  const credited = st.people.reduce((sum, p) => sum + (p.creditedCentimes ?? 0), 0);
+  const tou = st.any ? touView(ws) : undefined;
+  const withheld = tou?.withheld?.totalCentimes ?? 0;
+  if (!withheld && !credited && !tou?.missingWithheld.length) return undefined;
+  const how: AtSource['how'] = !tou?.applies
+    ? 'counts'
+    : tou.mode === 'in_place' || tou.mode === 'compulsory' || tou.decision?.choice === 'request'
+      ? 'counts'
+      : tou.decision?.choice === 'decline' || tou.deadlinePassed
+        ? 'final'
+        : 'open';
+  const complete = !tou?.missingWithheld.length;
+  const withheldCentimes = withheld + credited;
+  return {
+    withheldCentimes,
+    estimate: tou?.withheld?.people.some((p) => p.from === 'tariff') ?? false,
+    complete,
+    how,
+    ...(how === 'counts' && complete && typeof total === 'number'
+      ? { balanceCentimes: total - withheldCentimes }
+      : {}),
+  };
 }
 
 /** The stage of each next step; none for a folder that can't be used. */
@@ -193,6 +243,13 @@ const about = (centimes: number) => chf(Math.round(centimes / 1000) * 1000);
 
 /** The last day of the tax year: what is paid in by then counts for it. */
 const yearEnd = (ws: Workspace) => `${ws.taxYear}-12-31`;
+
+/** Documents that give an income: a check on one holds the tax back (journey, tax stage "check"). */
+const INCOME_KINDS: ReadonlySet<string> = new Set([
+  'salary_certificate',
+  'replacement_income_certificate',
+  'pension_certificate',
+]);
 
 function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | null): Fact[] {
   if (!planning) return [];
@@ -316,7 +373,12 @@ export function journey(ws: Workspace): Journey {
   const toConfirm = ws.toConfirm().length;
   const toIdentify = documents.filter((d) => !d.kind).length;
   const whose = documents.filter((d) => d.parse.method === BARCODE_PENDING).length;
-  const checks = ws.checks().filter((c) => !c.resolved).length;
+  const open_ = ws.checks().filter((c) => !c.resolved);
+  const checks = open_.length;
+  // A check that sets an income document aside (another year's, a duplicate, the wrong period):
+  // the tax can't be shown until it is settled, or it would be a figure without that income.
+  const income = new Set(documents.filter((d) => INCOME_KINDS.has(d.kind ?? '')).map((d) => d.id));
+  const heldBack = open_.filter((c) => c.documents.some((id) => income.has(id))).length;
   // This year's assessment: one of an earlier year feeds "Last year, reviewed" instead.
   const thisYear = new Set(
     documents
@@ -414,18 +476,21 @@ export function journey(ws: Workspace): Journey {
                     ? { id: 'documents', status: 'done', vars: { n: documents.length } }
                     : { id: 'documents', status: 'empty', vars: {} };
   const result = ws.estimate().result;
+  const atSource = figures ? atSourceOf(ws, result?.total) : undefined;
   const taxStage: StageView =
-    figures && result?.total !== null && result?.total !== undefined
-      ? {
-          id: 'tax',
-          status: result.estimates.length || !result.complete ? 'estimate' : 'computed',
-          vars: {
-            amount: result.total,
-            // The tax on a lump sum of pension capital: its own line, never in the total.
-            ...(result.capital?.total ? { capital: result.capital.total.amount } : {}),
-          },
-        }
-      : { id: 'tax', status: 'waiting', vars: {} };
+    heldBack > 0 && result
+      ? { id: 'tax', status: 'check', vars: { n: heldBack } }
+      : figures && result?.total !== null && result?.total !== undefined
+        ? {
+            id: 'tax',
+            status: result.estimates.length || !result.complete ? 'estimate' : 'computed',
+            vars: {
+              amount: result.total,
+              // The tax on a lump sum of pension capital: its own line, never in the total.
+              ...(result.capital?.total ? { capital: result.capital.total.amount } : {}),
+            },
+          }
+        : { id: 'tax', status: 'waiting', vars: {} };
   const saveStage: StageView = ws.yearOver()
     ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
     : savings
@@ -460,6 +525,7 @@ export function journey(ws: Workspace): Journey {
     savings,
     touChoice,
     documentsIn,
+    ...(atSource ? { atSource } : {}),
     claude: claudeStep(ws, id, vars, {
       canton: canton.canton ?? canton.notOffered,
       notSupported: notSupported.map((n) => n.what.en),
@@ -660,6 +726,8 @@ function stageLine(s: StageView): string {
       return `${chf(s.vars.amount ?? 0)}${apart(s)}`;
     case 'tax.waiting':
       return 'no income figure yet';
+    case 'tax.check':
+      return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
       return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December (estimate)`;
     case 'save.tou':
@@ -724,7 +792,27 @@ export function journeyText(j: Journey): string[] {
       ? `Pages: the Start screen is open (nothing known yet), then ${pages}`
       : `Pages (the open one in brackets): ${pages}`,
     ...(j.about.length ? [`Facts: ${j.about.map((f) => FACT_TEXT[f.id](f)).join(' ')}`] : []),
+    ...(j.atSource ? [atSourceText(j.atSource)] : []),
   ];
+}
+
+/** The tax withheld at source next to the tax, for Claude: the dashboard says it under the figure. */
+export function atSourceText(a: AtSource): string {
+  const withheld = `Tax withheld at source: ${a.complete ? '' : 'so far '}${chf(a.withheldCentimes)}${a.estimate ? ' (partly estimated from the barème)' : ''}.`;
+  if (a.how === 'final') {
+    return `${withheld} Without TOU it is the tax for the year; the tax computed is what TOU would give.`;
+  }
+  if (a.how === 'open') {
+    return `${withheld} Whether it is final or set against the tax computed depends on TOU (list_optimizations).`;
+  }
+  if (a.balanceCentimes === undefined) {
+    return `${withheld} It is set against the tax; what is left to pay or comes back shows once every amount withheld is known.`;
+  }
+  const rest =
+    a.balanceCentimes < 0
+      ? `${chf(-a.balanceCentimes)} comes back to the user`
+      : `${chf(a.balanceCentimes)} is left to pay`;
+  return `${withheld} It is set against the tax: ${rest}. Say so with the tax.`;
 }
 
 /** The user's sentence for the next step, in English (the dashboard says the same in its language). */
