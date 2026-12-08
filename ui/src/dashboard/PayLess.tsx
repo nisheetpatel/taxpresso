@@ -511,7 +511,11 @@ export function PayLess(p: PageProps): JSX.Element {
               type="button"
               class="primary"
               disabled={p.busy}
-              onClick={() => void act(() => api.year(plans, lang), 'year')}
+              onClick={() => {
+                // The next year's Start says this one stays as it is, with the way back (Start.tsx).
+                p.setFlag(`from:${year}`, true);
+                void act(() => api.year(plans, lang), 'year');
+              }}
             >
               {ty(lang, 'openPlans', { plans })}
             </button>

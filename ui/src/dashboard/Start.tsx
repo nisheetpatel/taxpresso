@@ -3,6 +3,7 @@
 // or no documents yet (the basics card). The panel never needs the chat; the chat can do it all.
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { api } from './api';
 import { t, type Language } from './i18n';
 import { pg } from './i18n-pages';
 import type { PageProps } from './page-props';
@@ -66,17 +67,42 @@ export function FolderDoor({ p }: { p: PageProps }): JSX.Element {
   );
 }
 
+/** The year this one was opened from by "Open {year} and its plans" (PayLess.tsx), if any. */
+function cameFrom(p: PageProps): number | undefined {
+  const flag = [...p.flags].find((f) => f.startsWith('from:'));
+  const year = flag ? Number(flag.slice('from:'.length)) : NaN;
+  return year !== p.state.taxYear && p.state.years.some((y) => y.year === year) ? year : undefined;
+}
+
 export function Start(
   p: PageProps & { onFiles: (files: File[]) => void; onChoose: () => void },
 ): JSX.Element {
   const { state, lang, embedded } = p;
   const helps = HELPS.flatMap((k) => state.kinds.filter((x) => x.value === k));
+  const from = cameFrom(p);
   return (
     <div class="start">
       <div class="page-head">
         <h1>{pg(lang, 'start.title', { year: state.taxYear })}</h1>
         <p class="lead">{pg(lang, 'start.lead')}</p>
       </div>
+
+      {from !== undefined ? (
+        <p class="came-from">
+          <span>{pg(lang, 'start.from', { from, year: state.taxYear })}</span>
+          <button
+            type="button"
+            class="link"
+            disabled={p.busy}
+            onClick={() => {
+              p.setFlag(`from:${from}`, false);
+              void p.act(() => api.year(from, lang), 'year');
+            }}
+          >
+            {pg(lang, 'start.back', { from })}
+          </button>
+        </p>
+      ) : null}
 
       <div class="doors">
         <section class="card door" aria-labelledby="door-docs">

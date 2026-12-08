@@ -550,6 +550,12 @@ h2 {
   color: var(--hero-soft);
 }
 
+/* What matters next to the figure: what was withheld at source and what comes back. */
+.hero-strong {
+  color: var(--hero-ink);
+  font-weight: 600;
+}
+
 .hero-link {
   margin: -12px 0;
   padding: 12px 2px;
@@ -577,6 +583,24 @@ h2 {
   background: var(--hero-ink);
   color: var(--hero);
   font-weight: 600;
+}
+
+/* A document still to read: ask the assistant to read it, or type a rough income instead. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.hero-actions .primary {
+  background: var(--hero-ink);
+  border-color: var(--hero-ink);
+  color: var(--hero);
+}
+
+.hero-actions .muted {
+  color: var(--hero-soft);
 }
 
 .meter {
@@ -740,6 +764,11 @@ h2 {
   color: var(--muted);
 }
 
+.strip-sub {
+  font-size: 13px;
+  color: var(--ink);
+}
+
 .strip-none {
   font-size: 14px;
   font-weight: 400;
@@ -887,8 +916,37 @@ h2 {
   font-weight: 600;
 }
 
-.value-rest {
+.value-intro {
   margin: 0;
+}
+
+/* Every value waiting for an OK, one under the other, before the one "Yes, these are right". */
+.value-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.value-row:last-child {
+  border-bottom: none;
+}
+
+.value-row .value-line {
+  flex: 1 1 14em;
+  min-width: 0;
 }
 
 .fix-input {
@@ -1375,10 +1433,29 @@ input.date {
   overflow-wrap: anywhere;
 }
 
+/* An address to copy: one click selects all of it. */
+.select-all {
+  user-select: all;
+  font-weight: 600;
+}
+
 .helps {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Opened from a year that is over: that year stays as it is, and the way back. */
+.came-from {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 14px;
 }
 
 .start-foot {

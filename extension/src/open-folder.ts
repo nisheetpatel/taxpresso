@@ -5,8 +5,25 @@
 // It opens no connection (C2).
 import { execFile } from 'node:child_process';
 
-/** Opens a folder in the file manager; rejects when it couldn't. */
+/** Opens a folder in the file manager, or a document in its viewer; rejects when it couldn't. */
 export type FolderOpener = (dir: string) => Promise<void>;
+
+/**
+ * The documents "See the document" may open (POST /documents/open): PDFs and pictures only, so the
+ * system opens them in a viewer and never runs anything (a script or an app dropped in the folder).
+ */
+export const VIEWABLE: ReadonlySet<string> = new Set([
+  '.pdf',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.heic',
+  '.heif',
+  '.tif',
+  '.tiff',
+  '.webp',
+  '.gif',
+]);
 
 /** The file manager's command on each system Claude Desktop runs on. */
 export const FILE_MANAGERS: Readonly<Partial<Record<NodeJS.Platform, string>>> = {

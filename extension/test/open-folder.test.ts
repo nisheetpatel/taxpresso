@@ -134,6 +134,47 @@ describe('POST /folder/open', () => {
   });
 });
 
+describe('POST /documents/open', () => {
+  const open = (id: string, lang = 'en'): ApiRequest => ({
+    ...req(lang, { id }),
+    path: '/documents/open',
+  });
+
+  it('opens a document of the folder in the computer’s own viewer, to compare its values', async () => {
+    const ws = await makeWorkspace();
+    const { document } = await ws.addDocument(
+      new TextEncoder().encode('%PDF-1.7 synthetic statement'),
+      'releve-banque.pdf',
+      'dashboard',
+    );
+    const opener = stub();
+    const res = await createApi(ws, { openFolder: opener.open })(open(document.id));
+    expect(res.status).toBe(200);
+    expect(opener.opened).toEqual([path.join(ws.vault.dir, document.path)]);
+  });
+
+  it('opens nothing but a PDF or a picture, and nothing it doesn’t know', async () => {
+    const ws = await makeWorkspace();
+    const { document } = await ws.addDocument(
+      new TextEncoder().encode('echo synthetic'),
+      'script.command',
+      'dashboard',
+    );
+    const opener = stub();
+    const api = createApi(ws, { openFolder: opener.open });
+    const refused = await api(open(document.id));
+    expect(refused.status).toBe(400);
+    expect((refused.body as { error: string }).error).toBe(
+      `Taxpresso opens only PDFs and pictures. This one is in your folder: ${path.join(ws.vault.dir, document.path)}`,
+    );
+    expect((await api(open('d_000000000000'))).status).toBe(400);
+    expect(opener.opened).toEqual([]);
+    // In French too.
+    const fr = await api(open(document.id, 'fr'));
+    expect((fr.body as { error: string }).error).toMatch(/^Taxpresso n’ouvre que les PDF/);
+  });
+});
+
 describe('the system’s opener', () => {
   it('runs the file manager of macOS, Windows or Linux, and nothing on another system', async () => {
     expect(FILE_MANAGERS).toEqual({ darwin: 'open', win32: 'explorer', linux: 'xdg-open' });

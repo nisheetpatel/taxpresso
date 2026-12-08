@@ -94,9 +94,10 @@ export function replacedByDocument(ws: Workspace, before: RoughBasis): boolean {
  * for the user's OK and no required document is missing. Otherwise close.
  */
 export function confidenceOf(ws: Workspace, j: Journey, inputs = taxInputs(ws)): Confidence | null {
-  // The tax stage shows a tax (estimate or computed), or waits for an income figure.
+  // The tax stage shows a tax (estimate or computed), or waits: for an income figure, or for a
+  // check on an income document to be settled.
   const tax = j.stages.find((s) => s.id === 'tax');
-  if (!tax || tax.status === 'waiting') return null;
+  if (!tax || (tax.status !== 'estimate' && tax.status !== 'computed')) return null;
   const rough = ws.countedFacts().some((f) => ROUGH_KEYS.has(f.key) && inputs.used.has(f.id));
   if (rough) return 'rough';
   // What the breakdown flags as an estimate, the bar never calls exact (SPEC.md section 9): the

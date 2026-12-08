@@ -86,12 +86,14 @@ export function FilePage(p: PageProps): JSX.Element {
   const strip = <TaxStrip state={state} pages={pages} lang={lang} />;
   if (!state.journey.documentsIn) {
     const todo = stillToDo(state, pages, lang);
+    // The real reason it waits: a document you need, or (all in) the few things listed below.
+    const docsMissing = state.requirements.some((r) => r.status === 'missing' && !r.optional);
     return (
       <>
         {strip}
         <section class="card plain-card" aria-labelledby="file-wait">
           <p id="file-wait" class="plain-lead">
-            {pg(lang, 'file.wait')}
+            {pg(lang, docsMissing || !todo.length ? 'file.wait' : 'file.waitTodo')}
           </p>
           {todo.length ? (
             <>
@@ -117,8 +119,8 @@ export function FilePage(p: PageProps): JSX.Element {
     <>
       {strip}
       <div class="page-head">
-        <h1>{pg(lang, 'file.title')}</h1>
-        <p class="lead">{pg(lang, 'file.lead')}</p>
+        <h1>{pg(lang, ready ? 'file.title' : 'file.titleAlmost')}</h1>
+        <p class="lead">{pg(lang, ready ? 'file.lead' : 'file.leadAlmost')}</p>
       </div>
       <ol class="steps">
         <Step

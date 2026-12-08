@@ -10,12 +10,13 @@ import { Assessment } from './Assessment';
 import { BasicsCard, confirmAll, filingWrite, incomeWrites, type Write } from './Basics';
 import { CheckItem } from './Checks';
 import { CopyPanel } from './CopyPanel';
-import { ValueCheck } from './DocumentCards';
+import { ValueCheck, ValueRow } from './DocumentCards';
 import { Estimate } from './Estimate';
 import { FilePage, stillToDo } from './File';
 import { FinalCheckItems, FinalCheckStep } from './FinalCheck';
 import { Holdings } from './Holdings';
 import { LastYear } from './LastYear';
+import { ReportProblem } from './Menu';
 import type { Act, PageProps } from './page-props';
 import { costRowsOf, PayLess, saveCards } from './PayLess';
 import { CatchUpCard, LppCard, TouCard } from './Planning';
@@ -31,7 +32,7 @@ import {
   type Groups,
   type RoughView,
 } from './state-adapter';
-import { TaxCard } from './TaxCard';
+import { TaxCard, TaxStrip } from './TaxCard';
 import type { ApiRequest } from './transport';
 import type { State } from './types';
 import type { FinalCheckState } from './types-final-check';
@@ -50,7 +51,7 @@ const OPAQUE = new Set<unknown>([
   AskOne,
   AmountInput,
   AskClaude,
-  ValueCheck,
+  ValueRow,
   CheckItem,
   Holdings,
   LppCard,
@@ -428,6 +429,34 @@ describe('Start', () => {
     const tags = all(tree, (e) => e.props.class === 'tag').map(textOf);
     expect(tags).toEqual(['Salary certificate', 'Health insurance premiums', 'Last year’s return']);
   });
+
+  it('opened from a year that is over, keeps that year in view: what stays, and the way back', () => {
+    const years = [
+      { year: 2026, open: true, over: false, cantons: [{ code: 'GE', name: 'Geneva' }] },
+      { year: 2025, open: false, over: true, cantons: [{ code: 'GE', name: 'Geneva' }] },
+    ];
+    const state = household({ years });
+    const seen = recorder(state);
+    const render = (flags: string[]) =>
+      expand(
+        Start({
+          ...props(state, { flags: new Set(flags) }),
+          onFiles: () => undefined,
+          onChoose: () => undefined,
+        }),
+      );
+    // Opened by the year switch, nothing to recall.
+    expect(textOf(render([]))).not.toContain('2025');
+    // Opened by "Open 2026 and its plans" on 2025's Pay less.
+    const tree = render(['from:2025']);
+    expect(plain(textOf(tree))).toContain(
+      'Your 2025 return stays as it is. To plan 2026, start with rough numbers below.',
+    );
+    click(button(tree, 'Back to 2025'));
+    expect(seen.map((r) => [r.path, r.body])).toEqual([['/year', { year: 2025 }]]);
+    // A flag naming the open year (the switch failed) says nothing.
+    expect(textOf(render(['from:2026']))).not.toContain('stays as it is');
+  });
 });
 
 describe('the basics card', () => {
@@ -682,6 +711,101 @@ describe('the number', () => {
     expect(plain(textOf(card('exact')))).not.toContain(line);
   });
 
+  it('sets the tax withheld at source against the tax, and says what is left or comes back', () => {
+    const withAt = (atSource: Record<string, unknown>, confidence: Confidence = 'exact') => {
+      const state = household({ confidence, journey: { ...household().journey, atSource } });
+      return {
+        card: plain(textOf(expand(TaxCard(props(state))))),
+        strip: plain(textOf(expand(TaxStrip({ state, pages: pagesOf(state), lang: 'en' })))),
+      };
+    };
+    const known = { withheldCentimes: 1_079_400, estimate: false, complete: true };
+    const back = withAt({ ...known, how: 'counts', balanceCentimes: -190_040 });
+    expect(back.card).toContain(
+      "Already withheld at source: CHF 10'794. You should get CHF 1'900 back.",
+    );
+    // On the other pages too, next to the tax.
+    expect(back.strip).toContain("CHF 1'900 back");
+    // Not exact yet, or withheld estimated from the barème: about.
+    expect(withAt({ ...known, how: 'counts', balanceCentimes: -190_040 }, 'close').card).toContain(
+      "You should get about CHF 1'900 back.",
+    );
+    expect(
+      withAt({ ...known, estimate: true, how: 'counts', balanceCentimes: 120_000 }).card,
+    ).toContain("Already withheld at source: about CHF 10'800. Still to pay: about CHF 1'200.");
+    expect(withAt({ ...known, complete: false, how: 'counts' }).card).toContain(
+      "Withheld at source so far: CHF 10'794. What you still owe or get back shows once every amount withheld is in.",
+    );
+    expect(withAt({ ...known, how: 'final' }).card).toContain(
+      "Without TOU (taxation ordinaire ultérieure), the tax withheld at source is your tax for 2026: CHF 10'794. The figure above is what TOU would give.",
+    );
+    expect(withAt({ ...known, how: 'open' }).card).toContain(
+      "Already withheld at source: CHF 10'794. Whether you get some back or owe more depends on TOU (taxation ordinaire ultérieure): see Pay less.",
+    );
+    // Nobody taxed at source: nothing about it.
+    expect(plain(textOf(card('exact')))).not.toMatch(/withheld/i);
+  });
+
+  it('shows no figure and no breakdown with nothing to count, or while a check holds the tax back', () => {
+    // No income: no "How it's worked out" with a total of CHF 0.00 either.
+    const none = expand(
+      TaxCard(
+        props(
+          household({ confidence: null, journey: { ...household().journey, hasFigures: false } }),
+        ),
+      ),
+    );
+    expect(plain(textOf(none))).not.toContain("How it's worked out");
+    // A check sets the salary certificate aside: no figure, no bar, the reason instead.
+    const held = household({
+      confidence: null,
+      journey: {
+        ...household().journey,
+        stages: [{ id: 'tax', status: 'check', vars: { n: 1 } }],
+      },
+    });
+    const tree = expand(TaxCard(props(held)));
+    expect(all(tree, (e) => e.props.class === 'hero-amount')).toHaveLength(0);
+    expect(all(tree, (e) => e.props.class === 'meter')).toHaveLength(0);
+    expect(plain(textOf(tree))).toContain(
+      'Your tax shows once you settle what’s to check below. It would leave out an income otherwise.'.replace(
+        '’',
+        "'",
+      ),
+    );
+    expect(plain(textOf(tree))).not.toContain("How it's worked out");
+    expect(button(tree, 'Add a rough income')).toBeUndefined();
+    const strip = plain(
+      textOf(expand(TaxStrip({ state: held, pages: pagesOf(held), lang: 'en' }))),
+    );
+    expect(strip).not.toMatch(/CHF/);
+    expect(strip).toContain("After what's to check on Your tax");
+  });
+
+  it('with a document still to read, says Claude reads it first; the rough income comes second', () => {
+    let opened = 0;
+    const waiting = household({
+      confidence: null,
+      journey: { ...household().journey, hasFigures: false },
+      documents: [
+        {
+          id: 'u',
+          filename: 'dupont-certificat-salaire-2026.pdf',
+          bytes: 1,
+          addedAt: '',
+          status: 'unknown',
+        },
+      ],
+    });
+    const tree = expand(TaxCard(props(waiting, { openBasics: () => void opened++ })));
+    expect(textOf(tree)).toContain('Your tax shows once Claude has read your document.');
+    const ask = ofType(tree, 'AskClaude')[0]!;
+    expect(ask.props).toMatchObject({ label: 'Ask Claude to read it', primary: true });
+    expect(button(tree, 'Add a rough income')).toBeUndefined();
+    click(button(tree, 'Or type a rough income instead'));
+    expect(opened).toBe(1);
+  });
+
   it('asks for a rough income instead of showing CHF 0', () => {
     let opened = 0;
     const tree = expand(
@@ -820,7 +944,8 @@ describe('only what applies', () => {
       },
     ];
     const tree = expand(MakeItExact(props(household({ documents, cards }))));
-    expect(textOf(ofType(tree, 'h2'))).toBe('Taxpresso sorted 4 documents');
+    // One isn't known yet: nothing says it was sorted.
+    expect(textOf(ofType(tree, 'h2'))).toBe('4 documents in your folder');
     const rows = all(
       tree,
       (e) =>
@@ -833,8 +958,16 @@ describe('only what applies', () => {
       'Salary certificate',
       'Something else',
     ]);
-    expect(ofType([rows[0]!], 'ValueCheck')).toHaveLength(1);
-    expect(textOf(rows[1]!)).toContain('Not sure what this is. Claude will take a look.');
+    expect(ofType([rows[0]!], 'ValueRow')).toHaveLength(1);
+    // Not identified yet: Claude reads it, with the button to ask; or you say what it is.
+    expect(textOf(rows[1]!)).toContain('Not read yet.');
+    expect(ofType([rows[1]!], 'AskClaude')[0]!.props.label).toBe('Ask Claude to read it');
+    expect(textOf(rows[1]!)).toContain('Say what it is');
+    // Everything known: "sorted".
+    const known = documents.filter((d) => d.status !== 'unknown');
+    expect(
+      textOf(ofType(expand(MakeItExact(props(household({ documents: known, cards })))), 'h2')),
+    ).toBe('Taxpresso sorted 3 documents');
     expect(textOf(rows[2]!)).toContain('Read on its own, nothing to check');
     expect(textOf(rows[3]!)).toContain('Read and checked');
     expect(textOf(rows[3]!)).not.toContain('Claude reads this one with you.');
@@ -1033,6 +1166,27 @@ describe('only what applies', () => {
       0,
     );
   });
+
+  it('Pay less, for a year that is over, opens the next year and remembers where you came from', () => {
+    const over = household({
+      taxYear: 2025,
+      years: [
+        { year: 2026, open: false, over: false, cantons: [{ code: 'GE', name: 'Geneva' }] },
+        { year: 2025, open: true, over: true, cantons: [{ code: 'GE', name: 'Geneva' }] },
+      ],
+      yearOver: { year: 2025, plansIn: 2026, paidInYear: 'x' },
+      plan: null,
+      planning: null,
+    });
+    const seen = recorder(over);
+    const flags: string[] = [];
+    const tree = expand(
+      PayLess(props(over, { setFlag: (flag, on) => void (on && flags.push(flag)) })),
+    );
+    click(button(tree, 'Open 2026 and its plans'));
+    expect(flags).toEqual(['from:2025']);
+    expect(seen.map((r) => r.body)).toEqual([{ year: 2026 }]);
+  });
 });
 
 describe('File', () => {
@@ -1143,6 +1297,53 @@ describe('File', () => {
     expect(ofType(first, 'svg')).toHaveLength(1);
   });
 
+  it('says "Ready to file" only when the final check has nothing to fix', () => {
+    const heading = (s: State) => {
+      const tree = expand(FilePage(props(s)));
+      return {
+        h1: textOf(ofType(tree, 'h1')),
+        lead: textOf(all(tree, (e) => e.props.class === 'lead')),
+      };
+    };
+    const docsIn = { ...household().journey, documentsIn: true };
+    // The PDF of the declaration differs on 17 lines: one thing to fix, not ready.
+    expect(heading(household({ journey: docsIn, finalCheck: check }))).toEqual({
+      h1: 'Almost ready to file',
+      lead: 'Fix what step 1 shows first, then fill in and send.',
+    });
+    expect(
+      heading(household({ journey: docsIn, finalCheck: { ...check, verdict: 'ready', fix: [] } })),
+    ).toEqual({ h1: 'Ready to file', lead: 'Three steps.' });
+  });
+
+  it('before the documents are in, gives the real reason filing waits', () => {
+    const lead = (s: State) =>
+      textOf(all(expand(FilePage(props(s))), (e) => e.props.id === 'file-wait'));
+    // Every document in; only two values wait for your OK.
+    expect(lead(household({ toConfirm: 2, groups: groups({ detail: [] }) }))).toBe(
+      'Almost there: do what’s below, then you can file.',
+    );
+    // A document you need is still missing: that is the reason.
+    const missing = household({
+      requirements: [
+        {
+          id: 'h',
+          label: 'Health insurance premiums',
+          reason: '',
+          group: 'h',
+          status: 'missing',
+          have: 0,
+          need: 1,
+          optional: false,
+          person: 'p1',
+        },
+      ],
+    });
+    expect(lead(missing)).toBe(
+      'Filing opens when your documents are in. Most arrive in January and February.',
+    );
+  });
+
   it('step 1 shows the final check one item at a time', () => {
     let at = -1;
     let went = 0;
@@ -1212,5 +1413,80 @@ describe('the commune', () => {
     const pages = withCommunes(state, options);
     expect(pages.groups.basics[1]!.options).toEqual(options);
     expect(pages.groups.basics[2]!.options).toEqual([...options, outside]);
+  });
+});
+
+describe('values read from a document, to check', () => {
+  const value = (factId: string, label: string, centimes: number, page = 1) => ({
+    factId,
+    key: factId,
+    person: 'p1',
+    label,
+    type: 'money',
+    centimes,
+    copy: String(centimes / 100),
+    page,
+    status: 'extracted' as const,
+    entered: false,
+  });
+  const card = (values: ReturnType<typeof value>[]) => ({
+    docId: 'c',
+    filename: 'releve-banque.pdf',
+    kind: 'bank_attestation',
+    kindLabel: 'Bank statement',
+    read: true,
+    enterable: true,
+    toConfirm: values.length,
+    entered: 0,
+    total: values.length,
+    values: [...values, { ...value('done', 'Already OK', 100), status: 'stated' as const }],
+  });
+
+  it('shows every value waiting for your OK before the one button that says they are right', () => {
+    const seen = recorder(household());
+    const values = [
+      value('a', 'Balance on 31 December', 1_250_000),
+      value('b', 'Interest', 18_000, 2),
+      value('c', 'Withholding tax', 6_300, 2),
+    ];
+    const tree = expand(ValueCheck({ card: card(values), lang: 'en', act: noAct }));
+    const rows = ofType(tree, 'ValueRow');
+    // All three are on screen (the one already OK isn't asked again), each with its page.
+    expect(rows.map((r) => (r.props.value as { label: string }).label)).toEqual([
+      'Balance on 31 December',
+      'Interest',
+      'Withholding tax',
+    ]);
+    expect(rows.every((r) => r.props.single === false)).toBe(true);
+    // One button confirms exactly what is listed.
+    click(button(tree, 'Yes, these 3 are right'));
+    expect(seen[0]).toMatchObject({ path: '/documents/confirm', body: { id: 'c' } });
+    // The document itself opens, to compare.
+    click(button(tree, 'See the document'));
+    expect(seen[1]).toMatchObject({ path: '/documents/open', body: { id: 'c' } });
+    // A single value: its row asks "Yes" or "Fix it" itself, no button for the whole document.
+    const one = expand(ValueCheck({ card: card(values.slice(0, 1)), lang: 'en', act: noAct }));
+    expect(button(one, /are right/)).toBeUndefined();
+    expect(ofType(one, 'ValueRow')[0]!.props.single).toBe(true);
+  });
+});
+
+describe('the menu', () => {
+  it('says how to report a problem: where, the version, and never your documents or figures', () => {
+    const tree = expand(ReportProblem({ version: '0.2.2', lang: 'en' }));
+    const said = plain(textOf(tree));
+    expect(said).toContain('Report a problem');
+    expect(said).toContain('hello@taxpresso.ch');
+    expect(said).toContain('Taxpresso 0.2.2');
+    expect(said).toContain('Never send your documents or tax figures');
+    const link = ofType(tree, 'a')[0]!;
+    expect(link.props).toMatchObject({
+      href: 'https://github.com/nisheetpatel/taxpresso/issues/new',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    });
+    expect(plain(textOf(expand(ReportProblem({ version: '0.2.2', lang: 'fr' }))))).toContain(
+      'Signaler un problème',
+    );
   });
 });
