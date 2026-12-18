@@ -16,4 +16,10 @@ export const TESTIMONIALS: readonly Testimonial[] = [
     name: 'Charlotte',
     lang: 'en',
   },
+  {
+    quote:
+      'Taxpresso transformed a boring 1-day task into a seemingless 10-minute chat with Claude. It felt reliable, offering solid help on what it could guarantee to be correct, while refusing to help me with tasks outside its expertise or that were missing information. I would definitely use it again for my next tax return!',
+    name: 'Pablo Tano',
+    lang: 'en',
+  },
 ];
