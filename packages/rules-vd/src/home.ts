@@ -152,7 +152,10 @@ const dec = (hundredths: number, fr = false) => {
   return fr ? s.replace('.', ',') : s;
 };
 
-/** The year that sets the age coefficient: the last heavy renovation, else the building. */
+/**
+ * The year that sets the building's age, for the coefficient and the flat upkeep: the end of the last
+ * heavy renovation, else the building (guide p. 11, "Année de construction", and p. 22).
+ */
 const ageYear = (home: OwnHomeInput) =>
   Math.max(
     home.built ?? 0,
@@ -334,6 +337,7 @@ export const VD_HOME: OwnHomeLaw = {
       ? [REFUSED.small]
       : []),
   ],
+  ageFrom: (home) => ageYear(home) || undefined,
   unverified: (home) => (home.facts?.renovated === 'whole' ? [VD_RENOVATED_UPKEEP] : []),
   notes: [
     {
@@ -345,12 +349,16 @@ export const VD_HOME: OwnHomeLaw = {
   ],
 };
 
-/** The flat upkeep's age after a heavy renovation: the documents speak of the building's age only. */
+/**
+ * The flat upkeep's age after a heavy renovation: the guide sets the building's year by the end of the
+ * works (p. 11) and shows it for the rental value (p. 22); the lines on the flat rate say only "l'âge
+ * du bâtiment".
+ */
 export const VD_RENOVATED_UPKEEP = {
-  en: 'Your home was renovated heavily: for the flat upkeep deduction, Taxpresso counts the building’s age from the year it was built, as the documents only speak of the building’s age.',
-  fr: `Votre logement a connu une rénovation lourde${NB}: pour le forfait d’entretien, Taxpresso compte l’âge du bâtiment depuis sa construction, car les documents ne parlent que de l’âge de l’immeuble.`,
-  de: 'Dein Zuhause wurde umfassend erneuert: Für den Pauschalabzug beim Unterhalt zählt Taxpresso das Alter des Gebäudes ab dem Baujahr, denn die Dokumente sprechen nur vom Alter des Gebäudes.',
-  it: 'La tua abitazione ha avuto una ristrutturazione pesante: per la deduzione forfettaria della manutenzione Taxpresso conta l’età dello stabile dalla costruzione, perché i documenti parlano solo dell’età dell’immobile.',
+  en: 'Your home was renovated heavily: Taxpresso counts the building’s age from the end of the works, for the flat upkeep deduction too. The guide sets the year of construction that way, and shows it for the rental value only.',
+  fr: `Votre logement a connu une rénovation lourde${NB}: Taxpresso compte l’âge du bâtiment depuis la fin des travaux, aussi pour le forfait d’entretien. Le guide fixe ainsi l’année de construction, et ne le montre que pour la valeur locative.`,
+  de: 'Dein Zuhause wurde umfassend erneuert: Taxpresso zählt das Alter des Gebäudes ab dem Ende der Arbeiten, auch für den Pauschalabzug beim Unterhalt. Die Wegleitung legt das Baujahr so fest und zeigt es nur für den Eigenmietwert.',
+  it: 'La tua abitazione ha avuto una ristrutturazione pesante: Taxpresso conta l’età dello stabile dalla fine dei lavori, anche per la deduzione forfettaria della manutenzione. La guida fissa così l’anno di costruzione e lo mostra solo per il valore locativo.',
 } as const;
 
 const TERMS: HomeTerms = {

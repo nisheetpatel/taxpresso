@@ -84,6 +84,11 @@ export interface OwnHomeLaw {
   /** The flat upkeep rate of the canton's tax. */
   flat: Cited<FlatUpkeep>;
   /**
+   * The year the building's age counts from for the flat upkeep of both taxes, where it isn't the
+   * year it was built (Vaud: the end of a heavy renovation).
+   */
+  ageFrom?: (home: OwnHomeInput) => number | undefined;
+  /**
    * The form takes one choice, flat or actual, for both taxes: Taxpresso computes both and keeps the
    * one that gives less tax. Absent: each tax takes its own higher deduction.
    */
@@ -212,6 +217,9 @@ interface Upkeep {
   how: Text;
 }
 
+/** The year the building's age counts from: when it was built, unless the canton says otherwise. */
+const ageYear = (law: OwnHomeLaw, home: OwnHomeInput) => law.ageFrom?.(home) ?? home.built;
+
 /** The year's actual upkeep costs, with the yearly property tax where it is one of them. */
 function actualCosts(
   home: OwnHomeInput,
@@ -248,14 +256,15 @@ function cantonalUpkeep(
   const tr = new Trace().from(rental).src(law.sources.upkeep);
   const actual = actualCosts(home, tr, property, law);
   const { years, young, old, endOfYear } = law.flat.value;
+  const built = ageYear(law, home);
   const day = endOfYear ? taxYear + 1 : taxYear;
   const oneRate = young === old;
   const bp =
-    oneRate || home.built === undefined
+    oneRate || built === undefined
       ? oneRate
         ? old
         : undefined
-      : olderThan(home.built, years, day)
+      : olderThan(built, years, day)
         ? old
         : young;
   if (bp === undefined) {
@@ -281,7 +290,7 @@ function cantonalUpkeep(
   const age = (fr: boolean) =>
     oneRate
       ? ''
-      : bp === old && home.built !== undefined && olderThan(home.built, years, day)
+      : bp === old && built !== undefined && olderThan(built, years, day)
         ? fr
           ? ` (bâtiment de plus de ${years} ans)`
           : ` (the building is over ${years} years old)`
@@ -461,11 +470,12 @@ export function ownHome(
     const inputs = new Trace().from(rentalIfd);
     const costs = actualCosts(home, inputs, propertyTax, law);
     const actual = law.oneChoice && icc.used === 'flat' ? 0 : costs;
+    const built = ageYear(law, home);
     const federal = (a: number, flat = true) =>
       federalUpkeep({
         taxYear: taxYear as 2025 | 2026,
         income: rentalIfd.amount,
-        ...(home.built !== undefined && flat ? { old: olderThan(home.built, 10, taxYear) } : {}),
+        ...(built !== undefined && flat ? { old: olderThan(built, 10, taxYear) } : {}),
         actual: a,
         inputs: [inputs],
         base: BASE,

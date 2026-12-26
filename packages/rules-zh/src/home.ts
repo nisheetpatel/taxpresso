@@ -58,11 +58,13 @@ export const ZH_HOME: OwnHomeLaw = {
   oneChoice: true,
   federalValue: false,
   notes: [
+    // The values are new, the rental values of older homes are not
+    // (zh-2026-law-uebergangsregelung-eigenmietwert-631-321, p. 1).
     {
-      en: 'Your home’s value is the one your commune set for 2026: last year’s no longer counts, as every home was valued anew.',
-      fr: `La valeur de votre logement est celle que votre commune a fixée pour 2026${NB}: celle de l’an dernier ne compte plus, tous les logements ont été réévalués.`,
-      de: 'Der Wert deines Zuhauses ist der, den deine Gemeinde für 2026 festgesetzt hat: Der letztjährige gilt nicht mehr, alle Liegenschaften wurden neu bewertet.',
-      it: 'Il valore della tua abitazione è quello che il tuo Comune ha fissato per il 2026: quello dell’anno scorso non conta più, tutte le abitazioni sono state rivalutate.',
+      en: 'Your home’s value for the wealth tax is the one your commune set for 2026: last year’s no longer counts. A home built before 2026 keeps the rental value (Eigenmietwert) it had.',
+      fr: `La valeur de votre logement pour l’impôt sur la fortune est celle que votre commune a fixée pour 2026${NB}: celle de l’an dernier ne compte plus. Un logement construit avant 2026 garde sa valeur locative (Eigenmietwert).`,
+      de: 'Der Vermögenssteuerwert deines Zuhauses ist der, den deine Gemeinde für 2026 festgesetzt hat: Der letztjährige gilt nicht mehr. Ein vor 2026 gebautes Zuhause behält seinen bisherigen Eigenmietwert.',
+      it: 'Il valore della tua abitazione per l’imposta sulla sostanza è quello che il tuo Comune ha fissato per il 2026: quello dell’anno scorso non conta più. Un’abitazione costruita prima del 2026 mantiene il suo valore locativo (Eigenmietwert).',
     },
     {
       en: 'Taxpresso doesn’t count two reductions of the rental value: for rooms that are really empty (Unternutzung), and, on request and for the cantonal tax only, for hardship (Härtefalleinschlag). If one may fit you, ask your commune’s tax office.',

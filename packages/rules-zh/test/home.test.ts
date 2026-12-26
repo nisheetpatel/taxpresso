@@ -92,6 +92,13 @@ describe('a flat of its own in the City of Zurich, 2026', () => {
     expect(r.assumptions).toContainEqual(HOME_NOTE.noCosts);
     expect(r.unverifiedRules).not.toContainEqual(ZH_FEDERAL_FLAT);
   });
+
+  it('says that only the value is new for 2026: an older home keeps its rental value', () => {
+    // zh-2026-law-uebergangsregelung-eigenmietwert-631-321 (p. 1).
+    const said = r.assumptions.map((t) => t.en).join(' ');
+    expect(said).toMatch(/value for the wealth tax is the one your commune set for 2026/);
+    expect(said).toMatch(/keeps the rental value \(Eigenmietwert\) it had/);
+  });
 });
 
 describe('the upkeep: one choice for both taxes', () => {

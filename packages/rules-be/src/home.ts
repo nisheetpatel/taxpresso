@@ -110,6 +110,13 @@ export const BE_HOME: OwnHomeLaw = {
       : []),
   ],
   notes: [
+    // Wealth of its own, next to the amtlicher Wert (be-2025-wegleitung-np-de p. 156).
+    {
+      en: 'A solar installation (Photovoltaik- oder Solarthermieanlage) is declared apart from the home’s value: 20 % of what it cost counts for the wealth tax. Taxpresso doesn’t count that, so with one your wealth tax is a little higher.',
+      fr: `Les panneaux solaires (Photovoltaik- und Solarthermieanlagen) se déclarent à part de la valeur du logement${NB}: 20${NB}% de leur prix d’installation comptent pour l’impôt sur la fortune. Taxpresso ne les compte pas${NB}: avec des panneaux, votre impôt sur la fortune est un peu plus élevé.`,
+      de: 'Photovoltaik- und Solarthermieanlagen gibst du separat vom amtlichen Wert an: 20 % ihres Anschaffungswerts zählen für die Vermögenssteuer. Taxpresso zählt sie nicht, mit einer Anlage ist deine Vermögenssteuer also etwas höher.',
+      it: 'I pannelli solari (Photovoltaik- und Solarthermieanlagen) si dichiarano a parte dal valore dell’abitazione: il 20 % del loro costo conta per l’imposta sulla sostanza. Taxpresso non lo conta: con i pannelli la tua imposta sulla sostanza è un po’ più alta.',
+    },
     {
       en: 'Taxpresso doesn’t count the federal deduction for rooms you no longer use (Unternutzungsabzug). You ask for it every year in a letter with your return.',
       fr: `Taxpresso ne compte pas la déduction fédérale pour les pièces que vous n’utilisez plus (Unternutzungsabzug). Elle se demande chaque année par une lettre jointe à la déclaration.`,

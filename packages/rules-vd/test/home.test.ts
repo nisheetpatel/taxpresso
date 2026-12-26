@@ -172,14 +172,21 @@ describe('the rules of the annex', () => {
     expect(house('grouped')).toBe(chf(10_524));
   });
 
-  it('a heavy renovation sets the coefficient of its own year, and the upkeep keeps the building’s age', () => {
+  it('a heavy renovation sets the building’s age: its coefficient and the flat upkeep of both taxes', () => {
     // 13,919 x 1.00 x 1.02 = 14,197; x 0.9 = 12,777; x 1.32 = 16,866; 65 %: 10,963 (10,962.9).
-    const r = rules.computeReturn(
-      household({ facts: { surface: 85, renovated: 'whole', renovatedYear: 2015 } }),
-    );
+    // Built in 1990, renovated in 2015: 11 years old, so 20 % of 10,963 = 2,193 (never 30 %), and
+    // for the federal tax 20 % of 15,179 (90 % of 16,866) = 3,036.
+    const after = (renovatedYear: number) =>
+      rules.computeReturn(household({ facts: { surface: 85, renovated: 'whole', renovatedYear } }));
+    const r = after(2015);
     expect(line(r, '500')).toBe(chf(10_963));
-    expect(line(r, '540')).toBe(chf(-3_289));
-    expect(r.unverifiedRules.map((t) => t.en).join(' ')).toMatch(/from the year it was built/);
+    expect(line(r, '540')).toBe(chf(-2_193));
+    expect(line(r, '540', 'ifd')).toBe(chf(-3_036));
+    // Renovated ten years ago or less: 10 % for the federal tax too.
+    const share = (x: VdTaxResult) =>
+      Math.round((-100 * x.home!.ifd.upkeep!.amount) / x.home!.ifd.rental!.amount);
+    expect([share(after(2015)), share(after(2016))]).toEqual([20, 10]);
+    expect(r.unverifiedRules.map((t) => t.en).join(' ')).toMatch(/from the end of the works/);
   });
 
   it('the flat upkeep at 20 years for the canton, at ten for the federal tax', () => {

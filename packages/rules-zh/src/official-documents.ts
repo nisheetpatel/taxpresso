@@ -96,6 +96,12 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A1B72A220CD6E747C1258DC4002A921E/$File/631.1_8.6.97_132.pdf',
     pdf: true,
   },
+  'zh-2026-law-uebergangsregelung-eigenmietwert-631-321': {
+    title:
+      'Übergangsregelung zur Weisung über die Bewertung von Liegenschaften und die Festsetzung der Eigenmietwerte ab Steuerperiode 2026 (LS 631.321)',
+    url: 'https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf',
+    pdf: true,
+  },
   'zh-2026-source-tax-grundlagen-parameter': {
     title: 'Quellensteuertarife ab 2026: Grundlagen und Berechnungsparameter',
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/quellensteuer/quellensteuertarif/2026/grundlagen_und_berechnungsparameter_2026.pdf',

@@ -150,6 +150,14 @@ describe('the upkeep', () => {
   });
 });
 
+describe('solar panels', () => {
+  it('are wealth of their own, which the return asks for apart from the home’s value', () => {
+    // be-2025-wegleitung-np-de p. 156: 20 % of what the installation cost.
+    const said = rules.computeReturn(household()).assumptions.map((t) => t.en);
+    expect(said.join(' ')).toMatch(/solar.*20 % of what it cost.*wealth tax/);
+  });
+});
+
 describe('the property tax of every commune', () => {
   it('at most 1.5 per mille, and none where the two official tables differ', () => {
     const communes = communesFor(2026).value;
