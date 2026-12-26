@@ -143,6 +143,8 @@ export type FinalCheckResult = Pick<
 export interface FinalCheckCanton {
   /** The label of a line code on the canton's form. */
   label(code: string): Text | undefined;
+  /** The form's lines have no numbers here: a title is the label alone. */
+  uncoded?: true;
   /** What was given, for a line with a limit ("Paid into pillar 3a"). */
   given(limit: LimitApplied): Text | undefined;
   /** Lines with a limit in each tax: their title says which tax. */
@@ -454,7 +456,8 @@ function rubricTitle(
 ): Text {
   const label = canton.label(code) ?? inEach(() => code);
   const tail = [who, extra].filter((x): x is Text => x !== undefined);
-  return inEach((l) => [`${code} ${say(label, l)}`, ...tail.map((x) => say(x, l))].join(', '));
+  const number = canton.uncoded ? '' : `${code} `;
+  return inEach((l) => [`${number}${say(label, l)}`, ...tail.map((x) => say(x, l))].join(', '));
 }
 
 /** The two taxes, as an adjective after an amount. */
@@ -576,13 +579,14 @@ function limitItems(input: FinalCheckInput): FinalCheckItem[] {
 const shown = (v: PendingValue): Text =>
   v.amount !== undefined ? inEach(() => chf(v.amount!)) : (v.text ?? t('', '', '', ''));
 
-function valueItem(v: PendingValue, couple: boolean): FinalCheckItem {
+function valueItem(v: PendingValue, couple: boolean, uncoded = false): FinalCheckItem {
   const who = couple && v.person ? WHO[v.person] : undefined;
+  const number = v.code && !uncoded ? `${v.code} ` : '';
   const title = t(
-    `${v.code ? `${v.code} ` : ''}${v.label.en}${who ? `, ${who.en}` : ''}`,
-    `${v.code ? `${v.code} ` : ''}${v.label.fr}${who ? `, ${who.fr}` : ''}`,
-    `${v.code ? `${v.code} ` : ''}⁠${v.label.de}${who ? `, ${who.de}` : ''}`,
-    `${v.code ? `${v.code} ` : ''}⁠${v.label.it}${who ? `, ${who.it}` : ''}`,
+    `${number}${v.label.en}${who ? `, ${who.en}` : ''}`,
+    `${number}${v.label.fr}${who ? `, ${who.fr}` : ''}`,
+    `${number}⁠${v.label.de}${who ? `, ${who.de}` : ''}`,
+    `${number}⁠${v.label.it}${who ? `, ${who.it}` : ''}`,
   );
   const value = shown(v);
   const from = v.document
@@ -1426,7 +1430,7 @@ export function finalCheck(input: FinalCheckInput): FinalCheck {
   // Values that are not final.
   const pendingEstimates = input.values.filter((v) => v.status === 'estimate' && !v.bestFigure);
   for (const v of input.values) {
-    const item = valueItem(v, input.couple);
+    const item = valueItem(v, input.couple, input.canton?.uncoded);
     (item.kind === 'best_figure' ? know : fix).push(item);
   }
   for (const e of r?.estimates ?? []) {

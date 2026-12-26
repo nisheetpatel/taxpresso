@@ -40,6 +40,8 @@ export const messages = {
       'A document won’t arrive in time? Ask the tax office (Service des contributions) for more time to file (prolongation de délai) before the date on your return, in the Guichet unique or at www.ne.ch/impots: filing after 30 April costs CHF 25, after 30 June CHF 40',
     moreTimeVs:
       'A document won’t arrive in time? Pay the tax office’s CHF 20 fee with the payment slip that comes with your return, before the return is due: that alone gives you more time to file (prolongation de délai)',
+    moreTimeSo:
+      'A document won’t arrive in time? Ask the cantonal tax office (Kantonales Steueramt) for more time to file (Fristerstreckung) before the deadline, in writing and with your reason: a long extension costs CHF 30',
   },
   fr: {
     source: 'Source',
@@ -61,6 +63,7 @@ export const messages = {
     moreTimeJu: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation de délai au Service des contributions, en ligne sur www.jura.ch/guichet avec votre SwissID ou avec le formulaire à la fin du guide`,
     moreTimeNe: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation de délai au Service des contributions avant la date indiquée sur votre déclaration, au Guichet unique ou sur www.ne.ch/impots${NB}: 25 francs pour un dépôt après le 30 avril, 40 francs après le 30 juin`,
     moreTimeVs: `Un document n’arrivera pas à temps${NB}? Payez l’émolument de 20 francs avec le bulletin de versement joint à votre déclaration, avant l’échéance${NB}: ce paiement suffit pour obtenir une prolongation de délai`,
+    moreTimeSo: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai (Fristerstreckung) à l’office cantonal des impôts (Kantonales Steueramt) avant l’échéance, par écrit et avec votre motif${NB}: une longue prolongation coûte 30 francs`,
   },
   de: {
     source: 'Quelle',
@@ -97,6 +100,8 @@ export const messages = {
       'Kommt ein Dokument nicht rechtzeitig? Beantrage beim Steueramt (Service des contributions) eine Fristverlängerung (prolongation de délai), vor dem Datum auf deiner Steuererklärung, im Guichet unique oder auf www.ne.ch/impots: Reichst du nach dem 30. April ein, kostet das 25 Franken, nach dem 30. Juni 40 Franken',
     moreTimeVs:
       'Kommt ein Dokument nicht rechtzeitig? Bezahl vor Ablauf der Frist die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt für mehr Zeit (prolongation de délai)',
+    moreTimeSo:
+      'Kommt ein Dokument nicht rechtzeitig? Beantrage beim Kantonalen Steueramt vor Ablauf der Frist eine Fristerstreckung, schriftlich und mit Begründung: Eine lange Fristerstreckung kostet 30 Franken',
   },
   it: {
     source: 'Fonte',
@@ -133,6 +138,8 @@ export const messages = {
       'Un documento non arriverà in tempo? Chiedi all’amministrazione fiscale (Service des contributions) una proroga del termine (prolongation de délai) prima della data indicata sulla tua dichiarazione, nel Guichet unique o su www.ne.ch/impots: consegnarla dopo il 30 aprile costa 25 franchi, dopo il 30 giugno 40 franchi',
     moreTimeVs:
       'Un documento non arriverà in tempo? Prima della scadenza paga la tassa di 20 franchi con la polizza di versamento allegata alla tua dichiarazione: basta questo per avere più tempo (prolongation de délai)',
+    moreTimeSo:
+      'Un documento non arriverà in tempo? Chiedi all’ufficio cantonale delle imposte (Kantonales Steueramt) una proroga del termine (Fristerstreckung) prima della scadenza, per scritto e con il motivo: una proroga lunga costa 30 franchi',
   },
 } as const;
 

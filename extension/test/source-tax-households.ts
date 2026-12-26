@@ -106,6 +106,12 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     wealth:
       /^Taxable wealth of more than CHF 60,000 on 31 December \(more than CHF 120,000 for a couple\)/,
   },
+  SO: {
+    commune: 'Olten',
+    church: { yes: 'catholic', no: 'none' },
+    otherIncome: /Solothurn publishes no amount from which it counts/,
+    wealth: /^Taxable wealth on 31 December\. Solothurn publishes no amount/,
+  },
   VD: {
     commune: 'Lausanne',
     otherIncome: /not taxed at source in the year, of any amount/,

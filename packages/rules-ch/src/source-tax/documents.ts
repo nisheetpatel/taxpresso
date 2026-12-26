@@ -271,6 +271,22 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/quellensteuer/weitere-formulare/veranlagung/SG_51-1-13a_Antrag-Veranlagung_Ansaessige-Quest_def_.pdf',
     pdf: true,
   },
+  'so-2026-law-steuergesetz': {
+    title: 'Gesetz über die Staats- und Gemeindesteuern (StG), BGS 614.11, Stand 1. Januar 2025',
+    url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file',
+    pdf: true,
+  },
+  'so-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarif 2026 des Kantons Solothurn, ASCII-Datei der ESTV',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26so.zip',
+    pdf: false,
+  },
+  'so-na-law-steuerverordnung-3-quellensteuer': {
+    title:
+      'Steuerverordnung Nr. 3: Erhebung der Quellensteuer, BGS 614.159.03, Stand 1. Januar 2025',
+    url: 'https://bgs.so.ch/api/de/versions/5537/pdf_file_with_annexes',
+    pdf: true,
+  },
   'ti-2026-law-lt-640-100': {
     title: 'Legge tributaria del 21 giugno 1994 (LT), 640.100, stato 1° gennaio 2026',
     url: 'https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885',

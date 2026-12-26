@@ -17,6 +17,7 @@ import { sgKeys, communeOptions as sgCommunes } from '@taxpresso/rules-sg';
 import { tiKeys, communeOptions as tiCommunes } from '@taxpresso/rules-ti';
 import { vaudKeys, communeOptions as vdCommunes } from '@taxpresso/rules-vd';
 import { vsKeys, communeOptions as vsCommunes } from '@taxpresso/rules-vs';
+import { soKeys, communeOptions as soCommunes } from '@taxpresso/rules-so';
 import { zgKeys, communeOptions as zgCommunes } from '@taxpresso/rules-zg';
 import { zurichKeys, communeOptions as zhCommunes } from '@taxpresso/rules-zh';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +34,7 @@ import {
   QuestionnaireEngine,
   type QuestionnaireFile,
   sgQuestionnaire2026,
+  soQuestionnaire2026,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
   vsQuestionnaire2026,
@@ -45,6 +47,7 @@ type Communes = ConstructorParameters<typeof QuestionnaireEngine>[2];
 const FILES: [string, () => QuestionnaireFile, number, Keys, Communes][] = [
   ['AG', agQuestionnaire2026, 2026, agKeys(2026), agCommunes(2026)],
   ['VS', vsQuestionnaire2026, 2026, vsKeys(2026), vsCommunes(2026)],
+  ['SO', soQuestionnaire2026, 2026, soKeys(2026), soCommunes(2026)],
   ['BE', beQuestionnaire2026, 2026, bernKeys(2026), beCommunes(2026)],
   ['BL', blQuestionnaire2026, 2026, blKeys(2026), blCommunes(2026)],
   ['BS', bsQuestionnaire2026, 2026, bsKeys(2026), bsCommunes(2026)],

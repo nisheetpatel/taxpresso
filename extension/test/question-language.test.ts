@@ -19,6 +19,7 @@ const CANTONS = {
   BL: 'de',
   SG: 'de',
   LU: 'de',
+  SO: 'de',
   TI: 'it',
   JU: 'fr',
 } as const;

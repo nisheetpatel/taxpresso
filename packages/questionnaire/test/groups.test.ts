@@ -22,6 +22,7 @@ import {
   parseQuestionnaire,
   sgQuestionnaire2026,
   sharedQuestionnaire2026,
+  soQuestionnaire2026,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
   vsQuestionnaire2026,
@@ -70,6 +71,7 @@ const RESOLVED: Record<string, QuestionnaireFile> = {
   AG: agQuestionnaire2026(),
   NE: neQuestionnaire2026(),
   VS: vsQuestionnaire2026(),
+  SO: soQuestionnaire2026(),
 };
 
 /** The design note's table: each example question and its group. */

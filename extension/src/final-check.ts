@@ -231,6 +231,7 @@ export function cantonCheckWords(
   const lumpSums = lumpSumCheckWords(canton, taxYear);
   return {
     label: (code) => terms.label(code),
+    ...(canton.filing.uncoded ? { uncoded: true as const } : {}),
     given: (l: LimitApplied) => {
       const term = l.rule ? terms.given[l.rule] : undefined;
       const gloss = l.rule ? GIVEN[l.rule] : undefined;
@@ -497,12 +498,12 @@ export interface FinalCheckView {
   moreTime?: string;
 }
 
-function itemView(i: FinalCheckItem, lang: Lang): FinalCheckItemView {
+function itemView(i: FinalCheckItem, lang: Lang, uncoded: boolean): FinalCheckItemView {
   return {
     id: i.id,
     kind: i.kind,
     ...(i.status ? { status: i.status } : {}),
-    ...(i.code ? { code: i.code } : {}),
+    ...(i.code && !uncoded ? { code: i.code } : {}),
     title: say(i.title, lang),
     detail: say(i.detail, lang),
     ...(i.todo ? { todo: say(i.todo, lang) } : {}),
@@ -529,7 +530,9 @@ function itemView(i: FinalCheckItem, lang: Lang): FinalCheckItemView {
 export function finalCheckView(ws: Workspace, lang: Lang): FinalCheckView {
   const input = finalCheckInput(ws);
   const check = named(finalCheck(input));
-  const terms = ws.canton().canton?.terms;
+  const canton = ws.canton().canton;
+  const terms = canton?.terms;
+  const uncoded = canton?.filing.uncoded === true;
   const moreTime =
     check.fix.some((i) => i.kind === 'estimate') && !ws.outsideCantons()
       ? terms
@@ -539,8 +542,8 @@ export function finalCheckView(ws: Workspace, lang: Lang): FinalCheckView {
   return {
     taxYear: check.taxYear,
     verdict: check.verdict,
-    fix: check.fix.map((i) => itemView(i, lang)),
-    know: check.know.map((i) => itemView(i, lang)),
+    fix: check.fix.map((i) => itemView(i, lang, uncoded)),
+    know: check.know.map((i) => itemView(i, lang, uncoded)),
     margin: { ...check.margin },
     ...(moreTime ? { moreTime } : {}),
   };

@@ -19,7 +19,23 @@ import { walk } from './scenarios/runner.js';
 
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.business && c.plan);
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'JU', 'NE', 'VS'];
+const CODES = [
+  'ZH',
+  'BE',
+  'VD',
+  'BS',
+  'BL',
+  'ZG',
+  'LU',
+  'SG',
+  'FR',
+  'TI',
+  'AG',
+  'JU',
+  'NE',
+  'VS',
+  'SO',
+];
 
 it('is computed in the cantons whose documents settle it', () => {
   expect(ENTRIES.map((c) => c.code).sort()).toEqual([...CODES].sort());
@@ -428,6 +444,17 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['520C', '8000'],
       ['735', '40000'],
       ['810', '15000'],
+    ],
+  },
+  SO: {
+    commune: 'Grenchen',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    form: [
+      ['Selbständige Erwerbstätigkeit', '65000'],
+      ['Verluste aus früheren Geschäftsjahren', '5000'],
+      ['Familienzulagen', '3000'],
+      ['Beiträge an die gebundene Selbstvorsorge', '8000'],
+      ['Geschäftsvermögen, Eigenkapital', '25000'],
     ],
   },
 };

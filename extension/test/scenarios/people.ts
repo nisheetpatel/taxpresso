@@ -45,6 +45,7 @@ export type CantonCode =
   | 'JU'
   | 'NE'
   | 'VS'
+  | 'SO'
   | 'other';
 
 export interface Person {
@@ -1452,6 +1453,48 @@ export const PEOPLE: Person[] = [
     neverAsk: NO_CHILD,
   },
 
+  // --- Solothurn ----------------------------------------------------------------------------------
+  {
+    id: 'so-two-churches',
+    story:
+      'Hanno and Ilka Muster, Olten, he Catholic, she Reformed, a Catholic boy of 9 in after-school care and a girl of 17; two jobs.',
+    canton: 'SO',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 9,
+      'child_age:child2': 17,
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 4_200,
+      commune: 'Olten',
+      'church:p1': 'catholic',
+      'church:p2': 'reformed',
+      'child_church:child1': 'catholic',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+    },
+    rough: [salary(94_000), salary(46_000, 'p2')],
+    neverAsk: ['main_upkeep', 'widowed_recent', 'child_church:child2'],
+  },
+  {
+    id: 'so-widowed-modest-pension',
+    story:
+      'Klara Beispiel, 79, widowed last year, lives in Balsthal on her AHV pension and a small pension from the pension fund; Reformed.',
+    canton: 'SO',
+    answers: {
+      civil_status: 'widowed',
+      widowed_recent: true,
+      children: 0,
+      commune: 'Balsthal',
+      'church:p1': 'reformed',
+      'income_sources:p1': ['pension'],
+      'residence:p1': 'swiss',
+    },
+    rough: [pension(31_000)],
+    neverAsk: [...NO_JOB, ...NO_CHILD, 'pillar3a', 'main_upkeep'],
+  },
+
   // --- St. Gallen ---------------------------------------------------------------------------------
   {
     id: 'sg-jewish-community',
@@ -1565,8 +1608,8 @@ export const PEOPLE: Person[] = [
 
   // --- Outside the cantons Taxpresso prepares ------------------------------------------------------
   {
-    id: 'solothurn-resident',
-    story: 'Enzo Modèle lives in Olten and has a plain salary.',
+    id: 'glarus-resident',
+    story: 'Enzo Modèle lives in Glarus and has a plain salary.',
     canton: 'other',
     answers: {
       civil_status: 'single',

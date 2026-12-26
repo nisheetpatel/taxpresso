@@ -1,0 +1,24 @@
+{
+  "name": "@taxpresso/rules-so",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic Solothurn cantonal, communal, church and personal tax (Staats-, Gemeinde- und Kirchensteuern, Personalsteuer) and the federal tax, every constant cited (SPEC.md section 7). Wired into the extension (docs/design/cantons.md).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@taxpresso/rules-be": "workspace:*",
+    "@taxpresso/rules-ge": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@taxpresso/ledger": "workspace:*",
+    "@taxpresso/rules-ch": "workspace:*"
+  }
+}

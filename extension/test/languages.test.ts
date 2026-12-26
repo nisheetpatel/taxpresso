@@ -28,6 +28,7 @@ const SAME = new Set<string>([
   'Basel-Landschaft',
   'Basel-Stadt',
   'Bern',
+  'Solothurn',
   'St. Gallen',
   'Ticino',
   'Zug',
