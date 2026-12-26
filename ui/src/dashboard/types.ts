@@ -151,9 +151,11 @@ export interface Journey {
   hasFigures: boolean;
   /** All the plans before 31 December together, or null. */
   savings: {
+    /** Net of what TOU costs more, when the saving needs TOU (touCostCentimes). */
     totalCentimes: number;
-    cantonalCentimes: number;
-    federalCentimes: number;
+    cantonalCentimes?: number;
+    federalCentimes?: number;
+    touCostCentimes?: number;
     parts: ('pillar3a' | 'pillar3a_catchup' | 'lpp_buyin')[];
     onlyWithTou: boolean;
     assumptions: string[];

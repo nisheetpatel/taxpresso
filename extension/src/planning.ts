@@ -13,8 +13,10 @@ import {
   lppBuyInPlan,
   noTaxOf,
   ordinaryTaxEstimator,
+  type Pillar3aResult,
   pillar3aCatchUpPlan,
   savingOf,
+  type TouInput,
   type TouPerson,
   type TouResult,
   touPlan,
@@ -143,9 +145,13 @@ function catchUpViewOf(ws: Workspace): CatchUpResult {
 
 /** All the plans before 31 December together: one figure for "Ways to save" (docs/design/simple.md). */
 export interface SavingsTotal {
+  /** What the household ends up paying less: net of what TOU costs, when the saving needs it. */
   totalCentimes: number;
-  cantonalCentimes: number;
-  federalCentimes: number;
+  /** The total by tax; not when it is net of TOU, which compares both taxes together. */
+  cantonalCentimes?: number;
+  federalCentimes?: number;
+  /** What TOU alone costs more than the tax at source, already taken off the total. */
+  touCostCentimes?: number;
   /** The plans it adds up: the 3a room, the 3a catch-up, a pension fund buy-in the user gave. */
   parts: ('pillar3a' | 'pillar3a_catchup' | 'lpp_buyin')[];
   /** Taxed at source without TOU: these deductions lower the tax only with TOU. */
@@ -164,12 +170,9 @@ export function savingsTotal(ws: Workspace): SavingsTotal | undefined {
   return ws.memo('plan.savings', decisionsKey(ws), () => savingsTotalOf(ws));
 }
 
-function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
-  if (ws.yearOver()) return undefined;
+/** Everything the household could still pay in before 31 December, each part when its card has it. */
+function everythingPaidIn(ws: Workspace): { extra: Deduction[]; parts: SavingsTotal['parts'] } {
   const { h } = household(ws);
-  if (noTaxOf(h)) return undefined;
-  const estimator = ordinaryTaxEstimator(h);
-  if (!estimator) return undefined;
   const parts = new Set<SavingsTotal['parts'][number]>();
   const extra: Deduction[] = [];
   const room = room2026(ws);
@@ -197,6 +200,81 @@ function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
       }
     }
   }
+  return { extra, parts: [...parts] };
+}
+
+/**
+ * Taxed at source in Geneva, a payment lowers the tax only with TOU (TOU_FACTS.deductionsOnlyWithTou),
+ * and TOU itself can cost more than the tax at source: the comparison of the TOU card, with only
+ * what is paid already and with everything paid in. Undefined when TOU isn't a condition (not taxed
+ * at source, in place, compulsory, or already chosen) or the comparison isn't possible yet.
+ */
+export interface TouNet {
+  /** Tax at source minus ordinary tax, above 0 when TOU gives back: with what is paid already. */
+  paidCentimes: number;
+  /** The same with everything paid in before 31 December. */
+  allCentimes: number;
+  /** Even with everything paid in, TOU costs more than the tax at source: no saving to offer. */
+  costsMore: boolean;
+}
+
+export function touNet(ws: Workspace): TouNet | undefined {
+  return ws.memo('plan.touNet', decisionsKey(ws), () => {
+    if (ws.yearOver()) return undefined;
+    const tou = touView(ws);
+    if (!touOptional(tou)) return undefined;
+    const input = touInputOf(ws, ws.today());
+    const paid = input.deductions.filter((d) => !d.planned);
+    const difference = (extra: Deduction[]) =>
+      touPlan({ ...input, deductions: [...paid, ...extra] }).differenceCentimes;
+    const paidCentimes = difference([]);
+    const allCentimes = difference(everythingPaidIn(ws).extra);
+    if (paidCentimes === undefined || allCentimes === undefined) return undefined;
+    return { paidCentimes, allCentimes, costsMore: allCentimes < MIN_SAVING };
+  });
+}
+
+/** Less than CHF 10 is no saving to show. */
+const MIN_SAVING = 1000;
+
+/** TOU is a condition of every saving: taxed at source, not in place, not compulsory, not chosen. */
+const touOptional = (tou: TouView): boolean =>
+  tou.applies &&
+  tou.mode !== 'in_place' &&
+  tou.mode !== 'compulsory' &&
+  tou.decision?.choice !== 'request';
+
+/** Why the plans show no saving although one could be computed: the plans' own reason to hold it. */
+export type SavingHeld = 'tou_costs_more';
+
+function savingHeld(ws: Workspace): SavingHeld | undefined {
+  return touNet(ws)?.costsMore ? 'tou_costs_more' : undefined;
+}
+
+/** A plan without the saving that can't be offered, and why. */
+function offered<T extends { saving?: unknown }>(ws: Workspace, plan: T): T & Held {
+  const held = plan.saving ? savingHeld(ws) : undefined;
+  if (!held) return plan;
+  const rest = { ...plan, held };
+  delete rest.saving;
+  return rest;
+}
+export interface Held {
+  held?: SavingHeld;
+}
+
+/** Pillar 3a as it may be offered: Workspace.plan(), without a saving that TOU would eat up. */
+export function pillar3aView(ws: Workspace): Pillar3aResult & Held {
+  return offered(ws, ws.plan());
+}
+
+function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
+  if (ws.yearOver() || savingHeld(ws)) return undefined;
+  const { h } = household(ws);
+  if (noTaxOf(h)) return undefined;
+  const estimator = ordinaryTaxEstimator(h);
+  if (!estimator) return undefined;
+  const { extra, parts } = everythingPaidIn(ws);
   if (!extra.length) return undefined;
   const base: Deduction[] = h.people.map((p) => ({
     person: p.person,
@@ -204,15 +282,14 @@ function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
     centimes: p.paidCentimes,
   }));
   const saving = savingOf(estimator.taxWith, base, extra);
-  // Less than CHF 10 is no saving to show.
-  if (saving.totalCentimes < 1000) return undefined;
-  const tou = touView(ws);
+  if (saving.totalCentimes < MIN_SAVING) return undefined;
+  // What TOU costs more on its own comes off: the figure is what they end up paying less.
+  const net = touNet(ws);
+  const cost = net && net.paidCentimes < 0 ? -net.paidCentimes : 0;
   return {
-    ...saving,
-    parts: [...parts],
-    onlyWithTou:
-      atSourceElsewhere(ws) ||
-      (tou.applies && tou.compulsory !== 'yes' && tou.decision?.choice !== 'request'),
+    ...(net && cost ? { totalCentimes: net.allCentimes, touCostCentimes: cost } : saving),
+    parts,
+    onlyWithTou: atSourceElsewhere(ws) || touOptional(touView(ws)),
     assumptions: estimator.assumptions,
     sources: estimator.sources,
   };
@@ -227,25 +304,35 @@ export function touView(ws: Workspace, today = ws.today()): TouView {
 }
 
 function touViewOf(ws: Workspace, today: string): TouView {
+  const result = touPlan(touInputOf(ws, today));
+  const decision = result.applies ? currentDecision(ws, 'tou') : undefined;
+  return { ...result, ...(decision ? { decision } : {}) };
+}
+
+/** What the TOU card compares; `planned`: a buy-in the user only plans to pay. */
+function touInputOf(
+  ws: Workspace,
+  today: string,
+): Omit<TouInput, 'deductions'> & { deductions: (Deduction & { planned?: true })[] } {
   const { h, unconfirmed: householdUnconfirmed } = household(ws);
   // TOU is Geneva's (the AFC's directives): in another canton, taxation at source and its ordinary
   // assessment afterwards (Zurich's NOV) are not supported yet, so there is nothing to compare.
   if (h.other) {
-    return touPlan({
+    return {
       taxYear: ws.engine.taxYear,
       today,
       household: h,
       people: h.people.map((p) => ({ person: p.person, taxedAtSource: false })),
       deductions: [],
       unconfirmed: false,
-    });
+    };
   }
   const snap = ws.snapshot();
   const answer = (key: string, person: Who) => snap.answers.get(`${key}|${person}`);
   // Who is taxed at source, the barème and the tax withheld: facts, never asked (./source-tax.ts).
   const st = sourceTaxOf(ws);
   let unconfirmed = householdUnconfirmed;
-  const deductions: Deduction[] = [];
+  const deductions: (Deduction & { planned?: true })[] = [];
   const people: TouPerson[] = h.people.map((p) => {
     const sources = answer('profile.income_sources', p.person);
     const s = st?.people.find((x) => x.person === p.person);
@@ -257,10 +344,17 @@ function touViewOf(ws: Workspace, today: string): TouView {
       deductions.push({ person: p.person, kind: 'pillar3a', centimes: p.paidCentimes });
     }
     // Once the year is over, only what a document shows as paid: a planned buy-in is too late.
+    const paidIn = ws.documentMoney('lpp.buyin', p.person)?.centimes;
     const buyIn =
-      ws.documentMoney('lpp.buyin', p.person)?.centimes ??
-      (ws.yearOver() ? undefined : planMoney(ws, 'plan.lpp_buyin_amount', p.person));
-    if (buyIn) deductions.push({ person: p.person, kind: 'lpp_buyin', centimes: buyIn });
+      paidIn ?? (ws.yearOver() ? undefined : planMoney(ws, 'plan.lpp_buyin_amount', p.person));
+    if (buyIn) {
+      deductions.push({
+        person: p.person,
+        kind: 'lpp_buyin',
+        centimes: buyIn,
+        ...(paidIn === undefined ? { planned: true as const } : {}),
+      });
+    }
     const tou = answer('profile.tou', p.person);
     const w = s?.withheld;
     return {
@@ -300,7 +394,7 @@ function touViewOf(ws: Workspace, today: string): TouView {
   const taxableWealth = planFlag(ws, 'plan.tou_taxable_wealth');
   // Leaving Switzerland: TOU goes with the departure form, before the day of departure.
   const leaving = st?.period?.kind === 'departure' ? st.period : undefined;
-  const result = touPlan({
+  return {
     taxYear: ws.engine.taxYear,
     today,
     household: withBenefits,
@@ -317,9 +411,7 @@ function touViewOf(ws: Workspace, today: string): TouView {
           },
         }
       : {}),
-  });
-  const decision = currentDecision(ws, 'tou');
-  return { ...result, ...(decision ? { decision } : {}) };
+  };
 }
 
 /**
@@ -486,6 +578,7 @@ function planningViewOf(ws: Workspace) {
   // TOU is Geneva's: another canton's taxation at source is not supported yet.
   const genevaOnly = canton !== undefined && !canton.tou;
   const elsewhere = atSourceElsewhere(ws);
+  const net = touNet(ws);
   const assessment = ordinaryAssessment(ws);
   const moved = movedKind(snap.answers.get('profile.moved|household'));
   const inputs = snap.people.map((person) => {
@@ -506,16 +599,13 @@ function planningViewOf(ws: Workspace) {
     otherIncome: planFlag(ws, 'plan.tou_other_income') ?? null,
     taxableWealth: planFlag(ws, 'plan.tou_taxable_wealth') ?? null,
     tariffs: genevaOnly ? [] : sourceTaxTariffs(ws.engine.taxYear),
-    lpp: lppView(ws),
-    catchUp: catchUpView(ws),
+    lpp: offered(ws, lppView(ws)),
+    catchUp: offered(ws, catchUpView(ws)),
     tou,
     /** Taxed at source without a compulsory TOU: 3a and buy-ins lower the tax only with TOU. */
-    needsTou:
-      elsewhere ||
-      (tou.applies &&
-        tou.mode !== 'in_place' &&
-        tou.mode !== 'compulsory' &&
-        tou.decision?.choice !== 'request'),
+    needsTou: elsewhere || touOptional(tou),
+    /** What TOU costs or gives back, before and after paying everything in, when it can be told. */
+    ...(net ? { touNet: net } : {}),
     /** Another canton's ordinary assessment, by its own name, and the last day to ask for it. */
     ...(assessment ? { assessment } : {}),
     /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
@@ -906,6 +996,27 @@ function partYearText(view: PlanningView, prepared: boolean): string[] {
   ];
 }
 
+/** Taxed at source in Geneva: every saving needs TOU, and TOU can cost more than it saves. */
+function touNeededText(view: PlanningView): string {
+  const rule = `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with TOU (${view.tou.facts.deductionsOnlyWithTou}).`;
+  const net = 'touNet' in view ? view.touNet : undefined;
+  const compulsory =
+    view.tou.mode === 'choice'
+      ? ''
+      : ' Should TOU turn out to be compulsory (see below), it applies anyway, and what is paid in then lowers the tax.';
+  if (net?.costsMore) {
+    const cost =
+      net.allCentimes < 0
+        ? `TOU would cost about ${about(-net.allCentimes)} more than the tax at source even with everything paid in`
+        : 'TOU costs as much more as paying everything in would save';
+    return `${rule} By Taxpresso's estimate, ${cost}, so no saving is shown: don't present one, and don't suggest paying in to lower the tax.${compulsory}`;
+  }
+  if (net && net.paidCentimes < 0) {
+    return `${rule} TOU alone would cost about ${about(-net.paidCentimes)} more than the tax at source: with everything paid in and TOU, about ${about(net.allCentimes)} less in the end. Give that figure, never the saving alone.${compulsory}`;
+  }
+  return `${rule} ${net ? '' : "Taxpresso can't compare the two taxes yet, so whether TOU pays is not known. "}Say so with every saving.`;
+}
+
 export function planningText(view: PlanningView, year: number, canton?: CantonEntry): string[] {
   const other = 'touGenevaOnly' in view ? canton : undefined;
   const assessment = 'assessment' in view ? view.assessment : undefined;
@@ -915,9 +1026,7 @@ export function planningText(view: PlanningView, year: number, canton?: CantonEn
           `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with an ordinary assessment, the ${assessment.term}. In some cases it is compulsory (a gross income that reaches the limit set, or income not taxed at source); otherwise the user asks the tax office for it by 31 March ${year + 1}, and someone who leaves Switzerland asks when they give notice of departure. Asked for once, it stays every year while they are taxed at source, for the spouse too (${assessment.source}; art. 89a al. 2, 4 and 5). Say so with every saving, and before they decide to pay in.`,
         ]
       : view.needsTou
-        ? [
-            `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with TOU (${view.tou.facts.deductionsOnlyWithTou}). Say so with every saving.`,
-          ]
+        ? [touNeededText(view)]
         : []),
     ...partYearText(view, other === undefined),
     ...lppText(view.lpp, year, other),

@@ -228,7 +228,7 @@ describe('the next step and the stages', () => {
     expect(s.journey.savings).toMatchObject({ parts: ['pillar3a'], onlyWithTou: false });
     expect(s.journey.savings!.totalCentimes).toBeGreaterThan(0);
     expect(s.journey.savings!.totalCentimes).toBe(
-      s.journey.savings!.cantonalCentimes + s.journey.savings!.federalCentimes,
+      s.journey.savings!.cantonalCentimes! + s.journey.savings!.federalCentimes!,
     );
     // The two pillar 3a rooms together, as the 3a card's own saving on the same household.
     expect(s.journey.savings!.totalCentimes).toBe(s.plan!.result.saving!.totalCentimes);

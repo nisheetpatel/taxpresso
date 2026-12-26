@@ -8,6 +8,8 @@ export interface Estimate {
 }
 
 export interface LppPlan {
+  /** A saving that isn't offered: TOU, which it needs, costs more than it saves. */
+  held?: 'tou_costs_more';
   people: {
     person: 'p1' | 'p2';
     capacityCentimes?: number;
@@ -103,6 +105,11 @@ export interface PlanningState {
   tou: TouPlan;
   /** Taxed at source without TOU: 3a and buy-ins lower the tax only with TOU. */
   needsTou: boolean;
+  /**
+   * Geneva, TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
+   * is paid already and with everything paid in; costsMore: no saving to offer.
+   */
+  touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
   /** Another canton, for someone taxed at source: its ordinary assessment and the last day to ask. */
   assessment?: { term: string; deadline: string; source: string };
   /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */

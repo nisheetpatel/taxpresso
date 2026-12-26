@@ -931,7 +931,7 @@ export class Workspace {
   /** The answer to the income question for one person; undefined while it isn't answered. */
   incomeSources(person: 'p1' | 'p2'): readonly string[] | undefined {
     const v = this.snapshot().answers.get(`profile.income_sources|${person}`);
-    return Array.isArray(v) ? (v) : undefined;
+    return Array.isArray(v) ? v : undefined;
   }
 
   /** Pillar 3a before 31 December: the room and what it saves, on the plans' household. */

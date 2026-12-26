@@ -22,6 +22,7 @@ import {
   DecisionInput,
   PLANNING_FIELDS,
   PlanningInput,
+  pillar3aView,
   planningReady,
   planningView,
   yearOverView,
@@ -343,7 +344,7 @@ export function dashboardState(
             /** What was paid comes from this year's 3a attestations: shown, not typed. */
             paidFromDocuments: ws.planHousehold().paidFromDocuments.includes(p.person),
           })),
-          result: ws.plan(),
+          result: pillar3aView(ws),
         },
     // Pension fund buy-in, 3a catch-up and TOU (SPEC.md section 8, groups B and C): ./planning.ts.
     // After 31 December only while TOU is still open, without a saving nobody can get anymore.

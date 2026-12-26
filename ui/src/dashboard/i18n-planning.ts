@@ -3,6 +3,8 @@
 // Geneva, German in Zurich).
 import { ASSISTANT } from '../shared/distribution';
 import { cantonKey, isMessageKey, type Language, t } from './i18n';
+import { th } from './i18n-held';
+import { aboutFrancs } from './money';
 
 const NB = String.fromCharCode(0xa0);
 
@@ -718,9 +720,25 @@ export function tp(
 /** Taxed at source: what a saving needs to count, by the canton's own name and with its last day. */
 export function onlyWith(
   lang: Language,
-  planning: { assessment?: { term: string; deadline: string } },
+  planning: {
+    assessment?: { term: string; deadline: string };
+    touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
+  },
 ): string {
   const a = planning.assessment;
+  const net = planning.touNet;
+  // Geneva: what TOU costs or gives back, compared with the tax at source.
+  if (net?.costsMore) {
+    return net.allCentimes < 0
+      ? th(lang, 'touCostsMore', { cost: aboutFrancs(-net.allCentimes, lang) })
+      : th(lang, 'touEatsIt');
+  }
+  if (net && net.paidCentimes < 0) {
+    return th(lang, 'touNet', {
+      cost: aboutFrancs(-net.paidCentimes, lang),
+      net: aboutFrancs(net.allCentimes, lang),
+    });
+  }
   return a
     ? tp(lang, 'onlyWithAssessment', { term: a.term, date: day(a.deadline, lang) })
     : tp(lang, 'onlyWithTou');

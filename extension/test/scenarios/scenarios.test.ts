@@ -295,26 +295,22 @@ holds('a salary too low for a pension fund has the 20 % limit, or the assumption
     : undefined;
 });
 
+holds('no saving is offered where TOU, which it needs, costs more than it saves', (w) =>
+  /so no saving is shown/.test(w.optimizations) &&
+  (showsSaving(w) || /You could save/.test(w.next.text) || /if paid in by/.test(w.status))
+    ? w.next.text
+    : undefined,
+);
+
 holds('a saving is never more than what is paid in', (w) => {
   const { saving, roomCentimes } = plan3a(w);
   return saving && saving.totalCentimes > (roomCentimes ?? 0) ? 'more than the room' : undefined;
 });
 
-holds(
-  'a saving that needs TOU says so in the person’s next step',
-  (w) => {
-    const tou = w.structured.optimizations.tou as { needsTou?: boolean };
-    return tou.needsTou && w.next.id === 'save' && !/TOU/.test(w.next.text)
-      ? w.next.text
-      : undefined;
-  },
-  {
-    broken: {
-      by: ['ge-b-permit-single', 'ge-arrived-in-may', 'ge-researcher-l-permit'],
-      because: 'the dashboard promises the saving; the TOU it needs can cost more than it saves',
-    },
-  },
-);
+holds('a saving that needs TOU says so in the person’s next step', (w) => {
+  const tou = w.structured.optimizations.tou as { needsTou?: boolean };
+  return tou.needsTou && w.next.id === 'save' && !/TOU/.test(w.next.text) ? w.next.text : undefined;
+});
 
 // --- Once the year is over ---------------------------------------------------------------------
 

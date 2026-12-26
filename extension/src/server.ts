@@ -19,6 +19,7 @@ import { pillar3aRightText } from './pillar3a-right.js';
 import {
   cantonAssumptionText,
   noSavingText,
+  pillar3aView,
   decide,
   DecisionInput,
   planningReady,
@@ -597,7 +598,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           },
         };
       }
-      const plan = ws.plan();
+      const plan = pillar3aView(ws);
       const planning = view!;
       const canton = ws.canton().canton;
       // What was paid: this year's 3a attestations where there are some, else what the user said.
@@ -624,9 +625,15 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         // Paid in full: there is no room, so no saving to estimate.
         lines.push(`Pillar 3a is full for ${ws.taxYear}: nothing is left to pay in this year.`);
       } else if (plan.saving) {
+        const net = 'touNet' in planning ? planning.touNet : undefined;
         lines.push(
-          `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
+          net && net.paidCentimes < 0
+            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by 31 December (see "Taxed at source" below). Say it is an estimate.`
+            : `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
+      } else if (plan.held) {
+        // Taxed at source, and TOU costs more than it saves: the line below says it.
+        lines.push('No saving shown: see "Taxed at source" below.');
       } else if (stopped) {
         lines.push(stopped);
       } else if (
@@ -671,7 +678,11 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           pillar3a: { ...plan },
           lppBuyIn: { ...planning.lpp },
           pillar3aCatchUp: { ...planning.catchUp },
-          tou: { ...planning.tou, needsTou: planning.needsTou },
+          tou: {
+            ...planning.tou,
+            needsTou: planning.needsTou,
+            ...('touNet' in planning ? { net: planning.touNet } : {}),
+          },
         },
       };
     },

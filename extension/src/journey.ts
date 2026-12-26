@@ -71,6 +71,8 @@ export interface Vars {
   year?: number;
   /** Centimes: the separate tax on pension capital, never in the total (`amount`). */
   capital?: number;
+  /** A saving that needs an ordinary assessment: its name in the canton (TOU, NOV). */
+  only?: string;
 }
 
 export interface StageView {
@@ -507,7 +509,15 @@ export function journey(ws: Workspace): Journey {
           }
         : { id: 'tax', status: 'waiting', vars: {} };
   const saveStage: StageView = savings
-    ? { id: 'save', status: 'total', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } }
+    ? {
+        id: 'save',
+        status: 'total',
+        vars: {
+          amount: savings.totalCentimes,
+          date: yearEnd(ws),
+          ...(savings.onlyWithTou ? { only: assessmentName(ws) } : {}),
+        },
+      }
     : touChoice && tou
       ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
       : yearEnded
@@ -565,6 +575,10 @@ function uniqueFacts(facts: Fact[]): Fact[] {
   const said = new Set(facts.filter((f) => f.id === 'part_year').map((f) => f.text?.en));
   return facts.filter((f) => f.id !== 'abroad' || !said.has(f.text?.en));
 }
+
+/** The ordinary assessment someone taxed at source needs, by its name in the canton. */
+const assessmentName = (ws: Workspace): string =>
+  ws.canton().canton?.terms?.sourceTaxAssessment ?? 'TOU (taxation ordinaire ultérieure)';
 
 const hasSuggestions = (snap: ReturnType<Workspace['snapshot']>) =>
   snap.slots.some((s) => s.value === undefined && s.suggested !== undefined);
@@ -680,7 +694,7 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
     case 'save': {
       const then = c.then() === 'later' ? 'their documents come after 31 December' : 'file';
       const what = c.savings
-        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? ', only with TOU' : ''}, an estimate.`
+        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ' and net of what TOU costs more than the tax at source' : ''}` : ''}, an estimate.`
         : 'A TOU choice is open (taxation ordinaire ultérieure).';
       // Without a saving it is TOU, open until its own day, also after the year's end.
       const when = c.savings ? '31 December' : (vars.date ?? 'its deadline');
@@ -746,7 +760,7 @@ function stageLine(s: StageView): string {
     case 'tax.check':
       return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
-      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December (estimate)`;
+      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate)`;
     case 'save.tou':
       return `TOU choice open until ${s.vars.date}`;
     case 'save.ask':
@@ -868,7 +882,9 @@ export function nextText(j: Journey, year: number): string {
       return `Tell ${ASSISTANT} roughly what you earn this year, so Taxpresso can estimate your tax.`;
     case 'save':
       return j.savings
-        ? `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
+        ? j.savings.onlyWithTou
+          ? `You could save about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (TOU): see how.`
+          : `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
         : 'Decide whether to ask for TOU.';
     case 'later':
       return `Your ${year} documents come after 31 December. Add them when they arrive.`;

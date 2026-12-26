@@ -59,6 +59,13 @@ function Counted({ lang }: { lang: PageProps['lang'] }) {
   return <span class="chip chip-verified">{pg(lang, 'save.counted')}</span>;
 }
 
+/**
+ * Taxed at source, and TOU on its own costs more: a card doesn't show what its payment alone saves,
+ * the line about TOU gives what is left in the end, or says that nothing is.
+ */
+const heldByTou = (planning: Planned['state']['planning']): boolean =>
+  (planning.touNet?.paidCentimes ?? 0) < 0;
+
 function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const { state, lang, act } = p;
   const { inputs, result } = state.plan;
@@ -118,7 +125,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         ) : null,
       )}
       <PlanQuestions p={p} id="pillar3a" />
-      {result.roomCentimes === 0 ? null : result.saving ? (
+      {result.roomCentimes === 0 || heldByTou(state.planning) ? null : result.saving ? (
         <p class="saving">
           {pg(lang, 'save.saves', {
             amount: aboutFrancs(result.saving.totalCentimes),
@@ -318,7 +325,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
           id="lpp"
           title={pg(lang, 'lpp.title')}
           lead={pg(lang, 'lpp.lead')}
-          saving={planning.lpp.saving?.totalCentimes}
+          saving={heldByTou(planning) ? undefined : planning.lpp.saving?.totalCentimes}
           counted={parts.includes('lpp_buyin')}
         >
           <>
@@ -342,7 +349,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
           id="cu"
           title={pg(lang, 'cu.title')}
           lead={pg(lang, 'cu.lead')}
-          saving={planning.catchUp.saving?.totalCentimes}
+          saving={heldByTou(planning) ? undefined : planning.catchUp.saving?.totalCentimes}
           counted={parts.includes('pillar3a_catchup')}
         >
           <CatchUpCard state={state} lang={lang} act={act} />
@@ -594,7 +601,7 @@ export function PayLess(p: PageProps): JSX.Element {
   return (
     <>
       <TaxStrip state={state} pages={pages} lang={lang}>
-        {total !== null && saving > 0 ? (
+        {total !== null && saving > 0 && !state.journey.savings?.touCostCentimes ? (
           <>
             <span class="strip-arrow" aria-hidden="true">
               <Icon.arrow />
