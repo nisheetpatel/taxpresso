@@ -11,6 +11,9 @@
 // - `communes`, in Valais only: what a person alone pays in every commune on a few taxable incomes.
 //   A Valais commune has a coefficient and an index of its own that widens the classes of the scale
 //   (loi fiscale, art. 178), and the calculator's list of multipliers gives the coefficient only.
+//   In Solothurn: the personal tax of one adult in every commune, without a church and in each of
+//   the three (`personal`): communes and parishes may ask for one too (StG § 2), and the list of
+//   multipliers leaves it out.
 //
 // Each canton's engine is then compared with its file offline (packages/rules-<canton>/test).
 // SPEC.md section 13, item 2: a dev-time cross-check, never called at runtime; the extension itself
@@ -69,6 +72,20 @@ const CANTONS = {
       married2Catholic: [2, [5, 9], 2],
       single1Catholic: [1, [5], 2],
       marriedOneCatholic: [2, [], 2, 5],
+    },
+  },
+  // The parishes tax by confession, and a family of two confessions pays a share: households for it.
+  so: {
+    id: 18,
+    capital: 2601,
+    name: 'Solothurn',
+    years: [2026],
+    personalTaxes: true,
+    households: {
+      marriedOneCatholic: [2, [], 2, 5],
+      married2OneCatholic: [2, [5, 9], 2, 5],
+      marriedMixed: [2, [], 1, 2],
+      single1Catholic: [1, [5], 2],
     },
   },
 };
@@ -260,6 +277,32 @@ for (const code of cantons) {
         wealthOfOneMillion: wealth,
         personal,
       });
+    }
+    // The personal tax of one adult in every commune: without a church, and in each of the three.
+    for (const row of canton.personalTaxes
+      ? rows.sort((a, b) => a.Location.BfsID - b.Location.BfsID)
+      : []) {
+      const personal = {};
+      for (const [church, who] of [
+        ['none', 'single'],
+        ['reformed', 'singleReformed'],
+        ['catholic', 'singleCatholic'],
+        ['christCatholic', 'singleChristCatholic'],
+      ]) {
+        const r = await post('API_calculateSimpleTaxes', {
+          SimKey: null,
+          TaxYear: taxYear,
+          TaxLocationID: row.Location.TaxLocationID,
+          ...HOUSEHOLDS[who],
+          TaxableIncomeCanton: 60_000,
+          TaxableIncomeFed: 60_000,
+          TaxableFortune: 0,
+        });
+        if (r.Location?.BfsID !== row.Location.BfsID)
+          throw new Error(`${code} ${taxYear}: answered for another commune.`);
+        personal[church] = r.PersonalTax;
+      }
+      communes.push({ bfs: row.Location.BfsID, name: row.Location.BfsName, personal });
     }
 
     const head = JSON.stringify(
