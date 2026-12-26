@@ -128,7 +128,12 @@ const SUMMARY = [
     form: 'PG3' as const,
     code: '99.00',
     person: 'household' as const,
-    label: { en: 'Taxable income', fr: 'Revenu imposable' },
+    label: {
+      en: 'Taxable income',
+      fr: 'Revenu imposable',
+      de: 'Steuerbares Einkommen',
+      it: 'Reddito imponibile',
+    },
     official: 'Revenu imposable',
     source: 'ge-2025-declaration-specimen p. 3',
   },

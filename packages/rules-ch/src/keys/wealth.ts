@@ -52,7 +52,7 @@ export const KEYS_WEALTH_2026 = {
     ...item,
     type: 'enum',
     values: WEALTH_KINDS,
-    label: { en: 'What it is', fr: 'De quoi il s’agit' },
+    label: { en: 'What it is', fr: 'De quoi il s’agit', de: 'Was es ist', it: 'Che cos’è' },
     official: 'état des titres, autres éléments de fortune, assurances-vie, dettes',
     source: `${SPECIMEN} p. 12, 13, 19, 21 to 23`,
   },
@@ -62,6 +62,8 @@ export const KEYS_WEALTH_2026 = {
     label: {
       en: 'Bank, insurer, creditor or description',
       fr: 'Établissement, assureur, créancier ou nature',
+      de: 'Bank, Versicherung, Gläubiger oder Bezeichnung',
+      it: 'Banca, assicurazione, creditore o descrizione',
     },
     official: 'nom de l’établissement, nature',
     source: `${GUIDE} p. 37, 40`,
@@ -70,39 +72,74 @@ export const KEYS_WEALTH_2026 = {
     ...item,
     type: 'enum',
     values: OWNERS,
-    label: { en: 'Whose it is', fr: 'À qui il appartient' },
+    label: {
+      en: 'Whose it is',
+      fr: 'À qui il appartient',
+      de: 'Wem es gehört',
+      it: 'A chi appartiene',
+    },
     official: 'civilité (A, B, E)',
     source: `${GUIDE} p. 37, 41`,
   },
   /** Account balance, value or surrender value on 31 December, or the debt owed, in CHF. */
   'wealth.value_chf': money(
-    { en: 'Value on 31 December, in CHF', fr: 'Valeur au 31 décembre, en CHF' },
+    {
+      en: 'Value on 31 December, in CHF',
+      fr: 'Valeur au 31 décembre, en CHF',
+      de: 'Wert am 31. Dezember, in CHF',
+      it: 'Valore al 31 dicembre, in CHF',
+    },
     'solde au 31.12, valeur imposable, valeur de rachat, dette',
     `${GUIDE} p. 26, 27, 37, 40`,
   ),
   /** Gross interest or other income of the year, in CHF. */
   'wealth.income_chf': money(
-    { en: 'Gross interest or income of the year', fr: 'Intérêts ou rendement bruts de l’année' },
+    {
+      en: 'Gross interest or income of the year',
+      fr: 'Intérêts ou rendement bruts de l’année',
+      de: 'Bruttozinsen oder Bruttoertrag des Jahres',
+      it: 'Interessi o redditi lordi dell’anno',
+    },
     'intérêts bruts, rendement brut',
     `${GUIDE} p. 40, 41`,
   ),
   'wealth.withholding_swiss_chf': money(
-    { en: 'Swiss withholding tax deducted', fr: 'Impôt anticipé retenu' },
+    {
+      en: 'Swiss withholding tax deducted',
+      fr: 'Impôt anticipé retenu',
+      de: 'Abgezogene Verrechnungssteuer',
+      it: 'Imposta preventiva dedotta',
+    },
     'impôt anticipé (IA)',
     `${GUIDE} p. 39, 40`,
   ),
   'wealth.fees_chf': money(
-    { en: 'Deductible account fees', fr: 'Frais bancaires déductibles' },
+    {
+      en: 'Deductible account fees',
+      fr: 'Frais bancaires déductibles',
+      de: 'Abziehbare Kontospesen',
+      it: 'Spese di conto deducibili',
+    },
     'frais bancaires',
     `${GUIDE} p. 40`,
   ),
   'wealth.premiums_chf': money(
-    { en: 'Life insurance premiums paid', fr: 'Primes d’assurance-vie payées' },
+    {
+      en: 'Life insurance premiums paid',
+      fr: 'Primes d’assurance-vie payées',
+      de: 'Bezahlte Lebensversicherungsprämien',
+      it: 'Premi di assicurazione sulla vita pagati',
+    },
     'primes (assurance-vie, 52.11)',
     `${GUIDE} p. 28; ${SPECIMEN} p. 13`,
   ),
   'wealth.interest_paid_chf': money(
-    { en: 'Interest paid on the debt', fr: 'Intérêts payés sur la dette' },
+    {
+      en: 'Interest paid on the debt',
+      fr: 'Intérêts payés sur la dette',
+      de: 'Auf der Schuld bezahlte Zinsen',
+      it: 'Interessi pagati sul debito',
+    },
     'intérêts des dettes chirographaires (55.10)',
     `${GUIDE} p. 37; ${SPECIMEN} p. 19`,
   ),
@@ -110,7 +147,12 @@ export const KEYS_WEALTH_2026 = {
   'wealth.abroad': {
     ...item,
     type: 'boolean',
-    label: { en: 'Held abroad', fr: 'Détenu à l’étranger' },
+    label: {
+      en: 'Held abroad',
+      fr: 'Détenu à l’étranger',
+      de: 'Im Ausland gehalten',
+      it: 'Detenuto all’estero',
+    },
     official: 'comptes déposés à l’étranger',
     source: `${GUIDE} p. 40`,
   },
