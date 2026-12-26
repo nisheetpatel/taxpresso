@@ -23,12 +23,19 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
     // Half-time: under 6 months at a higher rate, the flat work costs are refused (rules-ti).
     TI: { childrenMinor: each(true), workRate: kids ? { p1: 40, p2: 40 } : { p1: 40 } },
     FR: { children: each({ age: 'child', under14: true }) },
-    BS: { childrenMinor: each(true) },
+    BS: {
+      childrenMinor: each(true),
+      workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },
+      referenceAge: { p1: false },
+    },
     ZG: { rent, children: each({ under15: true, minor: true }) },
   };
   const x = cantonal[c.code];
   return x ? { cantonal: x } : {};
 };
+
+/** Basel-Stadt's value of the savings rests on a whole year's income (rules-bs): tax-free there. */
+const savings = (c: CantonEntry, francs: number) => amt(c.code === 'BS' ? 70_000 : francs);
 
 const single = (c: CantonEntry): HouseholdInput => ({
   taxYear: yearOf(c),
@@ -47,7 +54,7 @@ const single = (c: CantonEntry): HouseholdInput => ({
     },
   ],
   household: { healthPremiums: amt(3_000), donations: amt(200) },
-  movable: [{ owner: 'p1', value: amt(400_000), income: amt(1_000) }],
+  movable: [{ owner: 'p1', value: savings(c, 400_000), income: amt(1_000) }],
   ...own(c, 0),
 });
 
@@ -75,7 +82,7 @@ const family = (c: CantonEntry): HouseholdInput => ({
     },
   ],
   household: { healthPremiums: amt(6_000), childcare: amt(300) },
-  movable: [{ owner: 'p1', value: amt(500_000), income: amt(1_500) }],
+  movable: [{ owner: 'p1', value: savings(c, 500_000), income: amt(1_500) }],
   ...own(c, 2),
 });
 

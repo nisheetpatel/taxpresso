@@ -20,6 +20,7 @@ import {
   type EnginePerson,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { BsInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
@@ -27,6 +28,7 @@ import { computeReturn } from './compute.js';
 import { bsKeys } from './keys.js';
 import { BS_TAX_YEARS, bsParamsFor, type BsTaxYear } from './params.js';
 import type { BsEngineInput, BsTaxResult, ChildInput, MovableOwner, PersonInput } from './types.js';
+import { BS_PART_YEAR } from './part-year.js';
 
 /** What only Basel-Stadt asks for. */
 export interface BaselCantonal {
@@ -70,7 +72,11 @@ function person(p: HouseholdPerson, c: BaselCantonal): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
     ...(workRate !== undefined ? { workRate } : {}),
     ...(referenceAge !== undefined ? { referenceAge } : {}),
@@ -83,6 +89,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Basel-Stadt's engine input for a household; throws for what it cannot compute faithfully. */
 export function baselInput(input: HouseholdInput<BaselCantonal>): BsEngineInput {
   bsParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new BsInputError(
       `Basel-Stadt communes are given by their name (the documents carry no BFS number), not ${input.commune}.`,
@@ -190,7 +198,9 @@ export const rules: CantonRules<BaselCantonal, BsTaxResult> = {
   canton: 'BS',
   taxYears: BS_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(baselInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, BS_PART_YEAR, (h, run) => computeReturn(baselInput(h), run)),
+  partYear: BS_PART_YEAR,
   keys: (taxYear) => {
     bsParamsFor(taxYear);
     return bsKeys(taxYear);

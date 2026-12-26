@@ -7,17 +7,19 @@
 import {
   answered,
   chf,
-  ifdParamsFor,
+  ifdParamsOf,
   pillar3a as federalPillar3a,
   roundFranc,
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
 } from '@taxpresso/rules-ch';
 import { assess, BsInputError, BsUnsupported, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
+  amountSteps,
   childRule,
   exemptGoods,
   familySituation,
@@ -57,6 +59,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { bsPeriodParams } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -155,6 +158,7 @@ function travel(
   employments: readonly EmploymentInput[],
   tr: Trace,
   notes: Notes,
+  part: boolean,
 ): { cost: number; how: Text } {
   const A = P.amounts;
   const mode = p.commuteMode;
@@ -171,8 +175,8 @@ function travel(
     return {
       cost,
       how: t(
-        `travel ${chf(cost)} (bike or small moped, flat a year)`,
-        `transport ${chf(cost)} (vélo ou cyclomoteur, forfait annuel)`,
+        `travel ${chf(cost)} (bike or small moped, flat${part ? '' : ' a year'})`,
+        `transport ${chf(cost)} (vélo ou cyclomoteur, forfait${part ? '' : ' annuel'})`,
       ),
     };
   }
@@ -182,7 +186,7 @@ function travel(
       return none(t('travel: not counted', `transport${NB}: non compté`));
     }
     const maxDays = tr.p(A.meals).maxDays;
-    if (mode.days > maxDays) notes.add(notes.assumptions, NOTE.daysCapped);
+    if (mode.days > maxDays && !part) notes.add(notes.assumptions, NOTE.daysCapped);
     const days = Math.min(mode.days, maxDays);
     const rates = tr.p(A.commuteRates);
     const perKm = mode.by === 'car' ? rates.carPerKm : rates.motorbikePerKm;
@@ -229,7 +233,14 @@ interface PersonFigures {
   trainingPaid: number;
 }
 
-function personItems(P: BsYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
+function personItems(
+  P: BsYearParams,
+  p: PersonInput,
+  items: Item[],
+  notes: Notes,
+  /** Part of a year: the yearly amounts are those of its days (./part-year.ts). */
+  part: boolean,
+): PersonFigures {
   const A = P.amounts;
   const codes = (k: keyof typeof PERSON_CODES) => PERSON_CODES[k][p.id];
   const employments = p.employments ?? [];
@@ -255,7 +266,7 @@ function personItems(P: BsYearParams, p: PersonInput, items: Item[], notes: Note
     const tr = new Trace()
       .with(mainSalary.tr, sideSalary.tr)
       .src(professionalRule(P.taxYear).source);
-    const tv = travel(P, p, employments, tr, notes);
+    const tv = travel(P, p, employments, tr, notes, part);
     const travelMax = tr.p(A.commuteMax);
     const travelCost = Math.min(tv.cost, travelMax);
     const code = codes('professional');
@@ -270,7 +281,7 @@ function personItems(P: BsYearParams, p: PersonInput, items: Item[], notes: Note
       const m = tr.p(A.meals);
       const canteen = employments.some((e) => e.canteen);
       const days = p.mealDays ?? 0;
-      if (days > m.maxDays) notes.add(notes.assumptions, NOTE.daysCapped);
+      if (days > m.maxDays && !part) notes.add(notes.assumptions, NOTE.daysCapped);
       if (canteen) notes.add(notes.assumptions, NOTE.canteen);
       const [perDay, perYear] = canteen
         ? [m.reducedPerDay, m.reducedPerYear]
@@ -325,8 +336,9 @@ function personItems(P: BsYearParams, p: PersonInput, items: Item[], notes: Note
               ...(meals ? [{ code: B.meals, amount: meals }] : []),
               ...(other ? [{ code: B.other, amount: other }] : []),
             ];
-    if (useFlat) notes.add(notes.assumptions, NOTE.fullYear);
-    else notes.add(notes.assumptions, NOTE.actualCosts);
+    if (useFlat) {
+      if (!part) notes.add(notes.assumptions, NOTE.fullYear);
+    } else notes.add(notes.assumptions, NOTE.actualCosts);
     const flatText =
       flat === undefined
         ? t('', '')
@@ -556,8 +568,12 @@ function retiree(p: PersonInput, f: PersonFigures, grossIncome: number, notes: N
   return false;
 }
 
-export function computeReturn(input: BsEngineInput): BsTaxResult {
-  const P = bsParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResult>): BsTaxResult {
+  const P = run ? bsPeriodParams(bsParamsFor(input.taxYear), run.py) : bsParamsFor(input.taxYear);
   const A = P.amounts;
   communeOf(input.taxYear, input.commune);
   const notes = new Notes();
@@ -607,7 +623,7 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
   }
 
   const items: Item[] = [];
-  const figures = people.map((p) => personItems(P, p, items, notes));
+  const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
 
   // Both spouses work (660): from the lower earned income after its costs and pension
   // contributions, at most the amount. The law leaves replacement income out (StG § 32 al. 2), the
@@ -742,7 +758,7 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
   // Each child's care counts up to the 14th birthday ("das 14. Altersjahr noch nicht vollendet":
   // bs-2025-law-stg and bs-na-law-stg p. 15; bs-2025-guide-wegleitung and bs-2026-guide-wegleitung-b
   // p. 36): the costs given for an older child are left out.
-  const careChildren = childcareOf(input, A.childcare.value, notes);
+  const careChildren = childcareOf(input, A.childcare.value, notes, run);
   const withCare = careChildren.filter((ch) => Boolean(ch.childcare));
   if (
     withCare.some(
@@ -902,7 +918,7 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
   if (fam.childUnits > 0) {
     personal(
       '750',
-      (s) => Math.round(s.child * fam.childUnits),
+      (s) => roundFranc(s.child * fam.childUnits),
       (v) =>
         t(
           `${String(fam.childUnits)} x ${chf(A.social.value.child)}: ${chf(v)}.`,
@@ -952,6 +968,8 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
   if (movable.some((m) => (m.value?.value ?? 0) > 0 && !m.income)) {
     notes.add(notes.unsupported, NOTE.movableIncome);
   }
+  /** Part of a year: the securities at their market value, and whether their mean can't be lower. */
+  let partValue: { settled: boolean } | undefined;
   const valueTr = new Trace();
   const market = total(
     valueTr,
@@ -961,26 +979,40 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
     const tr = new Trace().with(valueTr, incomeTr).src(securitiesRule(P.taxYear).source);
     const factor = tr.p(A.securitiesFactor);
     const v = securitiesValue(market, grossYield, factor);
-    if (v.value < market) notes.add(notes.assumptions, NOTE.securitiesMean);
-    // Form W, page 4: line 11 (market value), 14 (yield value), 16 (the mean); 800 the lower.
-    wealthItems.push(
-      withParts(
+    if (run) {
+      // The yield value takes a whole year's income (StV § 49 Abs. 2), and the previous year's when
+      // the liability ends before 31 December (Abs. 4; bs-2026-guide-wegleitung-b p. 40). The
+      // income of a period of arrival is a part of its year's: enough of it settles the market value.
+      partValue = { settled: run.py.kind === 'arrival' && v.value === market };
+      wealthItems.push(
         wealthItem(
           '800',
-          tr,
-          v.value,
-          t(
-            `Market value ${chf(market)}; yield value: gross income ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}; mean ${chf(v.mean)}; ${v.value < market ? 'the mean, lower' : 'the market value, not higher than the mean'}: ${chf(v.value)}.`,
-            `Valeur vénale ${chf(market)}${NB}; valeur de rendement${NB}: rendement brut ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}${NB}; moyenne ${chf(v.mean)}${NB}; ${v.value < market ? 'la moyenne, plus basse' : 'la valeur vénale, pas plus élevée que la moyenne'}${NB}: ${chf(v.value)}.`,
-          ),
+          tr.src('bs-na-law-stv § 49 Abs. 2 and 4 (p. 13)'),
+          market,
+          t(`Market value: ${chf(market)}.`, `Valeur vénale${NB}: ${chf(market)}.`),
         ),
-        [
-          { code: FORM_W.market, amount: market },
-          { code: FORM_W.yieldValue, amount: v.yieldValue },
-          { code: FORM_W.mean, amount: v.mean },
-        ],
-      ),
-    );
+      );
+    } else if (v.value < market) notes.add(notes.assumptions, NOTE.securitiesMean);
+    // Form W, page 4: line 11 (market value), 14 (yield value), 16 (the mean); 800 the lower.
+    if (!run)
+      wealthItems.push(
+        withParts(
+          wealthItem(
+            '800',
+            tr,
+            v.value,
+            t(
+              `Market value ${chf(market)}; yield value: gross income ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}; mean ${chf(v.mean)}; ${v.value < market ? 'the mean, lower' : 'the market value, not higher than the mean'}: ${chf(v.value)}.`,
+              `Valeur vénale ${chf(market)}${NB}; valeur de rendement${NB}: rendement brut ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}${NB}; moyenne ${chf(v.mean)}${NB}; ${v.value < market ? 'la moyenne, plus basse' : 'la valeur vénale, pas plus élevée que la moyenne'}${NB}: ${chf(v.value)}.`,
+            ),
+          ),
+          [
+            { code: FORM_W.market, amount: market },
+            { code: FORM_W.yieldValue, amount: v.yieldValue },
+            { code: FORM_W.mean, amount: v.mean },
+          ],
+        ),
+      );
   }
   const asset = (code: WealthCode, amounts: readonly (Amount | undefined)[], sign: 1 | -1) => {
     if (!amounts.some(Boolean)) return;
@@ -1032,6 +1064,15 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
       );
     }
   }
+  // At their market value the most they can count for: no wealth to tax then, whatever their yield.
+  const step = amountSteps(input.taxYear).value.wealth;
+  if (
+    partValue &&
+    !partValue.settled &&
+    wealthItems.reduce((sum, i) => sum + i.amount, 0) >= step
+  ) {
+    notes.add(notes.unsupported, NOTE.partYearYield);
+  }
   const base = summary([...items, ...wealthItems]);
   if (notes.unsupported.length) return unsupportedResult(notes.assumptions, notes.notCounted, base);
 
@@ -1050,6 +1091,7 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
       familySources: fam.sources,
       incomeItems: items,
       wealthItems,
+      ...(run ? { run } : {}),
     });
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.wealthReduction.amount !== 0 && ref.rate !== 0)
@@ -1088,6 +1130,7 @@ export function computeReturn(input: BsEngineInput): BsTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: items.filter((i) => INCOME.has(i.code)),
         inFull: items.filter((i) => IN_FULL.has(i.code)),
@@ -1190,7 +1233,12 @@ function bothTaxes(icc: readonly LimitApplied[], ifd: readonly LimitApplied[]): 
  * and half without child support; none for a child who counts for the other parent). Otherwise how
  * it splits decides the deduction: not computed until it is given per child.
  */
-function childcareOf(input: BsEngineInput, cap: number, notes: Notes): readonly ChildInput[] {
+function childcareOf(
+  input: BsEngineInput,
+  cap: number,
+  notes: Notes,
+  run?: PartYearRun<BsTaxResult>,
+): readonly ChildInput[] {
   const children = input.children ?? [];
   const paid = input.household?.childcare;
   if (!paid || paid.value <= 0 || children.some((ch) => ch.childcare)) return children;
@@ -1207,7 +1255,7 @@ function childcareOf(input: BsEngineInput, cap: number, notes: Notes): readonly 
         : 0;
   // The federal maximum is per child too (ch-2026-ifd-instructions-personnes-physiques p. 8), and
   // lower than the canton's: within it, every split gives the same for both taxes.
-  const federal = ifdParamsFor(input.taxYear).childcareMax.value;
+  const federal = ifdParamsOf(input.taxYear, run).childcareMax.value;
   if (young.length > 1 && paid.value > Math.min(...young.map(limitOf), federal)) {
     notes.add(notes.unsupported, NOTE.childcareSplit);
     return children;

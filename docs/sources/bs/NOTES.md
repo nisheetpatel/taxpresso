@@ -136,3 +136,14 @@ One research agent per group of cantons opened the official pages again, and `no
 
 - Still not published: the full-year 2026 Wegleitung and the 2026 forms (the page has the 2025 set and the 2026 B set for a liability ending in 2026).
 - The table of rates and deductions (18000) is the same file as in the library, edition of 28 January 2026: no 2027 edition yet, and the 2026 values printed in italics are still provisional. bs-2026-provisional stays.
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+
+- The rule: the tax on the income of the period at the rate of a year's income, what comes regularly being converted and one-off income not, the deductions likewise (bs-na-law-stg § 40 Abs. 3 and 4, p. 19; bs-2026-guide-wegleitung-b p. 8); the social deductions in proportion and in full for the rate (§ 35 Abs. 3 and 4, p. 16); wealth on the last day and its tax for the time of the liability (§ 49 Abs. 2, p. 20; § 53 Abs. 3, p. 21; guide p. 8). Code: packages/rules-bs, part-year.ts.
+- No worked example in the library: the tests are worked out by hand from the law, the guide and the tariff.
+- The flat professional costs: the 2026 guide settles the open point above. For work during part of the year the flat amount is cut in proportion too ("ebenfalls anteilsmässig zu kürzen", bs-2026-guide-wegleitung-b p. 31).
+- Not spelled out, applied and said: days counted 30 to a month and 360 to a year; the other yearly amounts in proportion (insurance flat amount, travel, meals and their 220 days, both spouses working, childcare per child).
+- Yield value of accounts and securities: it takes the income of a whole year up to the key date (bs-na-law-stv § 49 Abs. 2, p. 13), and the previous year's income and factor when the liability ends before 31 December (Abs. 4; guide p. 40, form W). The user gives the income of the period only. rules-bs takes the market value when an arrival's own income already puts the yield value at or above it, or when there is no wealth to tax even at the market value; otherwise it computes no tax and says why. OPEN: one more question (the income of the whole year on arriving, of the previous year on leaving) would lift this; the previous year's factor is in the canton's table (p. 2).
+- Low income (§ 51, p. 21): the law doesn't say whether the limit takes the taxable income of the period or the full year's. Computed when both give the same reduction, refused otherwise.
+- Benefits replacing a salary (unemployment, daily allowances): no document names them as regular income, so no tax is computed for such a year.
+- A departure abroad is declared with BalTax 2025 (Beendigung 2026) and the B 2026 forms (see the top of this file).
