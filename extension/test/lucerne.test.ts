@@ -268,7 +268,7 @@ describe('a Lucerne return', () => {
     expect(text).toMatch(/Personalsteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
     expect(text).toMatch(/Ergänzungsblatt Direkte Bundessteuer/);
-    expect(text).toMatch(/Lucerne is a preview/);
+    expect(text).toMatch(/The rules Lucerne’s documents don’t spell out/);
 
     // With detail, every item with its source: the return's lines and the Ergänzungsblatt's.
     const detail = await call('compute_tax', { detail: true });
@@ -504,7 +504,7 @@ describe('a Lucerne return', () => {
     expect(text).toMatch(/Beiträge an 2\. Säule \(Einkauf\)/);
     expect(text).toMatch(/No saving shown for Lucerne/);
     expect(text).toMatch(/For Lucerne, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Lucerne is a preview/);
+    expect(text).toMatch(/The rules Lucerne’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',

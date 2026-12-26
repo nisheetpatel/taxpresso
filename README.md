@@ -2,14 +2,15 @@
 
 Your taxes, done over an espresso. Vos impôts, le temps d’un espresso.
 
-Taxpresso helps you prepare your Swiss tax return with Claude, inside Claude Desktop: Geneva in full, and more cantons as a preview. It runs on your own computer: the extension makes no network requests, and your documents stay in your Taxpresso folder. You review the official declaration and transmit it yourself.
+Taxpresso helps you prepare your Swiss tax return with Claude (in Claude Desktop) or ChatGPT (in its desktop app, on a Mac), in twelve cantons. It runs on your own computer: the extension makes no network requests, and your documents stay in your Taxpresso folder. You review the official declaration and transmit it yourself.
 
 Taxes should be painless, simple and free. Taxpresso is free and open source, and owned by its community.
 
 ## Status
 
-Early preview for tax year 2026 (returns filed in early 2027), and for tax year 2025 in Geneva: if you haven't filed it yet, or to check the return you filed and your assessment.
+For tax year 2026 (returns filed in early 2027), and for tax year 2025 in Geneva: if you haven't filed it yet, or to check the return you filed and your assessment.
 
+- Twelve cantons: Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau. All of them work out the whole tax of employees, retired people and families. A home you own, self-employment, a pension or 3a lump sum, foreign property, the choice for people taxed at source and tax year 2025 work in Geneva only for now. The goal is all 26 cantons.
 - Works today, in the chat or in a local dashboard:
   - the questions that matter for your return, for you and your partner;
   - last year's Geneva declaration, read on your computer: it suggests answers for you to confirm, and your estimate is shown next to last year's figures;
@@ -20,9 +21,9 @@ Early preview for tax year 2026 (returns filed in early 2027), and for tax year 
   - in Geneva, a home or land abroad in the simple case (one property that you use, let all year, or land; annexe D): counted only for the rate of your tax, at the official exchange rates, with your debts and deductions shared with it as the federal rules say; anything beyond that (a loss abroad, several properties, a company, tax at source) is said plainly;
   - in Geneva, a property in the canton in the simple case (your home, a house or a PPE flat, or one let all year in your commune; annexe D): the AFC's tax value and rental value, the abattement for the years you have lived there, the flat or actual upkeep for each tax, the mortgage, and the impôt immobilier complémentaire shown apart; anything beyond that (another canton, several properties, a part let, a sale or a move in the year, tax at source) is said plainly;
   - in Geneva, a year you arrived from abroad or left Switzerland (alone, or as a couple on the same day): the income of your months here at the rate of a full year's income, the date of arrival on the form (date d'arrivée), tax at source and TOU worked out for your months here, and plans at your real rate; anything beyond that (spouses on different days, a lump sum because you leave, a business, wealth above the deduction) is said plainly;
-  - Zurich, as a preview: the canton is the first question; Zurich's own questions (commune, church tax), your cantonal, communal, church and federal tax (Staats- und Gemeindesteuern, direkte Bundessteuer), and the values to type in the Zurich form's order, its annexes included, with the few rules the documents don't spell out shown to you;
-  - Bern, as a preview: Bern's own questions in English, French and German (your own household, church tax and parish, shared custody, payments to political parties, education costs per child), your cantonal, communal, church and federal tax (Kantons-, Gemeinde- und Kirchensteuern, direkte Bundessteuer) laid out as TaxMe's summaries, and the values to type form by form, with the few rules the documents don't spell out shown to you;
-  - in the preview cantons too, a year you arrived from abroad or left Switzerland (alone, or as a couple on the same day): the income of your time here at the rate of a full year's income, the wealth tax for that time, and plans at your real rate; what a canton's documents leave open is said plainly;
+  - Zurich: the canton is the first question; Zurich's own questions (commune, church tax), your cantonal, communal, church and federal tax (Staats- und Gemeindesteuern, direkte Bundessteuer), and the values to type in the Zurich form's order, its annexes included, with the few rules the documents don't spell out shown to you;
+  - Bern: its own questions in English, French and German (your own household, church tax and parish, shared custody, payments to political parties, education costs per child), your cantonal, communal, church and federal tax (Kantons-, Gemeinde- und Kirchensteuern, direkte Bundessteuer) laid out as TaxMe's summaries, and the values to type form by form, with the few rules the documents don't spell out shown to you;
+  - in the eleven other cantons too, a year you arrived from abroad or left Switzerland (alone, or as a couple on the same day): the income of your time here at the rate of a full year's income, the wealth tax for that time, and plans at your real rate; what a canton's documents leave open is said plainly;
   - the dashboard in English, French, German or Italian;
   - the tax year, chosen in the chat or in the dashboard: each year keeps its own answers, documents and checks;
   - your securities list (état des titres): bank accounts, broker exports (Interactive Brokers, DEGIRO), crypto and bank tax statements, with the Swiss withholding tax you get back and the foreign tax credit;
@@ -32,7 +33,6 @@ Early preview for tax year 2026 (returns filed in early 2027), and for tax year 
   - a final check before you file, a check of the official PDF before you transmit, and a review of what you could have saved last year;
   - your tax assessment checked against your return, with the deadline to object.
 - Coming next: the two Geneva amounts of 2026 that come only with the canton's 2026 guide in January 2027 (the limit for health insurance premiums and the meal amounts; the 2026 scales and the other amounts are the official ones already), and Claude filling in the official online declaration (e-démarches) in Claude in Chrome or its built-in browser, while you press transmit yourself.
-- Geneva; and as a preview, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau. The goal is all 26 cantons.
 
 ## How the numbers are checked
 
@@ -52,7 +52,7 @@ It isn't tax advice, and no check replaces yours: you review the official declar
 
 Your tax folder is `~/Documents/Taxpresso` unless you choose another one at install. The website has a [Get started](https://taxpresso.ch/en/start/) page with every step.
 
-Nothing leaves your computer, except what you share with the AI you use: that's Claude, or ChatGPT (a beta, in its desktop app on a Mac), under your own account and your own privacy settings.
+Nothing leaves your computer, except what you share with the AI you use: that's Claude, or ChatGPT (in its desktop app, on a Mac), under your own account and your own privacy settings.
 
 ## Build from source
 

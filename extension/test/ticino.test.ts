@@ -270,7 +270,7 @@ describe('a Ticino return', () => {
     expect(text).toMatch(/canton of Ticino, commune BELLINZONA \(moltiplicatore [\d.]+\s% of the/);
     expect(text).toMatch(/imposta cantonale e comunale/);
     expect(text).toMatch(/imposta federale diretta/);
-    expect(text).toMatch(/Ticino is a preview/);
+    expect(text).toMatch(/The rules Ticino’s documents don’t spell out/);
 
     // With detail, every item with its source, for both taxes.
     const detail = await call('compute_tax', { detail: true });
@@ -475,7 +475,7 @@ describe('a Ticino return', () => {
     const text = texts(res);
     expect(text).toMatch(/Previdenza individuale vincolata \(3° pilastro A\)/);
     expect(text).toMatch(/For Ticino, taxation at source \(imposta alla fonte\)/);
-    expect(text).toMatch(/Ticino is a preview/);
+    expect(text).toMatch(/The rules Ticino’s documents don’t spell out/);
   });
 
   it('gives the values to type form by form, in the chat and the dashboard', async () => {

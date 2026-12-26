@@ -252,7 +252,7 @@ describe('a Vaud return', () => {
     expect(text).toMatch(/impôt cantonal et communal/);
     expect(text).toMatch(/quotient familial/);
     expect(text).toMatch(/impôt fédéral direct/);
-    expect(text).toMatch(/Vaud is a preview/);
+    expect(text).toMatch(/The rules Vaud’s documents don’t spell out/);
     // The 2026 guide is not published: its methods are the 2025 guide's, and said so.
     expect(text).toMatch(/2026 guide \(instructions générales\) is not published/);
 
@@ -431,7 +431,7 @@ describe('a Vaud return', () => {
     const text = texts(res);
     expect(text).toMatch(/Rachats? d’années d’assurance \(2e pilier\)/i);
     expect(text).toMatch(/For Vaud, taxation at source/);
-    expect(text).toMatch(/Vaud is a preview/);
+    expect(text).toMatch(/The rules Vaud’s documents don’t spell out/);
     // The attestation then says the year's 3a is paid in full: no room left, whatever was said.
     await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
     const full = (await call('list_optimizations')).structuredContent as {

@@ -106,7 +106,7 @@ export const view: ResultView<LuTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Lucerne, commune ${r.commune.name} (it levies ${units(r.commune.rate)} units, Einheiten, of the tax per unit)`,
-  previewNote: "Lucerne is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Lucerne’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     const caps = [x.incomeCap, x.wealthCap]

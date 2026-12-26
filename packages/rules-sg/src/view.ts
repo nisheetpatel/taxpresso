@@ -96,7 +96,7 @@ export const view: ResultView<SgTaxResult> = {
   german: true,
   where: (r) =>
     `canton of St. Gallen, commune ${r.commune.name} (Gesamtsteuerfuss ${pc(r.commune.rate, 'en')} of the simple tax)`,
-  previewNote: "St. Gallen is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules St. Gallen’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

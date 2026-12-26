@@ -257,7 +257,7 @@ describe('a Basel-Stadt return', () => {
     expect(text).toMatch(/canton of Basel-Stadt, commune Riehen \(Gemeindesteuer 40 %/);
     expect(text).toMatch(/Kantons- und Gemeindesteuern/);
     expect(text).toMatch(/direkte Bundessteuer/);
-    expect(text).toMatch(/Basel-Stadt is a preview/);
+    expect(text).toMatch(/The rules Basel-Stadt’s documents don’t spell out/);
 
     // With detail, every item with its source, in both columns.
     const detail = await call('compute_tax', { detail: true });
@@ -401,7 +401,7 @@ describe('a Basel-Stadt return', () => {
     const text = texts(res);
     expect(text).toMatch(/Einkauf in die berufliche Vorsorge \(Pensionskasse\)/);
     expect(text).toMatch(/For Basel-Stadt, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Basel-Stadt is a preview/);
+    expect(text).toMatch(/The rules Basel-Stadt’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',

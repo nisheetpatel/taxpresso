@@ -858,7 +858,7 @@ export function cantonAssumptionText(a: string): string | undefined {
       return `Commune unknown: ${c.plan.communeName.en} assumed.`;
     }
     if (a === c.plan.assumptions.preview) {
-      return `${c.name.en} is a preview: the rules its documents don’t spell out are applied as in the estimate (compute_tax lists them).`;
+      return `The rules ${c.name.en}’s documents don’t spell out are applied as in the estimate (compute_tax lists them).`;
     }
     if (a === c.plan.noTax?.assumption && c.plan.noTaxText) return c.plan.noTaxText.en;
   }

@@ -79,53 +79,53 @@ export const messages = {
       'No saving shown: Taxpresso doesn’t work out the tax of your canton yet.',
     'assume.zh_commune_default': 'Commune not answered yet: City of Zurich assumed.',
     'assume.zh_preview':
-      'Zurich is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Zurich: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainZh:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.be_commune_default': 'Commune not answered yet: City of Bern assumed.',
     'assume.be_preview':
-      'Bern is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Bern: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainBe:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.bl_commune_default': 'Commune not answered yet: Liestal assumed.',
     'assume.bl_preview':
-      'Basel-Landschaft is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Basel-Landschaft: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainBl:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.vd_commune_default': 'Commune not answered yet: Lausanne assumed.',
     'assume.vd_preview':
-      'Vaud is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Vaud: the rules its documents don’t spell out are applied as in your estimate.',
     'assume.bs_commune_default': 'Commune not answered yet: City of Basel assumed.',
     'assume.bs_preview':
-      'Basel-Stadt is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Basel-Stadt: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainBs:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.zg_commune_default': 'Commune not answered yet: Zug assumed.',
     'assume.zg_preview':
-      'Zug is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Zug: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainZg:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.lu_commune_default': 'Commune not answered yet: the city of Lucerne assumed.',
     'assume.lu_preview':
-      'Lucerne is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Lucerne: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainLu:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.sg_commune_default': 'Commune not answered yet: the city of St. Gallen assumed.',
     'assume.sg_preview':
-      'St. Gallen is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'St. Gallen: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainSg:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.fr_commune_default': 'Commune not answered yet: the city of Fribourg assumed.',
     'assume.fr_preview':
-      'Fribourg is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Fribourg: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainFr:
       'Pillar 3a (3e pilier a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.ti_commune_default': 'Commune not answered yet: Lugano assumed.',
     'assume.ag_commune_default': 'Commune not answered yet: Aarau assumed.',
     'assume.ti_preview':
-      'Ticino is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Ticino: the rules its documents don’t spell out are applied as in your estimate.',
     'assume.ag_preview':
-      'Aargau is a preview: the rules its documents don’t spell out are applied as in your estimate.',
+      'Aargau: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainTi:
       'Pillar 3a (previdenza individuale vincolata, 3° pilastro A) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     planExplainAg:
@@ -192,43 +192,43 @@ export const messages = {
     'assume.canton_unknown_no_tax': `Pas encore d’économie affichée${NB}: chaque canton a son propre impôt. Indiquez d’abord le vôtre.`,
     'assume.canton_not_offered_no_tax': `Pas d’économie affichée${NB}: Taxpresso ne calcule pas encore l’impôt de votre canton.`,
     'assume.zh_commune_default': `Commune pas encore indiquée${NB}: Ville de Zurich par défaut.`,
-    'assume.zh_preview': `Zurich est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.zh_preview': `Zurich${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainZh:
       'Le 3e pilier A (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.be_commune_default': `Commune pas encore indiquée${NB}: Ville de Berne par défaut.`,
-    'assume.be_preview': `Berne est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.be_preview': `Berne${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainBe:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.bl_commune_default': `Commune pas encore indiquée${NB}: Liestal par défaut.`,
-    'assume.bl_preview': `Bâle-Campagne est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.bl_preview': `Bâle-Campagne${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainBl:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.vd_commune_default': `Commune pas encore indiquée${NB}: Lausanne par défaut.`,
-    'assume.vd_preview': `Vaud est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.vd_preview': `Vaud${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     'assume.bs_commune_default': `Commune pas encore indiquée${NB}: Ville de Bâle par défaut.`,
-    'assume.bs_preview': `Bâle-Ville est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.bs_preview': `Bâle-Ville${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainBs:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.zg_commune_default': `Commune pas encore indiquée${NB}: Zoug par défaut.`,
-    'assume.zg_preview': `Zoug est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.zg_preview': `Zoug${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainZg:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.lu_commune_default': `Commune pas encore indiquée${NB}: la ville de Lucerne par défaut.`,
-    'assume.lu_preview': `Lucerne est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.lu_preview': `Lucerne${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainLu:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.sg_commune_default': `Commune pas encore indiquée${NB}: la ville de Saint-Gall par défaut.`,
-    'assume.sg_preview': `Saint-Gall est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.sg_preview': `Saint-Gall${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainSg:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.fr_commune_default': `Commune pas encore indiquée${NB}: la ville de Fribourg par défaut.`,
-    'assume.fr_preview': `Fribourg est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.fr_preview': `Fribourg${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainFr:
       'Le pilier 3a (3e pilier a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.ti_commune_default': `Commune pas encore indiquée${NB}: Lugano par défaut.`,
     'assume.ag_commune_default': `Commune pas encore indiquée${NB}: Aarau par défaut.`,
-    'assume.ti_preview': `Le Tessin est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
-    'assume.ag_preview': `Argovie est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.ti_preview': `Tessin${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.ag_preview': `Argovie${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainTi:
       'Le pilier 3a (previdenza individuale vincolata, 3° pilastro A) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     planExplainAg:
@@ -305,53 +305,53 @@ export const messages = {
       'Keine Ersparnis angezeigt: Taxpresso berechnet die Steuer deines Kantons noch nicht.',
     'assume.zh_commune_default': 'Gemeinde noch nicht angegeben: Stadt Zürich angenommen.',
     'assume.zh_preview':
-      'Zürich ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Zürich: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainZh:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.be_commune_default': 'Gemeinde noch nicht angegeben: Stadt Bern angenommen.',
     'assume.be_preview':
-      'Bern ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Bern: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainBe:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.bl_commune_default': 'Gemeinde noch nicht angegeben: Liestal angenommen.',
     'assume.bl_preview':
-      'Basel-Landschaft ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Basel-Landschaft: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainBl:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.vd_commune_default': 'Gemeinde noch nicht angegeben: Lausanne angenommen.',
     'assume.vd_preview':
-      'Die Waadt ist eine Vorschau: Regeln, die ihre Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Waadt: Regeln, die ihre Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     'assume.bs_commune_default': 'Gemeinde noch nicht angegeben: Stadt Basel angenommen.',
     'assume.bs_preview':
-      'Basel-Stadt ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Basel-Stadt: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainBs:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.zg_commune_default': 'Gemeinde noch nicht angegeben: Zug angenommen.',
     'assume.zg_preview':
-      'Zug ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Zug: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainZg:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.lu_commune_default': 'Gemeinde noch nicht angegeben: Stadt Luzern angenommen.',
     'assume.lu_preview':
-      'Luzern ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Luzern: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainLu:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.sg_commune_default': 'Gemeinde noch nicht angegeben: Stadt St. Gallen angenommen.',
     'assume.sg_preview':
-      'St. Gallen ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'St. Gallen: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainSg:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.fr_commune_default': 'Gemeinde noch nicht angegeben: Stadt Freiburg angenommen.',
     'assume.fr_preview':
-      'Freiburg ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Freiburg: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainFr:
       'Die Säule 3a (3e pilier a) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.ti_commune_default': 'Gemeinde noch nicht angegeben: Lugano angenommen.',
     'assume.ag_commune_default': 'Gemeinde noch nicht angegeben: Aarau angenommen.',
     'assume.ti_preview':
-      'Das Tessin ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Tessin: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     'assume.ag_preview':
-      'Aargau ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+      'Aargau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainTi:
       'Die Säule 3a (previdenza individuale vincolata, 3° pilastro A) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     planExplainAg:
@@ -429,53 +429,53 @@ export const messages = {
       'Nessun risparmio indicato: Taxpresso non calcola ancora l’imposta del tuo Cantone.',
     'assume.zh_commune_default': 'Comune non ancora indicato: consideriamo la Città di Zurigo.',
     'assume.zh_preview':
-      'Zurigo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Zurigo: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainZh:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.be_commune_default': 'Comune non ancora indicato: consideriamo la Città di Berna.',
     'assume.be_preview':
-      'Berna è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Berna: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainBe:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.bl_commune_default': 'Comune non ancora indicato: consideriamo Liestal.',
     'assume.bl_preview':
-      'Basilea Campagna è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Basilea Campagna: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainBl:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.vd_commune_default': 'Comune non ancora indicato: consideriamo Losanna.',
     'assume.vd_preview':
-      'Vaud è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Vaud: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     'assume.bs_commune_default': 'Comune non ancora indicato: consideriamo la Città di Basilea.',
     'assume.bs_preview':
-      'Basilea Città è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Basilea Città: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainBs:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.zg_commune_default': 'Comune non ancora indicato: consideriamo Zugo.',
     'assume.zg_preview':
-      'Zugo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Zugo: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainZg:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.lu_commune_default': 'Comune non ancora indicato: consideriamo la Città di Lucerna.',
     'assume.lu_preview':
-      'Lucerna è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Lucerna: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainLu:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.sg_commune_default': 'Comune non ancora indicato: consideriamo la Città di San Gallo.',
     'assume.sg_preview':
-      'San Gallo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'San Gallo: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainSg:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.fr_commune_default': 'Comune non ancora indicato: consideriamo la Città di Friburgo.',
     'assume.fr_preview':
-      'Friburgo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Friburgo: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainFr:
       'Il pilastro 3a (3e pilier a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.ti_commune_default': 'Comune non ancora indicato: consideriamo Lugano.',
     'assume.ag_commune_default': 'Comune non ancora indicato: consideriamo Aarau.',
     'assume.ti_preview':
-      'Il Ticino è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Ticino: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     'assume.ag_preview':
-      'Argovia è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+      'Argovia: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainTi:
       'Il pilastro 3a (previdenza individuale vincolata, 3° pilastro A) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     planExplainAg:

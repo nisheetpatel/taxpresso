@@ -91,7 +91,7 @@ export const view: ResultView<ZgTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Zug, commune ${r.commune.name} (Steuerfuss ${pc(r.commune.rate, 'en')} of the simple tax)`,
-  previewNote: "Zug is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Zug’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     const extras = [
