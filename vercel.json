@@ -47,6 +47,10 @@
       ]
     }
   ],
+  "rewrites": [
+    { "source": "/download/taxpresso.mcpb", "destination": "/api/download?file=claude" },
+    { "source": "/download/taxpresso-chatgpt.zip", "destination": "/api/download?file=chatgpt" }
+  ],
   "redirects": [
     {
       "source": "/",
@@ -577,16 +581,6 @@
       "source": "/guides/:slug{/}?",
       "destination": "/fr/guides/:slug/",
       "permanent": true
-    },
-    {
-      "source": "/download/taxpresso.mcpb",
-      "destination": "https://github.com/nisheetpatel/taxpresso/releases/latest/download/taxpresso.mcpb",
-      "permanent": false
-    },
-    {
-      "source": "/download/taxpresso-chatgpt.zip",
-      "destination": "https://github.com/nisheetpatel/taxpresso/releases/latest/download/taxpresso-chatgpt.zip",
-      "permanent": false
     },
     {
       "source": "/download{/}?",

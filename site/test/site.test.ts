@@ -259,14 +259,7 @@ describe('landing page', () => {
     expect(CHATGPT_RELEASE_FILE_URL).toBe(
       `${SOURCE_URL}/releases/latest/download/taxpresso-chatgpt.zip`,
     );
-    const vercel = JSON.parse(
-      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
-    ) as { redirects: { source: string; destination: string; permanent: boolean }[] };
-    expect(vercel.redirects).toContainEqual({
-      source: CHATGPT_DOWNLOAD_URL,
-      destination: CHATGPT_RELEASE_FILE_URL,
-      permanent: false,
-    });
+    // The address itself, api/download.mjs, has its own tests (download-api.test.ts).
     // The build writes the zip under that one name, its folder and the names the two lines use.
     const build = await readFile(
       path.join(here, '..', '..', 'extension', 'scripts', 'build-chatgpt-plugin.mjs'),
@@ -316,15 +309,7 @@ describe('landing page', () => {
 
   it('sends the download address to the latest release file, whatever its version', async () => {
     expect(RELEASE_FILE_URL).toBe(`${SOURCE_URL}/releases/latest/download/taxpresso.mcpb`);
-    const vercel = JSON.parse(
-      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
-    ) as { redirects: { source: string; destination: string; permanent: boolean }[] };
-    // Not permanent, so the address can point somewhere else one day.
-    expect(vercel.redirects).toContainEqual({
-      source: DOWNLOAD_URL,
-      destination: RELEASE_FILE_URL,
-      permanent: false,
-    });
+    // The address itself, api/download.mjs, has its own tests (download-api.test.ts).
     // The packing script writes the file under that one name, beside the versioned one.
     const pack = await readFile(
       path.join(here, '..', '..', 'extension', 'scripts', 'pack.mjs'),
@@ -577,7 +562,7 @@ describe('guides', () => {
     for (const page of pages) {
       for (const [, href] of page.html.matchAll(/href="(\/[^"]*)"/g)) {
         if (assets.test(href!)) continue;
-        // The files themselves: redirects to the latest release (vercel.json; their own tests above).
+        // The files themselves: api/download.mjs sends them to the latest release (download-api.test.ts).
         if (href === DOWNLOAD_URL || href === CHATGPT_DOWNLOAD_URL) continue;
         // The calendar files (build.ts; their own test below).
         if (LANGS.some((l) => calendarPath(l.path) === href)) continue;

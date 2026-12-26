@@ -23,15 +23,16 @@ export const BASE_URL = 'https://www.taxpresso.ch';
 export const SOURCE_URL = 'https://github.com/nisheetpatel/taxpresso';
 /** The file people install. Every release carries it under this one name, beside the versioned one. */
 export const DOWNLOAD_FILE = 'taxpresso.mcpb';
-/** The latest release's file on GitHub: where the site's own download address sends the browser (vercel.json). */
+/** The latest release's file on GitHub: where the site's own download address sends the browser (api/download.mjs). */
 export const RELEASE_FILE_URL = `${SOURCE_URL}/releases/latest/download/${DOWNLOAD_FILE}`;
-/** The file's address on this site: a redirect to the latest release, so no page names a version. */
+/** The file's address on this site, which counts the download and redirects to the latest release
+ * (api/download.mjs), so no page names a version. */
 export const DOWNLOAD_URL = `/download/${DOWNLOAD_FILE}`;
 export const CONTACT_EMAIL = 'hello@taxpresso.ch';
 /**
  * Taxpresso for ChatGPT (docs/spikes/S6.md): a zip every release carries under this one
  * name, beside the versioned one (extension/scripts/build-chatgpt-plugin.mjs), and its address on
- * this site, a redirect to the latest release (vercel.json), as for the .mcpb.
+ * this site, a redirect to the latest release (api/download.mjs), as for the .mcpb.
  */
 export const CHATGPT_FILE = 'taxpresso-chatgpt.zip';
 export const CHATGPT_RELEASE_FILE_URL = `${SOURCE_URL}/releases/latest/download/${CHATGPT_FILE}`;
