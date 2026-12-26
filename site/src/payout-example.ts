@@ -23,6 +23,7 @@ export const PAYOUT = {
     { canton: 'ZH', tax: 35068 },
     { canton: 'GE', tax: 37051 },
     { canton: 'SG', tax: 37231 },
+    { canton: 'SO', tax: 38851 },
     { canton: 'AG', tax: 39898 },
     { canton: 'BE', tax: 41259 },
     { canton: 'VD', tax: 41946 },
