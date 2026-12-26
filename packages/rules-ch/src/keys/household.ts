@@ -438,7 +438,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Day you arrived in Switzerland',
       fr: 'Date d’arrivée en Suisse',
-      de: 'Tag des Zuzugs in die Schweiz',
+      de: 'Tag deiner Ankunft in der Schweiz',
+      it: 'Giorno del tuo arrivo in Svizzera',
     },
     source: 'ch-na-law-lifd art. 8 al. 1 (p. 5) and art. 40 al. 3 (p. 33)',
   },
@@ -448,7 +449,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Day you left Switzerland',
       fr: 'Date de départ de Suisse',
-      de: 'Tag des Wegzugs aus der Schweiz',
+      de: 'Tag deines Wegzugs aus der Schweiz',
+      it: 'Giorno della tua partenza dalla Svizzera',
     },
     source: 'ch-na-law-lifd art. 8 al. 2 (p. 5) and art. 40 al. 3 (p. 33)',
   },

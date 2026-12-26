@@ -11,11 +11,12 @@ import { CANTONS } from '../src/cantons.js';
 import { type ApiRequest, Dashboard } from '../src/dashboard.js';
 import { createTaxpressoServer } from '../src/server.js';
 import type { Workspace } from '../src/workspace.js';
-import { makeUiDir, makeWorkspace } from './helpers.js';
+import { makeUiDir, makeWorkspace, TEST_DAY } from './helpers.js';
 
 let client: Client;
 let dashboard: Dashboard;
 let ws: Workspace;
+let today = TEST_DAY;
 
 type Result = Awaited<ReturnType<Client['callTool']>>;
 const texts = (res: Result) =>
@@ -38,8 +39,9 @@ const state = async (lang = 'en'): Promise<DashboardState> => {
 };
 
 beforeEach(async () => {
+  today = TEST_DAY;
   const uiDir = await makeUiDir();
-  ws = await makeWorkspace(uiDir);
+  ws = await makeWorkspace(uiDir, () => today);
   dashboard = new Dashboard({ dir: path.join(uiDir, 'dashboard'), api: createApi(ws) });
   const server = createTaxpressoServer({ workspace: ws, dashboard });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
@@ -112,6 +114,8 @@ describe('a year of arrival from abroad or of departure', () => {
       ['leaving_switzerland', 'departure_date', '2026-06-30', 'left'],
     ] as const) {
       it(`${c.code}, ${moved}: the saving and the tax at the real rate, once the day is known`, async () => {
+        // Before the day of departure: once it has passed, 3a is closed.
+        today = '2026-06-01';
         // The same 80,000: earned in a whole year, then in the half-year here.
         await noa(c.code, [['moved', 'no']]);
         const whole = (await call('list_optimizations')).structuredContent as Plans;
@@ -149,7 +153,9 @@ describe('a year of arrival from abroad or of departure', () => {
 
         for (const lang of ['en', 'fr', 'de', 'it']) {
           const s = await state(lang);
-          expect(s.journey.savings).not.toBeNull();
+          // Leaving: their return comes first, before the day; each plan keeps its own saving.
+          if (word === 'arrived') expect(s.journey.savings).not.toBeNull();
+          else expect(s.journey.savings).toBeNull();
           const fact = s.journey.about.find((f) => f.id === 'part_year');
           expect(fact?.text?.en).toContain(word === 'arrived' ? 'You arrived' : 'You leave');
         }

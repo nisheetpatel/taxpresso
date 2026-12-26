@@ -2,7 +2,14 @@
 // worked example, and taxes worked out by hand from the official scales. Synthetic people only.
 import { partYear, yearHousehold, type HouseholdInput } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
-import { computeReturn, rules, VD_PART_YEAR, vaudInput, type VaudCantonal } from '../src/index.js';
+import {
+  computeReturn,
+  NOTE,
+  rules,
+  VD_PART_YEAR,
+  vaudInput,
+  type VaudCantonal,
+} from '../src/index.js';
 
 const chf = (francs: number) => Math.round(francs * 100);
 const amt = (francs: number) => ({ value: chf(francs) });
@@ -78,6 +85,14 @@ describe('arriving alone on 1 May 2026, Lausanne', () => {
     // Federal, as in Zurich's test: 44,800 x 983.25 / 70,500 = 624.81, 624.80.
     expect(r.ifd!.tax.amount).toBe(chf(624.8));
     expect(r.total).toBe(chf(8_128.25 + 624.8));
+  });
+
+  it('stays a ceiling when a 2026 amount of the full year is not published', () => {
+    // The rent is above 2025's cap: the housing deduction, the full year's in proportion, is a lower
+    // bound, so the tax of the period is "at most" too.
+    const r = rules.computeReturn({ ...input, cantonal: { rent: amt(20_000) } });
+    expect(r.unsupported).toEqual([]);
+    expect(r.ceiling).toEqual([NOTE.housing2026]);
   });
 
   it('converts benefits replacing a salary (vd-2025-guide p. 6)', () => {

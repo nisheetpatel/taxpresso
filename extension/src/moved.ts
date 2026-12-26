@@ -1,5 +1,5 @@
 // A year of arrival from abroad or of departure abroad, in a canton whose rules for part of a year
-// Taxpresso doesn't have (every canton but Geneva so far, ./part-year.ts): no tax and no saving is
+// Taxpresso doesn't have (none of the twelve today; a new one starts there): no tax and no saving is
 // shown, never a whole year's, and the reason is said (SPEC.md section 2, fail closed).
 import type { Text } from '@taxpresso/rules-ch';
 

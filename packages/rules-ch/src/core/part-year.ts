@@ -662,6 +662,8 @@ export function partYearReturn<C, R extends TaxResult>(
   const said = partYearSaid(input, py, law);
   const icc = year.icc.taxableIncome;
   const ifd = year.ifd?.taxableIncome;
+  const ceiling = add(r.ceiling ?? [], year.ceiling ?? []);
+  const floor = add(r.floor ?? [], year.floor ?? []);
   return {
     ...r,
     ...(year.ifd ? {} : { ifd: null, total: null }),
@@ -674,6 +676,11 @@ export function partYearReturn<C, R extends TaxResult>(
       said.unverified,
     ),
     unsupported: add(r.unsupported, year.unsupported),
+    // The rate, and the deductions taken in proportion, are the year's: what makes its tax "at most"
+    // or "at least" makes the period's so too.
+    ...(ceiling.length ? { ceiling } : {}),
+    ...(floor.length ? { floor } : {}),
+    complete: r.complete && year.complete,
     partYear: {
       kind: py.kind,
       from: py.from,
