@@ -41,7 +41,7 @@ pnpm test:offline:chatgpt     # after build:chatgpt: the offline test against th
 pnpm check:bundle             # after build: C2 dependency allowlist and shipped-files check
 pnpm test:offline             # after build: end to end over stdio, network guard in the server process
 pnpm test:offline:sandbox     # same, inside a macOS sandbox with no network
-pnpm build:site               # website into site/dist (/en/ default, /fr/, /de/, /it/, /es/, /pt/, each with start/ and guides/); copy in site/src/content.ts. The sums of the pillar 3a, couples and communes pages are the app's engine bundled for the browser (site/calc); `node site/calc/example.mjs` prints their examples again when rates change. The demo page (/demo) shows the real dashboard on a recorded return of an invented person (site/demo, ui/src/demo)
+pnpm build:site               # website into site/dist (/en/ default, /fr/, /de/, /it/, /es/, /pt/, each with start/ and guides/); copy in site/src/content.ts. The sums of the pillar 3a, couples, communes and tax-at-source pages are the app's engine bundled for the browser (site/calc); `node site/calc/example.mjs` prints their examples again when rates change. The demo page (/demo) shows the real dashboard on a recorded return of an invented person (site/demo, ui/src/demo)
 pnpm build && node site/demo/record.mjs   # records that return again, after a release that changes the dashboard or its figures; then look at /en/demo/
 pnpm deploy:site             # manual website deploy; normally every push to main deploys it (Vercel Git integration, vercel.json)
 node scripts/fetch-sources.mjs   # dev tool, needs network: official documents into docs/sources/*/files (kept local, never committed)

@@ -5,5 +5,11 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "allowImportingTsExtensions": true
   },
-  "include": ["main.ts", "married.ts", "communes.ts", "../../packages/questionnaire/src/yaml.d.ts"]
+  "include": [
+    "main.ts",
+    "married.ts",
+    "communes.ts",
+    "ask.ts",
+    "../../packages/questionnaire/src/yaml.d.ts"
+  ]
 }

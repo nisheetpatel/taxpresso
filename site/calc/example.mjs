@@ -36,3 +36,13 @@ for (const own of rows)
   console.log(
     `    { canton: '${own[0].canton}', low: ${place(own[0])}, high: ${place(own.at(-1))} },`,
   );
+
+// The page for people taxed at source (src/ask-example.ts).
+const asking = Buffer.from(await bundle('ask-engine.ts')).toString('base64');
+const { asked, askedEverywhere, difference } = await import(
+  `data:text/javascript;base64,${asking}`
+);
+const pay = { canton: 'GE', salaries: [90_000] };
+console.log(`  need: ${asked(pay).need},\n  after: ${difference(pay, 7258)},`);
+for (const r of askedEverywhere(pay))
+  console.log(`    { canton: '${r.canton}', need: ${r.need} },`);

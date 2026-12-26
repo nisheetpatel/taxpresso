@@ -83,6 +83,8 @@ import { drawn, heavyGeist, lay, picture } from '../share/pictures.ts';
 import { SHARE, SHARE_PAGES, sharePath } from '../src/share.ts';
 import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
+import { ASK, ASK_LINKS, ASK_SHORT, askPath } from '../src/ask.ts';
+import { renderAsk } from '../src/render-ask.ts';
 import { renderCommunes } from '../src/render-communes.ts';
 import { renderMarried } from '../src/render-married.ts';
 import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
@@ -108,7 +110,8 @@ const strings = (v: unknown): string[] =>
         : [];
 
 /** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
- * pillar 3a page, of the couples page and of the communes page, each on its page, and the demo's
+ * pillar 3a page, of the couples page, of the communes page and of the page for people taxed at
+ * source, each on its page, and the demo's
  * conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only,
  * browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
@@ -116,9 +119,10 @@ const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
 const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
 const COUPLES = /<script type="module" src="\/married\.js(?:\?v=\w+)?"><\/script>/;
 const BEANS = /<script type="module" src="\/communes\.js(?:\?v=\w+)?"><\/script>/;
+const ASKED = /<script type="module" src="\/source-tax\.js(?:\?v=\w+)?"><\/script>/;
 const TALK = /<script type="module" src="\/demo\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|communes|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|communes|source-tax|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -1002,6 +1006,7 @@ describe('search', () => {
       expect(COUPLES.test(html), p).toBe(LANGS.some((l) => marriedPath(l.path) === p));
       // Only the communes page has its beans.
       expect(BEANS.test(html), p).toBe(LANGS.some((l) => communesPath(l.path) === p));
+      expect(ASKED.test(html), p).toBe(LANGS.some((l) => askPath(l.path) === p));
       // Only the demo page has its conversation, and may show a frame: the site's own.
       const demo = LANGS.some((l) => demoPath(l.path) === p);
       expect(TALK.test(html), p).toBe(demo);
@@ -1240,6 +1245,47 @@ describe('site: the communes page', () => {
   });
 });
 
+describe('site: the page for people taxed at source', () => {
+  it('has the same structure in every language as in French, with no en or em dashes', () => {
+    for (const { lang } of LANGS) {
+      const t = ASK[lang];
+      expect(shape(t), lang).toEqual(shape(ASK.fr));
+      for (const s of strings(t)) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      expect(t.threeA, lang).toContain('{room}');
+      for (const word of ['{need}', '{have}']) expect(t.line, lang).toContain(word);
+      // With the canton, an amount would give the salary away.
+      for (const s of [t.sharePays, t.shareCosts]) expect(s, lang).not.toMatch(/\{|\d/);
+    }
+  });
+
+  it('shows an answer without its script, and links the law', () => {
+    for (const { lang } of LANGS) {
+      const html = renderAsk(lang);
+      expect(html, lang).toContain('<strong id="a-amount">CHF\u00a0661</strong>');
+      expect(html.split('<tr data-canton='), lang).toHaveLength(12);
+      // No table, no answer: Ticino can't be chosen.
+      expect(html, lang).not.toContain('<option value="TI"');
+      expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
+      for (const href of Object.values(ASK_LINKS(lang)))
+        expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
+    }
+  });
+
+  it('is linked from the cantons and every footer, and has a short address', async () => {
+    for (const { lang, path: p } of LANGS)
+      expect(render(lang).split(`href="${askPath(p)}"`), lang).toHaveLength(3);
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as { redirects: { source: string; destination: string }[] };
+    expect(ASK_SHORT).toBe(`${BASE_URL}/source-tax`);
+    const rules = vercel.redirects.filter((r) => r.source === '/source-tax{/}?');
+    expect(rules.map((r) => r.destination).sort()).toEqual(
+      LANGS.map((l) => askPath(l.path)).sort(),
+    );
+    expect(rules.at(-1)!.destination).toBe('/en/source-tax/');
+  });
+});
+
 describe('site: an address without a language', () => {
   it('opens in the reader’s own language, and in English for every other', async () => {
     const vercel = JSON.parse(
@@ -1259,6 +1305,7 @@ describe('site: an address without a language', () => {
       ['/3a{/}?', threeAPath],
       ['/married{/}?', marriedPath],
       ['/communes{/}?', communesPath],
+      ['/source-tax{/}?', askPath],
       ['/demo{/}?', demoPath],
     ] as const) {
       const rules = vercel.redirects.filter((r) => r.source === short);
@@ -1287,7 +1334,7 @@ describe('site: the pictures shared links show', () => {
         const { lines, size } = lay(font, title, { width: 590, height: 420 });
         expect(lines.join(' '), `${page} ${lang}`).toBe(title.replaceAll('\u00a0', ' '));
         expect(size, `${page} ${lang}`).toBeGreaterThan(60);
-        expect(address).toMatch(/^taxpresso\.ch(?:\/\w+)?$/);
+        expect(address).toMatch(/^taxpresso\.ch(?:\/[\w-]+)?$/);
       }
     const png = await picture(drawn(font, 'communes', 'fr', [6000, 9000, 18_000]));
     expect(png.subarray(1, 4).toString()).toBe('PNG');
@@ -1301,6 +1348,7 @@ describe('site: the pictures shared links show', () => {
         ['3a', threeAPath(p)],
         ['married', marriedPath(p)],
         ['communes', communesPath(p)],
+        ['source-tax', askPath(p)],
         ['demo', demoPath(p)],
       ] as const)
         expect(pages.find((x) => x.path === at)!.html(), at).toContain(

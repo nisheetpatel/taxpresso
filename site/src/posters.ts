@@ -341,3 +341,78 @@ export const HOME = svg(
 <path d="M110 236h380v226H110z" fill="#fbf6ee"/><path d="M300 70L50 250q-10 26 22 26h456q32 0 22-26z" fill="#5a3422"/><rect x="250" y="322" width="100" height="140" rx="10" fill="#1f5a46"/><circle cx="330" cy="396" r="8" fill="#f8c640"/>
 <g fill="#f8c640"><rect x="146" y="318" width="72" height="72" rx="8"/><rect x="382" y="318" width="72" height="72" rx="8"/></g><g stroke="#2a170e" stroke-width="7"><path d="M182 318v72M146 354h72M418 318v72M382 354h72"/></g>`,
 );
+
+// ---- The page for people taxed at source (ask.ts) -------------------------------------------------
+
+/** The coffee press: from the bottom of its glass at y = 590 up to y = 190. */
+export const PRESS = { bottom: 590, full: 400 } as const;
+/** Heights in the glass, for amounts in francs; the script sets the same ones (site/calc/ask.ts). */
+export function pressed(need: number, have: number) {
+  const most = Math.max(need, have) * 1.12 || 1;
+  const h = (n: number) => Math.round((n / most) * PRESS.full);
+  const at = { need: h(need), have: h(have) };
+  // The label stands in the tallest stretch the line leaves: of the coffee, or with too little
+  // coffee, of the empty glass.
+  const [low, high] = [Math.min(at.need, at.have), Math.max(at.need, at.have)];
+  const parts = [
+    { from: 0, to: low, coffee: true },
+    { from: low, to: high, coffee: at.have > at.need },
+    { from: high, to: PRESS.full, coffee: false },
+  ].sort((a, b) => b.to - b.from - (a.to - a.from));
+  const part = parts.find((p) => p.coffee && p.to - p.from >= 110) ?? parts.find((p) => !p.coffee)!;
+  return { ...at, inside: part.coffee, label: (part.from + part.to) / 2 };
+}
+
+/** What you have to deduct, as coffee, against the line from which asking pays. */
+export function press(
+  amounts: { need: number; have: number },
+  words: { needed: string; yours: string },
+  amount: (n: number) => string,
+): string {
+  const at = pressed(amounts.need, amounts.have);
+  const y = (h: number) => PRESS.bottom - h;
+  return `<svg id="a-press" class="a-press${at.inside ? '' : ' is-low'}" viewBox="0 0 860 720" aria-hidden="true" focusable="false"><ellipse class="p-shade" cx="330" cy="668" rx="250" ry="22"/>
+<path d="M470 250h60q86 0 86 92v120q0 92-86 92h-60" fill="none" stroke="#2a170e" stroke-width="40"/>
+<rect x="316" y="6" width="16" height="170" fill="#8d8176"/><circle cx="324" cy="24" r="26" fill="#2a170e"/>
+<path d="M170 176q0-52 52-52h204q52 0 52 52z" fill="#2a170e"/>
+<clipPath id="a-glass"><path d="M176 176h296v396q0 18-18 18H194q-18 0-18-18z"/></clipPath><path d="M164 176h320v400q0 28-28 28H192q-28 0-28-28z" fill="#fbf6ee"/>
+<g clip-path="url(#a-glass)"><rect x="176" y="176" width="296" height="414" fill="#eadccb"/><rect id="a-have" x="176" y="${y(at.have)}" width="296" height="${at.have}" fill="#5a3422"/><rect id="a-over" x="176" y="${y(at.have)}" width="296" height="${Math.max(at.have - at.need, 0)}" fill="#c08a52"/><path class="a-shine" d="M206 200v360" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".35"/></g>
+<path d="M148 560h352v30q0 34-34 34H182q-34 0-34-34z" fill="#2a170e"/><path d="M164 616l-22 48M484 616l22 48" stroke="#2a170e" stroke-width="24" stroke-linecap="round"/>
+<g id="a-line" transform="translate(0 ${y(at.need)})"><path d="M120 0H640" stroke="#2a170e" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round"/><text x="664" y="-10" class="a-word">${words.needed}</text><text id="a-need" x="664" y="36" class="a-sum">${amount(amounts.need)}</text></g>
+<g id="a-level" class="a-in" transform="translate(324 ${y(at.label)})"><text y="-14" text-anchor="middle" class="a-word">${words.yours}</text><text id="a-yours" y="34" text-anchor="middle" class="a-sum">${amount(amounts.have)}</text></g></svg>`;
+}
+
+/** The one-way sign, with a car already past it, on a road from one x to another. */
+const oneWay = (from: number, to: number) =>
+  svg(
+    'p-art a-oneway',
+    '0 0 640 480',
+    `<path d="M${from} 410H${to}v70H${from}z" fill="#2a170e" opacity=".16"/><path d="M${from + 40} 445H${to}" stroke="#fbf6ee" stroke-width="10" stroke-dasharray="90 70"/><rect x="176" y="200" width="22" height="212" fill="#2a170e"/><rect x="22" y="60" width="332" height="150" rx="20" fill="#2a170e"/><rect x="34" y="72" width="308" height="126" rx="12" fill="#2f6fb0"/><path d="M66 118h170V88l76 47-76 47v-30H66z" fill="#fff"/>
+<g transform="translate(410 300)"><path d="M6 60q0-30 30-32l28-2 30-38q8-10 22-10h42q14 0 20 12l20 38q22 4 22 30v40H6z" fill="#ef5a3e"/><path d="M80 22l22-28q4-4 10-4h14v32zM140-10h16q6 0 10 6l16 26h-42z" fill="#fbf6ee"/><circle cx="58" cy="100" r="25" fill="#2a170e"/><circle cx="170" cy="100" r="25" fill="#2a170e"/><circle cx="58" cy="100" r="10" fill="#fbf6ee"/><circle cx="170" cy="100" r="10" fill="#fbf6ee"/></g>`,
+  );
+export const ONE_WAY = oneWay(0, 640);
+/** The same on a road that runs across the whole poster (ask.css cuts it at its edges). */
+export const ONE_WAY_ACROSS = oneWay(-960, 1600);
+
+/** A Swiss motorway's 120. */
+export const LIMIT_120 = svg(
+  'p-art a-limit',
+  '0 0 460 480',
+  `<rect x="218" y="330" width="24" height="150" fill="#2a170e"/><circle cx="230" cy="190" r="186" fill="#2a170e"/><circle cx="230" cy="190" r="174" fill="#e5472e"/><circle cx="230" cy="190" r="130" fill="#fff"/><text x="226" y="238" text-anchor="middle" class="a-120">120</text>`,
+);
+
+/** The request, going into a Swiss letter box. */
+export const LETTER_BOX = svg(
+  'p-art a-box',
+  '0 0 520 500',
+  `<ellipse class="p-shade" cx="260" cy="482" rx="200" ry="16"/><rect x="238" y="400" width="44" height="84" fill="#2a170e"/><g class="a-letter"><rect x="120" y="22" width="280" height="190" rx="10" fill="#fff"/><path d="M126 30l134 104L394 30" fill="none" stroke="#eadccb" stroke-width="12" stroke-linejoin="round"/></g>
+<path d="M70 196q0-34 34-34h312q34 0 34 34v190q0 24-24 24H94q-24 0-24-24z" fill="#f8c640"/><path d="M70 196q0-34 34-34h312q34 0 34 34v16H70z" fill="#d99b2b"/><rect x="108" y="178" width="304" height="20" rx="10" fill="#2a170e"/><rect x="116" y="248" width="288" height="126" rx="12" fill="#fbf6ee"/><path d="M146 282h120M146 312h220M146 342h176" stroke="#2a170e" stroke-width="12" stroke-linecap="round"/>`,
+);
+
+/** A payslip whose deductions are already written in, by guess. */
+export const PAYSLIP = svg(
+  'p-art a-slip',
+  '0 0 520 460',
+  `<g transform="rotate(-4 260 230)"><path class="p-shade" d="M88 34h360v420H88z"/><path d="M70 20h360v400l-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22z" fill="#fff"/><g stroke="#eadccb" stroke-width="18" stroke-linecap="round"><path d="M112 78h150M112 138h110M112 188h130M112 238h90"/><path d="M330 138h58M330 188h58M330 238h58"/></g><path d="M326 78h62" stroke="#2a170e" stroke-width="18" stroke-linecap="round"/><path d="M100 112h300M100 276h300" stroke="#2a170e" stroke-width="5"/><rect x="104" y="300" width="292" height="58" rx="12" fill="#ef5a3e"/><path d="M130 329h100M322 329h48" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+<g transform="translate(392 300) rotate(38)"><rect x="-18" y="-150" width="36" height="190" rx="6" fill="#f8c640"/><path d="M-18 40h36L0 88z" fill="#eadccb"/><path d="M-7 68h14L0 88z" fill="#2a170e"/><rect x="-18" y="-176" width="36" height="34" rx="8" fill="#f5b5a6"/></g>`,
+);

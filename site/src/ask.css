@@ -1,0 +1,144 @@
+/* The page for people taxed at source: a coffee press with a line to reach. The rest is the pillar
+   3a and couples pages'. */
+.posters .a-hero h1 {
+  max-width: 8.5em;
+}
+
+.a-check {
+  cursor: pointer;
+}
+
+.a-check input {
+  justify-self: end;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.posters .a-hero .a-hint {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.a-hero .c-answer .is-words {
+  padding-bottom: 0.08em;
+  font-size: clamp(3.2rem, 6.6vw, 6.6rem);
+  letter-spacing: -0.065em;
+}
+
+.a-press {
+  display: block;
+  width: min(100%, 620px, calc((100vh - 400px) * 1.2));
+  min-width: 330px;
+  margin: 24px auto 24px 0;
+  overflow: visible;
+}
+
+.a-press text {
+  fill: var(--ink);
+  font-family: 'Geist Variable', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.a-press .a-word {
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.a-press .a-sum {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.a-press .a-in text {
+  fill: var(--paper);
+}
+
+.a-press.is-low .a-in text {
+  fill: var(--ink);
+}
+
+#a-have,
+#a-over,
+#a-line,
+#a-level {
+  transition:
+    height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    y 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.posters .a-forest {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.posters .a-road {
+  overflow: hidden;
+}
+
+.a-oneway {
+  overflow: visible;
+  max-width: 600px;
+  padding: 40px 0 0;
+}
+
+.a-slip {
+  max-width: 460px;
+  padding: 32px 0;
+}
+
+.a-limit {
+  max-width: 400px;
+  padding: 40px 0 0;
+}
+
+.a-120 {
+  fill: var(--ink);
+  font:
+    800 142px 'Geist Variable',
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+
+.a-box {
+  max-width: 440px;
+  padding: 32px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .a-letter {
+      animation: a-post linear both;
+      animation-timeline: view();
+      animation-range: entry 80% cover 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #a-have,
+  #a-over,
+  #a-line,
+  #a-level {
+    transition: none;
+  }
+}
+
+@keyframes a-post {
+  from {
+    transform: translateY(-70px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(46px);
+  }
+}
+
+@media (max-width: 860px) {
+  .a-press {
+    margin-inline: auto;
+  }
+}

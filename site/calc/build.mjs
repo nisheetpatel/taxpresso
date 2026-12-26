@@ -1,8 +1,10 @@
 // Bundles the pillar 3a page's script: the tax engine of the twelve cantons (engine.ts) and the
 // form around it (main.ts), as one file from the site's own address, loaded by that page only.
 // What a sum doesn't need is left out: the questions, the forms, the vault and the server's settings.
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { build } from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +23,30 @@ const without = {
   },
 };
 
+/**
+ * The cantons' source-tax tables are packed for node:zlib (rules-ch, source-tax/pack.ts), which a
+ * browser doesn't have: they are unpacked here, and what reads them gets their bytes as they are.
+ */
+const unpacked = {
+  name: 'unpacked-tables',
+  setup(b) {
+    b.onLoad({ filter: /source-tax[/\\]tariffs\.json$/ }, async (a) => {
+      const data = JSON.parse(await readFile(a.path, 'utf8'));
+      // Geneva's file has a form of its own, which isn't deflated.
+      if ('minimum' in data)
+        data.rates = inflateRawSync(Buffer.from(data.rates, 'base64')).toString('base64');
+      return { contents: JSON.stringify(data), loader: 'json' };
+    });
+    b.onResolve({ filter: /^node:zlib$/ }, () => ({ path: 'zlib', namespace: 'browser' }));
+    b.onLoad({ filter: /.*/, namespace: 'browser' }, () => ({
+      contents:
+        'export const inflateRawSync = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));' +
+        'export const deflateRawSync = undefined;',
+      loader: 'js',
+    }));
+  },
+};
+
 /** The text of the bundle: `entry` is main.ts for the page, engine.ts for its numbers at build time. */
 export async function bundle(entry) {
   const r = await build({
@@ -34,7 +60,10 @@ export async function bundle(entry) {
     legalComments: 'none',
     write: false,
     logLevel: 'error',
-    plugins: [without],
+    plugins: [without, unpacked],
+    // pack.ts hands the packed text to inflateRawSync through Buffer: here it goes as it is.
+    define: { 'Buffer.from': '__text' },
+    banner: { js: 'const __text=(s)=>s;' },
   });
   return r.outputFiles[0].text;
 }

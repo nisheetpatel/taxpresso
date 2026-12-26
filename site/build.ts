@@ -67,15 +67,17 @@ const player = await readFile(path.join(root, 'src', 'film.js'), 'utf8');
 const calc = await bundle('main.ts');
 const couple = await bundle('married.ts');
 const beans = await bundle('communes.ts');
+const asking = await bundle('ask.ts');
+const askCss = await readFile(path.join(root, 'src', 'ask.css'), 'utf8');
 const communesCss = await readFile(path.join(root, 'src', 'communes.css'), 'utf8');
 const marriedCss = await readFile(path.join(root, 'src', 'married.css'), 'utf8');
 // The demo page: its conversation, its frame's dashboard and the recorded return.
 const chat = await chatScript();
 const app = await dashboardFiles();
 const demoCss = await readFile(path.join(root, 'src', 'demo.css'), 'utf8');
-const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${threeA}\n${marriedCss}\n${communesCss}\n${demoCss}\n${logo}`;
+const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${threeA}\n${marriedCss}\n${communesCss}\n${askCss}\n${demoCss}\n${logo}`;
 const cssVersion = createHash('sha256')
-  .update(css + player + calc + couple + beans + chat + app.js + app.css)
+  .update(css + player + calc + couple + beans + asking + chat + app.js + app.css)
   .digest('hex')
   .slice(0, 10);
 await writeFile(path.join(dist, 'styles.css'), css);
@@ -83,6 +85,7 @@ await writeFile(path.join(dist, 'film.js'), player);
 await writeFile(path.join(dist, '3a.js'), calc);
 await writeFile(path.join(dist, 'married.js'), couple);
 await writeFile(path.join(dist, 'communes.js'), beans);
+await writeFile(path.join(dist, 'source-tax.js'), asking);
 await writeFile(path.join(dist, 'demo.js'), chat);
 const frame = path.join(dist, DEMO_APP);
 await mkdir(frame, { recursive: true });
