@@ -6673,5 +6673,45 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T06:08:03.455Z",
     "status": "ok"
+  },
+  "bs-2026-form-s-schuldenverzeichnis": {
+    "url": "https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf",
+    "final_url": "https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf",
+    "file": "bs/files/bs-2026-form-s-schuldenverzeichnis.pdf",
+    "bytes": 72744,
+    "sha256": "948d41f0575ad534f7b13f7a8825f05d39ed8297574adea8aecf94c36801e375",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.090Z",
+    "status": "ok"
+  },
+  "bs-2026-form-l-liegenschaftenverzeichnis": {
+    "url": "https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf",
+    "final_url": "https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf",
+    "file": "bs/files/bs-2026-form-l-liegenschaftenverzeichnis.pdf",
+    "bytes": 103808,
+    "sha256": "4776cc5db838a1289cda7103912849a700aa1ea8163fde8c65c359c906e59756",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.109Z",
+    "status": "ok"
+  },
+  "bs-2026-nov-antrag": {
+    "url": "https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf",
+    "final_url": "https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf",
+    "file": "bs/files/bs-2026-nov-antrag.pdf",
+    "bytes": 224156,
+    "sha256": "75147aa97e8ab7fbca6972060cab9d40c9f69cf110a9f8d8e7ee2f858a2e97ba",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.126Z",
+    "status": "ok"
+  },
+  "bs-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip",
+    "file": "bs/files/bs-2026-source-tariff-ascii.zip",
+    "bytes": 347552,
+    "sha256": "3a8a3daf5846048fdd7ab458fbb34a189632a849d7162932ff3f625453df2817",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:10:27.140Z",
+    "status": "ok"
   }
 }
