@@ -1701,10 +1701,10 @@ questions:
     learnMore:
       url: 'https://www.fr.ch/document/57721#page=9'
       label:
-        en: 'Fribourg tax guide 2025, p. 9: self-employment, undefined'
+        en: 'Fribourg tax guide 2025, p. 9: self-employment, in French'
         fr: 'Instructions générales 2025, p. 9 : Activité indépendante'
         de: 'Wegleitung Freiburg 2025, S. 9: Selbständige Erwerbstätigkeit, auf Französisch'
-        it: 'Guida fiscale di Friburgo 2025, p. 9: attività indipendente'
+        it: 'Guida fiscale di Friburgo 2025, p. 9: attività indipendente, in francese'
 
   - use: business_year
 
@@ -1716,19 +1716,19 @@ questions:
     learnMore:
       url: 'https://www.fr.ch/document/448706#page=2'
       label:
-        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, undefined'
+        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, in French'
         fr: 'Instructions sur l’annexe 05, p. 2 : Pertes des années antérieures'
         de: 'Freiburger Hinweise zum Anhang 05, S. 2: Verluste aus Vorjahren, auf Französisch'
-        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti'
+        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti, in francese'
 
   - use: business_losses_icc
     learnMore:
       url: 'https://www.fr.ch/document/448706#page=2'
       label:
-        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, undefined'
+        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, in French'
         fr: 'Instructions sur l’annexe 05, p. 2 : Pertes des années antérieures'
         de: 'Freiburger Hinweise zum Anhang 05, S. 2: Verluste aus Vorjahren, auf Französisch'
-        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti'
+        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti, in francese'
 
   - use: business_losses_ifd
 
@@ -1904,20 +1904,20 @@ requirements:
     learnMore:
       url: 'https://www.fr.ch/document/448706#page=1'
       label:
-        en: 'Fribourg’s notes on annex 05, p. 1: self-employment, undefined'
+        en: 'Fribourg’s notes on annex 05, p. 1: self-employment, in French'
         fr: 'Instructions sur l’annexe 05, p. 1 : Activité indépendante'
         de: 'Freiburger Hinweise zum Anhang 05, S. 1: Selbständige Erwerbstätigkeit, auf Französisch'
-        it: 'Note di Friburgo sull’allegato 05, p. 1: attività indipendente'
+        it: 'Note di Friburgo sull’allegato 05, p. 1: attività indipendente, in francese'
     source: 'fr-na-guide-annexe-05-independants p. 1'
 
   - use: avs_contributions
     learnMore:
       url: 'https://www.fr.ch/document/57721#page=9'
       label:
-        en: 'Fribourg tax guide 2025, p. 9: your own AVS contributions, undefined'
+        en: 'Fribourg tax guide 2025, p. 9: your own AVS contributions, in French'
         fr: 'Instructions générales 2025, p. 9 : Vos propres cotisations AVS'
         de: 'Wegleitung Freiburg 2025, S. 9: Eigene AHV-Beiträge, auf Französisch'
-        it: 'Guida fiscale di Friburgo 2025, p. 9: i tuoi contributi AVS'
+        it: 'Guida fiscale di Friburgo 2025, p. 9: i tuoi contributi AVS, in francese'
     source: 'fr-2025-guide-instructions-generales p. 9'
 
   - use: lpp_capital

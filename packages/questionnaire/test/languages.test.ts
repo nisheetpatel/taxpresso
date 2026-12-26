@@ -74,6 +74,18 @@ describe('the questionnaires’ languages', () => {
     expect(missing).toEqual([]);
   });
 
+  it('has no word that only a program would write', () => {
+    // Fribourg's link labels once ended in "self-employment, undefined".
+    const leaked = parsed.flatMap(({ file, found }) =>
+      found.flatMap(({ path, text }) =>
+        LANGUAGES.filter((l) => /\b(undefined|NaN)\b|\[object/.test(text[l] ?? '')).map(
+          (l) => `${l} ${file} ${path.slice(1)}`,
+        ),
+      ),
+    );
+    expect(leaked).toEqual([]);
+  });
+
   it('keeps the English text’s placeholders in every language', () => {
     const differ = parsed.flatMap(({ file, found }) =>
       found.flatMap(({ path, text }) => {
