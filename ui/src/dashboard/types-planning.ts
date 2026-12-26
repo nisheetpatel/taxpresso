@@ -16,7 +16,7 @@ export interface LppPlan {
   }[];
   amountCentimes: number;
   saving?: Estimate;
-  problem?: 'over_capacity' | 'no_income' | 'no_tax';
+  problem?: 'over_capacity' | 'no_income' | 'not_computed' | 'no_tax';
   capacityUnknown: boolean;
   assumptions: string[];
   facts: Record<string, string>;
@@ -103,7 +103,9 @@ export interface PlanningState {
   tou: TouPlan;
   /** Taxed at source without TOU: 3a and buy-ins lower the tax only with TOU. */
   needsTou: boolean;
-  /** Zurich: TOU is Geneva's, and taxation at source is not supported there yet. */
+  /** Another canton, for someone taxed at source: its ordinary assessment and the last day to ask. */
+  assessment?: { term: string; deadline: string; source: string };
+  /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
   touGenevaOnly?: true;
 }
 

@@ -2,13 +2,14 @@
 // the fund allows comes from the user's pension certificate (the fund states it: LPP art. 79b
 // al. 1); the tax saved for the amount they choose is the engine run with and without it, on top
 // of the 3a they already paid. An amount above what the fund allows gets no figure.
-import { LPP_BUYIN_FACTS } from '@taxpresso/rules-ch';
+import { LPP_BUYIN_FACTS, type Text } from '@taxpresso/rules-ch';
 import {
   type Assumption,
   type Deduction,
   estimateSources,
   type HouseholdInput,
   noTaxOf,
+  notComputedWhy,
   ordinaryTaxEstimator,
   savingOf,
   type TaxEstimate,
@@ -27,7 +28,9 @@ export type LppBuyInProblem =
   | 'over_capacity'
   /** No salary known: nothing to compute the tax from. */
   | 'no_income'
-  /** The canton's tax can't be computed for the year (its rates are not published). */
+  /** An income is known, but the engine computes no tax for the household (`notComputed`). */
+  | 'not_computed'
+  /** No tax can be worked out for the household or the year: the assumption says why. */
   | 'no_tax';
 
 export interface LppBuyInResult {
@@ -37,6 +40,8 @@ export interface LppBuyInResult {
   /** Tax saved by paying them in by 31 December, on top of the 3a already paid. */
   saving?: TaxEstimate;
   problem?: LppBuyInProblem;
+  /** With 'not_computed': why, in the engine's words. */
+  notComputed?: Text[];
   /** Some amounts were given without what the fund allows: the certificate says it. */
   capacityUnknown: boolean;
   assumptions: Assumption[];
@@ -66,7 +71,12 @@ export function lppBuyInPlan(h: HouseholdInput, people: readonly LppBuyInPerson[
   const noTax = noTaxOf(h);
   if (noTax) return { ...result, problem: 'no_tax', assumptions: [noTax] };
   const estimator = ordinaryTaxEstimator(h);
-  if (!estimator) return { ...result, problem: 'no_income' };
+  if (!estimator) {
+    const notComputed = notComputedWhy(h);
+    return notComputed
+      ? { ...result, problem: 'not_computed', notComputed }
+      : { ...result, problem: 'no_income' };
+  }
   const base: Deduction[] = h.people.map((p) => ({
     person: p.person,
     kind: 'pillar3a',

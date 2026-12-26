@@ -8,7 +8,7 @@ import { AskOne } from './Ask';
 import { ck, isMessageKey, type MessageKey, t } from './i18n';
 import { tj } from './i18n-journey';
 import { pg, type PagesMessageKey } from './i18n-pages';
-import { assumptionList, day, tp } from './i18n-planning';
+import { assumptionList, day, onlyWith, tp } from './i18n-planning';
 import { ty } from './i18n-years';
 import { aboutFrancs, francs, roughFrancs } from './money';
 import type { PageProps } from './page-props';
@@ -66,7 +66,11 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const noTax = result.assumptions
     .map((a) => `assume.${a}`)
     .find((k): k is MessageKey => k.endsWith('_no_tax') && isMessageKey(k));
-  const how = assumptionList(lang, result.assumptions);
+  // The reason there is no saving is on the card already: not again under "How it works".
+  const how = assumptionList(
+    lang,
+    result.assumptions.filter((a) => !a.endsWith('_no_tax')),
+  );
   const room = (r: (typeof result.people)[number]) =>
     r.capIsMaximum
       ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes, lang) })
@@ -104,10 +108,12 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
       ) : noTax ? (
         <p class="muted small-text">{t(lang, noTax)}</p>
       ) : (
-        <p class="muted small-text">{pg(lang, 'save.needIncome')}</p>
+        <p class="muted small-text">
+          {pg(lang, result.notComputed ? 'save.notComputed' : 'save.needIncome')}
+        </p>
       )}
       {state.planning.needsTou ? (
-        <p class="banner banner-estimate">{tp(lang, 'onlyWithTou')}</p>
+        <p class="banner banner-estimate">{onlyWith(lang, state.planning)}</p>
       ) : null}
       <details class="more">
         <summary>{tj(lang, 'change')}</summary>

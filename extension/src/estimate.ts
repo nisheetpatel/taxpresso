@@ -334,6 +334,10 @@ export function estimateView(ws: Workspace, lang: UiLang) {
     ...(view.preview ? { canton: view.canton } : {}),
     taxYear: r.taxYear,
     total: r.total,
+    /** No tax for this household: why, the engine's own reasons (the tax card says them). */
+    ...(r.total === null && r.unsupported.length
+      ? { stopped: r.unsupported.map((n) => say(n, l)) }
+      : {}),
     estimate: r.estimates.length > 0,
     // The tax on pension capital, a tax of its own: its rows follow, each saying it is not in the
     // total (only when there is one).

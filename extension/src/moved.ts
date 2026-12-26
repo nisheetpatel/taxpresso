@@ -1,0 +1,33 @@
+// A year of arrival from abroad or of departure abroad, in a canton whose rules for part of a year
+// Taxpresso doesn't have (every canton but Geneva so far, ./part-year.ts): no tax and no saving is
+// shown, never a whole year's, and the reason is said (SPEC.md section 2, fail closed).
+import type { Text } from '@taxpresso/rules-ch';
+
+export type MovedKind = 'arrival' | 'departure';
+
+/** What the "did you move" answer says about the year: part of it only, or nothing. */
+export function movedKind(answer: unknown): MovedKind | undefined {
+  return answer === 'from_abroad'
+    ? 'arrival'
+    : answer === 'leaving_switzerland'
+      ? 'departure'
+      : undefined;
+}
+
+const NB = ' ';
+
+/** Why the tax isn't computed, in the languages of the dashboard. */
+export const PART_YEAR_NOT_COMPUTED: Record<MovedKind, Required<Text>> = {
+  arrival: {
+    en: 'You arrived from abroad during the year, so only part of the year is taxed here, at the rate of a full year’s income: Taxpresso doesn’t work that out for your canton yet. Your canton’s free software or a fiduciary can.',
+    fr: `Vous êtes arrivé de l’étranger en cours d’année${NB}: seule une partie de l’année est imposée ici, au taux d’un revenu annuel, et Taxpresso ne sait pas encore le calculer pour votre canton. Le logiciel gratuit de votre canton ou une fiduciaire le peuvent.`,
+    de: 'Du bist während des Jahres aus dem Ausland zugezogen. Hier wird darum nur ein Teil des Jahres besteuert, zum Satz eines ganzen Jahreseinkommens: Das rechnet Taxpresso für deinen Kanton noch nicht aus. Die kostenlose Software deines Kantons oder eine Treuhand kann es.',
+    it: 'Sei arrivato dall’estero durante l’anno: qui è tassata solo una parte dell’anno, all’aliquota di un reddito annuo, e Taxpresso non la calcola ancora per il tuo Cantone. Il software gratuito del tuo Cantone o una fiduciaria possono farlo.',
+  },
+  departure: {
+    en: 'You leave Switzerland during the year, so only part of the year is taxed here, at the rate of a full year’s income: Taxpresso doesn’t work that out for your canton yet. Your canton’s free software or a fiduciary can.',
+    fr: `Vous quittez la Suisse en cours d’année${NB}: seule une partie de l’année est imposée ici, au taux d’un revenu annuel, et Taxpresso ne sait pas encore le calculer pour votre canton. Le logiciel gratuit de votre canton ou une fiduciaire le peuvent.`,
+    de: 'Du verlässt die Schweiz während des Jahres. Hier wird darum nur ein Teil des Jahres besteuert, zum Satz eines ganzen Jahreseinkommens: Das rechnet Taxpresso für deinen Kanton noch nicht aus. Die kostenlose Software deines Kantons oder eine Treuhand kann es.',
+    it: 'Lasci la Svizzera durante l’anno: qui è tassata solo una parte dell’anno, all’aliquota di un reddito annuo, e Taxpresso non la calcola ancora per il tuo Cantone. Il software gratuito del tuo Cantone o una fiduciaria possono farlo.',
+  },
+};

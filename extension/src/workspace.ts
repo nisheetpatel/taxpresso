@@ -18,6 +18,7 @@ import {
   pillar3aPlan,
   type CantonPlan,
   type HouseholdInput,
+  type HouseholdNoTax,
   type Pillar3aResult,
 } from '@taxpresso/optimizer';
 import type {
@@ -50,6 +51,7 @@ import {
 import type { SecuritiesSummary } from '@taxpresso/intake';
 import type { CantonEntry, CantonRegistry, CantonState, LedgerContext } from './cantons.js';
 import { CURRENT_TAX_YEAR, displayPath, type Config } from './config.js';
+import { movedKind } from './moved.js';
 import { isoToday, isYearOver } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
 import {
@@ -685,14 +687,18 @@ export class Workspace {
       this.countedFacts(),
       this.activeDocuments(),
     ).input;
-    // A year of arrival or departure whose day isn't known yet: no tax at its real rate.
-    const moved = answer('profile.moved');
-    const partYear = moved === 'from_abroad' || moved === 'leaving_switzerland';
+    // No tax without the canton, nor for a year of arrival or departure whose day isn't known yet.
+    const noTax: HouseholdNoTax | undefined = !canton
+      ? 'canton_unknown_no_tax'
+      : movedKind(answer('profile.moved')) && !known?.period
+        ? 'day_unknown_no_tax'
+        : undefined;
     return {
       ...(this.engine.taxYear === 2025 || this.engine.taxYear === 2026
         ? { taxYear: this.engine.taxYear }
         : {}),
-      ...(partYear && !known?.period ? { periodUnknown: true } : {}),
+      ...(noTax ? { noTax } : {}),
+      ...(answer('profile.civil_status') === undefined ? { householdAssumed: true } : {}),
       ...(known
         ? {
             known: {
@@ -756,6 +762,9 @@ export class Workspace {
     const custody = answer('profile.children_custody');
     return {
       canton: canton.code,
+      // The canton's engine computes a whole year: nothing for a year of arrival or departure.
+      ...(movedKind(answer('profile.moved')) ? { noTax: 'part_year_no_tax' as const } : {}),
+      ...(answer('profile.civil_status') === undefined ? { householdAssumed: true } : {}),
       ...(taxYear === 2025 || taxYear === 2026 ? { taxYear } : {}),
       other: {
         plan,

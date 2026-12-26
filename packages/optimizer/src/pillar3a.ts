@@ -2,13 +2,14 @@
 // The saving is the rules engine run twice, with and without paying the room in. It is an
 // estimate: from rough figures and flat deductions only; in Zurich with the rules its documents
 // don't spell out applied as in the estimate.
-import { PILLAR3A_2026 } from '@taxpresso/rules-ch';
+import { PILLAR3A_2026, type Text } from '@taxpresso/rules-ch';
 import {
   type Assumption,
   earnedOf,
   estimateSources,
   type HouseholdInput,
   noTaxOf,
+  notComputedWhy,
   ordinaryTaxEstimator,
   type PersonInput,
   pct,
@@ -27,6 +28,8 @@ export interface PersonResult {
 export interface Pillar3aResult {
   people: PersonResult[];
   roomCentimes: number;
+  /** An income is known, but the engine computes no tax for the household: why, in its words. */
+  notComputed?: Text[];
   /** Only when at least one income is known. */
   saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
   assumptions: Assumption[];
@@ -68,7 +71,16 @@ export function pillar3aPlan(h: HouseholdInput): Pillar3aResult {
   const noTax = noTaxOf(h);
   if (noTax) assumptions.add(noTax);
   const estimator = noTax ? undefined : ordinaryTaxEstimator(h);
-  if (!estimator) return { people, roomCentimes, assumptions: [...assumptions], sources };
+  if (!estimator) {
+    const notComputed = notComputedWhy(h);
+    return {
+      people,
+      roomCentimes,
+      ...(notComputed ? { notComputed } : {}),
+      assumptions: [...assumptions],
+      sources,
+    };
+  }
   // The engine says what it assumed for this household.
   assumptions.clear();
   for (const a of estimator.assumptions) assumptions.add(a);

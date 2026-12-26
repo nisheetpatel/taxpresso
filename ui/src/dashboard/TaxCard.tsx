@@ -129,6 +129,10 @@ export function restsOn(state: State, pages: PagesFields, lang: Language): strin
   return pg(lang, 'tax.told', { facts: facts.join(', ') });
 }
 
+/** Why the canton's engine computes no tax for this household, when that is so. */
+export const stoppedBy = (state: State): string[] =>
+  state.estimate?.computed ? (state.estimate.stopped ?? []) : [];
+
 /** The big card on "Your tax". */
 export function TaxCard(p: PageProps): JSX.Element {
   const { state, pages, lang } = p;
@@ -148,6 +152,8 @@ export function TaxCard(p: PageProps): JSX.Element {
   const toRead = state.documents.filter(
     (d) => d.status === 'unknown' || d.status === 'read',
   ).length;
+  // Situations the canton's engine can't compute yet: the reason, never "add an income".
+  const stopped = stoppedBy(state);
   // The breakdown only next to a figure: never "Computed, CHF 0.00" with nothing counted.
   const breakdown = Boolean(figure && est?.computed);
   return (
@@ -196,11 +202,17 @@ export function TaxCard(p: PageProps): JSX.Element {
                 ? pg(lang, 'tax.held')
                 : toRead && !over
                   ? pg(lang, toRead === 1 ? 'tax.toReadOne' : 'tax.toRead')
-                  : est && !est.computed && est.missing.length && state.journey.hasFigures
-                    ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
-                    : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
+                  : stopped.length
+                    ? stopped.join(' ')
+                    : est && !est.computed && est.missing.length && state.journey.hasFigures
+                      ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
+                      : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
             </p>
-            {over || held ? null : toRead ? (
+            {over || held ? null : stopped.length && !toRead ? (
+              <button type="button" class="hero-link" onClick={p.openBasics}>
+                {pg(lang, 'change')}
+              </button>
+            ) : toRead ? (
               // A document waits: the assistant reads it first; a rough income is the other way.
               <div class="hero-actions">
                 <AskClaude
@@ -292,7 +304,14 @@ export function TaxStrip({
             </>
           ) : (
             <span class="strip-none">
-              {pg(lang, heldBack(state) ? 'strip.held' : 'tax.noIncome')}
+              {pg(
+                lang,
+                heldBack(state)
+                  ? 'strip.held'
+                  : stoppedBy(state).length
+                    ? 'tax.stopped'
+                    : 'tax.noIncome',
+              )}
             </span>
           )}
         </span>

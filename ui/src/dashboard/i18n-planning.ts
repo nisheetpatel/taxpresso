@@ -10,6 +10,8 @@ export const messages = {
   en: {
     saving: 'Tax you’d save, about',
     split: 'Geneva {icc} · federal {ifd}',
+    onlyWithAssessment:
+      'You’re taxed at source: this lowers your tax only with an ordinary assessment, the {term}. Unless it is compulsory for you, ask the tax office for it by {date}.',
     onlyWithTou:
       'You’re taxed at source: this lowers your tax only with ordinary taxation afterwards (TOU, taxation ordinaire ultérieure).',
     how: 'How it’s worked out',
@@ -188,6 +190,7 @@ export const messages = {
   fr: {
     saving: 'Impôt économisé, environ',
     split: 'Genève {icc} · fédéral {ifd}',
+    onlyWithAssessment: `Vous êtes imposé à la source${NB}: cela ne diminue votre impôt qu’avec une taxation ordinaire, la {term}. Sauf si elle est obligatoire pour vous, demandez-la à l’administration fiscale jusqu’au {date}.`,
     onlyWithTou: `Vous êtes imposé à la source${NB}: cela ne diminue votre impôt qu’avec une taxation ordinaire ultérieure (TOU).`,
     how: 'Comment c’est calculé',
     sources: 'Sources',
@@ -331,6 +334,8 @@ export const messages = {
   de: {
     saving: 'Steuern, die du sparst, etwa',
     split: 'Genf {icc} · Bund {ifd}',
+    onlyWithAssessment:
+      'Du bist quellenbesteuert: Das senkt deine Steuern nur mit einer ordentlichen Veranlagung, der {term}. Ist sie für dich nicht obligatorisch, beantrage sie bei der Steuerverwaltung bis zum {date}.',
     onlyWithTou:
       'Du bist quellenbesteuert: Das senkt deine Steuern nur mit einer nachträglichen ordentlichen Veranlagung (TOU, taxation ordinaire ultérieure).',
     how: 'So wird es berechnet',
@@ -513,6 +518,8 @@ export const messages = {
   it: {
     saving: 'Imposte che risparmieresti, circa',
     split: 'Ginevra {icc} · federale {ifd}',
+    onlyWithAssessment:
+      'Paghi l’imposta alla fonte: questo riduce le tue imposte solo con una tassazione ordinaria, la {term}. Se per te non è obbligatoria, chiedila all’autorità fiscale entro il {date}.',
     onlyWithTou:
       'Paghi l’imposta alla fonte: questo riduce le tue imposte solo con una tassazione ordinaria ulteriore (TOU, taxation ordinaire ultérieure).',
     how: 'Come viene calcolato',
@@ -706,6 +713,17 @@ export function tp(
   vars: Record<string, string | number> = {},
 ): string {
   return messages[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''));
+}
+
+/** Taxed at source: what a saving needs to count, by the canton's own name and with its last day. */
+export function onlyWith(
+  lang: Language,
+  planning: { assessment?: { term: string; deadline: string } },
+): string {
+  const a = planning.assessment;
+  return a
+    ? tp(lang, 'onlyWithAssessment', { term: a.term, date: day(a.deadline, lang) })
+    : tp(lang, 'onlyWithTou');
 }
 
 /** An assumption in plain words: ours first, then the 3a card's. */

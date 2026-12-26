@@ -186,6 +186,7 @@ import {
   type AgTaxResult,
 } from '@taxpresso/rules-ag';
 import { named } from './config.js';
+import { movedKind, PART_YEAR_NOT_COMPUTED } from './moved.js';
 import { movableWealth } from './wealth.js';
 
 /** A canton's name in the UI languages. */
@@ -298,8 +299,32 @@ export function sharedLedger<Cantonal extends object>(
     estimate(ctx) {
       const { input, missing, notes } = household(ctx);
       const result = input ? rules.computeReturn(input) : null;
-      return { result: result && capitalRefused(result, ctx), missing, notes };
+      return {
+        result: result && partYearRefused(capitalRefused(result, ctx), ctx),
+        missing,
+        notes,
+      };
     },
+  };
+}
+
+/**
+ * A year of arrival from abroad or of departure abroad: the engine computes a whole year's tax, so
+ * none is shown, and why (./moved.ts). Its questionnaire already says it is not supported.
+ */
+function partYearRefused(result: TaxResult, ctx: LedgerContext): TaxResult {
+  const kind = movedKind(
+    ctx.facts.find((f) => f.key === 'profile.moved' && f.status !== 'extracted')?.value,
+  );
+  if (!kind) return result;
+  return {
+    ...result,
+    icc: null,
+    ifd: null,
+    total: null,
+    notCounted: [],
+    unverifiedRules: [],
+    unsupported: [PART_YEAR_NOT_COMPUTED[kind], ...result.unsupported],
   };
 }
 
