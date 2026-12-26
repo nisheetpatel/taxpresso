@@ -332,132 +332,6 @@ a:hover {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* The receipt printer, beside the steps of How it works: the bill for one return. It stays in view
-   while the steps scroll by. */
-
-.printer {
-  margin: 0;
-  width: 100%;
-  max-width: 400px;
-  justify-self: end;
-  position: sticky;
-  top: 32px;
-  transform: rotate(1.2deg);
-}
-
-.slot {
-  position: relative;
-  z-index: 1;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--espresso);
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.35);
-}
-
-.clip {
-  margin: -9px 18px 0;
-  padding: 0 0 36px;
-  overflow: hidden;
-  filter: drop-shadow(0 16px 22px rgba(59, 36, 23, 0.16));
-}
-
-.ticket {
-  --tooth: 14px;
-  background: var(--cup);
-  padding: 34px 22px calc(28px + var(--tooth));
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth)
-      calc(var(--tooth) / 2) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
-  -webkit-mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth)
-      calc(var(--tooth) / 2) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat;
-}
-
-.t-head {
-  margin: 0;
-  text-align: center;
-  font-family: var(--font);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.t-sub {
-  margin: 2px 0 20px;
-  text-align: center;
-  color: var(--mocha);
-}
-
-.t-lines {
-  margin: 0;
-  padding: 16px 0;
-  list-style: none;
-  border-top: 1.5px dashed #d9cbbb;
-  border-bottom: 1.5px dashed #d9cbbb;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.t-lines li,
-.t-total {
-  display: flex;
-  align-items: baseline;
-}
-
-.dots {
-  flex: 1;
-  min-width: 14px;
-  margin: 0 8px;
-  border-bottom: 1.5px dotted #c9b8a6;
-  transform: translateY(-4px);
-}
-
-.st {
-  white-space: nowrap;
-}
-
-.st-ok {
-  color: #2e6a4e;
-  font-weight: 600;
-}
-
-.st-confirm {
-  color: #2d4f8c;
-  font-weight: 600;
-}
-
-.t-total {
-  margin: 16px 0 0;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.t-cup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.t-cup .tp-cup {
-  width: 20px;
-  height: 20px;
-}
-
-.t-foot {
-  margin: 22px 0 0;
-  text-align: center;
-  color: var(--mocha);
-  font-size: 12.5px;
-}
-
 /* Sections below the fold */
 
 .band {
@@ -508,275 +382,6 @@ a:hover {
   font-size: 15px;
   font-weight: 750;
   flex: none;
-}
-
-/* How it works: the steps on a coffee line, and the receipt beside them. */
-
-.how {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
-  gap: 64px;
-  align-items: start;
-}
-
-.brew {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-width: 34em;
-}
-
-.brew li {
-  position: relative;
-  padding: 5px 0 52px 64px;
-}
-
-.brew li:last-child {
-  padding-bottom: 0;
-}
-
-.brew .num {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 0;
-  margin: 0;
-  background: var(--roast-dark);
-  color: var(--milk);
-}
-
-.brew p {
-  color: var(--mocha);
-}
-
-/* The coffee line from one step's number down to the next: a track, and the coffee in it. */
-.brew li:not(:last-child)::before,
-.brew li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 17px;
-  top: 38px;
-  bottom: 0;
-  width: 4px;
-}
-
-.brew li:not(:last-child)::before {
-  background: var(--line);
-}
-
-.brew li:not(:last-child)::after {
-  background: var(--roast-dark);
-  transform-origin: top;
-}
-
-/* As you scroll, each step's line fills while that step crosses a line a little above the middle
-   of the window, and the next number lights up when the coffee reaches it. The receipt (wide
-   screens only, where it sits beside the steps) fills in step by step: the documents with the
-   questions, the deductions with the savings, the declaration and its transmission last, then the
-   cup of the total. The paper feeds out of the printer as the section comes up. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .how {
-      view-timeline: --how block;
-    }
-
-    .brew li {
-      view-timeline-axis: block;
-      view-timeline-inset: 0% 45%;
-    }
-
-    .brew li:nth-child(1) {
-      view-timeline-name: --step-1;
-    }
-
-    .brew li:nth-child(2) {
-      view-timeline-name: --step-2;
-    }
-
-    .brew li:nth-child(3) {
-      view-timeline-name: --step-3;
-    }
-
-    .brew li:not(:last-child)::after {
-      animation: brew-fill linear both;
-      animation-range: entry 0% entry 100%;
-    }
-
-    .brew .num {
-      animation: brew-lit linear both;
-      animation-range: entry 0% entry 6%;
-    }
-
-    .brew li:nth-child(1)::after,
-    .brew li:nth-child(1) .num {
-      animation-timeline: --step-1;
-    }
-
-    .brew li:nth-child(2)::after,
-    .brew li:nth-child(2) .num {
-      animation-timeline: --step-2;
-    }
-
-    .brew li:nth-child(3) .num {
-      animation-timeline: --step-3;
-    }
-
-    .ticket {
-      animation: brew-feed linear both;
-      animation-timeline: --how;
-      animation-range: entry 15% entry 55%;
-    }
-  }
-}
-
-@supports (animation-timeline: view()) and (timeline-scope: none) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
-    .how {
-      timeline-scope: --step-1, --step-2, --step-3;
-    }
-
-    .t-lines .st {
-      position: relative;
-      display: inline-block;
-      animation: brew-status linear both;
-    }
-
-    .t-lines .st::before {
-      content: '…';
-      position: absolute;
-      right: 0;
-      color: #b8a999;
-      font-weight: 400;
-      animation: brew-wait linear both;
-    }
-
-    .t-s1 .st,
-    .t-s1 .st::before {
-      animation-timeline: --step-1;
-    }
-
-    .t-s2 .st,
-    .t-s2 .st::before {
-      animation-timeline: --step-2;
-    }
-
-    .t-s3 .st,
-    .t-s3 .st::before {
-      animation-timeline: --step-3;
-    }
-
-    .t-lines li:nth-child(1) .st,
-    .t-lines li:nth-child(1) .st::before {
-      animation-range: entry 10% entry 22%;
-    }
-
-    .t-lines li:nth-child(2) .st,
-    .t-lines li:nth-child(2) .st::before {
-      animation-range: entry 30% entry 42%;
-    }
-
-    .t-lines li:nth-child(3) .st,
-    .t-lines li:nth-child(3) .st::before {
-      animation-range: entry 50% entry 62%;
-    }
-
-    .t-lines li:nth-child(4) .st,
-    .t-lines li:nth-child(4) .st::before {
-      animation-range: entry 70% entry 82%;
-    }
-
-    .t-lines li:nth-child(5) .st,
-    .t-lines li:nth-child(5) .st::before {
-      animation-range: entry 35% entry 55%;
-    }
-
-    .t-lines li:nth-child(6) .st,
-    .t-lines li:nth-child(6) .st::before {
-      animation-range: entry 5% entry 20%;
-    }
-
-    .t-lines li:nth-child(7) .st,
-    .t-lines li:nth-child(7) .st::before {
-      animation-range: entry 25% entry 40%;
-    }
-
-    .t-total .tp-coffee {
-      animation: brew-pour linear both;
-      animation-timeline: --step-3;
-      animation-range: entry 45% entry 65%;
-    }
-
-    .t-total .tp-check {
-      stroke-dasharray: 100 110;
-      animation: brew-check linear both;
-      animation-timeline: --step-3;
-      animation-range: entry 65% entry 85%;
-    }
-  }
-}
-
-@keyframes brew-fill {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes brew-lit {
-  from {
-    background: var(--foam);
-    color: var(--mocha);
-    box-shadow: inset 0 0 0 2px var(--line);
-  }
-  to {
-    background: var(--roast-dark);
-    color: var(--milk);
-    box-shadow: inset 0 0 0 2px var(--roast-dark);
-  }
-}
-
-@keyframes brew-feed {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes brew-status {
-  from {
-    color: transparent;
-  }
-}
-
-@keyframes brew-wait {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes brew-pour {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes brew-check {
-  from {
-    stroke-dashoffset: 101;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 /* Principles: cups of latte art on a roast counter. The first leads, with a big cup; the art turns
@@ -982,6 +587,15 @@ a:hover {
   height: 18px;
   fill: var(--crema);
   stroke: var(--crema);
+}
+
+/* A dotted leader between two words. */
+.dots {
+  flex: 1;
+  min-width: 14px;
+  margin: 0 8px;
+  border-bottom: 1.5px dotted #c9b8a6;
+  transform: translateY(-4px);
 }
 
 /* The tip menu: a café menu board, the one card left on the page. */
@@ -2591,26 +2205,16 @@ a:hover {
   .top-start {
     margin-left: auto;
   }
-  /* The receipt comes after the steps, lined up with their text: the bill at the end of the line. */
-  .printer {
-    justify-self: start;
-    position: static;
-    margin-left: 64px;
-  }
   .cups,
   .help-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .how,
   .faq,
   .fine-box,
   .free-grid,
   .needs,
   .start-hero {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .how {
-    gap: 56px;
   }
   .free-grid {
     gap: 40px;

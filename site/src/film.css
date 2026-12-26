@@ -1,0 +1,1029 @@
+/* The tutorial (film.ts): eight posters on one timeline. Sizes are in cqw, hundredths of the film's
+   width, so it scales as a whole. Every animation starts at its scene's --at plus its own delay; they
+   are paused until film.js drives them, and run by themselves where scripts are off. */
+
+.film-wrap {
+  --butter: #f8c640;
+  --blush: #f5b5a6;
+  --pistachio: #bcd59a;
+  --tomato: #e5472e;
+  --sky: #a6d0ea;
+  --forest: #1f5a46;
+  --ink: #2a170e;
+  --paper: #fbf6ee;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.film {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.film .f-stage {
+  cursor: pointer;
+}
+
+.film:fullscreen {
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  aspect-ratio: auto;
+}
+
+.f-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.film:fullscreen .f-stage {
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.film :is(.f-scene, .f-scene *) {
+  animation-play-state: paused;
+}
+
+@media (scripting: none) {
+  .film :is(.f-scene, .f-scene *) {
+    animation-play-state: running;
+  }
+}
+
+.f-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+/* A scene opens like a cup seen from above: a circle that grows from the last thing that happened. */
+.f-scene:not(:first-child) {
+  animation: f-open 0.9s var(--at) cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+
+@keyframes f-open {
+  from {
+    clip-path: circle(0 at var(--from, 72% 52%));
+  }
+  to {
+    clip-path: circle(125cqw at var(--from, 72% 52%));
+  }
+}
+
+.f-s-title {
+  --ground: var(--butter);
+}
+.f-s-install {
+  --ground: var(--blush);
+}
+.f-s-say {
+  --ground: var(--pistachio);
+  --from: 78% 69%;
+}
+.f-s-answer {
+  --ground: var(--tomato);
+  --from: 88% 57%;
+}
+.f-s-documents {
+  --ground: var(--sky);
+  --from: 80% 80%;
+}
+.f-s-tax {
+  --ground: #5a3422;
+  --from: 87% 80%;
+}
+.f-s-less {
+  --ground: var(--forest);
+  --from: 74% 37%;
+}
+.f-s-file {
+  --ground: var(--butter);
+  --from: 72% 66%;
+}
+.f-s-end {
+  --ground: var(--tomato);
+  --from: 72% 82%;
+}
+
+.f-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.f-shade {
+  fill: rgb(42 23 14 / 0.16);
+}
+
+/* Only what moves turns and grows around itself; the drawings keep the poster's own coordinates. */
+.f-art [class^='f-'] {
+  transform-box: fill-box;
+}
+
+/* Words. One idea each, as large as the poster allows. */
+.f-title,
+.f-cap,
+.f-end {
+  position: absolute;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.f-title {
+  left: 6cqw;
+  top: 50%;
+  width: 46cqw;
+  font-size: 6.6cqw;
+  transform: translateY(-50%);
+}
+
+.f-cap {
+  left: 5.6cqw;
+  top: 5.4cqw;
+  width: 44cqw;
+  font-size: 5.6cqw;
+  z-index: 1;
+  animation: f-rise 0.6s calc(var(--at) + 0.45s) var(--ease) both;
+}
+
+.f-whole {
+  white-space: nowrap;
+}
+
+.f-num {
+  display: grid;
+  place-items: center;
+  width: 4.6cqw;
+  height: 4.6cqw;
+  margin-bottom: 1.8cqw;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 2.5cqw;
+  letter-spacing: 0;
+}
+
+:is(.f-s-answer, .f-s-tax, .f-s-less, .f-s-end) {
+  color: var(--paper);
+}
+
+:is(.f-s-answer, .f-s-tax, .f-s-less) .f-num {
+  background: var(--paper);
+}
+
+@keyframes f-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.6cqw);
+  }
+}
+
+@keyframes f-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes f-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes f-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The cup: it spins in, the coffee rises, the check is drawn. */
+.f-in-cup {
+  transform-origin: center;
+  animation: f-spin 1.1s calc(var(--at) + 0.1s) var(--ease) both;
+}
+
+@keyframes f-spin {
+  from {
+    transform: translateX(900px) rotate(200deg);
+  }
+}
+
+.f-coffee {
+  transform-origin: center;
+  animation: f-fill 0.9s calc(var(--at) + 0.9s) var(--ease) both;
+}
+
+@keyframes f-fill {
+  from {
+    transform: scale(0);
+  }
+}
+
+.f-check {
+  fill: none;
+  stroke: #d7a86e;
+  stroke-width: 52;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  animation: f-draw 0.5s calc(var(--at) + 1.7s) var(--ease) both;
+}
+
+@keyframes f-draw {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+/* 1. Install: the file is a bag of coffee. */
+.f-bag {
+  transform-origin: 50% 100%;
+  animation:
+    f-drop 0.8s calc(var(--at) + 0.7s) var(--ease) both,
+    f-aside 0.7s calc(var(--at) + 3s) var(--ease) forwards;
+}
+
+@keyframes f-drop {
+  0% {
+    transform: translateY(-1100px) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  62% {
+    transform: scale(1.08, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes f-aside {
+  to {
+    transform: translate(-300px, 60px) rotate(-9deg) scale(0.8);
+  }
+}
+
+.f-file {
+  font: 700 37px var(--mono);
+  letter-spacing: -0.05em;
+  fill: #2a170e;
+}
+
+.f-click {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  transform-origin: center;
+  animation: f-ring 0.45s calc(var(--at) + var(--when)) var(--ease) both;
+}
+
+@keyframes f-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.f-click-1 {
+  --when: 2.45s;
+}
+.f-click-2 {
+  --when: 2.7s;
+}
+.f-click-3 {
+  --when: 4.95s;
+}
+
+.f-window {
+  position: absolute;
+  left: 58cqw;
+  top: 15cqw;
+  width: 35cqw;
+  border-radius: 1.6cqw;
+  background: #fff;
+  box-shadow: 1.6cqw 1.8cqw 0 rgb(42 23 14 / 0.16);
+  transform-origin: 20% 90%;
+  animation: f-pop 0.55s calc(var(--at) + 3.05s) var(--ease) both;
+}
+
+.f-bar {
+  display: flex;
+  gap: 0.7cqw;
+  padding: 1.2cqw 1.4cqw;
+  border-bottom: 1px solid #eadccb;
+}
+
+.f-bar b {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: #eadccb;
+}
+
+.f-app {
+  display: grid;
+  justify-items: center;
+  gap: 3.4cqw;
+  padding: 5.2cqw 3cqw 4.4cqw;
+}
+
+.f-app .tp-word {
+  font-size: 5cqw;
+}
+
+.f-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 17cqw;
+  padding: 0 2cqw;
+  height: 5.4cqw;
+  border-radius: 1.2cqw;
+  background: #5a3422;
+  color: #fff;
+  font-size: 2.1cqw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.f-app .f-button {
+  animation: f-done 0.35s calc(var(--at) + 5.3s) var(--ease) both;
+}
+
+.f-button span {
+  grid-area: 1 / 1;
+}
+
+.f-app .f-b1 {
+  animation: f-out 0.2s calc(var(--at) + 5.25s) var(--ease) both;
+}
+
+.f-app .f-b2 {
+  animation: f-in 0.25s calc(var(--at) + 5.35s) var(--ease) both;
+}
+
+@keyframes f-done {
+  0% {
+    background: #5a3422;
+    transform: scale(0.94);
+  }
+  100% {
+    background: #1f5a46;
+  }
+}
+
+.f-point-1 {
+  animation: f-point-1 5s calc(var(--at) + 1.3s) ease-in-out both;
+}
+
+@keyframes f-point-1 {
+  0% {
+    transform: translate(1980px, 1100px);
+  }
+  20%,
+  44% {
+    transform: translate(1440px, 740px);
+  }
+  68%,
+  84% {
+    transform: translate(1470px, 690px);
+  }
+  100% {
+    transform: translate(1700px, 940px);
+  }
+}
+
+/* 2. Say it. */
+.f-field {
+  position: absolute;
+  left: 5.6cqw;
+  right: 5.6cqw;
+  top: 31.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  height: 11.5cqw;
+  padding: 0 2cqw 0 3.6cqw;
+  border-radius: 5.75cqw;
+  background: #fff;
+  box-shadow: 1.4cqw 1.6cqw 0 rgb(42 23 14 / 0.16);
+  animation: f-rise 0.6s calc(var(--at) + 0.7s) var(--ease) both;
+}
+
+.f-typed {
+  font-size: 3.3cqw;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  white-space: pre;
+}
+
+.f-typed-long {
+  font-size: 2.9cqw;
+}
+
+.f-typed i {
+  font-style: normal;
+  animation: f-in 0.01s calc(var(--at) + 1.3s + var(--n) * 0.045s) var(--ease) both;
+}
+
+.f-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 7.8cqw;
+  height: 7.8cqw;
+  border-radius: 50%;
+  background: var(--tomato);
+  color: #fff;
+  animation: f-press 0.7s calc(var(--at) + 3.7s) var(--ease) both;
+}
+
+.f-send svg {
+  width: 4cqw;
+}
+
+@keyframes f-press {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(0.8);
+  }
+  70% {
+    transform: scale(1.14);
+  }
+}
+
+.f-aloud {
+  position: absolute;
+  left: 9.2cqw;
+  top: 46.4cqw;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  margin: 0;
+  font-size: 2.3cqw;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  animation: f-rise 0.5s calc(var(--at) + 3.9s) var(--ease) both;
+}
+
+.f-aloud svg {
+  width: 3cqw;
+}
+
+/* 3. Answer: every answer drops a sugar cube, and the cup fills. */
+.f-chat {
+  position: absolute;
+  left: 48cqw;
+  right: 5.6cqw;
+  top: 5.4cqw;
+  display: grid;
+  gap: 1.7cqw;
+}
+
+.f-turn {
+  display: grid;
+  gap: 1cqw;
+}
+
+.f-chat p {
+  margin: 0;
+  width: fit-content;
+  max-width: 44cqw;
+  padding: 1.5cqw 2.3cqw;
+  border-radius: 2.4cqw;
+  font-size: 2.5cqw;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.f-q {
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom-left-radius: 0.5cqw !important;
+  transform-origin: 0 100%;
+  animation: f-pop 0.4s calc(var(--at) + 0.8s + var(--i) * 2s) var(--ease) both;
+}
+
+.f-chat .f-a {
+  justify-self: end;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom-right-radius: 0.5cqw;
+  transform-origin: 100% 100%;
+  animation: f-pop 0.4s calc(var(--at) + 1.8s + var(--i) * 2s) var(--ease) both;
+}
+
+.f-level {
+  animation: f-level 6s calc(var(--at) + 1.9s) cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+@keyframes f-level {
+  0% {
+    transform: translateY(330px);
+  }
+  12%,
+  33% {
+    transform: translateY(220px);
+  }
+  45%,
+  67% {
+    transform: translateY(110px);
+  }
+  79% {
+    transform: none;
+  }
+}
+
+.f-cube {
+  transform-origin: center;
+  animation: f-cube 0.7s calc(var(--at) + var(--when)) cubic-bezier(0.5, 0, 0.9, 0.7) both;
+}
+
+.f-cube-1 {
+  --when: 1.8s;
+}
+.f-cube-2 {
+  --when: 3.8s;
+}
+.f-cube-3 {
+  --when: 5.8s;
+}
+
+@keyframes f-cube {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px) rotate(-50deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(330px) rotate(35deg);
+  }
+}
+
+/* 4. Documents: they fall into the folder. */
+.f-label {
+  font: 700 30px var(--font);
+  letter-spacing: -0.03em;
+  fill: #2a170e;
+}
+
+.f-folder-name {
+  font: 800 74px var(--font);
+  letter-spacing: -0.05em;
+  fill: #2a170e;
+}
+
+.f-paper {
+  transform-origin: center;
+  animation: f-fall 0.95s calc(var(--at) + var(--when)) cubic-bezier(0.3, 0.1, 0.3, 1.2) both;
+}
+
+.f-paper-1 {
+  --when: 0.9s;
+  --tilt: -26deg;
+  --up: -290px;
+}
+.f-paper-2 {
+  --when: 1.8s;
+  --tilt: 22deg;
+  --up: -180px;
+}
+.f-paper-3 {
+  --when: 2.7s;
+  --tilt: -18deg;
+  --up: -70px;
+}
+
+@keyframes f-fall {
+  from {
+    transform: translateY(-1000px) rotate(var(--tilt));
+  }
+  to {
+    transform: translateY(var(--up)) rotate(calc(var(--tilt) / 9));
+  }
+}
+
+.f-badge {
+  transform-origin: center;
+  animation: f-pop 0.5s calc(var(--at) + 3.9s) var(--ease) both;
+}
+
+/* 5 and 6. The real dashboard, and a loupe that reads it. */
+.f-screen {
+  position: absolute;
+  left: 57cqw;
+  top: 5cqw;
+  width: 34cqw;
+  height: 60cqw;
+  overflow: hidden;
+  border-radius: 2cqw;
+  background: #f6f0e8;
+  box-shadow: 1.6cqw 1.8cqw 0 rgb(0 0 0 / 0.22);
+  animation: f-screen 0.9s calc(var(--at) + 0.4s) var(--ease) both;
+}
+
+.f-screen img,
+.f-lens img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+@keyframes f-screen {
+  from {
+    transform: translateY(60cqw) rotate(6deg);
+  }
+}
+
+.f-lens {
+  position: absolute;
+  left: 27cqw;
+  top: 19.4cqw;
+  width: 36cqw;
+  height: 36cqw;
+  overflow: hidden;
+  border: 1.3cqw solid var(--butter);
+  border-radius: 50%;
+  background: #fcf8f4;
+  animation:
+    f-pop 0.5s calc(var(--at) + 1.6s) var(--ease) both,
+    f-lens 1.1s calc(var(--at) + 4s) cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+.f-lens img {
+  width: 56cqw;
+  transform: translate(-10.7cqw, -12.4cqw);
+  animation: f-lens-in 1.1s calc(var(--at) + 4s) cubic-bezier(0.5, 0, 0.2, 1) forwards;
+}
+
+@keyframes f-lens {
+  to {
+    transform: translate(3cqw, 0);
+  }
+}
+
+@keyframes f-lens-in {
+  to {
+    transform: translate(-4.4cqw, -58.6cqw);
+  }
+}
+
+.f-yes {
+  transform-origin: center;
+  animation: f-pop 0.4s calc(var(--at) + 5.6s) var(--ease) both;
+}
+
+.f-coin {
+  animation: f-coin 0.5s calc(var(--at) + 0.9s + var(--i) * 0.38s) cubic-bezier(0.5, 0, 0.8, 0.6)
+    both;
+}
+
+@keyframes f-coin {
+  0% {
+    opacity: 0;
+    transform: translateY(-700px);
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+/* 7. File: Claude fills in the form, you send it. */
+.f-form {
+  transform-origin: center;
+  animation:
+    f-form 0.8s calc(var(--at) + 0.4s) var(--ease) both,
+    f-fold 0.6s calc(var(--at) + 7.35s) var(--ease) forwards;
+}
+
+@keyframes f-form {
+  from {
+    transform: translateY(1100px) rotate(7deg);
+  }
+}
+
+@keyframes f-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.3) rotate(-8deg);
+  }
+}
+
+.f-value {
+  transform-origin: 0 50%;
+  animation: f-write 0.35s calc(var(--at) + 1.75s + var(--i) * 0.62s) var(--ease) both;
+}
+
+@keyframes f-write {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+.f-tag {
+  font: 750 34px var(--font);
+  letter-spacing: -0.02em;
+  fill: #fff;
+}
+
+.f-robot {
+  animation: f-robot 4.6s calc(var(--at) + 1.1s) ease-in-out both;
+}
+
+@keyframes f-robot {
+  0% {
+    transform: translate(1980px, 200px);
+  }
+  12% {
+    transform: translate(1540px, 312px);
+  }
+  27% {
+    transform: translate(1510px, 416px);
+  }
+  41% {
+    transform: translate(1560px, 520px);
+  }
+  54% {
+    transform: translate(1490px, 624px);
+  }
+  68%,
+  78% {
+    transform: translate(1530px, 728px);
+  }
+  100% {
+    transform: translate(2000px, 640px);
+  }
+}
+
+.f-button-send {
+  position: absolute;
+  left: 65.2cqw;
+  top: 42cqw;
+  background: var(--tomato);
+  animation:
+    f-pop 0.4s calc(var(--at) + 5s) var(--ease) both,
+    f-sent 0.4s calc(var(--at) + 7.1s) var(--ease) forwards;
+}
+
+@keyframes f-sent {
+  0% {
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.f-human {
+  animation: f-human 3.4s calc(var(--at) + 5.1s) ease-in-out both;
+}
+
+@keyframes f-human {
+  0% {
+    transform: translate(1980px, 1120px);
+  }
+  38%,
+  66% {
+    transform: translate(1450px, 868px);
+  }
+  100% {
+    transform: translate(1980px, 1120px);
+  }
+}
+
+.f-click-4 {
+  --when: 6.85s;
+  stroke: #2a170e;
+}
+
+.f-letter {
+  transform-origin: center;
+  animation: f-letter 1.9s calc(var(--at) + 7.4s) cubic-bezier(0.6, 0, 0.6, 1) both;
+}
+
+@keyframes f-letter {
+  0% {
+    opacity: 0;
+    transform: translate(1450px, 560px) scale(0.3) rotate(-8deg);
+  }
+  25%,
+  48% {
+    opacity: 1;
+    transform: translate(1450px, 540px) scale(1.25) rotate(-4deg);
+  }
+  100% {
+    transform: translate(2300px, -260px) scale(1.1) rotate(16deg);
+  }
+}
+
+/* The end. */
+.f-end {
+  left: 0;
+  right: 0;
+  bottom: 5cqw;
+  text-align: center;
+  font-size: 5.4cqw;
+  animation: f-rise 0.6s calc(var(--at) + 1.2s) var(--ease) both;
+}
+
+.f-end span {
+  display: block;
+  margin-top: 1.4cqw;
+  font-size: 2.4cqw;
+  letter-spacing: -0.02em;
+}
+
+/* The player. */
+.film:focus-visible {
+  outline-offset: 5px;
+}
+
+.f-play {
+  position: absolute;
+  right: 4cqw;
+  bottom: 4cqw;
+  width: clamp(56px, 9cqw, 116px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.f-play:hover {
+  transform: scale(1.08);
+}
+
+.f-play svg {
+  display: block;
+  width: 100%;
+}
+
+.f-controls {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.f-play[hidden],
+.f-controls[hidden],
+.f-steps[hidden] {
+  display: none;
+}
+
+.film:is(:hover, :focus-within, .is-paused) .f-controls {
+  opacity: 1;
+}
+
+.f-controls button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+
+.f-controls svg {
+  width: 22px;
+  fill: currentColor;
+}
+
+.film.is-paused .f-i-pause,
+.film:not(.is-paused) .f-i-play {
+  display: none;
+}
+
+.f-seek {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.f-steps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-steps button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 6px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 650 16px/1.15 var(--font);
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.f-step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: 14px;
+}
+
+.f-steps .is-on .f-step-n {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.f-steps i {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--tomato) 0 0) 0 / calc(var(--done, 0) * 100%) 100% no-repeat
+    rgb(42 23 14 / 0.14);
+}
+
+.film-wrap .f-note {
+  margin: 14px 6px 0;
+  font-size: 14px;
+  color: var(--mocha);
+}
+
+@media (max-width: 860px) {
+  .film {
+    border-radius: 16px;
+  }
+  /* The steps below do its work, and it would cover the words. */
+  .f-seek {
+    visibility: hidden;
+  }
+  .f-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

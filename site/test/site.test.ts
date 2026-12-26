@@ -32,6 +32,8 @@ import {
   SOURCE_URL,
   startPath,
 } from '../src/content.ts';
+import { FILM_SECONDS, filmCss, SCENES, screenPath, SCREENS_DIR, STEP_IDS } from '../src/film.ts';
+import { FILM_COPY } from '../src/film-copy.ts';
 import { GENEVA_IDS, geneva, genevaPath } from '../src/geneva.ts';
 import {
   type Citation,
@@ -83,8 +85,12 @@ const strings = (v: unknown): string[] =>
         ? Object.values(v).flatMap(strings)
         : [];
 
-/** The only scripts allowed are JSON-LD data blocks, which browsers never run. */
-const RUNNABLE_SCRIPT = /<script(?![^>]*\btype="application\/ld\+json")/i;
+/** The visit counter, on every page, and the tutorial's player, on the home page: nothing else may
+ * run. JSON-LD data blocks are scripts by name only, browsers never run them. */
+const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
+const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
+const RUNNABLE_SCRIPT =
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -301,19 +307,48 @@ describe('landing page', () => {
     }
   });
 
-  it('ties every line of the receipt to a step of How it works', () => {
+  it('shows the tutorial on the home page: seven steps, in words, with buttons and the sentence to say', () => {
     for (const { lang } of LANGS) {
-      const ticket = /<ul class="t-lines">([\s\S]*?)<\/ul>/.exec(render(lang))?.[1] ?? '';
-      const steps = [...ticket.matchAll(/<li class="t-s(\d)">/g)].map((m) => Number(m[1]));
-      expect(steps, lang).toHaveLength(copy[lang].ticket.lines.length);
-      expect(steps, lang).toEqual([...steps].sort());
-      expect(new Set(steps), lang).toEqual(new Set([1, 2, 3]));
-      expect(copy[lang].how.steps, lang).toHaveLength(3);
+      const html = render(lang);
+      const t = FILM_COPY[lang];
+      expect(shape(t), lang).toEqual(shape(FILM_COPY.en));
+      for (const s of strings(t)) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      const film = html.slice(
+        html.indexOf('<div class="film-wrap">'),
+        html.indexOf('id="principles"'),
+      );
+      expect(film.match(/<button type="button" data-at="/g), lang).toHaveLength(STEP_IDS.length);
+      // Someone who can't see it reads the steps, and what to tell Claude: the same words as on the
+      // Get started page. The drawings are hidden from a screen reader.
+      const read = /<ol class="sr-only">([\s\S]*?)<\/ol>/.exec(film)![1]!;
+      expect(read.match(/<li>/g), lang).toHaveLength(STEP_IDS.length);
+      expect(read, lang).toContain(copy[lang].start.prompt);
+      expect(film, lang).toContain('<div class="f-stage" aria-hidden="true">');
+      // It is typed on screen letter by letter.
+      const typed = /<span class="f-typed[^>]*>(.*?)<\/span>/.exec(film)![1]!;
+      expect(typed.replace(/<\/?i>/g, ''), lang).toBe(copy[lang].start.prompt);
+      expect(html, lang).toMatch(PLAYER);
     }
   });
 
+  it('plays the tutorial in under a minute, each scene on the timeline', () => {
+    expect(FILM_SECONDS).toBeLessThanOrEqual(60);
+    for (const [id] of SCENES)
+      expect(filmCss()).toMatch(new RegExp(`\\.f-s-${id}\\{--at:[\\d.]+s\\}`));
+  });
+
+  it('has the tutorial\u2019s pictures of the dashboard, in every language it shows', () => {
+    for (const { lang } of LANGS)
+      for (const id of ['tax', 'less'] as const) {
+        const src = screenPath(id, lang);
+        expect(render(lang), lang).toContain(`src="${src}"`);
+        const file = path.join(here, '..', '..', SCREENS_DIR, path.basename(src));
+        expect(existsSync(file), file).toBe(true);
+      }
+  });
+
   it('styles load nothing from elsewhere', async () => {
-    for (const file of ['styles.css', 'hero.css']) {
+    for (const file of ['styles.css', 'hero.css', 'film.css']) {
       const css = await readFile(path.join(here, '..', 'src', file), 'utf8');
       for (const re of REMOTE_LOAD) expect(css, file).not.toMatch(re);
     }
@@ -463,6 +498,8 @@ describe('privacy policy', () => {
     for (const { lang } of LANGS) {
       expect(shape(privacy[lang]), lang).toEqual(shape(privacy.fr));
       for (const s of strings(privacy[lang])) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      // Every page counts visits (COUNTER): the policy says with what.
+      expect(strings(privacy[lang]).join(' '), lang).toContain('Vercel Web Analytics');
     }
   });
 
@@ -870,7 +907,7 @@ describe('search', () => {
         expect(body).not.toContain('<');
   });
 
-  it('keeps the JSON-LD blocks allowed by the CSP: data, never run, script-src stays none', async () => {
+  it('runs only its own two scripts, and lets nothing load from or talk to another site', async () => {
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { headers: { headers: { key: string; value: string }[] }[] };
@@ -878,7 +915,16 @@ describe('search', () => {
       .flatMap((h) => h.headers)
       .find((h) => h.key === 'Content-Security-Policy')!.value;
     expect(csp).toContain("default-src 'none'");
-    expect(csp).not.toMatch(/script-src/);
-    for (const { html } of pages) expect(html).not.toMatch(RUNNABLE_SCRIPT);
+    expect(csp).toContain("script-src 'self';");
+    expect(csp).toContain("connect-src 'self';");
+    expect(csp).not.toMatch(/unsafe|https?:/);
+    for (const { path: p, html } of pages) {
+      expect(html, p).not.toMatch(RUNNABLE_SCRIPT);
+      expect(html.split(COUNTER), p).toHaveLength(2);
+      // The policy blocks style attributes and inline handlers: none may be written.
+      expect(html, p).not.toMatch(/<[^>]*\s(?:style|on\w+)="/);
+      // Only the home page has the player.
+      expect(PLAYER.test(html), p).toBe(LANGS.some((l) => l.path === p));
+    }
   });
 });

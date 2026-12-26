@@ -9,7 +9,7 @@ import { SOURCE_URL, type Lang } from './content.ts';
 import { frenchSpacing, type Section } from './guides.ts';
 
 /** The day this policy last changed (YYYY-MM-DD), shown at the top of the page. */
-export const PRIVACY_UPDATED = '2026-11-27';
+export const PRIVACY_UPDATED = '2026-12-26';
 
 /** Anthropic's privacy policy, for what happens in Claude. */
 const ANTHROPIC_PRIVACY = 'https://www.anthropic.com/legal/privacy';
@@ -77,7 +77,8 @@ const fr: PrivacyCopy = frenchSpacing({
       h: 'Ce site',
       p: [],
       list: [
-        'Pas de cookies, pas de statistiques, pas de traceurs.',
+        'Pas de cookies, et pas de traceurs publicitaires.',
+        'Nous comptons les visites avec Vercel Web Analytics, pour savoir quelles pages sont utiles : la page, le site d’où vous venez, votre pays, votre région et votre ville, le type d’appareil et le navigateur. Cet outil ne dépose aucun cookie et ne vous identifie pas : un code tiré de la requête distingue une visite d’une autre, et il est supprimé après 24 heures.',
         'Le seul formulaire est l’avis facultatif du menu des pourboires : ce que vous écrivez et le prénom que vous choisissez nous sont envoyés et gardés en privé, dans notre base de données (Upstash, reliée à notre hébergeur Vercel). Nous ne le citons que si vous avez coché la case. Votre adresse IP n’est pas enregistrée avec l’avis.',
         'Les polices et les styles viennent de ce site : rien ne se charge depuis un autre.',
         'Vercel, qui héberge ce site, peut garder les journaux de serveur habituels, comme les adresses IP et les pages demandées, comme tout hébergeur.',
@@ -146,7 +147,8 @@ const en: PrivacyCopy = {
       h: 'This website',
       p: [],
       list: [
-        'No cookies, no analytics and no trackers.',
+        'No cookies, and no advertising trackers.',
+        'We count visits with Vercel Web Analytics, to see which pages help: the page, the site you came from, your country, region and city, the type of device and the browser. It sets no cookie and doesn’t identify you: a code made from the request tells one visit from another, and is discarded after 24 hours.',
         'The only form is the optional review in the tip menu: what you write and the name you choose are sent to us and kept privately, in our database (Upstash, connected to our host Vercel). We quote it only if you ticked the box. Your IP address isn’t stored with the review.',
         'Fonts and styles come from this site: nothing loads from another one.',
         'Vercel, which hosts this site, may keep the usual server logs, such as IP addresses and the pages requested, as any web host does.',
@@ -215,7 +217,8 @@ const de: PrivacyCopy = {
       h: 'Diese Website',
       p: [],
       list: [
-        'Keine Cookies, keine Statistiken und keine Tracker.',
+        'Keine Cookies und keine Werbetracker.',
+        'Wir zählen die Besuche mit Vercel Web Analytics, um zu sehen, welche Seiten helfen: die Seite, die Website, von der du kommst, dein Land, deine Region und deine Stadt, die Art des Geräts und den Browser. Es setzt kein Cookie und identifiziert dich nicht: Ein Code aus der Anfrage unterscheidet einen Besuch vom anderen und wird nach 24 Stunden gelöscht.',
         'Das einzige Formular ist die freiwillige Bewertung auf der Trinkgeldkarte: Was du schreibst und der Name, den du wählst, kommen zu uns und bleiben privat, in unserer Datenbank (Upstash, verbunden mit unserem Hoster Vercel). Wir zitieren sie nur, wenn du das Kästchen angekreuzt hast. Deine IP-Adresse wird nicht mit der Bewertung gespeichert.',
         'Schriften und Styles kommen von dieser Website: Nichts wird von einer anderen geladen.',
         'Vercel, das diese Website hostet, kann die üblichen Server-Logs speichern, etwa IP-Adressen und die aufgerufenen Seiten, wie jeder Webhoster.',
@@ -284,7 +287,8 @@ const it: PrivacyCopy = {
       h: 'Questo sito',
       p: [],
       list: [
-        'Niente cookie, statistiche o tracker.',
+        'Niente cookie e niente tracker pubblicitari.',
+        'Contiamo le visite con Vercel Web Analytics, per capire quali pagine sono utili: la pagina, il sito da cui arrivi, il tuo paese, la regione e la città, il tipo di dispositivo e il browser. Non usa cookie e non ti identifica: un codice ricavato dalla richiesta distingue una visita dall’altra e viene eliminato dopo 24 ore.',
         'L’unico modulo è la recensione facoltativa nel menu delle mance: quello che scrivi e il nome che scegli arrivano a noi e restano privati, nel nostro database (Upstash, collegato al nostro hosting Vercel). La citiamo solo se hai spuntato la casella. Il tuo indirizzo IP non viene salvato con la recensione.',
         'Font e stili arrivano da questo sito: nulla viene caricato da altri siti.',
         'Vercel, che ospita questo sito, può conservare i normali log del server, come gli indirizzi IP e le pagine richieste, come ogni hosting.',
@@ -353,7 +357,8 @@ const es: PrivacyCopy = {
       h: 'Este sitio',
       p: [],
       list: [
-        'Sin cookies, sin estadísticas y sin rastreadores.',
+        'Sin cookies y sin rastreadores publicitarios.',
+        'Contamos las visitas con Vercel Web Analytics, para saber qué páginas son útiles: la página, el sitio del que vienes, tu país, tu región y tu ciudad, el tipo de dispositivo y el navegador. No usa cookies y no te identifica: un código creado a partir de la petición distingue una visita de otra y se elimina a las 24 horas.',
         'El único formulario es la reseña opcional del menú de propinas: lo que escribes y el nombre que eliges nos llegan y se guardan en privado, en nuestra base de datos (Upstash, conectada a nuestro alojamiento Vercel). Solo la citamos si marcaste la casilla. Tu dirección IP no se guarda con la reseña.',
         'Las fuentes y los estilos vienen de este sitio: nada se carga desde otro.',
         'Vercel, que aloja este sitio, puede guardar los registros de servidor habituales, como direcciones IP y las páginas pedidas, como cualquier alojamiento web.',
@@ -422,7 +427,8 @@ const pt: PrivacyCopy = {
       h: 'Este site',
       p: [],
       list: [
-        'Sem cookies, sem estatísticas e sem rastreadores.',
+        'Sem cookies e sem rastreadores publicitários.',
+        'Contamos as visitas com o Vercel Web Analytics, para saber que páginas são úteis: a página, o site de onde vens, o teu país, a tua região e a tua cidade, o tipo de dispositivo e o navegador. Não usa cookies e não te identifica: um código criado a partir do pedido distingue uma visita de outra e é eliminado ao fim de 24 horas.',
         'O único formulário é a opinião opcional no menu das gorjetas: o que escreves e o nome que escolhes chegam até nós e ficam privados, na nossa base de dados (Upstash, ligada ao nosso alojamento Vercel). Só a citamos se marcaste a caixa. O teu endereço IP não é guardado com a opinião.',
         'Os tipos de letra e os estilos vêm deste site: nada é carregado de outro.',
         'A Vercel, que aloja este site, pode guardar os registos de servidor habituais, como endereços IP e as páginas pedidas, como qualquer alojamento web.',

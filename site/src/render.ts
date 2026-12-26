@@ -1,6 +1,7 @@
 // Renders one language of the website to complete static HTML documents: the home page, the
-// Get started page and the guides. No JavaScript; the logo animation is CSS
-// (ui/src/shared/logo.css) and the language menu is a <details> element.
+// Get started page and the guides. The only scripts are the player of the home page's tutorial
+// (film.js) and Vercel's visit counter; the logo animation is CSS (ui/src/shared/logo.css) and the
+// language menu is a <details> element.
 import { CUP_SVG, ICON_SVG, wordmark } from '../../ui/src/shared/logo.ts';
 import {
   type Art,
@@ -18,8 +19,8 @@ import {
   LANGS,
   SOURCE_URL,
   startPath,
-  type Tone,
 } from './content.ts';
+import { film, screenPath } from './film.ts';
 import { TESTIMONIALS } from './testimonials.ts';
 import {
   frenchSpacing,
@@ -135,9 +136,6 @@ const latte = (art: Art | 'swiss') =>
  * four documents come with the questions, the deductions with the savings, the declaration and its
  * transmission with checking and filing. The receipt fills in as the coffee line reaches each step.
  */
-const TICKET_STEP = [1, 1, 1, 1, 2, 3, 3] as const;
-
-const TONE_CLASS: Record<Tone, string> = { ok: 'st st-ok', confirm: 'st st-confirm', plain: 'st' };
 
 const OG_LOCALE: Record<Lang, string> = {
   fr: 'fr_CH',
@@ -149,6 +147,9 @@ const OG_LOCALE: Record<Lang, string> = {
 };
 
 /** What the <head> says about a page, for browsers, search engines and link previews. */
+/** Vercel Web Analytics, from our own address: it counts visits, with no cookie (privacy.ts). */
+const ANALYTICS_SRC = '/_vercel/insights/script.js';
+
 interface Meta {
   title: string;
   description: string;
@@ -160,6 +161,8 @@ interface Meta {
   data?: Record<string, unknown>[];
   /** An address the browser asks for a second after the page shows: a file, so the page stays. */
   refresh?: string;
+  /** The page shows the tutorial, which needs its player. */
+  film?: boolean;
   /** Kept out of search engines. */
   noindex?: boolean;
 }
@@ -194,7 +197,7 @@ function head(lang: Lang, meta: Meta, cssVersion: string) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 ${meta.refresh ? `<meta http-equiv="refresh" content="1; url=${meta.refresh}">` : ''}
 ${meta.noindex ? '<meta name="robots" content="noindex">' : ''}
@@ -214,6 +217,8 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css${cssVersion ? `?v=${cssVersion}` : ''}">
+<script defer src="${ANALYTICS_SRC}"></script>
+${meta.film ? `<script type="module" src="/film.js${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
 ${(meta.data ?? []).map(jsonLd).join('\n')}
 </head>`.replace(/\n\n/g, '\n');
 }
@@ -270,24 +275,6 @@ function footer(lang: Lang) {
 export function render(lang: Lang, cssVersion = ''): string {
   const t = copy[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
-
-  if (t.ticket.lines.length !== TICKET_STEP.length)
-    throw new Error(
-      `${lang}: the receipt has ${t.ticket.lines.length} lines, TICKET_STEP ${TICKET_STEP.length}`,
-    );
-  const ticketLines = t.ticket.lines
-    .map(
-      ([label, value, tone], i) =>
-        `<li class="t-s${TICKET_STEP[i]}"><span>${esc(label)}</span><span class="dots" aria-hidden="true"></span><span class="${TONE_CLASS[tone]}">${esc(value)}</span></li>`,
-    )
-    .join('\n');
-
-  const steps = t.how.steps
-    .map(
-      ([title, text], i) =>
-        `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(title)}</h3><p>${rich(text)}</p></li>`,
-    )
-    .join('\n');
 
   // The first principle leads, with a big cup; the others and Swiss made follow in a grid.
   const [lead, ...others] = t.principles.items;
@@ -378,7 +365,13 @@ ${words}
 
   return `${head(
     lang,
-    { title: t.htmlTitle, description: t.metaDescription, at: (p) => p, data: [app, faqData] },
+    {
+      title: t.htmlTitle,
+      description: t.metaDescription,
+      at: (p) => p,
+      data: [app, faqData],
+      film: true,
+    },
     cssVersion,
   )}
 <body>
@@ -407,27 +400,8 @@ ${header(lang, undefined, false)}
 </section>
 
 <section id="how" class="band how" aria-labelledby="how-title">
-<div class="how-steps">
 <h2 id="how-title">${esc(t.how.title)}</h2>
-<ol class="brew">
-${steps}
-</ol>
-</div>
-<figure class="printer">
-<div class="slot" aria-hidden="true"></div>
-<div class="clip">
-<div class="ticket">
-<p class="t-head">Taxpresso</p>
-<p class="t-sub">${esc(t.ticket.sub)}</p>
-<ul class="t-lines">
-${ticketLines}
-</ul>
-<p class="t-total"><span>${esc(t.ticket.totalLabel)}</span><span class="dots" aria-hidden="true"></span><span class="t-cup">${esc(t.ticket.totalValue)}${CUP_SVG}</span></p>
-<p class="t-foot">${esc(t.ticket.footer)}</p>
-</div>
-</div>
-<figcaption class="sr-only">${esc(t.ticket.caption)}</figcaption>
-</figure>
+${film(lang, { tagline: t.tagline, prompt: t.start.prompt, word: wordmark(), screens: { tax: screenPath('tax', lang), less: screenPath('less', lang) } })}
 </section>
 
 <section id="principles" class="counter" aria-labelledby="principles-title">

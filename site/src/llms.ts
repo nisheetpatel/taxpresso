@@ -43,7 +43,7 @@ ${link('Download', downloadPath(EN))}
 
 ## How it works
 
-${t.how.steps.map(([title, text]) => `- ${title}: ${plain(text)}`).join('\n')}
+${t.start.steps.map(([title, text]) => `- ${title}: ${plain(text)}`).join('\n')}
 
 ## Guides
 

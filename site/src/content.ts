@@ -13,7 +13,6 @@ import { type CantonStatus, type CantonWhen, cantonNames, listOf } from './canto
 const NB = String.fromCharCode(0xa0); // French spacing before : ? ! ; and inside « »
 
 export type Lang = 'fr' | 'en' | 'de' | 'it' | 'es' | 'pt';
-export type Tone = 'ok' | 'confirm' | 'plain';
 /** Latte art drawn in each principle's cup (render.ts). */
 export type Art = 'heart' | 'tulip' | 'dot' | 'rosetta' | 'check' | 'swirl';
 
@@ -153,39 +152,8 @@ const fr = {
   seeHow: 'Voir comment ça marche',
   badges: { swiss: 'Swiss made', open: 'Gratuit et open source' },
 
-  ticket: {
-    caption: 'Exemple de ticket pour une déclaration préparée avec Taxpresso',
-    sub: 'Déclaration 2026, Genève',
-    lines: [
-      ['Certificat de salaire', 'vérifié', 'ok'],
-      ['e-relevé fiscal (banque)', 'vérifié', 'ok'],
-      ['Attestation 3e pilier A', 'vérifiée', 'ok'],
-      ['Frais de garde', 'à confirmer', 'confirm'],
-      ['Déductions', 'toutes, en CHF', 'plain'],
-      ['Déclaration en ligne', 'remplie', 'plain'],
-      ['Transmission', 'par vous', 'plain'],
-    ] as [string, string, Tone][],
-    totalLabel: 'Temps total',
-    totalValue: '1 espresso',
-    footer: 'Vos fichiers restent sur votre ordinateur.',
-  },
-
   how: {
     title: 'Comment ça marche',
-    steps: [
-      [
-        'Répondez à quelques questions',
-        'Dans Claude Desktop, Claude vous pose quelques questions simples, une à la fois, dans votre langue. Ajoutez vos documents quand vous les avez : certificats de salaire, relevés bancaires, attestations.',
-      ],
-      [
-        'Voyez ce que vous économisez',
-        'Taxpresso calcule votre déclaration avec et sans chaque déduction, et vous montre ce que chacune vous fait gagner en francs. Vous choisissez.',
-      ],
-      [
-        'Vérifiez, transmettez',
-        'Claude remplit pour vous la déclaration en ligne officielle de votre canton, dans Claude in Chrome ou son navigateur intégré. Vous vous connectez, vous vérifiez et vous la transmettez vous-même. À Genève, Taxpresso compare aussi le PDF officiel à vos chiffres.',
-      ],
-    ] as [string, string][],
   },
 
   principles: {
@@ -441,7 +409,8 @@ const fr = {
   footer: {
     independent:
       'Taxpresso est un projet logiciel indépendant, gratuit et open source. Il n’est ni affilié à une fiduciaire, un cabinet comptable ou une société de services fiscaux, en Suisse ou ailleurs, ni sponsorisé par l’une d’elles, et il n’est lié ni à une administration fiscale cantonale, ni à l’Administration fédérale des contributions, ni à Anthropic. Claude est une marque d’Anthropic.',
-    noTracking: 'Ce site n’utilise ni cookies, ni traceurs, ni polices externes.',
+    noTracking:
+      'Ce site n’utilise ni cookies, ni polices externes. Il compte les visites sans vous identifier.',
     source: 'Code source',
   },
 };
@@ -472,39 +441,8 @@ const en: Copy = {
   seeHow: 'See how it works',
   badges: { swiss: 'Swiss made', open: 'Free and open source' },
 
-  ticket: {
-    caption: 'Example receipt for a tax return prepared with Taxpresso',
-    sub: '2026 return, Geneva',
-    lines: [
-      ['Salary certificate', 'verified', 'ok'],
-      ['Bank e-tax statement', 'verified', 'ok'],
-      ['Pillar 3a certificate', 'verified', 'ok'],
-      ['Childcare costs', 'to confirm', 'confirm'],
-      ['Deductions', 'all, in CHF', 'plain'],
-      ['Online declaration', 'filled in', 'plain'],
-      ['Transmit', 'by you', 'plain'],
-    ],
-    totalLabel: 'Total time',
-    totalValue: '1 espresso',
-    footer: 'Your files stay on your computer.',
-  },
-
   how: {
     title: 'How it works',
-    steps: [
-      [
-        'Answer a few questions',
-        'In Claude Desktop, Claude asks you a few simple questions, one at a time, in your language. Add your documents whenever you have them: salary certificates, bank statements, attestations.',
-      ],
-      [
-        'See what you can save',
-        'Taxpresso works out your return with and without each deduction, and shows what each one saves you in francs. You choose.',
-      ],
-      [
-        'Check and file',
-        'Claude fills in your canton’s official online declaration for you, in Claude in Chrome or its built-in browser. You sign in, check it and submit it yourself. In Geneva, Taxpresso also checks the official PDF against your numbers.',
-      ],
-    ],
   },
 
   principles: {
@@ -741,7 +679,8 @@ const en: Copy = {
   footer: {
     independent:
       'Taxpresso is an independent, free and open-source software project. It is not affiliated with, sponsored by or associated with any accounting firm, fiduciary or tax-services company, in Switzerland or elsewhere, nor with any cantonal tax administration, the Federal Tax Administration or Anthropic. Claude is a trademark of Anthropic.',
-    noTracking: 'This site uses no cookies, no trackers and no external fonts.',
+    noTracking:
+      'This site uses no cookies and no external fonts. It counts visits without identifying you.',
     source: 'Source code',
   },
 };
@@ -770,39 +709,8 @@ const de: Copy = {
   seeHow: 'So funktioniert’s',
   badges: { swiss: 'Swiss made', open: 'Kostenlos und Open Source' },
 
-  ticket: {
-    caption: 'Beispielbeleg für eine Steuererklärung mit Taxpresso',
-    sub: 'Steuererklärung 2026, Genf',
-    lines: [
-      ['Lohnausweis', 'geprüft', 'ok'],
-      ['E-Steuerauszug (Bank)', 'geprüft', 'ok'],
-      ['Bescheinigung Säule 3a', 'geprüft', 'ok'],
-      ['Kinderbetreuung', 'zu bestätigen', 'confirm'],
-      ['Abzüge', 'alle, in CHF', 'plain'],
-      ['Online-Erklärung', 'ausgefüllt', 'plain'],
-      ['Übermittlung', 'von dir', 'plain'],
-    ],
-    totalLabel: 'Gesamtzeit',
-    totalValue: '1 Espresso',
-    footer: 'Deine Dateien bleiben auf deinem Computer.',
-  },
-
   how: {
     title: 'So funktioniert’s',
-    steps: [
-      [
-        'Beantworte ein paar Fragen',
-        'In Claude Desktop stellt dir Claude ein paar einfache Fragen, eine nach der anderen, in deiner Sprache. Leg deine Dokumente dazu, sobald du sie hast: Lohnausweise, Bankauszüge, Bescheinigungen.',
-      ],
-      [
-        'Schau, was du sparst',
-        'Taxpresso rechnet deine Erklärung mit und ohne jeden Abzug durch. So siehst du, wie viele Franken dir jeder Abzug bringt. Du entscheidest.',
-      ],
-      [
-        'Prüfe und übermittle',
-        'Claude füllt die offizielle Online-Erklärung deines Kantons für dich aus, in Claude in Chrome oder im integrierten Browser. Du meldest dich an, prüfst alles und reichst sie selbst ein. In Genf vergleicht Taxpresso zudem das offizielle PDF mit deinen Zahlen.',
-      ],
-    ],
   },
 
   principles: {
@@ -1056,7 +964,7 @@ const de: Copy = {
     independent:
       'Taxpresso ist ein unabhängiges, kostenloses Open-Source-Softwareprojekt. Es ist mit keinem Treuhand- oder Buchhaltungsbüro und keiner Steuerberatungsfirma verbunden und wird von keiner gesponsert, weder in der Schweiz noch anderswo. Es ist auch weder mit einer kantonalen Steuerverwaltung noch mit der Eidgenössischen Steuerverwaltung noch mit Anthropic verbunden. Claude ist eine Marke von Anthropic.',
     noTracking:
-      'Diese Website verwendet keine Cookies, keine Tracker und keine externen Schriften.',
+      'Diese Website verwendet keine Cookies und keine externen Schriften. Sie zählt Besuche, ohne dich zu identifizieren.',
     source: 'Quellcode',
   },
 };
@@ -1085,39 +993,8 @@ const it: Copy = {
   seeHow: 'Scopri come funziona',
   badges: { swiss: 'Swiss made', open: 'Gratuito e open source' },
 
-  ticket: {
-    caption: 'Esempio di scontrino per una dichiarazione preparata con Taxpresso',
-    sub: 'Dichiarazione 2026, Ginevra',
-    lines: [
-      ['Certificato di salario', 'verificato', 'ok'],
-      ['Estratto fiscale (banca)', 'verificato', 'ok'],
-      ['Attestazione pilastro 3a', 'verificata', 'ok'],
-      ['Custodia dei figli', 'da confermare', 'confirm'],
-      ['Deduzioni', 'tutte, in CHF', 'plain'],
-      ['Dichiarazione online', 'compilata', 'plain'],
-      ['Trasmissione', 'tocca a te', 'plain'],
-    ],
-    totalLabel: 'Tempo totale',
-    totalValue: '1 espresso',
-    footer: 'I tuoi file restano sul tuo computer.',
-  },
-
   how: {
     title: 'Come funziona',
-    steps: [
-      [
-        'Rispondi a qualche domanda',
-        'In Claude Desktop, Claude ti fa qualche domanda semplice, una alla volta, nella tua lingua. Aggiungi i tuoi documenti quando li hai: certificati di salario, estratti conto, attestazioni.',
-      ],
-      [
-        'Guarda quanto risparmi',
-        'Taxpresso calcola la tua dichiarazione con e senza ogni deduzione, e ti mostra quanti franchi ti fa risparmiare ciascuna. Scegli tu.',
-      ],
-      [
-        'Controlla e trasmetti',
-        'Claude compila per te la dichiarazione online ufficiale del tuo cantone, in Claude in Chrome o nel suo browser integrato. Tu accedi, controlli e la invii tu. A Ginevra, Taxpresso confronta anche il PDF ufficiale con i tuoi numeri.',
-      ],
-    ],
   },
 
   principles: {
@@ -1362,7 +1239,7 @@ const it: Copy = {
   footer: {
     independent:
       'Taxpresso è un progetto software indipendente, gratuito e open source. Non è affiliato né sponsorizzato da alcuna fiduciaria, studio contabile o società di servizi fiscali, in Svizzera o altrove, e non è legato né alle amministrazioni fiscali cantonali, né all’Amministrazione federale delle contribuzioni, né ad Anthropic. Claude è un marchio di Anthropic.',
-    noTracking: 'Questo sito non usa cookie, tracker o font esterni.',
+    noTracking: 'Questo sito non usa cookie né font esterni. Conta le visite senza identificarti.',
     source: 'Codice sorgente',
   },
 };
@@ -1391,39 +1268,8 @@ const es: Copy = {
   seeHow: 'Mira cómo funciona',
   badges: { swiss: 'Swiss made', open: 'Gratis y de código abierto' },
 
-  ticket: {
-    caption: 'Ejemplo de recibo de una declaración preparada con Taxpresso',
-    sub: 'Declaración 2026, Ginebra',
-    lines: [
-      ['Certificado de salario', 'verificado', 'ok'],
-      ['Extracto fiscal (banco)', 'verificado', 'ok'],
-      ['Certificado del pilar 3a', 'verificado', 'ok'],
-      ['Gastos de guardería', 'por confirmar', 'confirm'],
-      ['Deducciones', 'todas, en CHF', 'plain'],
-      ['Declaración en línea', 'rellenada', 'plain'],
-      ['Envío', 'lo haces tú', 'plain'],
-    ],
-    totalLabel: 'Tiempo total',
-    totalValue: '1 espresso',
-    footer: 'Tus archivos se quedan en tu ordenador.',
-  },
-
   how: {
     title: 'Cómo funciona',
-    steps: [
-      [
-        'Responde unas preguntas',
-        'En Claude Desktop, Claude te hace unas preguntas sencillas, una a una, en tu idioma. Añade tus documentos cuando los tengas: certificados de salario, extractos bancarios, justificantes.',
-      ],
-      [
-        'Mira cuánto ahorras',
-        'Taxpresso calcula tu declaración con y sin cada deducción, y te muestra cuánto te ahorra cada una en francos. Tú decides.',
-      ],
-      [
-        'Revisa y envía',
-        'Claude rellena por ti la declaración oficial en línea de tu cantón, en Claude in Chrome o en su navegador integrado. Tú inicias sesión, la revisas y la envías tú. En Ginebra, Taxpresso también compara el PDF oficial con tus cifras.',
-      ],
-    ],
   },
 
   principles: {
@@ -1664,7 +1510,8 @@ const es: Copy = {
   footer: {
     independent:
       'Taxpresso es un proyecto de software independiente, gratuito y de código abierto. No está afiliado a ninguna gestoría, firma contable ni empresa de servicios fiscales, ni patrocinado por ellas, en Suiza ni en ningún otro lugar, y no está vinculado a ninguna administración fiscal cantonal, ni a la administración fiscal federal, ni a Anthropic. Claude es una marca de Anthropic.',
-    noTracking: 'Este sitio no usa cookies, ni rastreadores, ni fuentes externas.',
+    noTracking:
+      'Este sitio no usa cookies ni fuentes externas. Cuenta las visitas sin identificarte.',
     source: 'Código fuente',
   },
 };
@@ -1693,39 +1540,8 @@ const pt: Copy = {
   seeHow: 'Vê como funciona',
   badges: { swiss: 'Swiss made', open: 'Gratuito e de código aberto' },
 
-  ticket: {
-    caption: 'Exemplo de talão de uma declaração preparada com o Taxpresso',
-    sub: 'Declaração 2026, Genebra',
-    lines: [
-      ['Certificado de salário', 'verificado', 'ok'],
-      ['Extrato fiscal (banco)', 'verificado', 'ok'],
-      ['Certificado do pilar 3a', 'verificado', 'ok'],
-      ['Guarda de crianças', 'a confirmar', 'confirm'],
-      ['Deduções', 'todas, em CHF', 'plain'],
-      ['Declaração online', 'preenchida', 'plain'],
-      ['Envio', 'feito por ti', 'plain'],
-    ],
-    totalLabel: 'Tempo total',
-    totalValue: '1 expresso',
-    footer: 'Os teus ficheiros ficam no teu computador.',
-  },
-
   how: {
     title: 'Como funciona',
-    steps: [
-      [
-        'Responde a algumas perguntas',
-        'No Claude Desktop, o Claude faz-te algumas perguntas simples, uma de cada vez, na tua língua. Junta os teus documentos quando os tiveres: certificados de salário, extratos bancários, comprovativos.',
-      ],
-      [
-        'Vê quanto poupas',
-        'O Taxpresso calcula a tua declaração com e sem cada dedução, e mostra-te quanto te poupa cada uma em francos. Tu escolhes.',
-      ],
-      [
-        'Verifica e envia',
-        'O Claude preenche por ti a declaração online oficial do teu cantão, no Claude in Chrome ou no navegador integrado. Tu inicias sessão, verificas tudo e quem a envia és tu. Em Genebra, o Taxpresso também compara o PDF oficial com os teus números.',
-      ],
-    ],
   },
 
   principles: {
@@ -1974,7 +1790,8 @@ const pt: Copy = {
   footer: {
     independent:
       'O Taxpresso é um projeto de software independente, gratuito e de código aberto. Não está afiliado a nenhuma fiduciária, gabinete de contabilidade ou empresa de serviços fiscais, nem é patrocinado por nenhuma, na Suíça ou noutro lado, e não está ligado a nenhuma administração fiscal cantonal, nem à administração fiscal federal, nem à Anthropic. Claude é uma marca da Anthropic.',
-    noTracking: 'Este site não usa cookies, nem rastreadores, nem tipos de letra externos.',
+    noTracking:
+      'Este site não usa cookies nem tipos de letra externos. Conta as visitas sem te identificar.',
     source: 'Código-fonte',
   },
 };
