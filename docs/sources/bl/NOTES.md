@@ -203,3 +203,5 @@ The rules common to all cantons are in ch/NOTES.md. Basel-Landschaft's own ("pri
 - Checked 2026-12-26: every rate printed for A, B, C and H (0 to 6 children, Y and N) in bl-2026-source-tax-wegleitung-tarife equals bl-2026-source-tariff-ascii.
 - The guide's worked examples still use the 2025 rates: B1N on 8,500 a month, 465 (PDF p. 16), A0N on 9,000, 14.58 % (PDF p. 19), and a bonus of April 2026 taxed at the rate for 23,000, 27.32 % (PDF p. 21), are not the 2026 tariff's figures. They check the method, not the 2026 table.
 - The tariffs contain the fire service levy (Feuerwehrersatzabgabe, PDF p. 21, 5.3), which the ordinary calculation leaves out: said on the card.
+- Review of 26 December 2026: the limits for wealth (bl-2026-wegleitung p. 45) are on the net wealth after debts, and the question now says so. The guide names real estate and orphans' and widows' pensions among the other income (bl-2026-source-tax-wegleitung-tarife PDF p. 10), and so does the question.
+- OPEN: whether a property abroad counts here. The guide says "real estate" without saying where; Taxpresso says it may be compulsory and sends the person to the tax office.
