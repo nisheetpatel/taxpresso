@@ -5667,6 +5667,22 @@
       "notes": "Page does not state which tax years it covers. Online form is at e-fristenprod.bl.ch (not fetched)."
     },
     {
+      "id": "bl-2026-source-tariff-ascii",
+      "canton": "BL",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Basel-Landschaft, Datei für Lohnprogramme (tar26bl)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-11-25",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
+    },
+    {
       "id": "bl-2026-source-tax-wegleitung-tarife",
       "canton": "BL",
       "doc_type": "source_tax",
@@ -5713,6 +5729,22 @@
       "priority": "core",
       "why_needed": "Form to request NOV for source-tax taxpayers resident in BL.",
       "notes": "Fixed 2026-10-13: the old baselland.ch URL returned HTTP 404; this is the file linked from the source-tax Formulare und Merkblätter page (file name says 2024, PDF modified 3 March 2026). 2 pages, tax year field blank. Deadline 31 March of the following year, not extendable (Verwirkungsfrist). A timely request cannot be withdrawn; residents then stay in NOV until source taxation ends."
+    },
+    {
+      "id": "bl-na-nov-antrag-nichtansaessige",
+      "canton": "BL",
+      "doc_type": "source_tax",
+      "title": "Antrag auf nachträgliche ordentliche Veranlagung (NOV) für Nichtansässige",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2023-10-06",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The request of the quasi-resident (person living abroad).",
+      "notes": "2 pages; the tax year is a field to fill in. Same series as bl-na-nov-antrag."
     },
     {
       "id": "bl-na-quellensteuer-entscheidungsraster",
@@ -5859,6 +5891,22 @@
       "notes": "Fixed 2026-10-13: direct PDF instead of the blocked listing page. 2 pages. Year-neutral form (print 2021, field: bitte Jahr eintragen), listed in the 2025 section."
     },
     {
+      "id": "bl-na-deductions-merkblatt-liegenschaftsunterhalt",
+      "canton": "BL",
+      "doc_type": "deductions",
+      "title": "Merkblatt zu Liegenschaftsunterhalt, Energiesparmassnahmen, Umwelt- und Lärmschutzmassnahmen, Denkmalpflege, Stand 1. Januar 2026",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2026-02-04",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which costs count as upkeep, item by item, for the owner who takes the actual costs; costs carried over.",
+      "notes": "22 PDF pages, state of 1 January 2026."
+    },
+    {
       "id": "bl-na-steuerbuch",
       "canton": "BL",
       "doc_type": "deductions",
@@ -5889,6 +5937,22 @@
       "priority": "useful",
       "why_needed": "Terms of use of the e-Tax BL portal: user duties, access blocking, liability.",
       "notes": "4 pages, based on § 8 of SGS 331.21. Says access can be blocked for misuse; no approval rules for third-party software."
+    },
+    {
+      "id": "bl-2026-form-muster-steuererklaerung",
+      "canton": "BL",
+      "doc_type": "form",
+      "title": "Muster-Steuererklärung 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2026-03-20",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "A filled 2026 return of the canton with an owned home: which figures go to which line, canton and federal side by side.",
+      "notes": "PDF of 8 pages with made-up people, print code dekl_2026jn 260320."
     },
     {
       "id": "bl-2026-steuererklaerung-form",

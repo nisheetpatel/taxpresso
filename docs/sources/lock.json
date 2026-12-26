@@ -1829,7 +1829,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/e-tax-bl-1",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:13.832Z"
+    "tried_at": "2026-12-26T06:13:52.630Z"
   },
   "bl-2025-berufsauslagen": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendig-erwerbende-2025/berufsauslagen-2025_int_459_2025jn_240816.pdf",
@@ -1845,7 +1845,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/faq/e-tax-bl",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:13.880Z"
+    "tried_at": "2026-12-26T06:13:52.621Z"
   },
   "bl-2025-wertschriften-guthaben": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendig-erwerbende-2025/wertschriften-und-guthabenverzeichnis-2025_int_13_2025_240816.pdf",
@@ -1911,19 +1911,19 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/aktuelles-aus-der-steuerverwaltung/informationen-zur-steuererklaerung-2025-neu",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.295Z"
+    "tried_at": "2026-12-26T06:13:52.733Z"
   },
   "bl-na-fristen-termine": {
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/fristen-und-termine",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.363Z"
+    "tried_at": "2026-12-26T06:13:52.738Z"
   },
   "bl-na-fristverlaengerung": {
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/fristen-und-termine/fristverlaengerung-fuer-privatpersonen",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.455Z"
+    "tried_at": "2026-12-26T06:13:52.827Z"
   },
   "bl-na-quellensteuer-entscheidungsraster": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/entscheidungsraster_tarif_bl.pdf",
@@ -2009,7 +2009,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuerzahlungen/allgemeine-informationen",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:15.920Z"
+    "tried_at": "2026-12-26T06:13:53.190Z"
   },
   "zh-na-communal-rates-aktuell": {
     "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuerstatistiken/aktuelle-gemeinde-steuerfuesse.html",
@@ -5811,7 +5811,7 @@
     "bytes": 140767,
     "sha256": "1ef63e1dd380ad2bc3acd6cc5eb7fad9b084ac28f661f680c0123f9c7a1ac80e",
     "content_type": "application/pdf",
-    "retrieved_at": "2026-10-14T03:31:45.972Z",
+    "retrieved_at": "2026-12-26T06:13:54.336Z",
     "status": "ok"
   },
   "ch-2025-ifd-instructions-personnes-physiques": {
@@ -6712,6 +6712,46 @@
     "sha256": "3a8a3daf5846048fdd7ab458fbb34a189632a849d7162932ff3f625453df2817",
     "content_type": "application/zip",
     "retrieved_at": "2026-12-26T06:10:27.140Z",
+    "status": "ok"
+  },
+  "bl-na-nov-antrag-nichtansaessige": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+    "file": "bl/files/bl-na-nov-antrag-nichtansaessige.pdf",
+    "bytes": 62075,
+    "sha256": "e115e042d0182e7f5b54622eb03019a93d5a8ba8f3cfa4121a954e5839be9a94",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:52.934Z",
+    "status": "ok"
+  },
+  "bl-na-deductions-merkblatt-liegenschaftsunterhalt": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+    "file": "bl/files/bl-na-deductions-merkblatt-liegenschaftsunterhalt.pdf",
+    "bytes": 626031,
+    "sha256": "958095ea15440d6799aa6213fed51fc1064fca0d0f32901bf4d7fb94d8d253fd",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:53.040Z",
+    "status": "ok"
+  },
+  "bl-2026-form-muster-steuererklaerung": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+    "file": "bl/files/bl-2026-form-muster-steuererklaerung.pdf",
+    "bytes": 294131,
+    "sha256": "0ac1a8497f35f050b3eca19820432b89b4ec6201daf24fdd76242063fbe14a49",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:53.086Z",
+    "status": "ok"
+  },
+  "bl-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+    "file": "bl/files/bl-2026-source-tariff-ascii.zip",
+    "bytes": 237565,
+    "sha256": "84fa768823982dfe80e25d9778b94f2543977880c00137f0a2d46b34ce99d0ca",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:13:53.640Z",
     "status": "ok"
   }
 }
