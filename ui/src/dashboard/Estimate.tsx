@@ -156,6 +156,11 @@ export const text = {
     breakdownVs: 'What the cantonal and communal tax (impôts cantonal et communal) is made of',
     taxableVs:
       'Taxable income (revenu imposable): cantonal {icc}, federal {ifd}. Taxable wealth (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'What the state and communal tax (Staats- und Gemeindesteuern) is made of, with the church tax and the Personalsteuer',
+    taxableSo:
+      'Taxable income (steuerbares Einkommen): cantonal {icc}, federal {ifd}. Taxable wealth (steuerbares Vermögen): {wealth}.',
   },
   fr: {
     title: 'Votre impôt',
@@ -223,6 +228,10 @@ export const text = {
     officialVs: 'impôts {year}',
     breakdownVs: 'Ce qui compose les impôts cantonal et communal',
     taxableVs: `Revenu imposable${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable${NB}: {wealth}.`,
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'Ce qui compose les impôts cantonal et communal (Staats- und Gemeindesteuern), avec l’impôt ecclésiastique et la Personalsteuer',
+    taxableSo: `Revenu imposable (steuerbares Einkommen)${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable (steuerbares Vermögen)${NB}: {wealth}.`,
   },
   de: {
     title: 'Deine Steuer',
@@ -300,6 +309,10 @@ export const text = {
     breakdownVs: 'Woraus die Kantons- und Gemeindesteuern (impôts cantonal et communal) bestehen',
     taxableVs:
       'Steuerbares Einkommen (revenu imposable): kantonal {icc}, Bund {ifd}. Steuerbares Vermögen (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo: 'Woraus die Staats- und Gemeindesteuern bestehen, mit Kirchen- und Personalsteuer',
+    taxableSo:
+      'Steuerbares Einkommen: Staatssteuer {icc}, Bundessteuer {ifd}. Steuerbares Vermögen: {wealth}.',
   },
   it: {
     title: 'La tua imposta',
@@ -385,6 +398,11 @@ export const text = {
       'Di cosa si compongono le imposte cantonale e comunale (impôts cantonal et communal)',
     taxableVs:
       'Reddito imponibile (revenu imposable): cantonale {icc}, federale {ifd}. Sostanza imponibile (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'Di cosa si compongono le imposte cantonale e comunale (Staats- und Gemeindesteuern), con l’imposta di culto e la Personalsteuer',
+    taxableSo:
+      'Reddito imponibile (steuerbares Einkommen): cantonale {icc}, federale {ifd}. Sostanza imponibile (steuerbares Vermögen): {wealth}.',
   },
 } as const;
 

@@ -36,6 +36,7 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   JU: 'prolongation de délai',
   NE: 'prolongation de délai',
   VS: 'prolongation de délai',
+  SO: 'Fristerstreckung',
 };
 
 /** The French word is a noun to ask for: "demandez une prolongation". */
@@ -69,6 +70,24 @@ const GIVEN: Partial<Record<SupportedCanton, Four>> = {
     de: 'Brauchst du länger, bezahl vorher die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt (prolongation de délai). Du hast dann in der Regel Zeit bis am 31. Juli, oder bis am 31. Oktober, wenn du hauptberuflich selbständig bist.',
     it: 'Se ti serve più tempo, paga prima di quella data la tassa di 20 franchi con la polizza di versamento allegata alla dichiarazione: basta questo (prolongation de délai). Hai poi di regola tempo fino al 31 luglio, o fino al 31 ottobre se sei soprattutto indipendente.',
   },
+  // so-2026-law-vollzugsverordnung § 52 Abs. 1 and 2 (p. 14): free up to a day the office sets.
+  SO: {
+    en: 'If you need longer, ask the cantonal tax office before then, in writing and with your reason (Fristerstreckung). A long extension costs CHF 30.',
+    fr: 'S’il vous faut plus de temps, demandez-le avant cette date à l’office cantonal des impôts, par écrit et avec votre motif (Fristerstreckung). Une longue prolongation coûte 30 francs.',
+    de: 'Brauchst du länger, verlang beim Kantonalen Steueramt vorher schriftlich und mit Begründung mehr Zeit (Fristerstreckung). Eine lange Fristerstreckung kostet 30 Franken.',
+    it: 'Se ti serve più tempo, chiedilo prima di quella data all’ufficio cantonale delle imposte, per scritto e con il motivo (Fristerstreckung). Una proroga lunga costa 30 franchi.',
+  },
+};
+
+/** Where the documents give neither a day nor say it is printed on the return: what they do say. */
+const AS_A_RULE: Partial<Record<SupportedCanton, (year: number) => Four>> = {
+  // so-2026-law-vollzugsverordnung § 52 Abs. 1 (p. 14): "in der Regel [...] 30 Tage".
+  SO: (y) => ({
+    en: `As a rule you have 30 days to file your ${y} return from when Solothurn asks you for it: see the letter or the form it sends you.`,
+    fr: `En règle générale, vous avez 30 jours pour rendre votre déclaration ${y} dès que Soleure vous la demande${NB}: regardez la lettre ou le formulaire qu’il vous envoie.`,
+    de: `In der Regel hast du 30 Tage Zeit für deine Steuererklärung ${y}, ab der Aufforderung des Kantons Solothurn: Schau auf den Brief oder das Formular, das er dir schickt.`,
+    it: `Di regola hai 30 giorni per consegnare la dichiarazione ${y} da quando Soletta te la chiede: guarda la lettera o il modulo che ti manda.`,
+  }),
 };
 
 const GENEVA_WHY: Four = {
@@ -134,12 +153,12 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
             de: `Die Frist für deine Steuererklärung ${y} steht im Brief, der dich dazu auffordert.`,
             it: `Il termine della tua dichiarazione ${y} è nella lettera che te la chiede.`,
           }
-        : {
+        : (AS_A_RULE[canton]?.(y) ?? {
             en: `The day your ${y} return is due is printed on it.`,
             fr: `Le délai de votre déclaration ${y} est imprimé dessus.`,
             de: `Die Frist für deine Steuererklärung ${y} ist darauf gedruckt.`,
             it: `Il termine della tua dichiarazione ${y} è stampato sul modulo.`,
-          },
+          }),
       GIVEN[canton] ?? longer,
     );
   } else if (ws.today() > due.date!) {

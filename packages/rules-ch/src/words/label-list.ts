@@ -6732,4 +6732,45 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Sostanza netta imponibile: 3500 meno 4000',
   ],
   'Wealth outside Valais': ['Vermögen ausserhalb des Wallis', 'Sostanza fuori dal Vallese'],
+  // Solothurn (packages/rules-so, ./rubrics.ts, and packages/filing-so, ./form-map.ts).
+  'Employment, net salary': [
+    'Unselbständige Tätigkeit, Nettolohn',
+    'Attività dipendente, salario netto',
+  ],
+  'Self-employment, net result': [
+    'Selbständigkeit, Reingewinn oder Verlust',
+    'Attività indipendente, risultato netto',
+  ],
+  'Family allowances paid directly': [
+    'Direkt ausbezahlte Familienzulagen',
+    'Assegni familiari versati direttamente',
+  ],
+  'Deduction for pensioners with a low income': [
+    'Abzug für Rentner mit tiefem Einkommen',
+    'Deduzione per pensionati con reddito modesto',
+  ],
+  'Cash and precious metals': ['Bargeld und Edelmetalle', 'Contanti e metalli preziosi'],
+  'Your home, value for the wealth tax': [
+    'Dein Wohneigentum, Wert für die Vermögenssteuer',
+    'La tua abitazione, valore per l’imposta sulla sostanza',
+  ],
+  'Business wealth, equity': [
+    'Geschäftsvermögen, Eigenkapital',
+    'Sostanza commerciale, capitale proprio',
+  ],
+  'Deduction from wealth': ['Abzug vom Vermögen', 'Deduzione dalla sostanza'],
+  'Deduction from wealth for children': [
+    'Abzug vom Vermögen für Kinder',
+    'Deduzione dalla sostanza per i figli',
+  ],
+  'Pensions and replacement income': [
+    'Renten und Ersatzeinkommen',
+    'Rendite e redditi sostitutivi',
+  ],
+  'Your own home': ['Dein Wohneigentum', 'La tua abitazione'],
+  'Costs of securities and of your home': [
+    'Kosten der Wertschriften und des Wohneigentums',
+    'Spese dei titoli e dell’abitazione',
+  ],
+  'General deductions': ['Allgemeine Abzüge', 'Deduzioni generali'],
 };

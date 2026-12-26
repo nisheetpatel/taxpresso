@@ -732,7 +732,14 @@ export class QuestionnaireEngine {
       );
     };
     if (!def.perPerson) return at('household');
-    if (c.anyPerson || person === 'household') return people.some(at);
+    // Anyone in the household: the adults, and the children a question asks about one by one.
+    if (c.anyPerson || person === 'household') {
+      const n = Number(answers.get(slotKey('profile.children_count', 'household')) ?? 0);
+      return (
+        people.some(at) ||
+        Array.from({ length: n > 0 ? n : 0 }, (_, i) => `child${i + 1}` as const).some(at)
+      );
+    }
     return at(person);
   }
 

@@ -1062,6 +1062,11 @@ export function computeReturn(input: SoEngineInput, run?: PartYearRun<SoTaxResul
         ),
       );
     }
+  } else if (people.some((p) => (p.pensionOther?.value ?? 0) > 0)) {
+    // A pension whose kind isn't known yet counts as an other one: it may be the AHV's.
+    const { value: limits } = A.pensioner;
+    if (net < (divisor === 19 ? limits.couple : limits.other))
+      notes.add(notes.notCounted, NOTE.pensionerMaybe);
   }
 
   // Wealth (§§ 60 to 71).

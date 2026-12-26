@@ -25,7 +25,7 @@ describe('when the return is due', () => {
     expect(filingDeadline(canton, 2025).kind).toBe('day');
   });
 
-  it.each(['BL', 'SG', 'LU', 'NE'] as const)(
+  it.each(['BL', 'SG', 'LU', 'NE', 'SO'] as const)(
     '%s: printed on the return, never a guess',
     (canton) => {
       const due = filingDeadline(canton, 2026);

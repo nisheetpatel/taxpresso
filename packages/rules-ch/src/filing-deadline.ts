@@ -46,6 +46,8 @@ export const FILING_DEADLINES: Readonly<Record<SupportedCanton, Rule>> = {
   NE: { source: 'ne-2026-guide-depart-deces-pp p. 2' },
   // "jusqu'au 31 mars de l'année suivant la période fiscale": every year's.
   VS: { day: [3, 31], source: 'vs-2025-guide-declaration p. 8' },
+  // As a rule 30 days after the office asks for the return: no document gives a day of the year.
+  SO: { source: 'so-2026-law-vollzugsverordnung § 52 (p. 14)' },
 };
 
 export interface FilingDeadline {

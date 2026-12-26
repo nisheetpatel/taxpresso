@@ -19,6 +19,7 @@ import { filing as juraFiling } from '@taxpresso/filing-ju';
 import { filing as lucerneFiling } from '@taxpresso/filing-lu';
 import { filing as neuchatelFiling } from '@taxpresso/filing-ne';
 import { filing as stGallenFiling } from '@taxpresso/filing-sg';
+import { filing as solothurnFiling } from '@taxpresso/filing-so';
 import { filing as ticinoFiling } from '@taxpresso/filing-ti';
 import { filing as zugFiling } from '@taxpresso/filing-zg';
 import { filing as zurichFiling } from '@taxpresso/filing-zh';
@@ -36,6 +37,7 @@ import {
   luQuestionnaire2026,
   neQuestionnaire2026,
   sgQuestionnaire2026,
+  soQuestionnaire2026,
   QuestionnaireEngine,
   sharedQuestionnaire,
   tiQuestionnaire2026,
@@ -228,6 +230,17 @@ import {
   type NeTaxResult,
   type NeuchatelCantonal,
 } from '@taxpresso/rules-ne';
+import {
+  communeOptions as solothurnCommunes,
+  NOTE_VALUABLES as SO_NOTE_VALUABLES,
+  rules as solothurnRules,
+  SO_TERMS,
+  SOLOTHURN_READING,
+  soParamsFor,
+  view as solothurnView,
+  type SolothurnCantonal,
+  type SoTaxResult,
+} from '@taxpresso/rules-so';
 import { named } from './config.js';
 import { movedKind, PART_YEAR_NOT_COMPUTED } from './moved.js';
 import { movableWealth } from './wealth.js';
@@ -249,6 +262,7 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   JU: 'fr',
   NE: 'fr',
   VS: 'fr',
+  SO: 'de',
 };
 
 /** A canton's name in the UI languages. */
@@ -1073,6 +1087,49 @@ const VALAIS: CantonEntry = {
   tou: false,
 };
 
+const SOLOTHURN: CantonEntry = {
+  code: 'SO',
+  name: { en: 'Solothurn', fr: 'Soleure', de: 'Solothurn', it: 'Soletta' },
+  // The canton's electronic channel (so-na-efiling-steuerverordnung-21-etax § 1, p. 1).
+  software: 'eTax Solothurn',
+  rules: solothurnRules,
+  // Its first year (data/so/2026; packages/rules-so, SO_TAX_YEARS).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? soQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...solothurnRules.keys(taxYear) }),
+  communes: (taxYear) => solothurnCommunes(taxYear),
+  ...sharedLedger(SOLOTHURN_READING, solothurnRules, SO_NOTE_VALUABLES),
+  view: solothurnView,
+  filing: solothurnFiling,
+  terms: SO_TERMS,
+  plan: {
+    computeReturn: (input) =>
+      solothurnRules.computeReturn(input as HouseholdInput<SolothurnCantonal>),
+    incomeTax: (r) => solothurnView.incomeTax(r as SoTaxResult),
+    // The town of Solothurn, the capital, by its BFS number.
+    defaultCommune: 2601,
+    communeName: {
+      en: 'Town of Solothurn',
+      fr: 'Ville de Soleure',
+      it: 'Città di Soletta',
+      de: 'Stadt Solothurn',
+    },
+    sources(taxYear) {
+      // The documents a Solothurn household's income tax rests on, for the year.
+      const P = soParamsFor(taxYear);
+      return [
+        P.incomeTariff.source,
+        P.cantonalRate.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'so_preview', communeDefault: 'so_commune_default' },
+    catchUpRule: 'so-2026-law-steuergesetz p. 21 (§ 41 Abs. 1 Bst. i)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -1089,6 +1146,7 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   JU: JURA,
   NE: NEUCHATEL,
   VS: VALAIS,
+  SO: SOLOTHURN,
 };
 
 /**

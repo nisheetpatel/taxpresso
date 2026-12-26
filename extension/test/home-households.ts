@@ -26,6 +26,7 @@ function own(c: CantonEntry, kids: number): Pick<HouseholdInput, 'cantonal'> {
     ZG: { children: each({ under15: true, minor: true }) },
     VD: { rent: amt(0), furnitureWithin: true },
     VS: { living: 'alone', children: each({ band: 'under6', under14: true }) },
+    SO: { childAges: each('under14') },
   };
   const x = cantonal[c.code];
   return x ? { cantonal: x } : {};

@@ -29,7 +29,7 @@ export interface Condition {
   includesAny?: string[];
   gt?: number;
   is?: boolean;
-  /** For a per-person key: true if it holds for anyone in the household. */
+  /** For a per-person key: true if it holds for anyone in the household, a child included. */
   anyPerson?: boolean;
   /** The question being asked is this person's (alone, or with other conditions in any/all). */
   person?: 'p1' | 'p2';
@@ -110,6 +110,7 @@ export const OFFICIAL_HOSTS = [
   'ag.ch', // www.ag.ch (guide, lists, leaflets), gesetzessammlungen.ag.ch (laws)
   'ne.ch', // www.ne.ch (Neuchâtel's guide, forms, Clic&Tax and tax pages), rsn.ne.ch (laws)
   'vs.ch', // www.vs.ch (guide, forms, tables, VSTax), lex.vs.ch (laws)
+  'so.ch', // bgs.so.ch (Solothurn's laws and regulations)
   'ch.ch',
   'admin.ch', // estv.admin.ch, fedlex.admin.ch, bsv.admin.ch
 ] as const;

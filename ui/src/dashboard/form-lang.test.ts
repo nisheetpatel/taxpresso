@@ -22,11 +22,12 @@ describe('the language of the official words', () => {
         'JU',
         'NE',
         'VS',
+        'SO',
         undefined,
       ].filter((c) => formLang(c) === l);
     expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'JU', 'NE', 'VS', undefined]);
     expect(by('it')).toEqual(['TI']);
-    expect(by('de')).toEqual(['ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG']);
+    expect(by('de')).toEqual(['ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG', 'SO']);
   });
 
   it('is that of the document cited, by its canton', () => {

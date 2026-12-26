@@ -62,7 +62,8 @@ The tests then check the rest: the registry test (rules, form, questions), the q
 
 As of 14 October 2026, every other canton's rules package (Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, and Aargau, not wired yet) covers 2025 with official, cited values, and each wired canton's filing package has a 2025 form map (Fribourg's is provisional: built from its guide, not the return itself; Aargau has no filing package). They are not offered for 2025 because their questions are 2026's only (texts that say 2026, citations of 2026 documents); some also have gaps for 2025: Basel-Landschaft has no 2025 church tax rates, Bern has five parishes without a Roman Catholic rate, and no document gives the 2025 federal rate of a side job (so the federal tax of a side job fails closed in most of them). Offering one is the checklist of section 6, steps 3 and 4, for that canton's file.
 
-Valais, added later, covers 2026 only: its rules package and its form map refuse 2025.
+Valais, added later, covers 2026 only: its rules package and its form map refuse 2025. So does
+Solothurn.
 
 ## 8. How it was checked
 

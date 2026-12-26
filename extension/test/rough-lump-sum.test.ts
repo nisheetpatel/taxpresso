@@ -23,6 +23,7 @@ const TOWNS = {
   JU: 'Delémont',
   NE: 'Neuchâtel',
   VS: 'Sierre',
+  SO: 'Olten',
 } as const;
 type Canton = keyof typeof TOWNS;
 

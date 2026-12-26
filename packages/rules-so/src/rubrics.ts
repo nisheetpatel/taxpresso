@@ -6,7 +6,7 @@
 //
 // The federal tax (./ifd.ts) puts each federal deduction on the line of the same concept, and the
 // married couple deduction, which the canton doesn't have, on a line of its own (FEDERAL_RUBRICS).
-import { printed, type Text } from '@taxpresso/rules-ch';
+import { label, printed, type Text } from '@taxpresso/rules-ch';
 
 const LAW = 'so-2026-law-steuergesetz';
 const VV = 'so-2026-law-vollzugsverordnung';
@@ -17,7 +17,15 @@ export interface Rubric {
   source: string;
 }
 
-const r = (de: string, en: string, fr: string, source: string): Rubric => ({
+/** A line of the canton's tax: the law's term, what it is in plain words, and both as one label. */
+export interface OwnRubric extends Rubric {
+  term: string;
+  gloss: Text;
+}
+
+const r = (de: string, en: string, fr: string, source: string): OwnRubric => ({
+  term: de,
+  gloss: label(en, fr),
   label: printed(de, 'de', en, fr),
   source,
 });
@@ -287,7 +295,7 @@ export const RUBRICS = {
     'Déduction sur la fortune pour enfants',
     `${LAW} § 71 Abs. 1 Bst. c (p. 34)`,
   ),
-} as const satisfies Record<string, Rubric>;
+} as const satisfies Record<string, OwnRubric>;
 
 export type RubricCode = keyof typeof RUBRICS;
 

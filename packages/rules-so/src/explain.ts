@@ -101,6 +101,12 @@ export const NOTE = {
     de: 'Sozialabzug bei ungenügendem Reineinkommen: gezählt, weil eine AHV- oder IV-Rente angegeben ist.',
     it: 'Deduzione per pensionati con reddito basso (Sozialabzug bei ungenügendem Reineinkommen): contata perché è indicata una rendita AVS o AI.',
   },
+  pensionerMaybe: {
+    en: 'With an AHV or IV pension and a low net income, a deduction for pensioners (Sozialabzug bei ungenügendem Reineinkommen) lowers this tax. Taxpresso counts it once your AHV or IV pension is in, from its attestation.',
+    fr: `Avec une rente AVS ou AI et un revenu net modeste, une déduction pour rentiers (Sozialabzug bei ungenügendem Reineinkommen) réduit cet impôt. Taxpresso la compte dès que votre rente AVS ou AI est saisie, d’après son attestation.`,
+    de: 'Mit einer AHV- oder IV-Rente und einem tiefen Reineinkommen senkt ein Abzug für Rentner (Sozialabzug bei ungenügendem Reineinkommen) diese Steuer. Taxpresso zählt ihn, sobald deine AHV- oder IV-Rente aus der Bescheinigung erfasst ist.',
+    it: 'Con una rendita AVS o AI e un reddito netto basso, una deduzione per pensionati (Sozialabzug bei ungenügendem Reineinkommen) riduce questa imposta. Taxpresso la conta appena la tua rendita AVS o AI è inserita, dall’attestazione.',
+  },
   freeTransport: {
     en: 'Your employer provides transport to work (box F of the salary certificate): no travel costs.',
     fr: `Votre employeur fournit le transport (case F du certificat de salaire)${NB}: pas de frais de déplacement.`,

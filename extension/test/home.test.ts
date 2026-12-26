@@ -234,6 +234,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
     ],
     tax: [/The home they own and live in/, /The yearly property tax, CHF 720/],
   },
+  // The lines have the law's terms and no number: the form couldn't be had.
+  SO: {
+    commune: 'Olten',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    letter: { 'property.tax_value': "180'000", 'property.rental_value': "13'200" },
+    // Built in 1994: a flat 20 % of 13,200 is 2,640; the invoices, 6,000, are more.
+    form: [
+      ['Mietwert der eigenen Wohnung', '13200'],
+      ['Unterhaltskosten der Liegenschaft', '6000'],
+      ['Private Schuldzinsen', '9800'],
+      ['Grundstücke und Gebäude', '180000'],
+    ],
+    tax: [/The home they own and live in/],
+  },
 };
 
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.home);

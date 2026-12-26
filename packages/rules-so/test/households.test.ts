@@ -233,6 +233,15 @@ describe('widowed (StG § 44 Abs. 2 Bst. c)', () => {
 });
 
 describe('pensioners with a low income (§ 43 Abs. 1 Bst. f, § 71 Abs. 2)', () => {
+  it('says so while the kind of a small pension isn’t known', () => {
+    const said = (pension: number) =>
+      computeReturn(single({ people: [{ id: 'p1', pensionOther: v(pension) }] })).notCounted.some(
+        (n) => /With an AHV or IV pension/.test(n.en),
+      );
+    expect(said(27_000)).toBe(true);
+    expect(said(40_000)).toBe(false);
+  });
+
   const pensioner = (pension: number, wealth: number) =>
     computeReturn(
       single({
