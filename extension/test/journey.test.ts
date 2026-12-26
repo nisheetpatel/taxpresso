@@ -14,7 +14,6 @@ import { readConfig } from '../src/config.js';
 import { Dashboard } from '../src/dashboard.js';
 import type { ApiRequest } from '../src/dashboard.js';
 import { atSourceText, STAGES, type NextId } from '../src/journey.js';
-import { planningReady } from '../src/planning.js';
 import { createTaxpressoServer } from '../src/server.js';
 import { Workspace } from '../src/workspace.js';
 import { messages as uiText } from '../../ui/src/dashboard/i18n-journey.js';
@@ -222,7 +221,7 @@ describe('the next step and the stages', () => {
     await answerTheRest();
     await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 95_000 });
     await call('set_fact', { key: 'plan.gross_salary', person: 'p2', value: 82_000 });
-    await planningReady(ws);
+    await ws.ready();
     const s = await state();
     expect(s.journey.hasFigures).toBe(true);
     expect(s.journey.savings).toMatchObject({ parts: ['pillar3a'], onlyWithTou: false });
@@ -394,7 +393,7 @@ describe('the next step and the stages', () => {
     await call('set_fact', { key: 'plan.source_tax_withheld', value: 6_000 });
     await call('set_fact', { key: 'plan.tou_other_income', value: false });
     await call('set_fact', { key: 'plan.tou_taxable_wealth', value: false });
-    await planningReady(ws);
+    await ws.ready();
     let s = await state();
     expect(s.journey.touChoice).toBe(true);
     expect(touFacts(s.journey.about)).toEqual([]);

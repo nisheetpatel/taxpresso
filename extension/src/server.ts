@@ -26,7 +26,6 @@ import {
   decide,
   decidedText,
   DecisionInput,
-  planningReady,
   planningText,
   planningView,
   touName,
@@ -584,7 +583,6 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
     async () => {
       const ws = years.current;
       await ws.ready();
-      await planningReady(ws);
       // A year that is over: nothing can be paid into it anymore (./planning.ts).
       const over = yearOverView(ws);
       const view = planningView(ws);

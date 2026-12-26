@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "taxYear": 2026,
+  "facts": [
+    {
+      "id": "f_e4bfec7df28a4a30",
+      "key": "profile.canton",
+      "person": "household",
+      "taxYear": 2026,
+      "value": "GE",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.852Z"
+    },
+    {
+      "id": "f_60a54bda9ffa4405",
+      "key": "profile.civil_status",
+      "person": "household",
+      "taxYear": 2026,
+      "value": "single",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.869Z"
+    },
+    {
+      "id": "f_7342dec915684133",
+      "key": "profile.children_count",
+      "person": "household",
+      "taxYear": 2026,
+      "value": 0,
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.875Z"
+    },
+    {
+      "id": "f_19f7ed023f774163",
+      "key": "profile.commune",
+      "person": "household",
+      "taxYear": 2026,
+      "value": "thonex",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.878Z"
+    },
+    {
+      "id": "f_b739602c5f8b4743",
+      "key": "profile.moved",
+      "person": "household",
+      "taxYear": 2026,
+      "value": "no",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.881Z"
+    },
+    {
+      "id": "f_07c1f50f9bd74d54",
+      "key": "profile.income_sources",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": ["salary"],
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.883Z"
+    },
+    {
+      "id": "f_91b7ed69b23740ce",
+      "key": "profile.residence",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": "swiss",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.890Z"
+    },
+    {
+      "id": "f_8da75dc5deb74284",
+      "key": "profile.pillar3a",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": false,
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.893Z"
+    },
+    {
+      "id": "f_8426c2e28d8b427a",
+      "key": "profile.lpp_buyin",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": false,
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.895Z"
+    },
+    {
+      "id": "f_bceeb6c2f30c4e11",
+      "key": "profile.commute",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": "public_transport",
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.897Z"
+    },
+    {
+      "id": "f_8e3bb32a13d646bf",
+      "key": "profile.crypto",
+      "person": "household",
+      "taxYear": 2026,
+      "value": false,
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.904Z"
+    },
+    {
+      "id": "f_19d7e3b4d35c4f23",
+      "key": "profile.payments",
+      "person": "household",
+      "taxYear": 2026,
+      "value": [],
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.905Z"
+    },
+    {
+      "id": "f_f64e388460ea40fb",
+      "key": "profile.special",
+      "person": "household",
+      "taxYear": 2026,
+      "value": [],
+      "status": "stated",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.907Z"
+    },
+    {
+      "id": "f_8e2b4c3125b649ee",
+      "key": "plan.gross_salary",
+      "person": "p1",
+      "taxYear": 2026,
+      "value": 9000000,
+      "status": "estimate",
+      "source": {
+        "method": "user",
+        "via": "chat"
+      },
+      "createdAt": "2026-12-26T10:35:17.977Z"
+    }
+  ]
+}

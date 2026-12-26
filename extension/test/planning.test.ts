@@ -11,7 +11,7 @@ import { CantonRegistry } from '../src/cantons.js';
 import { readConfig } from '../src/config.js';
 import { Dashboard } from '../src/dashboard.js';
 import type { ApiRequest } from '../src/dashboard.js';
-import { planningReady, touView } from '../src/planning.js';
+import { touView } from '../src/planning.js';
 import { createTaxpressoServer } from '../src/server.js';
 import { Workspace } from '../src/workspace.js';
 import { makeUiDir, makeWorkspace } from './helpers.js';
@@ -192,7 +192,7 @@ describe('TOU in the dashboard', () => {
       new CantonRegistry(2026),
     );
     await again.ready();
-    await planningReady(again);
+    await again.ready();
     expect(touView(again).decision?.choice).toBe('decline');
   });
 
@@ -283,7 +283,7 @@ describe('TOU in the dashboard', () => {
       { key: 'salary.source_tax', value: "9'612.40", page: 1 },
     ]);
     await ws.setPlan('p1', 'plan.source_tax_withheld', 5_000, 'chat');
-    await planningReady(ws);
+    await ws.ready();
     const tou = touView(ws);
     expect(tou.withheld?.people[0]).toMatchObject({ from: 'certificate', centimes: 961_240 });
     expect(tou.assumptions).toContain('values_to_confirm');

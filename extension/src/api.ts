@@ -23,7 +23,6 @@ import {
   PLANNING_FIELDS,
   PlanningInput,
   pillar3aView,
-  planningReady,
   planningView,
   yearOverView,
 } from './planning.js';
@@ -417,7 +416,6 @@ export function createApi(
         ws = await years.open(year, 'dashboard');
       }
       await ws.ready();
-      await planningReady(ws);
       await declarationCheckReady(ws); // reads this year's declaration PDF once, never throws
       if (req.method === 'GET') {
         if (req.path === '/state') return state();

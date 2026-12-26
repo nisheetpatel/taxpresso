@@ -3145,6 +3145,57 @@ describe('offline end to end', { timeout: 60_000 }, () => {
     }
   });
 
+  test('two apps on one folder at once lose nothing, even when one is killed', async () => {
+    // Claude and ChatGPT (or Cowork) open together: two processes, one tax-year folder.
+    const shared = path.join(work, 'TwoApps');
+    const start = async (name) => {
+      const t = new StdioClientTransport({
+        command: process.execPath,
+        args: serverArgs(),
+        cwd: serverCwd(),
+        env: { ...process.env, TAXPRESSO_VAULT_PATH: shared, TAXPRESSO_NET_GUARD_LOG: guardLog },
+        stderr: 'ignore',
+      });
+      const c = new Client({ name, version: '0.0.0' });
+      await c.connect(t);
+      const call = (tool, args = {}) => c.callTool({ name: tool, arguments: args });
+      return { c, call, pid: t.pid };
+    };
+    const [a, b] = await Promise.all([start('claude'), start('chatgpt')]);
+    const ok = (r) => {
+      assert.ok(!r.isError, JSON.stringify(r.content));
+      return r.structuredContent;
+    };
+    try {
+      ok(await a.call('answer_question', { id: 'canton', value: 'GE' }));
+      // Both save at the same moment, twenty times.
+      const plans = ['plan.gross_salary', 'plan.pillar3a_paid'];
+      for (let n = 1; n <= 20; n++) {
+        const saved = await Promise.all([
+          a.call('set_fact', { key: plans[0], person: 'p1', value: 80_000 + n }),
+          b.call('set_fact', { key: plans[1], person: 'p1', value: 100 + n }),
+        ]);
+        saved.forEach(ok);
+      }
+      ok(await b.call('answer_question', { id: 'civil_status', value: 'single' }));
+      // One is killed while it saves: the other goes on, and what was saved is there.
+      const last = a.call('answer_question', { id: 'children', value: 0 }).catch(() => undefined);
+      process.kill(a.pid, 'SIGKILL');
+      await last;
+      ok(await b.call('answer_question', { id: 'income_sources:p1', value: ['salary'] }));
+      const { facts } = JSON.parse(readFileSync(path.join(shared, '2026', 'ledger.json'), 'utf8'));
+      const of = (key) => facts.filter((f) => f.key === key);
+      assert.equal(of(plans[0]).length, 20);
+      assert.equal(of(plans[1]).length, 20);
+      assert.equal(of('profile.canton').length, 1);
+      assert.equal(of('profile.civil_status').length, 1);
+      assert.equal(of('income.sources').length + of('profile.income_sources').length, 1);
+    } finally {
+      await b.c.close();
+      await a.c.close().catch(() => undefined);
+    }
+  });
+
   test('no outbound network attempt was made (C2)', () => {
     const attempts = existsSync(guardLog) ? readFileSync(guardLog, 'utf8').trim() : '';
     assert.equal(attempts, '', `outbound attempts:\n${attempts}`);

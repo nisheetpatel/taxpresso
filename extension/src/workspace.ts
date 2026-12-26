@@ -13,6 +13,7 @@ import {
   type Requirement,
   Vault,
   type VaultDocument,
+  type Decision,
 } from '@taxpresso/ledger';
 import {
   pillar3aPlan,
@@ -100,6 +101,11 @@ import {
 
 export type Via = 'chat' | 'dashboard';
 
+/** A choice about a plan, as kept in decisions.json (SPEC.md sections 3 and 4). */
+export interface StoredDecision extends Decision {
+  via: Via;
+}
+
 /** How the estimate counts health premiums nobody gave yet (Workspace.assumedFacts). */
 const PREMIUMS_NOTE: Text = {
   en: 'No health premiums yet: Taxpresso counts CHF 380 a month for each adult and CHF 100 for each child, as the federal tax calculator does. Your insurer’s certificate gives the real figure.',
@@ -137,7 +143,9 @@ export interface ActivityEntry {
     | 'replace'
     | 'decide'
     /** The user opened this tax year (./years.ts); detail: the year. */
-    | 'year';
+    | 'year'
+    /** A damaged file of the folder was put back from its copy (Vault); detail: its name. */
+    | 'restored';
   /** Language-neutral: a question slot id, a document kind, a file name or a count. */
   detail?: string;
 }
@@ -183,6 +191,10 @@ interface RoughNote {
   /** Centimes. */
   tax?: number;
 }
+
+const NO_PREFS: Prefs = { version: 1, skipped: [], waived: [] };
+const NOTHING_ENTERED: Entered = { version: 1, entered: {} };
+const NO_ROUGH: RoughNote = { version: 1 };
 
 export interface ExtractionResult {
   saved: number;
@@ -304,10 +316,19 @@ export class Workspace {
   readonly vault: Vault;
   #ledger: Ledger | undefined;
   #documents: VaultDocument[] = [];
-  #prefs: Prefs = { version: 1, skipped: [], waived: [] };
-  #entered: Entered = { version: 1, entered: {} };
-  #rough: RoughNote = { version: 1 };
-  #loading: Promise<void> | undefined;
+  #prefs: Prefs = structuredClone(NO_PREFS);
+  #entered: Entered = structuredClone(NOTHING_ENTERED);
+  #rough: RoughNote = NO_ROUGH;
+  /** A look at the folder under way: everyone who asks meanwhile gets the same one. */
+  #refreshing: Promise<void> | undefined;
+  /** This app holds the folder and is changing it: what is in memory is what counts. */
+  #writing = false;
+  /** A change failed halfway: what is in memory may not be what was saved. */
+  #stale = false;
+  /** The choices recorded about the plans, as saved (./planning.ts). */
+  #decisions: readonly StoredDecision[] = [];
+  /** Damaged files put back that were already said (Vault.restored). */
+  #restored = 0;
   #lock: Promise<unknown> = Promise.resolve();
   readonly #activity: ActivityEntry[] = [];
   /** The securities list read from broker exports (SPEC.md 5.7), and exports that can't be read. */
@@ -371,23 +392,73 @@ export class Workspace {
     return this.cantons.keys(this.canton().canton);
   }
 
-  /** Loads what is already in the folder, once. A missing folder is an empty return. */
+  /**
+   * Loads what is in the folder, and loads it again when another app changed it (Claude and ChatGPT
+   * open at once: each has its own copy of Taxpresso). A missing folder is an empty return. Call
+   * it before reading anything here.
+   */
   ready(): Promise<void> {
-    this.#loading ??= (async () => {
-      this.#ledger = await this.vault.loadLedger(this.cantons.ledgerKeys);
-      this.#documents = await this.vault.loadDocuments();
-      this.#prefs = {
-        ...this.#prefs,
-        ...(await this.vault.readState('questionnaire.json', this.#prefs)),
-      };
-      await this.#readSecurities();
-      this.#entered = await this.vault.readState('entered.json', this.#entered);
-      this.#rough = await this.vault.readState('rough.json', this.#rough);
-    })().catch((err: unknown) => {
-      this.#loading = undefined;
-      throw err;
+    if (this.#writing && this.#ledger) return Promise.resolve();
+    return this.#refresh();
+  }
+
+  #refresh(): Promise<void> {
+    this.#refreshing ??= this.#load().finally(() => {
+      this.#refreshing = undefined;
     });
-    return this.#loading;
+    return this.#refreshing;
+  }
+
+  /** Reads every file of the folder, then takes all of it over at once. */
+  async #load(): Promise<void> {
+    if (this.#ledger && !this.#stale && !(await this.vault.changedElsewhere())) return;
+    const ledger = await this.vault.loadLedger(this.cantons.ledgerKeys);
+    const documents = await this.vault.loadDocuments();
+    const prefs = {
+      ...NO_PREFS,
+      ...(await this.vault.readState<Partial<Prefs>>('questionnaire.json', {})),
+    };
+    const entered = await this.vault.readState('entered.json', NOTHING_ENTERED);
+    const rough = await this.vault.readState('rough.json', NO_ROUGH);
+    const { decisions } = await this.vault.readState<{ decisions?: StoredDecision[] }>(
+      'decisions.json',
+      {},
+    );
+    const securities = await this.#securitiesOf(documents);
+    this.#ledger = ledger;
+    this.#documents = documents;
+    this.#prefs = structuredClone(prefs);
+    this.#entered = structuredClone(entered);
+    this.#rough = structuredClone(rough);
+    this.#decisions = Array.isArray(decisions) ? decisions : [];
+    this.#securities = securities && {
+      summary: securities.summary,
+      unreadable: securities.unreadable.map((d) => d.filename),
+    };
+    this.#memo.clear();
+    this.#stale = false;
+    for (const name of this.vault.restored.slice(this.#restored)) {
+      this.record('you', 'restored', name);
+    }
+    this.#restored = this.vault.restored.length;
+  }
+
+  /** The choices recorded about the plans, oldest first (decisions.json). */
+  get decisions(): readonly StoredDecision[] {
+    return this.#decisions;
+  }
+
+  /** Records a choice once `make` has checked it against the state on disk (./planning.ts). */
+  async decide(make: () => StoredDecision, via: Via): Promise<StoredDecision> {
+    return this.#write(async () => {
+      this.#usable();
+      const decision = make();
+      const decisions = [...this.#decisions, decision];
+      await this.vault.writeState('decisions.json', { version: 1, decisions });
+      this.#decisions = decisions;
+      this.record(via === 'chat' ? 'claude' : 'you', 'decide');
+      return decision;
+    });
   }
 
   get ledger(): Ledger {
@@ -1618,17 +1689,19 @@ export class Workspace {
 
   /** Reads the broker exports in the vault into the securities list; writes nothing. */
   async #readSecurities() {
+    const read = await this.#securitiesOf(this.#documents);
+    this.#securities = read && {
+      summary: read.summary,
+      unreadable: read.unreadable.map((d) => d.filename),
+    };
+    return read;
+  }
+
+  async #securitiesOf(documents: VaultDocument[]) {
     try {
-      const { summary, unreadable } = await readSecurities(
-        this.vault,
-        this.#documents,
-        this.engine.taxYear,
-      );
-      this.#securities = { summary, unreadable: unreadable.map((d) => d.filename) };
-      return { summary, unreadable };
+      return await readSecurities(this.vault, documents, this.taxYear);
     } catch {
       // A broken export never stops the rest of the return from loading.
-      this.#securities = undefined;
       return undefined;
     }
   }
@@ -1770,18 +1843,35 @@ export class Workspace {
     await this.vault.writeState('questionnaire.json', this.#prefs);
   }
 
+  /**
+   * Every change goes through here, one at a time: in this app (the queue) and across apps (the
+   * folder's lock). Under the lock, what another app saved is read first, so a change is made on
+   * top of it and never instead of it.
+   */
   #write<T>(fn: () => Promise<T>): Promise<T> {
     const run = this.#lock.then(async () => {
-      await this.ready();
-      // While the tax rests on a rough income figure, what it is: noted once, when a document
-      // first replaces one of those figures in this change (./pages.ts).
-      const rough = this.#rough.tax === undefined ? roughBasis(this) : undefined;
-      const result = await fn();
-      if (rough && replacedByDocument(this, rough)) {
-        this.#rough = { version: 1, tax: rough.total };
-        await this.vault.writeState('rough.json', this.#rough);
+      const release = await this.vault.lock();
+      try {
+        // A look that began before the lock was ours may have seen the folder too early.
+        await this.#refreshing?.catch(() => undefined);
+        await this.#refresh();
+        this.#writing = true;
+        // While the tax rests on a rough income figure, what it is: noted once, when a document
+        // first replaces one of those figures in this change (./pages.ts).
+        const rough = this.#rough.tax === undefined ? roughBasis(this) : undefined;
+        const result = await fn();
+        if (rough && replacedByDocument(this, rough)) {
+          this.#rough = { version: 1, tax: rough.total };
+          await this.vault.writeState('rough.json', this.#rough);
+        }
+        return result;
+      } catch (err) {
+        this.#stale = true;
+        throw err;
+      } finally {
+        this.#writing = false;
+        await release();
       }
-      return result;
     });
     this.#lock = run.catch(() => undefined);
     return run;
