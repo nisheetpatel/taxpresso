@@ -261,6 +261,7 @@ export function renderDownloads(input: {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Taxpresso Downloads</title>
+<meta name="claude:search" content="How many times Taxpresso, the free Swiss tax helper, was downloaded: a map of the 26 cantons with a count on each, the last 30 days, where the link was, and each version on GitHub. A plain statistics page. Also a download tracker or dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${STYLE}</style>
