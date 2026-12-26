@@ -509,7 +509,7 @@ questions:
     when: { key: profile.moved, eq: from_abroad }
     explain:
       en: 'Your canton taxes your income from the day you arrived to 31 December, at the rate of a full year’s income. Your registration with the commune or your permit shows the day; a salary certificate that starts in {year} shows when your job started.'
-      fr: 'Votre canton impose votre revenu du jour de votre arrivée au 31 décembre, au taux d’un revenu annuel. Votre annonce d’arrivée à la commune ou votre permis indique ce jour ; un certificat de salaire qui commence en {year} indique le début de votre emploi.'
+      fr: 'Votre canton impose votre revenu du jour de votre arrivée au 31 décembre, au taux d’un revenu annuel. Votre annonce d’arrivée à la commune ou votre permis indique ce jour ; un certificat de salaire qui commence en {year} indique le début de votre emploi.'
       de: 'Dein Kanton besteuert dein Einkommen vom Tag deines Zuzugs bis zum 31. Dezember, zum Satz eines ganzen Jahreseinkommens. Deine Anmeldung bei der Gemeinde oder dein Ausweis zeigt den Tag; ein Lohnausweis, der {year} beginnt, zeigt den Beginn deiner Stelle.'
       it: 'Il tuo Cantone tassa il tuo reddito dal giorno del tuo arrivo al 31 dicembre, all’aliquota di un reddito annuo. La notifica d’arrivo al Comune o il tuo permesso indica il giorno; un certificato di salario che inizia nel {year} indica l’inizio del tuo impiego.'
     learnMore:
@@ -517,18 +517,18 @@ questions:
       url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=1'
       label:
         en: 'Federal tax instructions 2026, p. 1: part of a year, in French'
-        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
+        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
         de: 'Wegleitung direkte Bundessteuer 2026, S. 1: ein Teil des Jahres, auf Französisch'
         it: 'Istruzioni per l’imposta federale 2026, p. 1: una parte dell’anno, in francese'
     text:
       p1:
         en: 'On what date did you arrive in Switzerland?'
-        fr: 'À quelle date êtes-vous arrivé en Suisse ?'
+        fr: 'À quelle date êtes-vous arrivé en Suisse ?'
         de: 'An welchem Tag bist du in die Schweiz gezogen?'
         it: 'In che giorno sei arrivato in Svizzera?'
       p2:
         en: 'On what date did your spouse or partner arrive in Switzerland?'
-        fr: 'À quelle date votre conjoint ou partenaire est-il arrivé en Suisse ?'
+        fr: 'À quelle date votre conjoint ou partenaire est-il arrivé en Suisse ?'
         de: 'An welchem Tag ist dein Partner oder deine Partnerin in die Schweiz gezogen?'
         it: 'In che giorno il tuo coniuge o partner è arrivato in Svizzera?'
     help:
@@ -553,18 +553,18 @@ questions:
       url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=1'
       label:
         en: 'Federal tax instructions 2026, p. 1: part of a year, in French'
-        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
+        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
         de: 'Wegleitung direkte Bundessteuer 2026, S. 1: ein Teil des Jahres, auf Französisch'
         it: 'Istruzioni per l’imposta federale 2026, p. 1: una parte dell’anno, in francese'
     text:
       p1:
         en: 'On what date did you leave Switzerland, or will you leave?'
-        fr: 'À quelle date avez-vous quitté la Suisse, ou la quitterez-vous ?'
+        fr: 'À quelle date avez-vous quitté la Suisse, ou la quitterez-vous ?'
         de: 'An welchem Tag hast du die Schweiz verlassen, oder wirst du sie verlassen?'
         it: 'In che giorno hai lasciato la Svizzera, o la lascerai?'
       p2:
         en: 'On what date did your spouse or partner leave Switzerland, or will they leave?'
-        fr: 'À quelle date votre conjoint ou partenaire a-t-il quitté la Suisse, ou la quittera-t-il ?'
+        fr: 'À quelle date votre conjoint ou partenaire a-t-il quitté la Suisse, ou la quittera-t-il ?'
         de: 'An welchem Tag hat dein Partner oder deine Partnerin die Schweiz verlassen, oder wird sie verlassen?'
         it: 'In che giorno il tuo coniuge o partner ha lasciato la Svizzera, o la lascerà?'
     help:

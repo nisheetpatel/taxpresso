@@ -271,7 +271,7 @@ questions:
   - use: arrival_date
     explain:
       en: 'Geneva taxes your income from the day you arrived to 31 December, at the rate of a full year’s income. Your arrival attestation (attestation d’arrivée) or your permit shows the day; a salary certificate that starts in {year} shows when your job started.'
-      fr: 'Genève impose votre revenu du jour de votre arrivée au 31 décembre, au taux d’un revenu annuel. Votre attestation d’arrivée ou votre permis indique ce jour ; un certificat de salaire qui commence en {year} indique le début de votre emploi.'
+      fr: 'Genève impose votre revenu du jour de votre arrivée au 31 décembre, au taux d’un revenu annuel. Votre attestation d’arrivée ou votre permis indique ce jour ; un certificat de salaire qui commence en {year} indique le début de votre emploi.'
       de: 'Genf besteuert dein Einkommen vom Tag deiner Ankunft bis zum 31. Dezember, zum Satz eines ganzen Jahreseinkommens. Deine Ankunftsbestätigung (attestation d’arrivée) oder dein Ausweis zeigt den Tag; ein Lohnausweis, der {year} beginnt, zeigt den Beginn deiner Stelle.'
       it: 'Ginevra tassa il tuo reddito dal giorno del tuo arrivo al 31 dicembre, all’aliquota di un reddito annuo. La tua attestazione d’arrivo (attestation d’arrivée) o il tuo permesso indica il giorno; un certificato di salario che inizia nel {year} indica l’inizio del tuo impiego.'
     learnMore:
@@ -279,12 +279,12 @@ questions:
       url: 'https://www.ge.ch/document/41995/annexe/file/573038#page=53'
       label:
         en: 'Geneva tax guide 2025, p. 53: arriving in Geneva from abroad'
-        fr: 'Guide fiscal 2025, p. 53 : Arrivée dans le canton de Genève, de l’étranger'
+        fr: 'Guide fiscal 2025, p. 53 : Arrivée dans le canton de Genève, de l’étranger'
         de: 'Genfer Steuerwegleitung 2025, S. 53: Zuzug aus dem Ausland, auf Französisch'
         it: 'Guida fiscale di Ginevra 2025, p. 53: arrivo a Ginevra dall’estero, in francese'
     help:
       en: 'The day you took up residence in Switzerland. On the official form: date d’arrivée.'
-      fr: 'Le jour où vous avez pris domicile en Suisse. Sur le formulaire officiel : date d’arrivée.'
+      fr: 'Le jour où vous avez pris domicile en Suisse. Sur le formulaire officiel : date d’arrivée.'
       de: 'Der Tag, an dem du in der Schweiz Wohnsitz genommen hast. Auf dem offiziellen Formular: date d’arrivée.'
       it: 'Il giorno in cui hai preso domicilio in Svizzera. Sul modulo ufficiale: date d’arrivée.'
 
@@ -299,7 +299,7 @@ questions:
       url: 'https://www.ge.ch/document/41995/annexe/file/573038#page=54'
       label:
         en: 'Geneva tax guide 2025, p. 54: leaving Geneva for abroad'
-        fr: 'Guide fiscal 2025, p. 54 : Départ du canton de Genève pour l’étranger'
+        fr: 'Guide fiscal 2025, p. 54 : Départ du canton de Genève pour l’étranger'
         de: 'Genfer Steuerwegleitung 2025, S. 54: Wegzug ins Ausland, auf Französisch'
         it: 'Guida fiscale di Ginevra 2025, p. 54: partenza da Ginevra per l’estero, in francese'
     help:

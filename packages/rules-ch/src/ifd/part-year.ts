@@ -157,12 +157,17 @@ function scaled<T>(p: Param<T>, f: (v: T) => T, source: string): Param<T> {
  * the federal column of Zurich's official example reduces (its bike flat 700 to 292, its canteen
  * meals 1'600 to 667). Pillar 3a, whose maximum is a year's, and the others stay as they are.
  */
-export function ifdPartYearParams(F: IfdParams, py: PartYear, taxYear: number): IfdParams {
+export function ifdPartYearParams(
+  F: IfdParams,
+  py: PartYear,
+  taxYear: number,
+): IfdParams & { partOfYear: true } {
   const s = partYearSources(taxYear);
   const d = (c: number) => forDays(c, py.days);
   const each = (c: number) => forDaysEach(c, py.days);
   return {
     ...F,
+    partOfYear: true,
     insurance: scaled(
       F.insurance,
       (v) => ({

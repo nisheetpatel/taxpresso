@@ -327,12 +327,17 @@ const BIKE_FLAT_NOTE: Readonly<Record<number, Text>> = {
   2026: IFD_NOTE.bikeFlat,
 };
 
+/** A full year's bike note, which doesn't hold for part of a year: the flat amount is reduced then. */
+export const isBikeFlatNote = (note: Text) =>
+  Object.values(BIKE_FLAT_NOTE).some((x) => x.en === note.en);
+
 /**
  * Travel to work (LIFD art. 26 al. 1 let. a): the cost before the caps (commuteBase), at most the
  * federal maximum. `costs` is the trace commuteBase read into.
  */
 export function commuteCosts(
-  F: Pick<IfdParams, 'commuteMax'>,
+  /** `partOfYear`: the bike's flat amount is already that of the period (./part-year.ts). */
+  F: Pick<IfdParams, 'commuteMax'> & { partOfYear?: true },
   p: Pick<PersonInput, 'commuteCost' | 'commuteMode'>,
   way: CommuteBase,
   costs: Trace,
@@ -340,7 +345,7 @@ export function commuteCosts(
   taxYear?: number,
 ): RuleResult<'commute'> {
   const out = none<'commute'>();
-  if (p.commuteMode?.by === 'bike' && !p.commuteCost) {
+  if (p.commuteMode?.by === 'bike' && !p.commuteCost && !F.partOfYear) {
     out.unverified.push(
       (taxYear !== undefined ? BIKE_FLAT_NOTE[taxYear] : undefined) ?? IFD_NOTE.bikeFlat,
     );

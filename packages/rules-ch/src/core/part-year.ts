@@ -17,6 +17,7 @@
 // What the documents don't settle fails closed, each case with its reason in plain words
 // (partYearRefusals): never a full year's tax, never a guess.
 import { ifdTax } from '../ifd/assess.js';
+import { isBikeFlatNote } from '../ifd/items.js';
 import { ifdParamsFor, type IfdParams } from '../ifd/params.js';
 import {
   ifdPartYearParams,
@@ -70,8 +71,11 @@ export interface PartYearLaw<Cantonal = unknown> {
    * between income and deductions only, which is then listed as not spelled out.
    */
   limitsSpelledOut: boolean;
-  /** Days counted 30 to a month, 360 to a year: a document of the canton says it (true). */
-  daysSpelledOut: boolean;
+  /**
+   * Days counted 30 to a month, 360 to a year: a document of the canton says it (true), none does
+   * (false), or its documents disagree (what the result then says).
+   */
+  daysSpelledOut: boolean | Words;
   /**
    * Benefits replacing a salary are periodic income in a document of the canton (its page). Absent:
    * no document says so, and a year with such benefits is not computed.
@@ -528,7 +532,8 @@ export function partYearSaid<C>(
     ),
   ];
   const unverified: Text[] = [];
-  if (!law.daysSpelledOut) {
+  if (typeof law.daysSpelledOut === 'object') unverified.push(law.daysSpelledOut);
+  else if (!law.daysSpelledOut) {
     unverified.push(
       w(
         'Days are counted 30 to a month and 360 to a year, as for the federal tax: your canton’s documents don’t say how.',
@@ -654,7 +659,13 @@ export function partYearReturn<C, R extends TaxResult>(
     ...r,
     ...(year.ifd ? {} : { ifd: null, total: null }),
     assumptions: add(said.assumptions, r.assumptions),
-    unverifiedRules: add(add(r.unverifiedRules, year.unverifiedRules), said.unverified),
+    unverifiedRules: add(
+      add(
+        r.unverifiedRules,
+        year.unverifiedRules.filter((x) => !isBikeFlatNote(x)),
+      ),
+      said.unverified,
+    ),
     unsupported: add(r.unsupported, year.unsupported),
     partYear: {
       kind: py.kind,

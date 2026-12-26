@@ -86,6 +86,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Basel-Landschaft behind the canton interface (packages/rules-ch, canton.ts).
 export { baselLandInput, rules, type BaselLandCantonal } from './canton.js';
+export { BL_PART_YEAR, blPeriodParams } from './part-year.js';
 // The federal tax on the Basel-Landschaft return (its Bundessteuer column).
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Basel-Landschaft's household input, its keys and the communes its
