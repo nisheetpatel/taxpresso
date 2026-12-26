@@ -63,7 +63,7 @@ const fr: Guide = {
     {
       h: 'Avec Taxpresso',
       p: [
-        'Dites à Claude quel jour vous êtes arrivé. Là où Taxpresso sait calculer une partie d’année, il ne compte que ce que vous avez gagné depuis ce jour. Là où il ne sait pas encore, il le dit, au lieu de vous montrer l’impôt d’une année entière.',
+        'Dites à Claude quel jour vous êtes arrivé. Dans les douze cantons, Taxpresso ne compte que ce que vous avez gagné depuis ce jour, au taux d’une année entière. Ce qu’il ne sait pas calculer, il le dit.',
       ],
     },
   ],
@@ -129,7 +129,7 @@ const en: Guide = {
     {
       h: 'With Taxpresso',
       p: [
-        'Tell Claude which day you arrived. Where Taxpresso can work out part of a year, it counts only what you earned from that day. Where it can’t yet, it says so, instead of showing you a full year’s tax.',
+        'Tell Claude which day you arrived. In all twelve cantons, Taxpresso counts only what you earned from that day, at the rate of a full year. What it can’t work out, it says.',
       ],
     },
   ],
@@ -193,7 +193,7 @@ const de: Guide = {
     {
       h: 'Mit Taxpresso',
       p: [
-        'Sag Claude, an welchem Tag du angekommen bist. Wo Taxpresso einen Teil des Jahres berechnen kann, zählt nur, was du ab diesem Tag verdient hast. Wo es das noch nicht kann, sagt es das, statt dir die Steuer eines ganzen Jahres zu zeigen.',
+        'Sag Claude, an welchem Tag du angekommen bist. In allen zwölf Kantonen zählt Taxpresso nur, was du ab diesem Tag verdient hast, zum Satz eines ganzen Jahres. Was es nicht berechnen kann, sagt es dir.',
       ],
     },
   ],
@@ -259,7 +259,7 @@ const it: Guide = {
     {
       h: 'Con Taxpresso',
       p: [
-        'Di’ a Claude in che giorno sei arrivato. Dove Taxpresso sa calcolare una parte dell’anno, conta solo quello che hai guadagnato da quel giorno. Dove non lo sa ancora fare, lo dice, invece di mostrarti l’imposta di un anno intero.',
+        'Di’ a Claude in che giorno sei arrivato. In tutti e dodici i cantoni Taxpresso conta solo quello che hai guadagnato da quel giorno, all’aliquota di un anno intero. Quello che non sa calcolare, lo dice.',
       ],
     },
   ],
@@ -325,7 +325,7 @@ const es: Guide = {
     {
       h: 'Con Taxpresso',
       p: [
-        'Dile a Claude qué día llegaste. Donde Taxpresso sabe calcular una parte del año, solo cuenta lo que ganaste desde ese día. Donde todavía no sabe, lo dice, en vez de mostrarte el impuesto de un año entero.',
+        'Dile a Claude qué día llegaste. En los doce cantones, Taxpresso solo cuenta lo que ganaste desde ese día, al tipo de un año entero. Lo que no sabe calcular, lo dice.',
       ],
     },
   ],
@@ -391,7 +391,7 @@ const pt: Guide = {
     {
       h: 'Com o Taxpresso',
       p: [
-        'Diz ao Claude em que dia chegaste. Onde o Taxpresso sabe calcular uma parte do ano, só conta o que ganhaste a partir desse dia. Onde ainda não sabe, di-lo, em vez de te mostrar o imposto de um ano inteiro.',
+        'Diz ao Claude em que dia chegaste. Nos doze cantões, o Taxpresso só conta o que ganhaste a partir desse dia, à taxa de um ano inteiro. O que não sabe calcular, di-lo.',
       ],
     },
   ],
