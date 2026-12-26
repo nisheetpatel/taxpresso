@@ -19,6 +19,7 @@ import { filing as juraFiling } from '@taxpresso/filing-ju';
 import { filing as lucerneFiling } from '@taxpresso/filing-lu';
 import { filing as neuchatelFiling } from '@taxpresso/filing-ne';
 import { filing as stGallenFiling } from '@taxpresso/filing-sg';
+import { filing as thurgauFiling } from '@taxpresso/filing-tg';
 import { filing as ticinoFiling } from '@taxpresso/filing-ti';
 import { filing as zugFiling } from '@taxpresso/filing-zg';
 import { filing as zurichFiling } from '@taxpresso/filing-zh';
@@ -36,6 +37,7 @@ import {
   luQuestionnaire2026,
   neQuestionnaire2026,
   sgQuestionnaire2026,
+  tgQuestionnaire2026,
   QuestionnaireEngine,
   sharedQuestionnaire,
   tiQuestionnaire2026,
@@ -129,6 +131,17 @@ import {
   type ValaisCantonal,
   type VsTaxResult,
 } from '@taxpresso/rules-vs';
+import {
+  communeOptions as thurgauCommunes,
+  NOTE_VALUABLES as TG_NOTE_VALUABLES,
+  rules as thurgauRules,
+  TG_TERMS,
+  tgParamsFor,
+  THURGAU_READING,
+  view as thurgauView,
+  type TgTaxResult,
+  type ThurgauCantonal,
+} from '@taxpresso/rules-tg';
 import {
   BASEL_READING,
   BS_TERMS,
@@ -249,6 +262,7 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   JU: 'fr',
   NE: 'fr',
   VS: 'fr',
+  TG: 'de',
 };
 
 /** A canton's name in the UI languages. */
@@ -291,6 +305,8 @@ export interface CantonEntry {
   name: CantonName;
   /** The canton's free official tax software, for "not supported" answers. */
   software: string;
+  /** No document of ours says it is free: said to be the canton's own (Thurgau). */
+  softwareNotSaidFree?: true;
   /** The canton's tax rules behind the canton interface (packages/rules-ch, canton.ts). */
   rules: {
     canton: CantonCode;
@@ -1073,6 +1089,46 @@ const VALAIS: CantonEntry = {
   tou: false,
 };
 
+const THURGAU: CantonEntry = {
+  code: 'TG',
+  name: { en: 'Thurgau', fr: 'Thurgovie', de: 'Thurgau', it: 'Turgovia' },
+  // The canton's own program (docs/sources/tg/NOTES.md, Filing): its page couldn't be fetched, so
+  // nothing more is said of it than its name.
+  software: 'eFisc',
+  softwareNotSaidFree: true,
+  rules: thurgauRules,
+  // Its first year (data/tg/2026; packages/rules-tg, TG_TAX_YEARS).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? tgQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...thurgauRules.keys(taxYear) }),
+  communes: (taxYear) => thurgauCommunes(taxYear),
+  ...sharedLedger(THURGAU_READING, thurgauRules, TG_NOTE_VALUABLES),
+  view: thurgauView,
+  filing: thurgauFiling,
+  terms: TG_TERMS,
+  plan: {
+    computeReturn: (input) => thurgauRules.computeReturn(input as HouseholdInput<ThurgauCantonal>),
+    incomeTax: (r) => thurgauView.incomeTax(r as TgTaxResult),
+    // Frauenfeld, the capital, by its BFS number.
+    defaultCommune: 4566,
+    communeName: { en: 'Frauenfeld', fr: 'Frauenfeld', it: 'Frauenfeld', de: 'Frauenfeld' },
+    sources(taxYear) {
+      // The documents a Thurgau household's income tax rests on, for the year.
+      const P = tgParamsFor(taxYear);
+      return [
+        P.income.source,
+        P.multiplier.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'tg_preview', communeDefault: 'tg_commune_default' },
+    // Gaps in the 3a from 2025 on, bought in from 2026 (BVV 3 art. 7a and 7b).
+    catchUpRule: 'tg-na-stp-34-16-saeule-3a-hoehe (9.)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -1089,7 +1145,19 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   JU: JURA,
   NE: NEUCHATEL,
   VS: VALAIS,
+  TG: THURGAU,
 };
+
+/** What to call a canton's own program, for the assistant: "the canton's free software". */
+export const ownSoftware = (canton: CantonEntry): string =>
+  canton.softwareNotSaidFree ? 'the canton’s own software' : "the canton's free software";
+
+/**
+ * The code of a line as the canton's form prints it: '' where the codes are only the program's own
+ * names (CantonFiling.unnumbered), which are never shown.
+ */
+export const printedCode = (canton: CantonEntry | undefined, code: string): string =>
+  canton?.filing.unnumbered ? '' : code;
 
 /**
  * Canton names in words, the last one joined by "and" or "or", in the registry's order: "Zurich,

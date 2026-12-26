@@ -228,6 +228,7 @@ describe('how the pay came', () => {
     ['SG', 469_140],
     ['ZH', 325_500],
     ['ZG', 156_660],
+    ['TG', 446_040], // 10.62 % of 7,000 (A0N, the canton's tariff file), six times
   ] as const)('%s: six months at 7,000 are withheld as by hand', async (canton, byHand) => {
     await household(canton, {}, [salary(42_000), ...NO], async (t) => {
       let p = await planningOf(t);

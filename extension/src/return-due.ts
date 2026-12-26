@@ -36,6 +36,7 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   JU: 'prolongation de délai',
   NE: 'prolongation de délai',
   VS: 'prolongation de délai',
+  TG: 'Fristerstreckung',
 };
 
 /** The French word is a noun to ask for: "demandez une prolongation". */
@@ -68,6 +69,13 @@ const GIVEN: Partial<Record<SupportedCanton, Four>> = {
     fr: `S’il vous faut plus de temps, payez avant cette date l’émolument de 20 francs avec le bulletin de versement joint à votre déclaration${NB}: ce paiement suffit (prolongation de délai). Vous avez alors en principe jusqu’au 31 juillet, ou jusqu’au 31 octobre avec une activité indépendante principale.`,
     de: 'Brauchst du länger, bezahl vorher die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt (prolongation de délai). Du hast dann in der Regel Zeit bis am 31. Juli, oder bis am 31. Oktober, wenn du hauptberuflich selbständig bist.',
     it: 'Se ti serve più tempo, paga prima di quella data la tassa di 20 franchi con la polizza di versamento allegata alla dichiarazione: basta questo (prolongation de délai). Hai poi di regola tempo fino al 31 luglio, o fino al 31 ottobre se sei soprattutto indipendente.',
+  },
+  // tg-na-stp-155-2-fristerstreckung (1.); the first request is free (StV § 39b).
+  TG: {
+    en: 'If you need longer, ask your commune’s tax office (Gemeindesteueramt) before then (Fristerstreckung): a first request is free and as a rule granted, until 30 September at the latest.',
+    fr: `S’il vous faut plus de temps, demandez-le avant cette date à l’office des impôts de votre commune (Gemeindesteueramt; Fristerstreckung)${NB}: une première demande est gratuite et en principe acceptée, jusqu’au 30 septembre au plus tard.`,
+    de: 'Brauchst du länger, verlang vorher beim Gemeindesteueramt eine Fristerstreckung: Ein erstes Gesuch ist gratis und wird in der Regel bewilligt, längstens bis am 30. September.',
+    it: 'Se ti serve più tempo, chiedilo prima di quella data all’ufficio delle imposte del tuo Comune (Gemeindesteueramt; Fristerstreckung): una prima richiesta è gratuita e di regola accolta, al massimo fino al 30 settembre.',
   },
 };
 

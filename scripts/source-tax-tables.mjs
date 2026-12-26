@@ -57,6 +57,7 @@ const CANTONS = [
   'lu',
   'ne',
   'sg',
+  'tg',
   'ti',
   'vd',
   'vs',

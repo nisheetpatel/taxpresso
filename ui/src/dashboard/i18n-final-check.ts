@@ -38,6 +38,8 @@ export const messages = {
       'A document won’t arrive in time? Ask the tax office (Service des contributions) for more time to file (prolongation de délai), online at www.jura.ch/guichet with your SwissID or with the form at the end of the guide',
     moreTimeNe:
       'A document won’t arrive in time? Ask the tax office (Service des contributions) for more time to file (prolongation de délai) before the date on your return, in the Guichet unique or at www.ne.ch/impots: filing after 30 April costs CHF 25, after 30 June CHF 40',
+    moreTimeTg:
+      'A document won’t arrive in time? Ask your commune’s tax office (Gemeindesteueramt) for more time to file (Fristerstreckung) before the deadline: a first request is free',
     moreTimeVs:
       'A document won’t arrive in time? Pay the tax office’s CHF 20 fee with the payment slip that comes with your return, before the return is due: that alone gives you more time to file (prolongation de délai)',
   },
@@ -60,6 +62,7 @@ export const messages = {
     moreTimeAg: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai (Fristverlängerung) au service des impôts de votre commune (Gemeindesteueramt), en ligne sur www.ag.ch/fristerstreckung`,
     moreTimeJu: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation de délai au Service des contributions, en ligne sur www.jura.ch/guichet avec votre SwissID ou avec le formulaire à la fin du guide`,
     moreTimeNe: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation de délai au Service des contributions avant la date indiquée sur votre déclaration, au Guichet unique ou sur www.ne.ch/impots${NB}: 25 francs pour un dépôt après le 30 avril, 40 francs après le 30 juin`,
+    moreTimeTg: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai (Fristerstreckung) à l’office des impôts de votre commune (Gemeindesteueramt), avant l’échéance${NB}: une première demande est gratuite`,
     moreTimeVs: `Un document n’arrivera pas à temps${NB}? Payez l’émolument de 20 francs avec le bulletin de versement joint à votre déclaration, avant l’échéance${NB}: ce paiement suffit pour obtenir une prolongation de délai`,
   },
   de: {
@@ -95,6 +98,8 @@ export const messages = {
       'Kommt ein Dokument nicht rechtzeitig? Beantrage bei der Steuerverwaltung (Service des contributions) eine Fristerstreckung (prolongation de délai), online unter www.jura.ch/guichet mit deiner SwissID oder mit dem Formular am Ende der Wegleitung',
     moreTimeNe:
       'Kommt ein Dokument nicht rechtzeitig? Beantrage beim Steueramt (Service des contributions) eine Fristverlängerung (prolongation de délai), vor dem Datum auf deiner Steuererklärung, im Guichet unique oder auf www.ne.ch/impots: Reichst du nach dem 30. April ein, kostet das 25 Franken, nach dem 30. Juni 40 Franken',
+    moreTimeTg:
+      'Kommt ein Dokument nicht rechtzeitig? Verlang beim Gemeindesteueramt vor Ablauf der Frist eine Fristerstreckung: Ein erstes Gesuch ist gratis',
     moreTimeVs:
       'Kommt ein Dokument nicht rechtzeitig? Bezahl vor Ablauf der Frist die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt für mehr Zeit (prolongation de délai)',
   },
@@ -131,6 +136,8 @@ export const messages = {
       'Un documento non arriverà in tempo? Chiedi una proroga (prolongation de délai) all’amministrazione fiscale (Service des contributions), online su www.jura.ch/guichet con la tua SwissID o con il modulo alla fine della guida',
     moreTimeNe:
       'Un documento non arriverà in tempo? Chiedi all’amministrazione fiscale (Service des contributions) una proroga del termine (prolongation de délai) prima della data indicata sulla tua dichiarazione, nel Guichet unique o su www.ne.ch/impots: consegnarla dopo il 30 aprile costa 25 franchi, dopo il 30 giugno 40 franchi',
+    moreTimeTg:
+      'Un documento non arriverà in tempo? Chiedi all’ufficio delle imposte del tuo Comune (Gemeindesteueramt) una proroga del termine (Fristerstreckung), prima della scadenza: una prima richiesta è gratuita',
     moreTimeVs:
       'Un documento non arriverà in tempo? Prima della scadenza paga la tassa di 20 franchi con la polizza di versamento allegata alla tua dichiarazione: basta questo per avere più tempo (prolongation de délai)',
   },

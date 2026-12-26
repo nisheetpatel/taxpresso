@@ -141,7 +141,8 @@ describe('the rental value and its upkeep', () => {
     expect(h.ifd.rental?.sources).toContain('xx-share p. 2');
     expect(h.ifd.rental?.sources).not.toContain('xx-share p. 1');
     // Without a federal share, both taxes take the same one, as before.
-    const { federal: _, ...same } = law.rentalShare!;
+    const same = { ...law.rentalShare! };
+    delete same.federal;
     expect(ownHome({ ...law, rentalShare: same }, HOME, 2026, 1).ifd.rental?.amount).toBe(
       12_000_00,
     );

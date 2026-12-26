@@ -3340,6 +3340,100 @@ describe('offline end to end', { timeout: 240_000 }, () => {
     }
   });
 
+  test('a Thurgau return: its questions, its tax and the values to type, offline', async () => {
+    // Tax year 2026 (docs/design/cantons.md, "As built: Thurgau"): one person alone in Frauenfeld,
+    // Roman Catholic, with one salary read from its barcode. Its own folder and server process,
+    // with the same guard. The return's own numbers couldn't be read, so none is shown.
+    const tgVault = path.join(work, 'Thurgau');
+    const tgTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: tgVault,
+        TAXPRESSO_UI_LANGUAGE: 'de',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    tgTransport.stderr?.on('data', (d) => (stderr += d));
+    const tg = new Client({ name: 'taxpresso-offline-test-tg', version: '0.0.0' });
+    await tg.connect(tgTransport);
+    try {
+      const answers = [
+        ['canton', 'TG'],
+        ['civil_status', 'single'],
+        ['children', 0],
+        ['commune', 'Frauenfeld'],
+        ['moved', 'no'],
+        ['church:p1', 'catholic'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['residence:p1', 'swiss'],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 800],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await tg.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await tg.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'TG');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(tgVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await tg.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await tg.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'TG');
+      assert.equal(tax.structuredContent.commune.bfs, 4566);
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      const tgIcc = tax.structuredContent.icc;
+      assert.ok(tgIcc.total > 0, tax.content[0].text);
+      assert.ok(tgIcc.cantonalIncome > 0 && tgIcc.communalIncome > 0);
+      // The canton takes 109 % of the simple tax, Frauenfeld with its schools 142 %, to 5 centimes.
+      assert.ok(Math.abs(tgIcc.cantonalIncome - tgIcc.simpleIncome * 1.09) <= 3);
+      assert.ok(Math.abs(tgIcc.communalIncome - tgIcc.simpleIncome * 1.42) <= 3);
+      assert.ok(tgIcc.church > 0);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(tax.structuredContent.total, tgIcc.total + tax.structuredContent.ifd.tax);
+      assert.match(
+        tax.content[0].text,
+        /commune Frauenfeld \(Steuerfuss of the commune and its schools 142\s%/,
+      );
+
+      const sections = await tg.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['E', 'A'],
+      );
+      const income = await tg.callTool({ name: 'get_form_values', arguments: { section: 'E' } });
+      assert.match(income.content[0].text, /Einkünfte aus unselbständigem Haupterwerb/);
+
+      const check = await tg.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      // Every answer is in, the certificate is verified by its barcode and the tax is computed: only
+      // the insurer's certificate of the health premiums is missing.
+      assert.equal(check.structuredContent.fix.length, 1, check.content[0].text);
+      assert.match(check.structuredContent.fix[0].id, /health_premiums/);
+      const pdf = await tg.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await tg.close();
+    }
+  });
+
   test('a filing kit, the Thônex retirees (2025), to the centime, offline', async () => {
     // test/fixtures/households/fictif-thonex: invented documents (two Swissdec barcodes, an
     // eCH-0196 statement, letters Claude reads), the household's answers, and the tax worked out

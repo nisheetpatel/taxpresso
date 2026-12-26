@@ -33,6 +33,7 @@ const SAME = new Set([
   "'St. Gallen'",
   "'Ticino'",
   "'Aargau'",
+  "'Thurgau'",
   '`Bürgergemeinde ${chf(citizens.amount)}`',
 ]);
 

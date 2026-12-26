@@ -11,12 +11,21 @@ import {
   type CantonLedgerInput,
   type CantonLedgerReading,
   type MovableWealth,
+  type Text,
   text as t,
 } from '@taxpresso/rules-ch';
 import type { ThurgauCantonal } from './canton.js';
 import type { Confession } from './communes.js';
 import { CHILD_BANDS, communeOfAnswer, CONFESSIONS, SHARED_CARE } from './keys.js';
 import { isTgTaxYear } from './params.js';
+
+// The return asks for the wealth by kind: say they are together.
+export const NOTE_VALUABLES: Text = t(
+  'Cash, precious metals and vehicles you described are taken together as other assets (Übrige Vermögenswerte): the return also has lines for cash and gold and for vehicles.',
+  'Les espèces, métaux précieux et véhicules que vous avez décrits sont pris ensemble comme autres éléments de fortune (Übrige Vermögenswerte) : la déclaration a aussi des lignes pour l’argent liquide et l’or et pour les véhicules.',
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, sind zusammen als übrige Vermögenswerte erfasst: Die Steuererklärung hat auch Zeilen für Bargeld und Gold und für Fahrzeuge.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono raccolti insieme come altri beni (Übrige Vermögenswerte): la dichiarazione ha anche righe per contanti e oro e per i veicoli.',
+);
 
 export type ThurgauLedgerInput = CantonLedgerInput<ThurgauCantonal>;
 

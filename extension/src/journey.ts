@@ -11,7 +11,7 @@ import { propertyFacts, propertyHint, propertyReadingHint } from './property.js'
 import { movedKind } from './moved.js';
 import { partYearFacts, partYearHint } from './part-year.js';
 import { returnDueFacts } from './return-due.js';
-import { cantonNames, readsBusiness, type CantonEntry } from './cantons.js';
+import { cantonNames, ownSoftware, readsBusiness, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
 import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
@@ -786,7 +786,7 @@ function readingHint(ws: Workspace): string {
 /** Claude's instruction for each next step: short, in English (C6). */
 function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): string {
   const software = c.canton
-    ? `${c.canton.software} (the canton's free software)`
+    ? `${c.canton.software} (${ownSoftware(c.canton)})`
     : "their canton's free tax software";
   const n = vars.n ?? 0;
   const suggestion =

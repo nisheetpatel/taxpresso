@@ -175,6 +175,10 @@ export const messages = {
     lppAttestationNe:
       'Your fund confirms the payment with an official attestation: attach it to your return and, for your first buy-in, the calculation of the most you could buy in.',
     cuRuleIncomeNe: 'You must have had earned income subject to AVS in 2025.',
+    splitTg: 'Thurgau {icc} · federal {ifd}',
+    lppAttestationTg:
+      'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return.',
+    cuRuleIncomeTg: 'You must have had earned income subject to AHV in 2025.',
     splitVs: 'Valais {icc} · federal {ifd}',
     lppAttestationVs:
       'Your fund confirms the payment with an attestation: attach it to your return.',
@@ -316,6 +320,9 @@ export const messages = {
     splitNe: 'Neuchâtel {icc} · fédéral {ifd}',
     lppAttestationNe: `Votre caisse confirme le versement par une attestation officielle${NB}: joignez-la à votre déclaration et, pour un premier rachat, le calcul du potentiel de rachat.`,
     cuRuleIncomeNe: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
+    splitTg: 'Thurgovie {icc} · fédéral {ifd}',
+    lppAttestationTg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
+    cuRuleIncomeTg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
     splitVs: 'Valais {icc} · fédéral {ifd}',
     lppAttestationVs: `Votre caisse confirme le versement par une attestation${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeVs: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
@@ -486,6 +493,10 @@ export const messages = {
     lppAttestationNe:
       'Deine Kasse bestätigt die Zahlung mit einer offiziellen Bescheinigung: Leg sie deiner Steuererklärung bei, und beim ersten Einkauf auch die Berechnung des höchstmöglichen Einkaufs.',
     cuRuleIncomeNe: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
+    splitTg: 'Thurgau {icc} · Bund {ifd}',
+    lppAttestationTg:
+      'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie deiner Steuererklärung bei.',
+    cuRuleIncomeTg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     splitVs: 'Wallis {icc} · Bund {ifd}',
     lppAttestationVs:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung (attestation): Leg sie deiner Steuererklärung bei.',
@@ -657,6 +668,10 @@ export const messages = {
     lppAttestationNe:
       'La tua cassa conferma il versamento con un’attestazione ufficiale: allegala alla tua dichiarazione e, per il primo riscatto, anche il calcolo del riscatto massimo possibile.',
     cuRuleIncomeNe: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS.',
+    splitTg: 'Turgovia {icc} · federale {ifd}',
+    lppAttestationTg:
+      'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
+    cuRuleIncomeTg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
     splitVs: 'Vallese {icc} · federale {ifd}',
     lppAttestationVs:
       'La tua cassa conferma il versamento con un’attestazione (attestation): allegala alla tua dichiarazione.',

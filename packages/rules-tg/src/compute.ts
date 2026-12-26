@@ -1411,9 +1411,9 @@ export function computeReturn(input: TgEngineInput, run?: PartYearRun<TgTaxResul
   );
   const ifd = federal.ifd;
   for (const x of federal.notes.notCounted) notes.add(notes.notCounted, x);
-  const lines = allLines({ icc, ifd });
   return {
-    ...result(lines),
+    // What isn't final is said by the lines the user knows, not again by every sum of them.
+    ...result([...icc.items, ...icc.wealth.items]),
     unsupported: [...federal.notes.unsupported],
     icc,
     ifd,

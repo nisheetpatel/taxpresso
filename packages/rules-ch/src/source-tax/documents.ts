@@ -271,6 +271,55 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/quellensteuer/weitere-formulare/veranlagung/SG_51-1-13a_Antrag-Veranlagung_Ansaessige-Quest_def_.pdf',
     pdf: true,
   },
+  'tg-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026, Kanton Thurgau (tar26tg.zip)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26tg.zip',
+    pdf: false,
+  },
+  'tg-na-law-steuergesetz': {
+    title: 'Steuergesetz (StG), Gesetz über die Staats- und Gemeindesteuern, RB 640.1',
+    url: 'https://www.rechtsbuch.tg.ch/api/de/versions/2929/pdf_file',
+    pdf: true,
+  },
+  'tg-na-law-steuerverordnung': {
+    title: 'Steuerverordnung (StV), RB 640.11',
+    url: 'https://www.rechtsbuch.tg.ch/api/de/versions/2927/pdf_file',
+    pdf: true,
+  },
+  'tg-na-stp-109-1-quellensteuerpflicht': {
+    title: 'Thurgauer Steuerpraxis, StP 109 Nr. 1 Subjektive Steuerpflicht bei der Quellensteuer',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-109-nr-1-subjektive-steuerpflicht-bei-der-quellensteuer',
+    pdf: false,
+  },
+  'tg-na-stp-111-1-quellensteuertarife': {
+    title:
+      'Thurgauer Steuerpraxis, StP 111 Nr. 1 Grundsätze zur Tarifanwendung bei der Quellensteuer',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-111-nr-1-grundsatze-zur-tarifanwendung-bei-der-quellensteuer',
+    pdf: false,
+  },
+  'tg-na-stp-113-2-nov-wechsel': {
+    title:
+      'Thurgauer Steuerpraxis, StP 113 Nr. 2 Wechsel zwischen Quellenbesteuerung und ordentlicher Veranlagung',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-2-wechsel-zwischen-quellenbesteuerung-und-ordentlicher-veranlagung',
+    pdf: false,
+  },
+  'tg-na-stp-113-3-nov-obligatorisch': {
+    title:
+      'Thurgauer Steuerpraxis, StP 113 Nr. 3 Obligatorische nachträgliche ordentliche Veranlagung',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-3-obligatorische-nachtragliche-ordentliche-veranlagung',
+    pdf: false,
+  },
+  'tg-na-stp-113a-1-nov-antrag': {
+    title:
+      'Thurgauer Steuerpraxis, StP 113a Nr. 1 Nachträgliche ordentliche Veranlagung auf Antrag bei Ansässigkeit in der Schweiz',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-1-nachtragliche-ordentliche-veranlagung-auf-antrag-bei-ansassigkeit-in-der-schweiz',
+    pdf: false,
+  },
+  'tg-na-stp-113a-2-neuberechnung': {
+    title: 'Thurgauer Steuerpraxis, StP 113a Nr. 2 Neuberechnung der Quellensteuer',
+    url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-2-neuberechnung-der-quellensteuer',
+    pdf: false,
+  },
   'ti-2026-law-lt-640-100': {
     title: 'Legge tributaria del 21 giugno 1994 (LT), 640.100, stato 1° gennaio 2026',
     url: 'https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885',

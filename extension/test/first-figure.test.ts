@@ -24,6 +24,7 @@ const TOWNS = {
   JU: 'Delémont',
   NE: 'Neuchâtel',
   VS: 'Sion',
+  TG: 'Frauenfeld',
 } as const;
 type Canton = keyof typeof TOWNS;
 /** As the sentence says it. */
@@ -73,7 +74,9 @@ const notes = (ws: Workspace) =>
     .join('\n');
 
 describe.each(CANTONS)('in %s, a first figure from the first message', (canton) => {
-  it.each(HOUSEHOLDS)('for %s', async (_, status, children, spouse) => {
+  // Self-employment isn't read in Thurgau yet.
+  const read = HOUSEHOLDS.filter((h) => canton !== 'TG' || h[3] !== 'business');
+  it.each(read)('for %s', async (_, status, children, spouse) => {
     const ws = await household(canton, status, children, spouse);
     const saved = JSON.stringify(ws.ledger.view());
     const e = ws.estimate();
@@ -255,6 +258,9 @@ describe('the age of each child, asked once', () => {
     ['VS', 5, { 'vs.child_age': 'under6' }],
     ['VS', 13, { 'vs.child_age': 'from6' }],
     ['VS', 16, { 'vs.child_age': 'from16' }],
+    ['TG', 15, { 'tg.child_band': 'under16' }],
+    ['TG', 19, { 'tg.child_band': 'training' }],
+    ['TG', 20, { 'tg.child_band': 'training_20' }],
   ] as const)('in %s, at %i', async (canton, age, want) => {
     const { ws, derived } = await settled(canton, age);
     if (canton === 'LU') await ws.answer('child_lives_with_you:child1', true, 'chat');
@@ -265,7 +271,7 @@ describe('the age of each child, asked once', () => {
   });
 
   // People say "a girl of 12" in their first message, long before the question comes.
-  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE', 'VS'] as const)(
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE', 'VS', 'TG'] as const)(
     'said before its question comes, is kept and counted in %s',
     async (canton) => {
       const early = await household(canton, 'married', 1, 'salary');
@@ -281,7 +287,7 @@ describe('the age of each child, asked once', () => {
     },
   );
 
-  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE'] as const)(
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE', 'TG'] as const)(
     'in %s, no childcare is asked for a child of 15: it counts until the 14th birthday',
     async (canton) => {
       const ws = await household(canton, 'married', 2, 'salary');
@@ -298,6 +304,15 @@ describe('the age of each child, asked once', () => {
   it('at 4 in St Gallen, school starts by birthday: asked', async () => {
     const { ws } = await settled('SG', 4);
     expect(open(ws)).toContain('child_stage:child1');
+  });
+
+  it('at 16 in Thurgau, in training counts for more: asked', async () => {
+    const { ws } = await settled('TG', 16);
+    expect(open(ws)).toContain('child_band:child1');
+    expect(notes(ws)).toMatch(/in training, the deduction is higher/);
+    const before = ws.estimate().result!.total!;
+    await ws.answer('child_band:child1', 'minor_training', 'chat');
+    expect(ws.estimate().result!.total).toBeLessThan(before);
   });
 
   it('is not asked where no rule needs it', async () => {

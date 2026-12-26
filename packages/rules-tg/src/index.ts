@@ -97,7 +97,12 @@ export { TG_PART_YEAR, tgPeriodParams } from './part-year.js';
 // The federal tax the tax office derives from the same return.
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Thurgau's household input.
-export { THURGAU_READING, thurgauInputFromFacts, type ThurgauLedgerInput } from './from-ledger.js';
+export {
+  NOTE_VALUABLES,
+  THURGAU_READING,
+  thurgauInputFromFacts,
+  type ThurgauLedgerInput,
+} from './from-ledger.js';
 // The keys of the questionnaire and the communes it offers.
 export {
   CHILD_BANDS,

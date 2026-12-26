@@ -45,6 +45,7 @@ export type CantonCode =
   | 'JU'
   | 'NE'
   | 'VS'
+  | 'TG'
   | 'other';
 
 export interface Person {
@@ -1450,6 +1451,48 @@ export const PEOPLE: Person[] = [
       },
     ],
     neverAsk: NO_CHILD,
+  },
+
+  // --- Thurgau ------------------------------------------------------------------------------------
+  {
+    id: 'tg-family-shared-costs',
+    story:
+      'Hedi and Ivo Beispiel, Weinfelden, both working, a boy of 6 in after-school care and a girl of 16 in an apprenticeship.',
+    canton: 'TG',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 6,
+      'child_age:child2': 16,
+      'child_band:child2': 'minor_training',
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 6_000,
+      commune: 'Weinfelden',
+      'church:p1': 'reformed',
+      'church:p2': 'none',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+    },
+    rough: [salary(92_000), salary(41_000, 'p2')],
+    neverAsk: ['old_age', 'shared_children'],
+  },
+  {
+    id: 'tg-pensioner-moved-commune',
+    story:
+      'Jutta Muster, 72, widowed, moved from Arbon to Kreuzlingen in the spring; she lives on her AHV and a pension.',
+    canton: 'TG',
+    answers: {
+      civil_status: 'widowed',
+      children: 0,
+      commune: 'Kreuzlingen',
+      moved: 'within_tg',
+      'church:p1': 'catholic',
+      'income_sources:p1': ['pension'],
+      'residence:p1': 'swiss',
+    },
+    rough: [pension(46_000)],
+    neverAsk: [...NO_JOB, ...NO_CHILD, 'pillar3a', 'old_age'],
   },
 
   // --- St. Gallen ---------------------------------------------------------------------------------

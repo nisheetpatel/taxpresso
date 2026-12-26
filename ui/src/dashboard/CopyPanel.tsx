@@ -161,7 +161,7 @@ function Entry({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) 
           {r.copy !== undefined ? (
             <CopyButton
               value={r.copy}
-              label={[r.ref, r.label, columnsOf(r)].filter(Boolean).join(' ')}
+              label={[r.code ? r.ref : '', r.label, columnsOf(r)].filter(Boolean).join(' ')}
               lang={lang}
             />
           ) : null}

@@ -17,6 +17,7 @@ import ge2026 from '../../../data/ge/2026/questionnaire.yaml';
 import ju2026 from '../../../data/ju/2026/questionnaire.yaml';
 import lu2026 from '../../../data/lu/2026/questionnaire.yaml';
 import sg2026 from '../../../data/sg/2026/questionnaire.yaml';
+import tg2026 from '../../../data/tg/2026/questionnaire.yaml';
 import ti2026 from '../../../data/ti/2026/questionnaire.yaml';
 import vd2026 from '../../../data/vd/2026/questionnaire.yaml';
 import vs2026 from '../../../data/vs/2026/questionnaire.yaml';
@@ -190,4 +191,12 @@ export function neQuestionnaire2026(): QuestionnaireFile {
  */
 export function vsQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(vs2026, cantons2026);
+}
+
+/**
+ * The Thurgau questionnaire for tax year 2026, validated. The 2026 guide and forms couldn't be
+ * fetched, so it follows the law and the tax office's practice (data/tg/2026/questionnaire.yaml).
+ */
+export function tgQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(tg2026, cantons2026);
 }

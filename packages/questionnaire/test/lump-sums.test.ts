@@ -18,7 +18,7 @@ import {
 const files = Object.entries(Q)
   .filter(([name, f]) => /^[a-z]{2}Questionnaire2026$/.test(name) && typeof f === 'function')
   .map(([name, f]) => [name.slice(0, 2).toUpperCase(), (f as () => QuestionnaireFile)()] as const)
-  .filter(([canton]) => canton !== 'GE');
+  .filter(([canton]) => canton !== 'GE' && canton !== 'TG');
 /** The addresses of a canton's own official documents. */
 const official = (canton: string) => {
   const path = `../../../docs/sources/${canton.toLowerCase()}/manifest.json`;
@@ -29,7 +29,7 @@ const official = (canton: string) => {
 const ATTESTATIONS = ['lpp_capital', 'pillar3a_capital'];
 
 describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', () => {
-  it('is asked in every canton but Geneva', () => {
+  it('is asked in every canton but Geneva and Thurgau', () => {
     expect(files.map(([c]) => c).sort()).toEqual(
       ['AG', 'BE', 'BL', 'BS', 'FR', 'JU', 'NE', 'VS', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
     );

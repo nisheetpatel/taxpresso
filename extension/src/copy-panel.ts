@@ -23,7 +23,7 @@ import {
 } from '@taxpresso/filing-ge';
 import type { Line } from '@taxpresso/rules-ch';
 import type { CommuneSlug } from '@taxpresso/rules-ge';
-import { CANTONS } from './cantons.js';
+import { CANTONS, ownSoftware } from './cantons.js';
 import { hasFigures } from './estimate.js';
 import { holdings } from './holdings.js';
 import { say, type UiLang as Lang } from './lang.js';
@@ -378,7 +378,7 @@ export function formValues(ws: Workspace, section?: string): FormValuesResult {
   const notOffered = ws.canton().notOffered;
   if (notOffered) {
     throw new WorkspaceError(
-      `Taxpresso can't prepare a ${ws.taxYear} return in ${notOffered.name.en} yet, so there is nothing to type. Suggest ${notOffered.software}, the canton's free software.`,
+      `Taxpresso can't prepare a ${ws.taxYear} return in ${notOffered.name.en} yet, so there is nothing to type. Suggest ${notOffered.software}, ${ownSoftware(notOffered)}.`,
     );
   }
   const { panel: p, waiting } = panel(ws, 'en');
@@ -423,7 +423,7 @@ export function formValues(ws: Workspace, section?: string): FormValuesResult {
     // How Claude walks the user through it, once, with the list of sections.
     const walk = p.sections.length
       ? [
-          `Go through final_check with the user first. Then walk them through one section at a time, in the form's order: each value with its code and official label exactly as given here. When they say they typed values, tick them with mark_entered.${(ws.canton().canton ?? CANTONS.GE).filing.checksPdf ? ' Before they transmit, they add the PDF of their declaration and you check it with reconcile_official_pdf.' : ''}`,
+          `Go through final_check with the user first. Then walk them through one section at a time, in the form's order: each value with its ${(ws.canton().canton ?? CANTONS.GE).filing.unnumbered ? 'official label' : 'code and official label'} exactly as given here. When they say they typed values, tick them with mark_entered.${(ws.canton().canton ?? CANTONS.GE).filing.checksPdf ? ' Before they transmit, they add the PDF of their declaration and you check it with reconcile_official_pdf.' : ''}`,
         ]
       : [];
     return {
