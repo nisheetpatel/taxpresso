@@ -7073,5 +7073,15 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T13:12:04.038Z",
     "status": "ok"
+  },
+  "ju-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip",
+    "file": "ju/files/ju-2026-source-tariff-ascii.zip",
+    "bytes": 470927,
+    "sha256": "0299282a0423a2d402c2ee753dfde0ed694b9a5f831b92fca72376ea41788ab4",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T13:46:51.675Z",
+    "status": "ok"
   }
 }

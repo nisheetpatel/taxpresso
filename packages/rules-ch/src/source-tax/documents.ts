@@ -168,6 +168,27 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://www.fr.ch/document/610386',
     pdf: true,
   },
+  'ju-2025-source-tax-tou-form': {
+    title: 'Demande de taxation ordinaire ultérieure 2025 (TOU)',
+    url: 'https://www.jura.ch/Htdocs/Files/v/f2704f0a9ef813d691e3e0e3ab185ab082bd77e84336c4202db3ab741ea4dff9.pdf',
+    pdf: true,
+  },
+  'ju-2026-law-li': {
+    title: "Loi d'impôt (LI), RSJU 641.11, version in force on 1 January 2026",
+    url: 'https://www.lexfind.ch/tolv/258218/fr',
+    pdf: true,
+  },
+  'ju-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton du Jura, fichier pour programmes de salaires (tar26ju)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip',
+    pdf: false,
+  },
+  'ju-na-ordonnance-impot-source': {
+    title: "Ordonnance sur l'imposition à la source, RSJU 641.711",
+    url: 'https://www.lexfind.ch/tolv/193822/fr',
+    pdf: true,
+  },
   'lu-2025-source-tax-merkblatt-nov': {
     title: 'Nachträgliche ordentliche Veranlagung (NOV)',
     url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Publikationen/2025/930498_Merkblatt_2025_Nachtrgliche_ordentliche_Veranlagung_NOV.pdf',

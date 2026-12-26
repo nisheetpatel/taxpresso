@@ -31,6 +31,8 @@ export const JU_BUSINESS: SelfEmploymentLaw<RubricCode> = {
     avs: { p1: '182', p2: '182' },
     losses: { p1: '180', p2: '180' },
   },
+  // One amount on the return for both taxes: line 180 has the canton's losses (form p. 2).
+  oneAmount: true,
   allowances: { p1: '190', p2: '190' },
   wealth: 'apart',
   sources: {

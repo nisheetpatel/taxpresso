@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turns the official source-tax tariff files into data/<canton>/<year>/source-tax/tariffs.json:
 // the progressive tariffs A, B, C and H (barèmes de perception, Quellensteuertarife), packed, with
-// where they come from. Geneva in compactTariff's form (2025 and 2026); the eleven other cantons
+// where they come from. Geneva in compactTariff's form (2025 and 2026); the other cantons
 // (2026) in packTables' form, which also takes their minimum tax, their first row at 1 franc and
 // the rates that go down (packages/rules-ch/src/source-tax/pack.ts).
 //
@@ -9,13 +9,13 @@
 // format ch-na-is-recordformat-salaires), downloaded by scripts/fetch-sources.mjs. Its sha256 must
 // match docs/sources/lock.json, so the data always says which file it was read from.
 //
-// For the eleven cantons, every row decoded from what was packed is compared with the file before
+// For the other cantons, every row decoded from what was packed is compared with the file before
 // anything is written, and the file's digest, its number of rows and a sample of them go to
 // packages/rules-ch/test/source-tax/official-2026.json, which the tests hold the data against (the
 // files themselves are not in git).
 //
 // Usage:
-//   node scripts/source-tax-tables.mjs                 Geneva, every year, and the eleven cantons
+//   node scripts/source-tax-tables.mjs                 Geneva, every year, and the other cantons
 //   node scripts/source-tax-tables.mjs --canton zh     one canton
 //   node scripts/source-tax-tables.mjs --year 2026     one year
 //   node scripts/source-tax-tables.mjs --check         fail if the data differs from the files
@@ -47,7 +47,7 @@ const EXPECTED = [
 ];
 
 /** The other cantons (2026): A0 to A6, B0 to B6, C0 to C6, H1 to H6. */
-const CANTONS = ['ag', 'be', 'bl', 'bs', 'fr', 'lu', 'sg', 'ti', 'vd', 'zg', 'zh'];
+const CANTONS = ['ag', 'be', 'bl', 'bs', 'fr', 'ju', 'lu', 'sg', 'ti', 'vd', 'zg', 'zh'];
 const CANTON_YEAR = 2026;
 const CANTON_CODES = [
   ...['A', 'B', 'C'].flatMap((t) => [0, 1, 2, 3, 4, 5, 6].map((n) => `${t}${n}`)),

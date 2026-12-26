@@ -1,8 +1,9 @@
 // The tables against the numbers the cantons print in their own tariff booklets: the rate in percent
 // of the row that starts at this monthly pay, read off the page named (its page in the file). Every
 // row printed in the booklets of the library was compared once with the official files, and all
-// agree; these are two of each. The library has no printed table for Lucerne's C and H, St. Gallen's
-// B, C and H, and Zug's B, C, H and everything with church tax: only their official files.
+// agree; these are two of each. The library has no printed table for Jura's B and C, Lucerne's C and
+// H, St. Gallen's B, C and H, and Zug's B, C, H and everything with church tax: only their official
+// files.
 import { describe, expect, it } from 'vitest';
 import type { SourceTaxCanton } from '../../src/index.js';
 import { cantonSourceTax, TARIFF_DATA } from '../../src/source-tax/tables.js';
@@ -90,6 +91,10 @@ const PRINTED: Row[] = [
   ['FR', 'H6N', 18501, 10.67, 'fr-2026-bareme-impot-source-h p. 8'],
   ['FR', 'H4Y', 17801, 12.93, 'fr-2026-bareme-impot-source-h p. 7'],
   ['FR', 'H5Y', 19401, 13.07, 'fr-2026-bareme-impot-source-h p. 8'],
+  ['JU', 'A0', 6451, 13.42, 'ju-2026-source-tax-bareme-a0-h1-h8 p. 2'],
+  ['JU', 'A0', 12501, 20.12, 'ju-2026-source-tax-bareme-a0-h1-h8 p. 4'],
+  ['JU', 'H1', 7801, 8.81, 'ju-2026-source-tax-bareme-a0-h1-h8 p. 3'],
+  ['JU', 'H3', 9001, 6.72, 'ju-2026-source-tax-bareme-a0-h1-h8 p. 3'],
   ['LU', 'A0Y', 12551, 15.17, 'lu-2026-source-tax-tarif-a-b-mit-kirche p. 4'],
   ['LU', 'A0Y', 15151, 16.84, 'lu-2026-source-tax-tarif-a-b-mit-kirche p. 5'],
   ['LU', 'B2Y', 8051, 4.77, 'lu-2026-source-tax-tarif-a-b-mit-kirche p. 3'],
@@ -140,7 +145,7 @@ const PRINTED: Row[] = [
 
 describe('the tariffs the cantons print', () => {
   it('name every canton', () => {
-    expect(new Set(PRINTED.map((r) => r[0])).size).toBe(11);
+    expect(new Set(PRINTED.map((r) => r[0])).size).toBe(12);
   });
 
   // Ticino's table is held back (../../src/source-tax/tables.ts); its printed rows wait here.

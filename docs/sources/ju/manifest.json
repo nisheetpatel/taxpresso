@@ -478,5 +478,21 @@
     "priority": "core",
     "why_needed": "Pensions and lump sums from pension funds and pillar 3a",
     "notes": "Text of law 9407, version since 01.05.2021."
+  },
+  {
+    "id": "ju-2026-source-tariff-ascii",
+    "canton": "JU",
+    "doc_type": "source_tax",
+    "title": "Barèmes de l'impôt à la source 2026 du canton du Jura, fichier pour programmes de salaires (tar26ju)",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip",
+    "format": "zip",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2026-02-03",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "Every 2026 source-tax tariff of the canton: what an estimate of the tax withheld is read from.",
+    "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
   }
 ]

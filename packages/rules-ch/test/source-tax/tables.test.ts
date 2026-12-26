@@ -20,7 +20,7 @@ const lock = JSON.parse(
 ) as Record<string, { status: string; sha256: string }>;
 const CANTONS = Object.keys(TARIFF_DATA) as TableCanton[];
 
-describe('the official source-tax tables of the eleven cantons', () => {
+describe('the official source-tax tables of the cantons', () => {
   it('are there for every canton but Geneva, which has its own, and Ticino, which is held back', () => {
     const others = SUPPORTED_CANTONS.filter((c) => c !== 'GE');
     expect(Object.keys(official).sort()).toEqual([...others].sort());
@@ -99,6 +99,12 @@ describe('the tax the tables give', () => {
         expect(taxCentimes, code).toBe(t.taxCentimes);
       }
     }
+    // Jura's too, and its file has the one letter only, Y (LI art. 120 al. 2).
+    expect(TARIFF_DATA.JU.church).toEqual(['Y']);
+    expect(cantonSourceTax('JU', 'A0', 6 * 12 * 100_000)).toMatchObject({
+      tariff: 'A0',
+      taxCentimes: cantonSourceTax('JU', 'A0Y', 6 * 12 * 100_000).taxCentimes,
+    });
     expect(() => cantonSourceTax('ZH', 'A0', 8_400_000)).toThrow(CantonTariffError);
     expect(() => cantonSourceTax('VD', 'A0', 8_400_000)).toThrow(CantonTariffError);
   });

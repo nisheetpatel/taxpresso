@@ -124,6 +124,12 @@ export const JU_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/Personnes-physiques/Calendrier-fiscal/Calendrier-fiscal.html',
     pdf: false,
   },
+  'ju-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton du Jura, fichier pour programmes de salaires (tar26ju)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip',
+    pdf: false,
+  },
   'ju-na-personnes-physiques': {
     title: 'Personnes physiques',
     url: 'https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/Personnes-physiques/Personnes-physiques.html',
