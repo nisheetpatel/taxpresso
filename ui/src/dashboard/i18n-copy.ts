@@ -82,6 +82,10 @@ export const messages = {
       'On the Ticino forms, the taxpayer (contribuente) is {a} and the spouse (coniuge/partner registrato) is {b}. If your forms have them the other way round, swap the values.',
     coupleAg:
       'On the Aargau forms, Person 1 is {a} and Person 2 is {b}. If your form has them the other way round, swap the values.',
+    leadJu:
+      'Type each value into JuraTax, online or the canton’s free program on your computer, or on the paper return, code by code in the return’s order: page 2 the income, page 3 the deductions, page 4 the wealth. JuraTax works some lines out from its own pages (professional costs, securities, debts, property): check those against the values here. Amounts are whole francs, without separators. Tick each value once it is in.',
+    coupleJu:
+      'On the Jura return, the taxpayer (contribuable) is {a} and the spouse (conjoint) is {b}, whose codes end in C. If your return has them the other way round, swap the values.',
   },
   fr: {
     lead: 'Recopiez chaque valeur dans la déclaration officielle (e-démarches ou GeTax), page par page dans l’ordre du formulaire. Les montants sont en francs entiers, sans centimes ni séparateurs, comme le demande le formulaire. Cochez chaque valeur une fois saisie.',
@@ -137,6 +141,9 @@ export const messages = {
     coupleTi:
       'Sur les formulaires tessinois, le contribuable (contribuente) est {a} et le conjoint (coniuge/partner registrato) est {b}. Si vos formulaires les inversent, inversez les valeurs.',
     coupleAg: `Sur les formulaires argoviens, la Person 1 est {a} et la Person 2 est {b}. Si votre formulaire les inverse, inversez les valeurs.`,
+    leadJu: `Recopiez chaque valeur dans JuraTax, en ligne ou avec le programme gratuit du canton sur votre ordinateur, ou sur la déclaration papier, code par code dans l’ordre de la déclaration${NB}: la page 2 les revenus, la page 3 les déductions, la page 4 la fortune. JuraTax calcule certaines lignes à partir de ses propres pages (frais professionnels, titres, dettes, immeubles)${NB}: comparez-les avec les valeurs d’ici. Les montants sont en francs entiers, sans séparateurs. Cochez chaque valeur une fois saisie.`,
+    coupleJu:
+      'Sur la déclaration jurassienne, le contribuable est {a} et le conjoint est {b}, dont les codes finissent par C. Si votre déclaration les inverse, inversez les valeurs.',
   },
   de: {
     lead: 'Tippe jeden Wert in die offizielle Steuererklärung (e-démarches oder GeTax), Seite für Seite in der Reihenfolge des Formulars. Beträge in ganzen Franken, ohne Rappen und ohne Trennzeichen, wie das Formular es verlangt. Hake jeden Wert ab, sobald er drin ist.',
@@ -214,6 +221,10 @@ export const messages = {
       'Auf den Tessiner Formularen ist der Steuerpflichtige (contribuente) {a} und der Ehegatte (coniuge/partner registrato) {b}. Wenn deine Formulare sie umgekehrt haben, tausche die Werte.',
     coupleAg:
       'Auf den Aargauer Formularen ist Person 1 {a} und Person 2 {b}. Wenn dein Formular sie umgekehrt hat, tausche die Werte.',
+    leadJu:
+      'Tippe jeden Wert in JuraTax, online oder im kostenlosen Programm des Kantons auf deinem Computer, oder in die Papiersteuererklärung, Code für Code in der Reihenfolge der Steuererklärung: Seite 2 die Einkünfte, Seite 3 die Abzüge, Seite 4 das Vermögen. Manche Zeilen berechnet JuraTax aus seinen eigenen Seiten (Berufskosten, Wertschriften, Schulden, Liegenschaften): Vergleiche sie mit den Werten hier. Beträge in ganzen Franken, ohne Trennzeichen. Hake jeden Wert ab, sobald er drin ist.',
+    coupleJu:
+      'Auf der jurassischen Steuererklärung ist die steuerpflichtige Person (contribuable) {a} und der Ehegatte (conjoint) {b}, dessen Codes auf C enden. Wenn deine sie umgekehrt hat, tausche die Werte.',
   },
   it: {
     lead: 'Inserisci ogni valore nella dichiarazione ufficiale (e-démarches o GeTax), pagina per pagina nell’ordine del modulo. Gli importi sono in franchi interi, senza centesimi né separatori, come chiede il modulo. Spunta ogni valore una volta inserito.',
@@ -291,6 +302,10 @@ export const messages = {
       'Sui moduli ticinesi, il contribuente è {a} e il coniuge/partner registrato è {b}. Se i tuoi moduli li hanno al contrario, scambia i valori.',
     coupleAg:
       'Sui moduli argoviesi, Person 1 è {a} e Person 2 è {b}. Se il tuo modulo li ha al contrario, scambia i valori.',
+    leadJu:
+      'Inserisci ogni valore in JuraTax, online o nel programma gratuito del Cantone sul tuo computer, o sulla dichiarazione cartacea, codice per codice nell’ordine della dichiarazione: pagina 2 i redditi, pagina 3 le deduzioni, pagina 4 la sostanza. Alcune righe JuraTax le calcola dalle proprie pagine (spese professionali, titoli, debiti, immobili): confrontale con i valori qui. Gli importi sono in franchi interi, senza separatori. Spunta ogni valore una volta inserito.',
+    coupleJu:
+      'Sulla dichiarazione giurassiana, il contribuente (contribuable) è {a} e il coniuge (conjoint) è {b}, i cui codici finiscono con C. Se la tua dichiarazione li ha al contrario, scambia i valori.',
   },
 } as const;
 

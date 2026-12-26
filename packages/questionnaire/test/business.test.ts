@@ -7,7 +7,20 @@ import * as Q from '../src/index.js';
 import type { QuestionnaireFile } from '../src/index.js';
 
 /** The cantons whose rules read a business (CantonRules.business; extension/test/business-cantons.test.ts). */
-const BUSINESSES: string[] = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'];
+const BUSINESSES: string[] = [
+  'ZH',
+  'BE',
+  'VD',
+  'BS',
+  'BL',
+  'ZG',
+  'LU',
+  'SG',
+  'FR',
+  'TI',
+  'AG',
+  'JU',
+];
 
 const files = Object.entries(Q)
   .filter(([name, f]) => /^[a-z]{2}Questionnaire2026$/.test(name) && typeof f === 'function')

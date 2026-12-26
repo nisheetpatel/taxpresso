@@ -20,11 +20,13 @@ export const fold = (s: string) =>
 const OTHER_NAMES: Record<string, readonly string[]> = {
   basel: ['Bâle', 'Basilea'],
   bern: ['Berne', 'Berna'],
+  delemont: ['Delsberg'],
   fribourg: ['Freiburg', 'Friburgo'],
   geneve: ['Geneva', 'Genf', 'Ginevra'],
   lausanne: ['Losanna'],
   luzern: ['Lucerne', 'Lucerna'],
   murten: ['Morat'],
+  porrentruy: ['Pruntrut'],
   'st gallen': ['Saint-Gall', 'Sankt Gallen', 'San Gallo'],
   zug: ['Zoug', 'Zugo'],
   zurich: ['Zurigo'],

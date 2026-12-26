@@ -33,10 +33,21 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   SG: 'Fristverlängerung',
   LU: 'Fristerstreckung',
   TI: 'proroga',
+  JU: 'prolongation de délai',
 };
+
+/** The French word is a noun to ask for: "demandez une prolongation". */
+const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU']);
 
 /** What a canton gives by itself, from the document that gives its day. */
 const GIVEN: Partial<Record<SupportedCanton, Four>> = {
+  // ju-2025-guide-general p. 8
+  JU: {
+    en: 'For 2025, Jura took returns until 30 June, or until 31 July if sent online, without a request for more time.',
+    fr: 'Pour 2025, le canton du Jura acceptait les déclarations jusqu’au 30 juin, ou jusqu’au 31 juillet par internet, sans demande de prolongation.',
+    de: 'Für 2025 nahm der Jura Steuererklärungen ohne Gesuch bis am 30. Juni an, online bis am 31. Juli.',
+    it: 'Per il 2025 il Giura accettava le dichiarazioni fino al 30 giugno, o fino al 31 luglio online, senza richiesta di proroga.',
+  },
   VD: {
     en: 'For 2025, Vaud took returns until 30 June without a request for more time.',
     fr: 'Pour 2025, le canton de Vaud acceptait les déclarations jusqu’au 30 juin sans demande de délai.',
@@ -90,10 +101,9 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   const term = MORE_TIME[canton];
   const longer: Four = {
     en: `If you need longer, ask for more time before then (${term}).`,
-    fr:
-      canton === 'GE' || canton === 'FR'
-        ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
-        : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
+    fr: A_NOUN.has(canton)
+      ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
+      : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
     de: `Brauchst du länger, verlang vorher mehr Zeit (${term}).`,
     it: `Se ti serve più tempo, chiedilo prima di quella data (${term}).`,
   };
@@ -149,7 +159,7 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
         de: `Deine Steuererklärung ${y} ist bis am ${days.de} fällig.`,
         it: `La tua dichiarazione ${y} va consegnata entro il ${days.it}.`,
       },
-      longer,
+      GIVEN[canton] ?? longer,
     );
   }
   return {

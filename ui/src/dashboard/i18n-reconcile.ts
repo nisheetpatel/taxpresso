@@ -92,6 +92,8 @@ export const messages = {
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your Ticino return, compare what you typed in eTax PF with the values to type above. You transmit your declaration yourself.',
     notAvailableAg:
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your Aargau return, compare what you typed in eTAX AARGAU with the values to type above. You transmit your declaration yourself.',
+    notAvailableJu:
+      'Taxpresso checks the PDF of Geneva declarations only, for now. For your Jura return, compare what you typed in JuraTax with the values to type above. You transmit your declaration yourself.',
   },
   fr: {
     title: 'Vérifier avant de transmettre',
@@ -166,6 +168,8 @@ export const messages = {
     notAvailableTi:
       'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration tessinoise, comparez vous-même ce que vous avez saisi dans eTax PF avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
     notAvailableAg: `Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration argovienne, comparez vous-même ce que vous avez saisi dans eTAX AARGAU avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.`,
+    notAvailableJu:
+      'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration jurassienne, comparez vous-même ce que vous avez saisi dans JuraTax avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
   },
   de: {
     title: 'Vor dem Übermitteln prüfen',
@@ -252,6 +256,8 @@ export const messages = {
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine Tessiner Steuererklärung vergleiche selbst, was du in eTax PF eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
     notAvailableAg:
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine Aargauer Steuererklärung vergleiche selbst, was du in eTAX AARGAU eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
+    notAvailableJu:
+      'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine jurassische Steuererklärung vergleiche selbst, was du in JuraTax eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
   },
   it: {
     title: 'Controlla prima di trasmettere',
@@ -338,6 +344,8 @@ export const messages = {
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione ticinese, confronta ciò che hai inserito in eTax PF con i valori da inserire qui sopra. Trasmetti tu la tua dichiarazione.',
     notAvailableAg:
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione argoviese, confronta quello che hai inserito in eTAX AARGAU con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
+    notAvailableJu:
+      'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione giurassiana, confronta quello che hai inserito in JuraTax con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
   },
 } as const;
 

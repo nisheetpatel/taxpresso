@@ -34,6 +34,12 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     otherIncome: /Fribourg publishes no amount from which it counts/,
     wealth: /^Taxable wealth on 31 December\. Fribourg publishes no amount/,
   },
+  JU: {
+    commune: 'Delémont',
+    church: { yes: 'catholic', no: 'none' },
+    otherIncome: /Jura publishes no amount from which it counts/,
+    wealth: /^Taxable wealth on 31 December\. Jura publishes no amount/,
+  },
   ZG: {
     commune: 'Zug',
     church: { yes: 'catholic', no: 'none' },

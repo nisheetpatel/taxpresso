@@ -30,7 +30,20 @@ export interface Paper {
 }
 
 export type CantonCode =
-  'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'FR' | 'TI' | 'LU' | 'AG' | 'SG' | 'ZG' | 'other';
+  | 'GE'
+  | 'ZH'
+  | 'BE'
+  | 'VD'
+  | 'BS'
+  | 'BL'
+  | 'FR'
+  | 'TI'
+  | 'LU'
+  | 'AG'
+  | 'SG'
+  | 'ZG'
+  | 'JU'
+  | 'other';
 
 export interface Person {
   id: string;

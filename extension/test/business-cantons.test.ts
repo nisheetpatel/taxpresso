@@ -19,7 +19,7 @@ import { walk } from './scenarios/runner.js';
 
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.business && c.plan);
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'];
+const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'JU'];
 
 it('is computed in the cantons whose documents settle it', () => {
   expect(ENTRIES.map((c) => c.code).sort()).toEqual([...CODES].sort());
@@ -218,7 +218,10 @@ for (const c of ENTRIES) {
         ...['partnership', 'vat', 'own_pension', 'spouse_works', 'farm', 'taxed_at_source'].map(
           (v) => [own(single, { refused: [BUSINESS_OUTSIDE[v]!] }), BUSINESS_OUTSIDE[v]!] as const,
         ),
-        [{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const,
+        // Jura starts with 2026: no year before it to refuse.
+        ...(c.rules.taxYears.includes(2025)
+          ? [[{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const]
+          : []),
       ]) {
         const r = compute(h);
         expect([r.icc, r.ifd, r.total]).toEqual([null, null, null]);
@@ -385,6 +388,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['15.6', '5000'],
       ['22.2', '40000'],
       ['34', '15000'],
+    ],
+  },
+  // The return has its own lines for the contributions (182) and the losses (180).
+  JU: {
+    commune: 'Porrentruy',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    form: [
+      ['140C', '71000'],
+      ['180C', '5000'],
+      ['182C', '6000'],
+      ['190C', '3000'],
+      ['520C', '8000'],
+      ['735', '40000'],
+      ['810', '15000'],
     ],
   },
 };

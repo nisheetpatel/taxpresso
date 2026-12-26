@@ -23,9 +23,9 @@ const official = (canton: string) => {
 const ATTESTATIONS = ['lpp_capital', 'pillar3a_capital'];
 
 describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', () => {
-  it('is asked in the eleven cantons', () => {
+  it('is asked in the twelve cantons other than Geneva', () => {
     expect(files.map(([c]) => c).sort()).toEqual(
-      ['AG', 'BE', 'BL', 'BS', 'FR', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
+      ['AG', 'BE', 'BL', 'BS', 'FR', 'JU', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
     );
   });
 

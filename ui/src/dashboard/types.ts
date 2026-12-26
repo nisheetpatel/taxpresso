@@ -213,7 +213,7 @@ export interface State extends DocumentsState, PagesFields {
   filingDeadline?: string;
   /** The canton of the return, once the user said where they lived on 31 December. */
   canton: {
-    code: 'GE' | 'ZH' | 'BE' | 'BL' | 'VD' | 'BS' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG';
+    code: 'GE' | 'ZH' | 'BE' | 'BL' | 'VD' | 'BS' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG' | 'JU';
     name: string;
     from: 'answer' | 'earlier_answers' | 'none';
     because: string[];

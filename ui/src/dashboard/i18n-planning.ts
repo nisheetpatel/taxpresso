@@ -167,6 +167,10 @@ export const messages = {
       'Your fund confirms the payment with a certificate (Bescheinigung): it goes with your return.',
     cuRuleIncomeTi: 'You must have had earned income subject to AVS in 2025.',
     cuRuleIncomeAg: 'You must have had earned income subject to AHV in 2025.',
+    splitJu: 'Jura {icc} · federal {ifd}',
+    lppAttestationJu:
+      'Your fund confirms the payment with an attestation, and gives you the sheet that shows the most you could buy in: attach both to your return.',
+    cuRuleIncomeJu: 'You must have had earned income subject to AVS in 2025.',
   },
   fr: {
     saving: 'Impôt économisé, environ',
@@ -298,6 +302,9 @@ export const messages = {
     lppAttestationAg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeTi: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
     cuRuleIncomeAg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
+    splitJu: 'Jura {icc} · fédéral {ifd}',
+    lppAttestationJu: `Votre caisse confirme le versement par une attestation et vous remet la feuille de calcul du rachat maximal autorisé${NB}: joignez les deux à votre déclaration.`,
+    cuRuleIncomeJu: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
   },
   de: {
     saving: 'Steuern, die du sparst, etwa',
@@ -457,6 +464,10 @@ export const messages = {
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Sie gehört zu deiner Steuererklärung.',
     cuRuleIncomeTi: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     cuRuleIncomeAg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
+    splitJu: 'Jura {icc} · Bund {ifd}',
+    lppAttestationJu:
+      'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung und gibt dir das Berechnungsblatt des höchstmöglichen Einkaufs: Leg beides deiner Steuererklärung bei.',
+    cuRuleIncomeJu: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
   },
   it: {
     saving: 'Imposte che risparmieresti, circa',
@@ -616,6 +627,10 @@ export const messages = {
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
     cuRuleIncomeTi: 'Nel 2025 devi aver avuto un reddito da attività lucrativa soggetto all’AVS.',
     cuRuleIncomeAg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
+    splitJu: 'Giura {icc} · federale {ifd}',
+    lppAttestationJu:
+      'La tua cassa conferma il versamento con un’attestazione e ti dà il foglio di calcolo del riscatto massimo possibile: allega entrambi alla tua dichiarazione.',
+    cuRuleIncomeJu: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS.',
   },
 } as const;
 

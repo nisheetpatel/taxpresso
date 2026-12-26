@@ -14,6 +14,7 @@ import { filing as baselLandFiling } from '@taxpresso/filing-bl';
 import { filing as vaudFiling } from '@taxpresso/filing-vd';
 import { filing as baselFiling } from '@taxpresso/filing-bs';
 import { filing as fribourgFiling } from '@taxpresso/filing-fr';
+import { filing as juraFiling } from '@taxpresso/filing-ju';
 import { filing as lucerneFiling } from '@taxpresso/filing-lu';
 import { filing as stGallenFiling } from '@taxpresso/filing-sg';
 import { filing as ticinoFiling } from '@taxpresso/filing-ti';
@@ -29,6 +30,7 @@ import {
   frQuestionnaire2026,
   GE_QUESTIONNAIRE_YEARS,
   geQuestionnaire,
+  juQuestionnaire2026,
   luQuestionnaire2026,
   sgQuestionnaire2026,
   QuestionnaireEngine,
@@ -179,6 +181,17 @@ import {
   type TiTaxResult,
 } from '@taxpresso/rules-ti';
 import {
+  communeOptions as juraCommunes,
+  JU_TERMS,
+  juParamsFor,
+  type JuTaxResult,
+  JURA_READING,
+  type JuraCantonal,
+  NOTE_VALUABLES as JU_NOTE_VALUABLES,
+  rules as juraRules,
+  view as juraView,
+} from '@taxpresso/rules-ju';
+import {
   AARGAU_READING,
   AG_TERMS,
   agParamsFor,
@@ -207,6 +220,7 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   FR: 'fr',
   TI: 'it',
   AG: 'de',
+  JU: 'fr',
 };
 
 /** A canton's name in the UI languages. */
@@ -908,6 +922,45 @@ const AARGAU: CantonEntry = {
   tou: false,
 };
 
+const JURA: CantonEntry = {
+  code: 'JU',
+  name: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura' },
+  // JuraTax: online on the canton's Guichet virtuel, signed with SwissID, or its free program for
+  // Windows, macOS and Linux (ju-2025-efiling-juratax-online, ju-2025-efiling-juratax-logiciel).
+  software: 'JuraTax',
+  rules: juraRules,
+  // Its questions are 2026's only (data/ju/2026): 2025 is not offered yet (tax-years.md).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? juQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...juraRules.keys(taxYear) }),
+  communes: (taxYear) => juraCommunes(taxYear),
+  // The return has codes of its own for cash and gold, and vehicles: say they are together.
+  ...sharedLedger(JURA_READING, juraRules, JU_NOTE_VALUABLES),
+  view: juraView,
+  filing: juraFiling,
+  terms: JU_TERMS,
+  plan: {
+    computeReturn: (input) => juraRules.computeReturn(input as HouseholdInput<JuraCantonal>),
+    incomeTax: (r) => juraView.incomeTax(r as JuTaxResult),
+    // Delémont, the capital, by its BFS number.
+    defaultCommune: 6711,
+    communeName: { en: 'Delémont', fr: 'Delémont', it: 'Delémont', de: 'Delsberg' },
+    sources(taxYear) {
+      // The documents a Jura household's income tax rests on, for the year.
+      const P = juParamsFor(taxYear);
+      return [
+        ...new Set([P.incomeScale.single.source, P.incomeScale.family.source]),
+        P.stateRate.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'ju_preview', communeDefault: 'ju_commune_default' },
+    catchUpRule: 'ju-2026-law-li p. 20 (art. 31 let. b)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -921,6 +974,7 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   FR: FRIBOURG,
   TI: TICINO,
   AG: AARGAU,
+  JU: JURA,
 };
 
 /**

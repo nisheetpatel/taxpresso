@@ -10,6 +10,7 @@ import { bsKeys, communeOptions as bsCommunes } from '@taxpresso/rules-bs';
 import { KEYS_CANTON_2026 } from '@taxpresso/rules-ch';
 import { frKeys, communeOptions as frCommunes } from '@taxpresso/rules-fr';
 import { COMMUNES_2026, KEYS_2026 } from '@taxpresso/rules-ge';
+import { communeOptions as juCommunes, juKeys } from '@taxpresso/rules-ju';
 import { luKeys, communeOptions as luCommunes } from '@taxpresso/rules-lu';
 import { sgKeys, communeOptions as sgCommunes } from '@taxpresso/rules-sg';
 import { tiKeys, communeOptions as tiCommunes } from '@taxpresso/rules-ti';
@@ -24,6 +25,7 @@ import {
   bsQuestionnaire2026,
   frQuestionnaire2026,
   geQuestionnaire,
+  juQuestionnaire2026,
   luQuestionnaire2026,
   QuestionnaireEngine,
   type QuestionnaireFile,
@@ -42,6 +44,7 @@ const FILES: [string, () => QuestionnaireFile, number, Keys, Communes][] = [
   ['BL', blQuestionnaire2026, 2026, blKeys(2026), blCommunes(2026)],
   ['BS', bsQuestionnaire2026, 2026, bsKeys(2026), bsCommunes(2026)],
   ['FR', frQuestionnaire2026, 2026, frKeys(2026), frCommunes(2026)],
+  ['JU', juQuestionnaire2026, 2026, juKeys(2026), juCommunes(2026)],
   ['LU', luQuestionnaire2026, 2026, luKeys(2026), luCommunes(2026)],
   ['SG', sgQuestionnaire2026, 2026, sgKeys(2026), sgCommunes(2026)],
   ['TI', tiQuestionnaire2026, 2026, tiKeys(2026), tiCommunes(2026)],

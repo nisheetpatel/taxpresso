@@ -131,6 +131,11 @@ export const messages = {
       'Pillar 3a (previdenza individuale vincolata, 3° pilastro A) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     planExplainAg:
       'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
+    'assume.ju_commune_default': 'Commune not answered yet: Delémont assumed.',
+    'assume.ju_preview':
+      'Jura: the rules its documents don’t spell out are applied as in your estimate.',
+    planExplainJu:
+      'Pillar 3a (pilier 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
   },
   fr: {
     docTitle: 'Taxpresso · Vos impôts, le temps d’un espresso.',
@@ -235,6 +240,10 @@ export const messages = {
       'Le pilier 3a (previdenza individuale vincolata, 3° pilastro A) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     planExplainAg:
       'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
+    'assume.ju_commune_default': `Commune pas encore indiquée${NB}: Delémont par défaut.`,
+    'assume.ju_preview': `Jura${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    planExplainJu:
+      'Le pilier 3a est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
   },
   de: {
     docTitle: 'Taxpresso · Deine Steuern, erledigt bei einem Espresso.',
@@ -359,6 +368,11 @@ export const messages = {
       'Die Säule 3a (previdenza individuale vincolata, 3° pilastro A) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     planExplainAg:
       'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
+    'assume.ju_commune_default': 'Gemeinde noch nicht angegeben: Delsberg (Delémont) angenommen.',
+    'assume.ju_preview':
+      'Jura: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+    planExplainJu:
+      'Die Säule 3a (pilier 3a) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
   },
   it: {
     docTitle: 'Taxpresso · Le tue tasse, il tempo di un espresso.',
@@ -484,6 +498,11 @@ export const messages = {
       'Il pilastro 3a (previdenza individuale vincolata, 3° pilastro A) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     planExplainAg:
       'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
+    'assume.ju_commune_default': 'Comune non ancora indicato: consideriamo Delémont.',
+    'assume.ju_preview':
+      'Giura: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+    planExplainJu:
+      'Il pilastro 3a (pilier 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
   },
 } as const;
 

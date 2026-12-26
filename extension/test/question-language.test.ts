@@ -18,6 +18,7 @@ const CANTONS = {
   SG: 'de',
   LU: 'de',
   TI: 'it',
+  JU: 'fr',
 } as const;
 type Question = { id: string; text: Record<string, string>; options?: Record<string, unknown>[] };
 

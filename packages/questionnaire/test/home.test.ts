@@ -8,7 +8,7 @@ import * as Q from '../src/index.js';
 import type { QuestionnaireFile } from '../src/index.js';
 
 /** The cantons whose rules compute the home (CantonRules.home; extension/test/home-cantons.test.ts). */
-const HOMES = ['ZH', 'VD', 'BE', 'AG', 'SG', 'LU', 'BL', 'BS', 'ZG', 'FR', 'TI'];
+const HOMES = ['ZH', 'VD', 'BE', 'AG', 'SG', 'LU', 'BL', 'BS', 'ZG', 'FR', 'TI', 'JU'];
 
 const files = Object.entries(Q)
   .filter(([name, f]) => /^[a-z]{2}Questionnaire2026$/.test(name) && typeof f === 'function')

@@ -13,6 +13,7 @@ import selfEmployment2026 from '../../../data/ch/2026/self-employment.yaml';
 import sourceTax2026 from '../../../data/ch/2026/source-tax.yaml';
 import fr2026 from '../../../data/fr/2026/questionnaire.yaml';
 import ge2026 from '../../../data/ge/2026/questionnaire.yaml';
+import ju2026 from '../../../data/ju/2026/questionnaire.yaml';
 import lu2026 from '../../../data/lu/2026/questionnaire.yaml';
 import sg2026 from '../../../data/sg/2026/questionnaire.yaml';
 import ti2026 from '../../../data/ti/2026/questionnaire.yaml';
@@ -163,4 +164,12 @@ export function tiQuestionnaire2026(): QuestionnaireFile {
  */
 export function agQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(ag2026, cantons2026);
+}
+
+/**
+ * The Jura questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the 2026
+ * guide is not published yet (data/ju/2026/questionnaire.yaml).
+ */
+export function juQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(ju2026, cantons2026);
 }

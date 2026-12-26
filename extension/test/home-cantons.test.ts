@@ -35,6 +35,7 @@ it('is computed in the cantons whose documents settle it', () => {
     'BL',
     'BS',
     'FR',
+    'JU',
     'LU',
     'SG',
     'TI',

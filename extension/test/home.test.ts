@@ -194,6 +194,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       /90 % of the income/,
     ],
   },
+  JU: {
+    commune: 'Delémont',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    letter: { 'property.tax_value': "480'000", 'property.rental_value': "14'400" },
+    // 20 % of 14,400 is 2,880; the invoices, 6,000, with the taxe immobilière, 1.5 per mille of
+    // 480,000 = 720, are more. Line 300 is what is left: 14,400 - 6,720.
+    form: [
+      ['300', '7680'],
+      ['530', '9800'],
+      ['700', '480000'],
+      ['800', '560000'],
+    ],
+    tax: [/The home they own and live in/, /The yearly property tax, CHF 720/],
+  },
 };
 
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.home);
