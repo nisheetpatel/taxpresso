@@ -219,7 +219,7 @@ const en: CantonPagesCopy = {
       childThird:
         '{first} per child, {fromThird} from the third child on; less above an income limit',
       childTraining:
-        '{base} per child, {training} for one in education from the age of 16, {older} from 20',
+        '{base} per child, {training} for one in education from sixteen on, {older} from twenty on',
       taxReduction: '{amount} off the tax itself, per child',
     },
   },
@@ -382,7 +382,8 @@ const fr: CantonPagesCopy = frenchSpacing({
         '{small} jusqu’à six ans, {young} de six à seize ans et {older} dès seize ans ; {extra} de plus par enfant à partir du troisième',
       childThird:
         '{first} par enfant, {fromThird} dès le troisième ; moins au-delà d’une limite de revenu',
-      childTraining: '{base} par enfant, {training} dès 16 ans en formation, {older} dès 20 ans',
+      childTraining:
+        '{base} par enfant, {training} dès seize ans en formation, {older} dès vingt ans',
       taxReduction: '{amount} de moins sur l’impôt lui-même, par enfant',
     },
   },
@@ -545,7 +546,8 @@ const de: CantonPagesCopy = {
         '{small} bis zum sechsten Geburtstag, {young} bis zum sechzehnten und {older} danach; ab dem dritten Kind {extra} mehr pro Kind',
       childThird:
         '{first} pro Kind, {fromThird} ab dem dritten; weniger über einer Einkommensgrenze',
-      childTraining: '{base} pro Kind, {training} in Ausbildung ab 16 Jahren, {older} ab 20',
+      childTraining:
+        '{base} pro Kind, {training} in Ausbildung ab sechzehn Jahren, {older} ab zwanzig',
       taxReduction: '{amount} weniger Steuer, pro Kind',
     },
   },
@@ -708,7 +710,8 @@ const it: CantonPagesCopy = {
         '{small} fino ai sei anni, {young} dai sei ai sedici e {older} dai sedici in poi; {extra} in più per ogni figlio dal terzo',
       childThird:
         '{first} per figlio, {fromThird} dal terzo in poi; meno oltre un limite di reddito',
-      childTraining: '{base} per figlio, {training} in formazione dai 16 anni, {older} dai 20',
+      childTraining:
+        '{base} per figlio, {training} in formazione dai sedici anni, {older} dai venti',
       taxReduction: '{amount} in meno sull’imposta, per figlio',
     },
   },
@@ -873,7 +876,7 @@ const es: CantonPagesCopy = {
       childThird:
         '{first} por hijo, {fromThird} a partir del tercero; menos por encima de un límite de ingresos',
       childTraining:
-        '{base} por hijo, {training} si estudia y ha cumplido 16 años, {older} desde los 20',
+        '{base} por hijo, {training} si estudia y ha cumplido dieciséis años, {older} desde los veinte',
       taxReduction: '{amount} menos de impuesto, por hijo',
     },
   },
@@ -1037,7 +1040,7 @@ const pt: CantonPagesCopy = {
       childThird:
         '{first} por filho, {fromThird} a partir do terceiro; menos acima de um limite de rendimento',
       childTraining:
-        '{base} por filho, {training} se estudar e já tiver 16 anos, {older} a partir dos 20',
+        '{base} por filho, {training} se estudar e já tiver dezasseis anos, {older} a partir dos vinte',
       taxReduction: '{amount} a menos no imposto, por filho',
     },
   },
