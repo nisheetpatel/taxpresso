@@ -5,7 +5,9 @@
 // The einfache Steuer is one rate: 2.0 % for spouses in ungetrennter Ehe (§ 39 Abs. 2) and, in the tax
 // office's practice, for single people under the conditions of the Vollsplitting (§ 37 Abs. 2), 2.4 %
 // for everyone else. All the lump sums of the year count together, both spouses' too, and
-// the canton, the commune and the churches levy their multipliers on it. The commune where you lived
+// the canton, the commune and the churches levy their multipliers on it. Like every taxable income it
+// is taxed in whole hundreds of francs (the annex of the tax law; the federal calculator does the
+// same). The commune where you lived
 // when it fell due taxes it (§ 11 Abs. 3; StP 39 Nr. 1 ch. 5).
 import {
   capitalKeys,
@@ -16,7 +18,7 @@ import {
   lumpSumBase,
   lumpSumLevy,
   percent,
-  roundCentime,
+  round5,
   text as t,
   type Cited,
   type LumpSumLaw,
@@ -25,7 +27,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { CHURCH_NAME, communeOf, percentOf } from './assess.js';
 import type { ThurgauCantonal } from './canton.js';
-import { churchRule } from './law.js';
+import { churchRule, splittingRule, tariffRounding } from './law.js';
 import { tgParamsFor } from './params.js';
 import type { TgTaxResult } from './types.js';
 
@@ -56,7 +58,9 @@ export const TG_LUMP_SUM: LumpSumLaw<ThurgauCantonal, TgTaxResult> = {
     const P = tgParamsFor(taxYear);
     const C = communeOf(P.taxYear, input.commune as number);
     const rate = icc.splitting ? TG_LUMP_SUM_RATE.value.family : TG_LUMP_SUM_RATE.value.other;
-    const simple = roundCentime(amount.amount * rate, 10_000);
+    const step = tariffRounding.value.income;
+    const whole = Math.floor(amount.amount / step) * step;
+    const simple = round5(whole * rate, 10_000);
     const base = lumpSumBase({
       from: amount,
       amount: simple,
@@ -64,22 +68,26 @@ export const TG_LUMP_SUM: LumpSumLaw<ThurgauCantonal, TgTaxResult> = {
         ? inEach(
             (l) =>
               ({
-                en: `${chf(amount.amount)} x ${percent(rate, l)}, the rate for spouses taxed together and for people living with children they support: ${chf(simple)}.`,
-                fr: `${chf(amount.amount)} x ${percent(rate, l)}, le taux des époux imposés ensemble et des personnes qui vivent avec des enfants à charge${NB}: ${chf(simple)}.`,
-                de: `${chf(amount.amount)} x ${percent(rate, l)}, der Satz für gemeinsam besteuerte Ehegatten und für Personen, die mit Kindern leben, für die sie aufkommen: ${chf(simple)}.`,
-                it: `${chf(amount.amount)} x ${percent(rate, l)}, l’aliquota per i coniugi tassati insieme e per chi vive con figli a carico: ${chf(simple)}.`,
+                en: `${chf(whole)} x ${percent(rate, l)}, the rate for spouses taxed together and for people living with children they support: ${chf(simple)}.`,
+                fr: `${chf(whole)} x ${percent(rate, l)}, le taux des époux imposés ensemble et des personnes qui vivent avec des enfants à charge${NB}: ${chf(simple)}.`,
+                de: `${chf(whole)} x ${percent(rate, l)}, der Satz für gemeinsam besteuerte Ehegatten und für Personen, die mit Kindern leben, für die sie aufkommen: ${chf(simple)}.`,
+                it: `${chf(whole)} x ${percent(rate, l)}, l’aliquota per i coniugi tassati insieme e per chi vive con figli a carico: ${chf(simple)}.`,
               })[l],
           )
         : inEach(
             (l) =>
               ({
-                en: `${chf(amount.amount)} x ${percent(rate, l)}, the rate for people on their own: ${chf(simple)}.`,
-                fr: `${chf(amount.amount)} x ${percent(rate, l)}, le taux des personnes seules${NB}: ${chf(simple)}.`,
-                de: `${chf(amount.amount)} x ${percent(rate, l)}, der Satz für die übrigen Steuerpflichtigen: ${chf(simple)}.`,
-                it: `${chf(amount.amount)} x ${percent(rate, l)}, l’aliquota per le persone sole: ${chf(simple)}.`,
+                en: `${chf(whole)} x ${percent(rate, l)}, the rate for people on their own: ${chf(simple)}.`,
+                fr: `${chf(whole)} x ${percent(rate, l)}, le taux des personnes seules${NB}: ${chf(simple)}.`,
+                de: `${chf(whole)} x ${percent(rate, l)}, der Satz für die übrigen Steuerpflichtigen: ${chf(simple)}.`,
+                it: `${chf(whole)} x ${percent(rate, l)}, l’aliquota per le persone sole: ${chf(simple)}.`,
               })[l],
           ),
-      sources: [TG_LUMP_SUM_RATE.source],
+      sources: [
+        TG_LUMP_SUM_RATE.source,
+        ...(icc.splitting ? [splittingRule.source] : []),
+        tariffRounding.source,
+      ],
       term: 'einfache Steuer',
     });
     const levy = (

@@ -91,7 +91,7 @@ export type * from './types.js';
 // Thurgau behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, thurgauInput, type ThurgauCantonal } from './canton.js';
 export { TG_BUSINESS } from './business.js';
-export { TG_LUMP_SUM } from './capital.js';
+export { TG_LUMP_SUM, TG_LUMP_SUM_RATE } from './capital.js';
 export { PROPERTY_TAX, TG_HOME } from './home.js';
 export { TG_PART_YEAR, tgPeriodParams } from './part-year.js';
 // The federal tax the tax office derives from the same return.

@@ -993,6 +993,8 @@ questions:
         de: 'Thurgauer Steuerpraxis, StP 34 Nr. 27: Allgemeine Abzüge, Ansätze'
         it: 'Prassi fiscale turgoviese, StP 34 Nr. 27: deduzioni generali e i loro limiti'
 
+  # What Taxpresso can’t prepare for Thurgau yet: property but the home below, inheritances and
+  # gifts, income from abroad.
   - use: special
     learnMore:
       url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-1-mitwirkung-des-steuerpflichtigen-die-steuererklarung'
@@ -1001,57 +1003,17 @@ questions:
         fr: 'Pratique fiscale thurgovienne, StP 155 Nr. 1 : la déclaration d’impôt'
         de: 'Thurgauer Steuerpraxis, StP 155 Nr. 1: die Steuererklärung'
         it: 'Prassi fiscale turgoviese, StP 155 Nr. 1: la dichiarazione d’imposta'
-    options:
-      - value: real_estate
-        label:
-          en: 'I own real estate, in Switzerland or abroad'
-          fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger'
-          de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland'
-          it: 'Possiedo un immobile, in Svizzera o all’estero'
-      - value: inheritance_or_gift
-        label:
-          en: 'I received an inheritance or a large gift'
-          fr: 'J’ai reçu un héritage ou une donation importante'
-          de: 'Ich habe eine Erbschaft oder eine grosse Schenkung erhalten'
-          it: 'Ho ricevuto un’eredità o una donazione importante'
-        notSupported:
-          en: 'An inheritance or a gift'
-          fr: 'Un héritage ou une donation'
-          de: 'Eine Erbschaft oder Schenkung'
-          it: 'Un’eredità o una donazione'
-      - value: foreign_income
-        label:
-          en: 'I had income from abroad (salary, pension, rent)'
-          fr: 'J’ai eu des revenus de l’étranger (salaire, rente, loyer)'
-          de: 'Ich hatte Einkünfte aus dem Ausland (Lohn, Rente, Miete)'
-          it: 'Ho avuto redditi dall’estero (salario, rendita, affitto)'
-        notSupported:
-          en: 'Income from abroad'
-          fr: 'Des revenus de l’étranger'
-          de: 'Einkünfte aus dem Ausland'
-          it: 'Redditi dall’estero'
-      - value: legitimation_card
-        label:
-          en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate'
-          fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat'
-          de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat'
-          it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato'
-        notSupported:
-          en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate'
-          fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat'
-          de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat'
-          it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato'
-      - value: pension_capital
-        label:
-          en: 'I withdrew pension capital (2nd or 3rd pillar)'
-          fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)'
-          de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)'
-          it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)'
-        notSupported:
-          en: 'A withdrawal of pension capital'
-          fr: 'Un retrait de capital de prévoyance'
-          de: 'Ein Bezug von Vorsorgekapital'
-          it: 'Un prelievo di capitale di previdenza'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-tg, capital.ts): StG § 39 (p. 23),
+  # StP 39 Nr. 1.
+  - use: pension_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
 
   # The home they own and live in (packages/rules-tg, home.ts): StG § 23 (p. 13 and 14), StP 23 Nr.
   # 1.
@@ -1318,6 +1280,26 @@ requirements:
         de: 'Thurgauer Steuerpraxis, StP 34 Nr. 13: Beiträge an die Säulen 1 und 2'
         it: 'Prassi fiscale turgoviese, StP 34 Nr. 13: contributi e riscatti nella cassa pensione'
     source: 'tg-na-stp-34-13-saeulen-1-und-2'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
+    source: 'tg-na-law-steuergesetz § 39 (p. 23); tg-na-stp-39-1-kapitalleistungen'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
+    source: 'tg-na-law-steuergesetz § 39 (p. 23); tg-na-stp-39-1-kapitalleistungen'
 
   - use: alimony
     learnMore:

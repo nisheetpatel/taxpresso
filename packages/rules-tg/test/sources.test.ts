@@ -13,8 +13,14 @@ import {
   FEDERAL_RUBRICS,
   LAW_RULES,
   NOTE,
+  PROPERTY_TAX,
   RUBRICS,
+  TG_BUSINESS,
+  TG_HOME,
+  TG_LUMP_SUM,
+  TG_LUMP_SUM_RATE,
   TG_OFFICIAL_DOCUMENTS,
+  TG_PART_YEAR,
   TG_TERMS,
   tgKeys,
   tgParamsFor,
@@ -70,6 +76,31 @@ describe('citations', () => {
     for (const [code, r] of Object.entries(WEALTH_RUBRICS)) expectCited(r.source, `wealth ${code}`);
     for (const [code, r] of Object.entries(FEDERAL_RUBRICS)) {
       expectCited(r.source, `federal ${code}`);
+    }
+  });
+
+  it('what the home, a business, a lump sum and part of a year cite', () => {
+    /** Every text of a law that names a document, and every sentence it has for the user. */
+    const walk = (x: unknown, at: string, cited: [string, string][], said: string[]) => {
+      if (typeof x === 'string') {
+        if (/\btg-/.test(x)) cited.push([at, x]);
+        else said.push(x);
+      } else if (x && typeof x === 'object') {
+        for (const [k, v] of Object.entries(x)) walk(v, `${at}.${k}`, cited, said);
+      }
+    };
+    for (const [name, law] of Object.entries({
+      home: { ...TG_HOME, tax: PROPERTY_TAX },
+      business: TG_BUSINESS,
+      lumpSum: { ...TG_LUMP_SUM, rate: TG_LUMP_SUM_RATE },
+      partYear: TG_PART_YEAR,
+    })) {
+      const cited: [string, string][] = [];
+      const said: string[] = [];
+      walk(law, name, cited, said);
+      expect(cited.length, name).toBeGreaterThan(0);
+      for (const [at, source] of cited) expectCited(source, at);
+      for (const text of said) expect(text, name).not.toMatch(/[–—ß]/);
     }
   });
 

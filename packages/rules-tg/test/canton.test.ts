@@ -5,6 +5,7 @@
 import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   SALARY_CERTIFICATE_FIELDS_2026,
@@ -416,6 +417,7 @@ describe('Thurgau through the canton interface', () => {
         ...DOCUMENT_FIELDS_WEALTH_2026,
         ...homeFields(false),
         ...BUSINESS_DOCUMENT_FIELDS_2026,
+        ...CAPITAL_FIELDS_2026,
       }).map(([kind, keys]) => ({ kind, keys })),
     );
   });
