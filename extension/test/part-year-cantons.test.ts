@@ -18,6 +18,7 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
   const each = <T>(x: T) => Array.from({ length: kids }, () => x);
   const cantonal: Partial<Record<string, object>> = {
     VD: { rent },
+    BE: { ownHousehold: true, church: kids ? { p1: 'none', p2: 'none' } : { p1: 'none' } },
     SG: { children: each({ stage: 'preschool', minor: true }) },
     TI: { childrenMinor: each(true) },
     FR: { children: each({ age: 'child', under14: true }) },

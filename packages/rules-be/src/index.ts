@@ -74,6 +74,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Bern behind the canton interface (packages/rules-ch, canton.ts).
 export { bernInput, rules, type BernCantonal } from './canton.js';
+export { BE_PART_YEAR, bePeriodParams } from './part-year.js';
 // The federal tax on the Bern return (TaxMe's federal summary).
 export { federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Bern's household input, Bern's keys and the communes and parishes its

@@ -67,6 +67,12 @@ async function answer(pairs: [string, unknown][]) {
   }
 }
 
+/** What a canton computes no tax without: the rent (Vaud's housing deduction), living alone (Bern). */
+const NEEDED: Record<string, [string, unknown][]> = {
+  VD: [['rent', 0]],
+  BE: [['own_household', false]],
+};
+
 /** Noa Exemple, single, one salary: what the chat learns first, plus the answers given. */
 async function noa(canton: string, extra: [string, unknown][] = []) {
   const commune = CANTONS[canton as keyof typeof CANTONS].communes(2026)[0]!.slug;
@@ -76,8 +82,7 @@ async function noa(canton: string, extra: [string, unknown][] = []) {
     ['children', 0],
     ['commune', commune],
     ['income_sources:p1', ['salary']],
-    // Vaud computes no tax without the rent (its housing deduction).
-    ...(canton === 'VD' ? ([['rent', 0]] as [string, unknown][]) : []),
+    ...(NEEDED[canton] ?? []),
     ...extra,
   ]);
   const res = await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 80_000 });

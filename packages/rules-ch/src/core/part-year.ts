@@ -245,6 +245,22 @@ export function yearShare(
   };
 }
 
+/** Where a canton's maximum tax may apply in part of a year, and its documents don't say how. */
+export const PART_YEAR_MAXIMUM: Words = w(
+  'A legal maximum on the tax may apply to you, and your canton’s documents don’t say how it is worked out for part of a year. The tax is not computed.',
+  `Un maximum légal de l’impôt peut s’appliquer à vous, et les documents de votre canton ne disent pas comment il se calcule pour une partie de l’année. L’impôt n’est pas calculé.`,
+  'Eine gesetzliche Höchstbelastung kann für dich gelten, und die Dokumente deines Kantons sagen nicht, wie sie für einen Teil des Jahres berechnet wird. Die Steuer wird nicht berechnet.',
+  'Un massimo legale dell’imposta può valere per te, e i documenti del tuo Cantone non dicono come si calcola per una parte dell’anno. L’imposta non è calcolata.',
+);
+
+/** Where that maximum is applied in proportion to the days, like the wealth tax it limits. */
+export const PART_YEAR_MAXIMUM_DAYS: Words = w(
+  'The legal maximum of the wealth tax is taken for your days here, like the tax itself: your canton’s documents don’t spell it out.',
+  'Le maximum légal de l’impôt sur la fortune est compté pour vos jours ici, comme l’impôt lui-même : les documents de votre canton ne le précisent pas.',
+  'Die Höchstbelastung der Vermögenssteuer zählt für deine Tage hier, wie die Steuer selbst: Die Dokumente deines Kantons sagen es nicht ausdrücklich.',
+  'Il massimo legale dell’imposta sulla sostanza è contato per i tuoi giorni qui, come l’imposta stessa: i documenti del tuo Cantone non lo precisano.',
+);
+
 /** The federal amounts of the year, reduced for the period when there is one. */
 export function ifdParamsOf(taxYear: number, run?: PartYearRun): IfdParams {
   const F = ifdParamsFor(taxYear);
@@ -638,7 +654,7 @@ export function partYearReturn<C, R extends TaxResult>(
     ...r,
     ...(year.ifd ? {} : { ifd: null, total: null }),
     assumptions: add(said.assumptions, r.assumptions),
-    unverifiedRules: add(r.unverifiedRules, said.unverified),
+    unverifiedRules: add(add(r.unverifiedRules, year.unverifiedRules), said.unverified),
     unsupported: add(r.unsupported, year.unsupported),
     partYear: {
       kind: py.kind,
