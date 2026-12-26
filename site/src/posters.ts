@@ -1,7 +1,6 @@
 // The home page's drawings, in the tutorial's style (film.ts): flat café colours, one big object per
 // poster. Colours and movement are in posters.css; nothing here has words of its own but the
 // cantons' codes.
-import type { CantonStatus } from './cantons.ts';
 
 const svg = (cls: string, box: string, body: string) =>
   `<svg class="${cls}" viewBox="${box}" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -53,17 +52,12 @@ export const JET = svg(
 <g transform="translate(570 470)"><path d="M-70 40h150l-26 38h-98z" fill="#e5472e"/><path d="M0 34V-70l58 96z" fill="#fbf6ee"/><path d="M-10 34V-50l-42 76z" fill="#f8c640"/></g>`,
 );
 
-/** A small cup: full with its check where Taxpresso is complete, half full in preview, empty where
- * it doesn't work yet. */
-export const cantonCup = (status: CantonStatus | 'none') =>
+/** A small cup: full, with its check, where Taxpresso works; empty where it doesn't yet. */
+export const cantonCup = (works: boolean) =>
   svg(
-    `p-canton p-canton-${status}`,
+    `p-canton${works ? '' : ' p-canton-none'}`,
     '-60 -60 120 120',
-    `<rect x="34" y="-10" width="26" height="20" rx="10" transform="rotate(-38)" class="p-rim-fill"/><circle r="38" class="p-rim"/>${
-      status === 'none'
-        ? ''
-        : `<circle r="28" fill="#5a3422"/>${status === 'complete' ? '<path d="M-13 1l8 8 18-19" fill="none" stroke="#f8c640" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M-28 0a28 28 0 0 0 56 0z" fill="#d7a86e"/>'}`
-    }`,
+    `<rect x="34" y="-10" width="26" height="20" rx="10" transform="rotate(-38)" class="p-rim-fill"/><circle r="38" class="p-rim"/>${works ? '<circle r="28" fill="#5a3422"/><path d="M-13 1l8 8 18-19" fill="none" stroke="#f8c640" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' : ''}`,
   );
 
 /** Switzerland in cups: [column, row] of each canton. */

@@ -34,6 +34,8 @@ import {
 } from '../src/content.ts';
 import { FILM_SECONDS, filmCss, SCENES, screenPath, SCREENS_DIR, STEP_IDS } from '../src/film.ts';
 import { FILM_COPY } from '../src/film-copy.ts';
+import { CANTON_MAP } from '../src/posters.ts';
+import { POSTERS_COPY } from '../src/posters-copy.ts';
 import { GENEVA_IDS, geneva, genevaPath } from '../src/geneva.ts';
 import {
   type Citation,
@@ -145,7 +147,7 @@ describe('landing page', () => {
     }
   });
 
-  it('offers two platforms worded alike: Claude to download, and ChatGPT as a beta with its own steps', () => {
+  it('offers two platforms worded alike: Claude to download, and ChatGPT, on a Mac, with its own steps', () => {
     expect(CHATGPT_DOWNLOAD_URL).toBe('/download/taxpresso-chatgpt.zip');
     expect(CHATGPT_FEEDBACK).toBe(
       `${SOURCE_URL}/issues/new?template=idea.yml&title=Taxpresso+for+ChatGPT`,
@@ -168,7 +170,7 @@ describe('landing page', () => {
       expect(pair, lang).toContain(
         `<span class="plat-small">${s.downloadFor}</span><span class="plat-name">Claude</span>`,
       );
-      // ChatGPT reads the same, "Download for ChatGPT", with a mark that says it is a beta. It is
+      // ChatGPT reads the same, "Download for ChatGPT", with a mark that says it needs a Mac. It is
       // a button that opens its steps, with no script: the download is the second of them.
       expect(pair, lang).toContain(
         '<button class="plat plat-go" type="button" id="chatgpt" popovertarget="chatgpt-ask">',
@@ -176,7 +178,7 @@ describe('landing page', () => {
       expect(pair, lang).toContain(
         `<span class="plat-small">${s.downloadFor}</span><span class="plat-name">ChatGPT<span class="plat-tag">${c.tag}</span></span>`,
       );
-      expect(c.tag, lang).toMatch(/^B[eê]ta$/);
+      expect(c.tag, lang).toBe('Mac');
       const pop = /<div class="pop" id="chatgpt-ask" popover[^>]*>(.*?)<\/div>\n<\/div>/s.exec(
         html,
       )?.[1];
@@ -304,6 +306,39 @@ describe('landing page', () => {
       expect(html.split('class="p-cup"').length - 1, lang).toBe(1);
       // Only the hero cup plays: the logo in the bar stays still on the home page.
       expect(html, lang).not.toContain('tp-play');
+    }
+  });
+
+  it('says each poster in a few words, the same ones in every language', () => {
+    for (const { lang } of LANGS) {
+      const html = render(lang);
+      const t = POSTERS_COPY[lang];
+      expect(shape(t), lang).toEqual(shape(POSTERS_COPY.en));
+      for (const s of strings(t)) {
+        expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+        // A poster, not a page: one short title, or two lines.
+        expect(s.split(/\s+/).length, `${lang}: ${s}`).toBeLessThanOrEqual(36);
+      }
+      // Who gets the tips: linked by its name, next to the menu.
+      expect(html, lang).toContain(
+        '<a href="https://www.preciousplasticbugoma.com/" rel="noopener">Precious Plastic Bugoma</a>',
+      );
+    }
+  });
+
+  it('draws every canton as a cup: full and linked to its figures where it works, empty with the vote elsewhere', () => {
+    expect(Object.keys(CANTON_MAP)).toHaveLength(26);
+    for (const { lang, path: p } of LANGS) {
+      const html = render(lang);
+      const cup = (code: string) =>
+        new RegExp(`<li class="p-at-${code.toLowerCase()}">(.*?)</li>`, 's').exec(html)?.[1] ?? '';
+      for (const code of Object.keys(CANTON_MAP)) {
+        const canton = CANTONS.find((c) => c.code === code);
+        const page = CANTON_PAGES.find((c) => c.canton.code === code);
+        expect(cup(code).includes('p-canton-none'), `${lang} ${code}`).toBe(!canton);
+        if (page) expect(cup(code), code).toContain(`href="${cantonPath(p, page.slug)}"`);
+        if (!canton) expect(cup(code), code).toContain(ISSUE_URL.canton);
+      }
     }
   });
 

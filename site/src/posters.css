@@ -183,6 +183,22 @@
   height: 34px;
 }
 
+/* The languages whose tagline is longer, so that it stays clear of the spoon. */
+@media (min-width: 861px) {
+  .p-hero h1:is(:lang(de), :lang(es), :lang(pt)) {
+    width: 52vw;
+  }
+  .p-hero h1:lang(fr) {
+    font-size: clamp(3.2rem, 8.4vw, 8.8rem);
+  }
+  .p-hero h1:is(:lang(de), :lang(pt)) {
+    font-size: clamp(3.2rem, 7.9vw, 8.2rem);
+  }
+  .p-hero h1:lang(es) {
+    font-size: clamp(3.2rem, 7.2vw, 7.6rem);
+  }
+}
+
 /* 2. The tutorial. */
 .p-how {
   --mocha: rgb(251 246 238 / 0.7);
@@ -310,7 +326,7 @@
 .p-pair section {
   display: flex;
   flex-direction: column;
-  min-height: clamp(620px, 52vw, 900px);
+  min-height: clamp(700px, 57vw, 1000px);
   padding: clamp(40px, 5vw, 80px) clamp(24px, 5vw, 80px) 0 var(--side);
   color: var(--ink);
 }

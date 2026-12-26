@@ -251,7 +251,7 @@ export function render(lang: Lang, cssVersion = ''): string {
   const t = copy[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
 
-  const p = POSTERS_COPY[lang] ?? POSTERS_COPY.en;
+  const p = POSTERS_COPY[lang];
   // Switzerland in cups: full where Taxpresso works, linked to the canton's figures; the empty ones
   // lead to the vote.
   const map = Object.keys(CANTON_MAP)
@@ -259,12 +259,8 @@ export function render(lang: Lang, cssVersion = ''): string {
       const canton = CANTONS.find((c) => c.code === code);
       const page = CANTON_PAGES.find((c) => c.canton.code === code);
       const href = page ? cantonPath(here.path, page.slug) : genevaPath(here.path);
-      const state = canton
-        ? canton.status === 'complete'
-          ? p.legend[0]
-          : p.legend[1]
-        : p.legend[2];
-      return `<li class="p-at-${code.toLowerCase()}"><a ${canton ? `href="${href}"` : out(ISSUE_URL.canton)} title="${esc(canton?.name[lang] ?? code)}: ${esc(state)}">${cantonCup(canton?.status ?? 'none')}<span>${code}</span></a></li>`;
+      const state = canton ? p.legend[0] : p.legend[1];
+      return `<li class="p-at-${code.toLowerCase()}"><a ${canton ? `href="${href}"` : out(ISSUE_URL.canton)} title="${esc(canton?.name[lang] ?? code)}: ${esc(state)}">${cantonCup(canton !== undefined)}<span>${code}</span></a></li>`;
     })
     .join('\n');
 
@@ -385,11 +381,11 @@ ${UNPLUGGED}
 
 <section id="cantons" class="p-cantons" aria-labelledby="cantons-title">
 <div>
-<h2 id="cantons-title">${esc(p.cantons.replace('{n}', String(CANTONS.length)))}</h2>
+<h2 id="cantons-title">${esc(p.cantons[0].replace('{n}', String(CANTONS.length)))}</h2>
+<p>${esc(p.cantons[1])}</p>
 <ul class="p-legend">
-<li>${cantonCup('complete')}${esc(p.legend[0])}</li>
-<li>${cantonCup('preview')}${esc(p.legend[1])}</li>
-<li>${cantonCup('none')}${esc(p.legend[2])}</li>
+<li>${cantonCup(true)}${esc(p.legend[0])}</li>
+<li>${cantonCup(false)}${esc(p.legend[1])}</li>
 </ul>
 </div>
 <ul class="p-map">
@@ -418,7 +414,7 @@ ${voices}
 <section id="free" class="p-tips" aria-labelledby="free-title">
 <div class="p-tips-words">
 <h2 id="free-title">${esc(p.tips)}</h2>
-<p>${esc(t.support.tip.note)}</p>
+<p>${rich(t.support.tip.note)}</p>
 <a class="p-btn" ${out(DONATE_URL)}>${esc(t.support.tip.button)}</a>
 <p class="p-ppb">${rich(t.support.ppb)}</p>
 </div>
