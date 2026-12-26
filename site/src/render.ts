@@ -2,7 +2,7 @@
 // Get started page and the guides. The only scripts are the player of the home page's tutorial
 // (film.js) and Vercel's visit counter; the logo animation is CSS (ui/src/shared/logo.css) and the
 // language menu is a <details> element.
-import { CUP_SVG, ICON_SVG, wordmark } from '../../ui/src/shared/logo.ts';
+import { wordmark } from '../../ui/src/shared/logo.ts';
 import {
   CHATGPT_DOWNLOAD_URL,
   CHATGPT_FEEDBACK,
@@ -20,7 +20,20 @@ import {
   startPath,
 } from './content.ts';
 import { film, screenPath } from './film.ts';
-import { CANTON_MAP, cantonCup, GUIDE, HERO_CUP, JET, TAKEAWAY, UNPLUGGED } from './posters.ts';
+import {
+  BAG,
+  CANTON_MAP,
+  cantonCup,
+  FOLDER,
+  FORM,
+  GUIDE,
+  HERO_CUP,
+  JET,
+  PAPERS,
+  POINTER,
+  TAKEAWAY,
+  UNPLUGGED,
+} from './posters.ts';
 import { POSTERS_COPY } from './posters-copy.ts';
 import { TESTIMONIALS } from './testimonials.ts';
 import {
@@ -81,7 +94,6 @@ const out = (href: string) => `href="${href}" target="_blank" rel="noopener"`;
 
 const icon = (d: string, size = 22) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const CHECK = icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16);
 const GLOBE = icon(
   '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/>',
   18,
@@ -198,12 +210,20 @@ ${(meta.data ?? []).map(jsonLd).join('\n')}
 </head>`.replace(/\n\n/g, '\n');
 }
 
+/** The colour a page opens on: its top bar and its head share it (posters.css). */
+type Ground = 'butter' | 'blush' | 'pistachio' | 'sky';
+
 /**
  * The top bar. `alt` gives this page's address in another language (its path prefix in), for the
  * language menu; on any page but the home page, the section links go back to the home page. `play`
  * animates the logo once; the home page leaves it still, since its hero cup plays instead.
  */
-function header(lang: Lang, alt: (path: string) => string = (p) => p, play = true) {
+function header(
+  lang: Lang,
+  alt: (path: string) => string = (p) => p,
+  play = true,
+  ground: Ground = 'butter',
+) {
   const t = copy[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
   const choices = LANGS.map((l) => {
@@ -212,6 +232,7 @@ function header(lang: Lang, alt: (path: string) => string = (p) => p, play = tru
   const home = alt(here.path) === here.path ? '' : here.path;
   const onStart = alt(here.path) === startPath(here.path);
   return `<a class="skip" href="#main">${esc(t.skip)}</a>
+<div class="p-top on-${ground}">
 <header class="top">
 <a class="brand" href="${here.path}">${wordmark(play)}</a>
 <nav class="sections" aria-label="${esc(t.navLabel)}"><a href="${home}#how">${esc(t.nav.how)}</a><a href="${home}#principles">${esc(t.nav.principles)}</a><a href="${home}#faq">${esc(t.nav.faq)}</a></nav>
@@ -223,7 +244,8 @@ ${choices}
 <li class="suggest"><a ${out(ISSUE_URL.language)}>${esc(t.suggestLanguage)}</a></li>
 </ul>
 </details>
-</header>`;
+</header>
+</div>`;
 }
 
 function footer(lang: Lang) {
@@ -349,9 +371,7 @@ ${words}
     cssVersion,
   )}
 <body>
-<div class="p-top">
 ${header(lang, undefined, false)}
-</div>
 
 <main id="main" class="posters">
 <section class="p-hero">
@@ -456,23 +476,23 @@ ${footer(lang)}`;
 }
 
 /**
- * One step of Get started, shown as number `n`: its title, its text and what goes with it (the
- * download button, the Install button's picture, the sentence to write). The page after the
- * download shows the same steps from the second on, so the two can never say different things.
+ * One step of Get started, shown as number `n`: a poster with its title, a line or two, its drawing
+ * and what goes with it (the download button, the sentence to write). The page after the download
+ * shows the same steps from the second on, so the two can never say different things.
  */
 function startStep(lang: Lang, i: number, n: number): string {
   const s = copy[lang].start;
   const here = LANGS.find((l) => l.lang === lang)!;
   const [title, text] = s.steps[i]!;
-  const extra =
-    i === 0
-      ? `<p class="dl"><a class="btn btn-primary" href="${downloadPath(here.path)}">${esc(s.download)}</a></p>`
-      : i === 1
-        ? `<div class="mock" aria-hidden="true"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body"><span class="mock-icon">${ICON_SVG}</span><span class="mock-name"><strong>Taxpresso</strong><span>${esc(s.mockExtension)}</span></span><span class="mock-btn">${esc(s.mockInstall)}</span></div></div>`
-        : i === 3
-          ? `<figure class="prompt"><figcaption>${esc(s.promptLabel)}</figcaption><p>${esc(s.prompt)}</p></figure>`
-          : '';
-  return `<li><span class="num" aria-hidden="true">${n}</span><div class="step-body"><h3>${esc(title)}</h3><p>${rich(text)}</p>${extra}</div></li>`;
+  const extra = [
+    `<p class="g-dl"><a class="p-btn" href="${downloadPath(here.path)}">${esc(s.download)}</a></p>${BAG}`,
+    `<div class="g-window" aria-hidden="true"><i></i>${wordmark()}<b>${esc(s.mockInstall)}</b>${POINTER}</div>`,
+    FOLDER,
+    `<figure class="g-prompt"><figcaption>${esc(s.promptLabel)}</figcaption><p>${esc(s.prompt)}</p></figure>`,
+    PAPERS,
+    FORM,
+  ][i];
+  return `<li class="g-step g-step-${i + 1}"><div><span class="g-n" aria-hidden="true">${n}</span><h3>${esc(title)}</h3><p>${rich(text)}</p></div>${extra}</li>`;
 }
 
 /**
@@ -487,7 +507,6 @@ export function renderDownload(lang: Lang, cssVersion = ''): string {
   const a = s.after;
   const here = LANGS.find((l) => l.lang === lang)!;
   const steps = [1, 2, 3].map((i) => startStep(lang, i, i)).join('\n');
-  const [claudeTitle, claudeText] = s.needs[0]!;
 
   return `${head(
     lang,
@@ -501,31 +520,26 @@ export function renderDownload(lang: Lang, cssVersion = ''): string {
     cssVersion,
   )}
 <body>
-${header(lang, startPath)}
+${header(lang, startPath, true, 'pistachio')}
 
-<main id="main" class="start">
-<section class="start-hero">
-<div class="start-hero-text">
+<main id="main" class="posters">
+<section class="g-hero on-pistachio">
+<div>
 <h1>${esc(a.title)}</h1>
-<p class="lead">${esc(a.lead)}</p>
-<p class="dl-again">${esc(a.retry)} <a href="${DOWNLOAD_URL}">${esc(a.retryLink)}</a></p>
+<p>${esc(a.lead)}</p>
+<p class="g-small">${esc(a.retry)} <a href="${DOWNLOAD_URL}">${esc(a.retryLink)}</a></p>
 </div>
-<div class="start-hero-art" aria-hidden="true">${CUP_SVG}</div>
+${HERO_CUP}
 </section>
 
-<section class="start-sec" aria-label="${esc(a.lead)}">
-<ol class="timeline">
+<ol class="g-steps g-steps-after">
 ${steps}
 </ol>
-</section>
 
-<section class="start-sec">
-<ul class="needs">
-<li class="need"><span class="need-mark" aria-hidden="true">${CHECK}</span><h3>${esc(claudeTitle)}</h3><p>${rich(claudeText)}</p></li>
-</ul>
+<section class="g-need">
+<p>${rich(s.need)}</p>
+<p><a href="${startPath(here.path)}">${esc(copy[lang].nav.start)}</a></p>
 </section>
-
-<p class="back"><a href="${startPath(here.path)}">${esc(copy[lang].nav.start)}</a></p>
 </main>
 
 ${footer(lang)}`;
@@ -538,17 +552,11 @@ export function renderStart(lang: Lang, cssVersion = ''): string {
   const c = s.chatgpt;
   const here = LANGS.find((l) => l.lang === lang)!;
 
-  const platforms = s.platforms.map((p) => `<li>${esc(p)}</li>`).join('');
-  const needs = s.needs
-    .map(
-      ([title, text]) =>
-        `<li class="need"><span class="need-mark" aria-hidden="true">${CHECK}</span><h3>${esc(title)}</h3><p>${rich(text)}</p></li>`,
-    )
-    .join('\n');
-
   const steps = s.steps.map((_, i) => startStep(lang, i, i + 1)).join('\n');
   const notes = s.notes
-    .map(([title, text]) => `<li class="note"><h3>${esc(title)}</h3><p>${rich(text)}</p></li>`)
+    .map(
+      ([title, text]) => `<details><summary>${esc(title)}</summary><p>${rich(text)}</p></details>`,
+    )
     .join('\n');
 
   const howTo = {
@@ -571,19 +579,18 @@ export function renderStart(lang: Lang, cssVersion = ''): string {
     cssVersion,
   )}
 <body>
-${header(lang, startPath)}
+${header(lang, startPath, true, 'blush')}
 
-<main id="main" class="start">
-<section class="start-hero">
-<div class="start-hero-text">
+<main id="main" class="posters">
+<section class="g-hero on-blush">
+<div>
 <h1>${esc(s.title)}</h1>
-<p class="lead">${esc(s.lead)}</p>
 <div class="dl-pair">
 <a class="plat plat-go" href="${downloadPath(here.path)}">${DOWN}<span class="plat-text"><span class="plat-small">${esc(s.downloadFor)}</span><span class="plat-name">Claude</span></span></a>
 <button class="plat plat-go" type="button" id="chatgpt" popovertarget="chatgpt-ask">${DOWN}<span class="plat-text"><span class="plat-small">${esc(s.downloadFor)}</span><span class="plat-name">ChatGPT<span class="plat-tag">${esc(c.tag)}</span></span></span></button>
 </div>
-<p class="dl-note">${esc(s.downloadNote)}</p>
-<ul class="platforms" aria-label="Claude Desktop">${platforms}</ul>
+<p class="g-small">${esc(s.downloadNote)} ${esc(s.platforms.join(', '))}.</p>
+<p class="g-small">${rich(s.need)}</p>
 <div class="pop" id="chatgpt-ask" popover role="dialog" aria-labelledby="chatgpt-ask-title">
 <div class="pop-card">
 <button class="pop-close" type="button" popovertarget="chatgpt-ask" popovertargetaction="hide" aria-label="${esc(c.close)}">${CLOSE}</button>
@@ -602,31 +609,25 @@ ${header(lang, startPath)}
 </div>
 </div>
 </div>
-<div class="start-hero-art" aria-hidden="true">${CUP_SVG}</div>
+${HERO_CUP}
 </section>
 
-<section class="start-sec" aria-labelledby="needs-title">
-<h2 id="needs-title">${esc(s.needsTitle)}</h2>
-<ul class="needs">
-${needs}
-</ul>
-<p class="start-guides">${rich(s.guides)}</p>
-</section>
-
-<section class="start-sec" aria-labelledby="steps-title">
-<h2 id="steps-title">${esc(s.stepsTitle)}</h2>
-<ol class="timeline">
+<section class="g-how" aria-labelledby="steps-title">
+<h2 id="steps-title" class="sr-only">${esc(s.stepsTitle)}</h2>
+<ol class="g-steps">
 ${steps}
 </ol>
 </section>
 
-<section class="start-sec">
-<ul class="notes">
+<section class="p-faq" aria-labelledby="notes-title">
+<div>
+<h2 id="notes-title">${esc(s.notesTitle)}</h2>
+<p class="qa-more">${rich(s.guides)}</p>
+</div>
+<div class="qa">
 ${notes}
-</ul>
+</div>
 </section>
-
-<p class="back"><a href="${here.path}">${esc(s.back)}</a></p>
 </main>
 
 ${footer(lang)}`;
@@ -643,10 +644,10 @@ export function renderGuides(lang: Lang, cssVersion = ''): string {
 
   return `${head(lang, { title: g.htmlTitle, description: g.metaDescription, at: guidesPath }, cssVersion)}
 <body>
-${header(lang, guidesPath)}
+${header(lang, guidesPath, true, 'sky')}
 
 <main id="main" class="guides">
-<section class="guides-hero">
+<section class="guides-hero on-sky">
 <h1>${esc(g.title)}</h1>
 <p class="lead">${esc(g.lead)}</p>
 </section>
@@ -715,13 +716,16 @@ export function renderGuide(lang: Lang, id: GuideId, cssVersion = ''): string {
     cssVersion,
   )}
 <body>
-${header(lang, (p) => guidePath(p, id))}
+${header(lang, (p) => guidePath(p, id), true, 'sky')}
 
 <main id="main" class="guides">
-<article class="guide">
+<article>
+<header class="guides-hero on-sky">
 <p class="crumb"><a href="${guidesPath(here.path)}">${esc(g.title)}</a></p>
 <h1>${esc(guide.title)}</h1>
 <p class="lead">${esc(guide.summary)}</p>
+</header>
+<div class="guide">
 ${sections}
 <aside class="guide-sources" aria-labelledby="sources-title">
 <h2 id="sources-title">${esc(g.sourcesTitle)}</h2>
@@ -731,6 +735,7 @@ ${sources}
 <p>${esc(g.sourcesNote)}</p>
 </aside>
 <p class="guide-basis">${esc(g.basis)} ${esc(g.disclaimer)}</p>
+</div>
 </article>
 <nav class="guide-more" aria-labelledby="more-title">
 <h2 id="more-title">${esc(g.moreTitle)}</h2>
@@ -751,14 +756,18 @@ export function renderPrivacy(lang: Lang, cssVersion = ''): string {
 
   return `${head(lang, { title: t.htmlTitle, description: t.metaDescription, at: privacyPath }, cssVersion)}
 <body>
-${header(lang, privacyPath)}
+${header(lang, privacyPath, true, 'butter')}
 
 <main id="main" class="guides">
-<article class="guide policy">
+<article>
+<header class="guides-hero on-butter">
 <h1>${esc(t.title)}</h1>
-<p class="updated">${esc(t.updated.replace('{date}', longDate(lang, PRIVACY_UPDATED)))}</p>
 <p class="lead">${esc(t.lead)}</p>
+<p class="updated">${esc(t.updated.replace('{date}', longDate(lang, PRIVACY_UPDATED)))}</p>
+</header>
+<div class="guide policy">
 ${sectionsHtml(t.sections)}
+</div>
 </article>
 <p class="back"><a href="${here.path}">${esc(copy[lang].start.back)}</a></p>
 </main>
@@ -869,7 +878,7 @@ function cta(lang: Lang): string {
 <h2 id="cta-title">${esc(g.cta.title)}</h2>
 <p>${esc(g.cta.text)}</p>
 </div>
-<a class="btn btn-crema" href="${startPath(here.path)}">${esc(copy[lang].getStarted)}</a>
+<a class="p-btn" href="${startPath(here.path)}">${esc(copy[lang].getStarted)}</a>
 </aside>`;
 }
 
@@ -998,10 +1007,10 @@ export function renderGeneva(lang: Lang, cssVersion = ''): string {
     cssVersion,
   )}
 <body>
-${header(lang, genevaPath)}
+${header(lang, genevaPath, true, 'pistachio')}
 
 <main id="main" class="guides">
-<section class="guides-hero">
+<section class="guides-hero on-pistachio">
 <h1>${esc(g.title)}</h1>
 <p class="lead">${esc(g.lead)}</p>
 ${yearPill(lang)}
@@ -1037,17 +1046,21 @@ export function renderGenevaPage(lang: Lang, id: GenevaId, cssVersion = ''): str
     cssVersion,
   )}
 <body>
-${header(lang, at)}
+${header(lang, at, true, 'pistachio')}
 
 <main id="main" class="guides">
-<article class="guide ref">
+<article>
+<header class="guides-hero on-pistachio">
 <p class="crumb"><a href="${genevaPath(here.path)}">${esc(g.title)}</a></p>
 <h1>${esc(words(t.title))}</h1>
-${yearPill(lang)}
 <p class="lead">${esc(words(t.intro))}</p>
+${yearPill(lang)}
+</header>
+<div class="guide ref">
 ${TOPIC[id](lang)}
 <p class="ref-check">${esc(g.check)}</p>
 <p class="guide-basis">${esc(g.basis)} ${esc(g.disclaimer)}</p>
+</div>
 </article>
 ${cta(lang)}
 <nav class="guide-more" aria-labelledby="more-title">
@@ -1106,7 +1119,7 @@ function cantonCta(lang: Lang): string {
 <h2 id="cta-title">${esc(c.cta.title)}</h2>
 <p>${esc(c.cta.text)}</p>
 </div>
-<a class="btn btn-crema" href="${startPath(here.path)}">${esc(copy[lang].getStarted)}</a>
+<a class="p-btn" href="${startPath(here.path)}">${esc(copy[lang].getStarted)}</a>
 </aside>`;
 }
 
@@ -1257,19 +1270,23 @@ export function renderCanton(lang: Lang, page: CantonPage, cssVersion = ''): str
     cssVersion,
   )}
 <body>
-${header(lang, at)}
+${header(lang, at, true, 'pistachio')}
 
 <main id="main" class="guides">
-<article class="guide ref ref-canton">
+<article>
+<header class="guides-hero on-pistachio">
 <p class="crumb"><a href="${cantonsPath(here.path)}">${esc(c.index.title)}</a></p>
 <h1>${esc(say(c.title, vars))}</h1>
-${yearPill(lang)}
 <p class="lead">${esc(c.lead)}</p>
+${yearPill(lang)}
+</header>
+<div class="guide ref ref-canton">
 ${preview}<nav class="ref-toc" aria-label="${esc(c.onThisPage)}"><span>${esc(c.onThisPage)}</span> <a href="#communes">${esc(say(c.communes.title, vars))}</a> <a href="#deductions">${esc(say(c.deductions.title, vars))}</a></nav>
 ${cantonCommunesHtml(lang, f, vars)}
 ${cantonDeductionsHtml(lang, f, vars)}
 <p class="ref-check">${esc(geneva[lang].check)}</p>
 <p class="guide-basis">${esc(c.basis)} ${esc(c.disclaimer)}</p>
+</div>
 </article>
 ${cantonCta(lang)}
 <nav class="guide-more" aria-labelledby="more-title">
@@ -1289,8 +1306,8 @@ export function renderCantons(lang: Lang, cssVersion = ''): string {
   const c = cantonPages[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
   const year = { year: String(TAX_YEAR) };
-  const card = (href: string, name: string, summary: string, note = '') =>
-    `<li><a class="guide-card" href="${href}"><h2>${esc(name)}</h2><p>${esc(summary)}</p>${note}<span class="guide-go" aria-hidden="true">${esc(c.index.open)}</span></a></li>`;
+  const card = (href: string, name: string, summary: string) =>
+    `<li><a class="guide-card" href="${href}"><h2>${esc(name)}</h2><p>${esc(summary)}</p><span class="guide-go" aria-hidden="true">${esc(c.index.open)}</span></a></li>`;
   const cards = [
     card(genevaPath(here.path), CANTONS.find((x) => x.code === 'GE')!.name[lang], c.index.geneva),
     ...CANTON_PAGES.map((p) =>
@@ -1298,7 +1315,6 @@ export function renderCantons(lang: Lang, cssVersion = ''): string {
         cantonPath(here.path, p.slug),
         p.canton.name[lang],
         say(c.index.summary, { term: p.figures.term }),
-        p.canton.status === 'preview' ? `<p class="ref-tag">${esc(c.index.preview)}</p>` : '',
       ),
     ),
   ].join('\n');
@@ -1313,10 +1329,10 @@ export function renderCantons(lang: Lang, cssVersion = ''): string {
     cssVersion,
   )}
 <body>
-${header(lang, cantonsPath)}
+${header(lang, cantonsPath, true, 'pistachio')}
 
 <main id="main" class="guides">
-<section class="guides-hero">
+<section class="guides-hero on-pistachio">
 <h1>${esc(c.index.title)}</h1>
 <p class="lead">${esc(c.index.lead)}</p>
 ${yearPill(lang)}

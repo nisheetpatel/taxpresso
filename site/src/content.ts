@@ -297,7 +297,6 @@ const fr = {
     metaDescription:
       'Installez Taxpresso dans Claude Desktop et préparez votre déclaration d’impôt suisse, pas à pas.',
     title: 'Commencer',
-    lead: 'Taxpresso est une extension pour Claude Desktop. Elle s’installe en une minute, et vos fichiers restent sur votre ordinateur : Claude ne voit que ce que vous lui montrez. Aussi pour ChatGPT, sur Mac.',
     download: 'Télécharger Taxpresso',
     downloadNote: 'Gratuit. Un seul fichier, pour Claude Desktop.',
     downloadFor: 'Télécharger pour',
@@ -316,50 +315,37 @@ const fr = {
       close: 'Fermer',
     },
     platforms: ['Linux (bêta)', 'macOS', 'Windows'],
-    needsTitle: 'Ce qu’il vous faut',
-    guides: `Quels documents rassembler, le 3e pilier A, la TOU, l’avis de taxation${NB}: [nos guides](/fr/guides/) expliquent l’essentiel pour Genève, avec les liens officiels.`,
-    needs: [
-      [
-        'Claude Desktop',
-        'Sur Linux, macOS ou Windows, connecté à votre compte Claude. [Télécharger Claude Desktop](https://claude.com/download)',
-      ],
-      ['Vos documents', 'En PDF ou en photo, dès que vous les avez. Vous pouvez commencer sans.'],
-      [
-        'Un navigateur pour Claude',
-        'Pour remplir la déclaration officielle : Claude in Chrome, ou le navigateur intégré de Claude.',
-      ],
-    ] as [string, string][],
+    /** What it takes, in a sentence. */
+    need: 'Il vous faut [Claude Desktop](https://claude.com/download) et un compte Claude. Vos documents peuvent attendre.',
+    guides: `Les impôts suisses, c’est nouveau pour vous${NB}? [Lisez nos guides](/fr/guides/).`,
     stepsTitle: 'En six étapes',
     steps: [
+      ['Téléchargez', 'Un seul fichier gratuit, taxpresso.mcpb.'],
       [
-        'Téléchargez Taxpresso',
-        'Un seul fichier gratuit, taxpresso.mcpb. Cliquez sur le bouton, le téléchargement démarre tout de suite.',
-      ],
-      [
-        'Installez-le',
-        'Ouvrez Claude Desktop, puis double-cliquez sur le fichier. Claude Desktop vous montre Taxpresso et ses outils : cliquez sur Installer. Si rien ne se passe, ouvrez Paramètres, puis Extensions, et glissez le fichier sur cette page.',
+        'Installez',
+        `Double-cliquez sur le fichier, puis cliquez sur Installer. Rien ne se passe${NB}? Dans Claude Desktop, ouvrez Paramètres, puis Extensions, et glissez le fichier sur cette page.`,
       ],
       [
         'Gardez votre dossier',
-        'Claude Desktop propose un dossier pour vos documents fiscaux, Documents/Taxpresso. Gardez-le : vos réponses et vos documents y restent, sur votre ordinateur. Vérifiez que Taxpresso est activé.',
+        'Claude Desktop propose Documents/Taxpresso. Vos réponses et vos documents y restent, sur votre ordinateur. Vérifiez que Taxpresso est activé.',
       ],
       [
         'Dites bonjour',
-        'Ouvrez une nouvelle conversation et écrivez la phrase ci-dessous. La première fois, Claude vous demande la permission d’utiliser Taxpresso : acceptez.',
+        `Écrivez ceci dans une nouvelle conversation. La première fois, Claude demande à utiliser Taxpresso${NB}: acceptez.`,
       ],
       [
-        'Répondez et ajoutez vos documents',
-        'Claude vous pose quelques questions simples, une à la fois, à commencer par votre canton. Pour répondre en cliquant ou déposer vos documents, demandez à Claude d’ouvrir votre tableau de bord.',
+        'Répondez',
+        `Quelques questions simples, une à la fois. Ajoutez vos documents quand vous les avez. Vous préférez cliquer${NB}? Demandez à Claude d’ouvrir votre tableau de bord.`,
       ],
       [
         'Transmettez',
-        'Quand tout est prêt, Claude remplit la déclaration en ligne officielle de votre canton dans Claude in Chrome ou son navigateur intégré. Vous vous connectez, vous vérifiez et vous la transmettez vous-même.',
+        'Claude remplit avec vous la déclaration officielle de votre canton, dans le navigateur. Vous vous connectez, vous vérifiez et vous transmettez vous-même.',
       ],
     ] as [string, string][],
     prompt: 'Aide-moi à faire mes impôts avec Taxpresso.',
     promptLabel: 'À écrire dans Claude',
     mockInstall: 'Installer',
-    mockExtension: 'Votre déclaration d’impôt, sur votre ordinateur.',
+    notesTitle: 'Bon à savoir',
     notes: [
       [
         'Vos réglages',
@@ -566,7 +552,6 @@ const en: Copy = {
     metaDescription:
       'Install Taxpresso in Claude Desktop and prepare your Swiss tax return, step by step.',
     title: 'Get started',
-    lead: 'Taxpresso is an extension for Claude Desktop. It installs in a minute, and your files stay on your computer: Claude sees only what you show it. Also for ChatGPT, on a Mac.',
     download: 'Download Taxpresso',
     downloadNote: 'Free. One file, for Claude Desktop.',
     downloadFor: 'Download for',
@@ -585,51 +570,36 @@ const en: Copy = {
       close: 'Close',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'What you need',
-    guides:
-      'Which documents to gather, pillar 3a, TOU, your assessment: [our guides](/en/guides/) explain the basics for Geneva, with the official links.',
-    needs: [
-      [
-        'Claude Desktop',
-        'On Linux, macOS or Windows, signed in to your Claude account. [Get Claude Desktop](https://claude.com/download)',
-      ],
-      ['Your documents', 'As PDFs or photos, whenever you have them. You can start without them.'],
-      [
-        'A browser for Claude',
-        'To fill in the official declaration: Claude in Chrome, or Claude’s built-in browser.',
-      ],
-    ],
+    need: 'You need [Claude Desktop](https://claude.com/download) and a Claude account. Your documents can come later.',
+    guides: 'New to Swiss taxes? [Read our guides](/en/guides/).',
     stepsTitle: 'Six steps',
     steps: [
-      [
-        'Download Taxpresso',
-        'One free file, taxpresso.mcpb. Click the button and the download starts right away.',
-      ],
+      ['Download it', 'One free file, taxpresso.mcpb.'],
       [
         'Install it',
-        'Open Claude Desktop, then double-click the file. Claude Desktop shows Taxpresso and its tools: click Install. If nothing happens, open Settings, then Extensions, and drag the file onto that page.',
+        'Double-click the file, then click Install. Nothing happens? In Claude Desktop, open Settings, then Extensions, and drag the file onto that page.',
       ],
       [
         'Keep your folder',
-        'Claude Desktop suggests a folder for your tax documents, Documents/Taxpresso. Keep it: your answers and documents stay there, on your computer. Make sure Taxpresso is switched on.',
+        'Claude Desktop suggests Documents/Taxpresso. Your answers and documents stay there, on your computer. Check that Taxpresso is switched on.',
       ],
       [
         'Say hello',
-        'Open a new chat and write the sentence below. The first time, Claude asks for your permission to use Taxpresso: allow it.',
+        'Write this in a new chat. The first time, Claude asks to use Taxpresso: allow it.',
       ],
       [
-        'Answer and add your documents',
-        'Claude asks a few simple questions, one at a time, starting with your canton. To answer by clicking or to drop in your documents, ask Claude to open your dashboard.',
+        'Answer',
+        'A few simple questions, one at a time. Add your documents whenever you have them. Prefer to click? Ask Claude to open your dashboard.',
       ],
       [
         'File',
-        'When everything is ready, Claude fills in your canton’s official online declaration in Claude in Chrome or its built-in browser. You sign in, check it and submit it yourself.',
+        'Claude fills in your canton’s official declaration with you, in the browser. You sign in, check it and submit it yourself.',
       ],
     ],
     prompt: 'Help me with my taxes using Taxpresso.',
     promptLabel: 'Write this in Claude',
     mockInstall: 'Install',
-    mockExtension: 'Your tax return, on your computer.',
+    notesTitle: 'Good to know',
     notes: [
       [
         'Your settings',
@@ -850,7 +820,6 @@ const de: Copy = {
     metaDescription:
       'Installiere Taxpresso in Claude Desktop und erstelle deine Schweizer Steuererklärung, Schritt für Schritt.',
     title: 'Loslegen',
-    lead: 'Taxpresso ist eine Erweiterung für Claude Desktop. Sie ist in einer Minute installiert, und deine Dateien bleiben auf deinem Computer: Claude sieht nur, was du ihm zeigst. Auch für ChatGPT, auf dem Mac.',
     download: 'Taxpresso herunterladen',
     downloadNote: 'Kostenlos. Eine Datei, für Claude Desktop.',
     downloadFor: 'Download für',
@@ -869,51 +838,36 @@ const de: Copy = {
       close: 'Schliessen',
     },
     platforms: ['Linux (Beta)', 'macOS', 'Windows'],
-    needsTitle: 'Was du brauchst',
-    guides:
-      'Welche Dokumente du sammelst, Säule 3a, TOU, deine Veranlagung: [Unsere Ratgeber](/de/guides/) erklären das Wichtigste für Genf, mit den offiziellen Links.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Auf Linux, macOS oder Windows, angemeldet mit deinem Claude-Konto. [Claude Desktop herunterladen](https://claude.com/download)',
-      ],
-      ['Deine Dokumente', 'Als PDF oder Foto, sobald du sie hast. Du kannst auch ohne anfangen.'],
-      [
-        'Einen Browser für Claude',
-        'Zum Ausfüllen der offiziellen Erklärung: Claude in Chrome oder der integrierte Browser von Claude.',
-      ],
-    ],
+    need: 'Du brauchst [Claude Desktop](https://claude.com/download) und ein Claude-Konto. Deine Dokumente können warten.',
+    guides: 'Schweizer Steuern sind neu für dich? [Lies unsere Ratgeber](/de/guides/).',
     stepsTitle: 'In sechs Schritten',
     steps: [
+      ['Herunterladen', 'Eine einzige kostenlose Datei, taxpresso.mcpb.'],
       [
-        'Lade Taxpresso herunter',
-        'Eine einzige kostenlose Datei, taxpresso.mcpb. Klick auf den Button, und der Download startet sofort.',
-      ],
-      [
-        'Installiere es',
-        'Öffne Claude Desktop und doppelklicke auf die Datei. Claude Desktop zeigt dir Taxpresso und seine Werkzeuge: Klick auf Installieren. Passiert nichts? Öffne Einstellungen, dann Erweiterungen, und zieh die Datei auf diese Seite.',
+        'Installieren',
+        'Doppelklick auf die Datei, dann auf Installieren. Passiert nichts? Öffne in Claude Desktop Einstellungen, dann Erweiterungen, und zieh die Datei auf diese Seite.',
       ],
       [
         'Behalte deinen Ordner',
-        'Claude Desktop schlägt dir einen Ordner für deine Steuerdokumente vor: Dokumente/Taxpresso. Behalte ihn. Deine Antworten und Dokumente bleiben dort, auf deinem Computer. Prüf kurz, ob Taxpresso eingeschaltet ist.',
+        'Claude Desktop schlägt Dokumente/Taxpresso vor. Deine Antworten und Dokumente bleiben dort, auf deinem Computer. Prüf kurz, ob Taxpresso eingeschaltet ist.',
       ],
       [
         'Sag Hallo',
-        'Öffne einen neuen Chat und schreib den Satz unten. Beim ersten Mal fragt Claude, ob es Taxpresso nutzen darf: Erlaube es.',
+        'Schreib das in einen neuen Chat. Beim ersten Mal fragt Claude, ob es Taxpresso nutzen darf: Erlaube es.',
       ],
       [
-        'Antworte und füg deine Dokumente hinzu',
-        'Claude stellt dir ein paar einfache Fragen, eine nach der anderen, angefangen mit deinem Kanton. Willst du per Klick antworten oder Dokumente ablegen? Bitte Claude, dein Dashboard zu öffnen.',
+        'Antworten',
+        'Ein paar einfache Fragen, eine nach der anderen. Deine Dokumente gibst du dazu, wenn du sie hast. Lieber klicken? Bitte Claude, dein Dashboard zu öffnen.',
       ],
       [
-        'Reich deine Erklärung ein',
-        'Wenn alles bereit ist, füllt Claude die offizielle Online-Erklärung deines Kantons in Claude in Chrome oder im integrierten Browser aus. Du meldest dich an, prüfst alles und reichst sie selbst ein.',
+        'Einreichen',
+        'Claude füllt die offizielle Erklärung deines Kantons mit dir im Browser aus. Du meldest dich an, prüfst alles und reichst sie selbst ein.',
       ],
     ],
     prompt: 'Hilf mir mit Taxpresso bei meinen Steuern.',
     promptLabel: 'Schreib das in Claude',
     mockInstall: 'Installieren',
-    mockExtension: 'Deine Steuererklärung, auf deinem Computer.',
+    notesTitle: 'Gut zu wissen',
     notes: [
       [
         'Deine Einstellungen',
@@ -1126,7 +1080,6 @@ const it: Copy = {
     metaDescription:
       'Installa Taxpresso in Claude Desktop e prepara la tua dichiarazione d’imposta svizzera, passo dopo passo.',
     title: 'Inizia',
-    lead: 'Taxpresso è un’estensione per Claude Desktop. Si installa in un minuto, e i tuoi file restano sul tuo computer: Claude vede solo quello che gli mostri. Anche per ChatGPT, su Mac.',
     download: 'Scarica Taxpresso',
     downloadNote: 'Gratis. Un solo file, per Claude Desktop.',
     downloadFor: 'Scarica per',
@@ -1145,51 +1098,36 @@ const it: Copy = {
       close: 'Chiudi',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Cosa ti serve',
-    guides:
-      'Quali documenti raccogliere, il pilastro 3a, la TOU, la tua tassazione: [le nostre guide](/it/guides/) spiegano l’essenziale per Ginevra, con i link ufficiali.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Su Linux, macOS o Windows, collegato al tuo account Claude. [Scarica Claude Desktop](https://claude.com/download)',
-      ],
-      ['I tuoi documenti', 'In PDF o in foto, appena li hai. Puoi anche iniziare senza.'],
-      [
-        'Un browser per Claude',
-        'Per compilare la dichiarazione ufficiale: Claude in Chrome, o il browser integrato di Claude.',
-      ],
-    ],
+    need: 'Ti servono [Claude Desktop](https://claude.com/download) e un account Claude. I documenti possono aspettare.',
+    guides: 'Le imposte svizzere sono una novità per te? [Leggi le nostre guide](/it/guides/).',
     stepsTitle: 'In sei passi',
     steps: [
+      ['Scarica', 'Un solo file gratuito, taxpresso.mcpb.'],
       [
-        'Scarica Taxpresso',
-        'Un solo file gratuito, taxpresso.mcpb. Clicca sul pulsante e il download parte subito.',
-      ],
-      [
-        'Installalo',
-        'Apri Claude Desktop, poi fai doppio clic sul file. Claude Desktop ti mostra Taxpresso e i suoi strumenti: clicca su Installa. Se non succede niente, apri Impostazioni, poi Estensioni, e trascina il file su quella pagina.',
+        'Installa',
+        'Fai doppio clic sul file, poi clicca su Installa. Non succede niente? In Claude Desktop apri Impostazioni, poi Estensioni, e trascina il file su quella pagina.',
       ],
       [
         'Tieni la tua cartella',
-        'Claude Desktop ti propone una cartella per i tuoi documenti fiscali, Documenti/Taxpresso. Tienila: le tue risposte e i tuoi documenti restano lì, sul tuo computer. Controlla che Taxpresso sia attivo.',
+        'Claude Desktop propone Documenti/Taxpresso. Le tue risposte e i tuoi documenti restano lì, sul tuo computer. Controlla che Taxpresso sia attivo.',
       ],
       [
         'Saluta Claude',
-        'Apri una nuova conversazione e scrivi la frase qui sotto. La prima volta, Claude ti chiede il permesso di usare Taxpresso: accetta.',
+        'Scrivi questo in una nuova conversazione. La prima volta, Claude chiede di usare Taxpresso: accetta.',
       ],
       [
-        'Rispondi e aggiungi i tuoi documenti',
-        'Claude ti fa qualche domanda semplice, una alla volta, a cominciare dal tuo cantone. Per rispondere con un clic o aggiungere i tuoi documenti, chiedi a Claude di aprire la tua dashboard.',
+        'Rispondi',
+        'Qualche domanda semplice, una alla volta. Aggiungi i documenti quando li hai. Preferisci cliccare? Chiedi a Claude di aprire la tua dashboard.',
       ],
       [
         'Trasmetti',
-        'Quando è tutto pronto, Claude compila la dichiarazione online ufficiale del tuo cantone in Claude in Chrome o nel suo browser integrato. Tu accedi, controlli e la invii tu.',
+        'Claude compila con te la dichiarazione ufficiale del tuo cantone, nel browser. Tu accedi, controlli e la invii tu.',
       ],
     ],
     prompt: 'Aiutami con le mie tasse usando Taxpresso.',
     promptLabel: 'Scrivi questo in Claude',
     mockInstall: 'Installa',
-    mockExtension: 'La tua dichiarazione d’imposta, sul tuo computer.',
+    notesTitle: 'Buono a sapersi',
     notes: [
       [
         'Le tue impostazioni',
@@ -1397,7 +1335,6 @@ const es: Copy = {
     metaDescription:
       'Instala Taxpresso en Claude Desktop y prepara tu declaración de impuestos suiza, paso a paso.',
     title: 'Empieza',
-    lead: 'Taxpresso es una extensión para Claude Desktop. Se instala en un minuto, y tus archivos se quedan en tu ordenador: Claude solo ve lo que le muestras. También para ChatGPT, en Mac.',
     download: 'Descarga Taxpresso',
     downloadNote: 'Gratis. Un solo archivo, para Claude Desktop.',
     downloadFor: 'Descarga para',
@@ -1416,51 +1353,36 @@ const es: Copy = {
       close: 'Cerrar',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Qué necesitas',
-    guides:
-      'Qué documentos reunir, el pilar 3a, la TOU, tu liquidación: [nuestras guías](/es/guides/) explican lo esencial para Ginebra, con los enlaces oficiales.',
-    needs: [
-      [
-        'Claude Desktop',
-        'En Linux, macOS o Windows, con la sesión iniciada en tu cuenta de Claude. [Descarga Claude Desktop](https://claude.com/download)',
-      ],
-      ['Tus documentos', 'En PDF o en foto, cuando los tengas. Puedes empezar sin ellos.'],
-      [
-        'Un navegador para Claude',
-        'Para rellenar la declaración oficial: Claude in Chrome, o el navegador integrado de Claude.',
-      ],
-    ],
+    need: 'Necesitas [Claude Desktop](https://claude.com/download) y una cuenta de Claude. Tus documentos pueden esperar.',
+    guides: '¿Los impuestos suizos son nuevos para ti? [Lee nuestras guías](/es/guides/).',
     stepsTitle: 'En seis pasos',
     steps: [
+      ['Descarga', 'Un solo archivo gratuito, taxpresso.mcpb.'],
       [
-        'Descarga Taxpresso',
-        'Un solo archivo gratuito, taxpresso.mcpb. Haz clic en el botón y la descarga empieza enseguida.',
-      ],
-      [
-        'Instálalo',
-        'Abre Claude Desktop y haz doble clic en el archivo. Claude Desktop te muestra Taxpresso y sus herramientas: haz clic en Instalar. Si no pasa nada, abre Configuración, luego Extensiones, y arrastra el archivo a esa página.',
+        'Instala',
+        'Haz doble clic en el archivo y luego en Instalar. ¿No pasa nada? En Claude Desktop, abre Configuración, luego Extensiones, y arrastra el archivo a esa página.',
       ],
       [
         'Conserva tu carpeta',
-        'Claude Desktop te propone una carpeta para tus documentos fiscales, Documentos/Taxpresso. Quédate con ella: tus respuestas y tus documentos se guardan ahí, en tu ordenador. Comprueba que Taxpresso está activado.',
+        'Claude Desktop propone Documentos/Taxpresso. Tus respuestas y tus documentos se quedan ahí, en tu ordenador. Comprueba que Taxpresso está activado.',
       ],
       [
         'Saluda a Claude',
-        'Abre una conversación nueva y escribe la frase de abajo. La primera vez, Claude te pide permiso para usar Taxpresso: dáselo.',
+        'Escribe esto en una conversación nueva. La primera vez, Claude te pide usar Taxpresso: acepta.',
       ],
       [
-        'Responde y añade tus documentos',
-        'Claude te hace unas preguntas sencillas, una a una, empezando por tu cantón. Para responder con clics o añadir tus documentos, pídele a Claude que abra tu panel.',
+        'Responde',
+        'Unas preguntas sencillas, una a una. Añade tus documentos cuando los tengas. ¿Prefieres hacer clic? Pídele a Claude que abra tu panel.',
       ],
       [
-        'Presenta tu declaración',
-        'Cuando todo esté listo, Claude rellena la declaración oficial en línea de tu cantón en Claude in Chrome o en su navegador integrado. Inicias sesión, la revisas y la envías tú.',
+        'Presenta',
+        'Claude rellena contigo la declaración oficial de tu cantón, en el navegador. Inicias sesión, la revisas y la envías tú.',
       ],
     ],
     prompt: 'Ayúdame con mis impuestos usando Taxpresso.',
     promptLabel: 'Escribe esto en Claude',
     mockInstall: 'Instalar',
-    mockExtension: 'Tu declaración de impuestos, en tu ordenador.',
+    notesTitle: 'Conviene saberlo',
     notes: [
       [
         'Tu configuración',
@@ -1677,7 +1599,6 @@ const pt: Copy = {
     metaDescription:
       'Instala o Taxpresso no Claude Desktop e prepara a tua declaração de impostos suíça, passo a passo.',
     title: 'Começa',
-    lead: 'O Taxpresso é uma extensão para o Claude Desktop. Instala-se num minuto, e os teus ficheiros ficam no teu computador: o Claude só vê o que lhe mostras. Também para o ChatGPT, no Mac.',
     download: 'Descarrega o Taxpresso',
     downloadNote: 'Grátis. Um só ficheiro, para o Claude Desktop.',
     downloadFor: 'Descarrega para o',
@@ -1696,51 +1617,36 @@ const pt: Copy = {
       close: 'Fechar',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Do que precisas',
-    guides:
-      'Que documentos juntar, o pilar 3a, a TOU, a tua liquidação: [os nossos guias](/pt/guides/) explicam o essencial para Genebra, com as ligações oficiais.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Em Linux, macOS ou Windows, com sessão iniciada na tua conta Claude. [Descarrega o Claude Desktop](https://claude.com/download)',
-      ],
-      ['Os teus documentos', 'Em PDF ou fotografia, quando os tiveres. Podes começar sem eles.'],
-      [
-        'Um navegador para o Claude',
-        'Para preencher a declaração oficial: o Claude in Chrome, ou o navegador integrado do Claude.',
-      ],
-    ],
+    need: 'Precisas do [Claude Desktop](https://claude.com/download) e de uma conta Claude. Os teus documentos podem esperar.',
+    guides: 'Os impostos suíços são novos para ti? [Lê os nossos guias](/pt/guides/).',
     stepsTitle: 'Em seis passos',
     steps: [
+      ['Descarrega', 'Um só ficheiro gratuito, taxpresso.mcpb.'],
       [
-        'Descarrega o Taxpresso',
-        'Um só ficheiro gratuito, taxpresso.mcpb. Clica no botão e a descarga começa logo.',
-      ],
-      [
-        'Instala-o',
-        'Abre o Claude Desktop e faz duplo clique no ficheiro. O Claude Desktop mostra-te o Taxpresso e as suas ferramentas: clica em Instalar. Se nada acontecer, abre Configurações, depois Extensões, e arrasta o ficheiro para essa página.',
+        'Instala',
+        'Faz duplo clique no ficheiro e depois clica em Instalar. Não acontece nada? No Claude Desktop, abre Configurações, depois Extensões, e arrasta o ficheiro para essa página.',
       ],
       [
         'Mantém a tua pasta',
-        'O Claude Desktop propõe uma pasta para os teus documentos fiscais, Documentos/Taxpresso. Mantém-na: as tuas respostas e documentos ficam lá, no teu computador. Confirma que o Taxpresso está ativado.',
+        'O Claude Desktop propõe Documentos/Taxpresso. As tuas respostas e documentos ficam lá, no teu computador. Confirma que o Taxpresso está ativado.',
       ],
       [
         'Diz olá',
-        'Abre uma nova conversa e escreve a frase abaixo. Da primeira vez, o Claude pede-te autorização para usar o Taxpresso: autoriza.',
+        'Escreve isto numa nova conversa. Da primeira vez, o Claude pede para usar o Taxpresso: autoriza.',
       ],
       [
-        'Responde e junta os teus documentos',
-        'O Claude faz-te algumas perguntas simples, uma de cada vez, a começar pelo teu cantão. Para responderes com cliques ou juntares os teus documentos, pede ao Claude que abra o teu painel.',
+        'Responde',
+        'Algumas perguntas simples, uma de cada vez. Junta os documentos quando os tiveres. Preferes clicar? Pede ao Claude que abra o teu painel.',
       ],
       [
         'Envia',
-        'Quando estiver tudo pronto, o Claude preenche a declaração online oficial do teu cantão no Claude in Chrome ou no navegador integrado. Inicias sessão, verificas tudo e quem a envia és tu.',
+        'O Claude preenche contigo a declaração oficial do teu cantão, no navegador. Inicias sessão, verificas tudo e quem a envia és tu.',
       ],
     ],
     prompt: 'Ajuda-me com os meus impostos usando o Taxpresso.',
     promptLabel: 'Escreve isto no Claude',
     mockInstall: 'Instalar',
-    mockExtension: 'A tua declaração de impostos, no teu computador.',
+    notesTitle: 'Bom saber',
     notes: [
       [
         'As tuas configurações',

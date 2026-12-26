@@ -103,3 +103,58 @@ export const TAKEAWAY = svg(
 <rect x="38" y="76" width="344" height="56" rx="18" fill="#2a170e"/><path d="M72 76l14-44q4-12 16-12h216q12 0 16 12l14 44z" fill="#2a170e"/>
 <g transform="translate(210 316)"><path d="M0 52C-62 18-58-40 0-62 58-40 62 18 0 52z" fill="#bcd59a"/><path d="M0 60V-30M0 14l24-20M0-4l-22-18" stroke="#1f5a46" stroke-width="8" stroke-linecap="round" fill="none"/></g>`,
 );
+
+// ---- Get started: a drawing per step ---------------------------------------------------------
+
+const TICK = 'M-19 2l13 13 28-30';
+
+/** The download, as a bag of coffee: the file's name is its label. */
+export const BAG = svg(
+  'p-art g-bag',
+  '-40 -10 540 700',
+  `<path class="p-shade" d="M34 38h420l30 640H4z"/><path d="M0 0h420l30 660H-30z" fill="#d7a86e"/><path d="M0 0h420l8 120H-8z" fill="#b98549"/><rect x="-14" y="42" width="448" height="34" rx="17" fill="#2a170e"/>
+<rect x="46" y="190" width="328" height="300" rx="20" fill="#fbf6ee"/><g transform="translate(210 306) scale(.9)"><circle r="68" fill="none" stroke="#2a170e" stroke-width="24"/><circle r="40" fill="#5a3422"/><path d="${TICK}" transform="scale(.9)" fill="none" stroke="#d7a86e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="210" y="446" text-anchor="middle" class="g-file">taxpresso.mcpb</text>`,
+);
+
+/** The mouse pointer, over the Install button. */
+export const POINTER = svg(
+  'g-pointer',
+  '-6 -6 80 122',
+  '<path d="M0 0v74l19-17 14 32 17-8-14-31h27z" fill="#fff" stroke="#2a170e" stroke-width="7" stroke-linejoin="round"/>',
+);
+
+/** The folder everything stays in. */
+export const FOLDER = svg(
+  'p-art g-folder',
+  '0 0 760 520',
+  `<path class="p-shade" d="M60 70q0-24 24-24h190l52 58h360q24 0 24 24v360H60z"/><path d="M30 44q0-24 24-24h190l52 58h360q24 0 24 24v330H30z" fill="#d99b2b"/>
+<rect x="110" y="96" width="210" height="260" rx="12" fill="#fff" transform="rotate(-6 215 226)"/><rect x="330" y="86" width="210" height="260" rx="12" fill="#f5b5a6" transform="rotate(5 435 216)"/>
+<path d="M4 224q-3-26 24-26h654q27 0 24 26l-22 240q-3 26-29 26H55q-26 0-29-26z" fill="#f8c640"/>
+<circle cx="600" cy="396" r="56" fill="#1f5a46"/><path d="${TICK}" transform="translate(600 396) scale(1.25)" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
+);
+
+const sheet = (x: number, y: number, turn: number, colour: string) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn})"><rect class="p-shade" x="12" y="14" width="250" height="320" rx="12"/><rect width="250" height="320" rx="12" fill="#fff"/><path d="M0 12q0-12 12-12h226q12 0 12 12v52H0z" fill="${colour}"/><g fill="#eadccb"><rect x="22" y="94" width="150" height="14" rx="7"/><rect x="22" y="126" width="196" height="14" rx="7"/><rect x="22" y="158" width="172" height="14" rx="7"/><rect x="22" y="190" width="196" height="14" rx="7"/></g></g>`;
+
+/** The documents, fanned out. */
+export const PAPERS = svg(
+  'p-art g-papers',
+  '0 0 720 460',
+  `${sheet(40, 96, -11, '#f5b5a6')}${sheet(222, 50, -1, '#bcd59a')}${sheet(410, 44, 9, '#f8c640')}`,
+);
+
+/** The official form, filled in, and the person's own click on the button. */
+export const FORM = svg(
+  'p-art g-form',
+  '0 0 640 560',
+  `<rect class="p-shade" x="94" y="34" width="440" height="560" rx="16"/><rect x="70" y="10" width="440" height="560" rx="16" fill="#fff"/><rect x="104" y="44" width="54" height="54" rx="7" fill="#e5472e"/><path d="M131 55v32M115 71h32" stroke="#fff" stroke-width="12"/><rect x="180" y="50" width="210" height="18" rx="9" fill="#2a170e"/><rect x="180" y="80" width="140" height="12" rx="6" fill="#eadccb"/>
+${[140, 206, 272]
+  .map(
+    (y, i) =>
+      `<g transform="translate(104 ${y})"><rect y="14" width="${[150, 120, 164][i]}" height="13" rx="6" fill="#eadccb"/><rect x="204" width="168" height="42" rx="9" fill="#f6f0e8"/><rect x="220" y="13" width="${[104, 84, 118][i]}" height="16" rx="8" fill="#2a170e"/></g>`,
+  )
+  .join('')}
+<rect x="104" y="350" width="372" height="74" rx="37" fill="#1f5a46"/><path d="${TICK}" transform="translate(290 387)" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0v74l19-17 14 32 17-8-14-31h27z" transform="translate(410 384) scale(1.15)" fill="#fff" stroke="#2a170e" stroke-width="7" stroke-linejoin="round"/>`,
+);

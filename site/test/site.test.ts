@@ -140,8 +140,12 @@ describe('landing page', () => {
       expect(html.split(`href="${downloadPath(p)}"`).length - 1, lang).toBe(2);
       expect(html, lang).not.toContain('/releases');
       expect(copy[lang].start.steps[0]![1], lang).toContain('taxpresso.mcpb');
-      // The home page's cup flies here (styles.css, page transitions) and lands on a full cup.
-      expect(html).toContain('<div class="start-hero-art" aria-hidden="true">');
+      // The home page's cup flies to the same drawing here (styles.css, page transitions).
+      expect(html).toContain('class="p-cup"');
+      // Six posters, each with its number and its drawing, and little to read on each.
+      expect(html.match(/<li class="g-step /g), lang).toHaveLength(6);
+      for (const [, text] of copy[lang].start.steps)
+        expect(text.split(/\s+/).length, `${lang}: ${text}`).toBeLessThanOrEqual(35);
       expect(html).not.toMatch(RUNNABLE_SCRIPT);
       for (const re of REMOTE_LOAD) expect(html, `${lang} ${String(re)}`).not.toMatch(re);
     }
@@ -254,7 +258,7 @@ describe('landing page', () => {
       expect(html).toContain(`<h1>${s.after.title}</h1>`);
       // What is left: install, keep the folder, say hello, as on the Get started page, numbered
       // from 1, with the Install button's picture and the sentence to write.
-      const items = [...html.matchAll(/<li><span class="num" aria-hidden="true">(\d)<\/span>/g)];
+      const items = [...html.matchAll(/<span class="g-n" aria-hidden="true">(\d)<\/span>/g)];
       expect(
         items.map((m) => m[1]),
         lang,
@@ -262,8 +266,8 @@ describe('landing page', () => {
       for (const [title] of s.steps.slice(1, 4))
         expect(html, `${lang}: ${title}`).toContain(`<h3>${title.replace(/&/g, '&amp;')}</h3>`);
       expect(html).not.toContain(`<h3>${s.steps[0]![0]}</h3>`);
-      expect(html).toContain('<div class="mock" aria-hidden="true">');
-      expect(html).toContain(`<figure class="prompt">`);
+      expect(html).toContain('<div class="g-window" aria-hidden="true">');
+      expect(html).toContain(`<figure class="g-prompt">`);
       expect(html).toContain('href="https://claude.com/download"');
       // Changing the language must not download the file again: the menu goes to Get started.
       for (const other of LANGS.filter((l) => l.lang !== lang))
@@ -383,7 +387,7 @@ describe('landing page', () => {
   });
 
   it('styles load nothing from elsewhere', async () => {
-    for (const file of ['styles.css', 'hero.css', 'film.css']) {
+    for (const file of ['styles.css', 'film.css', 'posters.css']) {
       const css = await readFile(path.join(here, '..', 'src', file), 'utf8');
       for (const re of REMOTE_LOAD) expect(css, file).not.toMatch(re);
     }
@@ -639,7 +643,7 @@ describe('Geneva reference pages', () => {
           `<p class="ref-year">${geneva[lang].year.replace('{year}', String(TAX_YEAR))}</p>`,
         );
         expect(html).toContain(geneva[lang].check);
-        expect(html).toContain(`<a class="btn btn-crema" href="${startPath(p)}">`);
+        expect(html).toContain(`<a class="p-btn" href="${startPath(p)}">`);
         expect(html, lang).not.toMatch(/\{\w+\}/);
         expect(html).not.toMatch(RUNNABLE_SCRIPT);
         for (const re of REMOTE_LOAD) expect(html, `${lang} ${String(re)}`).not.toMatch(re);
@@ -815,7 +819,7 @@ describe('canton reference pages', () => {
           `<p class="ref-year">${geneva[lang].year.replace('{year}', String(TAX_YEAR))}</p>`,
         );
         expect(html).toContain(geneva[lang].check);
-        expect(html).toContain(`<a class="btn btn-crema" href="${startPath(p)}">`);
+        expect(html).toContain(`<a class="p-btn" href="${startPath(p)}">`);
         expect(html.includes('<p class="ref-note">'), `${lang} ${page.canton.code}`).toBe(
           page.canton.status === 'preview',
         );
