@@ -288,7 +288,7 @@ questions:
 
   # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile): from another canton, the canton of
   # 31 December taxes the whole year; between communes of the canton, the communal tax splits by the
-  # time in each (ne-na-law-lcdir art. 266 and 267, p. 96), which packages/rules-ne doesn't compute;
+  # time in each (ne-na-law-lcdir art. 271, p. 97), which packages/rules-ne doesn't compute;
   # from abroad or to it, only the time here (packages/rules-ne, part-year.ts).
   - id: moved
     key: profile.moved

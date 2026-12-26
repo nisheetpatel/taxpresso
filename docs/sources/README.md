@@ -42,7 +42,7 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | vd | 52 | 32 | 43 | 16 |
 | vs | 13 | 11 | 5 | 3 |
 | fr | 63 | 46 | 44 | 18 |
-| ne | 17 | 11 | 10 | 2 |
+| ne | 23 | 15 | 15 | 5 |
 | ju | 21 | 14 | 9 | 5 |
 | be | 48 | 30 | 23 | 8 |
 | ti | 46 | 36 | 30 | 11 |
