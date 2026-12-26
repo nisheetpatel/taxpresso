@@ -66,7 +66,8 @@ export function websiteOf(answers: {
   from: readonly Row[];
   days: readonly Row[];
 }): Website {
-  const read = (rows: readonly Row[], key: 'eventData' | 'timestamp') =>
+  // Each row carries its value under the name it was grouped by.
+  const read = (rows: readonly Row[], key: 'eventData/canton' | 'eventData/from' | 'timestamp') =>
     rows.map((row) => {
       const name = row[key];
       const { count } = row;
@@ -76,7 +77,7 @@ export function websiteOf(answers: {
     });
   const cantons = new Map<string, Counts>();
   for (const app of ['claude', 'chatgpt'] as const)
-    for (const { name, count } of read(answers[app], 'eventData')) {
+    for (const { name, count } of read(answers[app], 'eventData/canton')) {
       const c = cantons.get(name) ?? { claude: 0, chatgpt: 0 };
       cantons.set(name, { ...c, [app]: c[app] + count });
     }
@@ -84,7 +85,7 @@ export function websiteOf(answers: {
     cantons: [...cantons]
       .map(([name, c]) => ({ name, ...c }))
       .sort((a, b) => b.claude + b.chatgpt - a.claude - a.chatgpt),
-    from: read(answers.from, 'eventData').sort((a, b) => b.count - a.count),
+    from: read(answers.from, 'eventData/from').sort((a, b) => b.count - a.count),
     days: read(answers.days, 'timestamp').map((d) => ({
       day: d.name.slice(0, 10),
       count: d.count,
