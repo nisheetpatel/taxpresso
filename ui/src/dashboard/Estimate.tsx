@@ -4,7 +4,6 @@
 // extension (extension/src/estimate.ts, estimateView); nothing is computed here.
 import type { JSX } from 'preact';
 import { ASSISTANT } from '../shared/distribution';
-import { th } from './i18n-held';
 import './estimate.css';
 import { cantonKey, type Language } from './i18n';
 import { pg } from './i18n-pages';

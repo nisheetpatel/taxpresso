@@ -10,7 +10,6 @@ const messages = {
   en: {
     left: 'You have left Switzerland: this year’s return stops at the day you left, so there is nothing left to pay in for it. What you paid in before is in your return.',
     atMost: 'at most',
-    atMostTotal: 'At most',
     without: 'Not in these figures, because Taxpresso doesn’t support it yet:',
     touCostsMore:
       'You’re taxed at source: a payment lowers your tax only with ordinary taxation afterwards (TOU, taxation ordinaire ultérieure). By this estimate, TOU would cost you about {cost} more than the tax already withheld, even with everything paid in. So there is no saving to show.',
@@ -22,7 +21,6 @@ const messages = {
   fr: {
     left: `Vous avez quitté la Suisse${NB}: la déclaration de cette année s’arrête au jour de votre départ, il n’y a donc plus rien à verser pour elle. Ce que vous avez versé avant figure dans votre déclaration.`,
     atMost: 'au plus',
-    atMostTotal: 'Au plus',
     without: `Pas compté dans ces montants, car Taxpresso ne le prend pas encore en charge${NB}:`,
     touCostsMore: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure (TOU). Selon cette estimation, la TOU vous coûterait environ {cost} de plus que l’impôt déjà retenu, même en versant tout. Il n’y a donc pas d’économie à montrer.`,
     touEatsIt: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure (TOU). Selon cette estimation, la TOU vous coûterait autant qu’un versement vous fait économiser. Il n’y a donc pas d’économie à montrer.`,
@@ -31,7 +29,6 @@ const messages = {
   de: {
     left: 'Du hast die Schweiz verlassen: Die Steuererklärung für dieses Jahr endet am Tag deines Wegzugs, darum gibt es dafür nichts mehr einzuzahlen. Was du vorher eingezahlt hast, steht in deiner Steuererklärung.',
     atMost: 'höchstens',
-    atMostTotal: 'Höchstens',
     without: 'In diesen Beträgen nicht enthalten, weil Taxpresso es noch nicht unterstützt:',
     touCostsMore:
       'Du bist quellenbesteuert: Eine Einzahlung senkt deine Steuern nur mit einer nachträglichen ordentlichen Veranlagung (TOU, taxation ordinaire ultérieure). Nach dieser Schätzung würde dich die TOU etwa {cost} mehr kosten als die schon abgezogene Steuer, auch wenn du alles einzahlst. Darum wird keine Ersparnis angezeigt.',
@@ -43,7 +40,6 @@ const messages = {
   it: {
     left: 'Hai lasciato la Svizzera: la dichiarazione di quest’anno si ferma al giorno della partenza, quindi non c’è più niente da versare per quest’anno. Quello che hai versato prima è nella tua dichiarazione.',
     atMost: 'al massimo',
-    atMostTotal: 'Al massimo',
     without: 'Non incluso in questi importi, perché Taxpresso non lo supporta ancora:',
     touCostsMore:
       'Paghi l’imposta alla fonte: un versamento riduce le tue imposte solo con una tassazione ordinaria ulteriore (TOU, taxation ordinaire ultérieure). Secondo questa stima, la TOU ti costerebbe circa {cost} in più dell’imposta già trattenuta, anche versando tutto. Quindi non c’è un risparmio da mostrare.',

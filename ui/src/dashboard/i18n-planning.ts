@@ -730,13 +730,13 @@ export function onlyWith(
   // Geneva: what TOU costs or gives back, compared with the tax at source.
   if (net?.costsMore) {
     return net.allCentimes < 0
-      ? th(lang, 'touCostsMore', { cost: aboutFrancs(-net.allCentimes, lang) })
+      ? th(lang, 'touCostsMore', { cost: aboutFrancs(-net.allCentimes) })
       : th(lang, 'touEatsIt');
   }
   if (net && net.paidCentimes < 0) {
     return th(lang, 'touNet', {
-      cost: aboutFrancs(-net.paidCentimes, lang),
-      net: aboutFrancs(net.allCentimes, lang),
+      cost: aboutFrancs(-net.paidCentimes),
+      net: aboutFrancs(net.allCentimes),
     });
   }
   return a

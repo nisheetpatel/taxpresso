@@ -26,6 +26,9 @@ import type { PlannedState, State } from './types';
 import type { Estimate, PlanningField, PlanningState } from './types-planning';
 
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
+/** A year that is over keeps its TOU choice, without the plans before 31 December. */
+type WithPlanning = State & { planning: PlanningState };
+
 interface Props {
   /** A year whose plans before 31 December apply (types.ts, isPlanned). */
   state: PlannedState;
@@ -168,7 +171,7 @@ export function TouCard({
   state,
   lang,
   act,
-}: Omit<Props, 'state'> & { state: TouState }): JSX.Element | null {
+}: Omit<Props, 'state'> & { state: WithPlanning }): JSX.Element | null {
   const planning: PlanningState = state.planning;
   const tou = planning.tou;
   const [understood, setUnderstood] = useState(false);

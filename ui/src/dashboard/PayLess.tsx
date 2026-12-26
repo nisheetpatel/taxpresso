@@ -586,7 +586,7 @@ export function PayLess(p: PageProps): JSX.Element {
               {ty(lang, couple ? 'paidOf' : 'paid', {
                 year,
                 who: pg(lang, r.person === 'p2' ? 'partner' : 'you'),
-                amount: francs(r.centimes, lang),
+                amount: francs(r.centimes),
               })}
             </p>
           ))}
