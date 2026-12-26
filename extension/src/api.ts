@@ -161,9 +161,11 @@ const GENEVA_ONLY: ReadonlySet<string> = new Set([
   ...PROPERTY_KINDS,
 ]);
 
-/** Where a question's suggestion comes from: last year's declaration, its year and page. */
+/** Where a question's suggestion comes from: last year's declaration, its year and page, or the
+ * user's own answer for the year before (Workspace.suggestFrom). */
 function suggestedFrom(ws: Workspace, slot: Slot) {
   const source = slot.suggestion?.source;
+  if (source?.taxYear) return { suggestedFrom: { year: source.taxYear } };
   if (!source?.docId) return {};
   const doc = ws.documents.find((d) => d.id === source.docId);
   return {

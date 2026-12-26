@@ -364,6 +364,32 @@ export class Workspace {
     return this.engine.snapshot(this.ledger, assumed);
   }
 
+  /**
+   * The household as the user gave it for the year before (canton, commune, civil status,
+   * children, kinds of income, permit), each as a suggestion to confirm: only in a year where
+   * nothing was answered, added or suggested yet. No amount comes along: they change every year.
+   */
+  async suggestFrom(earlier: Workspace): Promise<void> {
+    await Promise.all([this.ready(), earlier.ready()]);
+    if (this.documents.length || this.ledger.view().length) return;
+    const basics = earlier
+      .snapshot()
+      .slots.filter((s) => s.question.group === 'basics' && s.value !== undefined);
+    if (!basics.length) return;
+    await this.#write(async () => {
+      for (const s of basics) {
+        this.ledger.append({
+          key: s.question.key,
+          person: s.person,
+          value: s.value!,
+          status: 'extracted',
+          source: { method: 'earlier_year', taxYear: earlier.taxYear },
+        });
+      }
+      await this.vault.saveLedger(this.ledger);
+    });
+  }
+
   next(): Slot | undefined {
     return this.engine.next(this.snapshot(), this.#prefs.skipped);
   }

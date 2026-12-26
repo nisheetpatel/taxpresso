@@ -116,6 +116,40 @@ describe('the open year: the user’s choice, kept in the folder', () => {
     expect(y2025.activity().some((a) => a.what === 'year' && a.by === 'you')).toBe(true);
   });
 
+  it('offers the household of the year before, to confirm: a new year never starts empty', async () => {
+    const years = await freshYears();
+    const y2025 = await years.open(2025, 'dashboard');
+    await y2025.answer('canton', 'GE', 'dashboard');
+    await y2025.answer('commune', 'Lancy', 'dashboard');
+    await y2025.answer('civil_status', 'married', 'dashboard');
+    await y2025.answer('children', 2, 'dashboard');
+    const y2026 = await years.open(2026, 'dashboard');
+    const slot = (id: string) => y2026.snapshot().slots.find((s) => s.id === id);
+    // Suggested, never answered for the user.
+    expect(slot('civil_status')).toMatchObject({ suggested: 'married' });
+    expect(slot('civil_status')?.value).toBeUndefined();
+    expect(slot('children')?.suggested).toBe(2);
+    const state = (
+      await createApi(years)({
+        method: 'GET',
+        path: '/state',
+        query: new URLSearchParams(),
+        headers: {},
+        body: Buffer.from(''),
+        csrf: 'x',
+      })
+    ).body as DashboardState;
+    expect(state.page.current).toBe('tax');
+    const children = state.groups.basics.find((q) => q.questionId === 'children');
+    expect(children).toMatchObject({ answered: false, suggested: 2 });
+    expect(state.question).toMatchObject({ suggestedFrom: { year: 2025 } });
+    // The user's own answer wins, and opening the year again suggests nothing over it.
+    await y2026.answer('children', 1, 'dashboard');
+    await years.open(2025, 'dashboard');
+    await years.open(2026, 'dashboard');
+    expect(slot('children')).toMatchObject({ value: 1 });
+  });
+
   it('refuses a year it does not prepare, and drops a kept year it no longer offers', async () => {
     const years = await freshYears();
     await expect(years.open(2024, 'chat')).rejects.toThrow(/prepares 2026 and 2025/);

@@ -27,6 +27,7 @@ export const messages = {
     'start.from':
       'Your {from} return stays as it is. To plan {year}, start with rough numbers below.',
     'start.back': 'Back to {from}',
+    'year.stays': 'Your {from} return stays as it is.',
     local: 'Stays on this computer',
     openFolder: 'Open my Taxpresso folder',
     folderOpen:
@@ -298,6 +299,7 @@ export const messages = {
     'start.from':
       'Votre déclaration {from} reste telle quelle. Pour planifier {year}, commencez par des chiffres approximatifs ci-dessous.',
     'start.back': 'Revenir à {from}',
+    'year.stays': 'Votre déclaration {from} reste comme elle est.',
     local: 'Reste sur cet ordinateur',
     openFolder: 'Ouvrir mon dossier Taxpresso',
     folderOpen: `Votre dossier Taxpresso est ouvert. Mettez-y vos fichiers${NB}: ils apparaissent ici en quelques secondes.`,
@@ -559,6 +561,7 @@ export const messages = {
     'start.from':
       'Deine Steuererklärung {from} bleibt, wie sie ist. Um {year} zu planen, beginne unten mit ungefähren Zahlen.',
     'start.back': 'Zurück zu {from}',
+    'year.stays': 'Deine Steuererklärung {from} bleibt, wie sie ist.',
     local: 'Bleibt auf diesem Computer',
     openFolder: 'Meinen Taxpresso-Ordner öffnen',
     folderOpen:
@@ -826,6 +829,7 @@ export const messages = {
     'start.from':
       'La tua dichiarazione {from} resta com’è. Per pianificare il {year}, comincia qui sotto con cifre approssimative.',
     'start.back': 'Torna al {from}',
+    'year.stays': 'La tua dichiarazione {from} resta com’è.',
     local: 'Resta su questo computer',
     openFolder: 'Apri la mia cartella Taxpresso',
     folderOpen:

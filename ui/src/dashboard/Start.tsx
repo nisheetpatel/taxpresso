@@ -74,12 +74,34 @@ function cameFrom(p: PageProps): number | undefined {
   return year !== p.state.taxYear && p.state.years.some((y) => y.year === year) ? year : undefined;
 }
 
+/** After opening another year: the first one stays as it is, and the way back to it. */
+export function CameFrom(p: PageProps & { lead?: string }): JSX.Element | null {
+  const { lang } = p;
+  const from = cameFrom(p);
+  if (from === undefined) return null;
+  return (
+    <p class="came-from">
+      <span>{p.lead ?? pg(lang, 'year.stays', { from })}</span>
+      <button
+        type="button"
+        class="link"
+        disabled={p.busy}
+        onClick={() => {
+          p.setFlag(`from:${from}`, false);
+          void p.act(() => api.year(from, lang), 'year');
+        }}
+      >
+        {pg(lang, 'start.back', { from })}
+      </button>
+    </p>
+  );
+}
+
 export function Start(
   p: PageProps & { onFiles: (files: File[]) => void; onChoose: () => void },
 ): JSX.Element {
   const { state, lang, embedded } = p;
   const helps = HELPS.flatMap((k) => state.kinds.filter((x) => x.value === k));
-  const from = cameFrom(p);
   return (
     <div class="start">
       <div class="page-head">
@@ -87,22 +109,10 @@ export function Start(
         <p class="lead">{pg(lang, 'start.lead')}</p>
       </div>
 
-      {from !== undefined ? (
-        <p class="came-from">
-          <span>{pg(lang, 'start.from', { from, year: state.taxYear })}</span>
-          <button
-            type="button"
-            class="link"
-            disabled={p.busy}
-            onClick={() => {
-              p.setFlag(`from:${from}`, false);
-              void p.act(() => api.year(from, lang), 'year');
-            }}
-          >
-            {pg(lang, 'start.back', { from })}
-          </button>
-        </p>
-      ) : null}
+      <CameFrom
+        {...p}
+        lead={pg(lang, 'start.from', { from: cameFrom(p) ?? '', year: state.taxYear })}
+      />
 
       <div class="doors">
         <section class="card door" aria-labelledby="door-docs">
