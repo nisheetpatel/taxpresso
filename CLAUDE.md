@@ -43,6 +43,7 @@ pnpm test:offline             # after build: end to end over stdio, network guar
 pnpm test:offline:sandbox     # same, inside a macOS sandbox with no network
 pnpm build:site               # website into site/dist (/en/ default, /fr/, /de/, /it/, /es/, /pt/, each with start/ and guides/); copy in site/src/content.ts. The sums of the pillar 3a, couples, communes and tax-at-source pages are the app's engine bundled for the browser (site/calc); `node site/calc/example.mjs` prints their examples again when rates change. The demo page (/demo) shows the real dashboard on a recorded return of an invented person (site/demo, ui/src/demo)
 pnpm build && node site/demo/record.mjs   # records that return again, after a release that changes the dashboard or its figures; then look at /en/demo/
+node site/scripts/indexnow.mjs   # after a deploy that adds or changes pages: tells Bing (which ChatGPT's search reads) and others their addresses
 pnpm deploy:site             # manual website deploy; normally every push to main deploys it (Vercel Git integration, vercel.json)
 node scripts/fetch-sources.mjs   # dev tool, needs network: official documents into docs/sources/*/files (kept local, never committed)
 node scripts/estv-golden.mjs     # dev tool, needs network: records the federal calculator's figures for made-up Geneva cases into test/golden/estv (--check: what changed)
