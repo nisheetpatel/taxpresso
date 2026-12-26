@@ -1,6 +1,6 @@
 // Builds the static website into site/dist: every page in PAGES (src/pages.ts) for every language
 // in LANGS (/en/, /fr/, /de/, /it/, /es/, /pt/); sitemap.xml, robots.txt and llms.txt; styles.css with the
-// logo's rules and only the Latin Geist subsets; the fonts and their license; the favicon from the
+// logo's rules and only the Latin Geist subsets; the pillar 3a page's script (calc/build.mjs); the fonts and their license; the favicon from the
 // logo. Fails if the sitemap and the pages written differ.
 // Usage: node site/build.ts   (Node 22.18+ runs TypeScript directly)
 
@@ -10,6 +10,7 @@ import { createRequire, register } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ICON_SVG } from '../ui/src/shared/logo.ts';
+import { bundle } from './calc/build.mjs';
 import { BASE_URL, LANGS } from './src/content.ts';
 
 // The canton pages read the rules packages, whose files import each other as "./file.js": this
@@ -53,14 +54,18 @@ const { filmCss, SCREENS_DIR } = await import('./src/film.ts');
 const film = await readFile(path.join(root, 'src', 'film.css'), 'utf8');
 const posters = await readFile(path.join(root, 'src', 'posters.css'), 'utf8');
 const { postersCss } = await import('./src/posters.ts');
+const threeA = await readFile(path.join(root, 'src', 'three-a.css'), 'utf8');
 const player = await readFile(path.join(root, 'src', 'film.js'), 'utf8');
-const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${logo}`;
+// The pillar 3a page's script: the app's tax engine, bundled for the browser.
+const calc = await bundle('main.ts');
+const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${threeA}\n${logo}`;
 const cssVersion = createHash('sha256')
-  .update(css + player)
+  .update(css + player + calc)
   .digest('hex')
   .slice(0, 10);
 await writeFile(path.join(dist, 'styles.css'), css);
 await writeFile(path.join(dist, 'film.js'), player);
+await writeFile(path.join(dist, '3a.js'), calc);
 await cp(path.join(root, '..', SCREENS_DIR), path.join(dist, 'screens'), {
   recursive: true,
 });

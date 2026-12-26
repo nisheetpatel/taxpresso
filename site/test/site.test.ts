@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { COMMUNE_CENTIMES_2026, COMMUNES_2026 } from '../../packages/rules-ge/src/2026/communes.ts';
 import { SUPPORTED_CANTONS } from '../../packages/rules-ch/src/keys/canton.ts';
+import { PILLAR3A_2026 } from '../../packages/rules-ch/src/pension/pillar3a.ts';
+import { grouped } from '../calc/francs.ts';
 import {
   CANTON_PAGES,
   type CantonPage,
@@ -66,6 +68,8 @@ import {
   renderStart,
 } from '../src/render.ts';
 import { plain } from '../src/seo.ts';
+import { renderThreeA } from '../src/render-three-a.ts';
+import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DASHES = new RegExp('[\\u2013\\u2014]');
@@ -87,12 +91,13 @@ const strings = (v: unknown): string[] =>
         ? Object.values(v).flatMap(strings)
         : [];
 
-/** The visit counter, on every page, and the tutorial's player, on the home page: nothing else may
- * run. JSON-LD data blocks are scripts by name only, browsers never run them. */
+/** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
+ * pillar 3a page, on that page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
 const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
+const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -946,7 +951,7 @@ describe('search', () => {
         expect(body).not.toContain('<');
   });
 
-  it('runs only its own two scripts, and lets nothing load from or talk to another site', async () => {
+  it('runs only its own three scripts, and lets nothing load from or talk to another site', async () => {
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { headers: { headers: { key: string; value: string }[] }[] };
@@ -964,6 +969,76 @@ describe('search', () => {
       expect(html, p).not.toMatch(/<[^>]*\s(?:style|on\w+)="/);
       // Only the home page has the player.
       expect(PLAYER.test(html), p).toBe(LANGS.some((l) => l.path === p));
+      // Only the pillar 3a page has its sums.
+      expect(SUMS.test(html), p).toBe(LANGS.some((l) => threeAPath(l.path) === p));
     }
+  });
+});
+
+describe('site: the pillar 3a page', () => {
+  it('has the same structure in every language as in French, with no en or em dashes', () => {
+    for (const { lang } of LANGS) {
+      expect(shape(THREE_A[lang]), lang).toEqual(shape(THREE_A.fr));
+      for (const s of strings(THREE_A[lang])) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+    }
+  });
+
+  it('gives the limits the app has for 2026, and both years\u2019 in the answer about how much', () => {
+    expect(LIMITS[2026]).toEqual({
+      fund: PILLAR3A_2026.value.capWithPensionFund / 100,
+      none: PILLAR3A_2026.value.capWithoutPensionFund / 100,
+    });
+    for (const { lang } of LANGS) {
+      const how = THREE_A[lang].faq[1]![1];
+      for (const year of [LIMITS[2026], LIMITS[2027]])
+        for (const n of [year.fund, year.none]) expect(how, lang).toContain(grouped(n));
+    }
+  });
+
+  it('marks what we would do as our opinion, says it is not advice, and links who else says it', () => {
+    for (const { lang } of LANGS) {
+      const t = THREE_A[lang];
+      const html = renderThreeA(lang);
+      expect(html.split(`<p class="t-ours">${t.opinion}</p>`), lang).toHaveLength(4);
+      expect(html, lang).toContain(t.ours);
+      const links = LINKS(lang);
+      for (const href of [links.catchUp, links.lifd, links.poorSwiss, links.srf, links.vz])
+        expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
+      // The law on missed years is quoted, with its article.
+      expect(html, lang).toContain('<blockquote><p>');
+      expect(t.law[1], lang).toMatch(/7a/);
+    }
+  });
+
+  it('shows an answer without its script, in the cup and for the twelve cantons', () => {
+    for (const { lang } of LANGS) {
+      const html = renderThreeA(lang);
+      expect(html, lang).toContain('<strong id="c-saving">CHF\u00a02\u2019266</strong>');
+      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('class="is-you"'), lang).toHaveLength(2);
+    }
+  });
+
+  it('is one click from the home page, the 3a guide and every footer, and has a short address', async () => {
+    for (const { lang, path: p } of LANGS) {
+      const link = `href="${threeAPath(p)}"`;
+      expect(render(lang).split(link), lang).toHaveLength(3);
+      expect(renderGuide(lang, 'pillar-3a').split(link), lang).toHaveLength(3);
+      expect(renderStart(lang).split(link), lang).toHaveLength(2);
+    }
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as {
+      redirects: { source: string; destination: string; has?: { value: string }[] }[];
+    };
+    expect(THREE_A_SHORT).toBe(`${BASE_URL}/3a`);
+    // The reader's own language, then English for any other.
+    const rules = vercel.redirects.filter((r) => r.source.startsWith('/3a'));
+    expect(rules.at(-1)).toMatchObject({ destination: '/en/3a/' });
+    expect(rules.at(-1)!.has).toBeUndefined();
+    expect(rules.slice(0, -1).map((r) => r.destination)).toEqual(
+      rules.slice(0, -1).map((r) => threeAPath(`/${r.has![0]!.value.slice(0, 2)}/`)),
+    );
+    expect(rules).toHaveLength(LANGS.length);
   });
 });

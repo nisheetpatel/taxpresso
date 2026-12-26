@@ -1,6 +1,7 @@
 // Renders one language of the website to complete static HTML documents: the home page, the
-// Get started page and the guides. The only scripts are the player of the home page's tutorial
-// (film.js) and Vercel's visit counter; the logo animation is CSS (ui/src/shared/logo.css) and the
+// Get started page and the guides (the pillar 3a page is in render-three-a.ts). The only scripts are
+// the player of the home page's tutorial (film.js), the pillar 3a page's sums (3a.js, site/calc) and
+// Vercel's visit counter; the logo animation is CSS (ui/src/shared/logo.css) and the
 // language menu is a <details> element.
 import { wordmark } from '../../ui/src/shared/logo.ts';
 import {
@@ -36,6 +37,7 @@ import {
 } from './posters.ts';
 import { POSTERS_COPY } from './posters-copy.ts';
 import { TESTIMONIALS } from './testimonials.ts';
+import { THREE_A, THREE_A_SCRIPT, threeAPath } from './three-a.ts';
 import {
   frenchSpacing,
   GUIDE_IDS,
@@ -73,14 +75,14 @@ import {
   type Limit,
 } from './figures/shared.ts';
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * Escapes, then turns [text](https://...) into an outbound link, [text](/path/) into a link on the
  * site and [text](mailto:...) into an email link.
  */
-const rich = (s: string) =>
+export const rich = (s: string) =>
   esc(s).replace(
     /\[([^\]]+)\]\((https:\/\/[^)\s]+|\/[^)\s]*|mailto:[^)\s]+)\)/g,
     (_, text: string, href: string) =>
@@ -90,7 +92,7 @@ const rich = (s: string) =>
   );
 
 /** Opens in a new tab, so the page stays where it was. */
-const out = (href: string) => `href="${href}" target="_blank" rel="noopener"`;
+export const out = (href: string) => `href="${href}" target="_blank" rel="noopener"`;
 
 const icon = (d: string, size = 22) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -150,6 +152,8 @@ interface Meta {
   refresh?: string;
   /** The page shows the tutorial, which needs its player. */
   film?: boolean;
+  /** The page works out pillar 3a, which needs the tax engine (three-a.ts). */
+  calc?: boolean;
   /** Kept out of search engines. */
   noindex?: boolean;
 }
@@ -175,7 +179,7 @@ function longDate(lang: Lang, iso: string): string {
   return lang === 'fr' ? frenchSpacing(s) : s;
 }
 
-function head(lang: Lang, meta: Meta, cssVersion: string) {
+export function head(lang: Lang, meta: Meta, cssVersion: string) {
   const here = LANGS.find((l) => l.lang === lang)!;
   const url = absoluteUrl(meta.at(here.path));
   const others = LANGS.filter((l) => l.lang !== lang);
@@ -206,6 +210,7 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l
 <link rel="stylesheet" href="/styles.css${cssVersion ? `?v=${cssVersion}` : ''}">
 <script defer src="${ANALYTICS_SRC}"></script>
 ${meta.film ? `<script type="module" src="/film.js${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
+${meta.calc ? `<script type="module" src="${THREE_A_SCRIPT}${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
 ${(meta.data ?? []).map(jsonLd).join('\n')}
 </head>`.replace(/\n\n/g, '\n');
 }
@@ -218,7 +223,7 @@ type Ground = 'butter' | 'blush' | 'pistachio' | 'sky';
  * language menu; on any page but the home page, the section links go back to the home page. `play`
  * animates the logo once; the home page leaves it still, since its hero cup plays instead.
  */
-function header(
+export function header(
   lang: Lang,
   alt: (path: string) => string = (p) => p,
   play = true,
@@ -248,14 +253,14 @@ ${choices}
 </div>`;
 }
 
-function footer(lang: Lang) {
+export function footer(lang: Lang) {
   const t = copy[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
   return `<footer class="foot">
 <div class="foot-in">
 <div class="foot-top">
 <a class="foot-mark" href="${here.path}">${wordmark()}</a>
-<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
+<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${threeAPath(here.path)}">${esc(THREE_A[lang].nav)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
 </div>
 <p class="badge">${SWISS}Swiss made</p>
 <p>${esc(t.footer.independent)}</p>
@@ -374,6 +379,7 @@ ${words}
 ${header(lang, undefined, false)}
 
 <main id="main" class="posters">
+<a class="p-strip" href="${threeAPath(here.path)}">${esc(THREE_A[lang].strip)}</a>
 <section class="p-hero">
 <h1>${esc(t.tagline)}</h1>
 <div class="p-go">
@@ -724,6 +730,7 @@ ${header(lang, (p) => guidePath(p, id), true, 'sky')}
 <p class="crumb"><a href="${guidesPath(here.path)}">${esc(g.title)}</a></p>
 <h1>${esc(guide.title)}</h1>
 <p class="lead">${esc(guide.summary)}</p>
+${id === 'pillar-3a' ? `<p><a class="p-btn" href="${threeAPath(here.path)}">${esc(THREE_A[lang].title)}</a></p>` : ''}
 </header>
 <div class="guide">
 ${sections}
