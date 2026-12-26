@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "documents": [
+    {
+      "id": "d_3f0af8e24224",
+      "sha256": "3f0af8e24224fa82219889354d2646092f24a9f82ddddf195e3f750f2169423c",
+      "filename": "certificat.pdf",
+      "path": "certificat.pdf",
+      "bytes": 2204,
+      "addedAt": "2026-12-26T14:51:30.047Z",
+      "parse": {
+        "method": "none",
+        "ok": false,
+        "warnings": []
+      }
+    }
+  ]
+}

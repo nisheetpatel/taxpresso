@@ -29,7 +29,7 @@
           "type": "choice",
           "text": "Dove abitavi il 31 dicembre 2026?",
           "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -51,6 +51,9 @@
             { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
             { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
             { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+            { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+            { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+            { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
             { "value": "other", "label": "Un altro Cantone", "notSupported": true }
           ],
           "answered": false
@@ -265,7 +268,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -284,7 +287,10 @@
           { "code": "SG", "name": "San Gallo" },
           { "code": "FR", "name": "Friburgo" },
           { "code": "TI", "name": "Ticino" },
-          { "code": "AG", "name": "Argovia" }
+          { "code": "AG", "name": "Argovia" },
+          { "code": "JU", "name": "Giura" },
+          { "code": "NE", "name": "Neuchâtel" },
+          { "code": "VS", "name": "Vallese" }
         ]
       },
       {
@@ -308,7 +314,7 @@
       "type": "choice",
       "text": "Dove abitavi il 31 dicembre 2026?",
       "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-      "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+      "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
       "learnMore": {
         "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
         "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -330,6 +336,9 @@
         { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
         { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
         { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+        { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+        { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+        { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
         { "value": "other", "label": "Un altro Cantone", "notSupported": true }
       ],
       "skipped": false
@@ -695,7 +704,7 @@
       "catchUpPaid2025": {}
     },
     "notSupportedMessage": "Taxpresso non può ancora preparare questa parte. Possono farlo il software fiscale gratuito del tuo Cantone o una fiduciaria.",
-    "activity": [{ "at": "2026-12-26T12:20:42.825Z", "by": "claude", "what": "dashboard" }],
+    "activity": [{ "at": "2026-12-26T14:51:32.161Z", "by": "claude", "what": "dashboard" }],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
         {
@@ -906,7 +915,7 @@
           "type": "choice",
           "text": "Dove abitavi il 31 dicembre 2026?",
           "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -928,6 +937,9 @@
             { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
             { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
             { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+            { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+            { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+            { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
             { "value": "other", "label": "Un altro Cantone", "notSupported": true }
           ],
           "value": "GE",
@@ -1397,7 +1409,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -1416,7 +1428,10 @@
           { "code": "SG", "name": "San Gallo" },
           { "code": "FR", "name": "Friburgo" },
           { "code": "TI", "name": "Ticino" },
-          { "code": "AG", "name": "Argovia" }
+          { "code": "AG", "name": "Argovia" },
+          { "code": "JU", "name": "Giura" },
+          { "code": "NE", "name": "Neuchâtel" },
+          { "code": "VS", "name": "Vallese" }
         ]
       },
       {
@@ -1526,7 +1541,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "salary_certificate",
         "kindLabel": "Certificato di salario",
         "kindSource": "barcode",
@@ -1538,7 +1553,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "health_premiums",
         "kindLabel": "Premi dell’assicurazione malattia",
         "kindSource": "claude",
@@ -1549,7 +1564,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "ech0196_statement",
         "kindLabel": "Estratto fiscale elettronico",
         "kindSource": "barcode",
@@ -1612,7 +1627,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_52296f4f214046aa",
+            "factId": "f_d6ed7cfb4b0e4dd0",
             "key": "salary.base",
             "person": "p1",
             "label": "Salario",
@@ -1626,7 +1641,7 @@
             "entered": false
           },
           {
-            "factId": "f_f4670754afcc4f89",
+            "factId": "f_6e8f68dab2004c1b",
             "key": "salary.gross",
             "person": "p1",
             "label": "Salario lordo totale",
@@ -1640,7 +1655,7 @@
             "entered": false
           },
           {
-            "factId": "f_714915fbe1ef416b",
+            "factId": "f_69c0efc3ba6846c4",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Contributi AVS/AI/IPG/AD/AINP",
@@ -1654,7 +1669,7 @@
             "entered": false
           },
           {
-            "factId": "f_8931e7984a934a47",
+            "factId": "f_6a94cc329f724997",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Contributi ordinari alla cassa pensione (2° pilastro)",
@@ -1668,7 +1683,7 @@
             "entered": false
           },
           {
-            "factId": "f_31de586eaf524521",
+            "factId": "f_4ac308cd1c3f4f05",
             "key": "salary.net",
             "person": "p1",
             "label": "Salario netto",
@@ -1682,7 +1697,7 @@
             "entered": false
           },
           {
-            "factId": "f_b06d01e69b5a4702",
+            "factId": "f_f8e09fbebb764a36",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Trasporto gratuito al lavoro (casella F barrata)",
@@ -1695,7 +1710,7 @@
             "entered": false
           },
           {
-            "factId": "f_c0c04461836648e9",
+            "factId": "f_87559653a3f545e4",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Pasti in mensa o buoni pasto (casella G barrata)",
@@ -1724,7 +1739,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_aacfb3582f2242cf",
+            "factId": "f_96223ba7d6914952",
             "key": "health.premiums",
             "person": "household",
             "label": "Premi della cassa malati pagati",
@@ -1755,7 +1770,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_b2e2845a099d4bd7",
+            "factId": "f_ed45680dd0e248dc",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Reddito lordo soggetto all’imposta preventiva",
@@ -1768,7 +1783,7 @@
             "entered": false
           },
           {
-            "factId": "f_c878352cf21745b9",
+            "factId": "f_c4df7d7a7eea462c",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Reddito lordo non soggetto all’imposta preventiva",
@@ -1781,7 +1796,7 @@
             "entered": false
           },
           {
-            "factId": "f_156240c3dcbc4d61",
+            "factId": "f_e06bc1bde58d4064",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Valore imponibile al 31 dicembre",
@@ -1794,7 +1809,7 @@
             "entered": false
           },
           {
-            "factId": "f_ef361e99488b4bdd",
+            "factId": "f_e61538f573cb44cf",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Imposta preventiva svizzera (impôt anticipé)",
@@ -1807,7 +1822,7 @@
             "entered": false
           },
           {
-            "factId": "f_8513963314b44b52",
+            "factId": "f_f302c329548a4ec8",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo al 31 dicembre, in CHF",
@@ -2424,7 +2439,7 @@
           ]
         },
         {
-          "id": "needs_ok:f_aacfb3582f2242cf",
+          "id": "needs_ok:f_96223ba7d6914952",
           "kind": "needs_ok",
           "status": "needs_ok",
           "code": "52.21",
@@ -3070,71 +3085,71 @@
     "notSupportedMessage": "Taxpresso non può ancora preparare questa parte. Possono farlo GeTax, il software gratuito del Cantone, o una fiduciaria.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:43.223Z",
+        "at": "2026-12-26T14:51:32.545Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:43.178Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:43.063Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.508Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:32.389Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.062Z",
+        "at": "2026-12-26T14:51:32.388Z",
         "by": "claude",
         "what": "answer",
         "detail": "Situazioni particolari: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.052Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.378Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.051Z",
+        "at": "2026-12-26T14:51:32.377Z",
         "by": "claude",
         "what": "answer",
         "detail": "Spese che hai pagato: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.041Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.367Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.040Z",
+        "at": "2026-12-26T14:51:32.366Z",
         "by": "claude",
         "what": "answer",
         "detail": "Criptovalute: No"
       },
-      { "at": "2026-12-26T12:20:43.030Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.357Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.029Z",
+        "at": "2026-12-26T14:51:32.356Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banche in cui hai conti: 1"
       },
-      { "at": "2026-12-26T12:20:43.019Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.346Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.018Z",
+        "at": "2026-12-26T14:51:32.345Z",
         "by": "claude",
         "what": "answer",
         "detail": "Giorni di lavoro con pranzo fuori casa: 0"
       },
-      { "at": "2026-12-26T12:20:43.008Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.335Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.007Z",
+        "at": "2026-12-26T14:51:32.334Z",
         "by": "claude",
         "what": "answer",
         "detail": "Mezzi pubblici per il lavoro, pagati nell’anno: CHF 500.00"
       },
-      { "at": "2026-12-26T12:20:42.997Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.324Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.996Z",
+        "at": "2026-12-26T14:51:32.323Z",
         "by": "claude",
         "what": "answer",
         "detail": "Tragitto per il lavoro: Trasporti pubblici"
       },
-      { "at": "2026-12-26T12:20:42.987Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.313Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.986Z",
+        "at": "2026-12-26T14:51:32.312Z",
         "by": "claude",
         "what": "answer",
         "detail": "Riscatto della cassa pensione: No"
       },
-      { "at": "2026-12-26T12:20:42.976Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.303Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.975Z",
+        "at": "2026-12-26T14:51:32.302Z",
         "by": "claude",
         "what": "answer",
         "detail": "Versato nel pilastro 3a: Sì"
@@ -3350,7 +3365,7 @@
           "type": "choice",
           "text": "Dove abitavi il 31 dicembre 2026?",
           "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -3372,6 +3387,9 @@
             { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
             { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
             { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+            { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+            { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+            { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
             { "value": "other", "label": "Un altro Cantone", "notSupported": true }
           ],
           "value": "GE",
@@ -3841,7 +3859,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -3860,7 +3878,10 @@
           { "code": "SG", "name": "San Gallo" },
           { "code": "FR", "name": "Friburgo" },
           { "code": "TI", "name": "Ticino" },
-          { "code": "AG", "name": "Argovia" }
+          { "code": "AG", "name": "Argovia" },
+          { "code": "JU", "name": "Giura" },
+          { "code": "NE", "name": "Neuchâtel" },
+          { "code": "VS", "name": "Vallese" }
         ]
       },
       {
@@ -3970,7 +3991,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "salary_certificate",
         "kindLabel": "Certificato di salario",
         "kindSource": "user",
@@ -3982,7 +4003,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "health_premiums",
         "kindLabel": "Premi dell’assicurazione malattia",
         "kindSource": "user",
@@ -3993,7 +4014,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "ech0196_statement",
         "kindLabel": "Estratto fiscale elettronico",
         "kindSource": "user",
@@ -4056,7 +4077,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_52296f4f214046aa",
+            "factId": "f_d6ed7cfb4b0e4dd0",
             "key": "salary.base",
             "person": "p1",
             "label": "Salario",
@@ -4070,7 +4091,7 @@
             "entered": false
           },
           {
-            "factId": "f_f4670754afcc4f89",
+            "factId": "f_6e8f68dab2004c1b",
             "key": "salary.gross",
             "person": "p1",
             "label": "Salario lordo totale",
@@ -4084,7 +4105,7 @@
             "entered": false
           },
           {
-            "factId": "f_714915fbe1ef416b",
+            "factId": "f_69c0efc3ba6846c4",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Contributi AVS/AI/IPG/AD/AINP",
@@ -4098,7 +4119,7 @@
             "entered": false
           },
           {
-            "factId": "f_8931e7984a934a47",
+            "factId": "f_6a94cc329f724997",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Contributi ordinari alla cassa pensione (2° pilastro)",
@@ -4112,7 +4133,7 @@
             "entered": false
           },
           {
-            "factId": "f_31de586eaf524521",
+            "factId": "f_4ac308cd1c3f4f05",
             "key": "salary.net",
             "person": "p1",
             "label": "Salario netto",
@@ -4126,7 +4147,7 @@
             "entered": false
           },
           {
-            "factId": "f_b06d01e69b5a4702",
+            "factId": "f_f8e09fbebb764a36",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Trasporto gratuito al lavoro (casella F barrata)",
@@ -4139,7 +4160,7 @@
             "entered": false
           },
           {
-            "factId": "f_c0c04461836648e9",
+            "factId": "f_87559653a3f545e4",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Pasti in mensa o buoni pasto (casella G barrata)",
@@ -4168,7 +4189,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_db03c698d53241c5",
+            "factId": "f_789fc29881354832",
             "key": "health.premiums",
             "person": "household",
             "label": "Premi della cassa malati pagati",
@@ -4200,7 +4221,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_b2e2845a099d4bd7",
+            "factId": "f_ed45680dd0e248dc",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Reddito lordo soggetto all’imposta preventiva",
@@ -4213,7 +4234,7 @@
             "entered": false
           },
           {
-            "factId": "f_c878352cf21745b9",
+            "factId": "f_c4df7d7a7eea462c",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Reddito lordo non soggetto all’imposta preventiva",
@@ -4226,7 +4247,7 @@
             "entered": false
           },
           {
-            "factId": "f_156240c3dcbc4d61",
+            "factId": "f_e06bc1bde58d4064",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Valore imponibile al 31 dicembre",
@@ -4239,7 +4260,7 @@
             "entered": false
           },
           {
-            "factId": "f_ef361e99488b4bdd",
+            "factId": "f_e61538f573cb44cf",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Imposta preventiva svizzera (impôt anticipé)",
@@ -4252,7 +4273,7 @@
             "entered": false
           },
           {
-            "factId": "f_8513963314b44b52",
+            "factId": "f_f302c329548a4ec8",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo al 31 dicembre, in CHF",
@@ -5505,80 +5526,80 @@
     "notSupportedMessage": "Taxpresso non può ancora preparare questa parte. Possono farlo GeTax, il software gratuito del Cantone, o una fiduciaria.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:43.311Z",
+        "at": "2026-12-26T14:51:32.635Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.284Z",
+        "at": "2026-12-26T14:51:32.607Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.255Z",
+        "at": "2026-12-26T14:51:32.578Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.223Z",
+        "at": "2026-12-26T14:51:32.545Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:43.178Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:43.063Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.508Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:32.389Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.062Z",
+        "at": "2026-12-26T14:51:32.388Z",
         "by": "claude",
         "what": "answer",
         "detail": "Situazioni particolari: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.052Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.378Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.051Z",
+        "at": "2026-12-26T14:51:32.377Z",
         "by": "claude",
         "what": "answer",
         "detail": "Spese che hai pagato: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.041Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.367Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.040Z",
+        "at": "2026-12-26T14:51:32.366Z",
         "by": "claude",
         "what": "answer",
         "detail": "Criptovalute: No"
       },
-      { "at": "2026-12-26T12:20:43.030Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.357Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.029Z",
+        "at": "2026-12-26T14:51:32.356Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banche in cui hai conti: 1"
       },
-      { "at": "2026-12-26T12:20:43.019Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.346Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.018Z",
+        "at": "2026-12-26T14:51:32.345Z",
         "by": "claude",
         "what": "answer",
         "detail": "Giorni di lavoro con pranzo fuori casa: 0"
       },
-      { "at": "2026-12-26T12:20:43.008Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.335Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.007Z",
+        "at": "2026-12-26T14:51:32.334Z",
         "by": "claude",
         "what": "answer",
         "detail": "Mezzi pubblici per il lavoro, pagati nell’anno: CHF 500.00"
       },
-      { "at": "2026-12-26T12:20:42.997Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.324Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.996Z",
+        "at": "2026-12-26T14:51:32.323Z",
         "by": "claude",
         "what": "answer",
         "detail": "Tragitto per il lavoro: Trasporti pubblici"
       },
-      { "at": "2026-12-26T12:20:42.987Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T14:51:32.313Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
@@ -5775,7 +5796,7 @@
           "type": "choice",
           "text": "Dove abitavi il 31 dicembre 2026?",
           "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+          "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -5797,6 +5818,9 @@
             { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
             { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
             { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+            { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+            { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+            { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
             { "value": "other", "label": "Un altro Cantone", "notSupported": true }
           ],
           "value": "GE",
@@ -6266,7 +6290,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -6285,7 +6309,10 @@
           { "code": "SG", "name": "San Gallo" },
           { "code": "FR", "name": "Friburgo" },
           { "code": "TI", "name": "Ticino" },
-          { "code": "AG", "name": "Argovia" }
+          { "code": "AG", "name": "Argovia" },
+          { "code": "JU", "name": "Giura" },
+          { "code": "NE", "name": "Neuchâtel" },
+          { "code": "VS", "name": "Vallese" }
         ]
       },
       {
@@ -6395,7 +6422,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "salary_certificate",
         "kindLabel": "Certificato di salario",
         "kindSource": "user",
@@ -6407,7 +6434,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "health_premiums",
         "kindLabel": "Premi dell’assicurazione malattia",
         "kindSource": "user",
@@ -6418,7 +6445,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:43.064Z",
+        "addedAt": "2026-12-26T14:51:32.390Z",
         "kind": "ech0196_statement",
         "kindLabel": "Estratto fiscale elettronico",
         "kindSource": "user",
@@ -6430,7 +6457,7 @@
         "id": "d_d38b78d9eb0c",
         "filename": "02-attestation-3a-sophie-2026.pdf",
         "bytes": 1280,
-        "addedAt": "2026-12-26T12:20:43.323Z",
+        "addedAt": "2026-12-26T14:51:32.648Z",
         "kind": "pillar3a_attestation",
         "kindLabel": "Attestazione pilastro 3a",
         "kindSource": "user",
@@ -6492,7 +6519,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_52296f4f214046aa",
+            "factId": "f_d6ed7cfb4b0e4dd0",
             "key": "salary.base",
             "person": "p1",
             "label": "Salario",
@@ -6506,7 +6533,7 @@
             "entered": false
           },
           {
-            "factId": "f_f4670754afcc4f89",
+            "factId": "f_6e8f68dab2004c1b",
             "key": "salary.gross",
             "person": "p1",
             "label": "Salario lordo totale",
@@ -6520,7 +6547,7 @@
             "entered": false
           },
           {
-            "factId": "f_714915fbe1ef416b",
+            "factId": "f_69c0efc3ba6846c4",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Contributi AVS/AI/IPG/AD/AINP",
@@ -6534,7 +6561,7 @@
             "entered": false
           },
           {
-            "factId": "f_8931e7984a934a47",
+            "factId": "f_6a94cc329f724997",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Contributi ordinari alla cassa pensione (2° pilastro)",
@@ -6548,7 +6575,7 @@
             "entered": false
           },
           {
-            "factId": "f_31de586eaf524521",
+            "factId": "f_4ac308cd1c3f4f05",
             "key": "salary.net",
             "person": "p1",
             "label": "Salario netto",
@@ -6562,7 +6589,7 @@
             "entered": false
           },
           {
-            "factId": "f_b06d01e69b5a4702",
+            "factId": "f_f8e09fbebb764a36",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Trasporto gratuito al lavoro (casella F barrata)",
@@ -6575,7 +6602,7 @@
             "entered": false
           },
           {
-            "factId": "f_c0c04461836648e9",
+            "factId": "f_87559653a3f545e4",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Pasti in mensa o buoni pasto (casella G barrata)",
@@ -6604,7 +6631,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_db03c698d53241c5",
+            "factId": "f_789fc29881354832",
             "key": "health.premiums",
             "person": "household",
             "label": "Premi della cassa malati pagati",
@@ -6636,7 +6663,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_b2e2845a099d4bd7",
+            "factId": "f_ed45680dd0e248dc",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Reddito lordo soggetto all’imposta preventiva",
@@ -6649,7 +6676,7 @@
             "entered": false
           },
           {
-            "factId": "f_c878352cf21745b9",
+            "factId": "f_c4df7d7a7eea462c",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Reddito lordo non soggetto all’imposta preventiva",
@@ -6662,7 +6689,7 @@
             "entered": false
           },
           {
-            "factId": "f_156240c3dcbc4d61",
+            "factId": "f_e06bc1bde58d4064",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Valore imponibile al 31 dicembre",
@@ -6675,7 +6702,7 @@
             "entered": false
           },
           {
-            "factId": "f_ef361e99488b4bdd",
+            "factId": "f_e61538f573cb44cf",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Imposta preventiva svizzera (impôt anticipé)",
@@ -6688,7 +6715,7 @@
             "entered": false
           },
           {
-            "factId": "f_8513963314b44b52",
+            "factId": "f_f302c329548a4ec8",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo al 31 dicembre, in CHF",
@@ -6718,7 +6745,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_8271eadc820b4f67",
+            "factId": "f_107807823c164801",
             "key": "pillar3a.paid",
             "person": "p1",
             "label": "Versato nel pilastro 3a",
@@ -7998,90 +8025,90 @@
     "notSupportedMessage": "Taxpresso non può ancora preparare questa parte. Possono farlo GeTax, il software gratuito del Cantone, o una fiduciaria.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:43.458Z",
+        "at": "2026-12-26T14:51:32.784Z",
         "by": "you",
         "what": "confirm",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.435Z",
+        "at": "2026-12-26T14:51:32.761Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.411Z",
+        "at": "2026-12-26T14:51:32.736Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.387Z",
+        "at": "2026-12-26T14:51:32.712Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.363Z",
+        "at": "2026-12-26T14:51:32.687Z",
         "by": "claude",
         "what": "extract",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:43.337Z", "by": "claude", "what": "scan", "detail": "1" },
+      { "at": "2026-12-26T14:51:32.661Z", "by": "claude", "what": "scan", "detail": "1" },
       {
-        "at": "2026-12-26T12:20:43.311Z",
+        "at": "2026-12-26T14:51:32.635Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.284Z",
+        "at": "2026-12-26T14:51:32.607Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.255Z",
+        "at": "2026-12-26T14:51:32.578Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:43.223Z",
+        "at": "2026-12-26T14:51:32.545Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:43.178Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:43.063Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.508Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:32.389Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.062Z",
+        "at": "2026-12-26T14:51:32.388Z",
         "by": "claude",
         "what": "answer",
         "detail": "Situazioni particolari: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.052Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.378Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.051Z",
+        "at": "2026-12-26T14:51:32.377Z",
         "by": "claude",
         "what": "answer",
         "detail": "Spese che hai pagato: Nessuna di queste"
       },
-      { "at": "2026-12-26T12:20:43.041Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.367Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.040Z",
+        "at": "2026-12-26T14:51:32.366Z",
         "by": "claude",
         "what": "answer",
         "detail": "Criptovalute: No"
       },
-      { "at": "2026-12-26T12:20:43.030Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:32.357Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:43.029Z",
+        "at": "2026-12-26T14:51:32.356Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banche in cui hai conti: 1"
       },
-      { "at": "2026-12-26T12:20:43.019Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T14:51:32.346Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
@@ -8256,7 +8283,7 @@
       "type": "choice",
       "text": "Dove abitavi il 31 dicembre 2026?",
       "help": "Hai traslocato da un altro Cantone nel 2026? Scegli quello in cui abitavi il 31 dicembre: ti tassa per tutto l’anno, come se ci avessi abitato da gennaio. Altri Cantoni sono in arrivo: vota per il tuo.",
-      "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino e Argovia.",
+      "explain": "Il Cantone in cui abitavi il 31 dicembre ti tassa per tutto l’anno: imposta cantonale, comunale e federale. Per ora Taxpresso prepara le dichiarazioni di questi Cantoni: Ginevra, Zurigo, Berna, Basilea Campagna, Vaud, Basilea Città, Zugo, Lucerna, San Gallo, Friburgo, Ticino, Argovia, Giura, Neuchâtel e Vallese.",
       "learnMore": {
         "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
         "label": "Legge sull’imposta federale diretta (LIFD), art. 105: il Cantone alla fine dell’anno, in francese"
@@ -8278,6 +8305,9 @@
         { "value": "FR", "label": "Cantone di Friburgo", "notSupported": false },
         { "value": "TI", "label": "Cantone Ticino", "notSupported": false },
         { "value": "AG", "label": "Cantone di Argovia", "notSupported": false },
+        { "value": "JU", "label": "Cantone del Giura", "notSupported": false },
+        { "value": "NE", "label": "Cantone di Neuchâtel", "notSupported": false },
+        { "value": "VS", "label": "Cantone Vallese", "notSupported": false },
         { "value": "other", "label": "Un altro Cantone", "notSupported": true }
       ],
       "value": "GE"

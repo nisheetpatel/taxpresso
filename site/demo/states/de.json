@@ -29,7 +29,7 @@
           "type": "choice",
           "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
           "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -51,6 +51,9 @@
             { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
             { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
             { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+            { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+            { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+            { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
             { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
           ],
           "answered": false
@@ -257,7 +260,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -276,7 +279,10 @@
           { "code": "SG", "name": "St. Gallen" },
           { "code": "FR", "name": "Freiburg" },
           { "code": "TI", "name": "Tessin" },
-          { "code": "AG", "name": "Aargau" }
+          { "code": "AG", "name": "Aargau" },
+          { "code": "JU", "name": "Jura" },
+          { "code": "NE", "name": "Neuenburg" },
+          { "code": "VS", "name": "Wallis" }
         ]
       },
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
@@ -295,7 +301,7 @@
       "type": "choice",
       "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
       "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-      "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+      "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
       "learnMore": {
         "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
         "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -317,6 +323,9 @@
         { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
         { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
         { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+        { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+        { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+        { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
         { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
       ],
       "skipped": false
@@ -682,7 +691,7 @@
       "catchUpPaid2025": {}
     },
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. Die kostenlose Steuersoftware deines Kantons oder eine Treuhand kann es.",
-    "activity": [{ "at": "2026-12-26T12:20:42.004Z", "by": "claude", "what": "dashboard" }],
+    "activity": [{ "at": "2026-12-26T14:51:31.324Z", "by": "claude", "what": "dashboard" }],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
         {
@@ -893,7 +902,7 @@
           "type": "choice",
           "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
           "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -915,6 +924,9 @@
             { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
             { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
             { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+            { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+            { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+            { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
             { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
           ],
           "value": "GE",
@@ -1376,7 +1388,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -1395,7 +1407,10 @@
           { "code": "SG", "name": "St. Gallen" },
           { "code": "FR", "name": "Freiburg" },
           { "code": "TI", "name": "Tessin" },
-          { "code": "AG", "name": "Aargau" }
+          { "code": "AG", "name": "Aargau" },
+          { "code": "JU", "name": "Jura" },
+          { "code": "NE", "name": "Neuenburg" },
+          { "code": "VS", "name": "Wallis" }
         ]
       },
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
@@ -1512,7 +1527,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "barcode",
@@ -1524,7 +1539,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "claude",
@@ -1535,7 +1550,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "barcode",
@@ -1595,7 +1610,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_989348e9db354268",
+            "factId": "f_411727e76c81449d",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -1609,7 +1624,7 @@
             "entered": false
           },
           {
-            "factId": "f_949446bc311a4a90",
+            "factId": "f_c7e14266afe9447d",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -1623,7 +1638,7 @@
             "entered": false
           },
           {
-            "factId": "f_0eb7b9be2a134e3b",
+            "factId": "f_93af690eba1944b7",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -1637,7 +1652,7 @@
             "entered": false
           },
           {
-            "factId": "f_1eb7c42c68d84dc6",
+            "factId": "f_9ab559779b2a4c41",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -1651,7 +1666,7 @@
             "entered": false
           },
           {
-            "factId": "f_f15811b9ed054378",
+            "factId": "f_9c5c71223a724a28",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -1665,7 +1680,7 @@
             "entered": false
           },
           {
-            "factId": "f_f5afcccf64244975",
+            "factId": "f_3e8a2181bf214905",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -1678,7 +1693,7 @@
             "entered": false
           },
           {
-            "factId": "f_cbf9847b5e834465",
+            "factId": "f_90d8c1da3eec4058",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -1707,7 +1722,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_8a3294ac58cb466a",
+            "factId": "f_05454baea7194297",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -1738,7 +1753,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_05067becc3a34d48",
+            "factId": "f_8fa0a30e47454aee",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -1751,7 +1766,7 @@
             "entered": false
           },
           {
-            "factId": "f_20371a133b5948cf",
+            "factId": "f_ab29bd71dbb24dba",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -1764,7 +1779,7 @@
             "entered": false
           },
           {
-            "factId": "f_f72944de515f4210",
+            "factId": "f_3b1dbad8795341d0",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -1777,7 +1792,7 @@
             "entered": false
           },
           {
-            "factId": "f_c23f48c6e88b40e8",
+            "factId": "f_e73fecf736444dc0",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -1790,7 +1805,7 @@
             "entered": false
           },
           {
-            "factId": "f_6d8bf30428ad48dc",
+            "factId": "f_1c3792e7778d4f6b",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -2399,7 +2414,7 @@
           ]
         },
         {
-          "id": "needs_ok:f_8a3294ac58cb466a",
+          "id": "needs_ok:f_05454baea7194297",
           "kind": "needs_ok",
           "status": "needs_ok",
           "code": "52.21",
@@ -3045,71 +3060,71 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:42.391Z",
+        "at": "2026-12-26T14:51:31.710Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.670Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:31.554Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.226Z",
+        "at": "2026-12-26T14:51:31.553Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.543Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.215Z",
+        "at": "2026-12-26T14:51:31.542Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.532Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.204Z",
+        "at": "2026-12-26T14:51:31.531Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.521Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.194Z",
+        "at": "2026-12-26T14:51:31.520Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.511Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.185Z",
+        "at": "2026-12-26T14:51:31.510Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitstage mit auswärtigem Mittagessen: 0"
       },
-      { "at": "2026-12-26T12:20:42.176Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.500Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.175Z",
+        "at": "2026-12-26T14:51:31.499Z",
         "by": "claude",
         "what": "answer",
         "detail": "Öffentlicher Verkehr zur Arbeit, im Jahr bezahlt: CHF 500.00"
       },
-      { "at": "2026-12-26T12:20:42.166Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.489Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.165Z",
+        "at": "2026-12-26T14:51:31.488Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitsweg: Öffentlicher Verkehr"
       },
-      { "at": "2026-12-26T12:20:42.157Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.478Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.156Z",
+        "at": "2026-12-26T14:51:31.477Z",
         "by": "claude",
         "what": "answer",
         "detail": "Einkauf in die Pensionskasse: Nein"
       },
-      { "at": "2026-12-26T12:20:42.147Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.467Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.146Z",
+        "at": "2026-12-26T14:51:31.466Z",
         "by": "claude",
         "what": "answer",
         "detail": "In die Säule 3a einbezahlt: Ja"
@@ -3325,7 +3340,7 @@
           "type": "choice",
           "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
           "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -3347,6 +3362,9 @@
             { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
             { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
             { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+            { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+            { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+            { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
             { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
           ],
           "value": "GE",
@@ -3808,7 +3826,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -3827,7 +3845,10 @@
           { "code": "SG", "name": "St. Gallen" },
           { "code": "FR", "name": "Freiburg" },
           { "code": "TI", "name": "Tessin" },
-          { "code": "AG", "name": "Aargau" }
+          { "code": "AG", "name": "Aargau" },
+          { "code": "JU", "name": "Jura" },
+          { "code": "NE", "name": "Neuenburg" },
+          { "code": "VS", "name": "Wallis" }
         ]
       },
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
@@ -3944,7 +3965,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "user",
@@ -3956,7 +3977,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "user",
@@ -3967,7 +3988,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "user",
@@ -4027,7 +4048,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_989348e9db354268",
+            "factId": "f_411727e76c81449d",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -4041,7 +4062,7 @@
             "entered": false
           },
           {
-            "factId": "f_949446bc311a4a90",
+            "factId": "f_c7e14266afe9447d",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -4055,7 +4076,7 @@
             "entered": false
           },
           {
-            "factId": "f_0eb7b9be2a134e3b",
+            "factId": "f_93af690eba1944b7",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -4069,7 +4090,7 @@
             "entered": false
           },
           {
-            "factId": "f_1eb7c42c68d84dc6",
+            "factId": "f_9ab559779b2a4c41",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -4083,7 +4104,7 @@
             "entered": false
           },
           {
-            "factId": "f_f15811b9ed054378",
+            "factId": "f_9c5c71223a724a28",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -4097,7 +4118,7 @@
             "entered": false
           },
           {
-            "factId": "f_f5afcccf64244975",
+            "factId": "f_3e8a2181bf214905",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -4110,7 +4131,7 @@
             "entered": false
           },
           {
-            "factId": "f_cbf9847b5e834465",
+            "factId": "f_90d8c1da3eec4058",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -4139,7 +4160,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_9fc56b54be414b64",
+            "factId": "f_e6f929c649f04bf6",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -4171,7 +4192,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_05067becc3a34d48",
+            "factId": "f_8fa0a30e47454aee",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -4184,7 +4205,7 @@
             "entered": false
           },
           {
-            "factId": "f_20371a133b5948cf",
+            "factId": "f_ab29bd71dbb24dba",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -4197,7 +4218,7 @@
             "entered": false
           },
           {
-            "factId": "f_f72944de515f4210",
+            "factId": "f_3b1dbad8795341d0",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -4210,7 +4231,7 @@
             "entered": false
           },
           {
-            "factId": "f_c23f48c6e88b40e8",
+            "factId": "f_e73fecf736444dc0",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -4223,7 +4244,7 @@
             "entered": false
           },
           {
-            "factId": "f_6d8bf30428ad48dc",
+            "factId": "f_1c3792e7778d4f6b",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -5468,80 +5489,80 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:42.480Z",
+        "at": "2026-12-26T14:51:31.802Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.454Z",
+        "at": "2026-12-26T14:51:31.773Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.425Z",
+        "at": "2026-12-26T14:51:31.744Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.391Z",
+        "at": "2026-12-26T14:51:31.710Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.670Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:31.554Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.226Z",
+        "at": "2026-12-26T14:51:31.553Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.543Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.215Z",
+        "at": "2026-12-26T14:51:31.542Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.532Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.204Z",
+        "at": "2026-12-26T14:51:31.531Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.521Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.194Z",
+        "at": "2026-12-26T14:51:31.520Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.511Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.185Z",
+        "at": "2026-12-26T14:51:31.510Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitstage mit auswärtigem Mittagessen: 0"
       },
-      { "at": "2026-12-26T12:20:42.176Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.500Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.175Z",
+        "at": "2026-12-26T14:51:31.499Z",
         "by": "claude",
         "what": "answer",
         "detail": "Öffentlicher Verkehr zur Arbeit, im Jahr bezahlt: CHF 500.00"
       },
-      { "at": "2026-12-26T12:20:42.166Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.489Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.165Z",
+        "at": "2026-12-26T14:51:31.488Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitsweg: Öffentlicher Verkehr"
       },
-      { "at": "2026-12-26T12:20:42.157Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T14:51:31.478Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
@@ -5738,7 +5759,7 @@
           "type": "choice",
           "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
           "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+          "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
           "learnMore": {
             "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
             "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -5760,6 +5781,9 @@
             { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
             { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
             { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+            { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+            { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+            { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
             { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
           ],
           "value": "GE",
@@ -6221,7 +6245,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "taxYear": 2026,
     "years": [
       {
@@ -6240,7 +6264,10 @@
           { "code": "SG", "name": "St. Gallen" },
           { "code": "FR", "name": "Freiburg" },
           { "code": "TI", "name": "Tessin" },
-          { "code": "AG", "name": "Aargau" }
+          { "code": "AG", "name": "Aargau" },
+          { "code": "JU", "name": "Jura" },
+          { "code": "NE", "name": "Neuenburg" },
+          { "code": "VS", "name": "Wallis" }
         ]
       },
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
@@ -6357,7 +6384,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "user",
@@ -6369,7 +6396,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "user",
@@ -6380,7 +6407,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T12:20:42.228Z",
+        "addedAt": "2026-12-26T14:51:31.555Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "user",
@@ -6392,7 +6419,7 @@
         "id": "d_d38b78d9eb0c",
         "filename": "02-attestation-3a-sophie-2026.pdf",
         "bytes": 1280,
-        "addedAt": "2026-12-26T12:20:42.492Z",
+        "addedAt": "2026-12-26T14:51:31.815Z",
         "kind": "pillar3a_attestation",
         "kindLabel": "Bescheinigung Säule 3a",
         "kindSource": "user",
@@ -6451,7 +6478,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_989348e9db354268",
+            "factId": "f_411727e76c81449d",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -6465,7 +6492,7 @@
             "entered": false
           },
           {
-            "factId": "f_949446bc311a4a90",
+            "factId": "f_c7e14266afe9447d",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -6479,7 +6506,7 @@
             "entered": false
           },
           {
-            "factId": "f_0eb7b9be2a134e3b",
+            "factId": "f_93af690eba1944b7",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -6493,7 +6520,7 @@
             "entered": false
           },
           {
-            "factId": "f_1eb7c42c68d84dc6",
+            "factId": "f_9ab559779b2a4c41",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -6507,7 +6534,7 @@
             "entered": false
           },
           {
-            "factId": "f_f15811b9ed054378",
+            "factId": "f_9c5c71223a724a28",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -6521,7 +6548,7 @@
             "entered": false
           },
           {
-            "factId": "f_f5afcccf64244975",
+            "factId": "f_3e8a2181bf214905",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -6534,7 +6561,7 @@
             "entered": false
           },
           {
-            "factId": "f_cbf9847b5e834465",
+            "factId": "f_90d8c1da3eec4058",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -6563,7 +6590,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_9fc56b54be414b64",
+            "factId": "f_e6f929c649f04bf6",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -6595,7 +6622,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_05067becc3a34d48",
+            "factId": "f_8fa0a30e47454aee",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -6608,7 +6635,7 @@
             "entered": false
           },
           {
-            "factId": "f_20371a133b5948cf",
+            "factId": "f_ab29bd71dbb24dba",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -6621,7 +6648,7 @@
             "entered": false
           },
           {
-            "factId": "f_f72944de515f4210",
+            "factId": "f_3b1dbad8795341d0",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -6634,7 +6661,7 @@
             "entered": false
           },
           {
-            "factId": "f_c23f48c6e88b40e8",
+            "factId": "f_e73fecf736444dc0",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -6647,7 +6674,7 @@
             "entered": false
           },
           {
-            "factId": "f_6d8bf30428ad48dc",
+            "factId": "f_1c3792e7778d4f6b",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -6677,7 +6704,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_2c7aaf80d6c047b5",
+            "factId": "f_bd2b4d020ac84111",
             "key": "pillar3a.paid",
             "person": "p1",
             "label": "In die Säule 3a einbezahlt",
@@ -7949,90 +7976,90 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T12:20:42.633Z",
+        "at": "2026-12-26T14:51:31.947Z",
         "by": "you",
         "what": "confirm",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.609Z",
+        "at": "2026-12-26T14:51:31.922Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.584Z",
+        "at": "2026-12-26T14:51:31.899Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.557Z",
+        "at": "2026-12-26T14:51:31.875Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.533Z",
+        "at": "2026-12-26T14:51:31.851Z",
         "by": "claude",
         "what": "extract",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:42.506Z", "by": "claude", "what": "scan", "detail": "1" },
+      { "at": "2026-12-26T14:51:31.828Z", "by": "claude", "what": "scan", "detail": "1" },
       {
-        "at": "2026-12-26T12:20:42.480Z",
+        "at": "2026-12-26T14:51:31.802Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.454Z",
+        "at": "2026-12-26T14:51:31.773Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.425Z",
+        "at": "2026-12-26T14:51:31.744Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T12:20:42.391Z",
+        "at": "2026-12-26T14:51:31.710Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.670Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T14:51:31.554Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.226Z",
+        "at": "2026-12-26T14:51:31.553Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.543Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.215Z",
+        "at": "2026-12-26T14:51:31.542Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.532Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.204Z",
+        "at": "2026-12-26T14:51:31.531Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T14:51:31.521Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T12:20:42.194Z",
+        "at": "2026-12-26T14:51:31.520Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T14:51:31.511Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
@@ -8207,7 +8234,7 @@
       "type": "choice",
       "text": "Wo hast du am 31. Dezember 2026 gewohnt?",
       "help": "Du bist 2026 aus einem anderen Kanton umgezogen? Wähl den Kanton, in dem du am 31. Dezember gewohnt hast: Er besteuert das ganze Jahr, als hättest du seit Januar dort gewohnt. Weitere Kantone folgen: Stimm für deinen ab.",
-      "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin und Aargau vor.",
+      "explain": "Der Kanton, in dem du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr: Staats-, Gemeinde- und Bundessteuer. Taxpresso bereitet bisher Steuererklärungen für Genf, Zürich, Bern, Basel-Landschaft, Waadt, Basel-Stadt, Zug, Luzern, St. Gallen, Freiburg, Tessin, Aargau, Jura, Neuenburg und Wallis vor.",
       "learnMore": {
         "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf#page=58",
         "label": "Bundessteuergesetz (DBG, LIFD), Art. 105: der Kanton am Ende des Jahres, auf Französisch"
@@ -8229,6 +8256,9 @@
         { "value": "FR", "label": "Kanton Freiburg", "notSupported": false },
         { "value": "TI", "label": "Kanton Tessin", "notSupported": false },
         { "value": "AG", "label": "Kanton Aargau", "notSupported": false },
+        { "value": "JU", "label": "Kanton Jura", "notSupported": false },
+        { "value": "NE", "label": "Kanton Neuenburg", "notSupported": false },
+        { "value": "VS", "label": "Kanton Wallis", "notSupported": false },
         { "value": "other", "label": "Ein anderer Kanton", "notSupported": true }
       ],
       "value": "GE"
