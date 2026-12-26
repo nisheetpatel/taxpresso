@@ -825,6 +825,15 @@ export function computeReturn(input: JuEngineInput, run?: PartYearRun<JuTaxResul
   /** The parts of 525 and 580 that are typed on their own. */
   const details: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
+  // One spouse better off with the flat amount, the other with the actual costs: said in one
+  // sentence, since each of the two notes says "you".
+  const [flat, actual] = [NOTE.flatChosen, NOTE.actualCosts].map((n) =>
+    notes.assumptions.indexOf(n),
+  ) as [number, number];
+  if (flat >= 0 && actual >= 0) {
+    notes.assumptions[Math.min(flat, actual)] = NOTE.costsDiffer;
+    notes.assumptions.splice(Math.max(flat, actual), 1);
+  }
   const children = fam.counted;
   const halves = children.filter((c) => c.half).length;
   const wholes = children.length - halves;

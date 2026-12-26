@@ -241,6 +241,31 @@ describe('J2: married, two earners, three children, Porrentruy', () => {
   });
 });
 
+describe('two earners, one better off with the flat amount and the other with the actual costs', () => {
+  // p1 as in J1: 6,200 of actual costs, above 4,100. p2, no travel and no lunches: the flat 20 %.
+  const job = (gross: number) => ({
+    workRate: 100,
+    employments: [{ gross: amt(gross) }],
+  });
+  const costs = (meals: [number, number]) =>
+    computeReturn({
+      taxYear: 2026,
+      commune: 'Delémont',
+      civilStatus: 'married',
+      church: { p1: 'none', p2: 'none' },
+      people: [
+        { id: 'p1', ...job(80_000), mealDays: meals[0] },
+        { id: 'p2', ...job(50_000), mealDays: meals[1] },
+      ],
+    }).assumptions.filter((n) => n.en.startsWith('Professional costs (code 500)'));
+
+  it('says it in one sentence, never that both are the better one for "you"', () => {
+    expect(costs([200, 0])).toEqual([NOTE.costsDiffer]);
+    expect(costs([200, 200])).toEqual([NOTE.actualCosts]);
+    expect(costs([0, 0])).toEqual([NOTE.flatChosen]);
+  });
+});
+
 describe('J3: a parent alone with a child, Saignelégier, 60 % job, child support received', () => {
   // 100: 52,000 - 3,328 - 2,072 = 46,600. 260: 9,600. 500: travel 800 + general 2,000 x 60 % =
   // 2,000, below the flat 20 %, at most 4,100. 525: 4,200 - 1,800 subsidy = 2,400 (at most 4,420).

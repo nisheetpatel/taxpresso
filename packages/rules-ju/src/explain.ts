@@ -186,6 +186,13 @@ export const NOTE = {
     de: 'Berufskosten (Code 500): Deine tatsächlichen Kosten sind höher als die Pauschale und werden stattdessen verwendet; sie müssen auf Verlangen nachgewiesen werden.',
     it: 'Spese professionali (codice 500): le tue spese effettive superano la deduzione forfettaria e sono usate al suo posto; devono essere provate su richiesta.',
   },
+  /** Both of the above, one for each spouse: said once (compute.ts). */
+  costsDiffer: {
+    en: 'Professional costs (code 500): for one of you, the actual costs are higher than the flat amount and count; they must be proven on request. For the other, the flat amount (déduction forfaitaire) is better and needs no proof. The federal tax takes the actual costs of both, so keep the receipts.',
+    fr: `Frais professionnels (code 500)${NB}: pour l’un de vous, les frais effectifs dépassent la déduction forfaitaire et comptent${NB}; ils doivent être justifiés sur demande. Pour l’autre, la déduction forfaitaire est plus avantageuse, sans justificatifs. L’impôt fédéral prend les frais effectifs des deux${NB}: gardez les justificatifs.`,
+    de: 'Berufskosten (Code 500): Bei einer Person von euch sind die tatsächlichen Kosten höher als die Pauschale und zählen; sie müssen auf Verlangen nachgewiesen werden. Bei der anderen ist die Pauschale (déduction forfaitaire) günstiger und braucht keine Belege. Die Bundessteuer nimmt bei beiden die tatsächlichen Kosten, also bewahrt die Belege auf.',
+    it: 'Spese professionali (codice 500): per una persona di voi le spese effettive superano la deduzione forfettaria e contano; devono essere provate su richiesta. Per l’altra conviene di più la deduzione forfettaria (déduction forfaitaire), senza giustificativi. L’imposta federale prende le spese effettive di entrambi, quindi conservate i giustificativi.',
+  },
   fullYear: {
     en: 'The general professional costs (dépenses professionnelles générales) are for a job held all year; for part of the year, the guide asks to reduce them (p. 54).',
     fr: `Les dépenses professionnelles générales valent pour une activité exercée toute l’année${NB}; pour une partie de l’année, le guide demande de les réduire (p. 54).`,
