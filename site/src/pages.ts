@@ -17,6 +17,8 @@ import {
   renderPrivacy,
   renderStart,
 } from './render.ts';
+import { demoPath } from './demo.ts';
+import { renderDemo } from './render-demo.ts';
 import { renderThreeA } from './render-three-a.ts';
 import { absoluteUrl, alternates } from './seo.ts';
 import { threeAPath } from './three-a.ts';
@@ -33,6 +35,7 @@ export const PAGES: readonly Page[] = [
   { at: (p) => p, render },
   { at: startPath, render: renderStart },
   { at: downloadPath, render: renderDownload, unlisted: true },
+  { at: demoPath, render: renderDemo },
   { at: threeAPath, render: renderThreeA },
   { at: guidesPath, render: renderGuides },
   ...GUIDE_IDS.map((id): Page => ({

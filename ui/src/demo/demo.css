@@ -1,0 +1,5 @@
+/* The dashboard in the demo page: as in the panel beside the chat. */
+
+body {
+  min-height: 0;
+}

@@ -11,6 +11,7 @@ import { GUIDE_IDS, guidePath, guides, guidesPath } from './guides.ts';
 import { privacy, privacyPath } from './privacy.ts';
 import { say, words } from './render.ts';
 import { absoluteUrl, plain } from './seo.ts';
+import { DEMO, demoPath } from './demo.ts';
 import { THREE_A, threeAPath } from './three-a.ts';
 
 const EN = '/en/';
@@ -39,6 +40,7 @@ ${t.lead} ${t.addOn} ${t.available}
 ## Get it
 
 ${link('Get started', startPath(EN))}
+${link(DEMO.en.title, demoPath(EN), DEMO.en.metaDescription)}
 ${link('Download', downloadPath(EN))}
 - [Source code](${SOURCE_URL})
 

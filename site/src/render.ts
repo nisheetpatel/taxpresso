@@ -37,6 +37,7 @@ import {
 } from './posters.ts';
 import { POSTERS_COPY } from './posters-copy.ts';
 import { TESTIMONIALS } from './testimonials.ts';
+import { DEMO, DEMO_SCRIPT, demoPath } from './demo.ts';
 import { THREE_A, THREE_A_SCRIPT, threeAPath } from './three-a.ts';
 import {
   frenchSpacing,
@@ -154,6 +155,8 @@ interface Meta {
   film?: boolean;
   /** The page works out pillar 3a, which needs the tax engine (three-a.ts). */
   calc?: boolean;
+  /** The page plays the demo beside the dashboard in a frame (demo.ts). */
+  demo?: boolean;
   /** Kept out of search engines. */
   noindex?: boolean;
 }
@@ -188,7 +191,7 @@ export function head(lang: Lang, meta: Meta, cssVersion: string) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self';${meta.demo ? " frame-src 'self';" : ''} base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 ${meta.refresh ? `<meta http-equiv="refresh" content="1; url=${meta.refresh}">` : ''}
 ${meta.noindex ? '<meta name="robots" content="noindex">' : ''}
@@ -211,6 +214,7 @@ ${others.map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l
 <script defer src="${ANALYTICS_SRC}"></script>
 ${meta.film ? `<script type="module" src="/film.js${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
 ${meta.calc ? `<script type="module" src="${THREE_A_SCRIPT}${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
+${meta.demo ? `<script type="module" src="${DEMO_SCRIPT}${cssVersion ? `?v=${cssVersion}` : ''}"></script>` : ''}
 ${(meta.data ?? []).map(jsonLd).join('\n')}
 </head>`.replace(/\n\n/g, '\n');
 }
@@ -260,7 +264,7 @@ export function footer(lang: Lang) {
 <div class="foot-in">
 <div class="foot-top">
 <a class="foot-mark" href="${here.path}">${wordmark()}</a>
-<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${threeAPath(here.path)}">${esc(THREE_A[lang].nav)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
+<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${demoPath(here.path)}">${esc(DEMO[lang].nav)}</a><a href="${threeAPath(here.path)}">${esc(THREE_A[lang].nav)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
 </div>
 <p class="badge">${SWISS}Swiss made</p>
 <p>${esc(t.footer.independent)}</p>
@@ -384,6 +388,7 @@ ${header(lang, undefined, false)}
 <h1>${esc(t.tagline)}</h1>
 <div class="p-go">
 <a class="p-btn" href="${startPath(here.path)}">${esc(t.getStarted)}</a>
+<a class="p-btn p-btn-light" href="${demoPath(here.path)}">${esc(DEMO[lang].nav)}</a>
 <a class="p-more" href="#how">${esc(p.watch)}</a>
 </div>
 <p class="p-small">${esc(t.addOn)}</p>

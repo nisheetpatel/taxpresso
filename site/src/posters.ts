@@ -219,3 +219,16 @@ export const NO_THANKS = svg(
   `<path class="p-shade" d="M60 70h400l34 370H60z"/><g transform="rotate(-5 240 220)"><rect x="30" y="20" width="390" height="430" rx="14" fill="#fff"/><rect x="66" y="58" width="170" height="26" rx="8" fill="#2a170e"/><g fill="#eadccb"><rect x="66" y="116" width="310" height="13" rx="6"/><rect x="66" y="144" width="280" height="13" rx="6"/><rect x="66" y="172" width="318" height="13" rx="6"/><rect x="66" y="200" width="240" height="13" rx="6"/><rect x="66" y="228" width="300" height="13" rx="6"/><rect x="66" y="256" width="270" height="13" rx="6"/></g><path d="M66 372h170" stroke="#2a170e" stroke-width="5" stroke-linecap="round"/><text x="66" y="352" class="t-x">×</text></g>
 <g transform="translate(420 330) rotate(24)"><rect x="-20" y="-190" width="40" height="250" rx="14" fill="#1f5a46"/><rect x="-20" y="-150" width="40" height="14" fill="#f8c640"/><path d="M-20 60h40L0 110z" fill="#fbf6ee"/><path d="M-6 94h12L0 110z" fill="#2a170e"/></g>`,
 );
+
+// ---- The demo page (demo.ts) -------------------------------------------------------------------
+
+/** Sophie Essai, who doesn't exist, with her espresso: there until the conversation starts. */
+export const SOPHIE = svg(
+  'd-sophie',
+  '0 0 640 470',
+  `<path d="M196 214q-22-150 118-168 158-14 152 142-2 60 26 104 14 30-18 44H214q-34-10-20-44 10-34 2-78z" fill="#2a170e"/>
+<path d="M286 268h96v96h-96z" fill="#d99a6c"/><path d="M84 470q6-116 122-134l80-14q48 44 96 0l80 14q116 18 122 134z" fill="#ef5a3e"/><path d="M286 322q48 44 96 0l14 3q-62 72-124 0z" fill="#fbf6ee"/>
+<path d="M240 176q0-72 92-72t92 72v36q0 88-92 88t-92-88z" fill="#efb68a"/><path d="M228 196q-2-108 104-112 104 2 106 112-40-6-68-58-46 54-142 58z" fill="#2a170e"/>
+<g fill="none" stroke="#2a170e" stroke-width="7"><circle cx="292" cy="208" r="27"/><circle cx="372" cy="208" r="27"/><path d="M319 204q13-9 26 0"/></g><g fill="#2a170e"><circle cx="294" cy="209" r="6"/><circle cx="374" cy="209" r="6"/></g><path d="M306 258q26 22 52 0" fill="none" stroke="#2a170e" stroke-width="7" stroke-linecap="round"/>
+<g transform="translate(470 352)"><path d="M88 22h20q30 0 30 30t-30 30H88" fill="none" stroke="#fbf6ee" stroke-width="15"/><path d="M-10 0h112l-10 92q-3 26-28 26H28q-25 0-28-26z" fill="#fbf6ee"/><ellipse cx="46" cy="4" rx="54" ry="12" fill="#5a3422"/><path d="M-26 66q-26 6-24 32t34 24l40-4q14-4 12-16-2-8-14-8 12-4 10-16-2-10-16-9z" fill="#efb68a"/></g>`,
+);

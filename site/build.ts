@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ICON_SVG } from '../ui/src/shared/logo.ts';
 import { bundle } from './calc/build.mjs';
+import { chatScript, dashboardFiles } from './demo/build.mjs';
 import { BASE_URL, LANGS } from './src/content.ts';
 
 // The canton pages read the rules packages, whose files import each other as "./file.js": this
@@ -18,6 +19,8 @@ import { BASE_URL, LANGS } from './src/content.ts';
 register('./resolve-ts.mjs', import.meta.url);
 const { builtPages, PAGES, robots, sitemap } = await import('./src/pages.ts');
 const { llms } = await import('./src/llms.ts');
+const { demoAppHtml } = await import('./src/render-demo.ts');
+const { DEMO_APP } = await import('./src/demo.ts');
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -58,14 +61,25 @@ const threeA = await readFile(path.join(root, 'src', 'three-a.css'), 'utf8');
 const player = await readFile(path.join(root, 'src', 'film.js'), 'utf8');
 // The pillar 3a page's script: the app's tax engine, bundled for the browser.
 const calc = await bundle('main.ts');
-const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${threeA}\n${logo}`;
+// The demo page: its conversation, its frame's dashboard and the recorded return.
+const chat = await chatScript();
+const app = await dashboardFiles();
+const demoCss = await readFile(path.join(root, 'src', 'demo.css'), 'utf8');
+const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${threeA}\n${demoCss}\n${logo}`;
 const cssVersion = createHash('sha256')
-  .update(css + player + calc)
+  .update(css + player + calc + chat + app.js + app.css)
   .digest('hex')
   .slice(0, 10);
 await writeFile(path.join(dist, 'styles.css'), css);
 await writeFile(path.join(dist, 'film.js'), player);
 await writeFile(path.join(dist, '3a.js'), calc);
+await writeFile(path.join(dist, 'demo.js'), chat);
+const frame = path.join(dist, DEMO_APP);
+await mkdir(frame, { recursive: true });
+await writeFile(path.join(frame, 'index.html'), demoAppHtml(cssVersion));
+await writeFile(path.join(frame, 'app.js'), app.js);
+await writeFile(path.join(frame, 'app.css'), `${fontCss}${app.css}`);
+await cp(path.join(root, 'demo', 'states'), path.join(dist, 'demo', 'states'), { recursive: true });
 await cp(path.join(root, '..', SCREENS_DIR), path.join(dist, 'screens'), {
   recursive: true,
 });
@@ -83,7 +97,10 @@ await writeFile(path.join(dist, 'llms.txt'), llms());
 
 // Every page written is in the sitemap, except the unlisted ones (the download page), and the
 // sitemap lists nothing else.
-const unlisted = new Set(pages.filter((p) => p.unlisted).map((p) => `${BASE_URL}${p.path}`));
+const unlisted = new Set([
+  ...pages.filter((p) => p.unlisted).map((p) => `${BASE_URL}${p.path}`),
+  `${BASE_URL}${DEMO_APP}`,
+]);
 const written = (await readdir(dist, { recursive: true }))
   .filter((f) => path.basename(f) === 'index.html')
   .map((f) => `${BASE_URL}/${path.dirname(f).split(path.sep).join('/')}/`)
@@ -95,5 +112,5 @@ if (missing.length || extra.length)
   throw new Error(`sitemap.xml: missing ${missing.join(' ')}; not built ${extra.join(' ')}`);
 
 console.log(
-  `site/dist: ${PAGES.length} pages in ${LANGS.length} languages; all but the download page in sitemap.xml`,
+  `site/dist: ${PAGES.length} pages in ${LANGS.length} languages; all but the download page and the demo’s frame in sitemap.xml`,
 );
