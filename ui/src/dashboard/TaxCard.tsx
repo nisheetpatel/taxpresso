@@ -174,6 +174,8 @@ export function TaxCard(p: PageProps): JSX.Element {
   const stopped = stoppedBy(state);
   // Only an answer is missing: its question follows the card; skipped for good, the reason says it.
   const asked = askedBy(state);
+  /** An income is in, and the tax waits for something else: the commune. */
+  const needs = est && !est.computed && state.journey.incomeGiven ? est.missing.join(', ') : '';
   const follows = pages.groups.detail.some((q) => !q.answered);
   // The breakdown only next to a figure: never "Computed, CHF 0.00" with nothing counted.
   const breakdown = Boolean(figure && est?.computed);
@@ -233,8 +235,8 @@ export function TaxCard(p: PageProps): JSX.Element {
                     ? pg(lang, 'tax.stopped')
                     : asked.length
                       ? pg(lang, follows ? 'tax.asks' : 'tax.asksHere')
-                      : est && !est.computed && est.missing.length && state.journey.hasFigures
-                        ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
+                      : needs
+                        ? pg(lang, 'tax.needs', { what: needs })
                         : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
             </p>
             {held ? null : asked.length && !toRead ? (
@@ -273,7 +275,7 @@ export function TaxCard(p: PageProps): JSX.Element {
               </div>
             ) : (
               <button type="button" class="hero-btn" onClick={p.openBasics}>
-                {pg(lang, 'tax.addIncome')}
+                {pg(lang, needs ? 'tax.addIt' : 'tax.addIncome')}
               </button>
             )}
           </>

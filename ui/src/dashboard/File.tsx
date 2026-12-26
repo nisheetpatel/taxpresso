@@ -9,7 +9,7 @@ import { FinalCheckStep } from './FinalCheck';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import type { PageProps } from './page-props';
 import type { GroupQuestion, PagesFields } from './state-adapter';
-import { Receipt } from './Receipt';
+import { Receipt, receiptFor } from './Receipt';
 import { Reconcile } from './Reconcile';
 import { TaxStrip } from './TaxCard';
 import type { State } from './types';
@@ -116,12 +116,16 @@ export function FilePage(p: PageProps): JSX.Element {
   }
   const check = state.finalCheck;
   const ready = !check || check.verdict === 'ready';
+  /** All that is left are official amounts not published yet: nothing the user can do. */
+  const waits = receiptFor(state) === 'waiting';
   return (
     <>
       {strip}
       <div class="page-head">
         <h1>{pg(lang, ready ? 'file.title' : 'file.titleAlmost')}</h1>
-        <p class="lead">{pg(lang, ready ? 'file.lead' : 'file.leadAlmost')}</p>
+        <p class="lead">
+          {pg(lang, ready ? 'file.lead' : waits ? 'file.leadWaits' : 'file.leadAlmost')}
+        </p>
       </div>
       <ol class="steps">
         <Step
@@ -129,9 +133,11 @@ export function FilePage(p: PageProps): JSX.Element {
           title={
             ready
               ? pg(lang, 'step.check')
-              : check.fix.length === 1
-                ? pg(lang, 'step.checkOne')
-                : pg(lang, 'step.checkN', { n: check.fix.length })
+              : waits
+                ? pg(lang, 'step.checkWaits')
+                : check.fix.length === 1
+                  ? pg(lang, 'step.checkOne')
+                  : pg(lang, 'step.checkN', { n: check.fix.length })
           }
           done={ready}
           active={!ready}

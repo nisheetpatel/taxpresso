@@ -901,6 +901,30 @@ describe('the number', () => {
     expect(textOf(strip)).toContain('Not worked out for your situation yet');
   });
 
+  it('with an income and no commune yet, asks for the commune, never for the income again', () => {
+    const base = household();
+    const state = household({
+      estimate: {
+        ...base.estimate!,
+        computed: false,
+        total: null,
+        missing: ['your commune on 31 December'],
+      },
+      journey: {
+        ...base.journey,
+        hasFigures: false,
+        incomeGiven: true,
+        savings: null,
+        stages: [],
+      },
+      confidence: null,
+    });
+    const card = expand(TaxCard(props(state)));
+    expect(textOf(card)).toContain('Taxpresso first needs your commune on 31 December.');
+    expect(textOf(card)).not.toMatch(/income/i);
+    expect(button(card, 'Add it')).toBeTruthy();
+  });
+
   it('with one answer missing, says so and shows the question right there', () => {
     const base = household();
     const state = household({
@@ -1618,6 +1642,30 @@ describe('File', () => {
     expect(
       heading(household({ journey: docsIn, finalCheck: { ...check, verdict: 'ready', fix: [] } })),
     ).toEqual({ h1: 'Ready to file', lead: 'Three steps.' });
+  });
+
+  it('File says it waits for the tax office when that is all that is left', () => {
+    const rule = { id: 'r', kind: 'estimate_rule', title: 'x', detail: 'x', sources: [] } as const;
+    const missing = { ...rule, id: 'm', kind: 'document' } as const;
+    const shown = (fix: readonly unknown[]) => {
+      const base = household();
+      const s = household({
+        journey: { ...base.journey, documentsIn: true },
+        finalCheck: {
+          taxYear: base.taxYear,
+          verdict: 'not_ready',
+          fix,
+          know: [],
+          margin: { shareBp: 300, min: 1 },
+        },
+      });
+      return textOf(expand(FilePage(props(s))));
+    };
+    const waits = shown([rule]);
+    expect(waits).toContain('You’ve done your part. The rest comes from the tax office.');
+    expect(waits).toContain('Waiting for the tax office');
+    expect(waits).not.toMatch(/Fix what step 1 shows|thing to check/);
+    expect(shown([rule, missing])).toContain('Fix what step 1 shows first');
   });
 
   it('gives a receipt once there is nothing to fix, without any figure of the return', () => {

@@ -206,6 +206,7 @@ export function dashboardState(
       stages: j.stages,
       about: j.about,
       hasFigures: j.hasFigures,
+      incomeGiven: j.incomeGiven,
       savings: j.savings,
       touChoice: j.touChoice,
       documentsIn: j.documentsIn,

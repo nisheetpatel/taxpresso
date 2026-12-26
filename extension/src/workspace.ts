@@ -64,7 +64,7 @@ import {
 } from './cantons.js';
 import { displayPath, type Config } from './config.js';
 import { atDeparture, movedKind } from './moved.js';
-import { incomeKnown, type IncomeKnown, withIncomeLeftOut } from './income-known.js';
+import { INCOME_KEYS, incomeKnown, type IncomeKnown, withIncomeLeftOut } from './income-known.js';
 import { hasOfficialStatus, statusRefused } from './official-status.js';
 import { homeAtSourceOpen } from './source-tax.js';
 import { pillar3aRight } from './pillar3a-right.js';
@@ -500,6 +500,11 @@ export class Workspace {
   incomeKnown(): IncomeKnown {
     const { people, answers } = this.snapshot();
     return incomeKnown(people, answers, this.countedFacts(), readsBusiness(this.canton().canton));
+  }
+
+  /** Someone gave an income, rough or from a document, also while an answer the tax needs is open. */
+  incomeGiven(): boolean {
+    return this.countedFacts().some((f) => INCOME_KEYS.has(f.key) && typeof f.value === 'number');
   }
 
   /** "Check this" items (SPEC.md section 5.8): derived on every read, never stored. */
