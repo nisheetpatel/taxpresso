@@ -459,14 +459,18 @@ describe('cases the documents leave open fail closed', () => {
     ...over,
   });
 
-  it('church tax: 2025 rates, the Reformed and Christ Catholic rules, mixed couples', () => {
-    expect(
-      computeReturn(single({ taxYear: 2025, church: { p1: 'catholic' } })).unsupported,
-    ).toEqual([NOTE.church2025]);
-    expect(computeReturn(single({ church: { p1: 'reformed' } })).unsupported).toEqual([
-      NOTE.churchRules,
+  it('church tax left out, the total a floor: 2025 rates, the Reformed and Christ Catholic rules, mixed couples', () => {
+    const y2025 = computeReturn(single({ taxYear: 2025, church: { p1: 'catholic' } }));
+    expect(y2025.floor).toEqual([NOTE.church2025]);
+    const reformed = computeReturn(single({ church: { p1: 'reformed' } }));
+    expect([reformed.unsupported, reformed.floor, reformed.complete]).toEqual([
+      [],
+      [NOTE.churchRules],
+      false,
     ]);
-    expect(computeReturn(single({ church: { p1: 'christCatholic' } })).unsupported).toEqual([
+    // The tax without it, never without saying so.
+    expect(reformed.total).toBe(computeReturn(single({ church: { p1: 'none' } })).total);
+    expect(computeReturn(single({ church: { p1: 'christCatholic' } })).floor).toEqual([
       NOTE.churchRules,
     ]);
     const couple = computeReturn(
@@ -479,7 +483,8 @@ describe('cases the documents leave open fail closed', () => {
         church: { p1: 'catholic', p2: 'none' },
       }),
     );
-    expect(couple.unsupported).toEqual([NOTE.churchMixed]);
+    expect([couple.unsupported, couple.floor]).toEqual([[], [NOTE.churchMixed]]);
+    expect(couple.total).toBeGreaterThan(0);
     // Not a member: no church tax and nothing to ask.
     const none = computeReturn(single({ taxYear: 2025, church: { p1: 'none' } }));
     expect(none.unsupported).toEqual([]);

@@ -339,7 +339,16 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
       : outside
         ? { canton: OUTSIDE_WORDS }
         : {}),
-    result: result && { ...result, limits: result.limits ?? [] },
+    result: result && {
+      ...result,
+      limits: result.limits ?? [],
+      // What makes the total a ceiling or a floor is not counted either: said with the rest.
+      ...(result.total !== null
+        ? {
+            notCounted: [...(result.ceiling ?? []), ...(result.floor ?? []), ...result.notCounted],
+          }
+        : {}),
+    },
     missing,
     ledgerNotes: notes,
     officialPdf,

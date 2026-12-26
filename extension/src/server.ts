@@ -638,6 +638,11 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
             ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by 31 December (see "Taxed at source" below). Say it is an estimate.`
             : `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
+        if (ws.estimate().result?.ceiling?.length) {
+          lines.push(
+            'It rests on a tax that is itself a ceiling: compute_tax says what is not counted yet.',
+          );
+        }
       } else if (plan.held === 'tax_not_computed') {
         lines.push(
           `No saving shown: Taxpresso can't work out this household's tax yet, so no saving either. ${(ws.estimate().result?.unsupported ?? []).map((x) => x.en).join(' ')}`.trim(),

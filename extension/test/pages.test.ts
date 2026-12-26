@@ -134,6 +134,7 @@ describe('the page the panel opens on', () => {
       assessment: 'file',
       documents: 'tax',
       income: 'tax',
+      stopped: 'tax',
       save: 'save',
       later: 'tax',
       file: 'file',

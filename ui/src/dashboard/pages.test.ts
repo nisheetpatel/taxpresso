@@ -873,6 +873,17 @@ describe('the number', () => {
     expect(textOf(strip)).toContain('Not worked out for your situation yet');
   });
 
+  it('says "at most" and what is left out when only a deduction is missing', () => {
+    const base = household();
+    const why = 'Travel to work (code 140) is left out.';
+    const state = household({
+      estimate: { ...base.estimate!, computed: true, bound: 'most', leftOut: [why] },
+    });
+    const card = plain(textOf(expand(TaxCard(props(state)))));
+    expect(card).toContain('at most CHF');
+    expect(card).toContain(why);
+  });
+
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
     expect(told).toMatch(/From what you said: about CHF 95.000 in salary, just you, Carouge\./);

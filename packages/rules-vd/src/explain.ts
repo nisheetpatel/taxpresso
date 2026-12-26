@@ -72,20 +72,20 @@ export const NOTE = {
     fr: `Déduction pour le logement (code 660) non calculée${NB}: avec un enfant en garde partagée sans contribution d’entretien, les documents ne disent pas si le loyer pris en compte est augmenté pour l’enfant (LI art. 39 al. 2${NB}; le RIFam ne partage que d’autres déductions), et avec votre loyer cela change la déduction.`,
   },
   housing2026: {
-    en: 'Housing deduction (code 660) not computed: the most rent counted for 2026 is not published yet (it is in the 2026 guide), and your rent is above the 2025 amount, so it changes the deduction.',
-    fr: `Déduction pour le logement (code 660) non calculée${NB}: le loyer maximum pris en compte pour 2026 n’est pas encore publié (il figure dans le guide 2026), et votre loyer dépasse le montant 2025${NB}: cela change la déduction.`,
+    en: 'Housing deduction (code 660): the most rent counted for 2026 is not published yet, and your rent is above the 2025 amount, which is used here. The law can only raise that amount (LI art. 60 al. 1 and 2), so the deduction can only grow and the tax can only come out lower.',
+    fr: `Déduction pour le logement (code 660)${NB}: le loyer maximum pris en compte pour 2026 n’est pas encore publié, et votre loyer dépasse le montant 2025, utilisé ici. La loi ne peut qu’augmenter ce montant (LI art. 60 al. 1 et 2)${NB}: la déduction ne peut que croître et l’impôt que baisser.`,
   },
   quotientCap: {
     en: 'Rate-determining income (code 820) not computed: above the first threshold, the cap on what the children’s parts take off (LI art. 43 al. 3) needs the guide’s table for your situation, which is not published for it (shared parts, more children than the table lists, or tax year 2026).',
     fr: `Revenu déterminant pour le taux (code 820) non calculé${NB}: au-delà du premier seuil, le plafonnement de l’effet des parts pour enfants (LI art. 43 al. 3) demande le tableau du guide pour votre situation, qui n’est pas publié pour elle (parts partagées, plus d’enfants que le tableau, ou année fiscale 2026).`,
   },
   furniture2026: {
-    en: 'Household contents (objets mobiliers, code 440) not computed: 30 % of their fire insurance value is above the 2025 deduction, and the 2026 deduction is not published yet.',
-    fr: `Objets mobiliers (code 440) non calculés${NB}: 30${NB}% de leur valeur d’assurance incendie dépasse la déduction 2025, et la déduction 2026 n’est pas encore publiée.`,
+    en: 'Household contents (objets mobiliers, code 440): the 2026 deduction is not published yet, so the 2025 one is used here. The law can only raise it (LI art. 60 al. 1 and 2), so your taxable wealth, and the tax, can only come out lower.',
+    fr: `Objets mobiliers (code 440)${NB}: la déduction 2026 n’est pas encore publiée, c’est donc celle de 2025 qui est utilisée ici. La loi ne peut que l’augmenter (LI art. 60 al. 1 et 2)${NB}: votre fortune imposable, et l’impôt, ne peuvent que baisser.`,
   },
   transport2026: {
-    en: 'Travel to work (code 140) not computed for 2026: the flat amounts for public transport, bikes and motorbikes are in the 2026 guide, which is not published yet.',
-    fr: `Frais de transport (code 140) non calculés pour 2026${NB}: les forfaits pour les transports publics, le vélo et la moto figurent dans le guide 2026, pas encore publié.`,
+    en: 'Travel to work (code 140) is left out: the 2026 flat amounts for public transport, bikes and motorbikes are in the 2026 guide, which is not published yet. This deduction will lower the tax.',
+    fr: `Les frais de transport (code 140) ne sont pas comptés${NB}: les forfaits 2026 pour les transports publics, le vélo et la moto figurent dans le guide 2026, pas encore publié. Cette déduction diminuera l’impôt.`,
   },
   childcareSplit: {
     en: 'Childcare (déduction pour frais de garde, code 670): the limit is per child under 14, and what you paid for the household is more than one child’s limit, so how it splits between the children changes the deduction. Say how much you paid for each child.',

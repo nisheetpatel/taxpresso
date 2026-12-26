@@ -345,16 +345,19 @@ describe('an Aargau return', () => {
     expect(ws.ledger.get('ag.child_band', 'child2')?.value).toBe('adult');
   });
 
-  it('fails closed where its rules do: spouses of different churches, a parish not said', async () => {
+  it('leaves the church tax out for spouses of different churches: the tax is a floor', async () => {
     await keller(['catholic', 'reformed']);
-    const out = (await call('compute_tax')).structuredContent as Omit<TaxOut, 'icc'> & {
-      icc: null;
-    };
+    const res = await call('compute_tax');
+    const out = res.structuredContent as TaxOut & { floor: string[] };
     expect(out.computed).toBe(true);
-    expect(out.icc).toBeNull();
-    expect(out.unsupported.join(' ')).toMatch(/different churches/);
+    expect(out.icc).not.toBeNull();
+    expect(out.floor.join(' ')).toMatch(/only one to a church/);
+    expect(texts(res)).toMatch(/^Total: at least CHF /m);
     const s = await state();
-    expect(s.estimate?.computed).toBe(true);
+    expect(s.estimate?.computed && [s.estimate.bound, s.estimate.leftOut?.length]).toEqual([
+      'least',
+      1,
+    ]);
   });
 
   it('asks the parish before computing the church tax of a commune with a further parish', async () => {

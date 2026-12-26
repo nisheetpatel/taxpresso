@@ -190,23 +190,8 @@ holds('compute_tax gives a total, or says why there is none', (w) =>
   /^Total: |^Not computed: |^No tax computed yet: /m.test(w.tax) ? undefined : w.tax.slice(0, 200),
 );
 
-holds(
-  'nobody who gave their income is asked for it again',
-  (w) => (w.saved.length > 0 && w.next.id === 'income' ? w.next.text : undefined),
-  {
-    broken: {
-      by: [
-        'be-family-biel-french',
-        'vd-four-children',
-        'vd-widow-still-working',
-        'bl-unemployed-half-year',
-        'ti-sick-pay',
-        'ti-widowed-this-year',
-        'zg-family',
-      ],
-      because: 'a tax that can’t be computed is taken for an income not given yet, for ever',
-    },
-  },
+holds('nobody who gave their income is asked for it again', (w) =>
+  w.saved.length > 0 && w.next.id === 'income' ? w.next.text : undefined,
 );
 
 holds('compute_tax sends to next_questions only when a question is left', (w) =>

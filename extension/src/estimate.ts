@@ -11,6 +11,7 @@ import {
   type Item,
   type Line,
   type ResultView,
+  type TaxResult,
   type Text,
   type ViewLine,
   type YearComparisonRow,
@@ -133,6 +134,48 @@ export function hasFigures(ws: Workspace): boolean {
   );
 }
 
+/** The income someone gave: rough yearly figures, or a document's own (salary, benefits, pension). */
+const INCOME_KEYS: ReadonlySet<string> = new Set([
+  'plan.gross_salary',
+  'plan.net_salary',
+  'plan.pension_income',
+  'plan.replacement_income',
+  'plan.business_profit',
+  'salary.gross',
+  'salary.net',
+  'pension.amount',
+  'replacement.amount',
+  'business.turnover',
+]);
+
+/**
+ * Why no tax is shown although the household gave its income: what the canton's engine can't work
+ * out, in its own words; undefined when there is a tax, or when no income is given yet. "No income
+ * figure yet" is said, and an income asked for, only in that last case.
+ */
+export function stoppedReasons(ws: Workspace): Text[] | undefined {
+  if (ws.outsideCantons()) return ws.engine.notSupported(ws.snapshot()).map((n) => n.what);
+  const r = ws.estimate().result;
+  if (!r || r.total !== null || !r.unsupported.length) return undefined;
+  const given = ws
+    .countedFacts()
+    .some((f) => INCOME_KEYS.has(f.key) && typeof f.value === 'number' && f.value > 0);
+  return given ? r.unsupported : undefined;
+}
+
+/**
+ * How the total stands to the tax to come: at most (only what lowers it is left out: an amount not
+ * published yet), at least (only what adds to it is: an amount known in part, a church tax the
+ * documents don't settle), undefined when it is neither, or both.
+ */
+export function boundOf(
+  r: Pick<TaxResult, 'total' | 'complete' | 'ceiling'>,
+): 'most' | 'least' | undefined {
+  if (r.total === null) return undefined;
+  const most = Boolean(r.ceiling?.length);
+  return most === !r.complete ? undefined : most ? 'most' : 'least';
+}
+
 /** compute_tax: text for Claude and the structured result. */
 export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const { e, view, result: r } = current(ws);
@@ -169,13 +212,21 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   say.push(
     `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} Say so once, with those rules.` : ''}`,
   );
-  if (icc) say.push(...view.cantonal(icc));
+  if (icc) {
+    // A church tax left out (floor) is said below, never "nobody is a member".
+    const lines = view.cantonal(icc);
+    say.push(...(r.floor?.length ? lines.filter((l) => !l.startsWith('No church tax')) : lines));
+  }
   if (ifd) {
     say.push(
       `${view.federal.name}: ${chf(ifd.tax.amount)}, on a taxable income of ${chf(ifd.taxableIncome.amount)} (${ifd.scale} scale)${view.federal.from}.`,
     );
   }
-  if (r.total !== null) say.push(`Total: ${chf(r.total)}.`);
+  const bound = boundOf(r);
+  if (r.total !== null) {
+    const limit = bound === 'most' ? 'at most ' : bound && r.floor?.length ? 'at least ' : '';
+    say.push(`Total: ${limit}${chf(r.total)}.`);
+  }
   const capital = view.capital?.(r);
   if (capital && r.capital) say.push(capitalText(capital, r.capital), capitalGuide(ws));
   // A home or land abroad (Geneva, annexe D): exempt here, counted for the rate.
@@ -208,9 +259,19 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
     );
   }
   if (r.estimates.length) say.push(`Estimates: ${r.estimates.map((x) => x.what.en).join(' ')}`);
-  if (!r.complete) {
+  if (!r.complete && (r.incomplete.length || !r.floor?.length)) {
     say.push(
       `Not final: some amounts are known only in part, so these taxes are at least what is shown. ${en(r.incomplete).join(' ')}`,
+    );
+  }
+  if (r.total !== null && r.floor?.length) {
+    say.push(
+      `Not final: a tax is left out, so the total is at least what is shown. Say so with the tax. ${en(r.floor).join(' ')}`,
+    );
+  }
+  if (r.total !== null && r.ceiling?.length) {
+    say.push(
+      `Not final: what follows can only lower the tax and isn't in it in full, so ${bound === 'most' ? 'the total is a ceiling (at most what is shown)' : 'on this side the tax can still come down'}. Say so with the tax. ${en(r.ceiling).join(' ')}`,
     );
   }
   if (r.needsOk) {
@@ -268,6 +329,8 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
       : {}),
     complete: r.complete,
     ...(r.incomplete.length ? { incomplete: en(r.incomplete) } : {}),
+    ...(r.total !== null && r.floor?.length ? { floor: en(r.floor) } : {}),
+    ...(r.total !== null && r.ceiling?.length ? { ceiling: en(r.ceiling) } : {}),
     ...(lastYear.length
       ? {
           lastYear: lastYear.map((x) => ({
@@ -382,6 +445,11 @@ export function estimateView(ws: Workspace, lang: UiLang) {
     needsOk: r.needsOk,
     notes: [...r.unsupported, ...r.incomplete, ...r.notCounted].map((n) => say(n, l)),
     complete: r.complete,
+    /** At most, or at least, this tax (boundOf), and what makes it so (the tax card says it). */
+    ...(boundOf(r) ? { bound: boundOf(r) } : {}),
+    ...(r.total !== null && (r.floor?.length || r.ceiling?.length)
+      ? { leftOut: [...(r.ceiling ?? []), ...(r.floor ?? [])].map((n) => say(n, l)) }
+      : {}),
     // A preview canton: the rules the documents don't spell out, and what was assumed.
     ...(view.preview
       ? {

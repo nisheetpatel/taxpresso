@@ -432,7 +432,7 @@ questions:
   # Church tax (impôt ecclésiastique): the parish's coefficients on income and wealth, in percent of
   # the cantonal base tax (fr-2025-guide-instructions-generales p. 46; the canton's parish tables).
   # Two churches levy it in every commune, the Roman Catholic and the Evangelical Reformed. Opt-in:
-  # Taxpresso adds it only for members. Spouses of different churches: not computed
+  # Taxpresso adds it only for members. Spouses of different churches: left out, the tax a floor
   # (packages/rules-fr, NOTE.churchMixed).
   - id: church
     key: fr.church

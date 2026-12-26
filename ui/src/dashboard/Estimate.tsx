@@ -4,6 +4,7 @@
 // extension (extension/src/estimate.ts, estimateView); nothing is computed here.
 import type { JSX } from 'preact';
 import { ASSISTANT } from '../shared/distribution';
+import { th } from './i18n-held';
 import './estimate.css';
 import { cantonKey, type Language } from './i18n';
 import { pg } from './i18n-pages';
@@ -39,6 +40,10 @@ export type EstimateView =
       notes: string[];
       /** False when some amount is known only in part: the taxes are then floors. */
       complete: boolean;
+      /** At most, or at least, this tax: something that only lowers it, or adds to it, is left out. */
+      bound?: 'most' | 'least';
+      /** What is left out, in whole sentences. */
+      leftOut?: string[];
       /** Zurich, a preview: the rules the documents don't spell out, and what was assumed. */
       unverified?: string[];
       assumptions?: string[];
@@ -421,7 +426,7 @@ export function Estimate({
           <strong class="tnum">
             {view.total === null
               ? tr(lang, 'notComputed')
-              : sure === 'exact' && view.complete
+              : sure === 'exact' && view.complete && !view.bound
                 ? chf(view.total)
                 : figure}
           </strong>

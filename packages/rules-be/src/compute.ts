@@ -47,6 +47,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -442,8 +444,12 @@ interface CountedChild {
   education?: Amount;
 }
 
-/** The household's church confession: one, both spouses in the same church, or not supported. */
-function householdConfession(input: BeEngineInput, couple: boolean, notes: Notes): Confession {
+/** The household's church confession: one, both spouses in the same church; undefined otherwise. */
+function householdConfession(
+  input: BeEngineInput,
+  couple: boolean,
+  notes: Notes,
+): Confession | undefined {
   const members: Confession[] = [
     input.church?.p1 ?? 'none',
     ...(couple ? [input.church?.p2 ?? 'none'] : []),
@@ -451,8 +457,8 @@ function householdConfession(input: BeEngineInput, couple: boolean, notes: Notes
   const churches = new Set(members.filter((m) => m !== 'none'));
   if (!churches.size) return 'none';
   if (churches.size > 1 || (couple && members.includes('none'))) {
-    notes.add(notes.unsupported, NOTE.churchMixed);
-    return 'none';
+    notes.add(notes.floor, NOTE.churchMixed);
+    return undefined;
   }
   return [...churches][0]!;
 }
@@ -1050,11 +1056,12 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: needsOk.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines
       .filter((l) => l.incomplete)
       .map((l) => l.label)
       .filter((x, i, all) => all.findIndex((y) => y.en === x.en) === i),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
   });
   const base = {
     canton: 'BE' as const,
@@ -1096,10 +1103,10 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
       commune: input.commune,
       tariff,
       tariffSources,
-      ...(input.church
+      ...(input.church && confession !== undefined
         ? {
             church: {
-              confession: confession ?? 'none',
+              confession,
               ...(input.church.part !== undefined ? { part: input.church.part } : {}),
             },
           }

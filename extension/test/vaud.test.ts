@@ -373,16 +373,17 @@ describe('a Vaud return', () => {
     expect(lausanne.ifd.tax).toBe(rest.ifd.tax);
   });
 
-  it('fails closed in 2026 for travel by public transport, whose flat amounts are not published', async () => {
+  it('gives a ceiling in 2026 for travel by public transport, whose flat amounts are not published', async () => {
     await modele();
     await answer([
       ['commute:p1', 'public_transport'],
       ['commute_transit_cost:p1', 880],
     ]);
     const res = await call('compute_tax');
-    const out = res.structuredContent as { icc: unknown };
-    expect(out.icc).toBeNull();
-    expect(texts(res)).toMatch(/Travel to work \(code 140\) not computed for 2026/);
+    const out = res.structuredContent as { icc: unknown; ceiling: string[] };
+    expect(out.icc).not.toBeNull();
+    expect(out.ceiling.join(' ')).toMatch(/^Travel to work \(code 140\) is left out/);
+    expect(texts(res)).toMatch(/^Total: at most CHF /m);
   });
 
   it('runs the final check with Vaud’s lines, software and terms', async () => {

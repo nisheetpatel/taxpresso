@@ -11,7 +11,7 @@ import { partYearFacts, partYearHint } from './part-year.js';
 import { cantonNames, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
-import { hasFigures } from './estimate.js';
+import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
 import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
 import type { Workspace } from './workspace.js';
@@ -57,6 +57,7 @@ export type NextId =
   | 'assessment'
   | 'documents'
   | 'income'
+  | 'stopped'
   | 'save'
   | 'later'
   | 'file';
@@ -75,6 +76,10 @@ export interface Vars {
   only?: string;
   /** What the saving leaves out because it isn't supported, in words (English, for the chat). */
   without?: string;
+  /** No tax although the income is given: what isn't worked out and why, in English, for the chat. */
+  why?: string;
+  /** The tax is at most, or at least, `amount` (./estimate.ts, boundOf). */
+  bound?: 'most' | 'least';
 }
 
 export interface StageView {
@@ -218,6 +223,7 @@ export const STAGE_OF: Record<NextId, StageId | null> = {
   assessment: 'file',
   documents: 'documents',
   income: 'tax',
+  stopped: 'tax',
   save: 'save',
   later: 'documents',
   file: 'file',
@@ -408,6 +414,9 @@ export function journey(ws: Workspace): Journey {
     ws.lastYear('en') !== undefined ||
     documents.some((d) => d.kind === 'prior_declaration' || d.kind === 'tax_assessment');
   const figures = hasFigures(ws);
+  // The income is given and the tax still can't be worked out: what stops it, never "no income".
+  const stopped = stoppedReasons(ws);
+  const why = stopped?.map((x) => x.en).join(' ') ?? '';
   // Once the year is over: TOU while it is still open, and no saving (./planning.ts).
   const planning = planningView(ws);
   const savings = savingsTotal(ws) ?? null;
@@ -455,7 +464,8 @@ export function journey(ws: Workspace): Journey {
     if (toIdentify > 0) return { id: 'identify', vars: { n: toIdentify } };
     if (assessment) return { id: 'assessment', vars: {} };
     if (missing.length && yearEnded) return { id: 'documents', vars: { n: missing.length } };
-    if (!figures && ws.estimate().result) return { id: 'income', vars: {} };
+    if (stopped && !documentsIn) return { id: 'stopped', vars: { why, n: missing.length } };
+    if (!stopped && !figures && ws.estimate().result) return { id: 'income', vars: {} };
     if (savings) return { id: 'save', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } };
     if (touChoice) return { id: 'save', vars: { date: tou?.deadline ?? yearEnd(ws) } };
     if (missing.length) return { id: 'later', vars: { n: missing.length, year: ws.taxYear } };
@@ -502,14 +512,20 @@ export function journey(ws: Workspace): Journey {
       : figures && result?.total !== null && result?.total !== undefined
         ? {
             id: 'tax',
-            status: result.estimates.length || !result.complete ? 'estimate' : 'computed',
+            status:
+              result.estimates.length || !result.complete || result.ceiling?.length
+                ? 'estimate'
+                : 'computed',
             vars: {
               amount: result.total,
+              ...(boundOf(result) ? { bound: boundOf(result) } : {}),
               // The tax on a lump sum of pension capital: its own line, never in the total.
               ...(result.capital?.total ? { capital: result.capital.total.amount } : {}),
             },
           }
-        : { id: 'tax', status: 'waiting', vars: {} };
+        : stopped
+          ? { id: 'tax', status: 'stopped', vars: {} }
+          : { id: 'tax', status: 'waiting', vars: {} };
   const saveStage: StageView = savings
     ? {
         id: 'save',
@@ -696,6 +712,8 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
       return `Ask for the missing documents. The user drops them in the dashboard or puts them in their Taxpresso folder; then call ingest_vault.${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)}`;
     case 'income':
       return `There is no income figure yet, so there is no tax to show. Ask, in plain words, roughly what the user (and their partner) earn this year and save it with set_fact (plan.gross_salary, an estimate); or they add a salary certificate.${roughOtherIncome(ws)}${selfEmployedInGeneva(ws) ? " For a business of their own, ask roughly what profit (bénéfice net) it makes this year, after their own AVS contributions, and save it with set_fact (plan.business_profit); or they add the business's accounts." : ''}${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)} Then call compute_tax.`;
+    case 'stopped':
+      return `Their income is saved, and Taxpresso still can't work out this household's tax. Say which part and why, plainly: ${vars.why ?? ''} Never ask for the income again, and never estimate the tax or a saving yourself. Everything else goes on: the questions, their documents${n ? ` (${n} still missing)` : ''} and the values for the form (get_form_values). For the tax itself, suggest ${software} or a fiduciary.`;
     case 'save': {
       const then = c.then() === 'later' ? 'their documents come after 31 December' : 'file';
       const what = c.savings
@@ -757,11 +775,13 @@ function stageLine(s: StageView): string {
     case 'documents.empty':
       return 'none yet';
     case 'tax.estimate':
-      return `about ${chf(s.vars.amount ?? 0)} (estimate)${apart(s)}`;
+      return `${s.vars.bound ? `at ${s.vars.bound}` : 'about'} ${chf(s.vars.amount ?? 0)} (estimate)${apart(s)}`;
     case 'tax.computed':
       return `${chf(s.vars.amount ?? 0)}${apart(s)}`;
     case 'tax.waiting':
       return 'no income figure yet';
+    case 'tax.stopped':
+      return 'not worked out for their situation yet (compute_tax says why)';
     case 'tax.check':
       return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
@@ -885,6 +905,8 @@ export function nextText(j: Journey, year: number): string {
       return `Add your ${plural(n, 'missing document')}.`;
     case 'income':
       return `Tell ${ASSISTANT} roughly what you earn this year, so Taxpresso can estimate your tax.`;
+    case 'stopped':
+      return `Your tax can’t be worked out yet. ${j.next.vars.why ?? ''}`.trim();
     case 'save':
       return j.savings
         ? j.savings.onlyWithTou

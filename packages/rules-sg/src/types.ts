@@ -317,6 +317,8 @@ export interface SgTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** A tax the documents don't settle (the church's), left out: the total is at least this. */
+  floor?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];
