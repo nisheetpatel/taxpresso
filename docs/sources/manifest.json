@@ -8113,6 +8113,22 @@
       "notes": "133 pages, Stand 1 January 2025 (decision of 3 December 2024); the law collection lists no later or future version as of 2026-10-13, so it also governs 2026. The PDF is generated on request (creation date 9 Oct 2026), so the hash may change. A revision for 2027 goes to a vote on 29 November 2026."
     },
     {
+      "id": "ag-2026-source-tariff-ascii",
+      "canton": "AG",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Aargau, Datei für Lohnprogramme (tar26ag)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2026-03-04",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model; the tariffs include the Feuerwehrsteuer and a minimum tax."
+    },
+    {
       "id": "ag-2026-source-tax-tarif-mit-kirchensteuer",
       "canton": "AG",
       "doc_type": "source_tax",
@@ -8351,6 +8367,22 @@
       "priority": "useful",
       "why_needed": "Step-by-step rules for submitting in eTAX AARGAU: online-only submission, the 24-hour change window, receipts upload, eSteuerauszug import, EasyTax .a24 import, export and import.",
       "notes": "Page published 28.07.26. Recommends Edge or Chrome on Windows 10 or 11. The receipt (Übermittlungsquittung) and a provisional tax calculation are downloadable after submission."
+    },
+    {
+      "id": "ag-2026-law-grundstueckbewertung-vbg",
+      "canton": "AG",
+      "doc_type": "law",
+      "title": "Verordnung über die Bewertung der Grundstücke (VBG, SAR 651.217)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+      "format": "pdf",
+      "publisher": "Kanton Aargau (Systematische Sammlung des Aargauischen Rechts)",
+      "published": "2024-10-23",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "How the market value and the market rent behind the Steuerwert and the Eigenmietwert of the owner's notice are set since the general revaluation of 1 January 2025.",
+      "notes": "In force since 1 January 2025, current version on 26 December 2026, 8 pages."
     },
     {
       "id": "ag-2026-law-quellensteuerverordnung",

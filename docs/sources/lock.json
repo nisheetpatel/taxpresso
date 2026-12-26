@@ -6493,5 +6493,25 @@
     "content_type": "application/zip",
     "retrieved_at": "2026-12-26T05:57:31.209Z",
     "status": "ok"
+  },
+  "ag-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+    "file": "ag/files/ag-2026-source-tariff-ascii.zip",
+    "bytes": 81140,
+    "sha256": "27592a8ffaab6f97962878990ed2a254b8b7523d67a17a1cfbb16f6343c63789",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:58:43.939Z",
+    "status": "ok"
+  },
+  "ag-2026-law-grundstueckbewertung-vbg": {
+    "url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+    "final_url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+    "file": "ag/files/ag-2026-law-grundstueckbewertung-vbg.pdf",
+    "bytes": 170533,
+    "sha256": "67f86e897c71a5f3ccf9e3b28d82d258aaffb68a2853025a6d535cbe68ec71cb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:58:43.993Z",
+    "status": "ok"
   }
 }
