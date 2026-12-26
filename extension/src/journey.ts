@@ -414,8 +414,11 @@ export function journey(ws: Workspace): Journey {
   );
   const assessment = ws.assessments().find((a) => thisYear.has(a.docId) && a.deadlines.length);
   const yearEnded = ws.yearOver();
-  // Leaving Switzerland: this year's return is due before they leave, so its documents are too.
-  const leaving = movedKind(snap.answers.get('profile.moved|household')) === 'departure';
+  // Leaving Geneva: this year's return is due before they leave, so its documents are too
+  // (ge-2025-guide-declaration-pp p. 54; no document gives it for another canton yet).
+  const leaving =
+    canton.canton?.code === 'GE' &&
+    movedKind(snap.answers.get('profile.moved|household')) === 'departure';
   const documentsDue = yearEnded || leaving;
   const lastYearIn =
     ws.lastYear('en') !== undefined ||

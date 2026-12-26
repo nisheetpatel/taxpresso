@@ -446,7 +446,8 @@ export class Workspace {
   requirements(): Requirement[] {
     const snap = this.snapshot();
     const all = this.engine.requirements(snap, this.activeDocuments(), this.#prefs.waived);
-    if (movedKind(snap.answers.get('profile.moved|household')) !== 'departure') return all;
+    const leaving = movedKind(snap.answers.get('profile.moved|household')) === 'departure';
+    if (!leaving || this.canton().canton?.code !== 'GE') return all;
     return all.map((r) => ({
       ...r,
       label: atDeparture(r.label),

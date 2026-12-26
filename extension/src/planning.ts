@@ -256,9 +256,8 @@ export type SavingHeld =
   | 'left';
 
 /**
- * They have left Switzerland. The return of the year covers 1 January to that day and is due before
- * it (ge-2025-guide-declaration-pp p. 54), and no document we have says that a payment made after
- * it still counts: no plan is offered.
+ * They have left Switzerland. The return of the year covers 1 January to that day (LIFD art. 40 al.
+ * 3), and no document we have says that a payment made after it still counts: no plan is offered.
  */
 export function leftOn(ws: Workspace): string | undefined {
   const day = departureDay(ws.snapshot().answers);
@@ -736,8 +735,13 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
 /** They have left Switzerland: no plan, and why (list_optimizations). */
 export function leftText(ws: Workspace, day: string): string[] {
   const paid = household(ws).h.people.filter((p) => p.paidCentimes > 0);
+  // When the return goes in is Geneva's own rule: said there only.
+  const due =
+    ws.canton().canton?.code === 'GE'
+      ? ', and its return goes to the tax office with the departure form, before leaving (ge-2025-guide-declaration-pp p. 54)'
+      : ' (ch-na-law-lifd p. 33, art. 40 al. 3)';
   return [
-    `They left Switzerland on ${dayText(day, 'en')}. This year's tax covers 1 January to that day, and its return goes to the tax office with the departure form, before leaving (ge-2025-guide-declaration-pp p. 54). So there is nothing left to pay in to lower it: offer no 3a payment, buy-in or catch-up, and give no saving.`,
+    `They left Switzerland on ${dayText(day, 'en')}. This year's tax covers 1 January to that day${due}. So there is nothing left to pay in to lower it: offer no 3a payment, buy-in or catch-up, and give no saving.`,
     paid.length
       ? `Paid into 3a before leaving: ${paid.map((p) => `${WHO[p.person]} ${chf(p.paidCentimes)}`).join('; ')}. It is in the return.`
       : 'No payment into 3a known. If they paid in before leaving, its attestation gives the amount.',

@@ -14,10 +14,7 @@ export function movedKind(answer: unknown): MovedKind | undefined {
       : undefined;
 }
 
-/**
- * The day the household leaves Switzerland, once given (the later of a couple's). Its return is due
- * before it, and nothing is paid into the year after it (ge-2025-guide-declaration-pp p. 54).
- */
+/** The day the household leaves Switzerland, once given (the later of a couple's). */
 export function departureDay(answers: ReadonlyMap<string, unknown>): string | undefined {
   if (movedKind(answers.get('profile.moved|household')) !== 'departure') return undefined;
   return ['p1', 'p2']
@@ -28,8 +25,8 @@ export function departureDay(answers: ReadonlyMap<string, unknown>): string | un
 }
 
 /**
- * The documents of a household leaving Switzerland: the balances that count are those of the day
- * they leave (ge-2025-guide-declaration-pp p. 54), not of 31 December.
+ * The documents of a household leaving Geneva for abroad: the balances that count are those of the
+ * day they leave (ge-2025-guide-declaration-pp p. 54), not of 31 December.
  */
 export function atDeparture<T extends Text>(text: T): T {
   return {
