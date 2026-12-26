@@ -34,9 +34,8 @@ export interface Demo {
 export function demo({ lang: first, load, confirmed, asked }: DemoOptions): Demo {
   const recordings = new Map<Language, Promise<Recording>>();
   const recording = (lang: Language) => {
-    const recorded = lang === 'fr' ? 'fr' : 'en';
-    let r = recordings.get(recorded);
-    if (!r) recordings.set(recorded, (r = load(recorded)));
+    let r = recordings.get(lang);
+    if (!r) recordings.set(lang, (r = load(lang)));
     return r;
   };
   /** The lines ticked as entered while visiting: kept for this visit only. */

@@ -11,11 +11,8 @@ export const demoPath = (prefix: string) => `${prefix}demo/`;
 /** The dashboard in its frame, and the page's own script. */
 export const DEMO_APP = '/demo/app/';
 export const DEMO_SCRIPT = '/demo.js';
-/**
- * The dashboard's language beside each page's, with the name of its last page. German and Italian
- * wait for the last of the app's texts in them (site/demo/record.mjs, then a line here).
- */
-const APP = { en: 'File', fr: 'Déclarer' } as const;
+/** The dashboard's language beside each page's, with the name of its last page (record.mjs). */
+const APP = { en: 'File', fr: 'Déclarer', de: 'Einreichen', it: 'Dichiarare' } as const;
 export type AppLang = keyof typeof APP;
 export const appLang = (lang: Lang): AppLang => (lang in APP ? (lang as AppLang) : 'en');
 
@@ -171,7 +168,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
       'In dieser Demo kenne ich nur meinen Text. In deinem eigenen Chat kannst du mich alles zu deinen Steuern fragen.',
     again: 'Von vorn',
     frame: 'Das Taxpresso-Dashboard von Sophie Essai, einer erfundenen Person',
-    note: 'Das Gespräch ist im Voraus geschrieben und gekürzt. Das Dashboard ist das echte, aufgenommen am 20. Dezember 2026, hier auf Englisch.',
+    note: 'Das Gespräch ist im Voraus geschrieben und gekürzt. Das Dashboard ist das echte, aufgenommen am 20. Dezember 2026.',
     noScript: 'Um dich durchs Dashboard zu klicken, schalte JavaScript ein.',
     end: ['Das war’s. Jetzt deine.', 'Gratis, auf deinem Computer, in zwölf Kantonen.'],
   },
@@ -209,7 +206,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
       'In questa demo so solo le mie battute. Nella tua chat, chiedimi quello che vuoi sulle tue imposte.',
     again: 'Ricomincia',
     frame: 'La dashboard Taxpresso di Sophie Essai, una persona inventata',
-    note: 'La conversazione è scritta in anticipo e accorciata. La dashboard è quella vera, registrata il 20 dicembre 2026, qui in inglese.',
+    note: 'La conversazione è scritta in anticipo e accorciata. La dashboard è quella vera, registrata il 20 dicembre 2026.',
     noScript: 'Per usare la dashboard, attiva JavaScript.',
     end: ['Tutto qui. Ora la tua.', 'Gratis, sul tuo computer, in dodici cantoni.'],
   },

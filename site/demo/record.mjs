@@ -27,7 +27,7 @@ const { values: args } = parseArgs({
   options: { lang: { type: 'string' }, day: { type: 'string', default: '2026-12-20' } },
 });
 if (!/^\d{4}-\d\d-\d\d$/.test(args.day)) throw new Error('--day takes a date like 2026-12-20.');
-const LANGS = args.lang ? [args.lang] : ['en', 'fr'];
+const LANGS = args.lang ? [args.lang] : ['en', 'fr', 'de', 'it'];
 
 const readKit = async (name) => JSON.parse(await readFile(path.join(kits, KIT, name), 'utf8'));
 const work = await mkdtemp(path.join(os.tmpdir(), 'taxpresso-demo-'));
