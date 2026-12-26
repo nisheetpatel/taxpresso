@@ -10,7 +10,7 @@ import { BasicsCard, confirmAll, filingWrite, incomeWrites, type Write } from '.
 import { CheckItem } from './Checks';
 import { CopyPanel } from './CopyPanel';
 import { ValueCheck, ValueRow } from './DocumentCards';
-import { Estimate } from './Estimate';
+import { Estimate, type EstimateView } from './Estimate';
 import { FilePage, stillToDo } from './File';
 import { FinalCheckItems, FinalCheckStep } from './FinalCheck';
 import { Holdings } from './Holdings';
@@ -857,6 +857,45 @@ describe('the number', () => {
     const said = plain(textOf(tree));
     expect(said).toContain('From your documents and what you said.');
     expect(said).toMatch(/CHF 660 less than your rough numbers said\./);
+  });
+});
+
+describe('the breakdown', () => {
+  const row = { id: 'icc', label: 'Cantonal and communal tax (ICC)', amount: 600_455 };
+  const view = (estimate: boolean) =>
+    ({
+      computed: true,
+      canton: 'GE',
+      taxYear: 2026,
+      total: 890_355,
+      complete: true,
+      estimate,
+      rows: [{ ...row, estimate, needsOk: true }],
+      parts: [],
+      items: [],
+      lastYear: [],
+      taxable: { icc: 0, ifd: 0, wealth: 0 },
+      estimates: [],
+      needsOk: 7,
+      notes: [],
+    }) as unknown as EstimateView;
+  const said = (sure: Confidence, toConfirm: number, figure = '') =>
+    textOf(
+      expand(Estimate({ view: view(sure !== 'exact'), sure, figure, toConfirm, lang: 'en' })),
+    ).replace(/\u00a0/g, ' ');
+
+  it('says how sure in the words of the number on top, and never to the centime while rough', () => {
+    const rough = said('rough', 2, 'about CHF 8’900');
+    expect(rough).toContain('Rough estimate');
+    expect(rough).toContain('about CHF 8’900');
+    expect(rough).toContain('about CHF 6’000');
+    expect(rough).not.toContain('8’903.55');
+  });
+
+  it('counts only the values you can say yes to', () => {
+    expect(said('close', 2)).toContain('2 values read from your documents still need your OK');
+    expect(said('exact', 0)).not.toContain('need your OK');
+    expect(said('exact', 0)).toContain('CHF 8’903.55');
   });
 });
 

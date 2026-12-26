@@ -1,12 +1,14 @@
 // "Your estimate": the tax from Taxpresso's rules engine (SPEC.md section 7), with the cantonal
 // and communal tax (ICC), the federal tax (IFD), the main items and every estimated value flagged
-// (section 9: estimates are flagged everywhere). Amounts arrive as integer centimes from the
+// (section 9: estimates are flagged everywhere, here with "about"). Amounts arrive as integer centimes from the
 // extension (extension/src/estimate.ts, estimateView); nothing is computed here.
 import type { JSX } from 'preact';
 import { ASSISTANT } from '../shared/distribution';
-import { cantonKey, t, type Language } from './i18n';
-import { chfColumn } from './money';
 import './estimate.css';
+import { cantonKey, type Language } from './i18n';
+import { pg } from './i18n-pages';
+import { aboutFrancs, chfColumn } from './money';
+import type { Confidence } from './state-adapter';
 
 /** extension/src/estimate.ts, EstimateView. */
 export type EstimateView =
@@ -66,8 +68,6 @@ export const text = {
   en: {
     title: 'Your estimate',
     official: 'impôts {year}',
-    estimate: 'Estimate',
-    computed: 'Computed',
     total: 'Total',
     missing: 'To compute your tax, Taxpresso first needs {what}.',
     notComputed: 'Not computed',
@@ -81,7 +81,6 @@ export const text = {
     needsOkOne:
       '1 value read from your documents still needs your OK: the figures will change if you correct it.',
     notes: 'Not in these figures',
-    incomplete: 'At least',
     lastYearTitle: 'This year and last year',
     lastYearNote:
       'Last year’s figures come from your previous declaration. They are only for comparison and never change this year’s tax.',
@@ -144,8 +143,6 @@ export const text = {
   fr: {
     title: 'Votre estimation',
     official: 'impôts {year}',
-    estimate: 'Estimation',
-    computed: 'Calculé',
     total: 'Total',
     missing: `Pour calculer votre impôt, Taxpresso a d’abord besoin de${NB}: {what}.`,
     notComputed: 'Non calculé',
@@ -156,7 +153,6 @@ export const text = {
     needsOk: `{n} montants lus dans vos documents attendent votre confirmation${NB}: les chiffres changeront si vous les corrigez.`,
     needsOkOne: `1 montant lu dans vos documents attend votre confirmation${NB}: les chiffres changeront si vous le corrigez.`,
     notes: 'Pas compris dans ces chiffres',
-    incomplete: 'Au moins',
     lastYearTitle: 'Cette année et l’an dernier',
     lastYearNote:
       'Les montants de l’an dernier viennent de votre déclaration précédente. Ils servent seulement à comparer et ne changent jamais l’impôt de cette année.',
@@ -208,8 +204,6 @@ export const text = {
   de: {
     title: 'Deine Schätzung',
     official: 'impôts {year}',
-    estimate: 'Schätzung',
-    computed: 'Berechnet',
     total: 'Total',
     missing: 'Um deine Steuern zu berechnen, braucht Taxpresso zuerst: {what}.',
     notComputed: 'Nicht berechnet',
@@ -223,7 +217,6 @@ export const text = {
     needsOkOne:
       '1 Wert aus deinen Dokumenten braucht noch dein OK: Die Zahlen ändern sich, wenn du ihn korrigierst.',
     notes: 'Nicht in diesen Zahlen',
-    incomplete: 'Mindestens',
     lastYearTitle: 'Dieses Jahr und letztes Jahr',
     lastYearNote:
       'Die Zahlen des Vorjahres stammen aus deiner letzten Steuererklärung. Sie dienen nur zum Vergleich und ändern die Steuer dieses Jahres nie.',
@@ -279,8 +272,6 @@ export const text = {
   it: {
     title: 'La tua stima',
     official: 'impôts {year}',
-    estimate: 'Stima',
-    computed: 'Calcolato',
     total: 'Totale',
     missing: 'Per calcolare le tue imposte, Taxpresso deve prima conoscere {what}.',
     notComputed: 'Non calcolato',
@@ -294,7 +285,6 @@ export const text = {
     needsOkOne:
       '1 valore letto dai tuoi documenti aspetta ancora la tua conferma: le cifre cambieranno se lo correggi.',
     notes: 'Non compreso in queste cifre',
-    incomplete: 'Almeno',
     lastYearTitle: 'Quest’anno e l’anno scorso',
     lastYearNote:
       'Le cifre dell’anno scorso vengono dalla tua dichiarazione precedente. Servono solo per il confronto e non cambiano mai l’imposta di quest’anno.',
@@ -371,29 +361,30 @@ function pair(p: { icc?: number; ifd?: number }, lang: Language): string {
   return chf(p.icc ?? p.ifd ?? null);
 }
 
-function Flags({
-  estimate,
-  needsOk,
-  lang,
-}: {
-  estimate: boolean;
-  needsOk: boolean;
-  lang: Language;
-}) {
+/** A line's amount: to the centime, or "about" to the nearest 10 francs while it is estimated. */
+function Amount({ centimes, about, lang }: { centimes: number; about: boolean; lang: Language }) {
   return (
-    <>
-      {estimate ? <span class="chip chip-estimate">{tr(lang, 'estimate')}</span> : null}
-      {needsOk ? <span class="chip chip-needs-ok">{t(lang, 'statusNeedsOk')}</span> : null}
-    </>
+    <span class="tnum">
+      {about ? `${pg(lang, 'tax.about')} ${aboutFrancs(centimes)}` : chf(centimes)}
+    </span>
   );
 }
 
 export function Estimate({
   view,
+  sure,
+  figure,
+  toConfirm,
   lang,
   cantonName,
 }: {
   view: EstimateView | undefined;
+  /** How sure the tax is, in the same three words as the number on top. */
+  sure: Confidence;
+  /** The tax as the number on top says it, while it isn't exact. */
+  figure: string;
+  /** Values read from documents that wait for an OK: what the user can act on. */
+  toConfirm: number;
   lang: Language;
   /** The canton's name in the page's language, for a preview canton's notes. */
   cantonName?: string | undefined;
@@ -420,8 +411,8 @@ export function Estimate({
           {tr(lang, 'title')}{' '}
           <span class="est-official">({tr(lang, own('official'), { year: view.taxYear })})</span>
         </h2>
-        <span class={`chip ${view.estimate ? 'chip-estimate' : 'chip-computed'}`}>
-          {tr(lang, view.estimate ? 'estimate' : 'computed')}
+        <span class={`chip ${sure === 'exact' ? 'chip-verified' : 'chip-estimate'}`}>
+          {pg(lang, `sure.${sure}`)}
         </span>
       </div>
       <div class="card est-card">
@@ -430,17 +421,21 @@ export function Estimate({
           <strong class="tnum">
             {view.total === null
               ? tr(lang, 'notComputed')
-              : `${view.complete ? '' : `${tr(lang, 'incomplete')} `}${chf(view.total)}`}
+              : sure === 'exact' && view.complete
+                ? chf(view.total)
+                : figure}
           </strong>
         </div>
+        {toConfirm ? (
+          <p class="est-note">
+            {toConfirm === 1 ? tr(lang, 'needsOkOne') : tr(lang, 'needsOk', { n: toConfirm })}
+          </p>
+        ) : null}
         <ul class="est-rows">
           {view.rows.map((r) => (
             <li key={r.id} class="est-row">
               <span class="est-label">{r.label}</span>
-              <span class="est-amount">
-                <span class="tnum">{chf(r.amount)}</span>
-                <Flags estimate={r.estimate} needsOk={r.needsOk} lang={lang} />
-              </span>
+              <Amount centimes={r.amount} about={r.estimate} lang={lang} />
             </li>
           ))}
         </ul>
@@ -474,10 +469,7 @@ export function Estimate({
                     <span class="tnum est-code">{i.code}</span> {i.label}
                     {i.who ? <span class="muted"> · {i.who}</span> : null}
                   </span>
-                  <span class="est-amount">
-                    <span class="tnum">{chf(i.amount)}</span>
-                    <Flags estimate={i.estimate} needsOk={i.needsOk} lang={lang} />
-                  </span>
+                  <Amount centimes={i.amount} about={i.estimate} lang={lang} />
                 </li>
               ))}
             </ul>
@@ -498,10 +490,10 @@ export function Estimate({
                     <span class="muted">{tr(lang, 'lastYearCol')}</span>
                     <span class="tnum">{pair(x.lastYear, lang)}</span>
                     <span class="muted">{tr(lang, 'thisYearCol')}</span>
-                    <span class="tnum">{pair(x.thisYear, lang)}</span>
-                    {x.provisional ? (
-                      <span class="chip chip-estimate">{tr(lang, 'estimate')}</span>
-                    ) : null}
+                    <span class="tnum">
+                      {x.provisional ? `${pg(lang, 'tax.about')} ` : ''}
+                      {pair(x.thisYear, lang)}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -517,11 +509,6 @@ export function Estimate({
               ))}
             </ul>
           </div>
-        ) : null}
-        {view.needsOk ? (
-          <p class="est-note">
-            {view.needsOk === 1 ? tr(lang, 'needsOkOne') : tr(lang, 'needsOk', { n: view.needsOk })}
-          </p>
         ) : null}
         {view.notes.length ? (
           <details class="est-details">

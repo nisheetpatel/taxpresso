@@ -265,7 +265,14 @@ export function TaxCard(p: PageProps): JSX.Element {
             <details class="disclosure">
               <summary>{pg(lang, 'tax.why')}</summary>
               <div class="disclosure-body">
-                <Estimate view={est} lang={lang} cantonName={state.canton?.name} />
+                <Estimate
+                  view={est}
+                  sure={c ?? 'rough'}
+                  figure={figure ? `${figure.prefix} ${figure.amount}` : ''}
+                  toConfirm={state.toConfirm}
+                  lang={lang}
+                  cantonName={state.canton?.name}
+                />
               </div>
             </details>
           ) : null}

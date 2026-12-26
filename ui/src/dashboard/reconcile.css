@@ -225,3 +225,18 @@
     width: 100%;
   }
 }
+
+/* Before the PDF is in: what to do, in order, with the button where it is needed. */
+.rc-first {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rc-first .rc-actions {
+  margin-top: 8px;
+}

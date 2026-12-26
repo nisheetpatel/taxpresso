@@ -10,7 +10,7 @@ import { fck, tf } from './i18n-final-check';
 import { pg } from './i18n-pages';
 import { SourcesLine } from './Sources';
 import type { FinalCheckItemState, FinalCheckState } from './types-final-check';
-import { Icon, Why } from './ui';
+import { Why } from './ui';
 
 /** Items settled on "Your tax": a value to OK, a document, a question, something to check. */
 const ON_YOUR_TAX = new Set([
@@ -67,9 +67,6 @@ export function FinalCheckItems({
     <div class="fc-step">
       {view.verdict === 'ready' || !item ? (
         <p class="done-line" role="status">
-          <span class="mark mark-done" aria-hidden="true">
-            <Icon.check />
-          </span>
           {pg(lang, 'step.ready')}
         </p>
       ) : (
