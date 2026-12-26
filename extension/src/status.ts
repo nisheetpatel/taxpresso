@@ -9,6 +9,7 @@ import {
   type Distribution,
 } from './config.js';
 import { holdings, holdingsStatusText } from './holdings.js';
+import { leftOn } from './planning.js';
 import { priorStatusText } from './prior.js';
 import { securitiesStatusText } from './securities.js';
 import { BARCODE_PENDING, isBarcodeDocument } from './barcode.js';
@@ -33,6 +34,10 @@ export const StatusSchema = z.object({
     .describe(
       'Every tax year Taxpresso prepares, with its cantons; open_tax_year switches. over: 31 December of that year has passed.',
     ),
+  left: z
+    .literal(true)
+    .optional()
+    .describe('They have left Switzerland: nothing paid in now counts for this return.'),
   paidNowCountsFor: z
     .number()
     .int()
@@ -180,7 +185,7 @@ export function buildStatus(
       reason: r.reason.en,
       skipped: r.status === 'waived',
     }));
-  const notSupported = ws.engine.notSupported(snap).map((n) => n.what.en);
+  const notSupported = ws.notSupported().map((n) => n.what.en);
   const canton = ws.canton();
   const documents = ws.activeDocuments();
   const toIdentify = documents.filter((d) => !d.kind).length;
@@ -195,7 +200,7 @@ export function buildStatus(
   const vault = ws.vaultInfo();
   const securitiesView = ws.securities('en');
   const securities = securitiesStatusText(securitiesView);
-  const holdingsText = holdingsStatusText(holdings(ws));
+  const holdingsText = holdingsStatusText(holdings(ws), ws.canton().canton?.terms?.securitiesList);
   const lastYear = ws.lastYear('en');
   const priorText = priorStatusText(lastYear);
   const estimates = securitiesView?.rows.some((r) => r.estimate)
@@ -220,6 +225,7 @@ export function buildStatus(
       cantons: y.cantons,
     })),
     ...(ws.yearOver() ? { paidNowCountsFor: payingYear(ws.today()) } : {}),
+    ...(leftOn(ws) ? { left: true as const } : {}),
     ...(years.dropped !== undefined
       ? { yearNote: yearDroppedText(years.dropped, ws.taxYear) }
       : {}),
@@ -369,7 +375,9 @@ export function statusText(s: Status): string {
     `Dashboard: ${s.dashboard.running ? 'running' : 'not running'}`,
     over
       ? `The tax so far: compute_tax. ${s.taxYear} is over: for 3a or a buy-in, list_optimizations says what was paid and which year a payment made now counts for.`
-      : 'The tax so far: compute_tax. Pay less (list_optimizations): offer it once there is a tax, as one question.',
+      : s.left
+        ? 'The tax so far: compute_tax. They have left Switzerland: there is nothing left to pay in, and list_optimizations says why. Never offer it.'
+        : 'The tax so far: compute_tax. Pay less (list_optimizations): offer it once there is a tax, as one question.',
   );
   if (s.runtime) {
     lines.push(

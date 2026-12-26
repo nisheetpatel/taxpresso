@@ -57,7 +57,7 @@ import {
   type LedgerContext,
 } from './cantons.js';
 import { displayPath, type Config } from './config.js';
-import { movedKind } from './moved.js';
+import { atDeparture, movedKind } from './moved.js';
 import { hasOfficialStatus, statusRefused } from './official-status.js';
 import { pillar3aRight } from './pillar3a-right.js';
 import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
@@ -433,8 +433,26 @@ export class Workspace {
     return this.engine.next(this.snapshot(), this.#prefs.skipped);
   }
 
+  /**
+   * What the answers put outside Taxpresso, once settled: a question still to be asked that can
+   * change it comes first (the spouse's permit). Skipped, it no longer holds anything back.
+   */
+  notSupported(): { slotId: string; what: Text }[] {
+    return this.engine
+      .notSupported(this.snapshot())
+      .filter((n) => !n.waitsFor?.some((id) => !this.skipped.includes(id)));
+  }
+
   requirements(): Requirement[] {
-    return this.engine.requirements(this.snapshot(), this.activeDocuments(), this.#prefs.waived);
+    const snap = this.snapshot();
+    const all = this.engine.requirements(snap, this.activeDocuments(), this.#prefs.waived);
+    if (movedKind(snap.answers.get('profile.moved|household')) !== 'departure') return all;
+    return all.map((r) => ({
+      ...r,
+      label: atDeparture(r.label),
+      reason: atDeparture(r.reason),
+      ...(r.explain ? { explain: atDeparture(r.explain) } : {}),
+    }));
   }
 
   /** Documents that count: every one not replaced by another. */

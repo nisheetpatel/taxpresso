@@ -345,14 +345,15 @@ describe('a Zurich return', () => {
     const text = texts(res);
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkauf in die Pensionskasse/);
-    expect(text).toMatch(/TOU \(taxation ordinaire ultérieure\) is Geneva’s/);
+    expect(text).toMatch(/For Zurich, taxation at source \(Quellensteuer\)/);
+    expect(text).not.toMatch(/TOU|Geneva/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure/);
+    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only/);
   });
 
   it('gives the values to type in the Zurich form’s order, in the chat and the dashboard', async () => {

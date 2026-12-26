@@ -1227,6 +1227,23 @@ describe('only what applies', () => {
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
   });
 
+  it('Pay less offers nothing to pay in once they have left Switzerland, and says why', () => {
+    const base = household();
+    const { people, roomCentimes, sources } = base.plan!.result;
+    const left = household({
+      plan: {
+        ...base.plan!,
+        result: { people, roomCentimes, assumptions: [], sources, held: 'left' },
+      },
+    });
+    expect(saveCards(props(left) as never).map((c) => c.id)).toEqual(['pillar3a']);
+    const page = textOf(expand(PayLess(props(left))));
+    expect(page).toContain(
+      'You have left Switzerland: this year’s return stops at the day you left',
+    );
+    expect(page).not.toMatch(/You can still pay in|You’d save/);
+  });
+
   it('Pay less says why there is no 3a saving, once, and what a saving needs at source', () => {
     const base = household();
     const { people, roomCentimes, sources } = base.plan!.result;

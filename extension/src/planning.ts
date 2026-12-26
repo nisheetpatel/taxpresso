@@ -27,11 +27,12 @@ import { SOURCE_TAX_FACTS, sourceTaxTariffs, TOU_FACTS, touDeadline } from '@tax
 import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS, PILLAR3A_WHO } from '@taxpresso/rules-ch';
 import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
-import { movedKind } from './moved.js';
+import { dayText } from '@taxpresso/questionnaire';
+import { departureDay, movedKind } from './moved.js';
 import { hasOfficialStatus } from './official-status.js';
 import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
 import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
-import { payingYear } from './year-over.js';
+import { lastDayOf, payingYear } from './year-over.js';
 
 type Who = 'p1' | 'p2';
 const WORK = ['salary', 'replacement_income', 'self_employment'];
@@ -250,18 +251,35 @@ export type SavingHeld =
   /** Taxed at source: TOU, which it needs, costs more than it saves. */
   | 'tou_costs_more'
   /** The household's tax isn't worked out (compute_tax says why): no tax shown, no saving shown. */
-  | 'tax_not_computed';
+  | 'tax_not_computed'
+  /** They have left Switzerland: the year's return stops at that day. */
+  | 'left';
+
+/**
+ * They have left Switzerland. The return of the year covers 1 January to that day and is due before
+ * it (ge-2025-guide-declaration-pp p. 54), and no document we have says that a payment made after
+ * it still counts: no plan is offered.
+ */
+export function leftOn(ws: Workspace): string | undefined {
+  const day = departureDay(ws.snapshot().answers);
+  return day && ws.today() > day ? day : undefined;
+}
+
+/** The last day a payment can still lower the year's tax, in words: 31 December, or the departure. */
+export const payBy = (ws: Workspace): string =>
+  dayText(departureDay(ws.snapshot().answers) ?? lastDayOf(ws.taxYear), 'en');
 
 function savingHeld(ws: Workspace): SavingHeld | undefined {
   if (ws.estimate().result?.total === null || hasOfficialStatus(ws.snapshot().answers)) {
     return 'tax_not_computed';
   }
+  if (leftOn(ws)) return 'left';
   return touNet(ws)?.costsMore ? 'tou_costs_more' : undefined;
 }
 
 /** A plan without the saving that can't be offered, and why. */
 function offered<T extends { saving?: unknown }>(ws: Workspace, plan: T): T & Held {
-  const held = plan.saving ? savingHeld(ws) : undefined;
+  const held = plan.saving || leftOn(ws) ? savingHeld(ws) : undefined;
   if (!held) return plan;
   const rest = { ...plan, held };
   delete rest.saving;
@@ -278,6 +296,11 @@ export function pillar3aView(ws: Workspace): Pillar3aResult & Held {
 
 function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
   if (ws.yearOver() || savingHeld(ws)) return undefined;
+  // Leaving this year: their return comes first, before the day they leave (./journey.ts); each
+  // plan keeps its own saving until then.
+  if (movedKind(ws.snapshot().answers.get('profile.moved|household')) === 'departure') {
+    return undefined;
+  }
   const { h } = household(ws);
   if (noTaxOf(h)) return undefined;
   const estimator = ordinaryTaxEstimator(h);
@@ -501,7 +524,7 @@ export async function decide(
     const canton = ws.canton().canton;
     if (canton && !canton.tou) {
       throw new WorkspaceError(
-        `TOU is Geneva’s procedure. For ${canton.name.en}, taxation at source and its ${canton.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet.`,
+        `Taxpresso works out this choice for Geneva only. For ${canton.name.en}, taxation at source and its ${canton.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet.`,
       );
     }
     if (!tou.applies) throw new WorkspaceError('No one in this household is taxed at source.');
@@ -710,6 +733,18 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
 }
 
 /** The chat's words for a year that is over (list_optimizations); `view`: TOU, while it is open. */
+/** They have left Switzerland: no plan, and why (list_optimizations). */
+export function leftText(ws: Workspace, day: string): string[] {
+  const paid = household(ws).h.people.filter((p) => p.paidCentimes > 0);
+  return [
+    `They left Switzerland on ${dayText(day, 'en')}. This year's tax covers 1 January to that day, and its return goes to the tax office with the departure form, before leaving (ge-2025-guide-declaration-pp p. 54). So there is nothing left to pay in to lower it: offer no 3a payment, buy-in or catch-up, and give no saving.`,
+    paid.length
+      ? `Paid into 3a before leaving: ${paid.map((p) => `${WHO[p.person]} ${chf(p.paidCentimes)}`).join('; ')}. It is in the return.`
+      : 'No payment into 3a known. If they paid in before leaving, its attestation gives the amount.',
+    'No document Taxpresso has says whether a payment made after leaving still counts: for one, they ask the tax office. A lump sum paid because they leave (pension fund or 3a) is taxed at source: not prepared.',
+  ];
+}
+
 export function yearOverText(
   v: YearOverView,
   canton?: CantonEntry,
@@ -847,9 +882,9 @@ const withheldFrom = (p: { from: string; tariff?: string }) =>
       ? 'what the user said'
       : `the ${p.tariff} tariff on the gross salary`;
 
-function lppText(lpp: LppBuyInResult, year: number, canton: CantonEntry | undefined): string[] {
+function lppText(lpp: LppBuyInResult, by: string, canton: CantonEntry | undefined): string[] {
   const term = canton?.terms?.pensionBuyIn ?? 'rachat 2e pilier';
-  const lines = ['', `Pension fund buy-in (${term}), before 31 December ${year}:`];
+  const lines = ['', `Pension fund buy-in (${term}), before ${by}:`];
   for (const p of lpp.people) {
     const cap =
       p.capacityCentimes !== undefined
@@ -1028,7 +1063,13 @@ function touNeededText(view: PlanningView): string {
   return `${rule} ${net ? '' : "Taxpresso can't compare the two taxes yet, so whether TOU pays is not known. "}Say so with every saving.`;
 }
 
-export function planningText(view: PlanningView, year: number, canton?: CantonEntry): string[] {
+/** `by`: the last day a payment can still count, in words (payBy). */
+export function planningText(
+  view: PlanningView,
+  year: number,
+  by: string,
+  canton?: CantonEntry,
+): string[] {
   const other = 'touGenevaOnly' in view ? canton : undefined;
   const assessment = 'assessment' in view ? view.assessment : undefined;
   return [
@@ -1040,13 +1081,13 @@ export function planningText(view: PlanningView, year: number, canton?: CantonEn
         ? [touNeededText(view)]
         : []),
     ...partYearText(view, other === undefined),
-    ...lppText(view.lpp, year, other),
+    ...lppText(view.lpp, by, other),
     ...catchUpText(view.catchUp, year, other),
     ...(view.tou.applies ? touText(view.tou, view.sourceTax) : []),
     ...(other
       ? [
           '',
-          `TOU (taxation ordinaire ultérieure) is Geneva’s. For ${other.name.en}, taxation at source (${other.terms?.sourceTax ?? 'impôt à la source'}) and its ${other.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet: if the user is taxed at source, say so and point to the official page.`,
+          `For ${other.name.en}, taxation at source (${other.terms?.sourceTax ?? 'impôt à la source'}) and its ${other.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet: if the user is taxed at source, say so and point to the official page.`,
         ]
       : []),
   ];

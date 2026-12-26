@@ -154,12 +154,21 @@ const INCOME_KEYS: ReadonlySet<string> = new Set([
  * figure yet" is said, and an income asked for, only in that last case.
  */
 export function stoppedReasons(ws: Workspace): Text[] | undefined {
-  if (ws.outsideCantons()) return ws.engine.notSupported(ws.snapshot()).map((n) => n.what);
+  if (ws.outsideCantons()) return ws.notSupported().map((n) => n.what);
   const r = ws.estimate().result;
   if (!r || r.total !== null || !r.unsupported.length) return undefined;
-  const given = ws
-    .countedFacts()
-    .some((f) => INCOME_KEYS.has(f.key) && typeof f.value === 'number' && f.value > 0);
+  const { people, answers } = ws.snapshot();
+  const given =
+    ws
+      .countedFacts()
+      .some((f) => INCOME_KEYS.has(f.key) && typeof f.value === 'number' && f.value > 0) ||
+    // Nobody has a job, a pension or benefits, and what their savings bring in is known: there is
+    // no other income to ask for (the tax shield, LIPP art. 60, stops many of them).
+    (hasFigures(ws) &&
+      people.every((p) => {
+        const sources = answers.get(`profile.income_sources|${p}`);
+        return Array.isArray(sources) && sources.length === 0;
+      }));
   return given ? r.unsupported : undefined;
 }
 
@@ -181,7 +190,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const { e, view, result: r } = current(ws);
   const { missing, notes } = e;
   const tag = view?.preview ? { canton: view.canton } : {};
-  const notSupported = ws.engine.notSupported(ws.snapshot()).map((n) => n.what.en);
+  const notSupported = ws.notSupported().map((n) => n.what.en);
   if (!r || !view) {
     if (ws.outsideCantons()) {
       return {
@@ -396,9 +405,7 @@ export function estimateView(ws: Workspace, lang: UiLang) {
       computed: false as const,
       missing: e.missing.map((m) => say(m, l)),
       // Another canton, answered: not worked out for them, rather than "add an income".
-      ...(ws.outsideCantons()
-        ? { stopped: ws.engine.notSupported(ws.snapshot()).map((n) => say(n.what, l)) }
-        : {}),
+      ...(ws.outsideCantons() ? { stopped: ws.notSupported().map((n) => say(n.what, l)) } : {}),
     };
   }
   const icc = r.icc;

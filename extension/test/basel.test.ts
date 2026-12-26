@@ -408,7 +408,9 @@ describe('a Basel-Stadt return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Basel-Stadt/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Basel-Stadt/,
+    );
   });
 
   it('shows no saving until the work rate and the commune are known (fail closed)', async () => {

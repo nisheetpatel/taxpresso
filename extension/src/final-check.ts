@@ -369,8 +369,9 @@ function shared(
 ) {
   return {
     taxYear: ws.engine.taxYear,
+    today: ws.today(),
     couple: snap.people.length > 1,
-    notSupported: ws.engine.notSupported(snap).map((n) => n.what),
+    notSupported: ws.notSupported().map((n) => n.what),
     questionsOpen: snap.slots.filter((s) => s.value === undefined).length,
     documents: {
       toRead: read.filter((d) => d.kind).length,

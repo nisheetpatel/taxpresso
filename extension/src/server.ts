@@ -18,7 +18,10 @@ import { registerParityTools } from './parity-tools.js';
 import { pillar3aRightText } from './pillar3a-right.js';
 import {
   cantonAssumptionText,
+  leftOn,
+  leftText,
   noSavingText,
+  payBy,
   pillar3aView,
   decide,
   DecisionInput,
@@ -388,15 +391,15 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         await ws.ready();
         // What follows from the answers (taxed at source, from the permit): new consequences of
         // this answer are said with it.
-        const derivedBefore = new Set(ws.engine.notSupported(ws.snapshot()).map((n) => n.slotId));
+        const derivedBefore = new Set(ws.notSupported().map((n) => n.slotId));
         const { added } = await ws.answer(id, value, 'chat');
         const snap = ws.snapshot();
         const slot = snap.slots.find((s) => s.id === id);
         const saved = slot ? ws.engine.describe(slot, 'en') : String(value);
         const newlyMissing = added.filter((r) => r.status === 'missing').map((r) => r.label.en);
         const derivedIds = new Set(snap.derived.map((s) => s.id));
-        const notSupported = ws.engine
-          .notSupported(snap)
+        const notSupported = ws
+          .notSupported()
           .filter(
             (n) => n.slotId === id || (derivedIds.has(n.slotId) && !derivedBefore.has(n.slotId)),
           )
@@ -598,12 +601,20 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           },
         };
       }
+      // They have left Switzerland: the year's return stops there (./planning.ts).
+      const left = leftOn(ws);
+      if (left) {
+        return {
+          content: [{ type: 'text', text: leftText(ws, left).join('\n') }],
+          structuredContent: { pillar3a: {}, lppBuyIn: {}, pillar3aCatchUp: {}, tou: {} },
+        };
+      }
       const plan = pillar3aView(ws);
       const planning = view!;
       const canton = ws.canton().canton;
       // What was paid: this year's 3a attestations where there are some, else what the user said.
       const attested = ws.planHousehold().paidFromDocuments;
-      const notSupported = ws.engine.notSupported(ws.snapshot()).map((n) => n.what.en);
+      const notSupported = ws.notSupported().map((n) => n.what.en);
       const lines = [
         // What isn't supported comes first: the tax leaves it out, and so does every saving.
         ...(notSupported.length
@@ -611,7 +622,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
               `Not supported yet, so left out of every figure below: ${notSupported.join('; ')}. Say it before any saving.`,
             ]
           : []),
-        `Before 31 December ${ws.taxYear}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
+        `Before ${payBy(ws)}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
       ];
       for (const p of plan.people) {
         if (p.no3a) continue;
@@ -635,8 +646,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         const net = 'touNet' in planning ? planning.touNet : undefined;
         lines.push(
           net && net.paidCentimes < 0
-            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by 31 December (see "Taxed at source" below). Say it is an estimate.`
-            : `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
+            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
+            : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
         if (ws.estimate().result?.ceiling?.length) {
           lines.push(
@@ -687,7 +698,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         `Facts with sources: only payments made in ${ws.taxYear} count (${PILLAR3A_2026_FACTS.paidInYearOnly}); payouts are taxed (${PILLAR3A_2026_FACTS.payoutsTaxable}); missed years since 2025 can be made up from 2026, under conditions (${PILLAR3A_2026_FACTS.catchUpFrom2026}).`,
         "Don't recommend specific 3a providers or investments.",
         // Another canton than those Taxpresso prepares: only what the federal law says above.
-        ...(ws.outsideCantons() ? [] : planningText(planning, ws.taxYear, canton)),
+        ...(ws.outsideCantons() ? [] : planningText(planning, ws.taxYear, payBy(ws), canton)),
       );
       return {
         content: [{ type: 'text', text: lines.join('\n') }],

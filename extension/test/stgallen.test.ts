@@ -494,7 +494,9 @@ describe('a St. Gallen return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For St\. Gallen/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For St\. Gallen/,
+    );
   });
 
   it('gives the values to type form by form, in the chat and the dashboard', async () => {

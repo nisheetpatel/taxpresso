@@ -88,6 +88,10 @@ function holds(
   });
 }
 
+/** What the person says first: their own words, when the catalogue has them. */
+const said = (a: unknown): string =>
+  typeof a === 'object' && a !== null && 'says' in a ? String(a.says) : String(a);
+
 const outsideGeneva = (p: Person) => p.canton !== 'GE';
 
 describe('the catalogue', () => {
@@ -136,19 +140,10 @@ holds('nobody is asked a question that can’t apply to them', (w) => {
   return undefined;
 });
 
-holds(
-  'what a question calls not supported stays so to the end',
-  (w) =>
-    w.notSupported.length === 0
-      ? w.asked.find((a) => /^Not supported yet:/m.test(a.reply.split('\nNext question:')[0]!))?.id
-      : undefined,
-  {
-    broken: {
-      by: ['bs-mixed-couple'],
-      because:
-        'tax at source is called not supported before the spouse’s permit is known; a Swiss spouse settles it',
-    },
-  },
+holds('what a question calls not supported stays so to the end', (w) =>
+  w.notSupported.length === 0
+    ? w.asked.find((a) => /^Not supported yet:/m.test(a.reply.split('\nNext question:')[0]!))?.id
+    : undefined,
 );
 
 // --- What isn't supported is said wherever a figure is -----------------------------------------
@@ -213,11 +208,6 @@ holds(
   },
   {
     of: outsideGeneva,
-    broken: {
-      by: ['zh-two-incomes-crypto', 'zg-high-earner-crypto'],
-      because:
-        'an unsupported canton falls back to the City of Geneva and GeTax; the securities line is Geneva’s',
-    },
   },
 );
 
@@ -226,10 +216,6 @@ holds(
   (w) => /TOU \(taxation ordinaire ultérieure\) is Geneva’s/.exec(w.optimizations)?.[0],
   {
     of: (p) => p.canton === 'VD',
-    broken: {
-      by: ['vd-four-children', 'vd-owner', 'vd-phd-student', 'vd-widow-still-working'],
-      because: 'one sentence says TOU is Geneva’s and then names Vaud’s TOU',
-    },
   },
 );
 
@@ -308,13 +294,41 @@ holds(
   { of: (p) => ['ge-un-official', 'ge-un-spouse', 'be-embassy-driver'].includes(p.id) },
 );
 
+// --- The right day -----------------------------------------------------------------------------
+
+holds(
+  'someone who has left Switzerland is told their return was due before, and nothing to pay in',
+  (w) => {
+    if (!/^Facts: .*at least 15 days before leaving/m.test(w.status))
+      return 'no word of the return';
+    if (/31 December/.test(w.next.text + line(w.status, 'Still missing'))) return w.next.text;
+    return showsSaving(w) || /room left/.test(w.optimizations) ? w.optimizations : undefined;
+  },
+  { of: (p) => p.canton === 'GE' && p.answers['moved'] === 'leaving_switzerland' },
+);
+
+holds(
+  'someone who hasn’t filed last year’s return is told the date it was due',
+  (w) =>
+    /^Facts: .*Your 2025 return was due by 31 March 2026/m.test(w.status) ? undefined : w.status,
+  { of: (p) => p.year === 2025 },
+);
+
+holds(
+  'a commune is found by the name people give it',
+  (w) => w.asked.find((a) => a.id === 'commune' && a.refused)?.refused,
+  { of: (p) => ['Bienne', 'Yverdon', 'Rapperswil', 'Wil'].includes(said(p.answers['commune'])) },
+);
+
+holds(
+  'when the tax shield stops the cantonal tax, it is said, and no income is asked for',
+  (w) => (w.next.id === 'stopped' && /tax shield/.test(w.next.text) ? undefined : w.next.text),
+  { of: (p) => p.id === 'ge-asset-rich-no-income' },
+);
+
 // --- Known gaps with no rule to check yet ------------------------------------------------------
 
 describe('still to build', () => {
-  it.todo(
-    'someone leaving Switzerland is told their return is due before they leave, not in January',
-  );
-  it.todo('someone who hasn’t filed last year’s return is told the date it was due');
   it.todo('someone who lives abroad and works here can say so, a G permit included');
   it.todo('someone whose spouse died during the year is asked about it outside Ticino');
 });

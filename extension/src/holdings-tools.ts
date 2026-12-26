@@ -73,7 +73,7 @@ export function registerHoldingTools(server: McpServer, given: Workspace | TaxYe
       await ws.ready();
       const etat = holdings(ws);
       const summary =
-        holdingsStatusText(etat) ??
+        holdingsStatusText(etat, ws.canton().canton?.terms?.securitiesList) ??
         'The securities list is empty: no accounts, securities or other wealth yet.';
       const text = [summary];
       for (const section of ['accounts', 'securities', 'statements'] as const) {
@@ -183,7 +183,7 @@ export function registerHoldingTools(server: McpServer, given: Workspace | TaxYe
       const ws = years.current;
       try {
         const saved = await saveHolding(ws, args, 'chat');
-        const summary = holdingsStatusText(holdings(ws));
+        const summary = holdingsStatusText(holdings(ws), ws.canton().canton?.terms?.securitiesList);
         return {
           content: [
             {

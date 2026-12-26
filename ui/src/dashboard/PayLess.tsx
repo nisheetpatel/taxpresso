@@ -77,6 +77,16 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const noTax = result.assumptions
     .map((a) => `assume.${a}`)
     .find((k): k is MessageKey => k.endsWith('_no_tax') && isMessageKey(k));
+  if (result.held === 'left') {
+    return (
+      <section class="card save-card" aria-labelledby="p3a-title">
+        <div class="save-head">
+          <h2 id="p3a-title">{pg(lang, 'p3a.title')}</h2>
+        </div>
+        <p class="muted">{th(lang, 'left')}</p>
+      </section>
+    );
+  }
   // The reason there is no saving is on the card already: not again under "How it works".
   const how = assumptionList(
     lang,
@@ -322,29 +332,31 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
       saving: state.plan.result.saving?.totalCentimes ?? 0,
       el: <Pillar3aCard p={p} />,
     },
-    {
-      id: 'lpp',
-      saving: planning.lpp.saving?.totalCentimes ?? 0,
-      el: (
-        <PlanCard
-          p={p}
-          id="lpp"
-          title={pg(lang, 'lpp.title')}
-          lead={pg(lang, 'lpp.lead')}
-          saving={heldByTou(planning) ? undefined : planning.lpp.saving?.totalCentimes}
-          counted={parts.includes('lpp_buyin')}
-        >
-          <>
-            <PlanQuestions p={p} id="lpp_buyin" />
-            <LppCard state={state} lang={lang} act={act} />
-            <button type="button" class="ghost" onClick={() => p.add()}>
-              {pg(lang, 'lpp.add')}
-            </button>
-          </>
-        </PlanCard>
-      ),
-    },
   ];
+  // They have left Switzerland: nothing to pay in anymore, the first card says it.
+  if (state.plan.result.held === 'left') return cards;
+  cards.push({
+    id: 'lpp',
+    saving: planning.lpp.saving?.totalCentimes ?? 0,
+    el: (
+      <PlanCard
+        p={p}
+        id="lpp"
+        title={pg(lang, 'lpp.title')}
+        lead={pg(lang, 'lpp.lead')}
+        saving={heldByTou(planning) ? undefined : planning.lpp.saving?.totalCentimes}
+        counted={parts.includes('lpp_buyin')}
+      >
+        <>
+          <PlanQuestions p={p} id="lpp_buyin" />
+          <LppCard state={state} lang={lang} act={act} />
+          <button type="button" class="ghost" onClick={() => p.add()}>
+            {pg(lang, 'lpp.add')}
+          </button>
+        </>
+      </PlanCard>
+    ),
+  });
   if (planning.catchUp.people.some((r) => r.status !== 'no_gap' && r.status !== 'not_allowed')) {
     cards.push({
       id: 'catchup',

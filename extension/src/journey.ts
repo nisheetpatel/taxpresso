@@ -7,7 +7,9 @@ import { SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
 import { officialLinks, SOURCE_TAX_FACTS } from '@taxpresso/rules-ge';
 import { abroadFacts, abroadHint, ownsPropertyAbroad } from './abroad.js';
 import { propertyFacts, propertyHint, propertyReadingHint } from './property.js';
+import { movedKind } from './moved.js';
 import { partYearFacts, partYearHint } from './part-year.js';
+import { returnDueFacts } from './return-due.js';
 import { cantonNames, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
@@ -116,7 +118,9 @@ export interface Fact {
     | 'source_tax'
     | 'abroad'
     | 'property'
-    | 'part_year';
+    | 'part_year'
+    /** When the return of a year that is over is, or was, due (./return-due.ts). */
+    | 'return_due';
   /** Who it is about in a couple: you, your spouse or partner, or both of you. */
   who?: 'p1' | 'p2' | 'both';
   vars: Vars;
@@ -388,7 +392,7 @@ export function journey(ws: Workspace): Journey {
   const open = snap.slots.filter((s) => s.value === undefined && waitedFor(s)).length;
   const canton = ws.canton();
   const vault = ws.vaultInfo();
-  const notSupported = ws.engine.notSupported(snap);
+  const notSupported = ws.notSupported();
   const requirements = ws.requirements();
   const missing = requirements.filter((r) => r.status === 'missing' && !r.optional);
   const documents = ws.activeDocuments();
@@ -410,6 +414,9 @@ export function journey(ws: Workspace): Journey {
   );
   const assessment = ws.assessments().find((a) => thisYear.has(a.docId) && a.deadlines.length);
   const yearEnded = ws.yearOver();
+  // Leaving Switzerland: this year's return is due before they leave, so its documents are too.
+  const leaving = movedKind(snap.answers.get('profile.moved|household')) === 'departure';
+  const documentsDue = yearEnded || leaving;
   const lastYearIn =
     ws.lastYear('en') !== undefined ||
     documents.some((d) => d.kind === 'prior_declaration' || d.kind === 'tax_assessment');
@@ -463,7 +470,7 @@ export function journey(ws: Workspace): Journey {
     if (checks > 0) return { id: 'checks', vars: { n: checks } };
     if (toIdentify > 0) return { id: 'identify', vars: { n: toIdentify } };
     if (assessment) return { id: 'assessment', vars: {} };
-    if (missing.length && yearEnded) return { id: 'documents', vars: { n: missing.length } };
+    if (missing.length && documentsDue) return { id: 'documents', vars: { n: missing.length } };
     if (stopped && !documentsIn) return { id: 'stopped', vars: { why, n: missing.length } };
     if (!stopped && !figures && ws.estimate().result) return { id: 'income', vars: {} };
     if (savings) return { id: 'save', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } };
@@ -498,7 +505,7 @@ export function journey(ws: Workspace): Journey {
                 : missing.length > 0
                   ? {
                       id: 'documents',
-                      status: yearEnded ? 'missing' : 'later',
+                      status: documentsDue ? 'missing' : 'later',
                       vars: { n: missing.length, year: ws.taxYear },
                     }
                   : documents.length
@@ -561,6 +568,7 @@ export function journey(ws: Workspace): Journey {
       uniqueFacts([
         // A year of arrival or departure first: it frames every other figure (./part-year.ts).
         ...partYearFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
+        ...returnDueFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
         ...sourceTaxFacts(ws),
         ...touFacts(ws, planning),
         ...abroadFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
@@ -818,11 +826,11 @@ const FACT_TEXT: Record<Fact['id'], (f: Fact) => string> = {
   tou_chosen_decline: () => 'The user chose no TOU this year: the tax withheld at source is final.',
   tou_passed: (f) => `The TOU deadline (${f.vars.date}) has passed.`,
   tou_mixed: () => 'Only one of the couple is taxed at source: no TOU comparison; suggest the AFC.',
-  tou_geneva_only: () =>
-    'Taxed at source in a canton other than Geneva: not supported yet (TOU is Geneva’s).',
+  tou_geneva_only: () => 'Taxed at source in a canton other than Geneva: not supported yet.',
   source_tax: said,
   abroad: said,
   part_year: said,
+  return_due: said,
   property: said,
 };
 

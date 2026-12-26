@@ -231,7 +231,10 @@ describe('the canton question', () => {
     // says the plain fact (a B permit); that a salary is then taxed at source follows from it.
     await call('answer_question', { id: 'income_sources:p1', value: ['salary'] });
     await call('answer_question', { id: 'employers:p1', value: 1 });
-    const source = await call('answer_question', { id: 'residence:p1', value: 'permit_other' });
+    // Married: a Swiss or C permit spouse would settle it, so nothing is said before that answer.
+    const first = await call('answer_question', { id: 'residence:p1', value: 'permit_other' });
+    expect(text(first)).not.toMatch(/Not supported yet/);
+    const source = await call('answer_question', { id: 'residence:p2', value: 'permit_other' });
     expect(text(source)).toMatch(/Not supported yet: Tax at source in Zurich .*ZHprivateTax/);
     expect((await call('next_questions')).structuredContent).not.toMatchObject({
       questions: [{ id: 'taxed_at_source:p1' }],

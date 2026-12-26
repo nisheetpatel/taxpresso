@@ -349,7 +349,7 @@ export function dashboardState(
     // Pension fund buy-in, 3a catch-up and TOU (SPEC.md section 8, groups B and C): ./planning.ts.
     // After 31 December only while TOU is still open, without a saving nobody can get anymore.
     planning: planningView(ws),
-    notSupported: ws.engine.notSupported(snap).map((n) => say(n.what, lang)),
+    notSupported: ws.notSupported().map((n) => say(n.what, lang)),
     securities: ws.securities(content) ?? null,
     // The tax from the rules engine (./estimate.ts).
     estimate: estimateView(ws, lang),

@@ -430,7 +430,7 @@ describe('an Aargau return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Aargau/);
+    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only\. For Aargau/);
   });
 
   it('gives the values to type, with the codes to check against the form or eTAX AARGAU', async () => {

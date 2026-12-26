@@ -388,7 +388,9 @@ describe('a Basel-Landschaft return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Basel-Landschaft/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Basel-Landschaft/,
+    );
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

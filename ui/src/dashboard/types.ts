@@ -249,7 +249,7 @@ export interface State extends DocumentsState, PagesFields {
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
       /** Why a saving isn't offered (./types-planning.ts, LppPlan). */
-      held?: 'tou_costs_more' | 'tax_not_computed';
+      held?: 'tou_costs_more' | 'tax_not_computed' | 'left';
       assumptions: string[];
       sources: string[];
     };
