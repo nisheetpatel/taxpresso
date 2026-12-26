@@ -6065,4 +6065,217 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Arbeit nach dem Referenzalter',
     'Lavoro dopo l’età di riferimento',
   ],
+  // The Valais return (packages/filing-vs, ./form-map.ts).
+  'Pensions and daily allowances': ['Renten und Taggelder', 'Rendite e indennità giornaliere'],
+  'The home you own and live in (to codes 1110 and 2920)': [
+    'Dein Eigenheim, in dem du wohnst (zu Codes 1110 und 2920)',
+    'L’abitazione di tua proprietà in cui vivi (ai codici 1110 e 2920)',
+  ],
+  'The securities list: the accounts and securities, their income and value (to codes 1210 and 3200)':
+    [
+      'Das Wertschriftenverzeichnis: Konten und Wertschriften, Ertrag und Wert (zu Codes 1210 und 3200)',
+      'L’elenco dei titoli: conti e titoli, reddito e valore (ai codici 1210 e 3200)',
+    ],
+  'The debts and their interest (to codes 3800, 1720 and 3600)': [
+    'Die Schulden und ihre Zinsen (zu Codes 3800, 1720 und 3600)',
+    'I debiti e i loro interessi (ai codici 3800, 1720 e 3600)',
+  ],
+  'Salaries and professional costs': ['Löhne und Berufskosten', 'Salari e spese professionali'],
+  'Net salaries': ['Nettolöhne', 'Salari netti'],
+  'Farming, and family allowances of the self-employed': [
+    'Landwirtschaft und Familienzulagen der Selbständigen',
+    'Agricoltura, e assegni familiari degli indipendenti',
+  ],
+  'Side jobs': ['Nebenerwerb', 'Attività accessorie'],
+  'Personal deductions of the cantonal and communal tax': [
+    'Persönliche Abzüge der Kantons- und Gemeindesteuer',
+    'Deduzioni personali dell’imposta cantonale e comunale',
+  ],
+  Assets: ['Vermögenswerte', 'Attivi'],
+  'Debts and the wealth allowance': [
+    'Schulden und Vermögensfreibetrag',
+    'Debiti e franchigia sulla sostanza',
+  ],
+  'Pension fund, pillar 3a and other pensions, total (to code 610)': [
+    'Renten der Pensionskasse, der Säule 3a und andere Renten, Total (zu Code 610)',
+    'Rendite della cassa pensione, del pilastro 3a e altre rendite, totale (al codice 610)',
+  ],
+  'Pension fund, pillar 3a and other pensions, total (to code 610a)': [
+    'Renten der Pensionskasse, der Säule 3a und andere Renten, Total (zu Code 610a)',
+    'Rendite della cassa pensione, del pilastro 3a e altre rendite, totale (al codice 610a)',
+  ],
+  'Daily allowances and loss-of-earnings benefits, total (to code 720)': [
+    'Taggelder und Erwerbsausfallentschädigungen, Total (zu Code 720)',
+    'Indennità giornaliere e per perdita di guadagno, totale (al codice 720)',
+  ],
+  'Daily allowances and loss-of-earnings benefits, total (to code 720a)': [
+    'Taggelder und Erwerbsausfallentschädigungen, Total (zu Code 720a)',
+    'Indennità giornaliere e per perdita di guadagno, totale (al codice 720a)',
+  ],
+  'The rental value of your home': [
+    'Der Eigenmietwert deines Zuhauses',
+    'Il valore locativo della tua abitazione',
+  ],
+  'Upkeep of your home, the flat deduction': [
+    'Unterhalt deines Zuhauses, der Pauschalabzug',
+    'Manutenzione della tua abitazione, la deduzione forfettaria',
+  ],
+  'Upkeep of your home, the actual costs, listed on the back': [
+    'Unterhalt deines Zuhauses, die effektiven Kosten, auf der Rückseite aufgelistet',
+    'Manutenzione della tua abitazione, i costi effettivi, elencati sul retro',
+  ],
+  'Net income from property (to code 1110)': [
+    'Nettoertrag aus Liegenschaften (zu Code 1110)',
+    'Reddito netto degli immobili (al codice 1110)',
+  ],
+  'Value on 31 December of the accounts and securities, total (to code 3200)': [
+    'Wert der Konten und Wertschriften am 31. Dezember, Total (zu Code 3200)',
+    'Valore di conti e titoli al 31 dicembre, totale (al codice 3200)',
+  ],
+  'Gross income of the accounts and securities, total (to code 1210)': [
+    'Bruttoertrag der Konten und Wertschriften, Total (zu Code 1210)',
+    'Reddito lordo di conti e titoli, totale (al codice 1210)',
+  ],
+  'Costs of keeping securities, total (to code 1800)': [
+    'Kosten der Wertschriftenverwaltung, Total (zu Code 1800)',
+    'Spese di gestione dei titoli, totale (al codice 1800)',
+  ],
+  'Private debts on 31 December, total (to code 3800)': [
+    'Private Schulden am 31. Dezember, Total (zu Code 3800)',
+    'Debiti privati al 31 dicembre, totale (al codice 3800)',
+  ],
+  'Interest on private debts, total (to code 1720)': [
+    'Zinsen auf privaten Schulden, Total (zu Code 1720)',
+    'Interessi sui debiti privati, totale (al codice 1720)',
+  ],
+  'The debts of your business on 31 December, total (to code 3600)': [
+    'Die Schulden deines Geschäfts am 31. Dezember, Total (zu Code 3600)',
+    'I debiti della tua attività al 31 dicembre, totale (al codice 3600)',
+  ],
+  'Net salaries, total (to code 310)': [
+    'Nettolöhne, Total (zu Code 310)',
+    'Salari netti, totale (al codice 310)',
+  ],
+  'Net salaries, total (to code 310a)': [
+    'Nettolöhne, Total (zu Code 310a)',
+    'Salari netti, totale (al codice 310a)',
+  ],
+  'Shift work': ['Schichtarbeit', 'Lavoro a turni'],
+  'Staying near work during the week': [
+    'Wochenaufenthalt am Arbeitsort',
+    'Soggiorno settimanale vicino al lavoro',
+  ],
+  'Other professional costs: the flat amount or the actual costs': [
+    'Übrige Berufskosten: die Pauschale oder die effektiven Kosten',
+    'Altre spese professionali: il forfait o i costi effettivi',
+  ],
+  'Other costs, stated': ['Andere Kosten, mit Bezeichnung', 'Altre spese, da precisare'],
+  'Professional costs, total (to code 1910)': [
+    'Berufskosten, Total (zu Code 1910)',
+    'Spese professionali, totale (al codice 1910)',
+  ],
+  'Professional costs, total (to code 1920)': [
+    'Berufskosten, Total (zu Code 1920)',
+    'Spese professionali, totale (al codice 1920)',
+  ],
+  'Your business’s net result, from its accounts; a loss is below zero': [
+    'Das Nettoergebnis deines Geschäfts, aus seinem Abschluss; ein Verlust ist unter null',
+    'Il risultato netto della tua attività, dai suoi conti; una perdita è sotto zero',
+  ],
+  'Income from securities held in your business': [
+    'Ertrag der Wertschriften in deinem Geschäft',
+    'Reddito dei titoli della tua attività',
+  ],
+  'Income from your business: 100 less 110 to 130': [
+    'Einkommen aus deinem Geschäft: 100 abzüglich 110 bis 130',
+    'Reddito della tua attività: 100 meno 110 a 130',
+  ],
+  'Main employment, net salary, from annex 5 (salary certificate, box 11)': [
+    'Haupterwerb, Nettolohn, aus Anhang 5 (Lohnausweis, Ziffer 11)',
+    'Attività principale, salario netto, dall’allegato 5 (certificato di salario, cifra 11)',
+  ],
+  'A side business’s earnings': [
+    'Verdienst aus einem selbständigen Nebenerwerb',
+    'Guadagni di un’attività accessoria indipendente',
+  ],
+  'Pension fund, pillar 3a and other pensions, from annex 1': [
+    'Renten der Pensionskasse, der Säule 3a und andere Renten, aus Anhang 1',
+    'Rendite della cassa pensione, del pilastro 3a e altre rendite, dall’allegato 1',
+  ],
+  'Daily allowances and loss-of-earnings benefits, from annex 1': [
+    'Taggelder und Erwerbsausfallentschädigungen, aus Anhang 1',
+    'Indennità giornaliere e per perdita di guadagno, dall’allegato 1',
+  ],
+  'Other benefits': ['Andere Leistungen', 'Altre prestazioni'],
+  'Income from work and pensions, total': [
+    'Einkommen aus Arbeit und Renten, Total',
+    'Redditi da lavoro e rendite, totale',
+  ],
+  'Net income from property, from annex 2': [
+    'Nettoertrag aus Liegenschaften, aus Anhang 2',
+    'Reddito netto degli immobili, dall’allegato 2',
+  ],
+  'Property in another canton': [
+    'Liegenschaften in einem anderen Kanton',
+    'Immobili in un altro Cantone',
+  ],
+  'Property abroad': ['Liegenschaften im Ausland', 'Immobili all’estero'],
+  'Income from accounts and securities, from annex 3': [
+    'Ertrag aus Konten und Wertschriften, aus Anhang 3',
+    'Reddito da conti e titoli, dall’allegato 3',
+  ],
+  'Lottery winnings': ['Lotteriegewinne', 'Vincite alla lotteria'],
+  'Interest on farm debts': [
+    'Zinsen auf landwirtschaftlichen Schulden',
+    'Interessi sui debiti agricoli',
+  ],
+  'Private debt interest, from annex 4': [
+    'Private Schuldzinsen, aus Anhang 4',
+    'Interessi passivi privati, dall’allegato 4',
+  ],
+  'Costs of keeping securities, from annex 3': [
+    'Kosten der Wertschriftenverwaltung, aus Anhang 3',
+    'Spese di gestione dei titoli, dall’allegato 3',
+  ],
+  'Professional costs, from annex 5': [
+    'Berufskosten, aus Anhang 5',
+    'Spese professionali, dall’allegato 5',
+  ],
+  'Other deductions, stated': ['Andere Abzüge, mit Bezeichnung', 'Altre deduzioni, da precisare'],
+  'Boarding costs of a pupil or student': [
+    'Internats- oder Wohnkosten eines Schülers oder einer Studentin',
+    'Spese di internato o alloggio di un allievo o studente',
+  ],
+  'Older pensions taxed in part': [
+    'Ältere, nur teilweise besteuerte Renten',
+    'Vecchie rendite tassate in parte',
+  ],
+  'Income taxed outside Valais': [
+    'Ausserhalb des Wallis besteuertes Einkommen',
+    'Reddito tassato fuori dal Vallese',
+  ],
+  'Net taxable income: 2400 less 2510 to 2590': [
+    'Steuerbares Nettoeinkommen: 2400 abzüglich 2510 bis 2590',
+    'Reddito netto imponibile: 2400 meno 2510 a 2590',
+  ],
+  'Other private property': ['Andere private Liegenschaften', 'Altri immobili privati'],
+  Livestock: ['Viehbestand', 'Bestiame'],
+  'Accounts and securities, from annex 3': [
+    'Konten und Wertschriften, aus Anhang 3',
+    'Conti e titoli, dall’allegato 3',
+  ],
+  'Farm debts': ['Landwirtschaftliche Schulden', 'Debiti agricoli'],
+  'Private debts, from annex 4': [
+    'Private Schulden, aus Anhang 4',
+    'Debiti privati, dall’allegato 4',
+  ],
+  'Debts and the wealth allowance, total': [
+    'Schulden und Vermögensfreibetrag, Total',
+    'Debiti e franchigia sulla sostanza, totale',
+  ],
+  'Net taxable wealth: 3500 less 4000': [
+    'Steuerbares Nettovermögen: 3500 abzüglich 4000',
+    'Sostanza netta imponibile: 3500 meno 4000',
+  ],
+  'Wealth outside Valais': ['Vermögen ausserhalb des Wallis', 'Sostanza fuori dal Vallese'],
 };

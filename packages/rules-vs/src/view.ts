@@ -1,9 +1,9 @@
 // How a Valais result reads (packages/rules-ch, view.ts): the cantonal and communal tax (impôts
-// cantonal et communal: each its own scale, the commune's indexed as the commune's and times its
-// coefficient, the church tax of the few communes that levy one, and the commune's personal tax) and the federal tax the authority derives from the
-// same return, with the official French terms of the Valais return. Valais is bilingual: the taxes'
-// names are in German too. The extension's generic views (compute_tax, the estimate card, the final
-// check, the plans) read it; nothing is computed here.
+// cantonal et communal: each its own scale, the commune's as the commune indexes it, times its
+// coefficient, with the church tax of the few communes that levy one and the commune's personal tax)
+// and the federal tax the authority derives from the same return, with the official French terms of
+// the Valais return. Valais is bilingual: the taxes' names are in German too. The extension's generic
+// views (compute_tax, the estimate card, the final check, the plans) read it; nothing is computed here.
 import {
   chf,
   lumpSumView,
