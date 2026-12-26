@@ -152,6 +152,8 @@ export interface Journey {
   }[];
   /** At least one income or wealth figure: only then is there a tax to show. */
   hasFigures: boolean;
+  /** An income is in, also while the tax waits for another answer (the commune). */
+  incomeGiven?: boolean;
   /** All the plans before 31 December together, or null. */
   savings: {
     /** Net of what TOU costs more, when the saving needs TOU (touCostCentimes). */

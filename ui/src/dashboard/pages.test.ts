@@ -901,6 +901,30 @@ describe('the number', () => {
     expect(textOf(strip)).toContain('Not worked out for your situation yet');
   });
 
+  it('with an income and no commune yet, asks for the commune, never for the income again', () => {
+    const base = household();
+    const state = household({
+      estimate: {
+        ...base.estimate!,
+        computed: false,
+        total: null,
+        missing: ['your commune on 31 December'],
+      },
+      journey: {
+        ...base.journey,
+        hasFigures: false,
+        incomeGiven: true,
+        savings: null,
+        stages: [],
+      },
+      confidence: null,
+    });
+    const card = expand(TaxCard(props(state)));
+    expect(textOf(card)).toContain('Taxpresso first needs your commune on 31 December.');
+    expect(textOf(card)).not.toMatch(/income/i);
+    expect(button(card, 'Add it')).toBeTruthy();
+  });
+
   it('with one answer missing, says so and shows the question right there', () => {
     const base = household();
     const state = household({

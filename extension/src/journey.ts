@@ -165,6 +165,8 @@ export interface Journey {
   about: Fact[];
   /** At least one income or wealth figure: only then is there a tax to show. */
   hasFigures: boolean;
+  /** An income is in, also while the tax waits for another answer (the commune). */
+  incomeGiven: boolean;
   /** What Taxpresso can work out for "before 31 December", all plans together. */
   savings: SavingsTotal | null;
   /** The TOU card in "Ways to save": only when there is a real choice. */
@@ -480,6 +482,7 @@ export function journey(ws: Workspace): Journey {
     ws.lastYear('en') !== undefined ||
     documents.some((d) => d.kind === 'prior_declaration' || d.kind === 'tax_assessment');
   const figures = hasFigures(ws);
+  const incomeGiven = ws.incomeGiven();
   // The income is given and the tax still can't be worked out: what stops it, never "no income".
   const stopped = stoppedReasons(ws);
   const why = stopped?.map((x) => x.en).join(' ') ?? '';
@@ -608,7 +611,8 @@ export function journey(ws: Workspace): Journey {
         : stopped
           ? // One more answer and it shows, while the question is still open.
             { id: 'tax', status: open > 0 && asksOnly(stopped) ? 'asks' : 'stopped', vars: {} }
-          : { id: 'tax', status: 'waiting', vars: {} };
+          : // Without an income figure it waits for one; with one, for the answers still open.
+            { id: 'tax', status: incomeGiven && open > 0 ? 'asks' : 'waiting', vars: {} };
   const saveStage: StageView = savings
     ? {
         id: 'save',
@@ -657,6 +661,7 @@ export function journey(ws: Workspace): Journey {
       ]),
     ),
     hasFigures: figures,
+    incomeGiven,
     savings,
     touChoice,
     documentsIn,
