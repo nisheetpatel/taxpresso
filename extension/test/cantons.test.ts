@@ -66,7 +66,9 @@ describe('the canton question', () => {
     expect(text(await call('get_status'))).toMatch(/tax year 2026, canton not known yet/);
     const q = await call('next_questions');
     // The canton first; before it, only the questions every canton shares.
-    expect(text(q)).toMatch(/^0 answered, \d+ to go(, \d+ optional \(offered, never needed\))?\.\n\n\[canton\]/);
+    expect(text(q)).toMatch(
+      /^0 answered, \d+ to go(, \d+ optional \(offered, never needed\))?\.\n\n\[canton\]/,
+    );
     expect(structured<{ open: number }>(q).open).toBe(ws.snapshot().slots.length);
     expect(ws.snapshot().slots.map((s) => s.question.key)).not.toContain('profile.commune');
     expect(text(q)).toMatch(/it taxes the whole year, as if you had lived there since January/);

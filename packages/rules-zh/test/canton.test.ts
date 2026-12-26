@@ -180,11 +180,31 @@ describe('Zurich through the canton interface', () => {
     expect(rules.computeReturn(genevaFacts)).toEqual(computeReturn(e));
   });
 
+  it('deducts a 3a catch-up on top of the year’s payment, from 2026 (guide p. 14), not in 2025', () => {
+    const h = household(HOUSEHOLDS[0]!);
+    const p1 = { ...h.people[0]!, hasPensionFund: true, pillar3a: amt(7_258) };
+    const tax = (taxYear: number, catchUp?: number) =>
+      rules.computeReturn({
+        ...h,
+        taxYear,
+        people: [{ ...p1, ...(catchUp ? { pillar3aCatchUp: amt(catchUp) } : {}) }],
+      });
+    const line = (r: ReturnType<typeof tax>) => r.icc?.items.find((i) => i.code === '260')?.amount;
+    expect(line(tax(2026))).toBe(-725_800);
+    expect(line(tax(2026, 2_000))).toBe(-925_800);
+    expect(tax(2026, 2_000).total!).toBeLessThan(tax(2026).total!);
+    // Before 2026 there is nothing to make up: the tax is not computed, and the reason is said.
+    expect(
+      tax(2025, 2_000)
+        .unsupported.map((n) => n.en)
+        .join(' '),
+    ).toMatch(/possible from tax year 2026 only/);
+  });
+
   it('refuses a fact Zurich does not read, and a commune given by name', () => {
     const h = household(HOUSEHOLDS[0]!);
     const p1 = h.people[0]!;
     const refused: HouseholdInput<ZurichCantonal>[] = [
-      { ...h, people: [{ ...p1, pillar3aCatchUp: amt(2_000) }] },
       { ...h, movable: [{ owner: 'child0', value: amt(1_000) }] },
       { ...h, commune: 'zurich' },
       { ...h, commune: 9_999 },

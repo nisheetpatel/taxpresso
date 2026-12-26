@@ -128,8 +128,6 @@ export const messages = {
     lppAttestationZh:
       'Your fund confirms the payment with a certificate (Bescheinigung): keep it for your return.',
     cuRuleIncomeZh: 'You must have had earned income subject to AHV in 2025.',
-    'assume.zh_catchup_rule':
-      'No saving for Zurich: no Zurich document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules above hold.',
     splitBe: 'Bern {icc} · federal {ifd}',
     lppAttestationBe:
       'Your fund confirms the payment with a certificate (Bescheinigung): keep it for your return.',
@@ -153,8 +151,6 @@ export const messages = {
     lppAttestationLu:
       'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return with your pension certificate (Vorsorgeausweis).',
     cuRuleIncomeLu: 'You must have had earned income subject to AHV in 2025.',
-    'assume.lu_catchup_rule':
-      'No saving for Lucerne: no Lucerne document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules above hold.',
     splitSg: 'St. Gallen {icc} · federal {ifd}',
     lppAttestationSg:
       'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return.',
@@ -273,7 +269,6 @@ export const messages = {
     splitZh: 'Zurich {icc} · fédéral {ifd}',
     lppAttestationZh: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeZh: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    'assume.zh_catchup_rule': `Pas d’économie pour Zurich${NB}: aucun document zurichois dont dispose Taxpresso ne fixe encore la règle cantonale du rattrapage. Les règles fédérales ci-dessus s’appliquent.`,
     splitBe: 'Berne {icc} · fédéral {ifd}',
     lppAttestationBe: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeBe: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
@@ -291,7 +286,6 @@ export const messages = {
     splitLu: 'Lucerne {icc} · fédéral {ifd}',
     lppAttestationLu: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration avec votre certificat de prévoyance (Vorsorgeausweis).`,
     cuRuleIncomeLu: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    'assume.lu_catchup_rule': `Pas d’économie pour Lucerne${NB}: aucun document lucernois dont dispose Taxpresso ne fixe encore la règle cantonale du rattrapage. Les règles fédérales ci-dessus s’appliquent.`,
     splitSg: 'Saint-Gall {icc} · fédéral {ifd}',
     lppAttestationSg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeSg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
@@ -424,8 +418,6 @@ export const messages = {
     lppAttestationZh:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Bewahre sie für deine Steuererklärung auf.',
     cuRuleIncomeZh: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    'assume.zh_catchup_rule':
-      'Keine Ersparnis für Zürich: Kein Zürcher Dokument, das Taxpresso hat, legt die Regel für den Nachkauf in der Staatssteuer schon fest. Die Bundesregeln oben gelten.',
     splitBe: 'Bern {icc} · Bund {ifd}',
     lppAttestationBe:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Bewahre sie für deine Steuererklärung auf.',
@@ -449,8 +441,6 @@ export const messages = {
     lppAttestationLu:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie mit deinem Vorsorgeausweis deiner Steuererklärung bei.',
     cuRuleIncomeLu: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    'assume.lu_catchup_rule':
-      'Keine Ersparnis für Luzern: Kein Luzerner Dokument, das Taxpresso hat, legt die Regel für den Nachkauf in der Staatssteuer schon fest. Die Bundesregeln oben gelten.',
     splitSg: 'St. Gallen {icc} · Bund {ifd}',
     lppAttestationSg:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie deiner Steuererklärung bei.',
@@ -587,8 +577,6 @@ export const messages = {
     lppAttestationZh:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): conservala per la tua dichiarazione.',
     cuRuleIncomeZh: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    'assume.zh_catchup_rule':
-      'Nessun risparmio per Zurigo: nessun documento zurighese di cui dispone Taxpresso fissa ancora la regola cantonale del riscatto nel pilastro 3a. Valgono le regole federali qui sopra.',
     splitBe: 'Berna {icc} · federale {ifd}',
     lppAttestationBe:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): conservala per la tua dichiarazione.',
@@ -612,8 +600,6 @@ export const messages = {
     lppAttestationLu:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione insieme al tuo certificato di previdenza (Vorsorgeausweis).',
     cuRuleIncomeLu: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    'assume.lu_catchup_rule':
-      'Nessun risparmio per Lucerna: nessun documento lucernese di cui dispone Taxpresso fissa ancora la regola cantonale del riscatto nel pilastro 3a. Valgono le regole federali qui sopra.',
     splitSg: 'San Gallo {icc} · federale {ifd}',
     lppAttestationSg:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',

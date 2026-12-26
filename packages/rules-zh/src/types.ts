@@ -71,6 +71,8 @@ export interface PersonInput {
   alimonyReceived?: Amount;
   /** 260/261: paid into pillar 3a in the year. */
   pillar3a?: Amount;
+  /** Pillar 3a catch-up payment (from tax year 2026, for gaps from 2025). */
+  pillar3aCatchUp?: Amount;
   /** 280: pension fund buy-ins paid directly, besides box 10.2. */
   pensionBuyIn?: Amount;
   /** Member of a pension fund. Default: when a certificate shows box 10.1. */

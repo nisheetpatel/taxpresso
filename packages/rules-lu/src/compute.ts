@@ -564,15 +564,21 @@ function personItems(
     }
   }
 
-  // Pillar 3a (260/261): the federal limits (packages/rules-ch).
+  // Pillar 3a (260/261): the federal limits (packages/rules-ch), and a catch-up for a gap from 2025
+  // on top, from 2026 (Steuerbuch § 40 Nr. 5, ch. 3).
   const hasPensionFund =
     p.hasPensionFund ??
     main.some((e) => (e.pensionFund?.value ?? 0) > 0 || (e.pensionBuyIn?.value ?? 0) > 0);
   let pillar3a = 0;
+  if (p.pillar3aCatchUp && P.taxYear === 2025) notes.add(notes.unsupported, NOTE.catchUp2025);
+  const makesUp = P.taxYear === 2025 ? undefined : p.pillar3aCatchUp;
   const r3a = federalPillar3a(
     { pillar3a: A.pillar3a },
     {
       ...(p.pillar3a ? { paid: p.pillar3a } : {}),
+      ...(makesUp
+        ? { catchUp: makesUp, cantonalLaw: ['lu-2026-deductions-steuerbuch-band1 p. 169'] }
+        : {}),
       hasFund: hasPensionFund,
       gross: mainSalary.gross + sideSalary.gross,
       social: mainSalary.social + sideSalary.social,
@@ -661,9 +667,6 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
     throw new LuInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.pillar3aCatchUp && p.pillar3aCatchUp.value > 0)) {
-    notes.add(notes.unsupported, NOTE.catchUp);
-  }
   notes.add(notes.notCounted, NOTE.fireLevy);
   if (run?.py.kind !== 'departure') notes.add(notes.assumptions, NOTE.personalTax);
 

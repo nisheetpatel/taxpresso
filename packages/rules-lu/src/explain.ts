@@ -53,11 +53,11 @@ export const NOTE = {
     it: 'Le tue perdite precedenti sono diverse nelle due imposte. La dichiarazione ha una sola riga per entrambe (290), che riprende quelle del Cantone. Il foglio federale (Ergänzungsblatt) non ha una riga per la differenza: Taxpresso ne tiene conto nell’imposta federale, e tu la segnali all’ufficio di tassazione.',
   },
   // Why the tax is not computed (unsupported).
-  catchUp: {
-    en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) was given, and no Lucerne document Taxpresso has says how it is deducted: the tax is not computed. Your commune’s tax office (Gemeindesteueramt) can tell you.',
-    fr: `Un rachat dans le pilier 3a (Einkauf in die Säule 3a) est indiqué, et aucun document lucernois dont dispose Taxpresso ne dit comment il se déduit${NB}: l’impôt n’est pas calculé. Le service des impôts de votre commune (Gemeindesteueramt) peut vous renseigner.`,
-    de: 'Ein Einkauf in die Säule 3a wurde angegeben, und kein Luzerner Dokument, das Taxpresso hat, sagt, wie ein Einkauf in die Säule 3a abgezogen wird: Die Steuer wird nicht berechnet. Das Gemeindesteueramt deiner Gemeinde kann es dir sagen.',
-    it: 'È stato indicato un riscatto nel pilastro 3a (Einkauf in die Säule 3a) e nessun documento lucernese che Taxpresso ha dice come si deduce: l’imposta non è calcolata. L’ufficio delle imposte del tuo comune (Gemeindesteueramt) può dirtelo.',
+  catchUp2025: {
+    en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) is possible from tax year 2026 only, for gaps from 2025.',
+    fr: `Un rachat dans le pilier 3a (Einkauf in die Säule 3a) n’est possible qu’à partir de l’année fiscale 2026, pour des lacunes dès 2025.`,
+    de: 'Eine Nachzahlung in die Säule 3a (Einkauf in die Säule 3a) ist erst ab dem Steuerjahr 2026 möglich, für Lücken ab 2025.',
+    it: 'Un riscatto nel pilastro 3a (Einkauf in die Säule 3a) è possibile solo dall’anno fiscale 2026, per lacune dal 2025.',
   },
   childSupport: {
     en: 'Shared parental authority: whether you receive or pay child support decides who counts the children (child deduction, family tariff). Answer the question on child support.',

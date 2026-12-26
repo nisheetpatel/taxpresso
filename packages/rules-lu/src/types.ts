@@ -78,7 +78,7 @@ export interface PersonInput {
   alimonyReceived?: Amount;
   /** Paid into pillar 3a in the year (260/261). */
   pillar3a?: Amount;
-  /** Pillar 3a catch-up payment: no Lucerne document gives its rule; given, not computed. */
+  /** Pillar 3a catch-up payment (from tax year 2026, for gaps from 2025). */
   pillar3aCatchUp?: Amount;
   /** 280/282: pension fund buy-ins paid directly, besides box 10.2. */
   pensionBuyIn?: Amount;

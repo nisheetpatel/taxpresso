@@ -395,8 +395,8 @@ describe('a Basel-Stadt return', () => {
     expect(out.pillar3a.assumptions).not.toContain('bs_commune_default');
     expect(out.pillar3a.sources.join(' ')).toMatch(/bs-2026-/);
     expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
-    // Basel-Stadt gives its rule for a 3a catch-up from 2026: a saving, unlike Zurich.
-    expect(out.pillar3aCatchUp.assumptions).not.toContain('bs_catchup_rule');
+    // Basel-Stadt gives its rule for a 3a catch-up from 2026: a saving.
+    expect(out.pillar3aCatchUp.saving?.totalCentimes).toBeGreaterThan(0);
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/Einkauf in die berufliche Vorsorge \(Pensionskasse\)/);

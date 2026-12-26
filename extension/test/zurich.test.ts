@@ -392,16 +392,17 @@ describe('a Zurich return', () => {
     expect((await state()).declarationCheck.status).toBe('not_available');
   });
 
-  it('gives the 3a catch-up no Zurich saving: no Zurich document gives its rule yet', async () => {
+  it('works out what a 3a catch-up saves, by Zurich’s own rule (its 2026 guide, p. 14)', async () => {
     await beispiel();
     await ws.setPlan('p1', 'plan.pillar3a_paid_2025', 2_000, 'chat');
     const res = await call('list_optimizations');
     const cu = (
-      res.structuredContent as { pillar3aCatchUp: { saving?: unknown; assumptions: string[] } }
+      res.structuredContent as { pillar3aCatchUp: { saving?: { totalCentimes: number } } }
     ).pillar3aCatchUp;
-    expect(cu.saving).toBeUndefined();
-    expect(cu.assumptions).toContain('zh_catchup_rule');
-    expect(texts(res)).toMatch(/No saving shown for Zurich/);
+    expect(cu.saving?.totalCentimes).toBeGreaterThan(0);
+    expect(texts(res)).toMatch(/Estimated saving of the catch-up, on top of the full 2026 payment/);
+    expect(texts(res)).not.toMatch(/No saving shown/);
+    expect(JSON.stringify(cu)).toContain('zh-2026-guide-unterjaehrig p. 14');
   });
 
   it('gives the same federal tax as Geneva for the same household', async () => {

@@ -55,8 +55,7 @@ function without<T extends object, K extends keyof T>(o: T, keys: readonly K[]):
 }
 
 function person(p: HouseholdPerson): PersonInput {
-  if (p.pillar3aCatchUp) refuse('A pillar 3a catch-up payment (pillar3aCatchUp)');
-  const rest = without(p, ['employments', 'pillar3aCatchUp', 'age', 'mealsIccAllowed']);
+  const rest = without(p, ['employments', 'age', 'mealsIccAllowed']);
   return p.employments
     ? {
         ...rest,

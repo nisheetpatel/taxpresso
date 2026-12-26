@@ -147,7 +147,7 @@ describe('MCP surface', () => {
     // The commune is asked once the canton is known.
     const early = await call('answer_question', { id: 'commune', value: 'Onex' });
     expect(early.isError).toBe(true);
-    expect(text(early)).toMatch(/doesn't apply now/);
+    expect(text(early)).toMatch(/commune comes after canton: save that one first/);
     await call('answer_question', { id: 'canton', value: 'GE' });
     const bad = await call('answer_question', { id: 'commune', value: 'Lausanne' });
     expect(bad.isError).toBe(true);

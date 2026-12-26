@@ -1055,12 +1055,6 @@ function catchUpText(cu: CatchUpResult, year: number, canton: CantonEntry | unde
             : `can make up ${p.isMaximum ? 'up to ' : ''}${chf(p.catchUpCentimes)} of the 2025 gap${p.status === 'pay_this_year_first' ? `, after paying the full ${year} 3a first` : ''}`;
     lines.push(`- ${WHO[p.person]}: ${what}`);
   }
-  const unknownRule = canton?.plan?.catchUp.unknownRule;
-  if (canton && unknownRule && cu.assumptions.includes(unknownRule)) {
-    lines.push(
-      `No saving shown for ${canton.name.en}: no ${canton.name.en} document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules below hold.`,
-    );
-  }
   const stopped = noSavingText(cu.assumptions, undefined, canton);
   if (stopped) lines.push(stopped);
   if (cu.saving) {

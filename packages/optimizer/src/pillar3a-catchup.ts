@@ -109,14 +109,13 @@ export function pillar3aCatchUpPlan(
       ? ['pension_fund_2025_same']
       : [],
     facts: PILLAR3A_CATCHUP_FACTS,
-    sources: [PILLAR3A_CATCHUP_2026.source, PILLAR3A_2025.source, ...estimateSources(h)],
+    sources: [
+      PILLAR3A_CATCHUP_2026.source,
+      PILLAR3A_2025.source,
+      ...(h.other ? [h.other.plan.catchUpRule] : []),
+      ...estimateSources(h),
+    ],
   };
-  // A canton whose documents don't give the cantonal rule of a catch-up yet (Zurich): the federal
-  // rule is known, the cantonal one is not, so no saving is shown (fail closed).
-  const unknownRule = h.other?.plan.catchUp.unknownRule;
-  if (unknownRule && catchUpCentimes > 0) {
-    return { ...result, assumptions: [...result.assumptions, unknownRule] };
-  }
   // The canton's tax can't be computed for the year: no saving, and why.
   const noTax = noTaxOf(h);
   if (noTax && catchUpCentimes > 0) {

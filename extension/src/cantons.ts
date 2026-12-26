@@ -489,8 +489,7 @@ const ZURICH: CantonEntry = {
       ];
     },
     assumptions: { preview: 'zh_preview', communeDefault: 'zh_commune_default' },
-    // No Zurich document gives the cantonal rule of a 3a catch-up yet: no saving (fail closed).
-    catchUp: { field: 'pillar3a', unknownRule: 'zh_catchup_rule' },
+    catchUpRule: 'zh-2026-guide-unterjaehrig p. 14',
   },
   tou: false,
 };
@@ -532,8 +531,7 @@ const BERN: CantonEntry = {
       ];
     },
     assumptions: { preview: 'be_preview', communeDefault: 'be_commune_default' },
-    // Bern's rule for a 3a catch-up from 2026 (be-na-deductions-taxinfo-saeule-3a, chapter 3).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'be-na-deductions-taxinfo-saeule-3a (3)',
   },
   tou: false,
 };
@@ -576,8 +574,7 @@ const BASEL_LAND: CantonEntry = {
       ];
     },
     assumptions: { preview: 'bl_preview', communeDefault: 'bl_commune_default' },
-    // Basel-Landschaft's rule for a 3a catch-up from 2026 (bl-2026-wegleitung p. 31).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'bl-2026-wegleitung p. 31',
   },
   tou: false,
 };
@@ -615,9 +612,7 @@ const VAUD: CantonEntry = {
       ];
     },
     assumptions: { preview: 'vd_preview', communeDefault: 'vd_commune_default' },
-    // The 3a limits of the federal law, the cantonal law's own (vd-2026-law-li art. 37 al. 1
-    // lit. e: "dans les limites autorisées par la loi fédérale"), the catch-up included.
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'vd-2026-law-li p. 22 (art. 37 al. 1 let. e)',
   },
   tou: false,
 };
@@ -660,8 +655,7 @@ const BASEL: CantonEntry = {
       ];
     },
     assumptions: { preview: 'bs_preview', communeDefault: 'bs_commune_default' },
-    // Basel-Stadt's rule for a 3a catch-up from 2026 (bs-2026-guide-wegleitung-b p. 34).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'bs-2026-guide-wegleitung-b p. 34',
   },
   tou: false,
 };
@@ -699,9 +693,7 @@ const ZUG: CantonEntry = {
       ];
     },
     assumptions: { preview: 'zg_preview', communeDefault: 'zg_commune_default' },
-    // Zug follows the federal rules for pillar 3a (StG § 30 Abs. 1 Bst. e), so the 3a catch-up from
-    // 2026 too (zg-2025-guide-wegleitung p. 36, Hinweis: nachträglicher Einkauf in die Säule 3a).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'zg-2025-guide-wegleitung p. 36',
   },
   tou: false,
 };
@@ -745,9 +737,7 @@ const LUCERNE: CantonEntry = {
       ];
     },
     assumptions: { preview: 'lu_preview', communeDefault: 'lu_commune_default' },
-    // No Lucerne document Taxpresso has gives the cantonal rule of a 3a catch-up (rules-lu fails
-    // closed, NOTE.catchUp): no saving is shown.
-    catchUp: { field: 'pillar3a', unknownRule: 'lu_catchup_rule' },
+    catchUpRule: 'lu-2026-deductions-steuerbuch-band1 p. 169 (§ 40 Nr. 5)',
   },
   tou: false,
 };
@@ -793,10 +783,7 @@ const ST_GALLEN: CantonEntry = {
       ];
     },
     assumptions: { preview: 'sg_preview', communeDefault: 'sg_commune_default' },
-    // St. Gallen follows the federal limits for pillar 3a (StG Art. 45 Abs. 1 lit. e), and its
-    // catch-up is deductible from the 2026 return (sg-2026-guide-merkblatt-unterjaehrig p. 4, 13.1
-    // Nachträgliche Einkäufe Säule 3a).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'sg-2026-guide-merkblatt-unterjaehrig p. 4 (13.1)',
   },
   tou: false,
 };
@@ -843,9 +830,7 @@ const FRIBOURG: CantonEntry = {
       ];
     },
     assumptions: { preview: 'fr_preview', communeDefault: 'fr_commune_default' },
-    // The LICD adopts the federal 3a limits (art. 34 al. 1 let. e), the catch-up included
-    // (packages/rules-fr computes it from 2026).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'fr-2025-law-licd-consolidee p. 23 (art. 34 al. 1 let. e)',
   },
   tou: false,
 };
@@ -885,10 +870,7 @@ const TICINO: CantonEntry = {
       ];
     },
     assumptions: { preview: 'ti_preview', communeDefault: 'ti_commune_default' },
-    // Ticino follows the federal rules for pillar 3a (LT art. 32 cpv. 1 lett. e), so the 3a
-    // catch-up from 2026 too, on 10.3 with the buy-ins (ti-2025-form-modulo-1-de p. 3: "Säule 2 +
-    // 3a").
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'ti-2026-law-lt-640-100 p. 14 (art. 32 cpv. 1 lett. e)',
   },
   tou: false,
 };
@@ -926,9 +908,7 @@ const AARGAU: CantonEntry = {
       ];
     },
     assumptions: { preview: 'ag_preview', communeDefault: 'ag_commune_default' },
-    // The federal 3a limits, which StG § 40 Abs. 1 lit. e takes over, the catch-up from 2026
-    // included (packages/rules-ag, compute.ts).
-    catchUp: { field: 'pillar3aCatchUp' },
+    catchUpRule: 'ag-na-law-steuergesetz p. 25 (§ 40 Abs. 1 lit. e)',
   },
   tou: false,
 };

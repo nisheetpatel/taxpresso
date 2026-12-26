@@ -451,16 +451,21 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
   const earned = mainSalary.net + sideSalary.net + (business?.earned ?? 0);
   const hasPensionFund = p.hasPensionFund ?? main.some((e) => (e.pensionFund?.value ?? 0) > 0);
   let pillar3a = 0;
-  if (p.pillar3a) {
+  // A catch-up for a gap from 2025 comes on top, from 2026 (guide 2026 p. 14; line 264 there).
+  if (p.pillar3aCatchUp && P.taxYear === 2025) notes.add(notes.unsupported, NOTE.catchUp2025);
+  const makesUp = P.taxYear === 2025 ? undefined : p.pillar3aCatchUp;
+  if (p.pillar3a || makesUp) {
     const tr = new Trace();
     const paid = total(tr, [p.pillar3a]);
+    const catchUp = total(tr, [makesUp]);
+    if (catchUp) tr.src('zh-2026-guide-unterjaehrig p. 14');
     if (business) tr.with(business.trace);
     // In a year of loss from every activity together, none (Form. 2a p. 7, chiffre 13).
     const cap =
       business?.known && earned <= 0
         ? 0
         : pillar3aCap(hasPensionFund, Math.max(0, earned), tr.p(A.pillar3a));
-    pillar3a = Math.min(paid, cap);
+    pillar3a = Math.min(paid, cap) + catchUp;
     notes.limit(
       'pillar3a',
       A.pillar3a,
@@ -469,7 +474,7 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
       p.id,
       paid,
       cap,
-      pillar3a,
+      pillar3a - catchUp,
     );
     if (paid > cap) notes.add(notes.notCounted, NOTE.pillar3aAbove);
     if (pillar3a > 0) {
@@ -480,10 +485,10 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
           tr,
           -pillar3a,
           t(
-            `Paid ${chf(paid)}, at most ${chf(cap)} (${hasPensionFund ? 'with a pension fund' : '20 % of earned income without a pension fund'}): ${chf(pillar3a)}.`,
-            `Versé ${chf(paid)}, au plus ${chf(cap)} (${hasPensionFund ? 'avec caisse de pension' : '20 % du revenu du travail sans caisse de pension'})${NB}: ${chf(pillar3a)}.`,
-            `Bezahlt ${chf(paid)}, höchstens ${chf(cap)} (${hasPensionFund ? 'mit Pensionskasse' : '20 % des Erwerbseinkommens ohne Pensionskasse'}): ${chf(pillar3a)}.`,
-            `Versato ${chf(paid)}, al massimo ${chf(cap)} (${hasPensionFund ? 'con cassa pensione' : '20 % del reddito da lavoro senza cassa pensione'}): ${chf(pillar3a)}.`,
+            `Paid ${chf(paid)}, at most ${chf(cap)} (${hasPensionFund ? 'with a pension fund' : '20 % of earned income without a pension fund'}): ${chf(pillar3a - catchUp)}.${catchUp ? ` Plus a catch-up payment for earlier years (Einkauf 3a) of ${chf(catchUp)}.` : ''}`,
+            `Versé ${chf(paid)}, au plus ${chf(cap)} (${hasPensionFund ? 'avec caisse de pension' : '20 % du revenu du travail sans caisse de pension'})${NB}: ${chf(pillar3a - catchUp)}.${catchUp ? ` Plus un rachat 3a (Einkauf) pour des années précédentes de ${chf(catchUp)}.` : ''}`,
+            `Bezahlt ${chf(paid)}, höchstens ${chf(cap)} (${hasPensionFund ? 'mit Pensionskasse' : '20 % des Erwerbseinkommens ohne Pensionskasse'}): ${chf(pillar3a - catchUp)}.${catchUp ? ` Plus eine Nachzahlung für frühere Jahre (Einkauf 3a) von ${chf(catchUp)}.` : ''}`,
+            `Versato ${chf(paid)}, al massimo ${chf(cap)} (${hasPensionFund ? 'con cassa pensione' : '20 % del reddito da lavoro senza cassa pensione'}): ${chf(pillar3a - catchUp)}.${catchUp ? ` Più un riscatto 3a (Einkauf) per anni precedenti di ${chf(catchUp)}.` : ''}`,
           ),
         ),
       );

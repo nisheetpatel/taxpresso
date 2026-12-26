@@ -87,6 +87,12 @@ export const NOTE = {
     de: 'Übrige Berufskosten: Deine tatsächlichen Kosten sind höher als die Pauschale von 3 % und werden stattdessen verwendet; sie müssen vollständig aufgelistet und belegt werden (Verfügung 631.33, Ziff. IV).',
     it: 'Altre spese professionali: le tue spese effettive superano il forfait del 3 % e sono usate al suo posto; devono essere elencate e provate integralmente (Verfügung 631.33, Ziff. IV).',
   },
+  catchUp2025: {
+    en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) is possible from tax year 2026 only, for gaps from 2025.',
+    fr: `Un rachat dans le pilier 3a (Einkauf in die Säule 3a) n’est possible qu’à partir de l’année fiscale 2026, pour des lacunes dès 2025.`,
+    de: 'Eine Nachzahlung in die Säule 3a (Einkauf in die Säule 3a) ist erst ab dem Steuerjahr 2026 möglich, für Lücken ab 2025.',
+    it: 'Un riscatto nel pilastro 3a (Einkauf in die Säule 3a) è possibile solo dall’anno fiscale 2026, per lacune dal 2025.',
+  },
   pillar3aAbove: {
     en: 'Pillar 3a: what you paid above the limit is not deductible.',
     fr: `Pilier 3a${NB}: ce que vous avez versé au-delà du plafond n’est pas déductible.`,

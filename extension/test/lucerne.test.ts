@@ -470,7 +470,7 @@ describe('a Lucerne return', () => {
     }
   });
 
-  it('plans 3a and a buy-in on Lucerne’s tax, no catch-up saving, with no NOV for people not taxed at source', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on Lucerne’s tax, with no NOV for people not taxed at source', async () => {
     await answer([['canton', 'LU'], ...HUBER]);
     await confirmed('salary_certificate', 'p1', [
       ['salary.base', "85'000.00"],
@@ -495,14 +495,13 @@ describe('a Lucerne return', () => {
     expect(out.pillar3a.assumptions).not.toContain('lu_commune_default');
     expect(out.pillar3a.sources.join(' ')).toMatch(/lu-2026-/);
     expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
-    // No Lucerne document gives the cantonal rule of a 3a catch-up: no saving (fail closed).
-    expect(out.pillar3aCatchUp.saving).toBeUndefined();
-    expect(out.pillar3aCatchUp.assumptions).toContain('lu_catchup_rule');
+    // Lucerne deducts a 3a catch-up from 2026 (Steuerbuch § 40 Nr. 5, p. 169): a saving.
+    expect(out.pillar3aCatchUp.saving?.totalCentimes).toBeGreaterThan(0);
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Beiträge an 2\. Säule \(Einkauf\)/);
-    expect(text).toMatch(/No saving shown for Lucerne/);
+    expect(text).toMatch(/Estimated saving of the catch-up, on top of the full 2026 payment/);
     expect(text).not.toMatch(/NOV|taxation at source/);
     expect(text).toMatch(/The rules Lucerne’s documents don’t spell out/);
     const decided = await call('decide_optimization', {

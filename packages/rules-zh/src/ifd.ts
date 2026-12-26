@@ -194,6 +194,7 @@ interface FederalPerson {
 /** One person's federal deductions: professional costs (220/240), 3a (260/261), training (292). */
 function federalPerson(
   F: IfdParams,
+  taxYear: number,
   p: PersonInput,
   salaryLine: Item | undefined,
   business: BusinessFigures | undefined,
@@ -224,6 +225,7 @@ function federalPerson(
   // Pillar 3a: the federal limits (OPP 3 art. 7), as in every canton.
   const p3a = pillar3a(F, {
     paid: p.pillar3a,
+    ...(p.pillar3aCatchUp && taxYear !== 2025 ? { catchUp: p.pillar3aCatchUp } : {}),
     hasFund,
     gross,
     social,
@@ -486,7 +488,9 @@ export function federalReturn(
   if (notes.unsupported.length) return { ifd: null, notes };
 
   const items: Item[] = [...f.incomeItems];
-  const figures = persons.map((p) => federalPerson(F, p.input, p.salary, p.business, items, notes));
+  const figures = persons.map((p) =>
+    federalPerson(F, input.taxYear, p.input, p.salary, p.business, items, notes),
+  );
   const hh = input.household ?? {};
 
   // Insurance premiums and savings interest (LIFD art. 33 al. 1 let. g, al. 1bis).
