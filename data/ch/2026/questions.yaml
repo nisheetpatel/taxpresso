@@ -643,7 +643,7 @@ questions:
   # holds a C permit (otherwise neither of them is taxed at source). What a legitimation card (carte
   # de légitimation, FDFA) changes is in none of the official documents Taxpresso holds: `other`
   # isn't supported, in every canton, and no rule is stated. A spouse's, or a Swiss citizen's job at
-  # an international organisation, is caught by the income question (`international_salary`).
+  # an international organisation, is caught by the special situations (`legitimation_card`).
   - id: residence
     key: profile.residence
     group: basics
