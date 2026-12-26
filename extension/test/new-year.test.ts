@@ -112,6 +112,17 @@ describe('from 1 January, for the year that has just ended', () => {
     );
   });
 
+  it('knows who can still make up the 3a they did not pay, and until when (OPP 3 art. 7a)', async () => {
+    await noa();
+    today = '2027-01-05';
+    expect((await state()).yearOver?.catchUp).toMatchObject({ open: ['p1'], until: 2036 });
+    expect(await said('list_optimizations')).toMatch(/isn’t lost.*until 2036/);
+    // Paid in full: nothing to make up.
+    await fact('plan.pillar3a_paid', 7_258);
+    expect((await state()).yearOver?.catchUp).toBeUndefined();
+    expect(await said('list_optimizations')).not.toMatch(/isn’t lost/);
+  });
+
   it('offers no saving as the next step, in the chat or on the dashboard', async () => {
     await noa();
     today = '2027-01-05';

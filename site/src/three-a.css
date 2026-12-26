@@ -198,7 +198,7 @@
 }
 
 .c-quiet {
-  padding: 12px 4px;
+  padding: 12px 0;
   background: none;
   color: var(--ink);
   font-size: 18px;

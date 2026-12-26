@@ -1327,6 +1327,33 @@ describe('only what applies', () => {
     expect(all(tree, (e) => e.props.class?.toString().includes('save-card') ?? false)).toHaveLength(
       0,
     );
+    expect(textOf(tree)).not.toContain('isn’t lost');
+  });
+
+  it('Pay less says that a pillar 3a year paid in part, or not at all, is not lost', () => {
+    const missed = (open: ('p1' | 'p2')[]) =>
+      plain(
+        textOf(
+          expand(
+            PayLess(
+              props(
+                household({
+                  yearOver: {
+                    year: 2026,
+                    plansIn: 2027,
+                    paidInYear: 'x',
+                    catchUp: { sources: ['x'], open, until: 2036 },
+                  },
+                  plan: null,
+                  planning: null,
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
+    expect(missed(['p1'])).toContain("It isn't lost: you can make it up until 2036");
+    expect(missed(['p1'])).toContain('OPP 3, art. 7a');
   });
 
   it('Pay less, from 1 January, says what was paid and what a payment made now counts for', () => {

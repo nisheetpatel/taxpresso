@@ -103,7 +103,8 @@ export interface YearOverView {
   /** What was paid into 3a in the year, per person who paid, in centimes. */
   paid?: { person: 'p1' | 'p2'; centimes: number; fromDocuments: boolean }[];
   paidInYear: string;
-  catchUp?: { sources: string[] };
+  /** Who may have a 3a gap of the year, and the last year it can be made up (OPP 3 art. 7a). */
+  catchUp?: { sources: string[]; open: ('p1' | 'p2')[]; until: number };
   tou?: {
     deadline: string;
     passed: boolean;

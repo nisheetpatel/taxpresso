@@ -24,7 +24,13 @@ import {
 } from '@taxpresso/optimizer';
 import type { Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_FACTS, sourceTaxTariffs, TOU_FACTS, touDeadline } from '@taxpresso/rules-ge';
-import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS, PILLAR3A_WHO } from '@taxpresso/rules-ch';
+import {
+  LPP_BUYIN_FACTS,
+  PILLAR3A_2025,
+  PILLAR3A_2026,
+  PILLAR3A_CATCHUP_FACTS,
+  PILLAR3A_WHO,
+} from '@taxpresso/rules-ch';
 import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { dayText } from '@taxpresso/questionnaire';
@@ -666,8 +672,11 @@ export interface YearOverView {
   paid: { person: Who; centimes: number; fromDocuments: boolean }[];
   /** 3a and buy-ins count in the year they are paid: what was paid is on the attestations. */
   paidInYear: string;
-  /** A 3a gap of this year can be made up in the plans' year (rachat 3a), under conditions. */
-  catchUp?: { sources: string[] };
+  /**
+   * A 3a gap of this year can be made up later (rachat 3a), under conditions: who may have one, and
+   * the last year for it ("au cours des dix années précédant le rachat", OPP 3 art. 7a al. 1 let. a).
+   */
+  catchUp?: { sources: string[]; open: Who[]; until: number };
   /**
    * People taxed at source in Geneva: the day a TOU request must reach the tax office, by law,
    * whether it has passed, and the decision recorded, if any.
@@ -690,6 +699,17 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
   const plansIn = payingYear(ws.today());
   const { h, paidFromDocuments } = household(ws);
   const assessment = ordinaryAssessment(ws);
+  // Who had the right to pay in that year (let. b) and didn't pay the most they could: without a
+  // pension fund, their own limit is 20 % of what they earned, so up to the maximum it may be a gap.
+  const limits = (year === 2025 ? PILLAR3A_2025 : PILLAR3A_2026).value;
+  const open = h.people
+    .filter(
+      (p) =>
+        !p.no3a &&
+        p.paidCentimes <
+          (p.hasPensionFund ? limits.capWithPensionFund : limits.capWithoutPensionFund),
+    )
+    .map((p) => p.person);
   return {
     year,
     plansIn,
@@ -704,9 +724,11 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
     // Payments "effectués en 2025" (ge-2025-guide-declaration-pp p. 18), the buy-in's own rule.
     paidInYear: LPP_BUYIN_FACTS.paidInYear,
     // The 3a catch-up makes up gaps from 2025 on (OPP 3 art. 7a, its transitional provision).
-    ...(year >= 2025
+    ...(year >= 2025 && open.length
       ? {
           catchUp: {
+            open,
+            until: year + 10,
             sources: [
               PILLAR3A_CATCHUP_FACTS.onlyGapsFrom2025,
               PILLAR3A_CATCHUP_FACTS.gapYearConditions,
@@ -768,7 +790,7 @@ export function yearOverText(
   ];
   if (v.catchUp) {
     lines.push(
-      `If less than the maximum went into 3a in ${v.year}, the gap can be made up in ${v.plansIn} (3a catch-up, rachat 3a), under conditions (${v.catchUp.sources.join('; ')})${v.plansPrepared ? `: the ${v.plansIn} plans show it` : ''}.`,
+      `Less than the maximum went into 3a in ${v.year} (${v.catchUp.open.map((p) => WHO[p]).join(', ')}): it isn’t lost, say so if they worry. The gap can be made up in ${v.plansIn} or later, until ${v.catchUp.until} (3a catch-up, rachat 3a), once that year's own 3a is paid in full, and under the law's other conditions (${v.catchUp.sources.join('; ')})${v.plansPrepared ? `: the ${v.plansIn} plans show it` : ''}.`,
     );
   }
   // Until the deadline the TOU part itself says where it stands (touText).

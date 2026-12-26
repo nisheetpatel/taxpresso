@@ -590,6 +590,7 @@ export function PayLess(p: PageProps): JSX.Element {
               })}
             </p>
           ))}
+          {over?.catchUp ? <p>{ty(lang, 'missed', { year, until: over.catchUp.until })}</p> : null}
           {canOpen ? (
             <button
               type="button"

@@ -21,6 +21,7 @@ const { builtPages, PAGES, robots, sitemap } = await import('./src/pages.ts');
 const { llms } = await import('./src/llms.ts');
 const { demoAppHtml } = await import('./src/render-demo.ts');
 const { DEMO_APP } = await import('./src/demo.ts');
+const { calendar, calendarPath } = await import('./src/calendar.ts');
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -93,6 +94,7 @@ for (const page of pages) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, 'index.html'), page.html());
 }
+for (const l of LANGS) await writeFile(path.join(dist, calendarPath(l.path)), calendar(l.lang));
 const map = sitemap();
 await writeFile(path.join(dist, 'sitemap.xml'), map);
 await writeFile(path.join(dist, 'robots.txt'), robots());
