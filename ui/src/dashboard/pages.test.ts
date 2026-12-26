@@ -1620,6 +1620,30 @@ describe('File', () => {
     ).toEqual({ h1: 'Ready to file', lead: 'Three steps.' });
   });
 
+  it('File says it waits for the tax office when that is all that is left', () => {
+    const rule = { id: 'r', kind: 'estimate_rule', title: 'x', detail: 'x', sources: [] } as const;
+    const missing = { ...rule, id: 'm', kind: 'document' } as const;
+    const shown = (fix: readonly unknown[]) => {
+      const base = household();
+      const s = household({
+        journey: { ...base.journey, documentsIn: true },
+        finalCheck: {
+          taxYear: base.taxYear,
+          verdict: 'not_ready',
+          fix,
+          know: [],
+          margin: { shareBp: 300, min: 1 },
+        },
+      });
+      return textOf(expand(FilePage(props(s))));
+    };
+    const waits = shown([rule]);
+    expect(waits).toContain('You’ve done your part. The rest comes from the tax office.');
+    expect(waits).toContain('Waiting for the tax office');
+    expect(waits).not.toMatch(/Fix what step 1 shows|thing to check/);
+    expect(shown([rule, missing])).toContain('Fix what step 1 shows first');
+  });
+
   it('gives a receipt once there is nothing to fix, without any figure of the return', () => {
     const docsIn = { ...household().journey, documentsIn: true };
     const receipt = (s: State) =>
