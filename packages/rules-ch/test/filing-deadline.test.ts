@@ -11,6 +11,7 @@ describe('when the return is due', () => {
     ['BS', '2027-03-31'],
     ['JU', '2027-02-28'],
     ['VS', '2027-03-31'],
+    ['TG', '2027-04-30'],
   ] as const)('%s: the day its documents give, in the year after', (canton, date) => {
     expect(filingDeadline(canton, 2026)).toMatchObject({ kind: 'day', date });
   });

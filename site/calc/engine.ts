@@ -126,6 +126,8 @@ export function ownAnswers(canton: SupportedCanton, ask: Ask, slug: string): obj
         children: each({ band: 'under6', under14: true }),
         ...(alone ? { living: 'alone' } : {}),
       };
+    case 'TG':
+      return { children: each({ band: 'under16', under14: true }) };
     case 'SO':
       return { childAges: each('under14'), ...(parent ? { mainUpkeep: true } : {}) };
     case 'JU':

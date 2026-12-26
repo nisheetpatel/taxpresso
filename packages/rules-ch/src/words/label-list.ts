@@ -6507,6 +6507,22 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Il risultato della tua attività, dai tuoi conti, dopo i tuoi contributi AVS/AI/IPG (spese per il personale, Personalaufwand). Una perdita è sotto zero',
     ],
   'Your business’s result': ['Ergebnis deines Geschäfts', 'Risultato della tua attività'],
+  // Thurgau (packages/rules-tg, ./rubrics.ts; packages/filing-tg, ./form-map.ts).
+  'Deduction from the AHV age, for people unable to work or widowed': [
+    'Abzug ab dem AHV-Alter, für Erwerbsunfähige oder Verwitwete',
+    'Deduzione dall’età AVS, per persone incapaci di lavorare o vedove',
+  ],
+  'Wealth deduction': ['Abzug vom Vermögen', 'Deduzione dalla sostanza'],
+  'Income after all costs': ['Einkommen nach allen Kosten', 'Reddito dopo tutte le spese'],
+  'Income from your assets': ['Ertrag aus deinem Vermögen', 'Reddito della tua sostanza'],
+  'Deductions and taxable income': [
+    'Abzüge und steuerbares Einkommen',
+    'Deduzioni e reddito imponibile',
+  ],
+  'From the net income to the income after all costs': [
+    'Vom Nettoeinkommen zum Einkommen nach allen Kosten',
+    'Dal reddito netto al reddito dopo tutte le spese',
+  ],
   // Valais (packages/rules-vs, ./rubrics.ts).
   'AVS pensioner living alone': [
     'AHV-Rentnerin oder AHV-Rentner, allein lebend',

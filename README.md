@@ -2,7 +2,7 @@
 
 Your taxes, done over an espresso. Vos impôts, le temps d’un espresso.
 
-Taxpresso helps you prepare your Swiss tax return with Claude (in Claude Desktop) or ChatGPT (in its desktop app, on a Mac), in fifteen cantons. It runs on your own computer: the extension makes no network requests, and your documents stay in your Taxpresso folder. You review the official declaration and transmit it yourself.
+Taxpresso helps you prepare your Swiss tax return with Claude (in Claude Desktop) or ChatGPT (in its desktop app, on a Mac), in seventeen cantons. It runs on your own computer: the extension makes no network requests, and your documents stay in your Taxpresso folder. You review the official declaration and transmit it yourself.
 
 Taxes should be painless, simple and free. Taxpresso is free and open source, and owned by its community.
 
@@ -10,7 +10,7 @@ Taxes should be painless, simple and free. Taxpresso is free and open source, an
 
 For tax year 2026 (returns filed in early 2027), and for tax year 2025 in Geneva: if you haven't filed it yet, or to check the return you filed and your assessment.
 
-- Fifteen cantons: Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel and Valais. All of them work out the whole tax of employees, retired people and families. All of them also cover the home you own and live in, in the simple case, people taxed at source, self-employed people in the simple case, and the separate tax on a lump sum from your pension fund or pillar 3a. Foreign property and tax year 2025 work in Geneva only for now. The goal is all 26 cantons.
+- Seventeen cantons: Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel, Valais, Solothurn and Thurgau. All of them work out the whole tax of employees, retired people and families. All of them also cover the home you own and live in, in the simple case, people taxed at source, self-employed people in the simple case, and the separate tax on a lump sum from your pension fund or pillar 3a. Foreign property and tax year 2025 work in Geneva only for now. The goal is all 26 cantons.
 - Works today, in the chat or in a local dashboard:
   - a first figure from your first message, in every canton: what you haven't said yet is counted in its ordinary case, said to you, never saved and never filed;
   - the questions that matter for your return, for you and your partner, in any order you like;

@@ -52,6 +52,7 @@ const CANTONS = {
   ne: { id: 13, communes: [6458, 6421, 6416] },
   vs: { id: 24, communes: [6266, 6002, 6136] },
   so: { id: 18, communes: [2601, 2581, 2545] },
+  tg: { id: 20, communes: [4566, 4401, 4671] },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),

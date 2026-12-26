@@ -26,7 +26,8 @@ export type CantonCode =
   | 'JU'
   | 'NE'
   | 'VS'
-  | 'SO';
+  | 'SO'
+  | 'TG';
 
 /** A commune of residence, with its multiplier for the tax year. */
 export interface Commune {
@@ -116,17 +117,17 @@ export interface CantonFiling<FormMap = unknown, FormItem = unknown, Labels = un
   canton: CantonCode;
   /** Pages, sections, codes and labels as printed, cited. */
   formMap(taxYear: number): FormMap;
-  /**
-   * The form couldn't be had, so its lines have no numbers here: the engine's codes are keywords of
-   * ours, never shown. The line's official term stands alone.
-   */
-  uncoded?: true;
   /** Where each line code stands on the official form (lower first); undefined: not on it. */
   formOrder(taxYear: number): (code: string) => number | undefined;
   /** The line a ledger value goes to on the form, for this person (the final check's titles). */
   lineOf(key: string, person: string): string | undefined;
   /** The line of a person's salary, for a rough salary given as an estimate. */
   salaryLine(person: string): string;
+  /**
+   * The return's numbers couldn't be read in an official document: its lines' codes are the program's
+   * own names ("lohn-p1"), used inside and never shown as if the form printed them. Absent: printed.
+   */
+  unnumbered?: true;
   /** Shown when the form's codes and labels come from an earlier year. */
   formNote(taxYear: number): Text | undefined;
   /**

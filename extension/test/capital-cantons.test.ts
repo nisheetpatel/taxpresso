@@ -26,6 +26,7 @@ const CODES = [
   'NE',
   'VS',
   'SO',
+  'TG',
 ] as const;
 type Code = (typeof CODES)[number];
 
@@ -84,6 +85,7 @@ const PLACES: Record<Code, { commune: string; bfs: number; answers?: Person['ans
     },
   },
   SO: { commune: 'Olten', bfs: 2581, answers: { 'so.church:p1': 'none', 'so.church:p2': 'none' } },
+  TG: { commune: 'Frauenfeld', bfs: 4566 },
 };
 
 /** The lump sums' lines on each return: what it prints, and what goes there. */
@@ -135,6 +137,10 @@ const FORM: Record<Code, [label: string, value: string][]> = {
   SO: [
     ['Kapitalleistungen aus Vorsorge', '190000'],
     ['Kapitalleistungen aus Vorsorge', '60000'],
+  ],
+  TG: [
+    ['Kapitalleistungen aus Vorsorge', '190000; Datum der Auszahlung: 31.03.2026'],
+    ['Kapitalleistungen aus Vorsorge', '60000; Datum der Auszahlung: 15.05.2026'],
   ],
 };
 

@@ -21,6 +21,7 @@ export const COUPLE = {
     { canton: 'FR', more: 1250 },
     { canton: 'SG', more: 1282 },
     { canton: 'BS', more: 1381 },
+    { canton: 'TG', more: 1418 },
     { canton: 'TI', more: 1481 },
     { canton: 'NE', more: 1498 },
     { canton: 'SO', more: 1647 },

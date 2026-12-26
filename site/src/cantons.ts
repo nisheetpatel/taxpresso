@@ -156,6 +156,18 @@ export const CANTONS: readonly (Canton & { status: CantonStatus })[] = [
       pt: 'Soleura',
     },
   },
+  {
+    code: 'TG',
+    status: 'preview',
+    name: {
+      en: 'Thurgau',
+      fr: 'Thurgovie',
+      de: 'Thurgau',
+      it: 'Turgovia',
+      es: 'Turgovia',
+      pt: 'Turgóvia',
+    },
+  },
 ];
 
 /** When a canton that doesn't work yet should come: the next ones, then the ones after. */

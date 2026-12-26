@@ -17,6 +17,7 @@ import lu from '../../../../data/lu/2026/source-tax/tariffs.json';
 import ne from '../../../../data/ne/2026/source-tax/tariffs.json';
 import sg from '../../../../data/sg/2026/source-tax/tariffs.json';
 import so from '../../../../data/so/2026/source-tax/tariffs.json';
+import tg from '../../../../data/tg/2026/source-tax/tariffs.json';
 import vd from '../../../../data/vd/2026/source-tax/tariffs.json';
 import vs from '../../../../data/vs/2026/source-tax/tariffs.json';
 import zg from '../../../../data/zg/2026/source-tax/tariffs.json';
@@ -49,6 +50,7 @@ export const TARIFF_DATA: Record<TableCanton, TariffData> = {
   NE: ne as unknown as TariffData,
   SG: sg as unknown as TariffData,
   SO: so as unknown as TariffData,
+  TG: tg as unknown as TariffData,
   VD: vd as unknown as TariffData,
   VS: vs as unknown as TariffData,
   ZG: zg as unknown as TariffData,

@@ -24,6 +24,7 @@ const HOMES = [
   'NE',
   'VS',
   'SO',
+  'TG',
 ];
 
 const files = Object.entries(Q)

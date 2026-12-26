@@ -23,7 +23,7 @@ import {
 } from '@taxpresso/filing-ge';
 import type { Line } from '@taxpresso/rules-ch';
 import type { CommuneSlug } from '@taxpresso/rules-ge';
-import { CANTONS } from './cantons.js';
+import { CANTONS, ownSoftware } from './cantons.js';
 import { hasFigures } from './estimate.js';
 import { holdings } from './holdings.js';
 import { say, type UiLang as Lang } from './lang.js';
@@ -330,8 +330,8 @@ const chf = (centimes: number) => {
   return `CHF ${(centimes < 0 ? '-' : '') + String((abs - (abs % 100)) / 100).replace(/\B(?=(\d{3})+$)/g, "'")}.${String(abs % 100).padStart(2, '0')}`;
 };
 
-/** `uncoded`: the form's lines have no numbers here, so the reference is only for mark_entered. */
-function rowText(r: CopyRow, couple: boolean, uncoded: boolean): string {
+/** `unnumbered`: the form's lines have no numbers here, so the reference is only for mark_entered. */
+function rowText(r: CopyRow, couple: boolean, unnumbered: boolean): string {
   const where = [
     r.part && (couple || r.part.id !== 'A') ? r.part.label : '',
     r.columns.map((c) => c.label).join(' + '),
@@ -352,7 +352,7 @@ function rowText(r: CopyRow, couple: boolean, uncoded: boolean): string {
         ? `${STATUS[r.status]}: not final, the user resolves it before typing it`
         : `${STATUS[r.status]}${r.entered ? ', entered' : ''}`;
   const said = `${r.label} (${r.gloss})${where ? ` [${where}]` : ''}: ${value}${fields ? `; ${fields}` : ''}. ${state}.`;
-  return uncoded ? `- ${said} (ref ${r.ref})` : `- ${r.ref} ${said}`;
+  return unnumbered ? `- ${said} (ref ${r.ref})` : `- ${r.ref} ${said}`;
 }
 
 export interface FormValuesResult {
@@ -380,13 +380,13 @@ export function formValues(ws: Workspace, section?: string): FormValuesResult {
   const notOffered = ws.canton().notOffered;
   if (notOffered) {
     throw new WorkspaceError(
-      `Taxpresso can't prepare a ${ws.taxYear} return in ${notOffered.name.en} yet, so there is nothing to type. Suggest ${notOffered.software}, the canton's free software.`,
+      `Taxpresso can't prepare a ${ws.taxYear} return in ${notOffered.name.en} yet, so there is nothing to type. Suggest ${notOffered.software}, ${ownSoftware(notOffered)}.`,
     );
   }
   const { panel: p, waiting } = panel(ws, 'en');
   const couple = ws.snapshot().people.length > 1;
   // Before the canton is known, Geneva's form (the defaults).
-  const { words, uncoded = false } = (ws.canton().canton ?? CANTONS.GE).filing;
+  const { words, unnumbered = false } = (ws.canton().canton ?? CANTONS.GE).filing;
   const sections = p.sections.map((s) => ({
     page: s.page,
     title: s.title,
@@ -425,7 +425,7 @@ export function formValues(ws: Workspace, section?: string): FormValuesResult {
     // How Claude walks the user through it, once, with the list of sections.
     const walk = p.sections.length
       ? [
-          `Go through final_check with the user first. Then walk them through one section at a time, in the form's order: each value with its ${uncoded ? 'official term exactly as given here (a ref is only for mark_entered, never said to the user)' : 'code and official label exactly as given here'}. When they say they typed values, tick them with mark_entered.${(ws.canton().canton ?? CANTONS.GE).filing.checksPdf ? ' Before they transmit, they add the PDF of their declaration and you check it with reconcile_official_pdf.' : ''}`,
+          `Go through final_check with the user first. Then walk them through one section at a time, in the form's order: each value with its ${unnumbered ? 'official term exactly as given here (a ref is only for mark_entered, never said to the user)' : 'code and official label exactly as given here'}. When they say they typed values, tick them with mark_entered.${(ws.canton().canton ?? CANTONS.GE).filing.checksPdf ? ' Before they transmit, they add the PDF of their declaration and you check it with reconcile_official_pdf.' : ''}`,
         ]
       : [];
     return {
@@ -459,7 +459,7 @@ export function formValues(ws: Workspace, section?: string): FormValuesResult {
     `${s.page} ${s.title} (${s.gloss}): ${s.entered} of ${s.total} entered.`,
     ...s.groups.flatMap((g) => [
       `${g.title} (${g.gloss})`,
-      ...g.rows.map((r) => rowText(r, couple, uncoded)),
+      ...g.rows.map((r) => rowText(r, couple, unnumbered)),
     ]),
   ];
   return { text: [...head.slice(0, 1), ...lines].join('\n'), structured };

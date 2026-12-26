@@ -111,6 +111,7 @@ export const OFFICIAL_HOSTS = [
   'ne.ch', // www.ne.ch (Neuchâtel's guide, forms, Clic&Tax and tax pages), rsn.ne.ch (laws)
   'vs.ch', // www.vs.ch (guide, forms, tables, VSTax), lex.vs.ch (laws)
   'so.ch', // bgs.so.ch (Solothurn's laws and regulations)
+  'tg.ch', // steuerpraxis.tg.ch (the tax office's practice), www.rechtsbuch.tg.ch (laws)
   'ch.ch',
   'admin.ch', // estv.admin.ch, fedlex.admin.ch, bsv.admin.ch
 ] as const;

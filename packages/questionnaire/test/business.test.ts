@@ -23,6 +23,7 @@ const BUSINESSES: string[] = [
   'NE',
   'VS',
   'SO',
+  'TG',
 ];
 
 const files = Object.entries(Q)

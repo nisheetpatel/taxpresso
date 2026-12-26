@@ -37,6 +37,7 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   NE: 'prolongation de délai',
   VS: 'prolongation de délai',
   SO: 'Fristerstreckung',
+  TG: 'Fristerstreckung',
 };
 
 /** The French word is a noun to ask for: "demandez une prolongation". */
@@ -76,6 +77,13 @@ const GIVEN: Partial<Record<SupportedCanton, Four>> = {
     fr: 'S’il vous faut plus de temps, demandez-le avant cette date à l’office cantonal des impôts, par écrit et avec votre motif (Fristerstreckung). Une longue prolongation coûte 30 francs.',
     de: 'Brauchst du länger, verlang beim Kantonalen Steueramt vorher schriftlich und mit Begründung mehr Zeit (Fristerstreckung). Eine lange Fristerstreckung kostet 30 Franken.',
     it: 'Se ti serve più tempo, chiedilo prima di quella data all’ufficio cantonale delle imposte, per scritto e con il motivo (Fristerstreckung). Una proroga lunga costa 30 franchi.',
+  },
+  // tg-na-stp-155-2-fristerstreckung (1.); the first request is free (StV § 39b).
+  TG: {
+    en: 'If you need longer, ask your commune’s tax office (Gemeindesteueramt) before then (Fristerstreckung): a first request is free and as a rule granted, until 30 September at the latest.',
+    fr: `S’il vous faut plus de temps, demandez-le avant cette date à l’office des impôts de votre commune (Gemeindesteueramt; Fristerstreckung)${NB}: une première demande est gratuite et en principe acceptée, jusqu’au 30 septembre au plus tard.`,
+    de: 'Brauchst du länger, verlang vorher beim Gemeindesteueramt eine Fristerstreckung: Ein erstes Gesuch ist gratis und wird in der Regel bewilligt, längstens bis am 30. September.',
+    it: 'Se ti serve più tempo, chiedilo prima di quella data all’ufficio delle imposte del tuo Comune (Gemeindesteueramt; Fristerstreckung): una prima richiesta è gratuita e di regola accolta, al massimo fino al 30 settembre.',
   },
 };
 

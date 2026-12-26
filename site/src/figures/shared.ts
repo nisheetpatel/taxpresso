@@ -59,6 +59,7 @@ export const LIMIT_TEXTS = [
   'atMost',
   'perPersonMax',
   'perChildMax',
+  'shareChildMax',
   'debtInterest',
   'twoEarnerMax',
   'twoEarnerShare',
@@ -67,6 +68,7 @@ export const LIMIT_TEXTS = [
   'twoEarnerFixed',
   'donations',
   'donationsShare',
+  'donationsOver',
   'medical',
   'child',
   'childAge',
@@ -77,6 +79,7 @@ export const LIMIT_TEXTS = [
   'childFromThree',
   'childBands',
   'childAges',
+  'childTraining',
   'taxReduction',
 ] as const;
 export type LimitText = (typeof LIMIT_TEXTS)[number];

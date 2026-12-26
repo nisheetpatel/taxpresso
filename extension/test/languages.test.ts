@@ -30,6 +30,7 @@ const SAME = new Set<string>([
   'Bern',
   'Solothurn',
   'St. Gallen',
+  'Thurgau',
   'Ticino',
   'Zug',
   // "Partner" is German and Italian too, and TOU is the procedure's short name in Geneva.

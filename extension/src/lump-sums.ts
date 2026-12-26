@@ -20,10 +20,6 @@ export function lumpSumCode(
   return rubric ? (rubric.code ?? '') : line;
 }
 
-/** A line's code as shown beside its label: '' where the canton's lines have no numbers here. */
-export const shownCode = (canton: CantonEntry | undefined, code: string): string =>
-  canton?.filing.uncoded ? '' : code;
-
 export const PILLAR_WORDS: Readonly<Record<'pillar2' | 'pillar3a', Text>> = {
   pillar2: t('2nd pillar', '2e pilier', '2. Säule', '2° pilastro'),
   pillar3a: t('pillar 3a', '3e pilier A', 'Säule 3a', 'pilastro 3a'),

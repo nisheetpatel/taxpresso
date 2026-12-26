@@ -180,7 +180,7 @@ describe('the values to type on the Solothurn return', () => {
   });
 
   it('answers the generic views: lines, order, note, words', () => {
-    expect(filing).toMatchObject({ canton: 'SO', checksPdf: false, uncoded: true });
+    expect(filing).toMatchObject({ canton: 'SO', checksPdf: false, unnumbered: true });
     expect(filing.formNote(2026)?.en).toMatch(/doesn’t have Solothurn’s form/);
     const order = filing.formOrder(2026);
     expect(order('lohn')! < order('fahrkosten')!).toBe(true);

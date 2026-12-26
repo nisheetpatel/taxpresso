@@ -67,7 +67,8 @@ interface Canton {
     | 'JU'
     | 'NE'
     | 'VS'
-    | 'SO';
+    | 'SO'
+    | 'TG';
   /** The canton's own answers, by church, commune number and children. */
   cantonal?(church: [Church, Church?] | undefined, bfs: number, children: number): object;
   /** What the engine should give where it isn't the calculator's figure, in francs. */
@@ -295,6 +296,20 @@ const CANTONS: Canton[] = [
     }),
   },
   { code: 'SO', cantonal: both },
+  {
+    code: 'TG',
+    // Thurgau has no Christian Catholic church tax, nor has the calculator.
+    cantonal: (church, _, children) => ({
+      ...(church
+        ? {
+            church: Object.fromEntries(
+              church.map((c, i) => [`p${i + 1}`, c === 'christ_catholic' ? 'none' : c]),
+            ),
+          }
+        : {}),
+      children: Array.from({ length: children }, () => ({ band: 'under16', under14: true })),
+    }),
+  },
 ];
 
 const input = (canton: Canton, rules: CantonRules, c: Case, bfs: number, name: string) => {

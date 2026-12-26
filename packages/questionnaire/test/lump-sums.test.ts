@@ -47,6 +47,7 @@ describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', ()
         'ZG',
         'ZH',
         'SO',
+        'TG',
       ].sort(),
     );
   });

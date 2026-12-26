@@ -18,9 +18,10 @@ import {
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
 import type { Slot } from '@taxpresso/questionnaire';
+import { printedCode, type CantonEntry } from './cantons.js';
 import { INCOME_KEYS } from './income-known.js';
 import { say, type UiLang } from './lang.js';
-import { askRoughLumpSum, lumpSumCode, PILLAR_WORDS, shownCode } from './lump-sums.js';
+import { askRoughLumpSum, lumpSumCode, PILLAR_WORDS } from './lump-sums.js';
 import type { Workspace } from './workspace.js';
 import { isRough } from './pages.js';
 import { partYearGuide } from './part-year.js';
@@ -53,9 +54,9 @@ const flags = (line: Line) => ({
   ...(line.needsOk ? { needsOk: true } : {}),
 });
 
-function itemOut(view: ResultView, i: Item, code = i.code) {
+function itemOut(view: ResultView, i: Item, canton: CantonEntry | undefined) {
   return {
-    code,
+    code: printedCode(canton, i.code),
     person: i.person,
     amount: i.amount,
     label: view.term(i),
@@ -298,12 +299,11 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   // A year of arrival from abroad or of departure abroad: the period, at a full year's rate.
   const partYear = partYearGuide(r, ws.canton().canton?.rules.partYear?.rateTerm);
   if (partYear) say.push(partYear);
-  const code = (c: string) => shownCode(ws.canton().canton, c);
-  const lineCode = (c: string) => (code(c) ? `${c} ` : '');
   const items = icc ? mainItems(icc.items, 8) : [];
   if (items.length) {
+    const at = (code: string) => (printedCode(ws.canton().canton, code) ? `${code} ` : '');
     say.push(
-      `${view.mainItems}: ${items.map((i) => `${lineCode(i.code)}${view.term(i)} (${WHO[i.person]?.en ?? i.person}) ${chf(i.amount)}${i.estimates?.length ? ' [estimate]' : ''}${i.needsOk ? " [needs the user's OK]" : ''}`).join('; ')}.`,
+      `${view.mainItems}: ${items.map((i) => `${at(i.code)}${view.term(i)} (${WHO[i.person]?.en ?? i.person}) ${chf(i.amount)}${i.estimates?.length ? ' [estimate]' : ''}${i.needsOk ? " [needs the user's OK]" : ''}`).join('; ')}.`,
     );
   }
   const lastYear = view.lastYear?.(r, ws.countedFacts()) ?? [];
@@ -405,28 +405,32 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
       : {}),
   };
   if (detail) {
+    const own = ws.canton().canton;
+    const printed = (i: Item) => ({ ...i, code: printedCode(own, i.code) });
     const lines = view.lines(r).map(lineOut);
     const wealth = icc ? view.wealthItems(icc) : [];
     structured.detail = {
-      iccItems: (icc?.items ?? []).map((i) => itemOut(view, i, code(i.code))),
-      wealthItems: wealth.map((i) => itemOut(view, i, code(i.code))),
-      ifdItems: (ifd?.items ?? []).map((i) => itemOut(view, i, code(i.code))),
+      iccItems: (icc?.items ?? []).map((i) => itemOut(view, i, own)),
+      wealthItems: wealth.map((i) => itemOut(view, i, own)),
+      ifdItems: (ifd?.items ?? []).map((i) => itemOut(view, i, own)),
       lines,
     };
     const all = [
-      ...(icc ? [...icc.items, ...wealth].map((i) => ({ ...i, code: code(i.code) })) : []),
+      ...(icc ? [...icc.items, ...wealth] : []).map(printed),
       ...(ifd
-        ? ifd.items.map((i) => ({ ...i, code: `${view.ifdCode} ${code(i.code)}`.trimEnd() }))
+        ? ifd.items
+            .map(printed)
+            .map((i) => ({ ...i, code: `${view.ifdCode}${i.code ? ` ${i.code}` : ''}` }))
         : []),
       ...lumpSumItems(ws, r.capital),
     ];
     if (r.capital) {
       (structured.detail as Record<string, unknown>).capitalItems = lumpSumItems(ws, r.capital).map(
-        (i) => itemOut(view, i),
+        (i) => itemOut(view, i, undefined),
       );
     }
     say.push(
-      `Detail, each item with how it was computed and its source${view.detailNote}. Explain a figure from these, in the user's language, with its official term and code:`,
+      `Detail, each item with how it was computed and its source${view.detailNote}. Explain a figure from these, in the user's language, with its official term${own?.filing.unnumbered ? '' : ' and code'}:`,
       ...all.map(
         (i) =>
           `- ${i.code ? `${i.code} ` : ''}${view.term(i)} (${WHO[i.person]?.en ?? i.person}): ${chf(i.amount)}. ${i.how.en} [${i.sources.join('; ')}]`,
@@ -491,10 +495,12 @@ export function estimateView(ws: Workspace, lang: UiLang) {
     },
     // The form's main lines, then each lump sum of pension capital (Geneva: 98.12).
     items: [
-      ...(icc ? mainItems(icc.items, 8) : []).map((i) => ({
-        ...i,
-        code: shownCode(ws.canton().canton, i.code),
-      })),
+      ...(icc
+        ? mainItems(icc.items, 8).map((i) => ({
+            ...i,
+            code: printedCode(ws.canton().canton, i.code),
+          }))
+        : []),
       ...lumpSumItems(ws, r.capital),
     ].map((i) => ({
       code: i.code,

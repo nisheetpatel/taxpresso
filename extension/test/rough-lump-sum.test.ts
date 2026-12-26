@@ -24,6 +24,7 @@ const TOWNS = {
   NE: 'Neuchâtel',
   VS: 'Sierre',
   SO: 'Olten',
+  TG: 'Frauenfeld',
 } as const;
 type Canton = keyof typeof TOWNS;
 

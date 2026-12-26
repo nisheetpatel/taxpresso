@@ -220,6 +220,19 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       /90 % of the income/,
     ],
   },
+  TG: {
+    commune: 'Weinfelden',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    letter: { 'property.tax_value': "720'000", 'property.rental_value': "24'000" },
+    // 24,000 less 40 % for the canton. The invoices, 6,000, with the Liegenschaftensteuer, 0.5 per
+    // mille of 720,000 = 360. Thurgau's form map has no line numbers: the lines by their terms.
+    form: [
+      ['Eigenmietwert', '14400'],
+      ['Verwaltungskosten für Liegenschaften', '6360'],
+      ['Liegenschaften', '720000'],
+    ],
+    tax: [/The home they own and live in/, /The yearly property tax, CHF 360/],
+  },
   JU: {
     commune: 'Delémont',
     answers: { 'church:p1': 'none', 'church:p2': 'none' },
@@ -413,9 +426,9 @@ for (const { code } of ENTRIES) {
   });
 }
 
-// Ticino's sheet and St. Gallen's notice print a figure the canton takes a share of: the assistant
+// Ticino's sheet, St. Gallen's notice and Thurgau's valuation print a figure the canton takes a share of: the assistant
 // must not save the lower one of the last return, or the share would come off twice.
-for (const code of ['TI', 'SG'] as const) {
+for (const code of ['TI', 'SG', 'TG'] as const) {
   it(`${code}: says which figure is the one to save as the rental value`, async () => {
     const c = CASES[code]!;
     const w = await walk({ ...couple(code, c), papers: papers(c.letter, false) });

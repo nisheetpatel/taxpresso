@@ -40,6 +40,7 @@ it('is computed in the cantons whose documents settle it', () => {
     'NE',
     'SG',
     'SO',
+    'TG',
     'TI',
     'VD',
     'VS',

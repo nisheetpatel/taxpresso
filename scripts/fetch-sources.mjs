@@ -40,7 +40,7 @@ const checkOnly = has('--check');
 const CONCURRENCY = 3;
 const TIMEOUT_MS = 90_000;
 const MAX_BYTES = 80 * 1024 * 1024;
-const USER_AGENT = 'Taxpresso-sources-fetcher/1.0 (official tax documents for a local tax assistant)';
+const USER_AGENT = 'document-fetcher/1.0 (official tax documents)';
 
 const folderFor = (canton) => (canton === 'STD' ? 'standards' : canton.toLowerCase());
 

@@ -23,7 +23,7 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   canton: 'SO',
   formMap: solothurnFormMap,
   // No line has a number: the keys of the engine are never shown as one.
-  uncoded: true,
+  unnumbered: true,
   formOrder(taxYear) {
     const order = new Map(solothurnFormMap(taxYear).rubrics.map((r, i) => [r.key, i] as const));
     return (code) => order.get(code);
