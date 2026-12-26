@@ -42,7 +42,7 @@ export const messages = {
     'assume.church_tax_left_out':
       'The tax taken at source can include church tax, and the ordinary tax here doesn’t. If you pay church tax, your real ordinary tax is higher: with the {short} you’d get back less, or pay more, than shown.',
     'assume.ordinary_may_be_lower':
-      'The ordinary tax counts only flat deductions for now: not family deductions, health insurance premiums or childcare. Your real ordinary tax is likely lower, so the {short} may be better than shown.',
+      'The ordinary tax counts only flat deductions and average health premiums for now: not family deductions or childcare. Your real ordinary tax is likely lower, so the {short} may be better than shown.',
     touCostsMore:
       'You’re taxed at source: a payment lowers your tax only with an ordinary assessment afterwards ({gloss}). By this estimate, it would cost you about {cost} more than the tax already withheld, even with everything paid in. So there is no saving to show.',
     touEatsIt:
@@ -98,7 +98,7 @@ export const messages = {
     'assume.same_pay_each_month':
       'Ce canton prélève l’impôt mois par mois, et l’estimation suppose le même salaire chaque mois. Un 13e salaire ou un bonus versé en une fois est imposé à un taux plus élevé ce mois-là, donc l’impôt retenu est sans doute plus élevé qu’affiché.',
     'assume.church_tax_left_out': `L’impôt retenu à la source peut contenir l’impôt ecclésiastique, et l’impôt ordinaire affiché ici ne le contient pas. Si vous payez l’impôt ecclésiastique, votre impôt ordinaire réel est plus élevé${NB}: avec la {short}, vous récupéreriez moins, ou paieriez plus, qu’affiché.`,
-    'assume.ordinary_may_be_lower': `L’impôt ordinaire ne compte pour l’instant que les déductions forfaitaires${NB}: ni les déductions pour charges de famille, ni les primes d’assurance-maladie, ni les frais de garde. Votre impôt ordinaire réel est sans doute plus bas, donc la {short} peut être plus avantageuse qu’affiché.`,
+    'assume.ordinary_may_be_lower': `L’impôt ordinaire ne compte pour l’instant que les déductions forfaitaires et des primes d’assurance-maladie moyennes${NB}: ni les déductions pour charges de famille, ni les frais de garde. Votre impôt ordinaire réel est sans doute plus bas, donc la {short} peut être plus avantageuse qu’affiché.`,
     touCostsMore: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure ({gloss}). Selon cette estimation, elle vous coûterait environ {cost} de plus que l’impôt déjà retenu, même en versant tout. Il n’y a donc pas d’économie à montrer.`,
     touEatsIt: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure ({gloss}). Selon cette estimation, elle vous coûterait autant qu’un versement vous fait économiser. Il n’y a donc pas d’économie à montrer.`,
     touNet: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure ({gloss}). À elle seule, elle vous coûterait environ {cost} de plus que l’impôt déjà retenu. En versant tout, vous paieriez au final environ {net} de moins.`,
@@ -147,7 +147,7 @@ export const messages = {
     'assume.church_tax_left_out':
       'Die Quellensteuer kann Kirchensteuer enthalten, die ordentliche Steuer hier nicht. Wenn du Kirchensteuer zahlst, ist deine wirkliche ordentliche Steuer höher: Mit der {short} bekommst du weniger zurück, oder zahlst mehr, als angezeigt.',
     'assume.ordinary_may_be_lower':
-      'Die ordentliche Steuer rechnet vorerst nur mit Pauschalabzügen: ohne Familienabzüge, Krankenkassenprämien und Kinderbetreuung. Deine wirkliche ordentliche Steuer ist wohl tiefer, die {short} also vielleicht besser als angezeigt.',
+      'Die ordentliche Steuer rechnet vorerst nur mit Pauschalabzügen und durchschnittlichen Krankenkassenprämien: ohne Familienabzüge und Kinderbetreuung. Deine wirkliche ordentliche Steuer ist wohl tiefer, die {short} also vielleicht besser als angezeigt.',
     touCostsMore:
       'Du bist quellenbesteuert: Eine Einzahlung senkt deine Steuern nur mit einer nachträglichen ordentlichen Veranlagung ({gloss}). Nach dieser Schätzung würde sie dich etwa {cost} mehr kosten als die schon abgezogene Steuer, auch wenn du alles einzahlst. Darum wird keine Ersparnis angezeigt.',
     touEatsIt:
@@ -211,7 +211,7 @@ export const messages = {
     'assume.church_tax_left_out':
       'L’imposta alla fonte può contenere l’imposta di culto, l’imposta ordinaria qui no. Se paghi l’imposta di culto, la tua vera imposta ordinaria è più alta: con la {short} riavresti meno, o pagheresti di più, di quanto mostrato.',
     'assume.ordinary_may_be_lower':
-      'L’imposta ordinaria per ora conta solo le deduzioni forfettarie: non le deduzioni per la famiglia, i premi della cassa malati o la custodia dei figli. La tua vera imposta ordinaria è probabilmente più bassa, quindi la {short} può convenire più di quanto mostrato.',
+      'L’imposta ordinaria per ora conta solo le deduzioni forfettarie e premi medi della cassa malati: non le deduzioni per la famiglia o la custodia dei figli. La tua vera imposta ordinaria è probabilmente più bassa, quindi la {short} può convenire più di quanto mostrato.',
     touCostsMore:
       'Paghi l’imposta alla fonte: un versamento riduce le tue imposte solo con una tassazione ordinaria ulteriore ({gloss}). Secondo questa stima, ti costerebbe circa {cost} in più dell’imposta già trattenuta, anche versando tutto. Quindi non c’è un risparmio da mostrare.',
     touEatsIt:

@@ -246,7 +246,8 @@ function pending(
 export function finalCheckInput(ws: Workspace): FinalCheckInput {
   const snap = ws.snapshot();
   const taxYear = ws.engine.taxYear;
-  const estimate = ws.estimate();
+  // Only what the user gave: what is assumed for the first estimate is never filed.
+  const estimate = ws.knownEstimate();
   // Before the canton is known, the defaults: Geneva's.
   const canton = estimate.entry ?? CANTONS.GE;
   const terms = estimate.entry?.terms;

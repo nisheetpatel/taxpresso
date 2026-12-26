@@ -817,7 +817,7 @@ const TOU_REASON_TEXT: Record<string, string> = {
 };
 const TOU_ASSUMPTION_TEXT: Record<string, string> = {
   ordinary_may_be_lower:
-    'The ordinary tax counts only flat deductions so far (no Geneva family deductions, health premiums or childcare): the real one is likely lower, so TOU may be better than shown.',
+    'The ordinary tax counts only flat deductions so far and average health premiums (no Geneva family deductions or childcare): the real one is likely lower, so TOU may be better than shown.',
   income_tax_only:
     'Income tax only; wealth tax is not counted (taxable wealth makes TOU compulsory anyway).',
   withheld_from_tariff:

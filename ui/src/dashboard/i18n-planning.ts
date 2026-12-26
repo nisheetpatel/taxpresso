@@ -115,7 +115,7 @@ export const messages = {
       'When both of you work (tariff C), the tax office may correct the tax taken at source using both real incomes.',
     'assume.values_to_confirm': 'Some figures come from documents you haven’t confirmed yet.',
     'assume.ordinary_may_be_lower':
-      'The ordinary tax counts only flat deductions for now: not Geneva’s family deductions, health insurance premiums or childcare. Your real ordinary tax is likely lower, so TOU may be better than shown.',
+      'The ordinary tax counts only flat deductions and average health premiums for now: not Geneva’s family deductions or childcare. Your real ordinary tax is likely lower, so TOU may be better than shown.',
     estimate: 'Estimate',
     'assume.pension_fund_2025_same':
       'We assume you had the same pension fund situation in 2025 as now.',
@@ -258,7 +258,7 @@ export const messages = {
       'Quand vous travaillez tous les deux (barème C), l’administration fiscale peut corriger l’impôt retenu selon vos deux revenus réels.',
     'assume.values_to_confirm':
       'Certains chiffres viennent de documents que vous n’avez pas encore confirmés.',
-    'assume.ordinary_may_be_lower': `L’impôt ordinaire ne compte pour l’instant que les déductions forfaitaires${NB}: ni les déductions genevoises pour charges de famille, ni les primes d’assurance-maladie, ni les frais de garde. Votre impôt ordinaire réel est sans doute plus bas, donc la TOU peut être plus avantageuse qu’affiché.`,
+    'assume.ordinary_may_be_lower': `L’impôt ordinaire ne compte pour l’instant que les déductions forfaitaires et des primes d’assurance-maladie moyennes${NB}: ni les déductions genevoises pour charges de famille, ni les frais de garde. Votre impôt ordinaire réel est sans doute plus bas, donc la TOU peut être plus avantageuse qu’affiché.`,
     estimate: 'Estimation',
     'assume.pension_fund_2025_same':
       'Nous supposons que votre situation de caisse de pension était la même en 2025 qu’aujourd’hui.',
@@ -405,7 +405,7 @@ export const messages = {
     'assume.values_to_confirm':
       'Einige Zahlen stammen aus Dokumenten, die du noch nicht bestätigt hast.',
     'assume.ordinary_may_be_lower':
-      'Die ordentliche Steuer zählt vorerst nur Pauschalabzüge: keine Genfer Familienabzüge, Krankenkassenprämien oder Kinderbetreuung. Deine tatsächliche ordentliche Steuer ist wohl tiefer, die TOU könnte also besser sein als gezeigt.',
+      'Die ordentliche Steuer zählt vorerst nur Pauschalabzüge und durchschnittliche Krankenkassenprämien: keine Genfer Familienabzüge oder Kinderbetreuung. Deine tatsächliche ordentliche Steuer ist wohl tiefer, die TOU könnte also besser sein als gezeigt.',
     estimate: 'Schätzung',
     'assume.pension_fund_2025_same':
       'Wir nehmen an, dass deine Situation bei der Pensionskasse 2025 dieselbe war wie heute.',
@@ -565,7 +565,7 @@ export const messages = {
       'Quando entrambi i coniugi lavorano (tariffa C), l’amministrazione fiscale può correggere l’imposta trattenuta alla fonte in base ai due redditi reali.',
     'assume.values_to_confirm': 'Alcune cifre vengono da documenti che non hai ancora confermato.',
     'assume.ordinary_may_be_lower':
-      'Per ora l’imposta ordinaria tiene conto solo delle deduzioni forfettarie: non delle deduzioni ginevrine per la famiglia, dei premi dell’assicurazione malattia o delle spese di custodia dei figli. La tua imposta ordinaria reale è probabilmente più bassa, quindi la TOU potrebbe convenirti più di quanto mostrato.',
+      'Per ora l’imposta ordinaria tiene conto solo delle deduzioni forfettarie e di premi medi dell’assicurazione malattia: non delle deduzioni ginevrine per la famiglia o delle spese di custodia dei figli. La tua imposta ordinaria reale è probabilmente più bassa, quindi la TOU potrebbe convenirti più di quanto mostrato.',
     estimate: 'Stima',
     'assume.pension_fund_2025_same':
       'Supponiamo che nel 2025 la tua situazione con la cassa pensione fosse la stessa di oggi.',

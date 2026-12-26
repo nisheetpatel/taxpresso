@@ -80,7 +80,7 @@ const WHO: Record<string, string> = { p1: 'you', p2: 'your spouse or partner' };
 const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleString('en-US')}`;
 const ASSUMPTION_TEXT: Record<string, string> = {
   flat_deductions_only:
-    'Health premiums, childcare and other costs not given yet are not counted, so the real saving may be a little different.',
+    'Childcare and other costs not given yet are not counted, and health premiums are an average until the real ones are in, so the real saving may be a little different.',
   home_commune_rate: 'All income is taken as earned in the home commune.',
   work_commune_split:
     'A salary earned in another commune shares the communal part with it, by gross income: no document says which income measures the share.',

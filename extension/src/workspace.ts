@@ -43,6 +43,8 @@ import {
   type TaxResult,
 } from '@taxpresso/rules-ge';
 import {
+  ASSUMED_PREMIUMS,
+  assumedPremiums,
   businessYear,
   normalizeCantonTariff,
   periodFromFacts,
@@ -95,6 +97,14 @@ import {
 } from './extraction.js';
 
 export type Via = 'chat' | 'dashboard';
+
+/** How the estimate counts health premiums nobody gave yet (Workspace.assumedFacts). */
+const PREMIUMS_NOTE: Text = {
+  en: 'No health premiums yet: Taxpresso counts CHF 380 a month for each adult and CHF 100 for each child, as the federal tax calculator does. Your insurer’s certificate gives the real figure.',
+  fr: `Pas encore de primes d’assurance-maladie\u00a0: Taxpresso compte CHF 380 par mois pour chaque adulte et CHF 100 pour chaque enfant, comme le simulateur fiscal de la Confédération. L’attestation de votre assurance donne le vrai montant.`,
+  de: 'Noch keine Krankenkassenprämien: Taxpresso zählt CHF 380 im Monat für jede erwachsene Person und CHF 100 für jedes Kind, wie der Steuerrechner des Bundes. Die Bescheinigung deiner Krankenkasse gibt den richtigen Betrag.',
+  it: 'Ancora nessun premio dell’assicurazione malattia: Taxpresso conta CHF 380 al mese per ogni adulto e CHF 100 per ogni figlio, come il calcolatore d’imposta della Confederazione. L’attestazione della tua cassa malati dà l’importo reale.',
+};
 
 /** The tax of the year's canton (Workspace.estimate). */
 export type CantonEstimate =
@@ -510,8 +520,12 @@ export class Workspace {
    * The tax from the rules engine (SPEC.md section 7), from the values that count, on every read;
    * never stored. Null result when an answer the engine needs is missing (`missing` says which).
    */
-  taxEstimate(): { result: TaxResult | null; missing: Text[]; notes: Text[] } {
-    const e = this.estimate();
+  taxEstimate(estimate = this.estimate()): {
+    result: TaxResult | null;
+    missing: Text[];
+    notes: Text[];
+  } {
+    const e = estimate;
     // Geneva's engine gives Geneva's result (./cantons.ts).
     if (e.canton === 'GE') {
       return { result: e.result as TaxResult | null, missing: e.missing, notes: e.notes };
@@ -522,10 +536,47 @@ export class Workspace {
   /**
    * The tax of the canton of the year (SPEC.md section 7), from the values that count, on every
    * read; never stored: the canton's registry entry reads the ledger and runs its engine
-   * (./cantons.ts), with the federal tax; nothing without the canton.
+   * (./cantons.ts), with the federal tax; nothing without the canton. It counts what everyone
+   * pays and nobody gave yet (assumedFacts) and says so; knownEstimate doesn't.
    */
   estimate(): CantonEstimate {
-    return this.memo('estimate', '', () => this.#estimate());
+    return this.memo('estimate', '', () => {
+      const assumed = this.assumedFacts();
+      const e = this.#estimate(this.ledgerContext(assumed));
+      return assumed.length && e.result ? { ...e, notes: [...e.notes, PREMIUMS_NOTE] } : e;
+    });
+  }
+
+  /** The same from the user's own values only: what the return itself holds, and is filed. */
+  knownEstimate(): CantonEstimate {
+    return this.assumedFacts().length
+      ? this.memo('knownEstimate', '', () => this.#estimate(this.ledgerContext()))
+      : this.estimate();
+  }
+
+  /**
+   * Health premiums nobody gave yet, as the federal tax calculator counts them (rules-ch,
+   * assumedPremiums): for the estimate and the plans' savings, never written to the ledger. None
+   * for a year someone came or left, which has premiums for part of it only.
+   */
+  assumedFacts(): Fact[] {
+    if (this.countedFacts().some((f) => f.key === 'health.premiums')) return [];
+    const { answers, people } = this.snapshot();
+    if (movedKind(answers.get('profile.moved|household'))) return [];
+    const elsewhere = answers.get('profile.children_custody|household') === 'elsewhere';
+    const children = elsewhere ? 0 : Number(answers.get('profile.children_count|household') ?? 0);
+    return [
+      {
+        id: ASSUMED_PREMIUMS,
+        key: 'health.premiums',
+        person: 'household',
+        taxYear: this.engine.taxYear,
+        value: assumedPremiums(people.length, children).value,
+        status: 'estimate',
+        source: { method: 'user' },
+        createdAt: this.today(),
+      },
+    ];
   }
 
   /**
@@ -551,11 +602,11 @@ export class Workspace {
     return value;
   }
 
-  #estimate(): CantonEstimate {
+  #estimate(context: LedgerContext): CantonEstimate {
     const state = this.canton();
     const canton = state.canton;
     if (canton) {
-      const e = canton.estimate(this.ledgerContext());
+      const e = canton.estimate(context);
       // A legitimation card, or a status no document settles: no tax, in every canton.
       const refused = e.result && hasOfficialStatus(this.snapshot().answers);
       return {
@@ -602,10 +653,10 @@ export class Workspace {
   }
 
   /** What a canton's tax is computed from: the values that count, for the year's household. */
-  ledgerContext(): LedgerContext {
+  ledgerContext(assumed: readonly Fact[] = []): LedgerContext {
     return {
       taxYear: this.engine.taxYear,
-      facts: this.countedFacts(),
+      facts: [...this.countedFacts(), ...assumed],
       documents: this.activeDocuments(),
       people: this.snapshot().people.filter((p): p is 'p1' | 'p2' => p === 'p1' || p === 'p2'),
     };
@@ -798,7 +849,7 @@ export class Workspace {
     // the real tax (premiums, childcare, donations, the état des titres).
     const known = engineInputFromFacts(
       this.engine.taxYear,
-      this.countedFacts(),
+      [...this.countedFacts(), ...this.assumedFacts()],
       this.activeDocuments(),
     ).input;
     // No tax without the canton, nor for a year of arrival or departure whose day isn't known yet.
@@ -871,7 +922,7 @@ export class Workspace {
   #cantonPlanInput(canton: CantonEntry, plan: CantonPlan): HouseholdInput {
     const snap = this.snapshot();
     const answer = (key: string) => snap.answers.get(`${key}|household`);
-    const ctx = this.ledgerContext();
+    const ctx = this.ledgerContext(this.assumedFacts());
     const taxYear = ctx.taxYear;
     const commune = canton.communeOf?.(answer('profile.commune'), taxYear);
     const known = canton.household?.(ctx).input;

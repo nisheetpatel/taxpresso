@@ -38,17 +38,18 @@ describe('pillar 3a before 31 December', () => {
       people: [{ person: 'p1', hasPensionFund: true, paidCentimes: 0, netCentimes: CHF(85_000) }],
     });
     // By hand, from the official documents (Geneva's 2026 scale and amounts: ge-2026-rcepf art. 17
-    // and art. 6 al. 2; Meyrin 2026: privileged share 29 %, centimes 42; federal 2026). No health
-    // premiums known, so none deducted.
-    // ICC without 3a: 85,000 - 1,817 (flat, max) = 83,183; base 7,015.15 + 5,453 x 14.20 % =
-    // 774.326 -> 774.35: 7,789.50; centimes 3,700.0125 -> 3,700.00; reduction 12 % x 11,489.50 =
-    // 1,378.75; home care 77.90; cantonal 10,188.65; communal 2,258.95 x 42 % = 948.75 and 5,530.55
-    // x 42 % = 2,322.85: 13,460.25. With 3a 7,258: 75,925; base 3,149.00 + 27,484 x 13.20 % =
-    // 3,627.888 -> 3,627.90: 6,776.90; centimes 3,219.05; reduction 1,199.50; home care 67.75;
-    // cantonal 8,864.20; communal 825.45 + 2,020.85: 11,710.50. Saving 1,749.75.
-    // IFD: 85,000 - 2,550 (3 %) = 82,450 at 82,400: 1,502.95 + 3 x 6.60 = 1,522.75; with 3a 75,192
-    // at 75,100: 612.00 + 171 x 2.97 = 1,119.87 -> 1,119.85. Saving 402.90. Total 2,152.65.
-    expect(plan.saving?.totalCentimes).toBe(CHF(2_152.65));
+    // and art. 6 al. 2; Meyrin 2026: privileged share 29 %, centimes 42; federal 2026). Health
+    // premiums not given: the federal calculator's 4,560, below Geneva's limit, above the 1,800 of
+    // the federal one.
+    // ICC without 3a: 85,000 - 1,817 (flat, max) - 4,560 = 78,623; base 7,015.15 + 893 x 14.20 % =
+    // 126.806 -> 126.80: 7,141.95; centimes 47.5 %: 3,392.45; reduction 12 % x 10,534.40 = 1,264.15;
+    // home care 71.40; cantonal 9,341.65; communal 2,999.65: 12,341.30. With 3a 7,258: 71,365; base
+    // 3,149.00 + 22,924 x 13.20 % = 3,025.968 -> 3,025.95: 6,174.95; centimes 2,933.10; reduction
+    // 1,092.95; home care 61.75; cantonal 8,076.85; communal 2,593.45: 10,670.30. Saving 1,671.00.
+    // IFD: 85,000 - 2,550 (3 %) - 1,800 = 80,650 at 80,600: 1,152.54 + 44 x 5.94 = 1,413.90 ->
+    // 1,413.85; with 3a 73,392 at 73,300: 612.00 + 153 x 2.97 = 1,066.41 -> 1,066.40. Saving 347.45.
+    // Total 2,018.45.
+    expect(plan.saving?.totalCentimes).toBe(CHF(2_018.45));
     expect(plan.saving!.totalCentimes).toBeGreaterThan(CHF(1500));
     expect(plan.saving!.totalCentimes).toBeLessThan(CHF(3000));
     // What the plan assumes, in whatever order: flat deductions only and the commune of residence's

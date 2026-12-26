@@ -1741,8 +1741,8 @@ function estimateNotes(
     notes.set('input-estimate', {
       id: 'input-estimate',
       what: t(
-        `Figures you gave as estimates: ${list.map((x) => x.en).join(', ')}.`,
-        `Montants donnés comme estimations${NB}: ${list.map((x) => x.fr).join(', ')}.`,
+        `Figures that are estimates for now: ${list.map((x) => x.en).join(', ')}.`,
+        `Montants encore estimés${NB}: ${list.map((x) => x.fr).join(', ')}.`,
       ),
     });
   }

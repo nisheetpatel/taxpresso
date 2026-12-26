@@ -9,16 +9,16 @@ import { walk } from './scenarios/runner.js';
 type Rough = NonNullable<Person['rough']>[number];
 
 /** Single, B permit, taxed at source in Geneva: the ordinary tax is above the tax at source. */
-const person = (id: string, rough: Rough[]): Person => ({
+const person = (id: string, rough: Rough[], commune = 'Lancy'): Person => ({
   id,
   story: 'A made-up person, B permit, taxed at source.',
   canton: 'GE',
   answers: {
     civil_status: 'single',
     children: 0,
-    commune: 'Lancy',
+    commune,
     'income_sources:p1': ['salary'],
-    'work_commune:p1': 'Lancy',
+    'work_commune:p1': commune,
     'residence:p1': 'permit_other',
     'employer_in_switzerland:p1': true,
     'tou:p1': 'no',
@@ -26,6 +26,8 @@ const person = (id: string, rough: Rough[]): Person => ({
   rough,
 });
 const salary: Rough = { key: 'plan.gross_salary', person: 'p1', value: 85_000 };
+/** Just under the salary from which TOU is compulsory, in a commune whose tax is among the highest. */
+const high: Rough = { key: 'plan.gross_salary', person: 'p1', value: 119_900 };
 
 interface Optimizations {
   pillar3a: { roomCentimes: number; saving?: { totalCentimes: number }; held?: string };
@@ -38,7 +40,7 @@ interface Optimizations {
 
 describe('a saving that needs TOU', () => {
   it('is not offered when TOU costs more than everything paid in would save', async () => {
-    const w = await walk(person('costs-more', [salary]));
+    const w = await walk(person('costs-more', [high], 'Avully'));
     const o = w.structured.optimizations as unknown as Optimizations;
     expect(o.tou.net.costsMore).toBe(true);
     expect(o.tou.net.paidCentimes).toBe(o.tou.differenceCentimes);
@@ -49,7 +51,7 @@ describe('a saving that needs TOU', () => {
     expect(o.pillar3a.saving).toBeUndefined();
     expect(w.optimizations).not.toMatch(/Estimated tax saving/);
     expect(w.optimizations).toMatch(
-      /TOU would cost about CHF 540 more than the tax at source even with everything paid in, so no saving is shown/,
+      /TOU would cost about CHF \d+ more than the tax at source even with everything paid in, so no saving is shown/,
     );
     // What is left to decide is TOU itself.
     expect(w.next.text).toBe('Decide whether to ask for TOU.');

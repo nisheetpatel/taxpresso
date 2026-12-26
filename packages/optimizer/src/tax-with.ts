@@ -11,8 +11,10 @@
 // view.ts: Zurich's cantonal, communal and church tax on income plus the federal tax).
 import {
   type CantonCode,
+  assumedPremiums,
   type HouseholdInput as SharedHousehold,
   NET_SHARE_OF_GROSS_BP,
+  onlyAssumed,
   type TaxResult as SharedResult,
   type Text,
 } from '@taxpresso/rules-ch';
@@ -258,6 +260,11 @@ export function earnedOf(p: PersonInput): number | undefined {
   return (net ?? 0) + (p.businessCentimes ?? 0);
 }
 
+/** With nothing read of the household yet (no commune), the premiums everyone pays. */
+const premiumsOf = (h: HouseholdInput) => ({
+  healthPremiums: assumedPremiums(h.couple ? 2 : 1, h.custody === 'elsewhere' ? 0 : h.children),
+});
+
 /** The engine's input for the household, before the plans' deductions. */
 function engineInput(h: HouseholdInput, nets: (number | undefined)[]): EngineInput {
   const kids = h.custody === 'elsewhere' ? 0 : h.children;
@@ -302,7 +309,7 @@ function engineInput(h: HouseholdInput, nets: (number | undefined)[]): EngineInp
           ifdParentalScale: h.known?.ifdParentalScale ?? true,
         }
       : {}),
-    ...(h.known?.household ? { household: h.known.household } : {}),
+    household: h.known?.household ?? premiumsOf(h),
     ...(h.known?.wealthItems ? { wealthItems: h.known.wealthItems } : {}),
     // A home or land abroad: counted for the rate, so the plans' savings are at the real rate.
     ...(h.known?.abroad ? { abroad: h.known.abroad } : {}),
@@ -374,7 +381,7 @@ export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
       p.workCommune !== (h.commune ?? 'geneve'),
   );
   const assumptions: Assumption[] = [elsewhere ? 'work_commune_split' : 'home_commune_rate'];
-  if (!Object.keys(h.known?.household ?? {}).length) assumptions.push('flat_deductions_only');
+  if (onlyAssumed(h.known?.household)) assumptions.push('flat_deductions_only');
   if (h.people.some((p) => p.netCentimes === undefined && p.grossCentimes !== undefined))
     assumptions.push('net_from_gross');
   if (h.people.some((_, i) => noIncome(i))) assumptions.push('no_income_for_some');
@@ -445,13 +452,13 @@ function cantonInput(
   const known = c.known;
   // Deductions don't change the wealth tax: leave wealth out, so the tax is the income tax. A home
   // keeps its value, which its rental value or its property tax can rest on, and so its debts.
-  const household = known?.household && {
-    ...known.household,
+  const household = {
+    ...(known?.household ?? premiumsOf(h)),
     cash: undefined,
     lifeInsuranceValue: undefined,
     vehicles: undefined,
     otherAssets: undefined,
-    debts: known.home ? known.household.debts : undefined,
+    debts: known?.home ? known.household?.debts : undefined,
   };
   const movable = known?.movable
     ?.filter((m) => m.income)
@@ -482,13 +489,7 @@ function cantonInput(
           ifdParentalScale: known?.ifdParentalScale ?? true,
         }
       : {}),
-    ...(household
-      ? {
-          household: Object.fromEntries(
-            Object.entries(household).filter(([, v]) => v !== undefined),
-          ),
-        }
-      : {}),
+    household: Object.fromEntries(Object.entries(household).filter(([, v]) => v !== undefined)),
     ...(movable?.length ? { movable } : {}),
     ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
     // A year of arrival or departure: the savings at the real rate, a full year's income.
@@ -532,7 +533,7 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
   const first = run(base);
   if (!first) return undefined;
   const assumptions: Assumption[] = [plan.assumptions.preview];
-  if (!Object.keys(c.known?.household ?? {}).length) assumptions.push('flat_deductions_only');
+  if (onlyAssumed(c.known?.household)) assumptions.push('flat_deductions_only');
   if (h.people.some((p) => p.netCentimes === undefined && p.grossCentimes !== undefined))
     assumptions.push('net_from_gross');
   if (h.people.some(withoutCantonIncome)) assumptions.push('no_income_for_some');

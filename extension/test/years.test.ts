@@ -365,6 +365,19 @@ describe('a Geneva return for 2025, in the chat and the dashboard', () => {
     });
     expect(proposed.isError, text(proposed)).toBeFalsy();
     await call('set_fact', { instance: doc, confirm: true });
+    // The insurer's certificate: without it, average health premiums are assumed, an estimate.
+    expect(text(await call('compute_tax'))).toMatch(/No health premiums yet/);
+    const { document: insurer } = await ws.addDocument(
+      new TextEncoder().encode('%PDF-1.7 synthetic premiums 2025'),
+      'primes.pdf',
+      'chat',
+    );
+    await call('propose_extraction', {
+      id: insurer.id,
+      document: { kind: 'health_premiums', taxYear: 2025, person: 'household' },
+      values: [{ key: 'health.premiums', value: "4'800.00", page: 1 }],
+    });
+    await call('set_fact', { instance: insurer.id, confirm: true });
     const tax = await call('compute_tax', { detail: true });
     const out = structured<{ taxYear: number; computed: boolean; estimates?: unknown[] }>(tax);
     expect(out.taxYear).toBe(2025);

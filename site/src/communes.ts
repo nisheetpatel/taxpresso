@@ -125,7 +125,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'What is counted?',
-        'Income tax for 2026: federal, cantonal and communal. From the gross salary we take off 12\u00a0% for social insurance and pension fund, then the standard deductions. Church tax, wealth, pillar 3a and rent are left out. In Zug and Vaud, tenants can deduct part of their rent and pay less than shown. It’s an estimate, made with the app’s own engine.',
+        'Income tax for 2026: federal, cantonal and communal. From the gross salary we take off 12\u00a0% for social insurance and pension fund, then average health premiums and the standard deductions. Church tax, wealth, pillar 3a and rent are left out. In Zug and Vaud, tenants can deduct part of their rent and pay less than shown. It’s an estimate, made with the app’s own engine.',
       ],
       [
         'Why are a few communes there more than once?',
@@ -184,7 +184,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         `Qu’est-ce qui est compté${NB}?`,
-        'L’impôt sur le revenu 2026, fédéral, cantonal et communal. Du salaire brut, nous retirons 12\u00a0% pour les assurances sociales et la caisse de pension, puis les déductions forfaitaires. Sans impôt ecclésiastique, ni fortune, ni pilier 3a, ni loyer. À Zoug et dans le canton de Vaud, les locataires peuvent déduire une partie du leur et paient moins qu’indiqué. C’est une estimation, faite avec le moteur de l’app.',
+        'L’impôt sur le revenu 2026, fédéral, cantonal et communal. Du salaire brut, nous retirons 12\u00a0% pour les assurances sociales et la caisse de pension, puis des primes maladie moyennes et les déductions forfaitaires. Sans impôt ecclésiastique, ni fortune, ni pilier 3a, ni loyer. À Zoug et dans le canton de Vaud, les locataires peuvent déduire une partie du leur et paient moins qu’indiqué. C’est une estimation, faite avec le moteur de l’app.',
       ],
       [
         `Pourquoi quelques communes apparaissent-elles plusieurs fois${NB}?`,
@@ -244,7 +244,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'Was ist eingerechnet?',
-        'Die Einkommenssteuer 2026 von Bund, Kanton und Gemeinde. Vom Bruttolohn ziehen wir 12\u00a0% für Sozialversicherungen und Pensionskasse ab, dann die Pauschalabzüge. Ohne Kirchensteuer, Vermögen, Säule 3a und Miete. In Zug und in der Waadt können Mieterinnen und Mieter einen Teil der Miete abziehen und zahlen weniger als hier gezeigt. Es ist eine Schätzung, gerechnet mit dem Rechenkern der App.',
+        'Die Einkommenssteuer 2026 von Bund, Kanton und Gemeinde. Vom Bruttolohn ziehen wir 12\u00a0% für Sozialversicherungen und Pensionskasse ab, dann durchschnittliche Krankenkassenprämien und die Pauschalabzüge. Ohne Kirchensteuer, Vermögen, Säule 3a und Miete. In Zug und in der Waadt können Mieterinnen und Mieter einen Teil der Miete abziehen und zahlen weniger als hier gezeigt. Es ist eine Schätzung, gerechnet mit dem Rechenkern der App.',
       ],
       [
         'Warum kommen ein paar Gemeinden mehrmals vor?',
@@ -305,7 +305,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'Che cosa è compreso?',
-        'L’imposta sul reddito 2026, federale, cantonale e comunale. Dallo stipendio lordo togliamo il 12\u00a0% per assicurazioni sociali e cassa pensioni, poi le deduzioni forfettarie. Senza imposta di culto, sostanza, pilastro 3a e affitto. Nei Cantoni di Zugo e Vaud chi è in affitto può dedurne una parte e paga meno di quanto mostrato. È una stima, fatta con il motore dell’app.',
+        'L’imposta sul reddito 2026, federale, cantonale e comunale. Dallo stipendio lordo togliamo il 12\u00a0% per assicurazioni sociali e cassa pensioni, poi premi medi della cassa malati e le deduzioni forfettarie. Senza imposta di culto, sostanza, pilastro 3a e affitto. Nei Cantoni di Zugo e Vaud chi è in affitto può dedurne una parte e paga meno di quanto mostrato. È una stima, fatta con il motore dell’app.',
       ],
       [
         'Perché alcuni comuni compaiono più volte?',
@@ -366,7 +366,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         '¿Qué se cuenta?',
-        'El impuesto sobre la renta de 2026: federal, cantonal y municipal. Del sueldo bruto quitamos un 12\u00a0% para los seguros sociales y la caja de pensiones, y luego las deducciones fijas. Sin impuesto eclesiástico, patrimonio, pilar 3a ni alquiler. En Zug y en Vaud, quien vive de alquiler puede deducir una parte y paga menos de lo que se muestra. Es una estimación, hecha con el motor de la app.',
+        'El impuesto sobre la renta de 2026: federal, cantonal y municipal. Del sueldo bruto quitamos un 12\u00a0% para los seguros sociales y la caja de pensiones, y luego unas primas medias del seguro médico y las deducciones fijas. Sin impuesto eclesiástico, patrimonio, pilar 3a ni alquiler. En Zug y en Vaud, quien vive de alquiler puede deducir una parte y paga menos de lo que se muestra. Es una estimación, hecha con el motor de la app.',
       ],
       [
         '¿Por qué algunos municipios salen más de una vez?',
@@ -427,7 +427,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'O que é contado?',
-        'O imposto sobre o rendimento de 2026: federal, cantonal e municipal. Do salário bruto tiramos 12\u00a0% para os seguros sociais e a caixa de pensões, depois as deduções fixas. Sem imposto eclesiástico, património, pilar 3a nem renda da casa. Em Zug e em Vaud, quem arrenda pode deduzir uma parte da renda e paga menos do que aqui se mostra. É uma estimativa, feita com o motor da app.',
+        'O imposto sobre o rendimento de 2026: federal, cantonal e municipal. Do salário bruto tiramos 12\u00a0% para os seguros sociais e a caixa de pensões, depois prémios médios do seguro de saúde e as deduções fixas. Sem imposto eclesiástico, património, pilar 3a nem renda da casa. Em Zug e em Vaud, quem arrenda pode deduzir uma parte da renda e paga menos do que aqui se mostra. É uma estimativa, feita com o motor da app.',
       ],
       [
         'Porque é que alguns municípios aparecem mais de uma vez?',

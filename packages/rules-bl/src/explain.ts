@@ -7,8 +7,8 @@ const NB = ' ';
 
 export const ESTIMATE_TEXT: Record<'input-estimate', Text> = {
   'input-estimate': {
-    en: 'Some amounts you gave are estimates, so the taxes that rest on them are estimates too.',
-    fr: `Certains montants indiqués sont des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
+    en: 'Some amounts are estimates for now, so the taxes that rest on them are estimates too.',
+    fr: `Certains montants sont encore des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
   },
 };
 

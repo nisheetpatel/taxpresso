@@ -184,7 +184,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         'How do you work it out?',
-        'With the same engine as the Taxpresso app. From your gross salary we take off 12 % for social insurance and your pension fund, then the standard deductions. We leave out church tax, rent and everything else, and use the canton’s main town unless you choose another. It’s an estimate.',
+        'With the same engine as the Taxpresso app. From your gross salary we take off 12 % for social insurance and your pension fund, then average health premiums and the standard deductions. We leave out church tax, rent and everything else, and use the canton’s main town unless you choose another. It’s an estimate.',
       ],
     ],
     sources: 'Sources',
@@ -270,7 +270,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         `Comment calculez-vous${NB}?`,
-        `Avec le même moteur que l’app Taxpresso. De votre salaire brut, nous retirons 12 % pour les assurances sociales et la caisse de pension, puis les déductions forfaitaires. Sans impôt ecclésiastique, ni loyer, ni autre déduction, et au chef-lieu du canton si vous ne choisissez pas de commune. C’est une estimation.`,
+        `Avec le même moteur que l’app Taxpresso. De votre salaire brut, nous retirons 12 % pour les assurances sociales et la caisse de pension, puis des primes maladie moyennes et les déductions forfaitaires. Sans impôt ecclésiastique, ni loyer, ni autre déduction, et au chef-lieu du canton si vous ne choisissez pas de commune. C’est une estimation.`,
       ],
     ],
     sources: 'Sources',
@@ -357,7 +357,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         'Wie rechnet ihr das aus?',
-        'Mit demselben Rechenkern wie die Taxpresso-App. Vom Bruttolohn ziehen wir 12 % für Sozialversicherungen und Pensionskasse ab, dann die Pauschalabzüge. Ohne Kirchensteuer, Miete und weitere Abzüge, und mit dem Hauptort des Kantons, wenn du keine andere Gemeinde wählst. Es ist eine Schätzung.',
+        'Mit demselben Rechenkern wie die Taxpresso-App. Vom Bruttolohn ziehen wir 12 % für Sozialversicherungen und Pensionskasse ab, dann durchschnittliche Krankenkassenprämien und die Pauschalabzüge. Ohne Kirchensteuer, Miete und weitere Abzüge, und mit dem Hauptort des Kantons, wenn du keine andere Gemeinde wählst. Es ist eine Schätzung.',
       ],
     ],
     sources: 'Quellen',
@@ -444,7 +444,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         'Come lo calcolate?',
-        'Con lo stesso motore dell’app Taxpresso. Dal salario lordo togliamo il 12 % per assicurazioni sociali e cassa pensioni, poi le deduzioni forfettarie. Senza imposta di culto, affitto o altre deduzioni, e nel comune principale del cantone se non ne scegli un altro. È una stima.',
+        'Con lo stesso motore dell’app Taxpresso. Dal salario lordo togliamo il 12 % per assicurazioni sociali e cassa pensioni, poi premi medi della cassa malati e le deduzioni forfettarie. Senza imposta di culto, affitto o altre deduzioni, e nel comune principale del cantone se non ne scegli un altro. È una stima.',
       ],
     ],
     sources: 'Fonti',
@@ -531,7 +531,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         '¿Cómo lo calculáis?',
-        'Con el mismo motor que la app Taxpresso. Al salario bruto le quitamos un 12 % para los seguros sociales y la caja de pensiones, y luego las deducciones fijas. Sin impuesto eclesiástico, alquiler ni otras deducciones, y en el municipio principal del cantón si no eliges otro. Es una estimación.',
+        'Con el mismo motor que la app Taxpresso. Al salario bruto le quitamos un 12 % para los seguros sociales y la caja de pensiones, y luego unas primas medias del seguro médico y las deducciones fijas. Sin impuesto eclesiástico, alquiler ni otras deducciones, y en el municipio principal del cantón si no eliges otro. Es una estimación.',
       ],
     ],
     sources: 'Fuentes',
@@ -618,7 +618,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       ],
       [
         'Como fazem as contas?',
-        'Com o mesmo motor da app Taxpresso. Ao salário bruto tiramos 12 % para os seguros sociais e a caixa de pensões, depois as deduções fixas. Sem imposto eclesiástico, renda nem outras deduções, e no município principal do cantão se não escolheres outro. É uma estimativa.',
+        'Com o mesmo motor da app Taxpresso. Ao salário bruto tiramos 12 % para os seguros sociais e a caixa de pensões, depois prémios médios do seguro de saúde e as deduções fixas. Sem imposto eclesiástico, renda nem outras deduções, e no município principal do cantão se não escolheres outro. É uma estimativa.',
       ],
     ],
     sources: 'Fontes',

@@ -49,10 +49,13 @@ export {
 // The ledger read into the household input, the part every canton shares.
 export {
   amountOf,
+  ASSUMED_PREMIUMS,
+  assumedPremiums,
   cantonInputFromFacts,
   factsOfYear,
   householdFromFacts,
   NET_SHARE_OF_GROSS_BP,
+  onlyAssumed,
   periodFromFacts,
   type CantonAnswers,
   type CantonLedgerInput,

@@ -12,8 +12,8 @@ export const ESTIMATE_TEXT: Record<BsEstimate | 'input-estimate', Text> = {
     fr: `2026${NB}: le facteur qui convertit le rendement de vos avoirs et titres en valeur de rendement (Kapitalisierungssatz Wertschriften, 345) est provisoire dans le tableau 2026 du canton. Le canton le fixe d’après les taux d’intérêt de fin septembre 2026.`,
   },
   'input-estimate': {
-    en: 'Some amounts you gave are estimates, so the taxes that rest on them are estimates too.',
-    fr: `Certains montants indiqués sont des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
+    en: 'Some amounts are estimates for now, so the taxes that rest on them are estimates too.',
+    fr: `Certains montants sont encore des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
   },
 };
 

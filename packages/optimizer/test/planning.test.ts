@@ -1,4 +1,5 @@
 // Pension fund buy-in, 3a catch-up and the shared tax seam. Synthetic households only.
+import { assumedPremiums } from '@taxpresso/rules-ch';
 import { computeReturn } from '@taxpresso/rules-ge';
 import { describe, expect, it } from 'vitest';
 import {
@@ -23,7 +24,8 @@ const single = (paid = 0): HouseholdInput => ({
 });
 /**
  * The same household straight through the rules engine: its income tax (cantonal and communal on
- * income, and federal) with 3a on 31.40, a pension fund buy-in on 31.30 and a 3a catch-up.
+ * income, and federal) with 3a on 31.40, a pension fund buy-in on 31.30 and a 3a catch-up. Its
+ * health premiums aren't given, so the plans count the assumed ones.
  */
 const tax = (pillar3a: number, buyIn = 0, catchUp = 0) => {
   const r = computeReturn({
@@ -40,6 +42,7 @@ const tax = (pillar3a: number, buyIn = 0, catchUp = 0) => {
         ...(catchUp ? { pillar3aCatchUp: { value: CHF(catchUp) } } : {}),
       },
     ],
+    household: { healthPremiums: assumedPremiums(1, 0) },
   });
   return (
     r.icc!.taxes.incomeCantonal.amount + r.icc!.taxes.communalIncomeTotal.amount + r.ifd!.tax.amount
@@ -114,6 +117,7 @@ describe('the tax seam (taxWith)', () => {
           employments: [{ gross: { value: CHF(85_000) }, workCommune: 'geneve' }],
         },
       ],
+      household: { healthPremiums: assumedPremiums(1, 0) },
     });
     const geneva = at('geneve');
     expect(geneva.taxWith([]).cantonalCentimes).toBe(

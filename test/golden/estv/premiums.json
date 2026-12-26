@@ -1,0 +1,45 @@
+{
+  "what": "What the federal tax calculator puts down for health premiums (Krankenkassenprämien, KKPRAEMIEN) before the user changes anything, in whole francs a year. The same in the twelve cantons, for ages 23, 35 and 60, and for 2025 and 2026.",
+  "calculator": "https://swisstaxcalculator.estv.admin.ch, linked from ch-na-calculateur-fiscal (docs/sources/ch/manifest.json)",
+  "operation": "API_calculateTaxBudget",
+  "households": "Made up: employees with a gross salary of 100,000 a year.",
+  "retrievedOn": "2026-12-26",
+  "cases": [
+    {
+      "household": "single",
+      "adults": 1,
+      "children": 0,
+      "premiums": 4560
+    },
+    {
+      "household": "couple",
+      "adults": 2,
+      "children": 0,
+      "premiums": 9120
+    },
+    {
+      "household": "couple",
+      "adults": 2,
+      "children": 1,
+      "premiums": 10320
+    },
+    {
+      "household": "couple",
+      "adults": 2,
+      "children": 2,
+      "premiums": 11520
+    },
+    {
+      "household": "couple",
+      "adults": 2,
+      "children": 3,
+      "premiums": 12720
+    },
+    {
+      "household": "single",
+      "adults": 1,
+      "children": 1,
+      "premiums": 5760
+    }
+  ]
+}

@@ -105,7 +105,7 @@ describe('the couples page: sums', () => {
     const rows = pairEverywhere({ canton: 'GE', salaries: COUPLE.salaries });
     expect(rows.map(({ canton, more }) => ({ canton, more }))).toEqual(COUPLE.rows);
     const geneva = pair({ canton: 'GE', salaries: COUPLE.salaries })!;
-    expect(geneva).toEqual({ apart: COUPLE.apart, married: COUPLE.married, more: 1131 });
+    expect(geneva).toEqual({ apart: COUPLE.apart, married: COUPLE.married, more: 1087 });
     expect(pair({ canton: 'GE', salaries: [100_000, 100_000] })!.more).toBe(COUPLE.equal);
     expect(pair({ canton: 'GE', salaries: [100_000, 0] })!.more).toBe(COUPLE.one);
   });

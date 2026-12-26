@@ -113,7 +113,7 @@ export function openCases(tou: TouView, law: SourceTaxLaw, place: Text): string[
 function assumption(a: string, law: SourceTaxLaw, other: (a: string) => string): string {
   switch (a) {
     case 'ordinary_may_be_lower':
-      return `The ordinary tax counts only flat deductions so far (no family deductions, health premiums or childcare): the real one is likely lower, so the ${law.names.short} may be better than shown.`;
+      return `The ordinary tax counts only flat deductions so far and average health premiums (no family deductions or childcare): the real one is likely lower, so the ${law.names.short} may be better than shown.`;
     case 'income_tax_only':
       return "Income tax only: with an ordinary assessment the wealth tax is due as well, on wealth above the canton's allowance.";
     case 'withheld_from_tariff':

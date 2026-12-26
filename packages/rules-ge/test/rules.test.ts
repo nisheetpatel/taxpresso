@@ -410,7 +410,7 @@ describe('estimates and values awaiting the user’s OK', () => {
     expect(r.icc!.taxes.total.estimates).toEqual(['input-estimate']);
     expect(r.needsOk).toBeGreaterThan(0);
     expect(r.estimates.find((e) => e.id === 'input-estimate')!.what.en).toBe(
-      'Figures you gave as estimates: 31.40 Cotisations au 3ème pilier A (A).',
+      'Figures that are estimates for now: 31.40 Cotisations au 3ème pilier A (A).',
     );
   });
 
