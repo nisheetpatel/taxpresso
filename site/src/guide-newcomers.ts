@@ -21,7 +21,7 @@ const fr: Guide = {
     {
       h: 'Impôt à la source, ou déclaration',
       p: [
-        'Sans permis C (permis d’établissement), votre employeur retient l’impôt directement sur votre salaire : c’est l’impôt à la source.',
+        'Si vous n’êtes pas suisse et n’avez pas de permis C (permis d’établissement), votre employeur retient l’impôt directement sur votre salaire : c’est l’impôt à la source.',
         'Si vous vivez avec votre conjoint et qu’il est suisse ou titulaire d’un permis C, vous n’êtes pas imposé à la source : vous remplissez une déclaration d’impôt.',
       ],
     },
@@ -91,7 +91,7 @@ const en: Guide = {
     {
       h: 'Tax at source, or a tax return',
       p: [
-        'Without a C permit (permis d’établissement, Niederlassungsbewilligung), your employer takes the tax straight off your salary. This is tax at source (impôt à la source, Quellensteuer).',
+        'If you aren’t Swiss and don’t have a C permit (permis d’établissement, Niederlassungsbewilligung), your employer takes the tax straight off your salary. This is tax at source (impôt à la source, Quellensteuer).',
         'If you live with your husband or wife and they are Swiss or have a C permit, you aren’t taxed at source: you file a tax return.',
       ],
     },
@@ -157,7 +157,7 @@ const de: Guide = {
     {
       h: 'Quellensteuer oder Steuererklärung',
       p: [
-        'Ohne Ausweis C (Niederlassungsbewilligung) zieht dein Arbeitgeber die Steuer direkt vom Lohn ab. Das ist die Quellensteuer.',
+        'Hast du weder den Schweizer Pass noch den Ausweis C (Niederlassungsbewilligung), zieht dein Arbeitgeber die Steuer direkt vom Lohn ab. Das ist die Quellensteuer.',
         'Lebst du mit deinem Mann oder deiner Frau zusammen und hat er oder sie den Schweizer Pass oder den Ausweis C, wirst du nicht an der Quelle besteuert: Du füllst eine Steuererklärung aus.',
       ],
     },
@@ -221,7 +221,7 @@ const it: Guide = {
     {
       h: 'Imposta alla fonte, o dichiarazione',
       p: [
-        'Senza permesso C (permesso di domicilio), il tuo datore di lavoro trattiene l’imposta direttamente dal salario: è l’imposta alla fonte.',
+        'Se non hai la cittadinanza svizzera né un permesso C (permesso di domicilio), il tuo datore di lavoro trattiene l’imposta direttamente dal salario: è l’imposta alla fonte.',
         'Se vivi con tuo marito o tua moglie, e ha la cittadinanza svizzera o un permesso C, non sei tassato alla fonte: compili una dichiarazione d’imposta.',
       ],
     },
@@ -287,7 +287,7 @@ const es: Guide = {
     {
       h: 'Impuesto en la fuente, o declaración',
       p: [
-        'Sin permiso C (permis d’établissement, Niederlassungsbewilligung), tu empresa retiene el impuesto directamente de tu salario. Es el impuesto en la fuente (impôt à la source, Quellensteuer).',
+        'Si no tienes la nacionalidad suiza ni un permiso C (permis d’établissement, Niederlassungsbewilligung), tu empresa retiene el impuesto directamente de tu salario. Es el impuesto en la fuente (impôt à la source, Quellensteuer).',
         'Si vives con tu marido o tu mujer y tiene la nacionalidad suiza o un permiso C, no pagas en la fuente: presentas una declaración de impuestos.',
       ],
     },
@@ -353,7 +353,7 @@ const pt: Guide = {
     {
       h: 'Imposto na fonte, ou declaração',
       p: [
-        'Sem permis C (permis d’établissement, Niederlassungsbewilligung), o teu empregador retém o imposto diretamente no salário. É o imposto na fonte (impôt à la source, Quellensteuer).',
+        'Se não tens nacionalidade suíça nem um permis C (permis d’établissement, Niederlassungsbewilligung), o teu empregador retém o imposto diretamente no salário. É o imposto na fonte (impôt à la source, Quellensteuer).',
         'Se vives com o teu marido ou a tua mulher e essa pessoa tem nacionalidade suíça ou um permis C, não és tributado na fonte: preenches uma declaração de impostos.',
       ],
     },
