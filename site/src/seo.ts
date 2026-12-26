@@ -1,7 +1,7 @@
 // What search engines read: absolute addresses, the same page in the other languages (hreflang)
 // and structured data (JSON-LD). JSON-LD sits in <script type="application/ld+json">, a data block:
-// browsers never run it, so the CSP's script-src 'none' (vercel.json, default-src) doesn't apply
-// to it and stays as strict as it is.
+// browsers never run it, so the CSP's script-src (vercel.json) doesn't apply to it: the only code
+// that may run is the site's own files, film.js and Vercel's visit counter.
 import { BASE_URL, CONTACT_EMAIL, DEFAULT_LANG, LANGS } from './content.ts';
 
 /** A path on the site ('/en/start/') as a full address. */

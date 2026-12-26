@@ -5,7 +5,7 @@
 // Usage: node site/build.ts   (Node 22.18+ runs TypeScript directly)
 
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire, register } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,9 +50,19 @@ for (const [pkg, stem] of [
 const styles = await readFile(path.join(root, 'src', 'styles.css'), 'utf8');
 const logo = await readFile(path.join(root, '..', 'ui', 'src', 'shared', 'logo.css'), 'utf8');
 const hero = await readFile(path.join(root, 'src', 'hero.css'), 'utf8');
-const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${hero}\n${logo}`;
-const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 10);
+const { filmCss, SCREENS_DIR } = await import('./src/film.ts');
+const film = await readFile(path.join(root, 'src', 'film.css'), 'utf8');
+const player = await readFile(path.join(root, 'src', 'film.js'), 'utf8');
+const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${hero}\n${film}\n${filmCss()}\n${logo}`;
+const cssVersion = createHash('sha256')
+  .update(css + player)
+  .digest('hex')
+  .slice(0, 10);
 await writeFile(path.join(dist, 'styles.css'), css);
+await writeFile(path.join(dist, 'film.js'), player);
+await cp(path.join(root, '..', SCREENS_DIR), path.join(dist, 'screens'), {
+  recursive: true,
+});
 await writeFile(path.join(dist, 'favicon.svg'), ICON_SVG);
 const pages = builtPages(cssVersion);
 for (const page of pages) {
