@@ -321,8 +321,8 @@ describe('the worksheet’s totals (vd-2025-guide p. 65)', () => {
     code,
     person,
     amount: chf(francs),
-    label: { en: code, fr: code },
-    how: { en: '', fr: '' },
+    label: { en: code, fr: code, de: code, it: code },
+    how: { en: '', fr: '', de: '', it: '' },
     sources: [],
   });
 

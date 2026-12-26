@@ -39,6 +39,8 @@ export const SG_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'income for the period of tax liability, one column for the cantonal, communal and federal tax',
         fr: 'revenus pour la durée de l’assujettissement, une seule colonne pour l’impôt cantonal, communal et fédéral',
+        de: 'Einkommen für die Dauer der Steuerpflicht, eine Spalte für Kantons-, Gemeinde- und Bundessteuer',
+        it: 'redditi per la durata dell’assoggettamento, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
     amount: {
@@ -46,18 +48,34 @@ export const SG_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'deductions for the period of tax liability, one column for the cantonal, communal and federal tax',
         fr: 'déductions pour la durée de l’assujettissement, une seule colonne pour l’impôt cantonal, communal et fédéral',
+        de: 'Abzüge für die Dauer der Steuerpflicht, eine Spalte für Kantons-, Gemeinde- und Bundessteuer',
+        it: 'deduzioni per la durata dell’assoggettamento, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
     wealth: {
       label: 'Steuerwert am 31. Dezember',
-      gloss: { en: 'tax value on 31 December', fr: 'valeur fiscale au 31 décembre' },
+      gloss: {
+        en: 'tax value on 31 December',
+        fr: 'valeur fiscale au 31 décembre',
+        de: 'Steuerwert am 31. Dezember',
+        it: 'valore fiscale al 31 dicembre',
+      },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Person 1', gloss: { en: 'person 1', fr: 'personne 1' } },
-    B: { label: 'Person 2', gloss: { en: 'person 2', fr: 'personne 2' } },
-    children: { label: 'Kinder', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Person 1',
+      gloss: { en: 'person 1', fr: 'personne 1', de: 'Person 1', it: 'persona 1' },
+    },
+    B: {
+      label: 'Person 2',
+      gloss: { en: 'person 2', fr: 'personne 2', de: 'Person 2', it: 'persona 2' },
+    },
+    children: {
+      label: 'Kinder',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

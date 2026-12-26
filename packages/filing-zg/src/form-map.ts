@@ -26,7 +26,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const ZG_PAGE_IDS = ['LV', 'K2', 'K3', 'K4'] as const;
 export type ZgPageId = (typeof ZG_PAGE_IDS)[number];
@@ -42,7 +42,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -920,6 +920,7 @@ const rubrics = (): FormRubric<ZgPageId>[] => [...homePage(), ...page2(), ...pag
 export const ZG_FORM_NOTE: Text = {
   en: 'The codes and German terms come from Zug’s 2025 form K, as the 2025 guide prints it (zg-2025-guide-wegleitung p. 17 to 19): the 2026 forms are not published yet, so check each line on the form you get in 2027.',
   fr: 'Les codes et les termes allemands viennent du formulaire K 2025 de Zoug, tel que l’imprime le guide 2025 (zg-2025-guide-wegleitung p. 17 à 19) : les formulaires 2026 ne sont pas encore publiés, vérifiez donc chaque ligne sur celui que vous recevrez en 2027.',
+  it: 'I codici e i termini tedeschi provengono dal modulo K 2025 di Zugo, come lo stampa la guida 2025 (zg-2025-guide-wegleitung p. 17 a 19): i moduli 2026 non sono ancora pubblicati, quindi controlla ogni riga sul modulo che riceverai nel 2027.',
   de: 'Die Codes und Begriffe stammen aus dem Formular K 2025 von Zug, wie es die Wegleitung 2025 abdruckt (zg-2025-guide-wegleitung S. 17 bis 19): Die Formulare 2026 sind noch nicht veröffentlicht, prüfe also jede Zeile auf dem Formular, das du 2027 erhältst.',
 };
 

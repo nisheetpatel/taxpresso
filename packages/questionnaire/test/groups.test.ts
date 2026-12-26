@@ -144,7 +144,7 @@ describe('question groups', () => {
   });
 
   it('lets a canton give a shared question a group of its own, and refuses a question without one', () => {
-    const text = { en: 'A?', fr: 'A ?' };
+    const text = { en: 'A?', fr: 'A ?', de: 'A?', it: 'A?' };
     const people = { p1: text, p2: text, p2Chip: text };
     const shared = {
       taxYear: 2026,

@@ -35,6 +35,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
+import { label } from '@taxpresso/rules-ch';
 
 export const BS_PAGE_IDS = ['W', 'L', 'B1', 'B2', 'K', 'Z', 'F', 'H2', 'H3', 'H4'] as const;
 export type BsPageId = (typeof BS_PAGE_IDS)[number];
@@ -57,7 +58,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -1171,6 +1172,7 @@ export const FORM_BS_2025: FormMap<BsPageId> = {
 export const BS_FORM_NOTE = {
   en: 'Codes and labels from the 2025 Basel-Stadt return; the 2026 forms are not published yet, so check each code on yours.',
   fr: 'Codes et libellés de la déclaration bâloise 2025 ; les formulaires 2026 ne sont pas encore publiés, vérifiez donc chaque code sur les vôtres.',
+  it: 'Codici e denominazioni della dichiarazione di Basilea Città 2025; i moduli 2026 non sono ancora pubblicati, quindi controlla ogni codice sui tuoi.',
   de: 'Ziffern und Bezeichnungen aus der Basler Steuererklärung 2025; die Formulare 2026 sind noch nicht veröffentlicht, prüfe also jede Ziffer auf deinen.',
 };
 

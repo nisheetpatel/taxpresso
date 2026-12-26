@@ -17,6 +17,7 @@ import { chf, federalScaleTax, Trace } from '../core/calc.js';
 import type { Cited } from '../core/cited.js';
 import type { IfdCapitalTax, IfdScale, Line, Text } from '../core/types.js';
 import type { IfdParams } from './params.js';
+import { text as t } from '../core/text.js';
 
 /** The rates are a fifth of the scales' (taux représentant le cinquième des barèmes). */
 export const IFD_CAPITAL_FIFTH: Cited<number> = {
@@ -24,7 +25,6 @@ export const IFD_CAPITAL_FIFTH: Cited<number> = {
   source: 'ch-na-law-lifd art. 38 al. 2 (p. 32)',
 };
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const LAW = 'ch-na-law-lifd art. 38 al. 1 and 2 (p. 32)';
 const SPOUSES = 'ch-na-law-lifd art. 9 al. 1 (p. 5)';
@@ -37,10 +37,14 @@ export const IFD_CAPITAL_NOTE = {
   rounding: t(
     'Federal tax on pension capital: a fifth of the scale’s tax, rounded down to 5 centimes as Form. 58c rounds a year’s tax (note 2); the documents don’t say how the fifth itself is rounded.',
     `Impôt fédéral sur les prestations en capital${NB}: le cinquième de l’impôt du barème, ramené aux 5 centimes inférieurs comme la formule 58c le fait pour l’impôt annuel (note 2)${NB}; les documents ne précisent pas l’arrondi du cinquième.`,
+    'Bundessteuer auf Kapitalleistungen aus Vorsorge: ein Fünftel der Tarifsteuer, auf 5 Rappen abgerundet, so wie Form. 58c die Jahressteuer rundet (Anmerkung 2); die Dokumente sagen nicht, wie der Fünftel selbst gerundet wird.',
+    'Imposta federale sulle prestazioni in capitale della previdenza: un quinto dell’imposta secondo la tariffa, arrotondato ai 5 centesimi inferiori come il Form. 58c arrotonda l’imposta di un anno (nota 2); i documenti non dicono come si arrotonda il quinto stesso.',
   ),
   minimum: t(
     'Federal tax on pension capital not computed: it comes to less than CHF 25, and the documents don’t say whether the CHF 25 minimum (LIFD art. 36 al. 3) applies to it (art. 38 al. 2 names the scales only).',
     `Impôt fédéral sur les prestations en capital non calculé${NB}: il est inférieur à CHF 25, et les documents ne disent pas si le minimum de CHF 25 (LIFD art. 36 al. 3) s’y applique (l’art. 38 al. 2 ne renvoie qu’aux barèmes).`,
+    'Bundessteuer auf Kapitalleistungen aus Vorsorge nicht berechnet: Sie beträgt weniger als CHF 25, und die Dokumente sagen nicht, ob das Minimum von CHF 25 (LIFD art. 36 al. 3) dafür gilt (art. 38 al. 2 nennt nur die Tarife).',
+    'Imposta federale sulle prestazioni in capitale della previdenza non calcolata: è inferiore a CHF 25 e i documenti non dicono se il minimo di CHF 25 (LIFD art. 36 al. 3) vi si applica (l’art. 38 al. 2 nomina solo le tariffe).',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -60,10 +64,17 @@ export function ifdCapitalTax(
   const scaleIncome = Math.floor(amount.amount / rounding.incomeStep) * rounding.incomeStep;
   const scaleIncomeLine = inTrace.line(
     scaleIncome,
-    t('Pension capital for the federal scale', 'Prestations en capital pour le barème fédéral'),
+    t(
+      'Pension capital for the federal scale',
+      'Prestations en capital pour le barème fédéral',
+      'Kapitalleistungen für den Bundessteuertarif',
+      'Prestazioni in capitale per la tariffa federale',
+    ),
     t(
       `Every lump sum of the year added up, ${chf(amount.amount)}, with the fraction under CHF 100 dropped: ${chf(scaleIncome)}.`,
       `Toutes les prestations en capital de l’année additionnées, ${chf(amount.amount)}, sans la fraction inférieure à CHF 100${NB}: ${chf(scaleIncome)}.`,
+      `Alle Kapitalleistungen des Jahres zusammengezählt, ${chf(amount.amount)}, ohne den Bruchteil unter CHF 100: ${chf(scaleIncome)}.`,
+      `Tutte le prestazioni in capitale dell’anno sommate, ${chf(amount.amount)}, senza la frazione inferiore a CHF 100: ${chf(scaleIncome)}.`,
     ),
   );
   const stTrace = new Trace().from(scaleIncomeLine).src(LAW, ...INSTRUCTIONS(taxYear));
@@ -71,22 +82,33 @@ export function ifdCapitalTax(
   const raw = federalScaleTax(steps, scaleIncome);
   const scaleName =
     scale === 'single'
-      ? t('single scale', 'barème de base')
+      ? t('single scale', 'barème de base', 'Grundtarif', 'tariffa di base')
       : scale === 'married'
-        ? t('married scale', 'barème pour personnes mariées')
+        ? t(
+            'married scale',
+            'barème pour personnes mariées',
+            'Verheiratetentarif',
+            'tariffa per coniugati',
+          )
         : t(
             'parental scale, the married one without the reduction per child',
             'barème parental, celui des personnes mariées sans la réduction par enfant',
+            'Elterntarif, der Verheiratetentarif ohne die Ermässigung pro Kind',
+            'tariffa per genitori, quella per coniugati senza la riduzione per figlio',
           );
   const scaleTaxLine = stTrace.line(
     raw,
     t(
       'Federal tax by the scale on that amount (one year)',
       'Impôt fédéral selon le barème sur ce montant (une année)',
+      'Bundessteuer nach Tarif auf diesem Betrag (ein Jahr)',
+      'Imposta federale secondo la tariffa su questo importo (un anno)',
     ),
     t(
       `The ${scaleName.en} at ${chf(scaleIncome)}: ${chf(raw)}.`,
       `Le ${scaleName.fr} à ${chf(scaleIncome)}${NB}: ${chf(raw)}.`,
+      `Der ${scaleName.de} bei ${chf(scaleIncome)}: ${chf(raw)}.`,
+      `La ${scaleName.it} a ${chf(scaleIncome)}: ${chf(raw)}.`,
     ),
   );
   const taxTrace = new Trace().from(scaleTaxLine);
@@ -102,10 +124,14 @@ export function ifdCapitalTax(
     t(
       'Federal tax on pension capital (prestations en capital)',
       'Impôt fédéral direct sur les prestations en capital',
+      'Bundessteuer auf Kapitalleistungen aus Vorsorge (prestations en capital)',
+      'Imposta federale sulle prestazioni in capitale della previdenza (prestations en capital)',
     ),
     t(
       `A fifth of ${chf(raw)}, rounded down to 5 centimes: ${chf(fifth)}. No social deduction and no reduction per child (LIFD art. 38 al. 2 and 3).`,
       `Le cinquième de ${chf(raw)}, ramené aux 5 centimes inférieurs${NB}: ${chf(fifth)}. Ni déduction sociale ni réduction par enfant (LIFD art. 38 al. 2 et 3).`,
+      `Ein Fünftel von ${chf(raw)}, auf 5 Rappen abgerundet: ${chf(fifth)}. Kein Sozialabzug und keine Ermässigung pro Kind (LIFD art. 38 al. 2 und 3).`,
+      `Un quinto di ${chf(raw)}, arrotondato ai 5 centesimi inferiori: ${chf(fifth)}. Nessuna deduzione sociale e nessuna riduzione per figlio (LIFD art. 38 al. 2 e 3).`,
     ),
   );
   return {

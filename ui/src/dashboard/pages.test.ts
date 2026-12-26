@@ -750,7 +750,7 @@ describe('the number', () => {
     expect(plain(textOf(card('exact')))).not.toContain(line);
   });
 
-  it('says what the balance leaves out: contributions on a rough salary, church tax (not Geneva)', () => {
+  it('says when the balance leaves out church tax (not Geneva)', () => {
     const card = (atSource: Record<string, unknown>, law?: { short: string; name: string }) => {
       const base = household();
       const state = household({
@@ -770,12 +770,10 @@ describe('the number', () => {
       return plain(textOf(expand(TaxCard(props(state)))));
     };
     const nov = { short: 'NOV', name: 'nachträgliche ordentliche Veranlagung' };
-    const rough = 'your rough gross salary, without social and pension fund contributions';
     const church = 'If you pay church tax, you’ll have that much more to pay'.replace('’', "'");
-    expect(card({ roughGross: true }, nov)).toContain(rough);
     expect(card({ churchLeftOut: true }, nov)).toContain(church);
-    expect(card({}, nov)).not.toMatch(/contributions|church/);
-    expect(card({ roughGross: true, churchLeftOut: true })).not.toMatch(/contributions|church/);
+    expect(card({}, nov)).not.toMatch(/church/);
+    expect(card({ churchLeftOut: true })).not.toMatch(/church/);
   });
 
   it('sets the tax withheld at source against the tax, and says what is left or comes back', () => {
@@ -901,6 +899,39 @@ describe('the number', () => {
     expect(textOf(card)).not.toMatch(/rough income/i);
     const strip = expand(TaxStrip({ state, pages: pagesOf(state), lang: 'en' }));
     expect(textOf(strip)).toContain('Not worked out for your situation yet');
+  });
+
+  it('with one answer missing, says so and shows the question right there', () => {
+    const base = household();
+    const state = household({
+      estimate: {
+        ...base.estimate!,
+        computed: true,
+        total: null,
+        asks: ['Say how much you work.'],
+      },
+      journey: { ...base.journey, hasFigures: false, savings: null, stages: [] },
+      confidence: null,
+      groups: groups({ detail: [q('work_rate:p1', { text: 'What was your work rate?' })] }),
+    });
+    const tree = expand(YourTax(props(state)));
+    const page = textOf(tree);
+    expect(page).toContain('One more answer and your tax shows here.');
+    const heads = all(tree, (e) => e.type === 'AskOne' || e.type === 'h2').map((e) =>
+      e.type === 'AskOne' ? (e.props.q as { id: string }).id : textOf(e),
+    );
+    // The card, then at once the question, before the documents.
+    expect(heads.slice(0, 3)).toEqual([
+      'Your 2026 tax',
+      'A few more questions (1)',
+      'work_rate:p1',
+    ]);
+    expect(page).not.toMatch(/Not worked out|Say how much you work/);
+    const strip = expand(TaxStrip({ state, pages: pagesOf(state), lang: 'en' }));
+    expect(textOf(strip)).toContain('One more answer first');
+    // Nothing left to ask on the page (skipped for good): the reason itself says what to give.
+    const bare = household({ ...state, groups: groups({ detail: [] }) });
+    expect(textOf(expand(TaxCard(props(bare))))).toContain('Say how much you work.');
   });
 
   it('says "at most" and what is left out when only a deduction is missing', () => {
@@ -1408,7 +1439,7 @@ describe('only what applies', () => {
         ),
       );
     expect(missed(['p1'])).toContain("It isn't lost: you can make it up until 2036");
-    expect(missed(['p1'])).toContain('OPP 3, art. 7a');
+    expect(missed(['p1'])).toMatch(/OPP\s3, art\.\s7a/);
   });
 
   it('Pay less, from 1 January, says what was paid and what a payment made now counts for', () => {

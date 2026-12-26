@@ -154,7 +154,7 @@
 /* One line to type: what it is on the left, its values on the right. */
 .cp-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(42%, 1fr) minmax(0, auto);
   column-gap: 20px;
   row-gap: 6px;
   align-items: start;
@@ -180,7 +180,9 @@
 .cp-official {
   font-size: 15px;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 14 5 4;
 }
 
 .cp-gloss {
@@ -211,10 +213,22 @@
   min-height: 40px;
 }
 
+.cp-entry > :not(.cp-figure, .cp-field-value) {
+  flex: none;
+}
+
 .cp-column {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* An amount, and above it the column of the form it goes in. */
+.cp-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
 }
 
 .cp-amount {
@@ -323,15 +337,9 @@
   }
 
   /* The amount leads, copy and tick at the right edge, on every line. */
-  .cp-lines .cp-amount {
+  .cp-lines .cp-figure {
     margin-right: auto;
-  }
-
-  .cp-lines .cp-column + .cp-amount {
-    margin-left: 0;
-  }
-
-  .cp-lines .cp-column {
-    min-width: 44px;
+    align-items: flex-start;
+    text-align: left;
   }
 }

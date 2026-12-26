@@ -41,6 +41,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { flatShare } from './rules.js';
 import {
@@ -64,7 +65,6 @@ import type {
   ZgIfdResult,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 const GUIDE = 'zg-2025-guide-wegleitung';
@@ -174,10 +174,14 @@ export const FEDERAL_NOTE = {
   sideJob2025: t(
     'Federal tax not computed: no 2025 federal document Taxpresso has gives the federal flat deduction of a side job (Spesen Nebenerwerb, 201/202).',
     `Impôt fédéral non calculé${NB}: aucun document fédéral 2025 dont dispose Taxpresso ne donne la déduction forfaitaire fédérale d’une activité accessoire (Spesen Nebenerwerb, 201/202).`,
+    'Bundessteuer nicht berechnet: Kein Bundesdokument von 2025, das Taxpresso hat, nennt den pauschalen Bundesabzug für einen Nebenerwerb (Spesen Nebenerwerb, 201/202).',
+    'Imposta federale non calcolata: nessun documento federale 2025 che Taxpresso ha indica la deduzione federale forfettaria per un’attività accessoria (Spesen Nebenerwerb, 201/202).',
   ),
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -297,6 +301,8 @@ function federalPerson(
           how: t(
             `Side job: ${sp.rateBp / 100} % of its salary after social and pension fund contributions (${chf(net)}), at least ${chf(sp.min)}, at most ${chf(sp.max)}, never more than that salary: ${chf(ded)}.`,
             `Activité accessoire${NB}: ${sp.rateBp / 100}${NB}% de son salaire après cotisations AVS et 2e pilier (${chf(net)}), au moins ${chf(sp.min)}, au plus ${chf(sp.max)}, jamais plus que ce salaire${NB}: ${chf(ded)}.`,
+            `Nebenerwerb: ${sp.rateBp / 100} % seines Lohns nach Sozial- und Pensionskassenbeiträgen (${chf(net)}), mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}, nie mehr als dieser Lohn: ${chf(ded)}.`,
+            `Attività accessoria: ${sp.rateBp / 100} % del suo salario dopo i contributi sociali e alla cassa pensione (${chf(net)}), almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}, mai più di questo salario: ${chf(ded)}.`,
           ),
         });
       }
@@ -318,6 +324,8 @@ function federalPerson(
         t(
           `${parts.map((d) => d.how.en.replace(/\.$/, '')).join('; ')}. Together: ${chf(professional)}.`,
           `${parts.map((d) => d.how.fr.replace(/\.$/, '')).join(`${NB}; `)}. Ensemble${NB}: ${chf(professional)}.`,
+          `${parts.map((d) => d.how.de.replace(/\.$/, '')).join('; ')}. Zusammen: ${chf(professional)}.`,
+          `${parts.map((d) => d.how.it.replace(/\.$/, '')).join('; ')}. Insieme: ${chf(professional)}.`,
         ),
       ),
     });
@@ -374,12 +382,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total income, federal tax (Total Einkünfte, 190)',
           'Total des revenus, impôt fédéral (Total Einkünfte, 190)',
+          'Total Einkünfte, Bundessteuer (190)',
+          'Totale dei redditi, imposta federale (Total Einkünfte, 190)',
         ),
         de: 'Total Einkünfte (190, 285), Bund',
       },
       t(
         `The ${income.length} income lines added up, the same as for the cantonal tax: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu additionnées, comme pour l’impôt cantonal${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen zusammengezählt, dieselben wie für die Kantonssteuer: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito sommate, le stesse dell’imposta cantonale: ${chf(gross)}.`,
       ),
     );
   const totalDeductions = new Trace()
@@ -391,12 +403,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total deductions, federal tax (Total Abzüge, 280)',
           'Total des déductions, impôt fédéral (Total Abzüge, 280)',
+          'Total Abzüge, Bundessteuer (280)',
+          'Totale delle deduzioni, imposta federale (Total Abzüge, 280)',
         ),
         de: 'Total Abzüge (280, 286), Bund',
       },
       t(
         `The federal deductions 201 to 260 added up: ${chf(-ded)}.`,
         `Les déductions fédérales 201 à 260 additionnées${NB}: ${chf(-ded)}.`,
+        `Die Abzüge 201 bis 260 der Bundessteuer zusammengezählt: ${chf(-ded)}.`,
+        `Le deduzioni federali da 201 a 260 sommate: ${chf(-ded)}.`,
       ),
     );
   const subtotal = new Trace()
@@ -408,12 +424,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Subtotal, federal tax (Zwischentotal, 287)',
           'Sous-total, impôt fédéral (Zwischentotal, 287)',
+          'Zwischentotal, Bundessteuer (287)',
+          'Totale parziale, imposta federale (Zwischentotal, 287)',
         ),
         de: 'Zwischentotal (287), Bund',
       },
       t(
         `${chf(gross)} less ${chf(-ded)}: ${chf(s287)}.`,
         `${chf(gross)} moins ${chf(-ded)}${NB}: ${chf(s287)}.`,
+        `${chf(gross)} minus ${chf(-ded)}: ${chf(s287)}.`,
+        `${chf(gross)} meno ${chf(-ded)}: ${chf(s287)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -425,12 +445,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Net income, federal tax (Reineinkommen, 299)',
           'Revenu net, impôt fédéral (Reineinkommen, 299)',
+          'Reineinkommen, Bundessteuer (299)',
+          'Reddito netto, imposta federale (Reineinkommen, 299)',
         ),
         de: 'Reineinkommen (299), Bund',
       },
       t(
         `${chf(s287)} less illness costs and donations (${chf(-sum(further))}): ${chf(net)}.`,
         `${chf(s287)} moins frais de maladie et dons (${chf(-sum(further))})${NB}: ${chf(net)}.`,
+        `${chf(s287)} minus Krankheitskosten und Spenden (${chf(-sum(further))}): ${chf(net)}.`,
+        `${chf(s287)} meno spese di malattia e donazioni (${chf(-sum(further))}): ${chf(net)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -442,19 +466,28 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Taxable income, federal tax (steuerbares Einkommen, 490)',
           'Revenu imposable, impôt fédéral (steuerbares Einkommen, 490)',
+          'Steuerbares Einkommen, Bundessteuer (490)',
+          'Reddito imponibile, imposta federale (steuerbares Einkommen, 490)',
         ),
         de: 'Steuerbares Einkommen (490), Bund',
       },
       t(
         `${chf(net)} less the married couple and child deductions (${chf(-sum(social))}), in whole francs, never below zero: ${chf(taxable)}.`,
         `${chf(net)} moins les déductions pour couple marié et pour enfants (${chf(-sum(social))}), en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `${chf(net)} minus Abzug für Ehepaare und Kinderabzüge (${chf(-sum(social))}), in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `${chf(net)} meno le deduzioni per coniugi e per figli (${chf(-sum(social))}), in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, totalDeductions, subtotal, netIncome, taxableIncome };
 }
 
 /** The base of the illness costs and donations shares: 287 of the Bund column. */
-const LINE_287 = t('of the subtotal 287 (Bund)', 'du sous-total 287 (Bund)');
+const LINE_287 = t(
+  'of the subtotal 287 (Bund)',
+  'du sous-total 287 (Bund)',
+  'des Zwischentotals 287 (Bund)',
+  'del totale parziale 287 (Bund)',
+);
 
 /**
  * The federal tax of a Zug household, or null with why it is not computed. `persons` are the
@@ -536,6 +569,8 @@ export function federalReturn(
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }

@@ -155,7 +155,6 @@ export {
   CHECK_ID_PATTERN,
   consistencyChecks,
   formatChf,
-  formatDay,
   sameIssuer,
   type CheckInput,
   type CheckRule,

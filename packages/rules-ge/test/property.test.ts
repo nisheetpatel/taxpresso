@@ -65,7 +65,7 @@ const w = (code: string, part: WealthItemInput['part'], francs: number): WealthI
   taxes: part === 'wealth' || part === 'wealth_deduction' ? ['icc'] : ['icc', 'ifd'],
   estimate: false,
   complete: true,
-  label: { en: code, fr: code },
+  label: { en: code, fr: code, de: code, it: code },
   source: 'ge-2025-declaration-specimen p. 19',
 });
 const job = (gross: number, social: number, lpp: number) => ({
@@ -352,7 +352,7 @@ function vuilleumier(taxYear: 2025 | 2026): EngineInput {
     abroad: {
       owner: 'household',
       use: 'own_use',
-      country: { en: 'France', fr: 'France' },
+      country: { en: 'France', fr: 'France', de: 'France', it: 'France' },
       france: true,
       value: v(297_760),
       valueBasis: 'purchase_price',
@@ -854,7 +854,12 @@ describe('what else the engine says', () => {
   });
 
   it('what the answers put outside the simple case stops the whole return', () => {
-    const t = { en: 'A property in Geneva of someone taxed at source', fr: 'x' };
+    const t = {
+      en: 'A property in Geneva of someone taxed at source',
+      fr: 'x',
+      de: 'A property in Geneva of someone taxed at source',
+      it: 'A property in Geneva of someone taxed at source',
+    };
     const r = computeReturn({
       ...bertholet(2025),
       property: { ...bertholet(2025).property!, unsupported: [t] },
@@ -1029,6 +1034,8 @@ describe('the property in Geneva read from the ledger', () => {
     expect(propertyFromFacts(2025, open, [], ['p1']).missing).toEqual([
       {
         en: 'the questions about your property in Geneva',
+        de: 'die Fragen zu deiner Liegenschaft in Genf',
+        it: 'le domande sul tuo immobile a Ginevra',
         fr: 'les questions sur votre immeuble à Genève',
       },
     ]);

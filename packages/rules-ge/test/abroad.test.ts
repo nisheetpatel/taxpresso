@@ -32,6 +32,7 @@
 // %, Lancy 51 %; ge-2026-communal-centimes-arca: Carouge 40, Lancy 47). Rounding: each ICC line to
 // 5 centimes, flat deductions and 97.00 to the franc, the federal tax rounded down to 5 centimes.
 import { Ledger, type FactValue, type Owner, type VaultDocument } from '@taxpresso/ledger';
+import type { Text } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
 import {
   ABROAD_NOTE,
@@ -55,7 +56,7 @@ const w = (code: string, part: WealthItemInput['part'], francs: number): WealthI
   taxes: ['icc', 'ifd'],
   estimate: false,
   complete: true,
-  label: { en: code, fr: code },
+  label: { en: code, fr: code, de: code, it: code },
   source: 'ge-2025-declaration-specimen p. 21',
 });
 const job = (gross: number, social: number, lpp: number) => ({
@@ -126,7 +127,7 @@ function varela(taxYear: 2025 | 2026): EngineInput {
     abroad: {
       owner: 'p1',
       use: 'let',
-      country: { en: 'Portugal', fr: 'Portugal' },
+      country: { en: 'Portugal', fr: 'Portugal', de: 'Portugal', it: 'Portugal' },
       value: v(139_575),
       valueBasis: 'tax_value',
       rents: v(8_433.31),
@@ -208,7 +209,7 @@ function varga(taxYear: 2025 | 2026): EngineInput {
     abroad: {
       owner: 'household',
       use: 'own_use',
-      country: { en: 'France', fr: 'France' },
+      country: { en: 'France', fr: 'France', de: 'France', it: 'France' },
       france: true,
       value: v(297_760),
       valueBasis: 'purchase_price',
@@ -240,7 +241,7 @@ function ferri(taxYear: 2025 | 2026): EngineInput {
     abroad: {
       owner: 'p1',
       use: 'own_use',
-      country: { en: 'Italy', fr: 'Italie' },
+      country: { en: 'Italy', fr: 'Italie', de: 'Italy', it: 'Italy' },
       value: v(111_660),
       valueBasis: 'tax_value',
       old: true,
@@ -565,6 +566,8 @@ describe('what else fails closed, or is read otherwise', () => {
     const reason = {
       en: 'A property abroad of someone taxed at source.',
       fr: 'Imposé à la source.',
+      de: 'A property abroad of someone taxed at source.',
+      it: 'A property abroad of someone taxed at source.',
     };
     const input = varela(2026);
     const r = computeReturn({ ...input, abroad: { ...input.abroad!, unsupported: [reason] } });
@@ -671,7 +674,7 @@ function varelaLedger(taxYear: 2025 | 2026, more: [string, FactValue][] = []) {
 describe('the property abroad read from the ledger', () => {
   it('2025: converts the amounts at the official 2025 rates (value 31 December, income average)', () => {
     const { facts, documents } = varelaLedger(2025);
-    const notes: { en: string; fr: string }[] = [];
+    const notes: Text[] = [];
     const out = abroadFromFacts(2025, facts, documents, ['p1'], notes);
     expect(out.missing).toEqual([]);
     // EUR 150'000 x 0.9305 = 139'575.00; 9'000 x 0.9370347 = 8'433.3123 -> 8'433.31; 1'350 x
@@ -695,7 +698,7 @@ describe('the property abroad read from the ledger', () => {
 
   it('2026: its rates are published after 31 December, so the 2025 ones count, as estimates', () => {
     const { facts, documents } = varelaLedger(2026);
-    const notes: { en: string; fr: string }[] = [];
+    const notes: Text[] = [];
     const out = abroadFromFacts(2026, facts, documents, ['p1'], notes);
     expect(out.input).toMatchObject({
       value: { value: 13_957_500, status: 'estimate' },
@@ -725,6 +728,8 @@ describe('the property abroad read from the ledger', () => {
     expect(abroadFromFacts(2025, open, [], ['p1']).missing).toEqual([
       {
         en: 'the questions about your property abroad',
+        de: 'die Fragen zu deiner Liegenschaft im Ausland',
+        it: 'le domande sul tuo immobile all’estero',
         fr: 'les questions sur votre immeuble à l’étranger',
       },
     ]);

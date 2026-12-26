@@ -6,8 +6,9 @@
 // the legal check (SPEC.md 7b); each rule is cited by manifest id, page or article, and link.
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { Fact } from '@taxpresso/ledger';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import type { CantonTerms, LimitApplied, Text } from '@taxpresso/rules-ch';
+import { text as t } from '@taxpresso/rules-ch';
 import {
   finalCheck,
   officialLinks,
@@ -27,8 +28,10 @@ import { declarationCheckReady, declarationCheckView } from './reconcile.js';
 import type { Workspace } from './workspace.js';
 import { TaxYears } from './years.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = String.fromCharCode(0xa0);
+
+/** A value that is no sentence (a name, a number): the same in every language. */
+const same = (v: string): Text => t(v, v, v, v);
 
 /** Keys the securities list (état des titres) reads: their estimates are told line by line. */
 const HOLDING_KEY = /^(accounts|liabilities|securities|wealth)\./;
@@ -36,30 +39,44 @@ const HOLDING_KEY = /^(accounts|liabilities|securities|wealth)\./;
 const FINAL_OK = t(
   'Your OK: tap it in the dashboard (Your tax), or confirm it in the chat.',
   `Votre accord${NB}: d’un geste dans le tableau de bord (Votre impôt), ou dans la conversation.`,
+  'Deine Bestätigung: tippe im Dashboard darauf (deine Steuer), oder bestätige es im Chat.',
+  'La tua conferma: con un tocco nella dashboard (la tua imposta), oppure confermala nella chat.',
 );
 const FINAL_SALARY = t(
   'Your salary certificate (certificat de salaire): it replaces this rough figure.',
   `Votre certificat de salaire${NB}: il remplace ce montant approximatif.`,
+  'Dein Lohnausweis (certificat de salaire): er ersetzt diese ungefähre Zahl.',
+  'Il tuo certificato di salario (certificat de salaire): sostituisce questo dato approssimativo.',
 );
 const FINAL_PENSION = t(
   'Your pension certificate (certificat de rente): it replaces this rough figure.',
   `Votre certificat de rente${NB}: il remplace ce montant approximatif.`,
+  'Deine Rentenbescheinigung (certificat de rente): sie ersetzt diese ungefähre Zahl.',
+  'Il tuo certificato di rendita (certificat de rente): sostituisce questo dato approssimativo.',
 );
 const FINAL_BENEFITS = t(
   'Your benefits attestation (attestation d’indemnités): it replaces this rough figure.',
   `Votre attestation d’indemnités${NB}: elle remplace ce montant approximatif.`,
+  'Deine Bescheinigung über die Leistungen (attestation d’indemnités): sie ersetzt diese ungefähre Zahl.',
+  'La tua attestazione delle indennità (attestation d’indemnités): sostituisce questo dato approssimativo.',
 );
 const FINAL_DOCUMENT = t(
   'The document that shows it. If none will come in time, you can ask the tax office (AFC) for more time to file instead of filing a guess.',
   'Le document qui le montre. S’il n’arrivera pas à temps, vous pouvez demander un délai à l’administration fiscale (AFC) plutôt que déclarer une estimation.',
+  'Das Dokument, das sie zeigt. Wenn keines rechtzeitig kommt, kannst du beim Steueramt (AFC) eine Fristverlängerung für die Einreichung verlangen, statt eine Schätzung einzureichen.',
+  'Il documento che lo mostra. Se non arriverà in tempo, puoi chiedere all’ufficio di tassazione (AFC) una proroga per la consegna invece di dichiarare una stima.',
 );
 const FINAL_OFFICIAL_VALUE = t(
   'Its official value from the ESTV price list (liste des cours, ictax.admin.ch), which you look up and give in the dashboard (Your securities and accounts) or in the chat.',
   'Sa valeur officielle selon la liste des cours de l’AFC (ictax.admin.ch), que vous cherchez et indiquez dans le tableau de bord (Vos titres et comptes) ou dans la conversation.',
+  'Sein offizieller Wert aus der Kursliste der ESTV (liste des cours, ictax.admin.ch), den du nachschlägst und im Dashboard (deine Wertschriften und Konten) oder im Chat angibst.',
+  'Il suo valore ufficiale dall’elenco dei corsi dell’AFC (liste des cours, ictax.admin.ch), che cerchi e indichi nella dashboard (i tuoi titoli e conti) o nella chat.',
 );
 const FINAL_HOLDING = t(
   'A statement that shows it, or tell Taxpresso the amount is right: it is then Confirmed by you.',
   `Un relevé qui le montre, ou dites à Taxpresso que le montant est juste${NB}: il est alors Confirmé par vous.`,
+  'Ein Auszug, der es zeigt, oder sag Taxpresso, dass der Betrag stimmt: dann gilt er als von dir bestätigt.',
+  'Un estratto che lo mostra, oppure di’ a Taxpresso che l’importo è giusto: risulterà allora confermato da te.',
 );
 /** The official page to ask for more time to file (docs/sources/ge/manifest.json). */
 const MORE_TIME = 'ge-na-other-demander-delai';
@@ -82,7 +99,13 @@ const GENEVA_TEXTS: FinalTexts = {
   benefits: FINAL_BENEFITS,
   document: FINAL_DOCUMENT,
   officialValue: FINAL_OFFICIAL_VALUE,
-  securities: (name) => t(`${name} (état des titres)`, `${name} (état des titres)`),
+  securities: (name) =>
+    t(
+      `${name} (état des titres)`,
+      `${name} (état des titres)`,
+      `${name} (état des titres)`,
+      `${name} (état des titres)`,
+    ),
 };
 
 /** The same texts for a canton's own form: its salary certificate, tax office and lists. */
@@ -91,21 +114,29 @@ function cantonTexts(terms: CantonTerms): FinalTexts {
     salary: t(
       `Your salary certificate (${terms.salaryCertificate}): it replaces this rough figure.`,
       `Votre certificat de salaire (${terms.salaryCertificate})${NB}: il remplace ce montant approximatif.`,
+      `Dein Lohnausweis (${terms.salaryCertificate}): er ersetzt diese ungefähre Zahl.`,
+      `Il tuo certificato di salario (${terms.salaryCertificate}): sostituisce questo dato approssimativo.`,
     ),
     pension: FINAL_PENSION,
     benefits: FINAL_BENEFITS,
     document: t(
       `The document that shows it. If none will come in time, you can ask the tax office (${terms.taxOffice}) for more time to file (${terms.moreTime}) instead of filing a guess.`,
       `Le document qui le montre. S’il n’arrivera pas à temps, vous pouvez demander un délai (${terms.moreTime}) à l’administration fiscale (${terms.taxOffice}) plutôt que déclarer une estimation.`,
+      `Das Dokument, das sie zeigt. Wenn keines rechtzeitig kommt, kannst du beim Steueramt (${terms.taxOffice}) eine Fristverlängerung (${terms.moreTime}) verlangen, statt eine Schätzung einzureichen.`,
+      `Il documento che lo mostra. Se non arriverà in tempo, puoi chiedere all’ufficio di tassazione (${terms.taxOffice}) una proroga (${terms.moreTime}) invece di dichiarare una stima.`,
     ),
     officialValue: t(
       `Its official value from the ESTV price list (${terms.priceList}, ictax.admin.ch), which you look up and give in the dashboard (Your securities and accounts) or in the chat.`,
       `Sa valeur officielle selon la liste des cours de l’AFC (${terms.priceList}, ictax.admin.ch), que vous cherchez et indiquez dans le tableau de bord (Vos titres et comptes) ou dans la conversation.`,
+      `Sein offizieller Wert aus der Kursliste der ESTV (${terms.priceList}, ictax.admin.ch), den du nachschlägst und im Dashboard (deine Wertschriften und Konten) oder im Chat angibst.`,
+      `Il suo valore ufficiale dall’elenco dei corsi dell’AFC (${terms.priceList}, ictax.admin.ch), che cerchi e indichi nella dashboard (i tuoi titoli e conti) o nella chat.`,
     ),
     securities: (name) =>
       t(
         `${name} (securities list, ${terms.securitiesList})`,
         `${name} (état des titres, ${terms.securitiesList})`,
+        `${name} (Wertschriftenverzeichnis, ${terms.securitiesList})`,
+        `${name} (elenco dei titoli, ${terms.securitiesList})`,
       ),
   };
 }
@@ -116,23 +147,38 @@ const OUTSIDE_TEXTS: FinalTexts = {
   document: t(
     'The document that shows it. If none will come in time, you can ask your tax office for more time to file instead of filing a guess.',
     'Le document qui le montre. S’il n’arrivera pas à temps, vous pouvez demander un délai à votre administration fiscale plutôt que déclarer une estimation.',
+    'Das Dokument, das sie zeigt. Wenn keines rechtzeitig kommt, kannst du bei deinem Steueramt eine Fristverlängerung für die Einreichung verlangen, statt eine Schätzung einzureichen.',
+    'Il documento che lo mostra. Se non arriverà in tempo, puoi chiedere al tuo ufficio di tassazione una proroga per la consegna invece di dichiarare una stima.',
   ),
-  securities: (name) => t(`${name} (securities list)`, `${name} (état des titres)`),
+  securities: (name) =>
+    t(
+      `${name} (securities list)`,
+      `${name} (état des titres)`,
+      `${name} (Wertschriftenverzeichnis)`,
+      `${name} (elenco dei titoli)`,
+    ),
 };
 const OUTSIDE_WORDS: FinalCheckCanton = {
   label: () => undefined,
   given: () => undefined,
   inBothTaxes: () => true,
   taxes: {
-    icc: t('cantonal tax', 'impôt cantonal'),
-    ifd: t('federal tax', 'impôt fédéral'),
-    both: t('cantonal and federal tax', 'impôts cantonal et fédéral'),
+    icc: t('cantonal tax', 'impôt cantonal', 'Kantonssteuer', 'imposta cantonale'),
+    ifd: t('federal tax', 'impôt fédéral', 'Bundessteuer', 'imposta federale'),
+    both: t(
+      'cantonal and federal tax',
+      'impôts cantonal et fédéral',
+      'Kantonssteuer und direkte Bundessteuer',
+      'imposta cantonale e federale',
+    ),
   },
   notSupported: t(
     'Taxpresso can’t prepare this. Your canton’s free tax software, or a fiduciary, can.',
     'Taxpresso ne peut pas préparer cela. Le logiciel gratuit de votre canton, ou une fiduciaire, le peuvent.',
+    'Das kann Taxpresso nicht vorbereiten. Die kostenlose Steuersoftware deines Kantons oder ein Treuhänder kann es.',
+    'Taxpresso non può prepararlo. Possono farlo il software gratuito del tuo Cantone o un fiduciario.',
   ),
-  limitEstimate: t('', ''),
+  limitEstimate: t('', '', '', ''),
 };
 
 /** What was given for a line with a limit, by the rule that set it: the gloss of each term. */
@@ -216,19 +262,19 @@ function pending(
   const text: Text | undefined =
     typeof v === 'boolean'
       ? v
-        ? t('yes', 'oui')
-        : t('no', 'non')
+        ? t('yes', 'oui', 'ja', 'sì')
+        : t('no', 'non', 'nein', 'no')
       : typeof v === 'string'
-        ? (ENUM_LABELS[f.key]?.[v] ?? t(v, v))
+        ? (ENUM_LABELS[f.key]?.[v] ?? same(v))
         : Array.isArray(v)
-          ? t(v.join(', '), v.join(', '))
+          ? same(v.join(', '))
           : def?.type !== 'money'
-            ? t(String(v), String(v))
+            ? same(String(v))
             : undefined;
   return {
     id: f.id,
     status,
-    label: def?.label ?? t(f.key, f.key),
+    label: def?.label ?? same(f.key),
     ...(code ? { code } : {}),
     person: f.person,
     ...(typeof v === 'number' && def?.type === 'money' ? { amount: v } : {}),
@@ -307,7 +353,7 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
     values.push({
       id: `etat:${o.id}`,
       status: 'estimate',
-      label: t(o.name, o.name),
+      label: same(o.name),
       ...(o.value !== undefined
         ? { amount: o.value }
         : o.flow !== undefined
@@ -436,10 +482,10 @@ function itemView(i: FinalCheckItem, lang: Lang): FinalCheckItemView {
     kind: i.kind,
     ...(i.status ? { status: i.status } : {}),
     ...(i.code ? { code: i.code } : {}),
-    title: i.title[lang],
-    detail: i.detail[lang],
-    ...(i.todo?.[lang] ? { todo: i.todo[lang] } : {}),
-    ...(i.list?.length ? { list: i.list.map((x) => x[lang]) } : {}),
+    title: say(i.title, lang),
+    detail: say(i.detail, lang),
+    ...(i.todo ? { todo: say(i.todo, lang) } : {}),
+    ...(i.list?.length ? { list: i.list.map((x) => say(x, lang)) } : {}),
     ...(i.limit
       ? {
           limit: {

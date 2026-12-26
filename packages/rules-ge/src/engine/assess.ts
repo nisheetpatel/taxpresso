@@ -36,6 +36,8 @@ import {
   type IfdScale,
   type IncomeSplit,
   type PartYear,
+  text as t,
+  inEach,
 } from '@taxpresso/rules-ch';
 import { ABROAD_SOURCES } from './abroad.js';
 import { partYearRules } from './part-year.js';
@@ -91,7 +93,6 @@ export interface AssessInput {
   partYear?: { py: PartYear; rate: { icc: Line | null; ifd: Line | null } };
 }
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 /** The tariff that states how the surcharges add up (the 2025 one, also used for 2026). */
 const TARIFF = 'ge-2025-icc-tariff-pdf';
 const NB = '\u00a0';
@@ -106,8 +107,8 @@ export function asItem(item: Item | ItemAmount): Item {
     code: item.code,
     person: item.person,
     amount: item.amount,
-    label: r?.label ?? t(item.code, item.code),
-    how: t('As given.', 'Tel que donné.'),
+    label: r?.label ?? inEach(() => item.code),
+    how: t('As given.', 'Tel que donné.', 'Wie angegeben.', 'Come indicato.'),
     sources: r ? [r.source] : [],
   };
 }
@@ -149,10 +150,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(...income)
     .line(
       gross,
-      t(`Gross income, ${tax} (revenu brut total, 91.00)`, `Revenu brut total ${tax} (91.00)`),
+      t(
+        `Gross income, ${tax} (revenu brut total, 91.00)`,
+        `Revenu brut total ${tax} (91.00)`,
+        `Bruttoeinkommen, ${tax} (revenu brut total, 91.00)`,
+        `Reddito lordo, ${tax} (revenu brut total, 91.00)`,
+      ),
       t(
         `The ${income.length} income items added up: ${chf(gross)}.`,
         `Les ${income.length} éléments de revenu additionnés${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommensposten zusammengezählt: ${chf(gross)}.`,
+        `Le ${income.length} voci di reddito sommate: ${chf(gross)}.`,
       ),
     );
   const subtotal9220 = new Trace()
@@ -160,10 +168,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(...before)
     .line(
       s9220,
-      t(`Subtotal 92.20, ${tax}`, `Sous-total 92.20 ${tax}`),
+      t(
+        `Subtotal 92.20, ${tax}`,
+        `Sous-total 92.20 ${tax}`,
+        `Zwischentotal 92.20, ${tax}`,
+        `Totale parziale 92.20, ${tax}`,
+      ),
       t(
         `Gross income less the deductions before medical costs: ${chf(s9220)}.`,
         `Revenu brut moins les déductions qui précèdent les frais médicaux${NB}: ${chf(s9220)}.`,
+        `Bruttoeinkommen abzüglich der Abzüge vor den Krankheitskosten: ${chf(s9220)}.`,
+        `Reddito lordo meno le deduzioni che precedono le spese mediche: ${chf(s9220)}.`,
       ),
     );
   const subtotal9240 = new Trace()
@@ -171,10 +186,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(subtotal9220, ...medical)
     .line(
       s9240,
-      t(`Subtotal 92.40, ${tax}`, `Sous-total 92.40 ${tax}`),
+      t(
+        `Subtotal 92.40, ${tax}`,
+        `Sous-total 92.40 ${tax}`,
+        `Zwischentotal 92.40, ${tax}`,
+        `Totale parziale 92.40, ${tax}`,
+      ),
       t(
         `Subtotal 92.20 less the medical costs: ${chf(s9240)}.`,
         `Sous-total 92.20 moins les frais médicaux${NB}: ${chf(s9240)}.`,
+        `Zwischentotal 92.20 abzüglich der Krankheitskosten: ${chf(s9240)}.`,
+        `Totale parziale 92.20 meno le spese mediche: ${chf(s9240)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -182,10 +204,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(subtotal9240, ...gifts)
     .line(
       net,
-      t(`Net income, ${tax} (revenu net)`, `Revenu net ${tax}`),
+      t(
+        `Net income, ${tax} (revenu net)`,
+        `Revenu net ${tax}`,
+        `Reineinkommen, ${tax} (revenu net)`,
+        `Reddito netto, ${tax} (revenu net)`,
+      ),
       t(
         `Subtotal 92.40 less donations and party payments: ${chf(net)}.`,
         `Sous-total 92.40 moins les dons et versements aux partis${NB}: ${chf(net)}.`,
+        `Zwischentotal 92.40 abzüglich Spenden und Zahlungen an Parteien: ${chf(net)}.`,
+        `Totale parziale 92.40 meno le donazioni e i versamenti ai partiti: ${chf(net)}.`,
       ),
     );
   const totalIncome = new Trace()
@@ -193,10 +222,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(netIncome, ...social)
     .line(
       totalNet,
-      t(`Total net income, ${tax} (revenu net total, 95.00)`, `Revenu net total ${tax} (95.00)`),
+      t(
+        `Total net income, ${tax} (revenu net total, 95.00)`,
+        `Revenu net total ${tax} (95.00)`,
+        `Gesamtes Reineinkommen, ${tax} (revenu net total, 95.00)`,
+        `Reddito netto totale, ${tax} (revenu net total, 95.00)`,
+      ),
       t(
         `Net income less the social deductions${social.length ? '' : ' (none)'}: ${chf(totalNet)}.`,
         `Revenu net moins les déductions sociales${social.length ? '' : ' (aucune)'}${NB}: ${chf(totalNet)}.`,
+        `Reineinkommen abzüglich der Sozialabzüge${social.length ? '' : ' (keine)'}: ${chf(totalNet)}.`,
+        `Reddito netto meno le deduzioni sociali${social.length ? '' : ' (nessuna)'}: ${chf(totalNet)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -204,10 +240,17 @@ export function incomeTotals(items: readonly Item[], tax: 'ICC' | 'IFD'): Income
     .from(totalIncome)
     .line(
       taxable,
-      t(`Taxable income, ${tax} (revenu imposable, 99.00)`, `Revenu imposable ${tax} (99.00)`),
+      t(
+        `Taxable income, ${tax} (revenu imposable, 99.00)`,
+        `Revenu imposable ${tax} (99.00)`,
+        `Steuerbares Einkommen, ${tax} (revenu imposable, 99.00)`,
+        `Reddito imponibile, ${tax} (revenu imposable, 99.00)`,
+      ),
       t(
         `The total net income in whole francs, never below zero (all of it taxable here: a full year in Geneva): ${chf(taxable)}.`,
         `Le revenu net total en francs entiers, jamais négatif (entièrement imposable ici${NB}: une année entière à Genève)${NB}: ${chf(taxable)}.`,
+        `Das gesamte Reineinkommen in ganzen Franken, nie unter null (hier alles steuerbar: ein ganzes Jahr in Genf): ${chf(taxable)}.`,
+        `Il reddito netto totale in franchi interi, mai sotto zero (qui tutto imponibile: un anno intero a Ginevra): ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, subtotal9220, subtotal9240, netIncome, totalIncome, taxableIncome };
@@ -233,10 +276,14 @@ function exemptIncomeLines(
       t(
         `Share of income not taxed here, ${tax} (part proportionnelle du revenu non imposable, 97.00)`,
         `Part proportionnelle du revenu non imposable ${tax} (97.00)`,
+        `Hier nicht besteuerter Anteil des Einkommens, ${tax} (part proportionnelle du revenu non imposable, 97.00)`,
+        `Quota del reddito non tassata qui, ${tax} (part proportionnelle du revenu non imposable, 97.00)`,
       ),
       t(
         `The total net income ${chf(rateBase)} x the net income of your property abroad (${chf(split.foreign)}) / your whole net income before the deductions not linked to an income (${chf(split.world)}), to the franc: ${chf(part)}.`,
         `Le revenu net total ${chf(rateBase)} x le revenu net de votre immeuble à l’étranger (${chf(split.foreign)}) / l’ensemble de votre revenu net avant les déductions sans lien avec un revenu (${chf(split.world)}), au franc${NB}: ${chf(part)}.`,
+        `Das gesamte Reineinkommen ${chf(rateBase)} x das Reineinkommen deiner Liegenschaft im Ausland (${chf(split.foreign)}) / dein ganzes Reineinkommen vor den Abzügen, die mit keinem Einkommen verbunden sind (${chf(split.world)}), auf den Franken: ${chf(part)}.`,
+        `Il reddito netto totale ${chf(rateBase)} x il reddito netto del tuo immobile all’estero (${chf(split.foreign)}) / il tuo intero reddito netto prima delle deduzioni non legate a un reddito (${chf(split.world)}), al franco: ${chf(part)}.`,
       ),
     );
   const taxable = new Trace()
@@ -244,10 +291,17 @@ function exemptIncomeLines(
     .from(totals.totalIncome, exempt)
     .line(
       rateBase - part,
-      t(`Taxable income, ${tax} (revenu imposable, 99.00)`, `Revenu imposable ${tax} (99.00)`),
+      t(
+        `Taxable income, ${tax} (revenu imposable, 99.00)`,
+        `Revenu imposable ${tax} (99.00)`,
+        `Steuerbares Einkommen, ${tax} (revenu imposable, 99.00)`,
+        `Reddito imponibile, ${tax} (revenu imposable, 99.00)`,
+      ),
       t(
         `The total net income in whole francs (${chf(rateBase)}) less the share not taxed here (${chf(part)}): ${chf(rateBase - part)}, taxed at the rate of the whole income.`,
         `Le revenu net total en francs entiers (${chf(rateBase)}) moins la part non imposable ici (${chf(part)})${NB}: ${chf(rateBase - part)}, imposé au taux de l’ensemble du revenu.`,
+        `Das gesamte Reineinkommen in ganzen Franken (${chf(rateBase)}) abzüglich des hier nicht besteuerten Anteils (${chf(part)}): ${chf(rateBase - part)}, besteuert zum Satz des gesamten Einkommens.`,
+        `Il reddito netto totale in franchi interi (${chf(rateBase)}) meno la quota non tassata qui (${chf(part)}): ${chf(rateBase - part)}, tassato all’aliquota dell’insieme del reddito.`,
       ),
     );
   return { rateBase, exempt, taxable };
@@ -263,12 +317,24 @@ function periodTaxable(line: Line, tax: 'ICC' | 'IFD'): Line {
     how: t(
       `The total net income of your months in Switzerland, in whole francs, never below zero: ${chf(line.amount)}. It is taxed at the rate of a full year's income.`,
       `Le revenu net total de votre période en Suisse, en francs entiers, jamais négatif${NB}: ${chf(line.amount)}. Il est imposé au taux d’un revenu annuel.`,
+      `Das gesamte Reineinkommen deiner Monate in der Schweiz, in ganzen Franken, nie unter null: ${chf(line.amount)}. Es wird zum Satz des Einkommens eines ganzen Jahres besteuert.`,
+      `Il reddito netto totale dei tuoi mesi in Svizzera, in franchi interi, mai sotto zero: ${chf(line.amount)}. È tassato all’aliquota del reddito di un anno intero.`,
     ),
     sources: [...new Set([...line.sources, 'ge-na-law-lipp art. 62 al. 3'])],
     label:
       tax === 'ICC'
-        ? t('Taxable income, ICC (revenu imposable, 99.00)', 'Revenu imposable ICC (99.00)')
-        : t('Taxable income, IFD (revenu imposable, 99.00)', 'Revenu imposable IFD (99.00)'),
+        ? t(
+            'Taxable income, ICC (revenu imposable, 99.00)',
+            'Revenu imposable ICC (99.00)',
+            'Steuerbares Einkommen, ICC (revenu imposable, 99.00)',
+            'Reddito imponibile, ICC (revenu imposable, 99.00)',
+          )
+        : t(
+            'Taxable income, IFD (revenu imposable, 99.00)',
+            'Revenu imposable IFD (99.00)',
+            'Steuerbares Einkommen, IFD (revenu imposable, 99.00)',
+            'Reddito imponibile, IFD (revenu imposable, 99.00)',
+          ),
   };
 }
 
@@ -282,7 +348,10 @@ function communalSplit(
   const sharePercent = P.communes.privilegedShare.value[commune];
   const rates = P.communes.centimes.value;
   const ratesSource = P.communes.centimes;
-  const label = what === 'income' ? t('income', 'revenu') : t('wealth', 'fortune');
+  const label =
+    what === 'income'
+      ? t('income', 'revenu', 'Einkommen', 'reddito')
+      : t('wealth', 'fortune', 'Vermögen', 'sostanza');
 
   const share = (
     c: CommuneSlug,
@@ -301,8 +370,15 @@ function communalSplit(
         ? t(
             `Privileged share of ${communeName(c)}, ${label.en} (part privilégiée)`,
             `Part privilégiée de ${communeName(c)}, ${label.fr}`,
+            `Privilegierter Anteil von ${communeName(c)}, ${label.de} (part privilégiée)`,
+            `Quota privilegiata di ${communeName(c)}, ${label.it} (part privilégiée)`,
           )
-        : t(`Share of ${communeName(c)}, ${label.en}`, `Part de ${communeName(c)}, ${label.fr}`),
+        : t(
+            `Share of ${communeName(c)}, ${label.en}`,
+            `Part de ${communeName(c)}, ${label.fr}`,
+            `Anteil von ${communeName(c)}, ${label.de}`,
+            `Quota di ${communeName(c)}, ${label.it}`,
+          ),
       baseHow,
     );
     const taxTrace = new Trace().from(baseLine);
@@ -317,10 +393,14 @@ function communalSplit(
         t(
           `Communal tax of ${communeName(c)} on ${label.en}`,
           `Impôt communal de ${communeName(c)} sur ${what === 'income' ? 'le' : 'la'} ${label.fr}`,
+          `Gemeindesteuer von ${communeName(c)} auf ${label.de}`,
+          `Imposta comunale di ${communeName(c)} su ${label.it}`,
         ),
         t(
           `${chf(baseAmount)} x ${percent(rate, 'en')} (centimes additionnels of ${communeName(c)}), to 5 centimes: ${chf(amount)}.`,
           `${chf(baseAmount)} x ${percent(rate, 'fr')} (centimes additionnels de ${communeName(c)}), aux 5 centimes${NB}: ${chf(amount)}.`,
+          `${chf(baseAmount)} x ${percent(rate, 'de')} (centimes additionnels von ${communeName(c)}), auf 5 Rappen: ${chf(amount)}.`,
+          `${chf(baseAmount)} x ${percent(rate, 'it')} (centimes additionnels di ${communeName(c)}), ai 5 centesimi: ${chf(amount)}.`,
         ),
       ),
     };
@@ -334,6 +414,8 @@ function communalSplit(
       t(
         `${sharePercent} % of the base tax ${chf(base.amount)} goes to the commune of residence, to 5 centimes: ${chf(privilegedBase)}.`,
         `${sharePercent}${NB}% de l’impôt de base ${chf(base.amount)} revient à la commune de domicile, aux 5 centimes${NB}: ${chf(privilegedBase)}.`,
+        `${sharePercent} % der Grundsteuer ${chf(base.amount)} gehen an die Wohngemeinde, auf 5 Rappen: ${chf(privilegedBase)}.`,
+        `Il ${sharePercent} % dell’imposta di base ${chf(base.amount)} va al comune di domicilio, ai 5 centesimi: ${chf(privilegedBase)}.`,
       ),
       true,
     ),
@@ -361,6 +443,8 @@ function communalSplit(
         t(
           `The rest of the base tax (${chf(rest)}) in proportion to the salary earned in ${communeName(c)} (${chf(earned)} of ${chf(total)}), to 5 centimes: ${chf(amount)}.`,
           `Le solde de l’impôt de base (${chf(rest)}) au prorata du salaire gagné à ${communeName(c)} (${chf(earned)} sur ${chf(total)}), aux 5 centimes${NB}: ${chf(amount)}.`,
+          `Der Rest der Grundsteuer (${chf(rest)}) im Verhältnis zum in ${communeName(c)} verdienten Lohn (${chf(earned)} von ${chf(total)}), auf 5 Rappen: ${chf(amount)}.`,
+          `Il resto dell’imposta di base (${chf(rest)}) in proporzione al salario guadagnato a ${communeName(c)} (${chf(earned)} su ${chf(total)}), ai 5 centesimi: ${chf(amount)}.`,
         ),
         false,
       ),
@@ -374,10 +458,14 @@ function communalSplit(
         ? t(
             `The rest of the base tax not attributed to another commune: ${chf(rest - given)}.`,
             `Le solde de l’impôt de base non attribué à une autre commune${NB}: ${chf(rest - given)}.`,
+            `Der Rest der Grundsteuer, der keiner anderen Gemeinde zugeteilt ist: ${chf(rest - given)}.`,
+            `Il resto dell’imposta di base non attribuito a un altro comune: ${chf(rest - given)}.`,
           )
         : t(
             `The rest of the base tax, ${chf(base.amount)} less the privileged share: ${chf(rest)}, all earned in the commune of residence.`,
             `Le solde de l’impôt de base, ${chf(base.amount)} moins la part privilégiée${NB}: ${chf(rest)}, tout gagné dans la commune de domicile.`,
+            `Der Rest der Grundsteuer, ${chf(base.amount)} abzüglich des privilegierten Anteils: ${chf(rest)}, alles in der Wohngemeinde verdient.`,
+            `Il resto dell’imposta di base, ${chf(base.amount)} meno la quota privilegiata: ${chf(rest)}, tutto guadagnato nel comune di domicilio.`,
           ),
       false,
     ),
@@ -445,21 +533,29 @@ export function assess(input: AssessInput): Assessment {
   const yearWords = t(
     ' (your income converted to a full year)',
     ' (votre revenu converti sur une année entière)',
+    ' (dein Einkommen auf ein ganzes Jahr umgerechnet)',
+    ' (il tuo reddito convertito su un anno intero)',
   );
   let rateIncome = rateBase;
   let rateHow = iccExempt
     ? t(
         `No splitting: the rate is the one for your whole income, ${chf(rateBase)} (95.00), your property abroad included.`,
         `Pas de splitting${NB}: le taux est celui de l’ensemble de votre revenu, ${chf(rateBase)} (95.00), votre immeuble à l’étranger compris.`,
+        `Kein Splitting: der Satz ist der für dein gesamtes Einkommen, ${chf(rateBase)} (95.00), deine Liegenschaft im Ausland inbegriffen.`,
+        `Nessuno splitting: l’aliquota è quella per l’intero tuo reddito, ${chf(rateBase)} (95.00), compreso il tuo immobile all’estero.`,
       )
     : part
       ? t(
           `No splitting: the rate is the one for a full year’s income, ${chf(rateBase)}${yearWords.en}.`,
           `Pas de splitting${NB}: le taux est celui du revenu d’une année entière, ${chf(rateBase)}${yearWords.fr}.`,
+          `Kein Splitting: der Satz ist der für das Einkommen eines ganzen Jahres, ${chf(rateBase)}${yearWords.de}.`,
+          `Nessuno splitting: l’aliquota è quella per il reddito di un anno intero, ${chf(rateBase)}${yearWords.it}.`,
         )
       : t(
           `No splitting: the rate is the one for the whole income, ${chf(taxable)}.`,
           `Pas de splitting${NB}: le taux est celui du revenu entier, ${chf(taxable)}.`,
+          `Kein Splitting: der Satz ist der für das gesamte Einkommen, ${chf(taxable)}.`,
+          `Nessuno splitting: l’aliquota è quella per l’intero reddito, ${chf(taxable)}.`,
         );
   if (splitting !== 'none') {
     const share = rateTrace.p(I.splittingShare)[splitting];
@@ -468,18 +564,27 @@ export function assess(input: AssessInput): Assessment {
       ? t(
           ' (95.00, your property abroad included)',
           ' (95.00, votre immeuble à l’étranger compris)',
+          ' (95.00, deine Liegenschaft im Ausland inbegriffen)',
+          ' (95.00, compreso il tuo immobile all’estero)',
         )
       : part
         ? yearWords
-        : t('', '');
+        : t('', '', '', '');
     rateHow = t(
       `${splitting === 'full' ? 'Full' : 'Partial'} splitting: the rate is the one for ${percent(share, 'en')} of ${chf(rateBase)}${what.en}, to the franc: ${chf(rateIncome)}.`,
       `Splitting ${splitting === 'full' ? 'intégral' : 'partiel'}${NB}: le taux est celui de ${percent(share, 'fr')} de ${chf(rateBase)}${what.fr}, au franc${NB}: ${chf(rateIncome)}.`,
+      `${splitting === 'full' ? 'Volles' : 'Teilweises'} Splitting: der Satz ist der für ${percent(share, 'de')} von ${chf(rateBase)}${what.de}, auf den Franken: ${chf(rateIncome)}.`,
+      `Splitting ${splitting === 'full' ? 'integrale' : 'parziale'}: l’aliquota è quella per il ${percent(share, 'it')} di ${chf(rateBase)}${what.it}, al franco: ${chf(rateIncome)}.`,
     );
   }
   const rateLine = rateTrace.line(
     rateIncome,
-    t('Rate income (revenu déterminant le taux)', 'Revenu déterminant le taux'),
+    t(
+      'Rate income (revenu déterminant le taux)',
+      'Revenu déterminant le taux',
+      'Satzbestimmendes Einkommen (revenu déterminant le taux)',
+      'Reddito determinante per l’aliquota (revenu déterminant le taux)',
+    ),
     rateHow,
   );
 
@@ -497,25 +602,38 @@ export function assess(input: AssessInput): Assessment {
         : round5(taxable * rateTax, rateIncome);
   const incomeBaseLine = baseTrace.line(
     incomeBase,
-    t('Base income tax (impôt de base sur le revenu)', 'Impôt de base sur le revenu'),
+    t(
+      'Base income tax (impôt de base sur le revenu)',
+      'Impôt de base sur le revenu',
+      'Grundsteuer auf dem Einkommen (impôt de base sur le revenu)',
+      'Imposta di base sul reddito (impôt de base sur le revenu)',
+    ),
     part && !iccExempt
       ? t(
           `The scale gives ${chf(rateTax)} on the rate income ${chf(rateIncome)}; applied to the income of your months here (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, to 5 centimes: ${chf(incomeBase)}.`,
           `Le barème donne ${chf(rateTax)} sur le revenu déterminant le taux ${chf(rateIncome)}${NB}; appliqué au revenu de votre période ici (99.00)${NB}: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, aux 5 centimes${NB}: ${chf(incomeBase)}.`,
+          `Der Tarif ergibt ${chf(rateTax)} auf dem satzbestimmenden Einkommen ${chf(rateIncome)}; angewendet auf das Einkommen deiner Monate hier (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, auf 5 Rappen: ${chf(incomeBase)}.`,
+          `La scala dà ${chf(rateTax)} sul reddito determinante per l’aliquota ${chf(rateIncome)}; applicata al reddito dei tuoi mesi qui (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, ai 5 centesimi: ${chf(incomeBase)}.`,
         )
       : iccExempt
         ? t(
             `The scale gives ${chf(rateTax)} on the rate income ${chf(rateIncome)}; applied to the income taxed here (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, to 5 centimes: ${chf(incomeBase)}.`,
             `Le barème donne ${chf(rateTax)} sur le revenu déterminant le taux ${chf(rateIncome)}${NB}; appliqué au revenu imposable ici (99.00)${NB}: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, aux 5 centimes${NB}: ${chf(incomeBase)}.`,
+            `Der Tarif ergibt ${chf(rateTax)} auf dem satzbestimmenden Einkommen ${chf(rateIncome)}; angewendet auf das hier besteuerte Einkommen (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, auf 5 Rappen: ${chf(incomeBase)}.`,
+            `La scala dà ${chf(rateTax)} sul reddito determinante per l’aliquota ${chf(rateIncome)}; applicata al reddito tassato qui (99.00): ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, ai 5 centesimi: ${chf(incomeBase)}.`,
           )
         : splitting === 'none'
           ? t(
               `The scale applied to ${chf(taxable)}, bracket by bracket, each to 5 centimes: ${chf(incomeBase)}.`,
               `Le barème appliqué à ${chf(taxable)}, tranche par tranche, chacune aux 5 centimes${NB}: ${chf(incomeBase)}.`,
+              `Der Tarif auf ${chf(taxable)} angewendet, Stufe für Stufe, jede auf 5 Rappen: ${chf(incomeBase)}.`,
+              `La scala applicata a ${chf(taxable)}, scaglione per scaglione, ciascuno ai 5 centesimi: ${chf(incomeBase)}.`,
             )
           : t(
               `The scale gives ${chf(rateTax)} on the rate income ${chf(rateIncome)}; applied to the whole income: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, to 5 centimes: ${chf(incomeBase)}.`,
               `Le barème donne ${chf(rateTax)} sur le revenu déterminant le taux ${chf(rateIncome)}${NB}; appliqué au revenu entier${NB}: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, aux 5 centimes${NB}: ${chf(incomeBase)}.`,
+              `Der Tarif ergibt ${chf(rateTax)} auf dem satzbestimmenden Einkommen ${chf(rateIncome)}; angewendet auf das gesamte Einkommen: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, auf 5 Rappen: ${chf(incomeBase)}.`,
+              `La scala dà ${chf(rateTax)} sul reddito determinante per l’aliquota ${chf(rateIncome)}; applicata all’intero reddito: ${chf(taxable)} x ${chf(rateTax)} / ${chf(rateIncome)}, ai 5 centesimi: ${chf(incomeBase)}.`,
             ),
   );
 
@@ -527,10 +645,14 @@ export function assess(input: AssessInput): Assessment {
     t(
       'Cantonal centimes on income (centimes additionnels cantonaux)',
       'Centimes additionnels cantonaux sur le revenu',
+      'Kantonale Zusatzrappen auf dem Einkommen (centimes additionnels cantonaux)',
+      'Centesimi addizionali cantonali sul reddito (centimes additionnels cantonaux)',
     ),
     t(
       `${percent(ccBp, 'en')} of the base tax ${chf(incomeBase)}, to 5 centimes: ${chf(cc)}.`,
       `${percent(ccBp, 'fr')} de l’impôt de base ${chf(incomeBase)}, aux 5 centimes${NB}: ${chf(cc)}.`,
+      `${percent(ccBp, 'de')} der Grundsteuer ${chf(incomeBase)}, auf 5 Rappen: ${chf(cc)}.`,
+      `${percent(ccBp, 'it')} dell’imposta di base ${chf(incomeBase)}, ai 5 centesimi: ${chf(cc)}.`,
     ),
   );
   const redTrace = new Trace().from(ccLine);
@@ -538,10 +660,17 @@ export function assess(input: AssessInput): Assessment {
   const reduction = -share5(incomeBase + cc, redBp);
   const redLine = redTrace.line(
     reduction,
-    t('Reduction of the income tax (diminution d’impôt 12 %)', `Diminution d’impôt de 12${NB}%`),
+    t(
+      'Reduction of the income tax (diminution d’impôt 12 %)',
+      `Diminution d’impôt de 12${NB}%`,
+      'Ermässigung der Einkommenssteuer (diminution d’impôt 12 %)',
+      'Riduzione dell’imposta sul reddito (diminution d’impôt 12 %)',
+    ),
     t(
       `${percent(redBp, 'en')} of the base tax plus cantonal centimes (${chf(incomeBase + cc)}), to 5 centimes: ${chf(reduction)}.`,
       `${percent(redBp, 'fr')} de l’impôt de base plus les centimes cantonaux (${chf(incomeBase + cc)}), aux 5 centimes${NB}: ${chf(reduction)}.`,
+      `${percent(redBp, 'de')} der Grundsteuer plus kantonale Zusatzrappen (${chf(incomeBase + cc)}), auf 5 Rappen: ${chf(reduction)}.`,
+      `${percent(redBp, 'it')} dell’imposta di base più i centesimi addizionali cantonali (${chf(incomeBase + cc)}), ai 5 centesimi: ${chf(reduction)}.`,
     ),
   );
   const hcTrace = new Trace().from(incomeBaseLine);
@@ -552,10 +681,14 @@ export function assess(input: AssessInput): Assessment {
     t(
       'Home care centime on income (aide à domicile)',
       'Centime additionnel pour l’aide à domicile, revenu',
+      'Zusatzrappen für die Hilfe zu Hause auf dem Einkommen (aide à domicile)',
+      'Centesimo addizionale per le cure a domicilio sul reddito (aide à domicile)',
     ),
     t(
       `${percent(hcBp, 'en')} of the base tax ${chf(incomeBase)}, to 5 centimes: ${chf(homeCare)}.`,
       `${percent(hcBp, 'fr')} de l’impôt de base ${chf(incomeBase)}, aux 5 centimes${NB}: ${chf(homeCare)}.`,
+      `${percent(hcBp, 'de')} der Grundsteuer ${chf(incomeBase)}, auf 5 Rappen: ${chf(homeCare)}.`,
+      `${percent(hcBp, 'it')} dell’imposta di base ${chf(incomeBase)}, ai 5 centesimi: ${chf(homeCare)}.`,
     ),
   );
   const incomeCantonal = incomeBase + cc + reduction + homeCare;
@@ -564,10 +697,17 @@ export function assess(input: AssessInput): Assessment {
     .from(incomeBaseLine, ccLine, redLine, hcLine)
     .line(
       incomeCantonal,
-      t('Cantonal income tax', 'Impôt cantonal sur le revenu'),
+      t(
+        'Cantonal income tax',
+        'Impôt cantonal sur le revenu',
+        'Kantonale Einkommenssteuer',
+        'Imposta cantonale sul reddito',
+      ),
       t(
         `Base ${chf(incomeBase)} + centimes ${chf(cc)} - reduction ${chf(-reduction)} + home care ${chf(homeCare)} = ${chf(incomeCantonal)}.`,
         `Base ${chf(incomeBase)} + centimes ${chf(cc)} - diminution ${chf(-reduction)} + aide à domicile ${chf(homeCare)} = ${chf(incomeCantonal)}.`,
+        `Grundsteuer ${chf(incomeBase)} + Zusatzrappen ${chf(cc)} - Ermässigung ${chf(-reduction)} + Hilfe zu Hause ${chf(homeCare)} = ${chf(incomeCantonal)}.`,
+        `Base ${chf(incomeBase)} + centesimi addizionali ${chf(cc)} - riduzione ${chf(-reduction)} + cure a domicilio ${chf(homeCare)} = ${chf(incomeCantonal)}.`,
       ),
     );
 
@@ -582,10 +722,17 @@ export function assess(input: AssessInput): Assessment {
     .from(...assets)
     .line(
       grossWealth,
-      t('Gross wealth (fortune brute)', 'Fortune brute'),
+      t(
+        'Gross wealth (fortune brute)',
+        'Fortune brute',
+        'Bruttovermögen (fortune brute)',
+        'Sostanza lorda (fortune brute)',
+      ),
       t(
         `The ${assets.length} assets added up: ${chf(grossWealth)}.`,
         `Les ${assets.length} éléments de fortune additionnés${NB}: ${chf(grossWealth)}.`,
+        `Die ${assets.length} Vermögenswerte zusammengezählt: ${chf(grossWealth)}.`,
+        `I ${assets.length} elementi di sostanza sommati: ${chf(grossWealth)}.`,
       ),
     );
   const netWealthLine = new Trace()
@@ -593,10 +740,17 @@ export function assess(input: AssessInput): Assessment {
     .from(grossWealthLine, ...debts)
     .line(
       netWealth,
-      t('Net wealth (fortune nette)', 'Fortune nette'),
+      t(
+        'Net wealth (fortune nette)',
+        'Fortune nette',
+        'Reinvermögen (fortune nette)',
+        'Sostanza netta (fortune nette)',
+      ),
       t(
         `Gross wealth less debts (${chf(-sum(debts))}), never below zero: ${chf(netWealth)}.`,
         `Fortune brute moins les dettes (${chf(-sum(debts))}), jamais négative${NB}: ${chf(netWealth)}.`,
+        `Bruttovermögen abzüglich Schulden (${chf(-sum(debts))}), nie unter null: ${chf(netWealth)}.`,
+        `Sostanza lorda meno i debiti (${chf(-sum(debts))}), mai sotto zero: ${chf(netWealth)}.`,
       ),
     );
   const given = wealthItems.find((i) => i.code === '51.50');
@@ -619,6 +773,8 @@ export function assess(input: AssessInput): Assessment {
         t(
           `${chf(base)} for ${input.couple ? 'a married couple' : input.singleWithChildren ? 'a single parent living with minor children' : 'a single person'}${input.wealthCharges ? ` + ${chf(ws.perCharge)} x ${input.wealthCharges} family charge${input.wealthCharges === 1 ? '' : 's'}` : ''} = ${chf(full)}, at most the net wealth: ${chf(-amount)}.`,
           `${chf(base)} pour ${input.couple ? 'des époux' : input.singleWithChildren ? 'un parent seul avec enfants mineurs' : 'une personne seule'}${input.wealthCharges ? ` + ${chf(ws.perCharge)} x ${String(input.wealthCharges).replace('.', ',')} charge${input.wealthCharges > 1 ? 's' : ''} de famille` : ''} = ${chf(full)}, au plus la fortune nette${NB}: ${chf(-amount)}.`,
+          `${chf(base)} für ${input.couple ? 'ein Ehepaar' : input.singleWithChildren ? 'einen allein mit minderjährigen Kindern lebenden Elternteil' : 'eine alleinstehende Person'}${input.wealthCharges ? ` + ${chf(ws.perCharge)} x ${input.wealthCharges} Familienlast${input.wealthCharges === 1 ? '' : 'de'}` : ''} = ${chf(full)}, höchstens das Reinvermögen: ${chf(-amount)}.`,
+          `${chf(base)} per ${input.couple ? 'una coppia sposata' : input.singleWithChildren ? 'un genitore solo che vive con figli minorenni' : 'una persona sola'}${input.wealthCharges ? ` + ${chf(ws.perCharge)} x ${String(input.wealthCharges).replace('.', ',')} caric${input.wealthCharges > 1 ? 'hi' : 'o'} di famiglia` : ''} = ${chf(full)}, al massimo la sostanza netta: ${chf(-amount)}.`,
         ),
       ),
     };
@@ -638,10 +794,14 @@ export function assess(input: AssessInput): Assessment {
           t(
             'Total net wealth, for the rate (fortune nette totale, 95.00)',
             'Fortune nette totale, pour le taux (95.00)',
+            'Gesamtes Reinvermögen, für den Satz (fortune nette totale, 95.00)',
+            'Sostanza netta totale, per l’aliquota (fortune nette totale, 95.00)',
           ),
           t(
             `Net wealth less the social deduction, your property abroad included: ${chf(wealthTotal)}.`,
             `Fortune nette moins la déduction sociale, votre immeuble à l’étranger compris${NB}: ${chf(wealthTotal)}.`,
+            `Reinvermögen abzüglich des Sozialabzugs, deine Liegenschaft im Ausland inbegriffen: ${chf(wealthTotal)}.`,
+            `Sostanza netta meno la deduzione sociale, compreso il tuo immobile all’estero: ${chf(wealthTotal)}.`,
           ),
         )
     : undefined;
@@ -655,10 +815,14 @@ export function assess(input: AssessInput): Assessment {
             t(
               'Share of wealth not taxed here (part proportionnelle de la fortune non-imposable, 97.00)',
               'Part proportionnelle de la fortune non-imposable (97.00)',
+              'Hier nicht besteuerter Anteil des Vermögens (part proportionnelle de la fortune non-imposable, 97.00)',
+              'Quota della sostanza non tassata qui (part proportionnelle de la fortune non-imposable, 97.00)',
             ),
             t(
               `${chf(wealthTotal)} x your gross assets abroad (${chf(wAbroad.foreign)}) / all your gross assets (${chf(wAbroad.total)}), to the franc: ${chf(exemptW)}.`,
               `${chf(wealthTotal)} x vos actifs bruts à l’étranger (${chf(wAbroad.foreign)}) / l’ensemble de vos actifs bruts (${chf(wAbroad.total)}), au franc${NB}: ${chf(exemptW)}.`,
+              `${chf(wealthTotal)} x deine Bruttoaktiven im Ausland (${chf(wAbroad.foreign)}) / alle deine Bruttoaktiven (${chf(wAbroad.total)}), auf den Franken: ${chf(exemptW)}.`,
+              `${chf(wealthTotal)} x i tuoi attivi lordi all’estero (${chf(wAbroad.foreign)}) / l’insieme dei tuoi attivi lordi (${chf(wAbroad.total)}), al franco: ${chf(exemptW)}.`,
             ),
           )
       : undefined;
@@ -667,15 +831,24 @@ export function assess(input: AssessInput): Assessment {
     .from(netWealthLine, social, exemptWealthLine)
     .line(
       taxableWealth,
-      t('Taxable wealth (fortune imposable)', 'Fortune imposable'),
+      t(
+        'Taxable wealth (fortune imposable)',
+        'Fortune imposable',
+        'Steuerbares Vermögen (fortune imposable)',
+        'Sostanza imponibile (fortune imposable)',
+      ),
       exemptWealthLine
         ? t(
             `Total net wealth ${chf(wealthTotal)} less the share abroad ${chf(exemptW)}: ${chf(taxableWealth)} (99.00), taxed at the rate of the whole.`,
             `Fortune nette totale ${chf(wealthTotal)} moins la part à l’étranger ${chf(exemptW)}${NB}: ${chf(taxableWealth)} (99.00), imposée au taux de l’ensemble.`,
+            `Gesamtes Reinvermögen ${chf(wealthTotal)} abzüglich des Anteils im Ausland ${chf(exemptW)}: ${chf(taxableWealth)} (99.00), besteuert zum Satz des gesamten Vermögens.`,
+            `Sostanza netta totale ${chf(wealthTotal)} meno la quota all’estero ${chf(exemptW)}: ${chf(taxableWealth)} (99.00), tassata all’aliquota dell’insieme.`,
           )
         : t(
             `Net wealth less the social deduction: ${chf(taxableWealth)}.`,
             `Fortune nette moins la déduction sociale${NB}: ${chf(taxableWealth)}.`,
+            `Reinvermögen abzüglich des Sozialabzugs: ${chf(taxableWealth)}.`,
+            `Sostanza netta meno la deduzione sociale: ${chf(taxableWealth)}.`,
           ),
     );
   /** The tax of a wealth scale: on the taxable wealth, or at the rate of the whole wealth. */
@@ -691,15 +864,24 @@ export function assess(input: AssessInput): Assessment {
   const wealthBase = wealthScaleTax(wbTrace.p(I.wealthScale));
   const wealthBaseLine = wbTrace.line(
     wealthBase,
-    t('Base wealth tax (impôt de base sur la fortune)', 'Impôt de base sur la fortune'),
+    t(
+      'Base wealth tax (impôt de base sur la fortune)',
+      'Impôt de base sur la fortune',
+      'Grundsteuer auf dem Vermögen (impôt de base sur la fortune)',
+      'Imposta di base sulla sostanza (impôt de base sur la fortune)',
+    ),
     wAbroad
       ? t(
           `The wealth scale at your whole wealth (${chf(wealthTotal)}), applied to the wealth taxed here: ${chf(taxableWealth)} x ${chf(bracketTax(I.wealthScale.value, wealthTotal))} / ${chf(wealthTotal)}, to 5 centimes: ${chf(wealthBase)}.`,
           `Le barème de la fortune à l’ensemble de votre fortune (${chf(wealthTotal)}), appliqué à la fortune imposable ici${NB}: ${chf(taxableWealth)} x ${chf(bracketTax(I.wealthScale.value, wealthTotal))} / ${chf(wealthTotal)}, aux 5 centimes${NB}: ${chf(wealthBase)}.`,
+          `Der Vermögenstarif zum Satz deines gesamten Vermögens (${chf(wealthTotal)}), angewendet auf das hier besteuerte Vermögen: ${chf(taxableWealth)} x ${chf(bracketTax(I.wealthScale.value, wealthTotal))} / ${chf(wealthTotal)}, auf 5 Rappen: ${chf(wealthBase)}.`,
+          `La scala della sostanza sull’insieme della tua sostanza (${chf(wealthTotal)}), applicata alla sostanza tassata qui: ${chf(taxableWealth)} x ${chf(bracketTax(I.wealthScale.value, wealthTotal))} / ${chf(wealthTotal)}, ai 5 centesimi: ${chf(wealthBase)}.`,
         )
       : t(
           `The wealth scale applied to ${chf(taxableWealth)}, bracket by bracket, each to 5 centimes: ${chf(wealthBase)}.`,
           `Le barème de la fortune appliqué à ${chf(taxableWealth)}, tranche par tranche, chacune aux 5 centimes${NB}: ${chf(wealthBase)}.`,
+          `Der Vermögenstarif auf ${chf(taxableWealth)} angewendet, Stufe für Stufe, jede auf 5 Rappen: ${chf(wealthBase)}.`,
+          `La scala della sostanza applicata a ${chf(taxableWealth)}, scaglione per scaglione, ciascuno ai 5 centesimi: ${chf(wealthBase)}.`,
         ),
   );
   const wcTrace = new Trace().from(wealthBaseLine);
@@ -707,10 +889,17 @@ export function assess(input: AssessInput): Assessment {
   const wealthCc = share5(wealthBase, wcBp);
   const wealthCcLine = wcTrace.line(
     wealthCc,
-    t('Cantonal centimes on wealth', 'Centimes additionnels cantonaux sur la fortune'),
+    t(
+      'Cantonal centimes on wealth',
+      'Centimes additionnels cantonaux sur la fortune',
+      'Kantonale Zusatzrappen auf dem Vermögen',
+      'Centesimi addizionali cantonali sulla sostanza',
+    ),
     t(
       `${percent(wcBp, 'en')} of the base wealth tax ${chf(wealthBase)}, to 5 centimes: ${chf(wealthCc)}.`,
       `${percent(wcBp, 'fr')} de l’impôt de base sur la fortune ${chf(wealthBase)}, aux 5 centimes${NB}: ${chf(wealthCc)}.`,
+      `${percent(wcBp, 'de')} der Grundsteuer auf dem Vermögen ${chf(wealthBase)}, auf 5 Rappen: ${chf(wealthCc)}.`,
+      `${percent(wcBp, 'it')} dell’imposta di base sulla sostanza ${chf(wealthBase)}, ai 5 centesimi: ${chf(wealthCc)}.`,
     ),
   );
   const whTrace = new Trace().from(wealthBaseLine);
@@ -721,10 +910,14 @@ export function assess(input: AssessInput): Assessment {
     t(
       'Home care centime on wealth (aide à domicile)',
       'Centime additionnel pour l’aide à domicile, fortune',
+      'Zusatzrappen für die Hilfe zu Hause auf dem Vermögen (aide à domicile)',
+      'Centesimo addizionale per le cure a domicilio sulla sostanza (aide à domicile)',
     ),
     t(
       `${percent(whBp, 'en')} of the base wealth tax ${chf(wealthBase)}, to 5 centimes: ${chf(wealthHc)}.`,
       `${percent(whBp, 'fr')} de l’impôt de base sur la fortune ${chf(wealthBase)}, aux 5 centimes${NB}: ${chf(wealthHc)}.`,
+      `${percent(whBp, 'de')} der Grundsteuer auf dem Vermögen ${chf(wealthBase)}, auf 5 Rappen: ${chf(wealthHc)}.`,
+      `${percent(whBp, 'it')} dell’imposta di base sulla sostanza ${chf(wealthBase)}, ai 5 centesimi: ${chf(wealthHc)}.`,
     ),
   );
   const wsTrace = new Trace().from(taxableWealthLine);
@@ -735,10 +928,14 @@ export function assess(input: AssessInput): Assessment {
     t(
       'Supplementary wealth tax (impôt supplémentaire sur la fortune)',
       'Impôt supplémentaire sur la fortune',
+      'Ergänzungssteuer auf dem Vermögen (impôt supplémentaire sur la fortune)',
+      'Imposta supplementare sulla sostanza (impôt supplémentaire sur la fortune)',
     ),
     t(
       `Its own scale applied to ${chf(taxableWealth)}: ${chf(supplementary)}. No cantonal or communal centimes on it.`,
       `Son propre barème appliqué à ${chf(taxableWealth)}${NB}: ${chf(supplementary)}. Aucun centime additionnel, cantonal ou communal.`,
+      `Der eigene Tarif dieser Steuer auf ${chf(taxableWealth)} angewendet: ${chf(supplementary)}. Keine kantonalen oder kommunalen Zusatzrappen darauf.`,
+      `La sua scala propria applicata a ${chf(taxableWealth)}: ${chf(supplementary)}. Nessun centesimo addizionale, né cantonale né comunale.`,
     ),
   );
   const wealthCantonal = wealthBase + wealthCc + wealthHc + supplementary;
@@ -747,10 +944,17 @@ export function assess(input: AssessInput): Assessment {
     .from(wealthBaseLine, wealthCcLine, wealthHcLine, supplementaryLine)
     .line(
       wealthCantonal,
-      t('Cantonal wealth tax', 'Impôt cantonal sur la fortune'),
+      t(
+        'Cantonal wealth tax',
+        'Impôt cantonal sur la fortune',
+        'Kantonale Vermögenssteuer',
+        'Imposta cantonale sulla sostanza',
+      ),
       t(
         `Base ${chf(wealthBase)} + centimes ${chf(wealthCc)} + home care ${chf(wealthHc)} + supplementary ${chf(supplementary)} = ${chf(wealthCantonal)}.`,
         `Base ${chf(wealthBase)} + centimes ${chf(wealthCc)} + aide à domicile ${chf(wealthHc)} + supplémentaire ${chf(supplementary)} = ${chf(wealthCantonal)}.`,
+        `Grundsteuer ${chf(wealthBase)} + Zusatzrappen ${chf(wealthCc)} + Hilfe zu Hause ${chf(wealthHc)} + Ergänzungssteuer ${chf(supplementary)} = ${chf(wealthCantonal)}.`,
+        `Base ${chf(wealthBase)} + centesimi addizionali ${chf(wealthCc)} + cure a domicilio ${chf(wealthHc)} + supplementare ${chf(supplementary)} = ${chf(wealthCantonal)}.`,
       ),
     );
 
@@ -764,10 +968,17 @@ export function assess(input: AssessInput): Assessment {
     .from(...splitLines(communalIncome))
     .line(
       splitLines(communalIncome).reduce((s, l) => s + l.amount, 0),
-      t('Communal income tax', 'Impôt communal sur le revenu'),
+      t(
+        'Communal income tax',
+        'Impôt communal sur le revenu',
+        'Einkommenssteuer der Gemeinde',
+        'Imposta comunale sul reddito',
+      ),
       t(
         'The privileged share and the rest, each at its commune’s centimes.',
         'La part privilégiée et le solde, chacun aux centimes de sa commune.',
+        'Der privilegierte Anteil und der Rest, je zu den Zusatzrappen ihrer Gemeinde.',
+        'La quota privilegiata e il resto, ciascuno ai centesimi addizionali del proprio comune.',
       ),
     );
   const communalWealthTotal = new Trace()
@@ -775,10 +986,17 @@ export function assess(input: AssessInput): Assessment {
     .from(...splitLines(communalWealth))
     .line(
       splitLines(communalWealth).reduce((s, l) => s + l.amount, 0),
-      t('Communal wealth tax', 'Impôt communal sur la fortune'),
+      t(
+        'Communal wealth tax',
+        'Impôt communal sur la fortune',
+        'Vermögenssteuer der Gemeinde',
+        'Imposta comunale sulla sostanza',
+      ),
       t(
         'The privileged share and the rest, at the commune of residence’s centimes.',
         'La part privilégiée et le solde, aux centimes de la commune de domicile.',
+        'Der privilegierte Anteil und der Rest, zu den Zusatzrappen der Wohngemeinde.',
+        'La quota privilegiata e il resto, ai centesimi addizionali del comune di domicilio.',
       ),
     );
 
@@ -796,20 +1014,39 @@ export function assess(input: AssessInput): Assessment {
   const personalTaxUnclear = part !== undefined && exempt !== exemptYear;
   const personalTax = ptTrace.line(
     exempt ? 0 : pt.amount,
-    t('Personal tax (taxe personnelle)', 'Taxe personnelle'),
+    t(
+      'Personal tax (taxe personnelle)',
+      'Taxe personnelle',
+      'Personalsteuer (taxe personnelle)',
+      'Tassa personale (taxe personnelle)',
+    ),
     exempt
       ? input.personalTaxExempt
-        ? t('Exempt, as stated.', 'Exonéré, comme indiqué.')
+        ? t(
+            'Exempt, as stated.',
+            'Exonéré, comme indiqué.',
+            'Befreit, wie angegeben.',
+            'Esente, come indicato.',
+          )
         : t(
             `Not due: no taxable wealth and a taxable income of at most ${chf(limit)}.`,
             `Pas due${NB}: aucune fortune imposable et un revenu imposable d’au plus ${chf(limit)}.`,
+            `Nicht geschuldet: kein steuerbares Vermögen und ein steuerbares Einkommen von höchstens ${chf(limit)}.`,
+            `Non dovuta: nessuna sostanza imponibile e un reddito imponibile di al massimo ${chf(limit)}.`,
           )
       : input.couple
         ? t(
             `${chf(pt.amount)} a year, one for a married couple.`,
             `${chf(pt.amount)} par an, une seule pour un couple marié.`,
+            `${chf(pt.amount)} pro Jahr, für ein Ehepaar nur einmal.`,
+            `${chf(pt.amount)} all’anno, una sola per una coppia sposata.`,
           )
-        : t(`${chf(pt.amount)} a year.`, `${chf(pt.amount)} par an.`),
+        : t(
+            `${chf(pt.amount)} a year.`,
+            `${chf(pt.amount)} par an.`,
+            `${chf(pt.amount)} pro Jahr.`,
+            `${chf(pt.amount)} all’anno.`,
+          ),
   );
 
   const iccTotal =
@@ -829,10 +1066,17 @@ export function assess(input: AssessInput): Assessment {
     )
     .line(
       iccTotal,
-      t('Cantonal and communal tax (ICC)', 'Impôt cantonal et communal (ICC)'),
+      t(
+        'Cantonal and communal tax (ICC)',
+        'Impôt cantonal et communal (ICC)',
+        'Kantons- und Gemeindesteuer (ICC)',
+        'Imposta cantonale e comunale (ICC)',
+      ),
       t(
         `Cantonal income ${chf(incomeCantonal)} + cantonal wealth ${chf(wealthCantonal)} + communal ${chf(communalIncomeTotal.amount + communalWealthTotal.amount)} + personal tax ${chf(personalTax.amount)} = ${chf(iccTotal)}.`,
         `Cantonal revenu ${chf(incomeCantonal)} + cantonal fortune ${chf(wealthCantonal)} + communal ${chf(communalIncomeTotal.amount + communalWealthTotal.amount)} + taxe personnelle ${chf(personalTax.amount)} = ${chf(iccTotal)}.`,
+        `Kanton Einkommen ${chf(incomeCantonal)} + Kanton Vermögen ${chf(wealthCantonal)} + Gemeinde ${chf(communalIncomeTotal.amount + communalWealthTotal.amount)} + Personalsteuer ${chf(personalTax.amount)} = ${chf(iccTotal)}.`,
+        `Cantonale sul reddito ${chf(incomeCantonal)} + cantonale sulla sostanza ${chf(wealthCantonal)} + comunale ${chf(communalIncomeTotal.amount + communalWealthTotal.amount)} + tassa personale ${chf(personalTax.amount)} = ${chf(iccTotal)}.`,
       ),
     );
 
@@ -878,10 +1122,14 @@ export function assess(input: AssessInput): Assessment {
                 t(
                   'Federal rate income (revenu déterminant le taux)',
                   'Revenu déterminant le taux IFD',
+                  'Satzbestimmendes Einkommen der direkten Bundessteuer (revenu déterminant le taux)',
+                  'Reddito determinante per l’aliquota federale (revenu déterminant le taux)',
                 ),
                 t(
                   `The total net income in whole francs, your property abroad included: ${chf(ifdExempt.rateBase)}.`,
                   `Le revenu net total en francs entiers, votre immeuble à l’étranger compris${NB}: ${chf(ifdExempt.rateBase)}.`,
+                  `Das gesamte Reineinkommen in ganzen Franken, deine Liegenschaft im Ausland inbegriffen: ${chf(ifdExempt.rateBase)}.`,
+                  `Il reddito netto totale in franchi interi, compreso il tuo immobile all’estero: ${chf(ifdExempt.rateBase)}.`,
                 ),
               ),
             ifdTotals.taxableIncome,
@@ -946,9 +1194,9 @@ export function assess(input: AssessInput): Assessment {
 /** Who an item belongs to, for display. */
 export const personLabel = (p: ItemPerson): Text =>
   p === 'p1'
-    ? t('taxpayer A', 'contribuable A')
+    ? t('taxpayer A', 'contribuable A', 'steuerpflichtige Person A', 'contribuente A')
     : p === 'p2'
-      ? t('taxpayer B', 'contribuable B')
+      ? t('taxpayer B', 'contribuable B', 'steuerpflichtige Person B', 'contribuente B')
       : p === 'household'
-        ? t('household', 'ménage')
-        : t('child', 'enfant');
+        ? t('household', 'ménage', 'Haushalt', 'economia domestica')
+        : t('child', 'enfant', 'Kind', 'figlio');

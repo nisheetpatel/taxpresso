@@ -42,7 +42,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const BE_PAGE_IDS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'ZK', 'ZB'] as const;
 export type BePageId = (typeof BE_PAGE_IDS)[number];
@@ -73,7 +73,7 @@ const frTypo = (s: string) =>
   s.replace(/ ?: /g, '\u00a0: ').replace(/ ; /g, '\u00a0; ').replace(/ %/g, '\u00a0%');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -1341,6 +1341,7 @@ function rubrics(): FormRubric<BePageId>[] {
 export const BE_FORM_NOTE: Text = {
   en: 'The section numbers and German terms come from the 2025 Bern return (be-2025-steuererklaerung-formulare-de): the 2026 forms are not published yet, so check each line on yours.',
   fr: 'Les numéros de section et les termes allemands viennent de la déclaration bernoise 2025 (be-2025-steuererklaerung-formulare-de)\u00a0: les formules 2026 ne sont pas encore publiées, vérifiez donc chaque ligne sur les vôtres.',
+  it: 'I numeri di sezione e i termini tedeschi provengono dalla dichiarazione bernese 2025 (be-2025-steuererklaerung-formulare-de): i moduli 2026 non sono ancora pubblicati, quindi controlla ogni riga sui tuoi.',
   de: 'Die Ziffern und Begriffe stammen aus der Berner Steuererklärung 2025 (be-2025-steuererklaerung-formulare-de): Die Formulare 2026 sind noch nicht veröffentlicht, prüfe also jede Zeile auf deinen.',
 };
 

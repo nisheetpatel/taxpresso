@@ -20,8 +20,8 @@
 // A canton puts each figure on its own form's lines (Geneva: annexe B, ge-2025-guide-independants).
 import { chf, roundFranc, Trace } from '../core/calc.js';
 import type { Amount, BusinessInput, Line, Text } from '../core/types.js';
+import { text as t } from '../core/text.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const LIFD = 'ch-na-law-lifd';
 
@@ -179,6 +179,8 @@ export function resultHow(y: BusinessYear): Text {
   return t(
     `Total revenue ${chf(y.totalRevenue.amount)} less total charges ${chf(y.totalCharges.amount)}: ${r < 0 ? `a loss of ${chf(-r)}` : chf(r)}.`,
     `Total des recettes ${chf(y.totalRevenue.amount)} moins total des charges ${chf(y.totalCharges.amount)}${NB}: ${r < 0 ? `une perte de ${chf(-r)}` : chf(r)}.`,
+    `Total Einnahmen ${chf(y.totalRevenue.amount)} abzüglich Total Aufwand ${chf(y.totalCharges.amount)}: ${r < 0 ? `ein Verlust von ${chf(-r)}` : chf(r)}.`,
+    `Totale ricavi ${chf(y.totalRevenue.amount)} meno totale costi ${chf(y.totalCharges.amount)}: ${r < 0 ? `una perdita di ${chf(-r)}` : chf(r)}.`,
   );
 }
 

@@ -64,6 +64,8 @@ function propertyTax(home: OwnHomeInput, _taxYear: number, commune: string | num
     owed: {
       en: 'owed by whoever owns the home at the end of the year',
       fr: 'dû par le propriétaire à la fin de l’année',
+      de: 'geschuldet von der Person, der das Zuhause am Ende des Jahres gehört',
+      it: 'dovuta da chi è proprietario dell’abitazione alla fine dell’anno',
     },
   });
 }
@@ -119,6 +121,8 @@ export const TI_HOME: OwnHomeLaw = {
     of: {
       en: 'the income value (reddito) on the calculation sheet (scheda di calcolo) of your valuation decision',
       fr: 'du revenu (reddito) de la feuille de calcul (scheda di calcolo) de votre décision d’estimation',
+      de: 'des Ertragswerts (reddito) auf dem Berechnungsblatt (scheda di calcolo) deiner Schätzungsverfügung',
+      it: 'del reddito sulla scheda di calcolo della tua decisione di stima',
     },
   },
   flat: { value: { years: 10, young: 1000, old: 2000 }, source: UPKEEP },

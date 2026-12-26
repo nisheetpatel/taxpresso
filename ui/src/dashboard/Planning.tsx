@@ -212,7 +212,7 @@ export function openDifference(
       ? tp(lang, 'touSame')
       : tp(lang, c > 0 ? 'touBack' : 'touMore', { amount: aboutFrancs(Math.abs(c)) });
   return {
-    text: to(lang, 'tooClose'),
+    text: to(lang, 'notSettled'),
     hint:
       high === undefined
         ? to(lang, 'sameEachMonth', { low: side(low) })
@@ -225,11 +225,13 @@ const EXTRA_PAY = ['none', 'thirteenth', 'bonus'] as const satisfies readonly Ex
 /** How the pay came: two short questions at the most, only while they can change the comparison. */
 function PayQuestions({
   planning,
+  year,
   couple,
   lang,
   save,
 }: {
   planning: PlanningState;
+  year: string;
   couple: boolean;
   lang: Language;
   save: ReturnType<typeof useSave>;
@@ -244,7 +246,7 @@ function PayQuestions({
           {couple ? <legend>{whoLabel(i.person, couple, lang)}</legend> : null}
           {i.ask.includes('months') ? (
             <div class="pl-field">
-              <label for={`tou-months-${i.person}`}>{to(lang, 'monthsWorked')}</label>
+              <label for={`tou-months-${i.person}`}>{to(lang, 'monthsWorked', { year })}</label>
               <select
                 id={`tou-months-${i.person}`}
                 class="select"
@@ -302,6 +304,8 @@ export function TouCard({
 }: Omit<Props, 'state'> & { state: WithPlanning }): JSX.Element | null {
   const planning: PlanningState = state.planning;
   const tou = planning.tou;
+  // The year the question is about: it stays open until 31 March of the next one.
+  const year = String(state.taxYear);
   const [understood, setUnderstood] = useState(false);
   const [changing, setChanging] = useState(false);
   const save = useSave(lang, act);
@@ -403,7 +407,7 @@ export function TouCard({
           </button>
           {check ? null : (
             <button type="button" class="ghost" onClick={() => void decide('decline')}>
-              {tp(lang, 'touDecline')}
+              {tp(lang, 'touDecline', { year })}
             </button>
           )}
         </div>
@@ -519,7 +523,7 @@ export function TouCard({
         </p>
       ) : null}
 
-      <PayQuestions planning={planning} couple={couple} lang={lang} save={save} />
+      <PayQuestions planning={planning} year={year} couple={couple} lang={lang} save={save} />
 
       {churchLeftOut && (diff !== undefined || open) ? (
         // It changes the figure just above, so it isn't kept behind "How is this calculated?".
@@ -542,7 +546,7 @@ export function TouCard({
           <summary>{tj(lang, 'change')}</summary>
           <div class="pl-inputs">
             {tou.missingWithheld.length ? (
-              <p class="small-text">{tp(lang, 'touNeedWithheld')}</p>
+              <p class="small-text">{tp(lang, 'touNeedWithheld', { year })}</p>
             ) : null}
             {atSource.map((i) =>
               tou.withheld?.people.find((w) => w.person === i.person)?.from ===

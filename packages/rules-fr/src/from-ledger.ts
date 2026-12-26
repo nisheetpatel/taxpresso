@@ -13,6 +13,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { FribourgCantonal } from './canton.js';
 import { communeOfAnswer, CONFESSIONS, parishOfAnswer, type ChildAge } from './keys.js';
@@ -20,12 +21,13 @@ import { isFrTaxYear } from './params.js';
 import type { ChildInput, Confession } from './types.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Cash, precious metals and vehicles described together, as other assets (the shared reading). */
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 3.530 (Collections, œuvres d’art, bijoux, etc.); the return also has 3.230 for cash and gold and 3.510 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble au code 3.530 (Collections, œuvres d’art, bijoux, etc.)${NB}; la déclaration a aussi 3.230 pour le numéraire et l’or et 3.510 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen unter Code 3.530 (Sammlungen, Kunstwerke, Schmuck usw.) erfasst; die Steuererklärung hat auch 3.230 für Bargeld und Gold und 3.510 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono raccolti insieme al codice 3.530 (Collections, œuvres d’art, bijoux, etc.); la dichiarazione ha anche 3.230 per contanti e oro e 3.510 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 export type FribourgLedgerInput = CantonLedgerInput<FribourgCantonal>;
@@ -46,8 +48,8 @@ export const FRIBOURG_READING: CantonLedgerReading<FribourgCantonal> = {
   isTaxYear: isFrTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('3.150', '3.150'),
-    paid: t('4.340', '4.340'),
+    received: t('3.150', '3.150', '3.150', '3.150'),
+    paid: t('4.340', '4.340', '4.340', '4.340'),
   },
   // Unemployment benefits and the other allowances share 1.510 to 1.530 (guide p. 10).
   cantonal({ taxYear, input, answer, amount }) {

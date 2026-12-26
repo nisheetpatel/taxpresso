@@ -13,36 +13,43 @@ const LABEL = {
   icc: {
     en: 'Cantonal, communal and church tax (Kantons-, Gemeinde- und Kirchensteuer)',
     fr: 'Impôts cantonal, communal et ecclésiastique (Kantons-, Gemeinde- und Kirchensteuer)',
+    it: 'Imposte cantonale, comunale e di culto (Kantons-, Gemeinde- und Kirchensteuer)',
     de: 'Kantons-, Gemeinde- und Kirchensteuer',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonalIncome: {
     en: 'Cantonal tax on income (Kantonssteuer vom Einkommen)',
     fr: 'Impôt cantonal sur le revenu (Kantonssteuer vom Einkommen)',
+    it: 'Imposta cantonale sul reddito (Kantonssteuer vom Einkommen)',
     de: 'Kantonssteuer vom Einkommen',
   },
   communalIncome: {
     en: 'Communal tax on income (Gemeindesteuer vom Einkommen)',
     fr: 'Impôt communal sur le revenu (Gemeindesteuer vom Einkommen)',
+    it: 'Imposta comunale sul reddito (Gemeindesteuer vom Einkommen)',
     de: 'Gemeindesteuer vom Einkommen',
   },
   cantonalWealth: {
     en: 'Cantonal tax on wealth (Kantonssteuer vom Vermögen)',
     fr: 'Impôt cantonal sur la fortune (Kantonssteuer vom Vermögen)',
+    it: 'Imposta cantonale sulla sostanza (Kantonssteuer vom Vermögen)',
     de: 'Kantonssteuer vom Vermögen',
   },
   communalWealth: {
     en: 'Communal tax on wealth (Gemeindesteuer vom Vermögen)',
     fr: 'Impôt communal sur la fortune (Gemeindesteuer vom Vermögen)',
+    it: 'Imposta comunale sulla sostanza (Gemeindesteuer vom Vermögen)',
     de: 'Gemeindesteuer vom Vermögen',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
 } satisfies Record<string, Text>;
@@ -112,7 +119,7 @@ export const view: ResultView<SgTaxResult> = {
     from: ', which the tax office derives from the same return (Merkblatt 32)',
   },
   mainItems: 'Main items, cantonal and communal tax',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     simpleIncome: icc.taxes.simpleIncome.amount,

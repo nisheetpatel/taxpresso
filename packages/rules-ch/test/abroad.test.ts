@@ -22,7 +22,11 @@ const lock = JSON.parse(
   readFileSync(new URL('../../../docs/sources/lock.json', import.meta.url), 'utf8'),
 ) as Record<string, { status: string }>;
 const line = (centimes: number) =>
-  new Trace().line(centimes, { en: 'x', fr: 'x' }, { en: 'x', fr: 'x' });
+  new Trace().line(
+    centimes,
+    { en: 'x', fr: 'x', de: 'x', it: 'x' },
+    { en: 'x', fr: 'x', de: 'x', it: 'x' },
+  );
 
 describe('real estate abroad, the shared rules', () => {
   it('cites a document of the library, with its article or page, for every rule', () => {

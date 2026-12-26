@@ -13,31 +13,37 @@ const LABEL = {
   icc: {
     en: 'Cantonal, communal and church tax (Kantons-, Gemeinde- und Kirchensteuern)',
     fr: 'Impôts cantonal, communal et ecclésiastique (Kantons-, Gemeinde- und Kirchensteuern)',
+    it: 'Imposte cantonale, comunale e di culto (Kantons-, Gemeinde- und Kirchensteuern)',
     de: 'Kantons-, Gemeinde- und Kirchensteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonal: {
     en: 'Cantonal tax (Kantonssteuer)',
     fr: 'Impôt cantonal (Kantonssteuer)',
+    it: 'Imposta cantonale (Kantonssteuer)',
     de: 'Kantonssteuer',
   },
   communal: {
     en: 'Communal tax (Gemeindesteuer)',
     fr: 'Impôt communal (Gemeindesteuer)',
+    it: 'Imposta comunale (Gemeindesteuer)',
     de: 'Gemeindesteuer',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
   maxBurden: {
     en: 'Maximum burden cut (Höchstbelastung)',
     fr: 'Réduction pour charge maximale (Höchstbelastung)',
+    it: 'Riduzione per onere massimo (Höchstbelastung)',
     de: 'Höchstbelastung',
   },
 } satisfies Record<string, Text>;
@@ -114,7 +120,7 @@ export const view: ResultView<AgTaxResult> = {
     from: ', computed with the federal rules: the Aargau return has no federal column, the tax office puts the federal deductions in place of the cantonal ones',
   },
   mainItems: 'Main items of the Aargau return',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     cantonal: icc.taxes.cantonal.amount,

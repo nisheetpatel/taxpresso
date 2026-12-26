@@ -20,43 +20,106 @@ import {
   type RubricRole,
 } from './form.js';
 
-export type Lang = 'en' | 'fr';
+export type Lang = 'en' | 'fr' | 'de' | 'it';
 
 /** How the form heads each part and column, with a gloss. */
 export const PART_LABELS: Record<FormPart, { label: string; gloss: Gloss }> = {
-  A: { label: 'Contr. A', gloss: { en: 'taxpayer A', fr: 'contribuable A' } },
-  B: { label: 'Contr. B', gloss: { en: 'taxpayer B', fr: 'contribuable B' } },
-  children: { label: 'Enfant(s)', gloss: { en: 'children', fr: 'enfants' } },
+  A: {
+    label: 'Contr. A',
+    gloss: {
+      en: 'taxpayer A',
+      fr: 'contribuable A',
+      de: 'steuerpflichtige Person A',
+      it: 'contribuente A',
+    },
+  },
+  B: {
+    label: 'Contr. B',
+    gloss: {
+      en: 'taxpayer B',
+      fr: 'contribuable B',
+      de: 'steuerpflichtige Person B',
+      it: 'contribuente B',
+    },
+  },
+  children: {
+    label: 'Enfant(s)',
+    gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+  },
 };
 
 export const COLUMN_LABELS: Record<FormColumn, { label: string; gloss: Gloss }> = {
   icc_ifd: {
     label: 'ICC et IFD',
-    gloss: { en: 'Geneva and federal tax', fr: 'impôt cantonal et fédéral' },
+    gloss: {
+      en: 'Geneva and federal tax',
+      fr: 'impôt cantonal et fédéral',
+      de: 'Kantons- und Bundessteuer',
+      it: 'imposta cantonale e federale',
+    },
   },
-  icc: { label: 'ICC', gloss: { en: 'Geneva tax', fr: 'impôt cantonal et communal' } },
-  ifd: { label: 'IFD', gloss: { en: 'federal tax', fr: 'impôt fédéral direct' } },
-  wealth: { label: 'Fortune', gloss: { en: 'wealth', fr: 'fortune' } },
-  amount: { label: 'Montant', gloss: { en: 'amount', fr: 'montant' } },
+  icc: {
+    label: 'ICC',
+    gloss: {
+      en: 'Geneva tax',
+      fr: 'impôt cantonal et communal',
+      de: 'Kantons- und Gemeindesteuer',
+      it: 'imposta cantonale e comunale',
+    },
+  },
+  ifd: {
+    label: 'IFD',
+    gloss: {
+      en: 'federal tax',
+      fr: 'impôt fédéral direct',
+      de: 'Bundessteuer',
+      it: 'imposta federale',
+    },
+  },
+  wealth: {
+    label: 'Fortune',
+    gloss: { en: 'wealth', fr: 'fortune', de: 'Vermögen', it: 'sostanza' },
+  },
+  amount: { label: 'Montant', gloss: { en: 'amount', fr: 'montant', de: 'Betrag', it: 'importo' } },
   ia_subject: {
     label: 'Rendements bruts soumis à l’impôt anticipé',
-    gloss: { en: 'income with Swiss withholding tax', fr: 'revenus soumis à l’impôt anticipé' },
+    gloss: {
+      en: 'income with Swiss withholding tax',
+      fr: 'revenus soumis à l’impôt anticipé',
+      de: 'Erträge mit Verrechnungssteuer',
+      it: 'redditi soggetti a imposta preventiva',
+    },
   },
   ia_free: {
     label: 'Rendements bruts non soumis à l’impôt anticipé',
     gloss: {
       en: 'income without Swiss withholding tax',
       fr: 'revenus non soumis à l’impôt anticipé',
+      de: 'Erträge ohne Verrechnungssteuer',
+      it: 'redditi non soggetti a imposta preventiva',
     },
   },
   value: {
     label: 'Valeur imposable au 31.12',
-    gloss: { en: 'value on 31 December', fr: 'valeur au 31 décembre' },
+    gloss: {
+      en: 'value on 31 December',
+      fr: 'valeur au 31 décembre',
+      de: 'Wert am 31. Dezember',
+      it: 'valore al 31 dicembre',
+    },
   },
-  fees: { label: 'Frais bancaires', gloss: { en: 'bank fees', fr: 'frais bancaires' } },
+  fees: {
+    label: 'Frais bancaires',
+    gloss: { en: 'bank fees', fr: 'frais bancaires', de: 'Bankspesen', it: 'spese bancarie' },
+  },
   savings_interest: {
     label: 'Intérêts échus de capitaux d’épargne',
-    gloss: { en: 'interest on savings', fr: 'intérêts d’épargne' },
+    gloss: {
+      en: 'interest on savings',
+      fr: 'intérêts d’épargne',
+      de: 'Sparzinsen',
+      it: 'interessi da risparmi',
+    },
   },
 };
 
@@ -311,7 +374,7 @@ export function buildCopyPanel({
       ref: rubricRef(rubric, line),
       ...(rubric.code ? { code: rubric.code } : {}),
       label: shownLabel(form, rubric.label),
-      gloss: item.gloss ? (item.gloss[lang] ?? item.gloss.en) : rubric.gloss[lang],
+      gloss: (item.gloss ?? rubric.gloss)[lang],
       person: rubric.person,
       ...(cell.part
         ? {

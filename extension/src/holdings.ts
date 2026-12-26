@@ -11,7 +11,7 @@ import {
   type Owner,
 } from '@taxpresso/ledger';
 import { named } from './config.js';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import {
   CIVILITE,
   etatDesTitres,
@@ -48,30 +48,54 @@ export function wealthItems(ws: Workspace): WealthItem[] {
 
 const OWNER_TEXT = {
   joint: { en: 'Both of you', fr: 'Vous deux', de: 'Euch beiden', it: 'Di tutti e due' },
-  children: { en: 'Your children', fr: 'Vos enfants' },
+  children: { en: 'Your children', fr: 'Vos enfants', de: 'Deine Kinder', it: 'I tuoi figli' },
 } as const;
 
-const KIND_TEXT: Record<WealthKind, { en: string; fr: string }> = {
-  bank_account: { en: 'Bank or postal account', fr: 'Compte bancaire ou postal' },
-  crypto: { en: 'Crypto', fr: 'Crypto-monnaies' },
-  loan_given: { en: 'Loan you gave', fr: 'Prêt accordé (créance)' },
-  life_insurance: { en: 'Life insurance (pillar 3b)', fr: 'Assurance-vie (3e pilier B)' },
+const KIND_TEXT: Record<WealthKind, { en: string; fr: string; de: string; it: string }> = {
+  bank_account: {
+    en: 'Bank or postal account',
+    fr: 'Compte bancaire ou postal',
+    de: 'Bank- oder Postkonto',
+    it: 'Conto bancario o postale',
+  },
+  crypto: { en: 'Crypto', fr: 'Crypto-monnaies', de: 'Kryptowährungen', it: 'Criptovalute' },
+  loan_given: {
+    en: 'Loan you gave',
+    fr: 'Prêt accordé (créance)',
+    de: 'Gewährtes Darlehen',
+    it: 'Prestito concesso',
+  },
+  life_insurance: {
+    en: 'Life insurance (pillar 3b)',
+    fr: 'Assurance-vie (3e pilier B)',
+    de: 'Lebensversicherung (Säule 3b)',
+    it: 'Assicurazione sulla vita (pilastro 3b)',
+  },
   valuables: {
     en: 'Cash, precious metals, vehicles, boats',
     fr: 'Numéraires, métaux précieux, autos, bateaux',
+    de: 'Bargeld, Edelmetalle, Fahrzeuge, Boote',
+    it: 'Contanti, metalli preziosi, veicoli, imbarcazioni',
   },
-  debt: { en: 'Private debt', fr: 'Dette chirographaire' },
+  debt: {
+    en: 'Private debt',
+    fr: 'Dette chirographaire',
+    de: 'Privatschuld',
+    it: 'Debito privato',
+  },
 };
 
 function ownerLabel(ws: Workspace, owner: LineOwner | undefined, lang: Lang): string | undefined {
   if (!owner) return undefined;
-  if (owner === 'p1' || owner === 'p2') return ws.engine.file.people[owner][lang];
-  return OWNER_TEXT[owner][lang];
+  if (owner === 'p1' || owner === 'p2') return say(ws.engine.file.people[owner], lang);
+  return say(OWNER_TEXT[owner], lang);
 }
 
 /** The dashboard's card, in the page's language. Undefined when there is nothing to show. */
 export function holdingsView(ws: Workspace, lang: Lang) {
   const etat = holdings(ws);
+  // The sections, their words and the line codes are Geneva's form: another canton names its own list.
+  const list = ws.canton().canton?.terms?.securitiesList?.replace(/ \([^)]*\)$/, '');
   const couple = ws.snapshot().people.length > 1;
   const facts = ws.countedFacts();
   const fact = (key: string, instance: string) =>
@@ -79,7 +103,7 @@ export function holdingsView(ws: Workspace, lang: Lang) {
   const issuesFor = (id: string) =>
     etat.issues
       .filter((i) => i.lineId === id)
-      .map((i) => ({ severity: i.severity, text: i.text[lang] }));
+      .map((i) => ({ severity: i.severity, text: say(i.text, lang) }));
 
   const lines = etat.lines.map((l) => {
     const official =
@@ -91,7 +115,7 @@ export function holdingsView(ws: Workspace, lang: Lang) {
       ...(l.owner
         ? { ownerLabel: ownerLabel(ws, l.owner, lang), civilite: CIVILITE[l.owner] }
         : {}),
-      ...(kind ? { kindLabel: KIND_TEXT[kind][lang] } : {}),
+      ...(kind ? { kindLabel: say(KIND_TEXT[kind], lang) } : {}),
       // A security held at the year end, read from a broker export: its official value can be entered.
       canEnterOfficial:
         l.origin === 'broker_export' && l.quantity !== undefined && !/^0+(\.0+)?$/.test(l.quantity),
@@ -106,7 +130,7 @@ export function holdingsView(ws: Workspace, lang: Lang) {
             },
           }
         : {}),
-      ...(l.foreign?.caveat ? { foreignCaveat: l.foreign.caveat[lang] } : {}),
+      ...(l.foreign?.caveat ? { foreignCaveat: say(l.foreign.caveat, lang) } : {}),
       issues: issuesFor(l.id),
     };
   });
@@ -119,9 +143,17 @@ export function holdingsView(ws: Workspace, lang: Lang) {
         : o.mortgage
           ? RUBRICS_2026.mortgages
           : RUBRICS_2026.debts)[lang],
-    code: RUBRICS_2026[
-      o.rubric === 'lifeInsurance' ? 'lifeInsuranceValue' : o.mortgage ? 'mortgages' : o.rubric
-    ].code,
+    ...(list
+      ? {}
+      : {
+          code: RUBRICS_2026[
+            o.rubric === 'lifeInsurance'
+              ? 'lifeInsuranceValue'
+              : o.mortgage
+                ? 'mortgages'
+                : o.rubric
+          ].code,
+        }),
     ...(o.rubric !== 'valuables'
       ? {
           flowLabel: (o.rubric === 'lifeInsurance'
@@ -129,12 +161,16 @@ export function holdingsView(ws: Workspace, lang: Lang) {
             : o.mortgage
               ? RUBRICS_2026.mortgageInterest
               : RUBRICS_2026.debtInterest)[lang],
-          flowCode: (o.rubric === 'lifeInsurance'
-            ? RUBRICS_2026.lifeInsurancePremiums
-            : o.mortgage
-              ? RUBRICS_2026.mortgageInterest
-              : RUBRICS_2026.debtInterest
-          ).code,
+          ...(list
+            ? {}
+            : {
+                flowCode: (o.rubric === 'lifeInsurance'
+                  ? RUBRICS_2026.lifeInsurancePremiums
+                  : o.mortgage
+                    ? RUBRICS_2026.mortgageInterest
+                    : RUBRICS_2026.debtInterest
+                ).code,
+              }),
         }
       : {}),
     ...(o.owner ? { ownerLabel: ownerLabel(ws, o.owner, lang) } : {}),
@@ -156,14 +192,14 @@ export function holdingsView(ws: Workspace, lang: Lang) {
   if (!lines.length && !other.length && !exports.length) return undefined;
   const sections = (Object.keys(SECTIONS_2026) as Section[]).map((id) => ({
     id,
-    form: SECTIONS_2026[id].form,
-    official: SECTIONS_2026[id].fr,
-    label: SECTIONS_2026[id][lang],
+    ...(list ? {} : { form: SECTIONS_2026[id].form, official: SECTIONS_2026[id].fr }),
+    label: say(SECTIONS_2026[id], lang),
     subtotal: etat.subtotals[id],
     lines: lines.filter((l) => l.section === id),
   }));
   return {
     taxYear: etat.taxYear,
+    list: list ?? 'état des titres',
     couple,
     sections,
     totals: etat.totals,
@@ -174,21 +210,25 @@ export function holdingsView(ws: Workspace, lang: Lang) {
     exports,
     general: etat.issues
       .filter((i) => !i.lineId)
-      .map((i) => ({ severity: i.severity, text: i.text[lang] })),
+      .map((i) => ({ severity: i.severity, text: say(i.text, lang) })),
     missing: etat.issues.filter((i) => i.severity === 'missing').length,
     complete: etat.complete,
     estimate: etat.estimate,
-    officialHelp: OFFICIAL_VALUE_HELP.text[lang],
+    officialHelp: say(OFFICIAL_VALUE_HELP.text, lang),
     owners: (couple ? OWNERS : (['p1'] as const)).map((o) => ({
       value: o,
       label: ownerLabel(ws, o, lang)!,
     })),
-    rubrics: {
-      income: RUBRICS_2026.income.code,
-      wealth: RUBRICS_2026.wealth.code,
-      fees: RUBRICS_2026.fees.code,
-      savings: RUBRICS_2026.savings.code,
-    },
+    ...(list
+      ? {}
+      : {
+          rubrics: {
+            income: RUBRICS_2026.income.code,
+            wealth: RUBRICS_2026.wealth.code,
+            fees: RUBRICS_2026.fees.code,
+            savings: RUBRICS_2026.savings.code,
+          },
+        }),
   };
 }
 

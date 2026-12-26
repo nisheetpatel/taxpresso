@@ -13,13 +13,15 @@ import {
   summarizeSecurities,
 } from '@taxpresso/intake';
 import type { Fact, FactStatus, Ledger, Vault, VaultDocument } from '@taxpresso/ledger';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import type { SecurityKey } from '@taxpresso/rules-ch';
 
 const NAME_MAX = 200;
 const NOT_READ = {
   en: 'Taxpresso can’t read this file as a broker export (Interactive Brokers Flex Query XML, DEGIRO portfolio or account statement CSV).',
   fr: 'Taxpresso ne peut pas lire ce fichier comme un export de courtier (Flex Query XML d’Interactive Brokers, CSV du portefeuille ou du relevé de compte DEGIRO).',
+  de: 'Taxpresso kann diese Datei nicht als Export eines Brokers lesen (Flex Query XML von Interactive Brokers, CSV des Portfolios oder Kontoauszugs von DEGIRO).',
+  it: 'Taxpresso non può leggere questo file come esportazione di un broker (Flex Query XML di Interactive Brokers, CSV del portafoglio o dell’estratto conto DEGIRO).',
 };
 
 export const emptySummary = (taxYear: number): SecuritiesSummary => ({
@@ -316,8 +318,10 @@ export function securitiesView(
   }
   const colon = lang === 'fr' ? '\u00a0: ' : ': ';
   const warnings = [
-    ...summary.exports.flatMap((e) => e.warnings.map((w) => `${e.filename}${colon}${w[lang]}`)),
-    ...unreadable.map((file) => `${file}${colon}${NOT_READ[lang]}`),
+    ...summary.exports.flatMap((e) =>
+      e.warnings.map((w) => `${e.filename}${colon}${say(w, lang)}`),
+    ),
+    ...unreadable.map((file) => `${file}${colon}${say(NOT_READ, lang)}`),
   ];
   if (!rows.length && !warnings.length && !summary.exports.length) return undefined;
   return { rows, totals, warnings, exports: summary.exports.length };

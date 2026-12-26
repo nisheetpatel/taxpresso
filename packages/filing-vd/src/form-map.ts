@@ -53,7 +53,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const VD_PAGE_IDS = [
   'P2',
@@ -127,7 +127,7 @@ const frTypo = (s: string) =>
     .replace(/ \?/g, ' ?')
     .replace(/ %/g, ' %');
 
-const g = (en: string, fr: string): Gloss => ({ en, fr: frTypo(fr) });
+const g = (en: string, fr: string): Gloss => ({ ...label(en, fr), fr: frTypo(fr) });
 
 /**
  * A line maker for one section of one page, with that section's defaults. A key of three digits is
@@ -1772,6 +1772,7 @@ function rubrics(year: number): FormRubric<VdPageId>[] {
 export const VD_FORM_NOTE: Text = {
   en: 'The codes and French terms come from the 2025 Vaud return (vd-2025-form-21010) and its guide (vd-2025-guide): the 2026 return is not published yet, so check each line on yours.',
   fr: 'Les codes et les termes viennent de la déclaration vaudoise 2025 (vd-2025-form-21010) et de son guide (vd-2025-guide) : la déclaration 2026 n’est pas encore publiée, vérifiez donc chaque ligne sur la vôtre.',
+  it: 'I codici e i termini francesi provengono dalla dichiarazione vodese 2025 (vd-2025-form-21010) e dalla sua guida (vd-2025-guide): la dichiarazione 2026 non è ancora pubblicata, quindi controlla ogni riga sulla tua.',
   de: 'Die Codes und französischen Begriffe stammen aus der Waadtländer Steuererklärung 2025 (vd-2025-form-21010) und ihrer Wegleitung (vd-2025-guide): Die Erklärung 2026 ist noch nicht veröffentlicht, prüfe also jede Zeile auf deiner.',
 };
 

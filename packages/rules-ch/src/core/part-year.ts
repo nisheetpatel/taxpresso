@@ -245,6 +245,8 @@ export function yearShare(
     how: {
       en: `${chf(full)} for a full year${daysText(py).en}: ${chf(amount)}.`,
       fr: `${chf(full)} pour une année entière${daysText(py).fr}${NB}: ${chf(amount)}.`,
+      de: `${chf(full)} für ein ganzes Jahr${daysText(py).de}: ${chf(amount)}.`,
+      it: `${chf(full)} per un anno intero${daysText(py).it}: ${chf(amount)}.`,
     },
   };
 }
@@ -304,7 +306,12 @@ export function mulDiv(
 /** "4.125 %", trailing zeros dropped; French and Italian with a comma, and an unbreakable space. */
 function rateText(scaled: number, decimals: number): Text {
   const s = (scaled / 10 ** decimals).toFixed(decimals).replace(/\.?0+$/, '');
-  return { en: `${s} %`, fr: `${s.replace('.', ',')}${NB}%` };
+  return {
+    en: `${s} %`,
+    fr: `${s.replace('.', ',')}${NB}%`,
+    de: `${s} %`,
+    it: `${s.replace('.', ',')} %`,
+  };
 }
 
 export interface YearRate {
@@ -353,13 +360,20 @@ export function yearRateLine(r: YearRate): Line {
         ? mulDiv([here, num], [den, at], r.step, r.round)
         : mulDiv([here, rate], [100, 10 ** r.decimals], r.step, r.round);
   const pc = rateText(rate, shown);
-  const on = r.yearName ?? { en: 'a full year’s income', fr: 'un revenu annuel' };
+  const on = r.yearName ?? {
+    en: 'a full year’s income',
+    fr: 'un revenu annuel',
+    de: 'dem Einkommen eines ganzen Jahres',
+    it: 'un reddito annuo',
+  };
   return new Trace()
     .src(...r.sources)
     .from(r.base, r.year)
     .line(amount, r.label, {
       en: `On ${on.en} of ${chf(at)}, the ${r.tariffName.en} takes ${pc.en}; ${chf(here)}, the income of your time here, at that rate: ${chf(amount)}.`,
       fr: `Sur ${on.fr} de ${chf(at)}, le ${r.tariffName.fr} prend ${pc.fr}${NB}; ${chf(here)}, votre revenu de la période ici, à ce taux${NB}: ${chf(amount)}.`,
+      de: `Auf ${on.de} von ${chf(at)} nimmt der ${r.tariffName.de} ${pc.de}; ${chf(here)}, dein Einkommen der Zeit hier, zu diesem Satz: ${chf(amount)}.`,
+      it: `Su ${on.it} di ${chf(at)}, la ${r.tariffName.it} prende il ${pc.it}; ${chf(here)}, il tuo reddito del periodo qui, a questa aliquota: ${chf(amount)}.`,
     });
 }
 
@@ -376,14 +390,24 @@ export function forDaysTax(
 
 /** ", for 240 of 360 days", for a line whose yearly tax is due for the days. */
 export function daysText(py: PartYear): Text {
-  return { en: `, for ${py.days} of 360 days`, fr: `, pour ${py.days} jours sur 360` };
+  return {
+    en: `, for ${py.days} of 360 days`,
+    fr: `, pour ${py.days} jours sur 360`,
+    de: `, für ${py.days} von 360 Tagen`,
+    it: `, per ${py.days} giorni su 360`,
+  };
 }
 
 /** The day whose wealth counts: 31 December, or the day the tax liability ends. */
 export function wealthDay(run: PartYearRun | undefined): Text {
   return run?.py.kind === 'departure'
-    ? { en: 'on the day you left', fr: 'le jour de votre départ' }
-    : { en: 'on 31 December', fr: 'au 31 décembre' };
+    ? {
+        en: 'on the day you left',
+        fr: 'le jour de votre départ',
+        de: 'am Tag deiner Abreise',
+        it: 'il giorno della tua partenza',
+      }
+    : { en: 'on 31 December', fr: 'au 31 décembre', de: 'am 31. Dezember', it: 'al 31 dicembre' };
 }
 
 // ---- What is refused, and what is said ---------------------------------------------------------
@@ -614,10 +638,14 @@ function rateLine(
       {
         en: `Taxable income of a full year, for the rate (${law.rateTerm})${which[0]}`,
         fr: `Revenu imposable d’une année entière, pour le taux (${law.rateTerm})${which[1]}`,
+        de: `Steuerbares Einkommen eines ganzen Jahres, für den Satz (${law.rateTerm})${tax === 'icc' ? '' : ', direkte Bundessteuer'}`,
+        it: `Reddito imponibile di un anno intero, per l’aliquota (${law.rateTerm})${tax === 'icc' ? '' : ', imposta federale'}`,
       },
       {
         en: `Your income of ${py.days} of 360 days, with what is earned or paid by the month converted to a full year: ${chf(year.amount)}.`,
         fr: `Votre revenu de ${py.days} jours sur 360, ce qui est gagné ou payé chaque mois étant converti sur une année entière${NB}: ${chf(year.amount)}.`,
+        de: `Dein Einkommen von ${py.days} von 360 Tagen, wobei auf ein ganzes Jahr umgerechnet ist, was monatlich verdient oder bezahlt wird: ${chf(year.amount)}.`,
+        it: `Il tuo reddito di ${py.days} giorni su 360, con ciò che è guadagnato o pagato mensilmente convertito su un anno intero: ${chf(year.amount)}.`,
       },
     );
 }

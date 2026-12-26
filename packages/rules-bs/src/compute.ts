@@ -18,6 +18,7 @@ import {
   homeNet,
   ownHome,
   type HomeFigures,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { assess, BsInputError, BsUnsupported, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -66,7 +67,6 @@ import type {
 } from './types.js';
 import { bsPeriodParams } from './part-year.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 
 class Notes {
@@ -127,7 +127,12 @@ function total(tr: Trace, amounts: readonly (Amount | undefined)[]): number {
 }
 
 const given = (value: number) =>
-  t(`As given: ${chf(value)}.`, `Tel que donné${NB}: ${chf(value)}.`);
+  t(
+    `As given: ${chf(value)}.`,
+    `Tel que donné${NB}: ${chf(value)}.`,
+    `Wie angegeben: ${chf(value)}.`,
+    `Come indicato: ${chf(value)}.`,
+  );
 
 /** The item with the form B lines that make up its amount, when there are some. */
 const withParts = (i: Item, parts: readonly ItemPart[]): Item =>
@@ -171,10 +176,19 @@ function travel(
   const none = (how: Text) => ({ cost: 0, how });
   if (employments.every((e) => e.freeTransport)) {
     notes.add(notes.assumptions, NOTE.freeTransport);
-    return none(t('travel: transport provided', `transport${NB}: fourni par l’employeur`));
+    return none(
+      t(
+        'travel: transport provided',
+        `transport${NB}: fourni par l’employeur`,
+        'Arbeitsweg: Transport wird gestellt',
+        'tragitto: trasporto fornito',
+      ),
+    );
   }
   if (mode?.by === 'home' || mode?.by === 'walk')
-    return none(t('travel: none', `transport${NB}: aucun`));
+    return none(
+      t('travel: none', `transport${NB}: aucun`, 'Arbeitsweg: keiner', 'tragitto: nessuno'),
+    );
   if (mode?.by === 'bike') {
     const cost = tr.p(A.commuteRates).bikePerYear;
     return {
@@ -182,13 +196,22 @@ function travel(
       how: t(
         `travel ${chf(cost)} (bike or small moped, flat${part ? '' : ' a year'})`,
         `transport ${chf(cost)} (vélo ou cyclomoteur, forfait${part ? '' : ' annuel'})`,
+        `Arbeitsweg ${chf(cost)} (Velo oder Mofa, Pauschale${part ? '' : ' pro Jahr'})`,
+        `tragitto ${chf(cost)} (bicicletta o ciclomotore, forfait${part ? '' : ' annuo'})`,
       ),
     };
   }
   if ((mode?.by === 'car' || mode?.by === 'motorbike') && mode.transitUsable === false) {
     if (!mode.kmOneWay || !mode.days) {
       notes.add(notes.notCounted, NOTE.drivingDetails);
-      return none(t('travel: not counted', `transport${NB}: non compté`));
+      return none(
+        t(
+          'travel: not counted',
+          `transport${NB}: non compté`,
+          'Arbeitsweg: nicht gezählt',
+          'tragitto: non conteggiato',
+        ),
+      );
     }
     const maxDays = tr.p(A.meals).maxDays;
     if (mode.days > maxDays && !part) notes.add(notes.assumptions, NOTE.daysCapped);
@@ -196,12 +219,17 @@ function travel(
     const rates = tr.p(A.commuteRates);
     const perKm = mode.by === 'car' ? rates.carPerKm : rates.motorbikePerKm;
     const cost = drivingCost(mode.kmOneWay, days, perKm);
-    const what = mode.by === 'car' ? t('car', 'voiture') : t('motorbike', 'moto');
+    const what =
+      mode.by === 'car'
+        ? t('car', 'voiture', 'Auto', 'auto')
+        : t('motorbike', 'moto', 'Motorrad', 'moto');
     return {
       cost,
       how: t(
         `travel ${chf(cost)} (${what.en}: ${mode.kmOneWay} km x 2 x ${days} days x CHF 0.${String(perKm).padStart(2, '0')})`,
         `transport ${chf(cost)} (${what.fr}${NB}: ${mode.kmOneWay} km x 2 x ${days} jours x CHF 0.${String(perKm).padStart(2, '0')})`,
+        `Arbeitsweg ${chf(cost)} (${what.de}: ${mode.kmOneWay} km x 2 x ${days} Tage x CHF 0.${String(perKm).padStart(2, '0')})`,
+        `tragitto ${chf(cost)} (${what.it}: ${mode.kmOneWay} km x 2 x ${days} giorni x CHF 0.${String(perKm).padStart(2, '0')})`,
       ),
     };
   }
@@ -214,11 +242,20 @@ function travel(
       how: t(
         `travel ${chf(paid)} (public transport ticket)`,
         `transport ${chf(paid)} (abonnement de transports publics)`,
+        `Arbeitsweg ${chf(paid)} (Abonnement für den öffentlichen Verkehr)`,
+        `tragitto ${chf(paid)} (abbonamento dei mezzi pubblici)`,
       ),
     };
   }
   if (mode) notes.add(notes.notCounted, NOTE.transitDetails);
-  return none(t('travel: nothing given', `transport${NB}: rien d’indiqué`));
+  return none(
+    t(
+      'travel: nothing given',
+      `transport${NB}: rien d’indiqué`,
+      'Arbeitsweg: nichts angegeben',
+      'tragitto: nessuna indicazione',
+    ),
+  );
 }
 
 interface PersonFigures {
@@ -257,6 +294,8 @@ function personItems(
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
       `Salaire brut moins cotisations sociales, cotisations et rachats de prévoyance (certificat de salaire, cases 8 - 9 - 10 = case 11)${NB}: ${chf(net)}.`,
+      `Bruttolohn minus Sozialbeiträge, Pensionskassenbeiträge und Einkäufe (Lohnausweis Ziffern 8 - 9 - 10 = Ziffer 11): ${chf(net)}.`,
+      `Salario lordo meno contributi sociali, contributi alla cassa pensione e riscatti (certificato di salario, cifre 8 - 9 - 10 = cifra 11): ${chf(net)}.`,
     );
   if (main.length)
     items.push(item(codes('main'), p.id, mainSalary.tr, mainSalary.net, salaryHow(mainSalary.net)));
@@ -279,7 +318,7 @@ function personItems(
       notes.limit('commute', A.commuteMax, 'cap', code, p.id, tv.cost, travelMax, travelCost);
     }
     let meals = 0;
-    let mealsHow = t('', '');
+    let mealsHow = t('', '', '', '');
     if (p.commuteMode?.by === 'home') notes.add(notes.assumptions, NOTE.workFromHome);
     else if ((p.mealDays ?? 0) > 0) {
       tr.with(answered(p.mealFacts));
@@ -305,6 +344,8 @@ function personItems(
       mealsHow = t(
         ` + lunch ${Math.min(days, m.maxDays)} days x ${chf(perDay)}, at most ${chf(perYear)}: ${chf(meals)}`,
         ` + repas ${Math.min(days, m.maxDays)} jours x ${chf(perDay)}, au plus ${chf(perYear)}${NB}: ${chf(meals)}`,
+        ` + Mittagessen ${Math.min(days, m.maxDays)} Tage x ${chf(perDay)}, höchstens ${chf(perYear)}: ${chf(meals)}`,
+        ` + pranzi ${Math.min(days, m.maxDays)} giorni x ${chf(perDay)}, al massimo ${chf(perYear)}: ${chf(meals)}`,
       );
     }
     const other = p.otherProfessionalCosts ? total(tr, [p.otherProfessionalCosts]) : 0;
@@ -346,24 +387,35 @@ function personItems(
     } else notes.add(notes.assumptions, NOTE.actualCosts);
     const flatText =
       flat === undefined
-        ? t('', '')
+        ? t('', '', '', '')
         : p.workRate! > fp.partTimeRate
-          ? t(`flat amount ${chf(flat)}`, `forfait ${chf(flat)}`)
+          ? t(
+              `flat amount ${chf(flat)}`,
+              `forfait ${chf(flat)}`,
+              `Pauschale ${chf(flat)}`,
+              `forfait ${chf(flat)}`,
+            )
           : t(
               `flat amount ${chf(fp.amount)} x ${p.workRate} % work rate, at least ${chf(fp.minimum)}: ${chf(flat)}`,
               `forfait ${chf(fp.amount)} x ${p.workRate}${NB}% de taux d’activité, au moins ${chf(fp.minimum)}${NB}: ${chf(flat)}`,
+              `Pauschale ${chf(fp.amount)} x ${p.workRate} % Beschäftigungsgrad, mindestens ${chf(fp.minimum)}: ${chf(flat)}`,
+              `forfait ${chf(fp.amount)} x ${p.workRate} % di grado d’occupazione, almeno ${chf(fp.minimum)}: ${chf(flat)}`,
             );
     const actualText = t(
       `actual costs: ${tv.how.en}${tv.cost > travelMax ? `, at most ${chf(travelMax)}` : ''}${mealsHow.en}${other ? ` + other ${chf(other)}` : ''} = ${chf(actual)}`,
       `frais effectifs${NB}: ${tv.how.fr}${tv.cost > travelMax ? `, au plus ${chf(travelMax)}` : ''}${mealsHow.fr}${other ? ` + autres ${chf(other)}` : ''} = ${chf(actual)}`,
+      `effektive Kosten: ${tv.how.de}${tv.cost > travelMax ? `, höchstens ${chf(travelMax)}` : ''}${mealsHow.de}${other ? ` + andere ${chf(other)}` : ''} = ${chf(actual)}`,
+      `spese effettive: ${tv.how.it}${tv.cost > travelMax ? `, al massimo ${chf(travelMax)}` : ''}${mealsHow.it}${other ? ` + altre ${chf(other)}` : ''} = ${chf(actual)}`,
     );
     const capText =
       value < chosen
         ? t(
             `; at most the earned income ${chf(earned)}`,
             `${NB}; au plus le revenu d’activité ${chf(earned)}`,
+            `; höchstens das Erwerbseinkommen ${chf(earned)}`,
+            `; al massimo il reddito da attività lucrativa ${chf(earned)}`,
           )
-        : t('', '');
+        : t('', '', '', '');
     if (value > 0) {
       items.push(
         withParts(
@@ -376,10 +428,14 @@ function personItems(
               ? t(
                   `The higher of the ${flatText.en} and the ${actualText.en}: the flat amount${capText.en}: ${chf(value)}.`,
                   `Le plus élevé du ${flatText.fr} et des ${actualText.fr}${NB}: le forfait${capText.fr}${NB}: ${chf(value)}.`,
+                  `Der höhere Wert aus ${flatText.de} und ${actualText.de}: die Pauschale${capText.de}: ${chf(value)}.`,
+                  `Il più alto tra ${flatText.it} e ${actualText.it}: il forfait${capText.it}: ${chf(value)}.`,
                 )
               : t(
                   `${flat === undefined ? 'The' : `Higher than the ${flatText.en}, the`} ${actualText.en}${capText.en}: ${chf(value)}.`,
                   `${flat === undefined ? 'Les' : `Plus élevés que le ${flatText.fr}, les`} ${actualText.fr}${capText.fr}${NB}: ${chf(value)}.`,
+                  `${flat === undefined ? '' : `Höher als ${flatText.de}: `}${actualText.de}${capText.de}: ${chf(value)}.`,
+                  `${flat === undefined ? '' : `Più del ${flatText.it}: `}${actualText.it}${capText.it}: ${chf(value)}.`,
                 ),
           ),
           parts,
@@ -464,6 +520,8 @@ function personItems(
           t(
             `Paid ${chf(trainingPaid)}, at most ${chf(cap)}: ${chf(ded)}.`,
             `Payé ${chf(trainingPaid)}, au plus ${chf(cap)}${NB}: ${chf(ded)}.`,
+            `Bezahlt ${chf(trainingPaid)}, höchstens ${chf(cap)}: ${chf(ded)}.`,
+            `Pagato ${chf(trainingPaid)}, al massimo ${chf(cap)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -654,6 +712,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `${chf(max)} from the lower earned income, at most that income after its professional costs and pension contributions: ${chf(law)}.`,
             `${chf(max)} sur le revenu d’activité le plus bas, au plus ce revenu après ses frais professionnels et cotisations de prévoyance${NB}: ${chf(law)}.`,
+            `${chf(max)} vom tieferen Erwerbseinkommen, höchstens dieses Einkommen nach seinen Berufskosten und Vorsorgebeiträgen: ${chf(law)}.`,
+            `${chf(max)} dal reddito da attività lucrativa più basso, al massimo questo reddito dopo le sue spese professionali e i contributi previdenziali: ${chf(law)}.`,
           ),
         ),
       );
@@ -679,6 +739,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
         t(
           `Flat amount (Pauschalbetrag) ${couple ? 'for spouses' : 'for everyone else'}: ${chf(value)}.`,
           `Forfait (Pauschalbetrag) ${couple ? 'des époux' : 'des autres personnes'}${NB}: ${chf(value)}.`,
+          `Pauschalbetrag ${couple ? 'für Ehegatten' : 'für alle anderen'}: ${chf(value)}.`,
+          `Forfait (Pauschalbetrag) ${couple ? 'per i coniugi' : 'per tutti gli altri'}: ${chf(value)}.`,
         ),
       ),
     );
@@ -706,6 +768,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `Gross income of the accounts and securities ${chf(grossYield)}${fees ? ` less the costs of keeping them ${chf(fees)}` : ''}: ${chf(net)}.`,
             `Rendement brut des avoirs et titres ${chf(grossYield)}${fees ? ` moins leurs frais de gestion ${chf(fees)}` : ''}${NB}: ${chf(net)}.`,
+            `Bruttoertrag der Konten und Wertschriften ${chf(grossYield)}${fees ? ` abzüglich der Verwaltungskosten ${chf(fees)}` : ''}: ${chf(net)}.`,
+            `Reddito lordo di conti e titoli ${chf(grossYield)}${fees ? ` meno le spese di gestione ${chf(fees)}` : ''}: ${chf(net)}.`,
           ),
         ),
         [
@@ -757,6 +821,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `Paid ${chf(paid)}, at most the gross income from wealth plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
             `Payé ${chf(paid)}, au plus le rendement brut de la fortune plus ${chf(extra)} (${chf(cap)})${NB}: ${chf(ded)}.`,
+            `Bezahlt ${chf(paid)}, höchstens der Bruttovermögensertrag plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
+            `Pagato ${chf(paid)}, al massimo il reddito lordo della sostanza più ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
           ),
         ),
       );
@@ -823,6 +889,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
             t(
               `Per child under 14, what was paid, at most ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
               `Par enfant de moins de 14 ans, ce qui a été payé, au plus ${chf(cap)}${NB}: ${parts.join(' + ')} = ${chf(ded)}.`,
+              `Pro Kind unter 14 das Bezahlte, höchstens ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
+              `Per ogni figlio di meno di 14 anni l’importo pagato, al massimo ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
             ),
           ),
         );
@@ -847,6 +915,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `Paid ${chf(paid)}, at most ${chf(max)}: ${chf(ded)}.`,
             `Payé ${chf(paid)}, au plus ${chf(max)}${NB}: ${chf(ded)}.`,
+            `Bezahlt ${chf(paid)}, höchstens ${chf(max)}: ${chf(ded)}.`,
+            `Pagato ${chf(paid)}, al massimo ${chf(max)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -880,6 +950,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `${chf(costs)} less 5 % of the net income ${chf(net)} (Selbstbehalt ${chf(m.threshold)}): ${chf(m.deduction)}.`,
             `${chf(costs)} moins 5${NB}% du revenu net ${chf(net)} (Selbstbehalt ${chf(m.threshold)})${NB}: ${chf(m.deduction)}.`,
+            `${chf(costs)} minus 5 % des Nettoeinkommens ${chf(net)} (Selbstbehalt ${chf(m.threshold)}): ${chf(m.deduction)}.`,
+            `${chf(costs)} meno il 5 % del reddito netto ${chf(net)} (Selbstbehalt ${chf(m.threshold)}): ${chf(m.deduction)}.`,
           ),
         ),
       );
@@ -912,6 +984,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `${chf(gifts)}, at most 20 % of the net income ${chf(net)} (${chf(d.cap)}): ${chf(d.deduction)}.`,
             `${chf(gifts)}, au plus 20${NB}% du revenu net ${chf(net)} (${chf(d.cap)})${NB}: ${chf(d.deduction)}.`,
+            `${chf(gifts)}, höchstens 20 % des Nettoeinkommens ${chf(net)} (${chf(d.cap)}): ${chf(d.deduction)}.`,
+            `${chf(gifts)}, al massimo il 20 % del reddito netto ${chf(net)} (${chf(d.cap)}): ${chf(d.deduction)}.`,
           ),
         ),
       );
@@ -937,6 +1011,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
         t(
           `${String(fam.childUnits)} x ${chf(A.social.value.child)}: ${chf(v)}.`,
           `${String(fam.childUnits).replace('.', ',')} x ${chf(A.social.value.child)}${NB}: ${chf(v)}.`,
+          `${String(fam.childUnits)} x ${chf(A.social.value.child)}: ${chf(v)}.`,
+          `${String(fam.childUnits).replace('.', ',')} x ${chf(A.social.value.child)}: ${chf(v)}.`,
         ),
     );
   }
@@ -945,7 +1021,12 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
       '760',
       (s) => s.married,
       (v) =>
-        t(`Spouses living together: ${chf(v)}.`, `Époux faisant ménage commun${NB}: ${chf(v)}.`),
+        t(
+          `Spouses living together: ${chf(v)}.`,
+          `Époux faisant ménage commun${NB}: ${chf(v)}.`,
+          `Zusammenlebende Ehegatten: ${chf(v)}.`,
+          `Coniugi che vivono insieme: ${chf(v)}.`,
+        ),
     );
   } else if (fam.singleParent) {
     personal(
@@ -955,13 +1036,21 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
         t(
           `A single parent keeping a household alone with the children: ${chf(v)}.`,
           `Parent seul faisant ménage avec les enfants${NB}: ${chf(v)}.`,
+          `Ein Elternteil, der allein mit den Kindern einen Haushalt führt: ${chf(v)}.`,
+          `Un genitore solo che forma un’economia domestica con i figli: ${chf(v)}.`,
         ),
     );
   } else {
     personal(
       '767',
       (s) => s.single,
-      (v) => t(`Everyone else: ${chf(v)}.`, `Autres personnes${NB}: ${chf(v)}.`),
+      (v) =>
+        t(
+          `Everyone else: ${chf(v)}.`,
+          `Autres personnes${NB}: ${chf(v)}.`,
+          `Alle anderen: ${chf(v)}.`,
+          `Tutti gli altri: ${chf(v)}.`,
+        ),
     );
     if (retiree(people[0]!, figures[0]!, subtotals(items).gross, notes)) {
       personal(
@@ -971,6 +1060,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           t(
             `A single retiree, on top of 767: ${chf(v)}.`,
             `Retraité seul, en plus de 767${NB}: ${chf(v)}.`,
+            `Alleinstehende Rentnerin oder alleinstehender Rentner, zusätzlich zu 767: ${chf(v)}.`,
+            `Pensionato solo, in aggiunta alla 767: ${chf(v)}.`,
           ),
         [retireeRule(P.taxYear).source],
       );
@@ -1003,7 +1094,12 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           '800',
           tr.src('bs-na-law-stv § 49 Abs. 2 and 4 (p. 13)'),
           market,
-          t(`Market value: ${chf(market)}.`, `Valeur vénale${NB}: ${chf(market)}.`),
+          t(
+            `Market value: ${chf(market)}.`,
+            `Valeur vénale${NB}: ${chf(market)}.`,
+            `Verkehrswert: ${chf(market)}.`,
+            `Valore venale: ${chf(market)}.`,
+          ),
         ),
       );
     } else if (v.value < market) notes.add(notes.assumptions, NOTE.securitiesMean);
@@ -1018,6 +1114,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
             t(
               `Market value ${chf(market)}; yield value: gross income ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}; mean ${chf(v.mean)}; ${v.value < market ? 'the mean, lower' : 'the market value, not higher than the mean'}: ${chf(v.value)}.`,
               `Valeur vénale ${chf(market)}${NB}; valeur de rendement${NB}: rendement brut ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}${NB}; moyenne ${chf(v.mean)}${NB}; ${v.value < market ? 'la moyenne, plus basse' : 'la valeur vénale, pas plus élevée que la moyenne'}${NB}: ${chf(v.value)}.`,
+              `Verkehrswert ${chf(market)}; Ertragswert: Bruttoertrag ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}; Mittelwert ${chf(v.mean)}; ${v.value < market ? 'der Mittelwert, tiefer' : 'der Verkehrswert, nicht höher als der Mittelwert'}: ${chf(v.value)}.`,
+              `Valore venale ${chf(market)}; valore di reddito: reddito lordo ${chf(grossYield)} x ${factor} = ${chf(v.yieldValue)}; media ${chf(v.mean)}; ${v.value < market ? 'la media, più bassa' : 'il valore venale, non più alto della media'}: ${chf(v.value)}.`,
             ),
           ),
           [
@@ -1055,6 +1153,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
         t(
           `${family ? (couple ? 'Spouses' : 'A single parent') : 'Everyone else'}: ${chf(value)}.`,
           `${family ? (couple ? 'Époux' : 'Parent seul') : 'Autres personnes'}${NB}: ${chf(value)}.`,
+          `${family ? (couple ? 'Ehegatten' : 'Einelternfamilie') : 'Alle anderen'}: Betrag ${chf(value)}.`,
+          `${family ? (couple ? 'Coniugi' : 'Famiglia monoparentale') : 'Tutti gli altri'}: importo ${chf(value)}.`,
         ),
       ),
     );
@@ -1079,10 +1179,14 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
             ? t(
                 `${chf(per)} per minor child you mainly provide for: ${chf(low)}.`,
                 `${chf(per)} par enfant mineur à votre charge principale${NB}: ${chf(low)}.`,
+                `${chf(per)} pro minderjähriges Kind, für das du hauptsächlich aufkommst: ${chf(low)}.`,
+                `${chf(per)} per ogni figlio minorenne a cui provvedi principalmente: ${chf(low)}.`,
               )
             : t(
                 `${chf(per)} per minor child you mainly provide for: at least ${chf(low)}, which already leaves no wealth to tax.`,
                 `${chf(per)} par enfant mineur à votre charge principale${NB}: au moins ${chf(low)}, ce qui ne laisse déjà plus de fortune à imposer.`,
+                `${chf(per)} pro minderjähriges Kind, für das du hauptsächlich sorgst: mindestens ${chf(low)}, das lässt schon kein Vermögen mehr zu versteuern.`,
+                `${chf(per)} per ogni figlio minorenne a tuo carico principale: almeno ${chf(low)}, che già non lascia più sostanza da tassare.`,
               ),
         ),
       );

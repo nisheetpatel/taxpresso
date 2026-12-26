@@ -7,7 +7,7 @@
 // others are the household's. The state tax has one list of deductions (500 to 775) and no subtotal
 // before the taxable income (790 = 499 - 789). The federal column (Bundessteuer) has the same lines,
 // with the federal amounts, and two social deductions the state tax doesn't have, 750 and 775.
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'bl-2025-steuererklaerung-form';
 const GUIDE = 'bl-2025-wegleitung';
@@ -18,7 +18,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, page: 2 | 3 | 4, guide: string): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${FORM} p. ${page}; ${GUIDE} p. ${guide}`,
 });
 
@@ -277,6 +277,7 @@ export const RUBRICS = {
     label: {
       en: 'Deduction for IV pensioners (Abzug für IV-Rentnerinnen und -Rentner)',
       fr: 'Déduction pour bénéficiaires de rentes AI (Abzug für IV-Rentnerinnen und -Rentner)',
+      it: 'Deduzione per beneficiari di rendite AI (Abzug für IV-Rentnerinnen und -Rentner)',
       de: 'Abzug für IV-Rentnerinnen und -Rentner',
     },
     source: 'bl-2026-steuererklaerung-form p. 3; bl-2026-wegleitung p. 40',

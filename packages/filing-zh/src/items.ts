@@ -25,22 +25,52 @@ import {
 export const ZH_COPY_LABELS: CopyLabels = {
   columns: {
     ...COLUMN_LABELS,
-    icc: { label: 'Staatssteuer', gloss: { en: 'cantonal tax', fr: 'impôt cantonal' } },
-    ifd: { label: 'Bundessteuer', gloss: { en: 'federal tax', fr: 'impôt fédéral' } },
+    icc: {
+      label: 'Staatssteuer',
+      gloss: {
+        en: 'cantonal tax',
+        fr: 'impôt cantonal',
+        de: 'Kantonssteuer',
+        it: 'imposta cantonale',
+      },
+    },
+    ifd: {
+      label: 'Bundessteuer',
+      gloss: { en: 'federal tax', fr: 'impôt fédéral', de: 'Bundessteuer', it: 'imposta federale' },
+    },
     wealth: {
       label: 'Steuerwert',
-      gloss: { en: 'value on 31 December', fr: 'valeur au 31 décembre' },
+      gloss: {
+        en: 'value on 31 December',
+        fr: 'valeur au 31 décembre',
+        de: 'Wert am 31. Dezember',
+        it: 'valore al 31 dicembre',
+      },
     },
     amount: {
       label: 'CHF ohne Rappen',
-      gloss: { en: 'whole francs', fr: 'francs entiers' },
+      gloss: {
+        en: 'whole francs',
+        fr: 'francs entiers',
+        de: 'ganze Franken',
+        it: 'franchi interi',
+      },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Person 1', gloss: { en: 'person 1', fr: 'personne 1' } },
-    B: { label: 'Person 2', gloss: { en: 'person 2', fr: 'personne 2' } },
-    children: { label: 'Kinder', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Person 1',
+      gloss: { en: 'person 1', fr: 'personne 1', de: 'Person 1', it: 'persona 1' },
+    },
+    B: {
+      label: 'Person 2',
+      gloss: { en: 'person 2', fr: 'personne 2', de: 'Person 2', it: 'persona 2' },
+    },
+    children: {
+      label: 'Kinder',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

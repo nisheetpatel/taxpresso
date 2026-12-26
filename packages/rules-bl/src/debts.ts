@@ -23,6 +23,8 @@ export function mortgageApart(line: Item, mortgage: Amount | undefined): Item[] 
       .line(-amount, label, {
         en: `${line.how.en} Of it, ${code === own ? 'the mortgage' : 'the other debts'}: ${chf(amount)}.`,
         fr: `${line.how.fr} Dont ${code === own ? 'l’hypothèque' : 'les autres dettes'}${NB}: ${chf(amount)}.`,
+        de: `${line.how.de} Davon ${code === own ? 'die Hypothek' : 'die anderen Schulden'}: ${chf(amount)}.`,
+        it: `${line.how.it} Di cui ${code === own ? 'l’ipoteca' : 'gli altri debiti'}: ${chf(amount)}.`,
       }),
   });
   const rest = -line.amount - part;

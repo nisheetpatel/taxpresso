@@ -112,6 +112,7 @@ function zurichOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -120,13 +121,18 @@ function zurichOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_zurich', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${GUIDE} p. 5 and 6`,
     }),
     'zh.church': choice({
       values: ['reformed', 'catholic', 'christ_catholic', 'none'],
       perPerson: true,
-      label: { en: 'Church', fr: 'Église', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Église', it: 'Chiesa', de: 'Konfession' },
       official: 'Konfession',
       source: `${law} § 201 and § 202 (p. 74)`,
     }),
@@ -139,6 +145,7 @@ function zurichOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderbetreuungskosten',
       },
       official: 'Kosten für fremdbetreute Kinder',
@@ -147,7 +154,7 @@ function zurichOwn(taxYear: number): KeyRegistry {
     'zh.parish': choice({
       values: ['1', '2'],
       perPerson: false,
-      label: { en: 'Parish', fr: 'Paroisse', de: 'Kirchgemeinde' },
+      label: { en: 'Parish', fr: 'Paroisse', it: 'Parrocchia', de: 'Kirchgemeinde' },
       official: 'Kirchgemeinde',
       source: `${TABLE} sheet ${sheet} (columns I to L)`,
     }),

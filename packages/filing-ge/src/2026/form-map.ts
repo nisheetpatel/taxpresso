@@ -12,6 +12,8 @@ export const FORM_2026: FormMap = {
   note: {
     en: 'Codes and labels from the 2025 form. The 2026 form is published in January 2027; check each code on it.',
     fr: 'Codes et libellés du formulaire 2025. Celui de 2026 paraît en janvier 2027 : vérifiez chaque code sur le vôtre.',
+    de: 'Ziffern und Bezeichnungen aus dem Formular 2025. Das Formular 2026 erscheint im Januar 2027; prüfe jede Ziffer darauf.',
+    it: 'Codici e denominazioni del modulo 2025. Il modulo 2026 esce nel gennaio 2027: controlla ogni codice sul tuo.',
   },
   pages: FORM_PAGES_2025,
   rubrics: FORM_RUBRICS_2025,

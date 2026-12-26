@@ -140,6 +140,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Politische Gemeinde',
@@ -148,7 +149,12 @@ function sgOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_sg', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${GUIDE} p. 11 (Zuzug aus einem anderen Kanton, Zuzug aus dem Ausland, Wegzug ins Ausland); ${law(y)} Art. 233 Abs. 1 (p. 90)`,
     }),
     'sg.child_stage': choice({
@@ -157,6 +163,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Not yet of school age, or in school or training',
         fr: 'Pas encore en âge scolaire, ou à l’école ou en formation',
+        it: 'Non ancora in età scolastica, oppure a scuola o in formazione',
         de: 'Im Vorschulalter, oder in Schule oder Ausbildung',
       },
       official: 'Kinderabzug (23.1, 23.2)',
@@ -168,6 +175,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'A minor (under 18) on 31 December',
         fr: 'Mineur (moins de 18 ans) au 31 décembre',
+        it: 'Minorenne (meno di 18 anni) al 31 dicembre',
         de: 'Am 31. Dezember minderjährig (unter 18)',
       },
       official: 'Abzug für jedes minderjährige Kind (36.3)',
@@ -179,6 +187,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Education costs paid for this child',
         fr: 'Frais de formation payés pour cet enfant',
+        it: 'Spese di formazione pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Ausbildungskosten',
       },
       official: 'Ausbildungskosten für Kinder in Schule oder Ausbildung (23.3, Formular 10)',
@@ -190,6 +199,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Scholarships received for this child',
         fr: 'Bourses reçues pour cet enfant',
+        it: 'Borse di studio ricevute per questo figlio',
         de: 'Für dieses Kind erhaltene Stipendien',
       },
       official: 'Stipendien (Formular 10)',
@@ -201,6 +211,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderbetreuungskosten',
       },
       official: 'Kinderbetreuungskosten bei Drittbetreuung (16.2, Formular 10)',
@@ -212,6 +223,7 @@ function sgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Mainly bears the upkeep of the children in shared custody',
         fr: 'Assume l’essentiel de l’entretien des enfants en garde partagée',
+        it: 'Provvede in prevalenza al mantenimento dei figli in custodia condivisa',
         de: 'Kommt zur Hauptsache für den Unterhalt der Kinder unter gemeinsamer Sorge auf',
       },
       official: 'zur Hauptsache für den Unterhalt aufkommen',
@@ -220,14 +232,19 @@ function sgOwn(taxYear: number): KeyRegistry {
     'sg.church': choice({
       values: ['catholic', 'reformed', 'christ_catholic', 'jewish', 'none'],
       perPerson: true,
-      label: { en: 'Church', fr: 'Église', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Église', it: 'Chiesa', de: 'Konfession' },
       official: 'Konfession',
       source: `${law(y)} Art. 3 and Art. 6 Abs. 2 lit. b (p. 2); ${ORD} Art. 1 Abs. 1 and Art. 2 Abs. 1 (p. 1); ${TABLE}`,
     }),
     'sg.church_area': choice({
       values: areaOptions(y).map((o) => o.value),
       perPerson: false,
-      label: { en: 'Church area', fr: 'Paroisse', de: 'Kirchgemeinde' },
+      label: {
+        en: 'Church area',
+        fr: 'Paroisse',
+        it: 'Territorio parrocchiale',
+        de: 'Kirchgemeinde',
+      },
       official: 'Kirchgemeinde',
       source: TABLE,
     }),

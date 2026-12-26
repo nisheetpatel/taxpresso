@@ -4,7 +4,7 @@ import path from 'node:path';
 import { DOCUMENT_KINDS, LedgerError, VaultError } from '@taxpresso/ledger';
 import { NBSP, QuestionnaireError } from '@taxpresso/questionnaire';
 import { displayPath, isUiLanguage } from './config.js';
-import { contentLang, say, type UiLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import * as z from 'zod/v4';
 import { copyPanelView, setRowEntered } from './copy-panel.js';
 import type { ApiRequest, ApiResponse } from './dashboard.js';
@@ -184,8 +184,6 @@ export function dashboardState(
   csrf: string,
   years: TaxYears = TaxYears.of(ws),
 ) {
-  // Views with English and French content only show English on a German page (./lang.ts).
-  const content = contentLang(lang);
   const snap = ws.snapshot();
   const people = ws.engine.file.people;
   const who = (person: string) =>
@@ -297,20 +295,20 @@ export function dashboardState(
     ).map((k) => ({ value: k, label: say(KIND_LABELS[k], lang) })),
     // Values read from documents, the "Check this" items and the assessment (SPEC.md 5.5, 5.8,
     // 10.5 second view, 10.8): ./document-views.ts.
-    cards: documentCards(ws, content),
+    cards: documentCards(ws, lang),
     replaced: ws.documents
       .filter((d) => d.replacedBy)
       .map((d) => ({ id: d.id, filename: d.filename, by: d.replacedBy! })),
-    checks: documentChecks(ws, content),
-    assessments: assessmentCards(ws, content).filter((a) => !otherYear.has(a.docId)),
+    checks: documentChecks(ws, lang),
+    assessments: assessmentCards(ws, lang).filter((a) => !otherYear.has(a.docId)),
     // The values to type into the official declaration, in the form's order (SPEC.md 10.5).
-    copyPanel: copyPanelView(ws, content),
+    copyPanel: copyPanelView(ws, lang),
     // "Check before you transmit": this year's declaration PDF against them (SPEC.md 10.4).
-    declarationCheck: declarationCheckView(ws, content),
+    declarationCheck: declarationCheckView(ws, lang),
     // "A copy of your folder": the ZIP made last, if any (./export.ts).
     folderExport: exportView(ws),
     // "Final check" before filling in the official form (SPEC.md 10.0, ./final-check.ts).
-    finalCheck: finalCheckView(ws, content),
+    finalCheck: finalCheckView(ws, lang),
     toConfirm: ws.toConfirm().length,
     requirements: ws.requirements().map((r) => ({
       id: r.id,
@@ -350,12 +348,12 @@ export function dashboardState(
     // After 31 December only while TOU is still open, without a saving nobody can get anymore.
     planning: planningView(ws),
     notSupported: ws.notSupported().map((n) => say(n.what, lang)),
-    securities: ws.securities(content) ?? null,
+    securities: ws.securities(lang) ?? null,
     // The tax from the rules engine (./estimate.ts).
     estimate: estimateView(ws, lang),
-    holdings: holdingsView(ws, content) ?? null,
+    holdings: holdingsView(ws, lang) ?? null,
     // Last year's declaration: main figures to compare, never filed (SPEC.md 5.4).
-    lastYear: ws.lastYear(content) ?? null,
+    lastYear: ws.lastYear(lang) ?? null,
     // Last year's return, reviewed (./last-year-review.ts): read-only, never this year's tax.
     review: reviewOf(ws),
     notSupportedMessage: ws.engine.notSupportedMessage(lang),

@@ -30,6 +30,7 @@ import {
   type HomeTerms,
   type OwnHomeInput,
   type OwnHomeLaw,
+  type TextLang,
 } from '@taxpresso/rules-ch';
 import { PROPERTY_TAX_2026 } from './2026/property-tax.js';
 import { RENTAL_COEFFICIENTS_2026 } from './2026/rental-coefficients.js';
@@ -218,20 +219,34 @@ function rentalValues(home: OwnHomeInput, taxYear: number, commune: string | num
       INDEX.source,
     );
   const c = (francs: number) => chf(francs * 100);
-  const steps = (fr: boolean) =>
-    `${fr ? `Annexe 07, chiffres 1 à 8${NB}: ${m2}${NB}m²` : `Annex 07, figures 1 to 8: ${m2} m²`}, ${c(f.base)} x ${dec(f.age, fr)} (${year}) = ${c(f.aged)}; x ${dec(coefficient, fr)} (${name}) = ${c(f.placed)}${
-      grouped
-        ? `; x ${dec(GROUPED.value, fr)} (${fr ? 'habitat groupé' : 'grouped housing, habitat groupé'}) = ${c(f.typed)}`
-        : ''
-    }; x ${percent(INDEX.value * 100, fr ? 'fr' : 'en')} = ${c(f.indexed)}`;
+  const start = {
+    en: `Annex 07, figures 1 to 8: ${m2} m²`,
+    fr: `Annexe 07, chiffres 1 à 8${NB}: ${m2}${NB}m²`,
+    de: `Anhang 07, Ziffern 1 bis 8: ${m2} m²`,
+    it: `Allegato 07, cifre da 1 a 8: ${m2} m²`,
+  };
+  const together = {
+    en: 'grouped housing, habitat groupé',
+    fr: 'habitat groupé',
+    de: 'zusammengebaut, habitat groupé',
+    it: 'abitazioni contigue, habitat groupé',
+  };
+  const steps = (lang: TextLang) => {
+    const comma = lang === 'fr' || lang === 'it';
+    return `${start[lang]}, ${c(f.base)} x ${dec(f.age, comma)} (${year}) = ${c(f.aged)}; x ${dec(coefficient, comma)} (${name}) = ${c(f.placed)}${
+      grouped ? `; x ${dec(GROUPED.value, comma)} (${together[lang]}) = ${c(f.typed)}` : ''
+    }; x ${percent(INDEX.value * 100, lang)} = ${c(f.indexed)}`;
+  };
   const line = (tax: 'icc' | 'ifd') => {
     const share = tax === 'icc' ? CANTON_SHARE : FEDERAL_SHARE;
     const n = tax === 'icc' ? 10 : 9;
     return tr()
       .src(share.source)
       .line(f[tax] * 100, LABEL, {
-        en: `${steps(false)}. ${percent(share.value, 'en')} of it (figure ${n}): ${c(f[tax])}.`,
-        fr: `${steps(true)}. ${percent(share.value, 'fr')} de ce montant (chiffre ${n})${NB}: ${c(f[tax])}.`,
+        en: `${steps('en')}. ${percent(share.value, 'en')} of it (figure ${n}): ${c(f[tax])}.`,
+        fr: `${steps('fr')}. ${percent(share.value, 'fr')} de ce montant (chiffre ${n})${NB}: ${c(f[tax])}.`,
+        de: `${steps('de')}. Davon ${percent(share.value, 'de')} (Ziffer ${n}): ${c(f[tax])}.`,
+        it: `${steps('it')}. Il ${percent(share.value, 'it')} di questo importo (cifra ${n}): ${c(f[tax])}.`,
       });
   };
   return { icc: line('icc'), ifd: line('ifd') };
@@ -258,6 +273,8 @@ function propertyTax(home: OwnHomeInput, taxYear: number, commune: string | numb
     owed: {
       en: 'owed by whoever owned the home on 1 January',
       fr: 'dû par le propriétaire au 1er janvier',
+      de: 'geschuldet von der Person, der das Zuhause am 1. Januar gehörte',
+      it: 'dovuta da chi era proprietario dell’abitazione al 1° gennaio',
     },
     least: 5_00,
   });

@@ -7,7 +7,7 @@
 // column: the federal tax is derived from it by the tax office (guide p. 49), on the same lines with
 // the federal amounts (Merkblatt 32, sg-2025-guide-merkblatt-dbst p. 1), and two federal social
 // deductions that have no line on the return (FEDERAL_RUBRICS; ./ifd.ts).
-import type { Text } from '@taxpresso/rules-ch';
+import { label, printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'sg-2025-form-steuererklaerung';
 const FORM4 = 'sg-2025-form-berufskosten';
@@ -27,7 +27,7 @@ const r = (
   page: 2 | 3 | 4,
   guide: string,
 ): Rubric => ({
-  label: { en: `${en} (${ziffer} ${de})`, fr: `${fr} (${ziffer} ${de})`, de: `${ziffer} ${de}` },
+  label: printed(`${ziffer} ${de}`, 'de', en, fr),
   source: `${FORM} p. ${page} (Ziffer ${ziffer}); ${GUIDE} p. ${guide}`,
 });
 
@@ -43,6 +43,7 @@ const f4 = (
   label: {
     en: `${en}, person ${person} (Form 4, ${ziffer} ${de})`,
     fr: `${fr}, personne ${person} (formulaire 4, ${ziffer} ${de})`,
+    it: `${label(en, fr).it}, persona ${person} (modulo 4, ${ziffer} ${de})`,
     de: `Formular 4, ${ziffer} ${de}, Person ${person}`,
   },
   source: `${FORM4} p. ${person} (Ziffer ${ziffer}); ${GUIDE} p. ${guide}`,
@@ -467,6 +468,7 @@ export const FEDERAL_RUBRICS = {
     label: {
       en: 'Child deduction, federal tax, one amount per child (23.1 to 23.3 Kinderabzüge)',
       fr: 'Déduction pour enfant, impôt fédéral, un montant par enfant (23.1 à 23.3 Kinderabzüge)',
+      it: 'Deduzione per figli, imposta federale, un importo per figlio (23.1 a 23.3 Kinderabzüge)',
       de: '23.1 bis 23.3 Kinderabzüge, direkte Bundessteuer (pro Kind einheitlich)',
     },
     source:
@@ -476,6 +478,7 @@ export const FEDERAL_RUBRICS = {
     label: {
       en: 'Married couple deduction, federal tax only (Ehepaare)',
       fr: 'Déduction pour couple marié, impôt fédéral seulement (Ehepaare)',
+      it: 'Deduzione per coniugi, solo imposta federale (Ehepaare)',
       de: 'Abzug für Ehepaare, nur direkte Bundessteuer',
     },
     source:

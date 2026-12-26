@@ -79,7 +79,11 @@ describe('reading dates', () => {
   });
 
   it('checks date values in the ledger', () => {
-    const def = { type: 'date' as const, perPerson: false, label: { en: 'd', fr: 'd' } };
+    const def = {
+      type: 'date' as const,
+      perPerson: false,
+      label: { en: 'd', fr: 'd', de: 'd', it: 'd' },
+    };
     expect(invalidValue(def, '2027-03-15')).toBeUndefined();
     expect(invalidValue(def, '15.03.2027')).toMatch(/YYYY-MM-DD/);
     expect(invalidValue(def, 20270315)).toMatch(/YYYY-MM-DD/);

@@ -44,6 +44,9 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
+  say,
+  inEach,
 } from '@taxpresso/rules-ch';
 import { sideJobFlat } from './rules.js';
 import { mortgageApart } from './debts.js';
@@ -67,7 +70,6 @@ import type {
   Text,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 
@@ -178,14 +180,20 @@ export const FEDERAL_NOTE = {
   sideJob2025: t(
     'Federal tax not computed: no 2025 document Taxpresso has gives the federal flat deduction of a side job (Auslagen bei Nebenerwerb, 530/535).',
     `Impôt fédéral non calculé${NB}: aucun document 2025 dont dispose Taxpresso ne donne la déduction forfaitaire fédérale d’une activité accessoire (Auslagen bei Nebenerwerb, 530/535).`,
+    'Bundessteuer nicht berechnet: Kein Dokument 2025, das Taxpresso hat, nennt die Pauschale des Bundes für einen Nebenerwerb (Auslagen bei Nebenerwerb, 530/535).',
+    'Imposta federale non calcolata: nessun documento 2025 di cui Taxpresso dispone indica la deduzione forfettaria federale per un’attività accessoria (Auslagen bei Nebenerwerb, 530/535).',
   ),
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
   medicalShare: t(
     'Medical costs, federal tax (720): Basel-Landschaft’s guide and practice handbook take the threshold as the net income (Reineinkommen, 499 less 500 to 735 with the costs in full) x 5 : 95, which is 5 % of the net income after the deduction itself; the federal instructions (Form. 2a) take 5 % of the net income before it. Taxpresso follows Basel-Landschaft’s documents, which give a slightly larger deduction; the documents disagree.',
     `Frais de maladie, impôt fédéral (720)${NB}: le guide et le manuel de pratique de Bâle-Campagne calculent le seuil comme le revenu net (Reineinkommen, 499 moins 500 à 735 avec les frais en entier) x 5 : 95, soit 5${NB}% du revenu net après la déduction elle-même${NB}; les instructions fédérales (formule 2a) prennent 5${NB}% du revenu net avant elle. Taxpresso suit les documents de Bâle-Campagne, qui donnent une déduction un peu plus élevée${NB}; les documents divergent.`,
+    'Krankheitskosten, direkte Bundessteuer (720): Die Wegleitung und das Praxishandbuch von Basel-Landschaft berechnen die Schwelle als Reineinkommen (499 minus 500 bis 735 mit den vollen Kosten) x 5 : 95, das sind 5 % des Reineinkommens nach dem Abzug selbst; die Anleitung des Bundes (Form. 2a) nimmt 5 % des Reineinkommens davor. Taxpresso folgt den Unterlagen von Basel-Landschaft, die einen etwas höheren Abzug ergeben; die Unterlagen widersprechen sich.',
+    'Spese per malattia, imposta federale (720): le istruzioni e il manuale di prassi di Basilea Campagna calcolano la soglia come il reddito netto (Reineinkommen, 499 meno da 500 a 735 con le spese per intero) x 5 : 95, cioè il 5 % del reddito netto dopo la deduzione stessa; le istruzioni federali (Form. 2a) prendono il 5 % del reddito netto prima di essa. Taxpresso segue i documenti di Basilea Campagna, che danno una deduzione un po’ più alta; i documenti sono in disaccordo.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -316,6 +324,8 @@ function federalPerson(
             t(
               `20 % of the side job's salary after social and pension fund contributions (${chf(net)}), at least ${chf(sp.min)}, at most ${chf(sp.max)}, never more than that salary: ${chf(ded)}.`,
               `20${NB}% du salaire de l’activité accessoire après cotisations AVS et 2e pilier (${chf(net)}), au moins ${chf(sp.min)}, au plus ${chf(sp.max)}, jamais plus que ce salaire${NB}: ${chf(ded)}.`,
+              `20 % des Lohns aus dem Nebenerwerb nach Sozial- und Pensionskassenbeiträgen (${chf(net)}), mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}, nie mehr als dieser Lohn: ${chf(ded)}.`,
+              `20 % del salario dell’attività accessoria dopo i contributi sociali e alla cassa pensione (${chf(net)}), almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}, mai più di questo salario: ${chf(ded)}.`,
             ),
           ),
         });
@@ -379,12 +389,16 @@ export function federalTotals(items: readonly Item[], taxYear: number) {
         ...t(
           'Total income, federal tax (Total der Einkünfte, 499)',
           'Total des revenus, impôt fédéral (Total der Einkünfte, 499)',
+          'Total der Einkünfte, direkte Bundessteuer (499)',
+          'Totale dei redditi, imposta federale (Total der Einkünfte, 499)',
         ),
         de: 'Total der Einkünfte (499), Bundessteuer',
       },
       t(
         `The ${income.length} income lines added up, the same as for the state tax: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu additionnées, comme pour l’impôt cantonal${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen zusammengezählt, dieselben wie für die Staatssteuer: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito sommate, le stesse dell’imposta cantonale: ${chf(gross)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -395,10 +409,14 @@ export function federalTotals(items: readonly Item[], taxYear: number) {
       t(
         'Income after the deductions, before the social deductions, federal tax',
         'Revenu après les déductions, avant les déductions sociales, impôt fédéral',
+        'Einkommen nach den Abzügen, vor den Sozialabzügen, direkte Bundessteuer',
+        'Reddito dopo le deduzioni, prima delle deduzioni sociali, imposta federale',
       ),
       t(
         `Total income less the federal deductions 500 to 738 (${chf(-ded)}): ${chf(net)}.`,
         `Total des revenus moins les déductions fédérales 500 à 738 (${chf(-ded)})${NB}: ${chf(net)}.`,
+        `Total der Einkünfte minus die Abzüge des Bundes 500 bis 738 (${chf(-ded)}): ${chf(net)}.`,
+        `Totale dei redditi meno le deduzioni federali da 500 a 738 (${chf(-ded)}): ${chf(net)}.`,
       ),
     );
   const totalDeductions = new Trace()
@@ -410,12 +428,16 @@ export function federalTotals(items: readonly Item[], taxYear: number) {
         ...t(
           'Total deductions, federal tax (Total der Abzüge, 789)',
           'Total des déductions, impôt fédéral (Total der Abzüge, 789)',
+          'Total der Abzüge, direkte Bundessteuer (789)',
+          'Totale delle deduzioni, imposta federale (Total der Abzüge, 789)',
         ),
         de: 'Total der Abzüge (789), Bundessteuer',
       },
       t(
         `The federal deductions 500 to 775 added up: ${chf(-all)}.`,
         `Les déductions fédérales 500 à 775 additionnées${NB}: ${chf(-all)}.`,
+        `Die Abzüge des Bundes 500 bis 775 zusammengezählt: ${chf(-all)}.`,
+        `Le deduzioni federali da 500 a 775 sommate: ${chf(-all)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -427,12 +449,16 @@ export function federalTotals(items: readonly Item[], taxYear: number) {
         ...t(
           'Taxable income, federal tax (steuerbares Einkommen, 790)',
           'Revenu imposable, impôt fédéral (steuerbares Einkommen, 790)',
+          'Steuerbares Einkommen, direkte Bundessteuer (790)',
+          'Reddito imponibile, imposta federale (steuerbares Einkommen, 790)',
         ),
         de: 'Steuerbares Einkommen (790), Bundessteuer',
       },
       t(
         `${chf(gross)} less ${chf(-all)}, in whole francs, never below zero: ${chf(taxable)}.`,
         `${chf(gross)} moins ${chf(-all)}, en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `${chf(gross)} minus ${chf(-all)}, in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `${chf(gross)} meno ${chf(-all)}, in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, netIncome, totalDeductions, taxableIncome };
@@ -475,6 +501,8 @@ function medicalItem(
       t(
         'Medical costs (federal tax): below the threshold (Selbstbehalt), nothing to deduct.',
         `Frais de maladie (impôt fédéral)${NB}: sous la franchise (Selbstbehalt), rien à déduire.`,
+        'Krankheitskosten (direkte Bundessteuer): unter dem Selbstbehalt, nichts abzuziehen.',
+        'Spese per malattia (imposta federale): sotto la franchigia (Selbstbehalt), nulla da dedurre.',
       ),
     );
     return undefined;
@@ -490,6 +518,8 @@ function medicalItem(
       t(
         `Costs ${chf(costs)}; Selbstbehalt: the net income with the costs in full (${chf(base)}) x 5 : 95, to the franc, ${chf(threshold)}, which is 5 % of the net income after this deduction: ${chf(v)}.`,
         `Frais ${chf(costs)}${NB}; franchise (Selbstbehalt)${NB}: le revenu net avec les frais en entier (${chf(base)}) x 5 : 95, au franc, ${chf(threshold)}, soit 5${NB}% du revenu net après cette déduction${NB}: ${chf(v)}.`,
+        `Kosten ${chf(costs)}; Selbstbehalt: das Reineinkommen mit den vollen Kosten (${chf(base)}) x 5 : 95, auf den Franken, ${chf(threshold)}, das sind 5 % des Reineinkommens nach diesem Abzug: ${chf(v)}.`,
+        `Spese ${chf(costs)}; franchigia (Selbstbehalt): il reddito netto con le spese per intero (${chf(base)}) x 5 : 95, al franco, ${chf(threshold)}, cioè il 5 % del reddito netto dopo questa deduzione: ${chf(v)}.`,
       ),
     ),
   };
@@ -571,6 +601,8 @@ export function federalReturn(
           t(
             `Of the federal deduction for premiums and savings interest (${chf(counted)}), the part above the adults’ maximum (${chf(adults)}), for the children: ${chf(rest)}.`,
             `De la déduction fédérale pour primes et intérêts d’épargne (${chf(counted)}), la part au-delà du maximum des adultes (${chf(adults)}), pour les enfants${NB}: ${chf(rest)}.`,
+            `Vom Bundesabzug für Prämien und Sparzinsen (${chf(counted)}) der Teil über dem Höchstbetrag der Erwachsenen (${chf(adults)}), für die Kinder: ${chf(rest)}.`,
+            `Della deduzione federale per premi e interessi sui risparmi (${chf(counted)}), la parte oltre il massimo degli adulti (${chf(adults)}), per i figli: ${chf(rest)}.`,
           ),
         ),
       });
@@ -615,6 +647,8 @@ export function federalReturn(
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }
@@ -632,10 +666,7 @@ export function federalReturn(
       ...tr.line(
         amount,
         r.label,
-        t(
-          trained.map((x) => x.training!.how.en).join(' '),
-          trained.map((x) => x.training!.how.fr).join(' '),
-        ),
+        inEach((l) => trained.map((x) => say(x.training!.how, l)).join(' ')),
       ),
     });
   }
@@ -677,10 +708,17 @@ export function federalReturn(
       .from(before)
       .line(
         before.amount,
-        t('Net income (Reineinkommen)', 'Revenu net (Reineinkommen)'),
+        t(
+          'Net income (Reineinkommen)',
+          'Revenu net (Reineinkommen)',
+          'Reineinkommen',
+          'Reddito netto (Reineinkommen)',
+        ),
         t(
           'The total income less the federal deductions 500 to 735.',
           'Le total des revenus moins les déductions fédérales 500 à 735.',
+          'Total der Einkünfte minus die Abzüge des Bundes 500 bis 735.',
+          'Il totale dei redditi meno le deduzioni federali da 500 a 735.',
         ),
       );
     const r = donations(
@@ -688,7 +726,12 @@ export function federalReturn(
       gifts,
       {
         line: base,
-        name: t('of the net income (Reineinkommen)', 'du revenu net (Reineinkommen)'),
+        name: t(
+          'of the net income (Reineinkommen)',
+          'du revenu net (Reineinkommen)',
+          'des Reineinkommens',
+          'del reddito netto (Reineinkommen)',
+        ),
       },
       gTrace,
     );

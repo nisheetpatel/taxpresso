@@ -65,7 +65,8 @@ export interface OtherHolding {
   value?: number;
   flow?: number;
   label: string;
-  code: string;
+  /** Geneva's line code. */
+  code?: string;
   flowLabel?: string;
   flowCode?: string;
   state: ValueState;
@@ -75,11 +76,14 @@ export interface OtherHolding {
 
 export interface HoldingsView {
   taxYear: number;
+  /** The canton's own name for its list. */
+  list: string;
   couple: boolean;
   sections: {
     id: HoldingLine['section'];
-    form: string;
-    official: string;
+    /** The page and heading of Geneva's form; not there for another canton. */
+    form?: string;
+    official?: string;
     label: string;
     subtotal: Columns;
     lines: HoldingLine[];
@@ -103,7 +107,8 @@ export interface HoldingsView {
   estimate: boolean;
   officialHelp: string;
   owners: { value: Owner; label: string }[];
-  rubrics: { income: string; wealth: string; fees: string; savings: string };
+  /** Geneva's line codes. */
+  rubrics?: { income: string; wealth: string; fees: string; savings: string };
 }
 
 /** The securities read from broker exports, with the exports' warnings (extension/src/securities.ts). */

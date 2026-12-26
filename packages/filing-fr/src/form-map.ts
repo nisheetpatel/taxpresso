@@ -30,7 +30,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const FR_PAGE_IDS = [
   'A01',
@@ -56,7 +56,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -918,6 +918,7 @@ const rubrics = (): FormRubric<FrPageId>[] => [
 export const FR_FORM_NOTE_2025: Text = {
   en: 'The codes and labels come from the 2025 Fribourg guide, which explains the return code by code (fr-2025-guide-instructions-generales): Taxpresso doesn’t have the return itself, so check each code in FriTax or on your paper return.',
   fr: 'Les codes et libellés viennent des instructions fribourgeoises 2025, qui expliquent la déclaration code par code (fr-2025-guide-instructions-generales) : Taxpresso n’a pas la déclaration elle-même, vérifiez donc chaque code dans FriTax ou sur votre déclaration papier.',
+  it: 'I codici e le denominazioni provengono dalla guida friburghese 2025, che spiega la dichiarazione codice per codice (fr-2025-guide-instructions-generales): Taxpresso non ha la dichiarazione stessa, quindi controlla ogni codice in FriTax o sulla tua dichiarazione cartacea.',
   de: 'Die Codes und Bezeichnungen stammen aus der Freiburger Wegleitung 2025, die die Steuererklärung Code für Code erklärt (fr-2025-guide-instructions-generales): Taxpresso hat die Steuererklärung selbst nicht, prüfe also jeden Code in FriTax oder auf deiner Papiersteuererklärung.',
 };
 
@@ -925,6 +926,7 @@ export const FR_FORM_NOTE_2025: Text = {
 export const FR_FORM_NOTE: Text = {
   en: 'The codes and labels come from the 2025 Fribourg guide (fr-2025-guide-instructions-generales): the 2026 guide and FriTax 2026 are not published yet, and Taxpresso doesn’t have the return itself, so check each code in FriTax 2026 or on the return you get in 2027.',
   fr: 'Les codes et libellés viennent des instructions fribourgeoises 2025 (fr-2025-guide-instructions-generales) : les instructions et FriTax 2026 ne sont pas encore publiés, et Taxpresso n’a pas la déclaration elle-même, vérifiez donc chaque code dans FriTax 2026 ou sur la déclaration que vous recevrez en 2027.',
+  it: 'I codici e le denominazioni provengono dalla guida friburghese 2025 (fr-2025-guide-instructions-generales): la guida 2026 e FriTax 2026 non sono ancora pubblicati, e Taxpresso non ha la dichiarazione stessa, quindi controlla ogni codice in FriTax 2026 o sulla dichiarazione che riceverai nel 2027.',
   de: 'Die Codes und Bezeichnungen stammen aus der Freiburger Wegleitung 2025 (fr-2025-guide-instructions-generales): Die Wegleitung und FriTax 2026 sind noch nicht veröffentlicht, und Taxpresso hat die Steuererklärung selbst nicht, prüfe also jeden Code in FriTax 2026 oder auf der Steuererklärung, die du 2027 erhältst.',
 };
 

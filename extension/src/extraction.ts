@@ -116,42 +116,104 @@ export function formValue(def: KeyDef, value: FactValue): string | undefined {
 }
 
 /** Labels for the choices of enum keys read from documents, for people (not for the form). */
-export const ENUM_LABELS: Record<string, Record<string, { en: string; fr: string }>> = {
+export const ENUM_LABELS: Record<
+  string,
+  Record<string, { en: string; fr: string; de: string; it: string }>
+> = {
   'replacement.type': {
-    unemployment: { en: 'Unemployment', fr: 'Chômage' },
-    apg_service: { en: 'APG (military or civil service)', fr: 'APG (service militaire ou civil)' },
-    maternity_paternity: { en: 'Maternity or paternity', fr: 'Maternité ou paternité' },
-    sickness_accident: { en: 'Sickness or accident', fr: 'Maladie ou accident' },
-    disability: { en: 'Disability', fr: 'Invalidité' },
-    other: { en: 'Other', fr: 'Autre' },
+    unemployment: {
+      en: 'Unemployment',
+      fr: 'Chômage',
+      de: 'Arbeitslosigkeit',
+      it: 'Disoccupazione',
+    },
+    apg_service: {
+      en: 'APG (military or civil service)',
+      fr: 'APG (service militaire ou civil)',
+      de: 'EO (Militär- oder Zivildienst)',
+      it: 'IPG (servizio militare o civile)',
+    },
+    maternity_paternity: {
+      en: 'Maternity or paternity',
+      fr: 'Maternité ou paternité',
+      de: 'Mutterschaft oder Vaterschaft',
+      it: 'Maternità o paternità',
+    },
+    sickness_accident: {
+      en: 'Sickness or accident',
+      fr: 'Maladie ou accident',
+      de: 'Krankheit oder Unfall',
+      it: 'Malattia o infortunio',
+    },
+    disability: { en: 'Disability', fr: 'Invalidité', de: 'Invalidität', it: 'Invalidità' },
+    other: { en: 'Other', fr: 'Autre', de: 'Anderes', it: 'Altro' },
   },
   'pension.type': {
-    avs_ai: { en: 'AVS/AI pension', fr: 'Rente AVS/AI' },
-    occupational: { en: 'Pension fund (2nd pillar)', fr: 'Prévoyance professionnelle (2e pilier)' },
-    other: { en: 'Other pension', fr: 'Autre rente' },
+    avs_ai: { en: 'AVS/AI pension', fr: 'Rente AVS/AI', de: 'AHV/IV-Rente', it: 'Rendita AVS/AI' },
+    occupational: {
+      en: 'Pension fund (2nd pillar)',
+      fr: 'Prévoyance professionnelle (2e pilier)',
+      de: 'Pensionskasse (2. Säule)',
+      it: 'Cassa pensione (2° pilastro)',
+    },
+    other: { en: 'Other pension', fr: 'Autre rente', de: 'Andere Rente', it: 'Altra rendita' },
   },
   'securities.income_kind': {
-    dividend: { en: 'Dividends', fr: 'Dividendes' },
-    interest: { en: 'Interest', fr: 'Intérêts' },
-    mixed: { en: 'Dividends and other income', fr: 'Dividendes et autres rendements' },
+    dividend: { en: 'Dividends', fr: 'Dividendes', de: 'Dividenden', it: 'Dividendi' },
+    interest: { en: 'Interest', fr: 'Intérêts', de: 'Zinsen', it: 'Interessi' },
+    mixed: {
+      en: 'Dividends and other income',
+      fr: 'Dividendes et autres rendements',
+      de: 'Dividenden und andere Erträge',
+      it: 'Dividendi e altri redditi',
+    },
   },
   'assessment.tax': {
-    icc: { en: 'Cantonal and communal tax (ICC)', fr: 'Impôt cantonal et communal (ICC)' },
-    ifd: { en: 'Federal direct tax (IFD)', fr: 'Impôt fédéral direct (IFD)' },
-    icc_ifd: { en: 'Both (ICC and IFD)', fr: 'Les deux (ICC et IFD)' },
+    icc: {
+      en: 'Cantonal and communal tax (ICC)',
+      fr: 'Impôt cantonal et communal (ICC)',
+      de: 'Kantons- und Gemeindesteuer (ICC)',
+      it: 'Imposta cantonale e comunale (ICC)',
+    },
+    ifd: {
+      en: 'Federal direct tax (IFD)',
+      fr: 'Impôt fédéral direct (IFD)',
+      de: 'Direkte Bundessteuer (IFD)',
+      it: 'Imposta federale diretta (IFD)',
+    },
+    icc_ifd: {
+      en: 'Both (ICC and IFD)',
+      fr: 'Les deux (ICC et IFD)',
+      de: 'Beide (ICC und IFD)',
+      it: 'Entrambe (ICC e IFD)',
+    },
   },
   'capital.reason': {
-    retirement: { en: 'Retirement', fr: 'Retraite' },
+    retirement: { en: 'Retirement', fr: 'Retraite', de: 'Pensionierung', it: 'Pensionamento' },
     home: {
       en: 'Buying or paying off your own home',
       fr: 'Encouragement à la propriété du logement',
+      de: 'Kauf oder Amortisation von selbstbewohntem Wohneigentum',
+      it: 'Acquisto o ammortamento della tua abitazione',
     },
     self_employment: {
       en: 'Starting out self-employed',
       fr: 'Début d’une activité lucrative indépendante',
+      de: 'Aufnahme einer selbständigen Erwerbstätigkeit',
+      it: 'Avvio di un’attività indipendente',
     },
-    leaving: { en: 'Leaving Switzerland', fr: 'Départ définitif de la Suisse' },
-    other: { en: 'Another reason', fr: 'Autre motif' },
+    leaving: {
+      en: 'Leaving Switzerland',
+      fr: 'Départ définitif de la Suisse',
+      de: 'Wegzug aus der Schweiz',
+      it: 'Partenza dalla Svizzera',
+    },
+    other: {
+      en: 'Another reason',
+      fr: 'Autre motif',
+      de: 'Ein anderer Grund',
+      it: 'Un altro motivo',
+    },
   },
 };
 

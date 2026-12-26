@@ -89,6 +89,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -97,7 +98,12 @@ function zgOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_zg', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${GUIDE} p. 9 (Wegzug aus dem Kanton Zug, Wegzug ins Ausland), p. 24 (unterjährige Steuerpflicht; Zuzug aus einem anderen Kanton)`,
     }),
     'zg.child_under15': {
@@ -106,6 +112,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Under 15 on 31 December',
         fr: 'Moins de 15 ans au 31 décembre',
+        it: 'Meno di 15 anni al 31 dicembre',
         de: 'Am 31. Dezember jünger als 15 Jahre',
       },
       official: 'Eigenbetreuungsabzug (404), Kinderabzug Zusatz (403a)',
@@ -117,6 +124,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'A minor (under 18) on 31 December',
         fr: 'Mineur (moins de 18 ans) au 31 décembre',
+        it: 'Minorenne (meno di 18 anni) al 31 dicembre',
         de: 'Am 31. Dezember minderjährig (unter 18)',
       },
       official: 'Steuerfreier Betrag für jedes minderjährige Kind (673)',
@@ -128,6 +136,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Has the larger share of the care of the children in shared custody',
         fr: 'Assume la plus grande part de la garde des enfants en garde partagée',
+        it: 'Assume la parte maggiore della custodia dei figli in custodia condivisa',
         de: 'Hat den grösseren Anteil an der Betreuung der Kinder in gemeinsamer Obhut',
       },
       official: 'überwiegender Anteil an der tatsächlichen Betreuung',
@@ -139,6 +148,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Net rent of your home in Zug, without service charges',
         fr: 'Loyer net de votre logement à Zoug, sans les charges',
+        it: 'Pigione netta della tua abitazione a Zugo, senza spese accessorie',
         de: 'Wohnungsmiete in Zug ohne Nebenkosten',
       },
       official: 'Mietzinsabzug (407)',
@@ -147,7 +157,7 @@ function zgOwn(taxYear: number): KeyRegistry {
     'zg.church': choice({
       values: ['catholic', 'reformed', 'none'],
       perPerson: true,
-      label: { en: 'Parish', fr: 'Paroisse', de: 'Kirchgemeinde' },
+      label: { en: 'Parish', fr: 'Paroisse', it: 'Parrocchia', de: 'Kirchgemeinde' },
       official: 'Kirchgemeinde',
       source: `${law(y)} § 1 Abs. 1 (p. 1), § 169 Abs. 1 (p. 84); ${TABLE}`,
     }),
@@ -157,6 +167,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Ortsbürger (citizen) of a Zug commune',
         fr: 'Bourgeois (Ortsbürger) d’une commune zougoise',
+        it: 'Patrizio (Ortsbürger) di un comune di Zugo',
         de: 'Ortsbürger einer Zuger Gemeinde',
       },
       official: 'Bürgergemeinde',
@@ -168,6 +179,7 @@ function zgOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderdrittbetreuungskosten',
       },
       official: 'Kinderdrittbetreuungskostenabzug (KDBK)',

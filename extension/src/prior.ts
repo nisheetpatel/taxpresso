@@ -12,7 +12,7 @@ import {
 } from '@taxpresso/intake';
 import type { Fact, Ledger, Owner, Vault, VaultDocument } from '@taxpresso/ledger';
 import { ASSISTANT } from './config.js';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import {
   communeByCode,
   communeByName,
@@ -238,6 +238,8 @@ export interface LastYearView {
 const WHO = {
   en: { A: 'You', B: 'Partner' },
   fr: { A: 'Vous', B: 'Conjoint' },
+  de: { A: 'Du', B: 'Partner/in' },
+  it: { A: 'Tu', B: 'Coniuge' },
 } as const;
 
 /** The main lines of last year's declaration, for the "Last year" card and get_last_year. */
@@ -256,7 +258,7 @@ export function mainLines(lines: readonly PriorLine[], lang: Lang): LastYearView
     const ifd = sum('ifd');
     const line: LastYearLine = {
       code: main.code,
-      label: main.label[lang],
+      label: say(main.label, lang),
       official: main.official,
       person: main.person,
       ...(couple && main.person !== 'household' ? { who: WHO[lang][main.person] } : {}),

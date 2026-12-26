@@ -3,7 +3,7 @@
 // numbers only, plus Claude's instruction in English: the dashboard words each id in the page's
 // language (ui/src/dashboard/i18n-journey.ts), get_status in English (journeyText below).
 import { dayText, type Slot } from '@taxpresso/questionnaire';
-import { SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
+import { asksOnly, SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_DOCUMENTS } from '@taxpresso/rules-ch';
 import { officialLinks, SOURCE_TAX_FACTS } from '@taxpresso/rules-ge';
 import { abroadFacts, abroadHint, ownsPropertyAbroad } from './abroad.js';
@@ -199,11 +199,6 @@ export interface AtSource {
   passed?: true;
   /** Outside Geneva, the canton's short name for the ordinary assessment (NOV, TOU): the chat's. */
   short?: string;
-  /**
-   * Outside Geneva, with a balance: the tax rests on a rough gross salary, without the social and
-   * pension contributions, so the balance leaves too much to pay (or too little to get back).
-   */
-  roughGross?: true;
   /** Outside Geneva, with a balance: church tax is in the tax withheld, and not in the tax. */
   churchLeftOut?: true;
 }
@@ -230,11 +225,6 @@ function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource |
   const withheldCentimes = withheld + credited;
   // Outside Geneva, nothing known yet isn't said as an amount: the facts say what would give it.
   if (!withheldCentimes && how !== 'counts' && sourceTaxLawOf(ws)) return undefined;
-  const roughGross =
-    sourceTaxLawOf(ws) !== undefined &&
-    st.people.some(
-      (p) => p.salaryGross?.from === 'stated' && !ws.ledger.get('plan.net_salary', p.person)?.value,
-    );
   return {
     ...shortName(ws),
     withheldCentimes,
@@ -245,7 +235,6 @@ function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource |
     ...(how === 'counts' && complete && typeof total === 'number'
       ? {
           balanceCentimes: total - withheldCentimes,
-          ...(roughGross ? { roughGross } : {}),
           ...(tou?.assumptions.includes('church_tax_left_out')
             ? { churchLeftOut: true as const }
             : {}),
@@ -617,7 +606,8 @@ export function journey(ws: Workspace): Journey {
             },
           }
         : stopped
-          ? { id: 'tax', status: 'stopped', vars: {} }
+          ? // One more answer and it shows, while the question is still open.
+            { id: 'tax', status: open > 0 && asksOnly(stopped) ? 'asks' : 'stopped', vars: {} }
           : { id: 'tax', status: 'waiting', vars: {} };
   const saveStage: StageView = savings
     ? {
@@ -895,6 +885,8 @@ function stageLine(s: StageView): string {
       return `${chf(s.vars.amount ?? 0)}${apart(s)}`;
     case 'tax.waiting':
       return 'no income figure yet';
+    case 'tax.asks':
+      return 'shows once the open questions are answered';
     case 'tax.stopped':
       return 'not worked out for their situation yet (compute_tax says why)';
     case 'tax.check':
@@ -995,13 +987,10 @@ export function atSourceText(a: AtSource): string {
     a.balanceCentimes < 0
       ? `${chf(-a.balanceCentimes)} comes back to the user`
       : `${chf(a.balanceCentimes)} is left to pay`;
-  const rough = a.roughGross
-    ? ' The real balance is likely better for them: this tax rests on a rough gross salary, without social and pension fund contributions. The salary certificate settles it.'
-    : '';
   const church = a.churchLeftOut
     ? ' The tax withheld can include church tax, and this tax does not: whoever pays church tax has that much more to pay.'
     : '';
-  return `${withheld} It is set against the tax: ${rest}.${rough}${church} Say so with the tax.`;
+  return `${withheld} It is set against the tax: ${rest}.${church} Say so with the tax.`;
 }
 
 /** The user's sentence for the next step, in English (the dashboard says the same in its language). */

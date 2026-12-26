@@ -273,9 +273,8 @@ describe('a Zurich return', () => {
     expect(est.items.find((i) => i.code === '260')?.label).toBe(
       'Beiträge an die 3. Säule a, Person 1',
     );
-    // Views with English and French content only show English on a German page.
     expect(s.finalCheck.know.find((i) => i.kind === 'official_pdf')?.detail).toMatch(
-      /Geneva declarations only/,
+      /Taxpresso prüft nur Genfer Steuererklärungen/,
     );
     // Asked for a language Taxpresso doesn't have, the page gets the configured one.
     const res = await createApi(ws)({

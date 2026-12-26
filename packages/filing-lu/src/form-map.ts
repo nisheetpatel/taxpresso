@@ -37,7 +37,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const LU_PAGE_IDS = ['B', 'WV', 'L', 'S2', 'S3', 'S4', 'EB'] as const;
 export type LuPageId = (typeof LU_PAGE_IDS)[number];
@@ -53,7 +53,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -471,6 +471,8 @@ function page2(y: number): FormRubric<LuPageId>[] {
 const CATCH_UP = {
   en: ' (its box davon Einkauf is for a catch-up payment, which Taxpresso does not prepare)',
   fr: ' (sa case davon Einkauf est pour un rachat, que Taxpresso ne prépare pas)',
+  de: ' (sein Feld davon Einkauf ist für den Einkauf von Beitragslücken, den Taxpresso nicht vorbereitet)',
+  it: ' (la sua casella davon Einkauf è per un riscatto retroattivo, che Taxpresso non prepara)',
 };
 
 function page3(y: number): FormRubric<LuPageId>[] {
@@ -1229,6 +1231,7 @@ const rubrics = (y: number): FormRubric<LuPageId>[] => [
 export const LU_FORM_NOTE: Text = {
   en: 'The Ziffern and German terms come from the 2026 Lucerne forms as the 2026 guide prints them in its example (lu-2026-guide-wegleitung p. 13 to 19), and from the 2025 Ergänzungsblatt, as the 2026 one is not published yet. The blank 2026 forms are not published either, so check each line on the form you get in 2027.',
   fr: 'Les Ziffern et les termes allemands viennent des formulaires lucernois 2026 tels que les imprime l’exemple du guide 2026 (lu-2026-guide-wegleitung p. 13 à 19), et de l’Ergänzungsblatt 2025, celui de 2026 n’étant pas encore publié. Les formulaires 2026 vierges ne sont pas publiés non plus : vérifiez donc chaque ligne sur celui que vous recevrez en 2027.',
+  it: 'Le cifre (Ziffern) e i termini tedeschi provengono dai moduli lucernesi 2026, come li stampa l’esempio della guida 2026 (lu-2026-guide-wegleitung p. 13 a 19), e dall’Ergänzungsblatt 2025, poiché quello del 2026 non è ancora pubblicato. Nemmeno i moduli 2026 in bianco sono pubblicati: controlla quindi ogni riga sul modulo che riceverai nel 2027.',
   de: 'Die Ziffern und Begriffe stammen aus den Luzerner Formularen 2026, wie sie das Beispiel der Wegleitung 2026 abdruckt (lu-2026-guide-wegleitung S. 13 bis 19), und aus dem Ergänzungsblatt 2025, da jenes für 2026 noch nicht veröffentlicht ist. Die leeren Formulare 2026 sind ebenfalls noch nicht veröffentlicht: Prüfe also jede Zeile auf dem Formular, das du 2027 erhältst.',
 };
 

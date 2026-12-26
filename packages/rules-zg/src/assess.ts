@@ -20,6 +20,11 @@ import {
   forDaysTax,
   yearRateLine,
   type PartYearRun,
+  text as t,
+  decimals,
+  type TextLang,
+  say,
+  inEach,
 } from '@taxpresso/rules-ch';
 import { communeByName, type ZgCommune } from './communes.js';
 import {
@@ -57,14 +62,13 @@ import { ZG_PART_YEAR } from './part-year.js';
 
 export class ZgInputError extends Error {}
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const GUIDE = 'zg-2025-guide-wegleitung';
 
 /** Hundredths of a percent as a percentage: 5211 -> "52.11 %", "52,11 %". */
-export const pc = (hundredths: number, lang: 'en' | 'fr') => {
+export const pc = (hundredths: number, lang: TextLang) => {
   const s = String(hundredths / 100);
-  return `${lang === 'fr' ? s.replace('.', ',') : s}${NB}%`;
+  return `${decimals(s, lang)}${NB}%`;
 };
 
 /**
@@ -113,7 +117,7 @@ function asItem(item: Item | ItemAmount, wealth: boolean): Item {
     person: item.person,
     amount: item.amount,
     label: r.label,
-    how: t('As given.', 'Tel que donné.'),
+    how: t('As given.', 'Tel que donné.', 'Wie angegeben.', 'Come indicato.'),
     sources: [r.source],
   };
 }
@@ -164,11 +168,21 @@ export function communeRef(taxYear: ZgTaxYear, name: string): CommuneRef {
 
 const CHURCH: Record<string, Text & { de: string }> = {
   catholic: {
-    ...t('Roman Catholic parish', 'paroisse catholique romaine'),
+    ...t(
+      'Roman Catholic parish',
+      'paroisse catholique romaine',
+      'Römisch-katholische Kirchgemeinde',
+      'parrocchia cattolica romana',
+    ),
     de: 'Katholische Kirchgemeinde',
   },
   reformed: {
-    ...t('Evangelical Reformed parish', 'paroisse évangélique réformée'),
+    ...t(
+      'Evangelical Reformed parish',
+      'paroisse évangélique réformée',
+      'Evangelisch-reformierte Kirchgemeinde',
+      'parrocchia evangelica riformata',
+    ),
     de: 'Evangelisch-reformierte Kirchgemeinde',
   },
 };
@@ -194,10 +208,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(...incomeLines)
     .line(
       s.gross,
-      { ...t('Total income', 'Total des revenus'), de: 'Total Einkünfte (190, 285)' },
+      {
+        ...t('Total income', 'Total des revenus', 'Total der Einkünfte', 'Totale dei redditi'),
+        de: 'Total Einkünfte (190, 285)',
+      },
       t(
         `The ${incomeLines.length} income line${incomeLines.length === 1 ? '' : 's'} added up: ${chf(s.gross)}.`,
         `Lignes de revenu additionnées (${incomeLines.length})${NB}: ${chf(s.gross)}.`,
+        `Zusammengezählt (${incomeLines.length} Einkommenszeile${incomeLines.length === 1 ? '' : 'n'}): ${chf(s.gross)}.`,
+        `Somma di ${incomeLines.length} rig${incomeLines.length === 1 ? 'a' : 'he'} di reddito: ${chf(s.gross)}.`,
       ),
     );
   const deductionsTotal = -sum(deductionLines);
@@ -206,10 +225,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(...deductionLines)
     .line(
       deductionsTotal,
-      { ...t('Total deductions', 'Total des déductions'), de: 'Total Abzüge (280, 286)' },
+      {
+        ...t('Total deductions', 'Total des déductions', 'Total der Abzüge', 'Totale deduzioni'),
+        de: 'Total Abzüge (280, 286)',
+      },
       t(
         `The deductions 201 to 260 added up: ${chf(deductionsTotal)}.`,
         `Les déductions 201 à 260 additionnées${NB}: ${chf(deductionsTotal)}.`,
+        `Die Abzüge 201 bis 260 zusammengezählt: ${chf(deductionsTotal)}.`,
+        `Le deduzioni da 201 a 260 sommate: ${chf(deductionsTotal)}.`,
       ),
     );
   const subtotal = new Trace()
@@ -217,10 +241,12 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(grossIncome, totalDeductions)
     .line(
       s.subtotal,
-      { ...t('Subtotal', 'Sous-total'), de: 'Zwischentotal (287)' },
+      { ...t('Subtotal', 'Sous-total', 'Zwischentotal', 'Subtotale'), de: 'Zwischentotal (287)' },
       t(
         `${chf(s.gross)} less ${chf(deductionsTotal)}: ${chf(s.subtotal)}.`,
         `${chf(s.gross)} moins ${chf(deductionsTotal)}${NB}: ${chf(s.subtotal)}.`,
+        `${chf(s.gross)} minus ${chf(deductionsTotal)}: ${chf(s.subtotal)}.`,
+        `${chf(s.gross)} meno ${chf(deductionsTotal)}: ${chf(s.subtotal)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -228,10 +254,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(subtotal, ...furtherLines)
     .line(
       s.net,
-      { ...t('Net income', 'Revenu net'), de: 'Reineinkommen (299)' },
+      {
+        ...t('Net income', 'Revenu net', 'Nettoeinkommen', 'Reddito netto'),
+        de: 'Reineinkommen (299)',
+      },
       t(
         `${chf(s.subtotal)} less illness costs and donations (${chf(-sum(furtherLines))}): ${chf(s.net)}.`,
         `${chf(s.subtotal)} moins frais de maladie et dons (${chf(-sum(furtherLines))})${NB}: ${chf(s.net)}.`,
+        `${chf(s.subtotal)} minus Krankheitskosten und Spenden (${chf(-sum(furtherLines))}): ${chf(s.net)}.`,
+        `${chf(s.subtotal)} meno spese di malattia e donazioni (${chf(-sum(furtherLines))}): ${chf(s.net)}.`,
       ),
     );
   const trTaxable = new Trace()
@@ -241,10 +272,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
   const taxable = francs(s.beforeRounding);
   const taxableIncome = trTaxable.line(
     taxable,
-    { ...t('Taxable income', 'Revenu imposable'), de: 'Steuerbares Einkommen (490)' },
+    {
+      ...t('Taxable income', 'Revenu imposable', 'Steuerbares Einkommen', 'Reddito imponibile'),
+      de: 'Steuerbares Einkommen (490)',
+    },
     t(
       `${chf(s.net)} less the social deductions (${chf(-sum(socialLines))}), in whole francs, never below zero: ${chf(taxable)}.`,
       `${chf(s.net)} moins les déductions sociales (${chf(-sum(socialLines))}), en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+      `${chf(s.net)} minus die Sozialabzüge (${chf(-sum(socialLines))}), in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+      `${chf(s.net)} meno le deduzioni sociali (${chf(-sum(socialLines))}), in franchi interi, mai sotto zero: ${chf(taxable)}.`,
     ),
   );
 
@@ -259,10 +295,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(...assets)
     .line(
       w.gross,
-      { ...t('Total wealth', 'Total de la fortune'), de: 'Total der Vermögenswerte (630)' },
+      {
+        ...t('Total wealth', 'Total de la fortune', 'Total Vermögen', 'Totale della sostanza'),
+        de: 'Total der Vermögenswerte (630)',
+      },
       t(
         `The ${assets.length} asset${assets.length === 1 ? '' : 's'} added up: ${chf(w.gross)}.`,
         `Eléments de fortune additionnés (${assets.length})${NB}: ${chf(w.gross)}.`,
+        `Zusammengezählt (${assets.length} Vermögenswert${assets.length === 1 ? '' : 'e'}): ${chf(w.gross)}.`,
+        `Somma di ${assets.length} element${assets.length === 1 ? 'o' : 'i'} della sostanza: ${chf(w.gross)}.`,
       ),
     );
   const netWealth = new Trace()
@@ -270,10 +311,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .from(grossWealth, ...debts)
     .line(
       w.net,
-      { ...t('Net wealth', 'Fortune nette'), de: 'Reinvermögen (660)' },
+      {
+        ...t('Net wealth', 'Fortune nette', 'Nettovermögen', 'Sostanza netta'),
+        de: 'Reinvermögen (660)',
+      },
       t(
         `Total wealth less the debts (${chf(-sum(debts))}): ${chf(w.net)}.`,
         `Total de la fortune moins les dettes (${chf(-sum(debts))})${NB}: ${chf(w.net)}.`,
+        `Total des Vermögens minus Schulden (${chf(-sum(debts))}): ${chf(w.net)}.`,
+        `Totale della sostanza meno i debiti (${chf(-sum(debts))}): ${chf(w.net)}.`,
       ),
     );
   const trWealth = new Trace()
@@ -283,10 +329,15 @@ export function assess(input: ZgAssessInput): ZgIccResult {
   const taxableWealthAmount = francs(w.beforeRounding);
   const taxableWealth = trWealth.line(
     taxableWealthAmount,
-    { ...t('Taxable wealth', 'Fortune imposable'), de: 'Steuerbares Gesamtvermögen (690)' },
+    {
+      ...t('Taxable wealth', 'Fortune imposable', 'Steuerbares Vermögen', 'Sostanza imponibile'),
+      de: 'Steuerbares Gesamtvermögen (690)',
+    },
     t(
       `${chf(w.net)} less the tax-free amounts (${chf(-sum(allowances))}), in whole francs, never below zero: ${chf(taxableWealthAmount)}.`,
       `${chf(w.net)} moins les montants exonérés (${chf(-sum(allowances))}), en francs entiers, jamais négatif${NB}: ${chf(taxableWealthAmount)}.`,
+      `${chf(w.net)} minus die steuerfreien Beträge (${chf(-sum(allowances))}), in ganzen Franken, nie unter null: ${chf(taxableWealthAmount)}.`,
+      `${chf(w.net)} meno gli importi esenti (${chf(-sum(allowances))}), in franchi interi, mai sotto zero: ${chf(taxableWealthAmount)}.`,
     ),
   );
 
@@ -302,10 +353,22 @@ export function assess(input: ZgAssessInput): ZgIccResult {
       ? t(
           'Mehrpersonentarif (married couples, single parents)',
           'Mehrpersonentarif (couples mariés, familles monoparentales)',
+          'Mehrpersonentarif (Ehepaare, Einelternfamilien)',
+          'tariffa per più persone (Mehrpersonentarif: coppie sposate, famiglie monoparentali)',
         )
-      : t('Grundtarif (single)', 'Grundtarif (personnes seules)');
+      : t(
+          'Grundtarif (single)',
+          'Grundtarif (personnes seules)',
+          'Grundtarif (Alleinstehende)',
+          'tariffa di base (Grundtarif: persone sole)',
+        );
   const incomeLabel = {
-    ...t('Simple tax on income (100 %)', 'Impôt simple sur le revenu (100 %)'),
+    ...t(
+      'Simple tax on income (100 %)',
+      'Impôt simple sur le revenu (100 %)',
+      'Einfache Steuer auf dem Einkommen (100 %)',
+      'Imposta semplice sul reddito (100 %)',
+    ),
     de: 'Einfache Steuer vom Einkommen',
   };
   const ofTariff = simpleTax(scale, tariffIncome);
@@ -337,6 +400,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
         t(
           `${chf(tariffIncome)}, the taxable income in whole CHF 100, by the ${tariffName.en}, bracket by bracket, to the centime: ${chf(ofTariff)}.`,
           `${chf(tariffIncome)}, le revenu imposable par CHF 100 entiers, selon le ${tariffName.fr}, tranche par tranche, au centime${NB}: ${chf(ofTariff)}.`,
+          `${chf(tariffIncome)}, das steuerbare Einkommen in ganzen CHF 100, nach dem ${tariffName.de}, Stufe für Stufe, auf den Rappen: ${chf(ofTariff)}.`,
+          `${chf(tariffIncome)}, il reddito imponibile in CHF 100 interi, secondo la ${tariffName.it}, scaglione per scaglione, al centesimo: ${chf(ofTariff)}.`,
         ),
       );
   const simpleIncomeAmount = simpleIncome.amount;
@@ -348,16 +413,23 @@ export function assess(input: ZgAssessInput): ZgIccResult {
   // For part of a year, the tax for its days only (StG § 48 Abs. 3).
   const simpleWealthAmount = run ? forDaysTax(wealthYear, 1, run.py, 1, 'near') : wealthYear;
   if (run) trW.src(ZG_PART_YEAR.sources.wealth);
-  const days = run ? daysText(run.py) : t('', '');
+  const days = run ? daysText(run.py) : t('', '', '', '');
   const simpleWealth = trW.line(
     simpleWealthAmount,
     {
-      ...t('Simple tax on wealth (100 %)', 'Impôt simple sur la fortune (100 %)'),
+      ...t(
+        'Simple tax on wealth (100 %)',
+        'Impôt simple sur la fortune (100 %)',
+        'Einfache Steuer auf dem Vermögen (100 %)',
+        'Imposta semplice sulla sostanza (100 %)',
+      ),
       de: 'Einfache Steuer vom Vermögen',
     },
     t(
       `${chf(tariffWealth)}, the taxable wealth in whole CHF 1,000, by the wealth tariff, bracket by bracket${days.en}, to the centime: ${chf(simpleWealthAmount)}.`,
       `${chf(tariffWealth)}, la fortune imposable par CHF 1’000 entiers, selon le barème de la fortune, tranche par tranche${days.fr}, au centime${NB}: ${chf(simpleWealthAmount)}.`,
+      `${chf(tariffWealth)}, das steuerbare Vermögen in ganzen CHF 1’000, nach dem Vermögenstarif, Stufe für Stufe${days.de}, auf den Rappen: ${chf(simpleWealthAmount)}.`,
+      `${chf(tariffWealth)}, la sostanza imponibile in CHF 1’000 interi, secondo la tariffa della sostanza, scaglione per scaglione${days.it}, al centesimo: ${chf(simpleWealthAmount)}.`,
     ),
   );
   const simpleAmount = simpleIncomeAmount + simpleWealthAmount;
@@ -366,10 +438,20 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     .src(simpleTaxRule(y).source)
     .line(
       simpleAmount,
-      { ...t('Simple tax (100 %)', 'Impôt simple (100 %)'), de: 'Einfache Steuer' },
+      {
+        ...t(
+          'Simple tax (100 %)',
+          'Impôt simple (100 %)',
+          'Einfache Steuer (100 %)',
+          'Imposta semplice (100 %)',
+        ),
+        de: 'Einfache Steuer',
+      },
       t(
         `Income ${chf(simpleIncomeAmount)} + wealth ${chf(simpleWealthAmount)}: ${chf(simpleAmount)}.`,
         `Revenu ${chf(simpleIncomeAmount)} + fortune ${chf(simpleWealthAmount)}${NB}: ${chf(simpleAmount)}.`,
+        `Einkommen ${chf(simpleIncomeAmount)} + Vermögen ${chf(simpleWealthAmount)}: ${chf(simpleAmount)}.`,
+        `Reddito ${chf(simpleIncomeAmount)} + sostanza ${chf(simpleWealthAmount)}: ${chf(simpleAmount)}.`,
       ),
     );
 
@@ -390,6 +472,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
       t(
         `${chf(simpleAmount)} x ${pc(r, 'en')}${half ? ', half of it' : ''}, to 5 centimes: ${chf(amount)}.`,
         `${chf(simpleAmount)} x ${pc(r, 'fr')}${half ? ', la moitié' : ''}, à 5 centimes près${NB}: ${chf(amount)}.`,
+        `${chf(simpleAmount)} x ${pc(r, 'de')}${half ? ', die Hälfte davon' : ''}, auf 5 Rappen: ${chf(amount)}.`,
+        `${chf(simpleAmount)} x ${pc(r, 'it')}${half ? ', la metà' : ''}, a 5 centesimi: ${chf(amount)}.`,
       ),
     );
   };
@@ -397,6 +481,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     ...t(
       `Cantonal tax (Kantonssteuer, ${pc(P.canton.value, 'en')})`,
       `Impôt cantonal (Kantonssteuer, ${pc(P.canton.value, 'fr')})`,
+      `Kantonssteuer (${pc(P.canton.value, 'de')})`,
+      `Imposta cantonale (Kantonssteuer, ${pc(P.canton.value, 'it')})`,
     ),
     de: `Kantonssteuer (${pc(P.canton.value, 'en')})`,
   });
@@ -404,6 +490,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
     ...t(
       `Communal tax, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'en')})`,
       `Impôt communal, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'fr')})`,
+      `Gemeindesteuer, ${C.name} (${pc(C.rate, 'de')})`,
+      `Imposta comunale, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'it')})`,
     ),
     de: `Gemeindesteuer ${C.name} (${pc(C.rate, 'en')})`,
   });
@@ -421,6 +509,12 @@ export function assess(input: ZgAssessInput): ZgIccResult {
       };
     });
     const amount = parts.reduce((x, q) => x + q.line.amount, 0);
+    const together = t(
+      `Together: ${chf(amount)}.`,
+      `Ensemble${NB}: ${chf(amount)}.`,
+      `Zusammen: ${chf(amount)}.`,
+      `Insieme: ${chf(amount)}.`,
+    );
     const parishes = parts.map((q) => `${q.name.en} ${pc(q.p.rate, 'en')}`).join(', ');
     const parishesFr = parts.map((q) => `${q.name.fr} ${pc(q.p.rate, 'fr')}`).join(', ');
     const parishesDe = parts.map((q) => `${q.name.de} ${pc(q.p.rate, 'en')}`).join(', ');
@@ -433,14 +527,16 @@ export function assess(input: ZgAssessInput): ZgIccResult {
           ...t(
             `Church tax (Kirchensteuer, ${parishes})`,
             `Impôt ecclésiastique (Kirchensteuer, ${parishesFr})`,
+            `Kirchensteuer (${parishes})`,
+            `Imposta di culto (Kirchensteuer, ${parishes})`,
           ),
           de: `Kirchensteuer (${parishesDe})`,
         },
-        t(
-          parts.map((q) => q.line.how.en).join(' ') +
-            (parts.length > 1 ? ` Together: ${chf(amount)}.` : ''),
-          parts.map((q) => q.line.how.fr).join(' ') +
-            (parts.length > 1 ? ` Ensemble${NB}: ${chf(amount)}.` : ''),
+        inEach((l) =>
+          [
+            ...parts.map((q) => say(q.line.how, l)),
+            ...(parts.length > 1 ? [say(together, l)] : []),
+          ].join(' '),
         ),
       );
   }
@@ -455,6 +551,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
         ...t(
           `Bürgergemeinde tax, ${B.name} (Bürgersteuer, ${pc(input.citizens.rate, 'en')})`,
           `Impôt de la bourgeoisie, ${B.name} (Bürgersteuer, ${pc(input.citizens.rate, 'fr')})`,
+          `Bürgersteuer der Bürgergemeinde ${B.name} (${pc(input.citizens.rate, 'de')})`,
+          `Imposta patriziale, ${B.name} (Bürgersteuer, ${pc(input.citizens.rate, 'it')})`,
         ),
         de: `Bürgersteuer ${B.name} (${pc(input.citizens.rate, 'en')})`,
       },
@@ -465,9 +563,25 @@ export function assess(input: ZgAssessInput): ZgIccResult {
   const totalAmount =
     cantonal.amount + communal.amount + (church?.amount ?? 0) + (citizens?.amount ?? 0);
   const extras = [
-    ...(church ? [t(`church ${chf(church.amount)}`, `ecclésiastique ${chf(church.amount)}`)] : []),
+    ...(church
+      ? [
+          t(
+            `church ${chf(church.amount)}`,
+            `ecclésiastique ${chf(church.amount)}`,
+            `Kirche ${chf(church.amount)}`,
+            `di culto ${chf(church.amount)}`,
+          ),
+        ]
+      : []),
     ...(citizens
-      ? [t(`Bürgergemeinde ${chf(citizens.amount)}`, `bourgeoisie ${chf(citizens.amount)}`)]
+      ? [
+          t(
+            `Bürgergemeinde ${chf(citizens.amount)}`,
+            `bourgeoisie ${chf(citizens.amount)}`,
+            `Bürgergemeinde ${chf(citizens.amount)}`,
+            `patriziato ${chf(citizens.amount)}`,
+          ),
+        ]
       : []),
   ];
   const total = new Trace()
@@ -480,16 +594,25 @@ export function assess(input: ZgAssessInput): ZgIccResult {
             ...t(
               'Cantonal, communal and other local taxes',
               'Impôts cantonal, communal et autres impôts locaux',
+              'Kantons-, Gemeinde- und übrige lokale Steuern',
+              'Imposte cantonali, comunali e altre imposte locali',
             ),
             de: `Kantons- und Gemeindesteuern${church ? ', Kirchensteuer' : ''}${citizens ? ', Bürgersteuer' : ''}`,
           }
         : {
-            ...t('Cantonal and communal tax', 'Impôt cantonal et communal'),
+            ...t(
+              'Cantonal and communal tax',
+              'Impôt cantonal et communal',
+              'Kantons- und Gemeindesteuer',
+              'Imposta cantonale e comunale',
+            ),
             de: 'Kantons- und Gemeindesteuern',
           },
       t(
         `Cantonal ${chf(cantonal.amount)} + communal ${chf(communal.amount)}${extras.map((e) => ` + ${e.en}`).join('')}: ${chf(totalAmount)}.`,
         `Cantonal ${chf(cantonal.amount)} + communal ${chf(communal.amount)}${extras.map((e) => ` + ${e.fr}`).join('')}${NB}: ${chf(totalAmount)}.`,
+        `Kanton ${chf(cantonal.amount)} + Gemeinde ${chf(communal.amount)}${extras.map((e) => ` + ${e.de}`).join('')}: ${chf(totalAmount)}.`,
+        `Cantonale ${chf(cantonal.amount)} + comunale ${chf(communal.amount)}${extras.map((e) => ` + ${e.it}`).join('')}: ${chf(totalAmount)}.`,
       ),
     );
 

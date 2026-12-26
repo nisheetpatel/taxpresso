@@ -32,7 +32,7 @@ const w = (code: string, part: WealthItemInput['part'], francs: number): WealthI
   taxes: part === 'wealth' || part === 'wealth_deduction' ? ['icc'] : ['icc', 'ifd'],
   estimate: false,
   complete: true,
-  label: { en: code, fr: code },
+  label: { en: code, fr: code, de: code, it: code },
   source: 'ge-2025-declaration-specimen p. 19',
 });
 
@@ -113,7 +113,7 @@ describe('annexe D for a property in Geneva', () => {
       abroad: {
         owner: 'household',
         use: 'own_use',
-        country: { en: 'France', fr: 'France' },
+        country: { en: 'France', fr: 'France', de: 'France', it: 'France' },
         france: true,
         value: v(297_760),
         valueBasis: 'purchase_price',

@@ -365,8 +365,8 @@ describe('the totals of the Bund column', () => {
     code,
     person,
     amount: chf(francs),
-    label: { en: code, fr: code },
-    how: { en: '', fr: '' },
+    label: { en: code, fr: code, de: code, it: code },
+    how: { en: '', fr: '', de: '', it: '' },
     sources: [],
   });
 

@@ -10,7 +10,17 @@
 // left is the normal state tax on income, which the canton levies at its multiplier and the commune
 // at its Steuerfuss. The wealth tariff gives the state tax on wealth, which the commune levies at the
 // same Steuerfuss. The Roman Catholic church, when asked for, levies its rate on the state tax.
-import { chf, roundTo, Trace, type Cited, daysText, type PartYearRun } from '@taxpresso/rules-ch';
+import {
+  chf,
+  roundTo,
+  Trace,
+  type Cited,
+  daysText,
+  type PartYearRun,
+  text as t,
+  decimals,
+  type TextLang,
+} from '@taxpresso/rules-ch';
 import { communeByName, type BlCommune } from './communes.js';
 import {
   childRule,
@@ -52,19 +62,18 @@ export class BlUnsupported extends Error {
   }
 }
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const LAW = 'bl-na-steuergesetz-331';
 
 /** Hundredths of a percent as a percentage: 5850 -> "58.5 %", "58,5 %". */
-export const pc = (hundredths: number, lang: 'en' | 'fr') => {
+export const pc = (hundredths: number, lang: TextLang) => {
   const s = String(hundredths / 100);
-  return `${lang === 'fr' ? s.replace('.', ',') : s}${NB}%`;
+  return `${decimals(s, lang)}${NB}%`;
 };
 /** A rate (a fraction) to six decimals of a percent, as the canton shows it: "7.545565 %". */
-export const rateText = (rate: number, lang: 'en' | 'fr') => {
+export const rateText = (rate: number, lang: TextLang) => {
   const s = (rate * 100).toFixed(6);
-  return `${lang === 'fr' ? s.replace('.', ',') : s}${NB}%`;
+  return `${decimals(s, lang)}${NB}%`;
 };
 /** 16716 -> "16’716". */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '’');
@@ -99,7 +108,7 @@ function asItem(item: Item | ItemAmount, wealth: boolean): Item {
     person: item.person,
     amount: item.amount,
     label: r.label,
-    how: t('As given.', 'Tel que donné.'),
+    how: t('As given.', 'Tel que donné.', 'Wie angegeben.', 'Come indicato.'),
     sources: [r.source],
   };
 }
@@ -160,10 +169,15 @@ export function assess(input: BlAssessInput): BlIccResult {
     .from(...incomeLines)
     .line(
       s.gross,
-      { ...t('Total income', 'Total des revenus'), de: 'Total der Einkünfte (499)' },
+      {
+        ...t('Total income', 'Total des revenus', 'Total der Einkünfte', 'Totale dei redditi'),
+        de: 'Total der Einkünfte (499)',
+      },
       t(
         `The ${incomeLines.length} income line${incomeLines.length === 1 ? '' : 's'} added up: ${chf(s.gross)}.`,
         `Lignes de revenu additionnées (${incomeLines.length})${NB}: ${chf(s.gross)}.`,
+        `Zusammengezählt (${incomeLines.length} Einkommenszeile${incomeLines.length === 1 ? '' : 'n'}): ${chf(s.gross)}.`,
+        `Somma di ${incomeLines.length} rig${incomeLines.length === 1 ? 'a' : 'he'} di reddito: ${chf(s.gross)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -174,10 +188,14 @@ export function assess(input: BlAssessInput): BlIccResult {
       t(
         'Income after the deductions, before the social deductions',
         'Revenu après les déductions, avant les déductions sociales',
+        'Einkommen nach den Abzügen, vor den Sozialabzügen',
+        'Reddito dopo le deduzioni, prima delle deduzioni sociali',
       ),
       t(
         `Total income less the deductions 500 to 738 (${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
         `Total des revenus moins les déductions 500 à 738 (${chf(-sum(deductionLines))})${NB}: ${chf(s.net)}.`,
+        `Total der Einkünfte minus die Abzüge 500 bis 738 (${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
+        `Totale dei redditi meno le deduzioni da 500 a 738 (${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
       ),
     );
   const deductionsTotal = -(sum(deductionLines) + sum(socialLines));
@@ -186,10 +204,15 @@ export function assess(input: BlAssessInput): BlIccResult {
     .from(...deductionLines, ...socialLines)
     .line(
       deductionsTotal,
-      { ...t('Total deductions', 'Total des déductions'), de: 'Total der Abzüge (789)' },
+      {
+        ...t('Total deductions', 'Total des déductions', 'Total der Abzüge', 'Totale deduzioni'),
+        de: 'Total der Abzüge (789)',
+      },
       t(
         `The deductions 500 to 771 added up: ${chf(deductionsTotal)}.`,
         `Les déductions 500 à 771 additionnées${NB}: ${chf(deductionsTotal)}.`,
+        `Die Abzüge 500 bis 771 zusammengezählt: ${chf(deductionsTotal)}.`,
+        `Le deduzioni da 500 a 771 sommate: ${chf(deductionsTotal)}.`,
       ),
     );
   const trTaxable = new Trace()
@@ -199,10 +222,15 @@ export function assess(input: BlAssessInput): BlIccResult {
   const taxable = francs(s.beforeRounding);
   const taxableIncome = trTaxable.line(
     taxable,
-    { ...t('Taxable income', 'Revenu imposable'), de: 'Steuerbares Einkommen (790)' },
+    {
+      ...t('Taxable income', 'Revenu imposable', 'Steuerbares Einkommen', 'Reddito imponibile'),
+      de: 'Steuerbares Einkommen (790)',
+    },
     t(
       `${chf(s.gross)} less ${chf(deductionsTotal)}, in whole francs, never below zero: ${chf(taxable)}.`,
       `${chf(s.gross)} moins ${chf(deductionsTotal)}, en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+      `${chf(s.gross)} minus ${chf(deductionsTotal)}, in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+      `${chf(s.gross)} meno ${chf(deductionsTotal)}, in franchi interi, mai sotto zero: ${chf(taxable)}.`,
     ),
   );
 
@@ -219,17 +247,31 @@ export function assess(input: BlAssessInput): BlIccResult {
     ? t(
         `the taxable income of a full year (${chf(rated.amount)})`,
         `du revenu imposable d’une année entière (${chf(rated.amount)})`,
+        `des steuerbaren Einkommens eines ganzen Jahres (${chf(rated.amount)})`,
+        `del reddito imponibile di un anno intero (${chf(rated.amount)})`,
       )
-    : t('the taxable income', 'du revenu imposable');
+    : t(
+        'the taxable income',
+        'du revenu imposable',
+        'das steuerbare Einkommen',
+        'al reddito imponibile',
+      );
   trRate.p(formula);
   if (input.splitting) trRate.p(splittingRule(y));
   const rateIncome = trRate.line(
     tariff.rateIncome * 100,
-    t('Income that sets the rate', 'Revenu déterminant le taux'),
+    t(
+      'Income that sets the rate',
+      'Revenu déterminant le taux',
+      'Satzbestimmendes Einkommen',
+      'Reddito determinante per l’aliquota',
+    ),
     input.splitting
       ? t(
           `Vollsplitting (married couple or single parent): half ${ratedText.en}, rounded down to the franc: ${chf(tariff.rateIncome * 100)}.`,
           `Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié ${ratedText.fr}, arrondie au franc inférieur${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          `Vollsplitting (Ehepaar oder Einelternfamilie): die Hälfte ${ratedText.de}, auf den Franken abgerundet: ${chf(tariff.rateIncome * 100)}.`,
+          `Vollsplitting (coppia sposata o famiglia monoparentale): la metà ${ratedText.it}, arrotondata al franco inferiore: ${chf(tariff.rateIncome * 100)}.`,
         )
       : t(
           run
@@ -238,6 +280,12 @@ export function assess(input: BlAssessInput): BlIccResult {
           run
             ? `Le revenu imposable d’une année entière${NB}: ${chf(tariff.rateIncome * 100)}.`
             : `Le revenu imposable lui-même${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          run
+            ? `Das steuerbare Einkommen eines ganzen Jahres: ${chf(tariff.rateIncome * 100)}.`
+            : `Das steuerbare Einkommen selbst: ${chf(tariff.rateIncome * 100)}.`,
+          run
+            ? `Il reddito imponibile di un anno intero: ${chf(tariff.rateIncome * 100)}.`
+            : `Il reddito imponibile stesso: ${chf(tariff.rateIncome * 100)}.`,
         ),
   );
   const trTariff = new Trace().from(rateIncome, taxableIncome);
@@ -245,22 +293,33 @@ export function assess(input: BlAssessInput): BlIccResult {
   const incomeTariffTaxLine = trTariff.line(
     tariff.tax,
     {
-      ...t('Income tax by the tariff', 'Impôt sur le revenu selon le tarif'),
+      ...t(
+        'Income tax by the tariff',
+        'Impôt sur le revenu selon le tarif',
+        'Einkommenssteuer nach Tarif',
+        'Imposta sul reddito secondo la tariffa',
+      ),
       de: 'Steuerbetrag (Einheitstarif)',
     },
     tariff.tax === 0
       ? t(
           `Taxable income under CHF ${thousands(f.min)} (Steuerfreigrenze): no income tax.`,
           `Revenu imposable inférieur à CHF ${thousands(f.min)} (Steuerfreigrenze)${NB}: pas d’impôt sur le revenu.`,
+          `Steuerbares Einkommen unter CHF ${thousands(f.min)} (Steuerfreigrenze): keine Einkommenssteuer.`,
+          `Reddito imponibile inferiore a CHF ${thousands(f.min)} (Steuerfreigrenze): nessuna imposta sul reddito.`,
         )
       : tariff.atMinimumRate
         ? t(
             `${chf(taxable)} at the minimum rate (Minimalsteuersatz) ${rateText(tariff.rate, 'en')}, to 5 centimes: ${chf(tariff.tax)}.`,
             `${chf(taxable)} au taux minimal (Minimalsteuersatz) ${rateText(tariff.rate, 'fr')}, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+            `${chf(taxable)} zum Minimalsteuersatz ${rateText(tariff.rate, 'de')}, auf 5 Rappen: ${chf(tariff.tax)}.`,
+            `${chf(taxable)} all’aliquota minima (Minimalsteuersatz) ${rateText(tariff.rate, 'it')}, a 5 centesimi: ${chf(tariff.tax)}.`,
           )
         : t(
             `The tariff’s formula at ${chf(tariff.rateIncome * 100)} gives a rate of ${rateText(tariff.rate, 'en')}; ${chf(taxable)} at that rate, to 5 centimes: ${chf(tariff.tax)}.`,
             `La formule du tarif à ${chf(tariff.rateIncome * 100)} donne un taux de ${rateText(tariff.rate, 'fr')}${NB}; ${chf(taxable)} à ce taux, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+            `Die Formel des Tarifs bei ${chf(tariff.rateIncome * 100)} ergibt einen Satz von ${rateText(tariff.rate, 'de')}; ${chf(taxable)} zu diesem Satz, auf 5 Rappen: ${chf(tariff.tax)}.`,
+            `La formula della tariffa a ${chf(tariff.rateIncome * 100)} dà un’aliquota di ${rateText(tariff.rate, 'it')}; ${chf(taxable)} a questa aliquota, a 5 centesimi: ${chf(tariff.tax)}.`,
           ),
   );
 
@@ -273,13 +332,23 @@ export function assess(input: BlAssessInput): BlIccResult {
   const reduction = Math.min(reductionFull, tariff.tax);
   const childReduction = trChild.line(
     reduction ? -reduction : 0,
-    { ...t('Child reduction', 'Réduction pour enfants'), de: 'Kinderabzug vom Steuerbetrag' },
+    {
+      ...t('Child reduction', 'Réduction pour enfants', 'Kinderermässigung', 'Riduzione per figli'),
+      de: 'Kinderabzug vom Steuerbetrag',
+    },
     input.children
       ? t(
           `${input.children} x ${chf(perChild)} = ${chf(reductionFull)}${reduction < reductionFull ? `, at most the tax itself: ${chf(reduction)}` : ''}.`,
           `${input.children} x ${chf(perChild)} = ${chf(reductionFull)}${reduction < reductionFull ? `, au plus l’impôt lui-même${NB}: ${chf(reduction)}` : ''}.`,
+          `Rechnung: ${input.children} x ${chf(perChild)} = ${chf(reductionFull)}${reduction < reductionFull ? `, höchstens die Steuer selbst: ${chf(reduction)}` : ''}.`,
+          `Calcolo: ${input.children} x ${chf(perChild)} = ${chf(reductionFull)}${reduction < reductionFull ? `, al massimo l’imposta stessa: ${chf(reduction)}` : ''}.`,
         )
-      : t('No child with the child reduction.', 'Aucun enfant donnant droit à la réduction.'),
+      : t(
+          'No child with the child reduction.',
+          'Aucun enfant donnant droit à la réduction.',
+          'Kein Kind mit Kinderermässigung.',
+          'Nessun figlio con la riduzione per figli.',
+        ),
   );
   const normal = tariff.tax - reduction;
   const normalIncome = new Trace()
@@ -288,12 +357,19 @@ export function assess(input: BlAssessInput): BlIccResult {
     .line(
       normal,
       {
-        ...t('Normal state tax on income', 'Impôt cantonal normal sur le revenu'),
+        ...t(
+          'Normal state tax on income',
+          'Impôt cantonal normal sur le revenu',
+          'Normale Staatssteuer auf dem Einkommen',
+          'Imposta cantonale normale sul reddito',
+        ),
         de: 'Normale Staatssteuer vom Einkommen',
       },
       t(
         `${chf(tariff.tax)} less ${chf(reduction)}: ${chf(normal)}.`,
         `${chf(tariff.tax)} moins ${chf(reduction)}${NB}: ${chf(normal)}.`,
+        `${chf(tariff.tax)} minus ${chf(reduction)}: ${chf(normal)}.`,
+        `${chf(tariff.tax)} meno ${chf(reduction)}: ${chf(normal)}.`,
       ),
     );
 
@@ -307,12 +383,16 @@ export function assess(input: BlAssessInput): BlIccResult {
       ...t(
         `State tax on income (Staatssteuer, ${pc(multiplier, 'en')})`,
         `Impôt cantonal sur le revenu (Staatssteuer, ${pc(multiplier, 'fr')})`,
+        `Staatssteuer auf dem Einkommen (${pc(multiplier, 'de')})`,
+        `Imposta cantonale sul reddito (Staatssteuer, ${pc(multiplier, 'it')})`,
       ),
       de: `Staatssteuer vom Einkommen (${pc(multiplier, 'en')})`,
     },
     t(
       `${chf(normal)} x ${pc(multiplier, 'en')} (the cantonal multiplier, Steuerfuss): ${chf(cantonalIncomeAmount)}.`,
       `${chf(normal)} x ${pc(multiplier, 'fr')} (le coefficient cantonal, Steuerfuss)${NB}: ${chf(cantonalIncomeAmount)}.`,
+      `${chf(normal)} x ${pc(multiplier, 'de')} (der kantonale Steuerfuss): ${chf(cantonalIncomeAmount)}.`,
+      `${chf(normal)} x ${pc(multiplier, 'it')} (il moltiplicatore cantonale, Steuerfuss): ${chf(cantonalIncomeAmount)}.`,
     ),
   );
   const communeSources = [P.communes.source, communalTax(y).source];
@@ -327,16 +407,23 @@ export function assess(input: BlAssessInput): BlIccResult {
           ...t(
             `Communal tax on ${what.en}, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'en')})`,
             `Impôt communal sur ${what.fr}, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'fr')})`,
+            `Gemeindesteuer auf ${what.de}, ${C.name} (${pc(C.rate, 'de')})`,
+            `Imposta comunale ${what.it}, ${C.name} (Gemeindesteuer, ${pc(C.rate, 'it')})`,
           ),
           de: `Gemeindesteuer ${C.name} (${pc(C.rate, 'en')})`,
         },
         t(
           `${chf(base.amount)} x ${pc(C.rate, 'en')}, to 5 centimes: ${chf(amount)}.`,
           `${chf(base.amount)} x ${pc(C.rate, 'fr')}, à 5 centimes près${NB}: ${chf(amount)}.`,
+          `${chf(base.amount)} x ${pc(C.rate, 'de')}, auf 5 Rappen: ${chf(amount)}.`,
+          `${chf(base.amount)} x ${pc(C.rate, 'it')}, a 5 centesimi: ${chf(amount)}.`,
         ),
       );
   };
-  const communalIncome = communalLine(normalIncome, t('income', 'le revenu'));
+  const communalIncome = communalLine(
+    normalIncome,
+    t('income', 'le revenu', 'Einkommen', 'reddito'),
+  );
 
   // Wealth.
   const assets = of(wealthItems, ASSETS);
@@ -348,10 +435,15 @@ export function assess(input: BlAssessInput): BlIccResult {
     .from(...assets)
     .line(
       grossAmount,
-      { ...t('Total wealth', 'Total de la fortune'), de: 'Total der Vermögenswerte (885)' },
+      {
+        ...t('Total wealth', 'Total de la fortune', 'Total Vermögen', 'Totale della sostanza'),
+        de: 'Total der Vermögenswerte (885)',
+      },
       t(
         `The ${assets.length} asset${assets.length === 1 ? '' : 's'} added up: ${chf(grossAmount)}.`,
         `Eléments de fortune additionnés (${assets.length})${NB}: ${chf(grossAmount)}.`,
+        `Zusammengezählt (${assets.length} Vermögenswert${assets.length === 1 ? '' : 'e'}): ${chf(grossAmount)}.`,
+        `Somma di ${assets.length} element${assets.length === 1 ? 'o' : 'i'} della sostanza: ${chf(grossAmount)}.`,
       ),
     );
   const netAmount = grossAmount + sum(debts);
@@ -360,10 +452,15 @@ export function assess(input: BlAssessInput): BlIccResult {
     .from(grossWealth, ...debts)
     .line(
       netAmount,
-      { ...t('Net wealth', 'Fortune nette'), de: 'Reinvermögen (899)' },
+      {
+        ...t('Net wealth', 'Fortune nette', 'Nettovermögen', 'Sostanza netta'),
+        de: 'Reinvermögen (899)',
+      },
       t(
         `Total wealth less the debts (${chf(-sum(debts))}): ${chf(netAmount)}.`,
         `Total de la fortune moins les dettes (${chf(-sum(debts))})${NB}: ${chf(netAmount)}.`,
+        `Total Vermögen minus die Schulden (${chf(-sum(debts))}): ${chf(netAmount)}.`,
+        `Totale della sostanza meno i debiti (${chf(-sum(debts))}): ${chf(netAmount)}.`,
       ),
     );
   const trWealth = new Trace()
@@ -374,10 +471,15 @@ export function assess(input: BlAssessInput): BlIccResult {
   const taxableWealthAmount = francs(netAmount + sum(allowances));
   const taxableWealth = trWealth.line(
     taxableWealthAmount,
-    { ...t('Taxable wealth', 'Fortune imposable'), de: 'Steuerbares Vermögen (910)' },
+    {
+      ...t('Taxable wealth', 'Fortune imposable', 'Steuerbares Vermögen', 'Sostanza imponibile'),
+      de: 'Steuerbares Vermögen (910)',
+    },
     t(
       `${chf(netAmount)} less the allowance (${chf(-sum(allowances))}), in whole francs, never below zero: ${chf(taxableWealthAmount)}.`,
       `${chf(netAmount)} moins le montant exonéré (${chf(-sum(allowances))}), en francs entiers, jamais négatif${NB}: ${chf(taxableWealthAmount)}.`,
+      `${chf(netAmount)} minus den Freibetrag (${chf(-sum(allowances))}), in ganzen Franken, nie unter null: ${chf(taxableWealthAmount)}.`,
+      `${chf(netAmount)} meno l’importo esente (${chf(-sum(allowances))}), in franchi interi, mai sotto zero: ${chf(taxableWealthAmount)}.`,
     ),
   );
   const trWt = new Trace().from(taxableWealth);
@@ -387,24 +489,36 @@ export function assess(input: BlAssessInput): BlIccResult {
       ? 0
       : wealthTax(w.scale, taxableWealthAmount, run?.py.days ?? 360);
   if (run) trWt.src(BL_PART_YEAR.sources.wealth);
-  const days = run ? daysText(run.py) : t('', '');
+  const days = run ? daysText(run.py) : t('', '', '', '');
   const cantonalWealth = trWt.line(
     wealthTaxAmount,
     {
-      ...t('State tax on wealth', 'Impôt cantonal sur la fortune'),
+      ...t(
+        'State tax on wealth',
+        'Impôt cantonal sur la fortune',
+        'Staatssteuer auf dem Vermögen',
+        'Imposta cantonale sulla sostanza',
+      ),
       de: 'Staatssteuer vom Vermögen',
     },
     taxableWealthAmount < w.exemptBelow
       ? t(
           `Taxable wealth under CHF ${thousands(w.exemptBelow / 100)}: no wealth tax (StG § 51 Abs. 1).`,
           `Fortune imposable inférieure à CHF ${thousands(w.exemptBelow / 100)}${NB}: pas d’impôt sur la fortune (StG § 51 al. 1).`,
+          `Steuerbares Vermögen unter CHF ${thousands(w.exemptBelow / 100)}: keine Vermögenssteuer (StG § 51 Abs. 1).`,
+          `Sostanza imponibile inferiore a CHF ${thousands(w.exemptBelow / 100)}: nessuna imposta sulla sostanza (StG § 51 Abs. 1).`,
         )
       : t(
           `${chf(taxableWealthAmount)}: 1.1 per mille up to CHF 150’000, 2.9 per mille up to CHF 350’000, 3.3 per mille above${days.en}, to 5 centimes: ${chf(wealthTaxAmount)}.`,
           `${chf(taxableWealthAmount)}${NB}: 1,1 pour mille jusqu’à CHF 150’000, 2,9 pour mille jusqu’à CHF 350’000, 3,3 pour mille au-delà${days.fr}, à 5 centimes près${NB}: ${chf(wealthTaxAmount)}.`,
+          `${chf(taxableWealthAmount)}: 1.1 Promille bis CHF 150’000, 2.9 Promille bis CHF 350’000, 3.3 Promille darüber${days.de}, auf 5 Rappen: ${chf(wealthTaxAmount)}.`,
+          `${chf(taxableWealthAmount)}: 1,1 per mille fino a CHF 150’000, 2,9 per mille fino a CHF 350’000, 3,3 per mille oltre${days.it}, a 5 centesimi: ${chf(wealthTaxAmount)}.`,
         ),
   );
-  const communalWealth = communalLine(cantonalWealth, t('wealth', 'la fortune'));
+  const communalWealth = communalLine(
+    cantonalWealth,
+    t('wealth', 'la fortune', 'Vermögen', 'sostanza'),
+  );
 
   // Church tax, when asked for.
   let church: Line | null = null;
@@ -421,12 +535,16 @@ export function assess(input: BlAssessInput): BlIccResult {
           ...t(
             `Church tax, Roman Catholic, ${C.name} (Kirchensteuer, ${pc(rate, 'en')})`,
             `Impôt ecclésiastique catholique romain, ${C.name} (Kirchensteuer, ${pc(rate, 'fr')})`,
+            `Römisch-katholische Kirchensteuer, ${C.name} (${pc(rate, 'de')})`,
+            `Imposta di culto cattolica romana, ${C.name} (Kirchensteuer, ${pc(rate, 'it')})`,
           ),
           de: `Kirchensteuer röm.-kath. (${pc(rate, 'en')})`,
         },
         t(
           `The state tax on income and wealth, ${chf(base)}, x ${pc(rate, 'en')}, to 5 centimes: ${chf(amount)}.`,
           `L’impôt cantonal sur le revenu et la fortune, ${chf(base)}, x ${pc(rate, 'fr')}, à 5 centimes près${NB}: ${chf(amount)}.`,
+          `Die Staatssteuer auf Einkommen und Vermögen, ${chf(base)}, x ${pc(rate, 'de')}, auf 5 Rappen: ${chf(amount)}.`,
+          `L’imposta cantonale sul reddito e sulla sostanza, ${chf(base)}, x ${pc(rate, 'it')}, a 5 centesimi: ${chf(amount)}.`,
         ),
       );
   }
@@ -438,8 +556,13 @@ export function assess(input: BlAssessInput): BlIccResult {
     communalWealth.amount +
     (church?.amount ?? 0);
   const churchText = church
-    ? t(`; church ${chf(church.amount)}`, `${NB}; ecclésiastique ${chf(church.amount)}`)
-    : t('', '');
+    ? t(
+        `; church ${chf(church.amount)}`,
+        `${NB}; ecclésiastique ${chf(church.amount)}`,
+        `; Kirche ${chf(church.amount)}`,
+        `; culto ${chf(church.amount)}`,
+      )
+    : t('', '', '', '');
   const total = new Trace()
     .from(cantonalIncome, communalIncome, cantonalWealth, communalWealth, church ?? undefined)
     .src(communalTax(y).source)
@@ -447,16 +570,28 @@ export function assess(input: BlAssessInput): BlIccResult {
       totalAmount,
       church
         ? {
-            ...t('State, communal and church tax', 'Impôts cantonal, communal et ecclésiastique'),
+            ...t(
+              'State, communal and church tax',
+              'Impôts cantonal, communal et ecclésiastique',
+              'Staats-, Gemeinde- und Kirchensteuer',
+              'Imposte cantonale, comunale e di culto',
+            ),
             de: 'Staats-, Gemeinde- und Kirchensteuer',
           }
         : {
-            ...t('State and communal tax', 'Impôt cantonal et communal'),
+            ...t(
+              'State and communal tax',
+              'Impôt cantonal et communal',
+              'Staats- und Gemeindesteuer',
+              'Imposta cantonale e comunale',
+            ),
             de: 'Staats- und Gemeindesteuer',
           },
       t(
         `Income: state ${chf(cantonalIncomeAmount)} + communal ${chf(communalIncome.amount)}; wealth: state ${chf(wealthTaxAmount)} + communal ${chf(communalWealth.amount)}${churchText.en}; total ${chf(totalAmount)}.`,
         `Revenu${NB}: cantonal ${chf(cantonalIncomeAmount)} + communal ${chf(communalIncome.amount)}${NB}; fortune${NB}: cantonal ${chf(wealthTaxAmount)} + communal ${chf(communalWealth.amount)}${churchText.fr}${NB}; total ${chf(totalAmount)}.`,
+        `Einkommen: Staat ${chf(cantonalIncomeAmount)} + Gemeinde ${chf(communalIncome.amount)}; Vermögen: Staat ${chf(wealthTaxAmount)} + Gemeinde ${chf(communalWealth.amount)}${churchText.de}; Total ${chf(totalAmount)}.`,
+        `Reddito: cantonale ${chf(cantonalIncomeAmount)} + comunale ${chf(communalIncome.amount)}; sostanza: cantonale ${chf(wealthTaxAmount)} + comunale ${chf(communalWealth.amount)}${churchText.it}; totale ${chf(totalAmount)}.`,
       ),
     );
 

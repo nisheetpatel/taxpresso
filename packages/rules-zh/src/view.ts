@@ -15,31 +15,37 @@ const LABEL = {
   icc: {
     en: 'Cantonal and communal tax (Staats- und Gemeindesteuern)',
     fr: 'Impôt cantonal et communal (Staats- und Gemeindesteuern)',
+    it: 'Imposta cantonale e comunale (Staats- und Gemeindesteuern)',
     de: 'Staats- und Gemeindesteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonal: {
     en: 'Cantonal tax (Staatssteuer)',
     fr: 'Impôt cantonal (Staatssteuer)',
+    it: 'Imposta cantonale (Staatssteuer)',
     de: 'Staatssteuer',
   },
   communal: {
     en: 'Communal tax (Gemeindesteuer)',
     fr: 'Impôt communal (Gemeindesteuer)',
+    it: 'Imposta comunale (Gemeindesteuer)',
     de: 'Gemeindesteuer',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
   personal: {
     en: 'Personal tax (Personalsteuer)',
     fr: 'Taxe personnelle (Personalsteuer)',
+    it: 'Imposta personale (Personalsteuer)',
     de: 'Personalsteuer',
   },
 } satisfies Record<string, Text>;
@@ -109,7 +115,7 @@ export const view: ResultView<ZhTaxResult> = {
     from: ', from the Bundessteuer column of the Zurich return',
   },
   mainItems: 'Main items, cantonal column',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     simpleTax: icc.taxes.simple.amount,

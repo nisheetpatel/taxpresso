@@ -754,7 +754,7 @@ function planningViewOf(ws: Workspace) {
           ) as Partial<Record<TouReasonId, Text>>,
         }
       : {}),
-    ...(tou.open ? { touSettles: whatSettles(tou.open.needs) } : {}),
+    ...(tou.open ? { touSettles: whatSettles(tou.open.needs, tou.taxYear) } : {}),
     /** Taxed at source without a compulsory TOU: 3a and buy-ins lower the tax only with TOU. */
     needsTou: elsewhere || touOptional(tou),
     /** What TOU costs or gives back, before and after paying everything in, when it can be told. */
@@ -1193,7 +1193,7 @@ function touNeededText(view: PlanningView): string {
     return `${rule} By Taxpresso's estimate, ${cost}, so no saving is shown: don't present one, and don't suggest paying in to lower the tax.${compulsory}`;
   }
   if (net?.open) {
-    const settle = whatSettles(net.open).en;
+    const settle = whatSettles(net.open, view.tou.taxYear).en;
     if (net.allCentimes < MIN_SAVING) {
       return `${rule} Whether that pays depends on how the salary came, so no saving is shown and none can be given yet. ${settle}${compulsory}`;
     }

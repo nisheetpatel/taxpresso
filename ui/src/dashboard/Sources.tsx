@@ -2,6 +2,7 @@
 // docs/sources/manifest.json) and where in it, linked to the official page. The user's browser
 // opens it; Taxpresso never does. Shared by the final check and the facts of "About you".
 import type { JSX } from 'preact';
+import { documentLang } from './form-lang';
 import type { Language } from './i18n';
 import { tf } from './i18n-final-check';
 import type { FinalCheckSource } from './types-final-check';
@@ -12,11 +13,11 @@ const label = (s: FinalCheckSource) =>
 
 function Source({ source }: { source: FinalCheckSource }): JSX.Element {
   return source.url ? (
-    <a href={source.url} target="_blank" rel="noopener noreferrer" lang="fr">
+    <a href={source.url} target="_blank" rel="noopener noreferrer" lang={documentLang(source.id)}>
       {label(source)}
     </a>
   ) : (
-    <span lang="fr">{label(source)}</span>
+    <span lang={documentLang(source.id)}>{label(source)}</span>
   );
 }
 
@@ -62,7 +63,7 @@ export function SourceList({ sources }: { sources: FinalCheckSource[] }): JSX.El
           <li key={first.id}>
             {places.length ? (
               <>
-                <span lang="fr">{first.title ?? first.id}</span>
+                <span lang={documentLang(first.id)}>{first.title ?? first.id}</span>
                 {places.map((s, i) => (
                   <span key={s.where}>
                     {i ? '; ' : ', '}

@@ -15,41 +15,49 @@ const LABEL = {
   icc: {
     en: 'State and communal tax (Staats- und Gemeindesteuern)',
     fr: 'Impôts cantonal et communal (Staats- und Gemeindesteuern)',
+    it: 'Imposta cantonale e comunale (Staats- und Gemeindesteuern)',
     de: 'Staats- und Gemeindesteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonal: {
     en: 'State tax (Staatssteuer)',
     fr: 'Impôt cantonal (Staatssteuer)',
+    it: 'Imposta cantonale (Staatssteuer)',
     de: 'Staatssteuer',
   },
   communal: {
     en: 'Communal tax (Gemeindesteuer)',
     fr: 'Impôt communal (Gemeindesteuer)',
+    it: 'Imposta comunale (Gemeindesteuer)',
     de: 'Gemeindesteuer',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
   incomeCap: {
     en: 'Maximum burden on income (Höchstbelastung)',
     fr: 'Charge maximale sur le revenu (Höchstbelastung)',
+    it: 'Onere massimo sul reddito (Höchstbelastung)',
     de: 'Höchstbelastung Einkommen',
   },
   wealthCap: {
     en: 'Maximum burden on wealth (Höchstbelastung)',
     fr: 'Charge maximale sur la fortune (Höchstbelastung)',
+    it: 'Onere massimo sulla sostanza (Höchstbelastung)',
     de: 'Höchstbelastung Vermögen',
   },
   personal: {
     en: 'Personal tax (Personalsteuer)',
     fr: 'Impôt personnel (Personalsteuer)',
+    it: 'Imposta personale (Personalsteuer)',
     de: 'Personalsteuer',
   },
 } satisfies Record<string, Text>;
@@ -126,7 +134,7 @@ export const view: ResultView<LuTaxResult> = {
     from: ', from the return as the Ergänzungsblatt Direkte Bundessteuer derives it',
   },
   mainItems: 'Main items of the return',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     perUnit: icc.taxes.perUnit.amount,

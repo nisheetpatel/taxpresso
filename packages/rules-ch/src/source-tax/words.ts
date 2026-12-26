@@ -58,14 +58,14 @@ const OWN_WORK_ANY: Words = {
   it: 'Un’attività indipendente conta sempre, qualunque sia il reddito.',
 };
 
-const and = (t: Text | undefined, lang: Lang) => (t ? ` ${t[lang] ?? t.en}` : '');
+const and = (t: Text | undefined, lang: Lang) => (t ? ` ${t[lang]}` : '');
 const nb = ' ';
 
 function otherIncome(law: SourceTaxLaw, place: Text): Words {
   const l = law.otherIncome;
   const apart = law.selfEmployment?.value === 'any' && l.kind !== 'any';
   const SUCH_AS = each((lang) => `${LISTED[lang]}${apart ? '' : `, ${OWN_WORK[lang]}`}…`);
-  const at = (lang: Lang) => place[lang] ?? place.en;
+  const at = (lang: Lang) => place[lang];
   return each((lang) => {
     if (l.kind === 'at_least' || l.kind === 'above') {
       const a = amount(l.kind, l.centimes, lang);
@@ -102,7 +102,7 @@ function otherIncome(law: SourceTaxLaw, place: Text): Words {
 
 function taxableWealth(law: SourceTaxLaw, place: Text): Words {
   const l = law.wealth;
-  const at = (lang: Lang) => place[lang] ?? place.en;
+  const at = (lang: Lang) => place[lang];
   return each((lang) => {
     if (l.kind === 'at_least' || l.kind === 'above') {
       const a = amount(l.kind, l.centimes, lang);

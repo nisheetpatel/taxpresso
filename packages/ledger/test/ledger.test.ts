@@ -16,20 +16,25 @@ const KEYS: KeyRegistry = {
     type: 'enum',
     values: ['single', 'married'],
     perPerson: false,
-    label: { en: 'Civil status', fr: 'État civil' },
+    label: { en: 'Civil status', fr: 'État civil', de: 'Civil status', it: 'Civil status' },
   },
   'income.salary.gross': {
     type: 'money',
     perPerson: true,
     min: 0,
-    label: { en: 'Gross salary', fr: 'Salaire brut' },
+    label: { en: 'Gross salary', fr: 'Salaire brut', de: 'Gross salary', it: 'Gross salary' },
   },
   'income.employer.gross': {
     type: 'money',
     perPerson: true,
     multiple: true,
     min: 0,
-    label: { en: 'Gross salary from one employer', fr: 'Salaire brut d’un employeur' },
+    label: {
+      en: 'Gross salary from one employer',
+      fr: 'Salaire brut d’un employeur',
+      de: 'Gross salary from one employer',
+      it: 'Gross salary from one employer',
+    },
   },
 };
 

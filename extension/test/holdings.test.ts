@@ -10,7 +10,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApi, type DashboardState } from '../src/api.js';
 import { type ApiRequest, Dashboard } from '../src/dashboard.js';
-import { wealthItems } from '../src/holdings.js';
+import { holdingsView, wealthItems } from '../src/holdings.js';
 import { createTaxpressoServer } from '../src/server.js';
 import type { Workspace } from '../src/workspace.js';
 import { makeUiDir, makeWorkspace } from './helpers.js';
@@ -170,6 +170,24 @@ describe('the securities list in the chat', () => {
 });
 
 describe('the dashboard card', () => {
+  it('has Geneva’s form words and codes in Geneva only', async () => {
+    await call('set_holding', { item: 'x', kind: 'debt', name: 'Loan', value: "1'000" });
+    const ge = holdingsView(ws, 'de')!;
+    expect(ge.list).toBe('état des titres');
+    expect(ge.rubrics?.wealth).toBe('14.00');
+    expect(ge.other[0]!.code).toBeDefined();
+    await ws.answer('canton', 'ZH', 'chat');
+    const zh = holdingsView(ws, 'de')!;
+    expect(zh.list).toBe('Wertschriftenverzeichnis');
+    expect(zh.rubrics).toBeUndefined();
+    expect(zh.sections.map((s) => [s.form, s.official])).toEqual([
+      [undefined, undefined],
+      [undefined, undefined],
+      [undefined, undefined],
+    ]);
+    expect(JSON.stringify(zh.other)).not.toMatch(/ode"/);
+  });
+
   it('shows the lines in the form’s order, the IA to get back and what to complete', async () => {
     const statement = await bankStatement();
     const res = await post('/holdings/owner', {

@@ -44,6 +44,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import {
   DEDUCTIONS,
@@ -67,7 +68,6 @@ import type {
   Text,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 const FORM = 'sg-2025-form-steuererklaerung';
@@ -186,10 +186,14 @@ export const FEDERAL_NOTE = {
   sideJob2025: t(
     'Federal tax not computed: no 2025 federal document Taxpresso has gives the federal flat deduction of a side job (Nebenerwerb, Form 4, 5.1).',
     `Impôt fédéral non calculé${NB}: aucun document fédéral 2025 dont dispose Taxpresso ne donne la déduction forfaitaire fédérale d’une activité accessoire (Nebenerwerb, formulaire 4, 5.1).`,
+    'Bundessteuer nicht berechnet: Kein Bundesdokument 2025, das Taxpresso hat, nennt die Pauschale des Bundes für einen Nebenerwerb (Formular 4, 5.1).',
+    'Imposta federale non calcolata: nessun documento federale 2025 di cui Taxpresso dispone indica la deduzione forfettaria federale per un’attività accessoria (Nebenerwerb, modulo 4, 5.1).',
   ),
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -310,6 +314,8 @@ function federalPerson(
               how: t(
                 `Side job: ${sp.rateBp / 100} % of its salary after social and pension fund contributions (${chf(net)}), at least ${chf(sp.min)}, at most ${chf(sp.max)}, never more than that salary: ${chf(ded)}.`,
                 `Activité accessoire${NB}: ${sp.rateBp / 100}${NB}% de son salaire après cotisations AVS et 2e pilier (${chf(net)}), au moins ${chf(sp.min)}, au plus ${chf(sp.max)}, jamais plus que ce salaire${NB}: ${chf(ded)}.`,
+                `Nebenerwerb: ${sp.rateBp / 100} % seines Lohns nach Sozial- und Pensionskassenbeiträgen (${chf(net)}), mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}, nie mehr als dieser Lohn: ${chf(ded)}.`,
+                `Attività accessoria: ${sp.rateBp / 100} % del suo salario dopo i contributi sociali e alla cassa pensione (${chf(net)}), almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}, mai più di questo salario: ${chf(ded)}.`,
               ),
             },
             p.id,
@@ -376,12 +382,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total income, federal tax (Total der Einkünfte, 7.)',
           'Total des revenus, impôt fédéral (Total der Einkünfte, 7.)',
+          'Total der Einkünfte, direkte Bundessteuer (7.)',
+          'Totale dei redditi, imposta federale (Total der Einkünfte, 7.)',
         ),
         de: '7. Total der Einkünfte, direkte Bundessteuer',
       },
       t(
         `The ${income.length} income lines added up, the same as for the cantonal tax: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu additionnées, comme pour l’impôt cantonal${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen zusammengezählt, dieselben wie für die Kantonssteuer: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito sommate, le stesse dell’imposta cantonale: ${chf(gross)}.`,
       ),
     );
   const totalDeductions = new Trace()
@@ -393,12 +403,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total deductions, federal tax (Total der Abzüge, 18.)',
           'Total des déductions, impôt fédéral (Total der Abzüge, 18.)',
+          'Total der Abzüge, direkte Bundessteuer (18.)',
+          'Totale delle deduzioni, imposta federale (Total der Abzüge, 18.)',
         ),
         de: '18. Total der Abzüge, direkte Bundessteuer',
       },
       t(
         `The deductions 10 to 17 with the federal amounts, added up: ${chf(-ded)}.`,
         `Les déductions 10 à 17 aux montants fédéraux, additionnées${NB}: ${chf(-ded)}.`,
+        `Die Abzüge 10 bis 17 mit den Beträgen des Bundes, zusammengezählt: ${chf(-ded)}.`,
+        `Le deduzioni da 10 a 17 con gli importi federali, sommate: ${chf(-ded)}.`,
       ),
     );
   const netIncomeBase = new Trace()
@@ -410,12 +424,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Net income, federal tax (Nettoeinkommen, 20.)',
           'Revenu net, impôt fédéral (Nettoeinkommen, 20.)',
+          'Nettoeinkommen, direkte Bundessteuer (20.)',
+          'Reddito netto, imposta federale (Nettoeinkommen, 20.)',
         ),
         de: '20. Nettoeinkommen, direkte Bundessteuer',
       },
       t(
         `${chf(gross)} less ${chf(-ded)}: ${chf(s20)}.`,
         `${chf(gross)} moins ${chf(-ded)}${NB}: ${chf(s20)}.`,
+        `${chf(gross)} minus ${chf(-ded)}: ${chf(s20)}.`,
+        `${chf(gross)} meno ${chf(-ded)}: ${chf(s20)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -427,12 +445,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Income after the deductions, federal tax (Reineinkommen, 22.)',
           'Revenu après les déductions, impôt fédéral (Reineinkommen, 22.)',
+          'Reineinkommen, direkte Bundessteuer (22.)',
+          'Reddito dopo le deduzioni, imposta federale (Reineinkommen, 22.)',
         ),
         de: '22. Reineinkommen, direkte Bundessteuer',
       },
       t(
         `${chf(s20)} less illness costs and donations (${chf(-sum(further))}): ${chf(net)}.`,
         `${chf(s20)} moins frais de maladie et dons (${chf(-sum(further))})${NB}: ${chf(net)}.`,
+        `${chf(s20)} minus Krankheitskosten und Spenden (${chf(-sum(further))}): ${chf(net)}.`,
+        `${chf(s20)} meno spese per malattia e donazioni (${chf(-sum(further))}): ${chf(net)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -444,12 +466,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Taxable income, federal tax (steuerbares Einkommen, 24.)',
           'Revenu imposable, impôt fédéral (steuerbares Einkommen, 24.)',
+          'Steuerbares Einkommen, direkte Bundessteuer (24.)',
+          'Reddito imponibile, imposta federale (steuerbares Einkommen, 24.)',
         ),
         de: '24. Steuerbares Einkommen, direkte Bundessteuer',
       },
       t(
         `${chf(net)} less the federal child and married couple deductions (${chf(-sum(social))}), in whole francs, never below zero: ${chf(taxable)}.`,
         `${chf(net)} moins les déductions fédérales pour enfants et pour couple marié (${chf(-sum(social))}), en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `${chf(net)} minus Kinderabzug und Verheiratetenabzug des Bundes (${chf(-sum(social))}), in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `${chf(net)} meno le deduzioni federali per i figli e per coniugi (${chf(-sum(social))}), in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, totalDeductions, netIncomeBase, netIncome, taxableIncome };
@@ -459,6 +485,8 @@ export function federalTotals(items: readonly Item[]) {
 const LINE_20 = t(
   'of the Nettoeinkommen (20., federal tax)',
   'du revenu net (Nettoeinkommen, 20., impôt fédéral)',
+  'des Nettoeinkommens (20., direkte Bundessteuer)',
+  'del reddito netto (Nettoeinkommen, 20., imposta federale)',
 );
 
 /**
@@ -541,6 +569,8 @@ export function federalReturn(
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }

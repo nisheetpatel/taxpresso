@@ -14,6 +14,7 @@
 // home changes every other figure, so no tax is shown rather than one computed around it.
 import { chf, percent, roundFranc, Trace } from '../core/calc.js';
 import type { Cited } from '../core/cited.js';
+import type { TextLang } from '../core/text.js';
 import type {
   Amount,
   HomeResult,
@@ -28,7 +29,7 @@ import type {
 import { federalUpkeep, SWISS_PROPERTY_INSTRUCTIONS, SWISS_PROPERTY_RULES } from './swiss.js';
 
 const NB = ' ';
-type Words = Required<Text>;
+type Words = Text;
 const w = (en: string, fr: string, de: string, it: string): Words => ({ en, fr, de, it });
 
 /**
@@ -105,7 +106,7 @@ export interface OwnHomeLaw {
    * basis points (St. Gallen: 30 % less; Ticino: 90 % of an income value). `of`: what the share is
    * taken of, which isn't the rental value of the last return. Absent: all of it.
    */
-  rentalShare?: Cited<number> & { of: Pick<Words, 'en' | 'fr'> };
+  rentalShare?: Cited<number> & { of: Words };
   /**
    * The share of the letter's value the wealth tax takes for a home its owners live in, in basis
    * points (Lucerne: 75 %). Absent: all of it.
@@ -172,6 +173,8 @@ export interface HomeFigures extends HomeResult {
 const BASE = {
   en: 'its rental value',
   fr: 'de sa valeur locative',
+  de: 'seines Eigenmietwerts',
+  it: 'del suo valore locativo',
 };
 
 /** The building's age: over `years` years old at the start of the tax year. */
@@ -204,8 +207,10 @@ const LABEL = {
 
 /** Why the lower of two deductions counts: the other tax gains more from it. */
 const ONE_CHOICE = {
-  en: 'as both taxes take the same choice here and this one gives less tax in all, instead of',
-  fr: 'car les deux impôts prennent ici le même choix et celui-ci donne moins d’impôt en tout, au lieu de',
+  en: 'as both taxes take the same choice here and this one gives less tax in all, not',
+  fr: 'car les deux impôts prennent ici le même choix et celui-ci donne moins d’impôt en tout, et non',
+  de: 'da hier für beide Steuern dieselbe Wahl gilt und diese insgesamt weniger Steuern ergibt, und nicht',
+  it: 'perché le due imposte fanno qui la stessa scelta e questa dà meno imposte in tutto, e non',
 };
 
 interface Upkeep {
@@ -276,6 +281,8 @@ function cantonalUpkeep(
       how: {
         en: `Actual upkeep costs: ${chf(actual)}. The flat rate depends on the building’s age, which isn’t known.`,
         fr: `Frais d’entretien effectifs${NB}: ${chf(actual)}. Le forfait dépend de l’âge du bâtiment, qui n’est pas connu.`,
+        de: `Tatsächliche Unterhaltskosten: ${chf(actual)}. Die Pauschale hängt vom Alter des Gebäudes ab, und das ist nicht bekannt.`,
+        it: `Spese di manutenzione effettive: ${chf(actual)}. Il forfait dipende dall’età dell’edificio, che non è nota.`,
       },
     };
   }
@@ -287,22 +294,24 @@ function cantonalUpkeep(
   const amount = used === 'actual' ? actual : flat + onTop;
   // One choice for both taxes can be the lower deduction in this one.
   const lower = amount < Math.max(actual, flat + onTop);
-  const age = (fr: boolean) =>
+  const over = bp === old && built !== undefined && olderThan(built, years, day);
+  const age = (lang: TextLang) =>
     oneRate
       ? ''
-      : bp === old && built !== undefined && olderThan(built, years, day)
-        ? fr
-          ? ` (bâtiment de plus de ${years} ans)`
-          : ` (the building is over ${years} years old)`
-        : fr
-          ? ` (bâtiment de ${years} ans au plus)`
-          : ` (the building is at most ${years} years old)`;
+      : {
+          en: ` (the building is ${over ? 'over' : 'at most'} ${years} years old)`,
+          fr: ` (bâtiment de ${over ? `plus de ${years} ans` : `${years} ans au plus`})`,
+          de: ` (das Gebäude ist ${over ? 'über' : 'höchstens'} ${years} Jahre alt)`,
+          it: ` (l’edificio ha ${over ? 'più di' : 'al massimo'} ${years} anni)`,
+        }[lang];
   const plus = onTop
     ? {
         en: `, plus the property tax ${chf(onTop)}: ${chf(amount)}`,
         fr: `, plus l’impôt sur l’immeuble ${chf(onTop)}${NB}: ${chf(amount)}`,
+        de: `, plus die Liegenschaftssteuer ${chf(onTop)}: ${chf(amount)}`,
+        it: `, più l’imposta immobiliare ${chf(onTop)}: ${chf(amount)}`,
       }
-    : { en: '', fr: '' };
+    : { en: '', fr: '', de: '', it: '' };
   return {
     amount,
     flat: flat + onTop,
@@ -312,12 +321,16 @@ function cantonalUpkeep(
     how:
       used === 'actual'
         ? {
-            en: `Actual upkeep costs ${chf(actual)}, ${lower ? ONE_CHOICE.en : 'more than'} the flat ${percent(bp, 'en')} of ${BASE.en}${age(false)}, ${chf(flat)}${plus.en ? `, plus the property tax ${chf(onTop)}` : ''}.`,
-            fr: `Frais d’entretien effectifs ${chf(actual)}, ${lower ? ONE_CHOICE.fr : 'plus que'} le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age(true)}, ${chf(flat)}${plus.fr ? `, plus l’impôt sur l’immeuble ${chf(onTop)}` : ''}.`,
+            en: `Actual upkeep costs ${chf(actual)}, ${lower ? ONE_CHOICE.en : 'more than'} the flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}, ${chf(flat)}${plus.en ? `, plus the property tax ${chf(onTop)}` : ''}.`,
+            fr: `Frais d’entretien effectifs ${chf(actual)}, ${lower ? ONE_CHOICE.fr : 'plus que'} le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}, ${chf(flat)}${plus.fr ? `, plus l’impôt sur l’immeuble ${chf(onTop)}` : ''}.`,
+            de: `Tatsächliche Unterhaltskosten ${chf(actual)}, ${lower ? ONE_CHOICE.de : 'mehr als'} die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}, ${chf(flat)}${plus.de ? `, plus die Liegenschaftssteuer ${chf(onTop)}` : ''}.`,
+            it: `Spese di manutenzione effettive ${chf(actual)}, ${lower ? `${ONE_CHOICE.it} il` : 'più del'} forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}, ${chf(flat)}${plus.it ? `, più l’imposta immobiliare ${chf(onTop)}` : ''}.`,
           }
         : {
-            en: `The flat ${percent(bp, 'en')} of ${BASE.en}${age(false)}: ${chf(flat)}${plus.en}${actual > 0 ? `, ${lower ? ONE_CHOICE.en : 'more than'} the actual costs, ${chf(actual)}` : ''}.`,
-            fr: `Le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age(true)}${NB}: ${chf(flat)}${plus.fr}${actual > 0 ? `, ${lower ? ONE_CHOICE.fr : 'plus que'} les frais effectifs, ${chf(actual)}` : ''}.`,
+            en: `The flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}: ${chf(flat)}${plus.en}${actual > 0 ? `, ${lower ? ONE_CHOICE.en : 'more than'} the actual costs, ${chf(actual)}` : ''}.`,
+            fr: `Le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}${NB}: ${chf(flat)}${plus.fr}${actual > 0 ? `, ${lower ? ONE_CHOICE.fr : 'plus que'} les frais effectifs, ${chf(actual)}` : ''}.`,
+            de: `Die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}: ${chf(flat)}${plus.de}${actual > 0 ? `, ${lower ? ONE_CHOICE.de : 'mehr als'} die tatsächlichen Kosten, ${chf(actual)}` : ''}.`,
+            it: `Il forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}: ${chf(flat)}${plus.it}${actual > 0 ? `, ${lower ? `${ONE_CHOICE.it} le` : 'più delle'} spese effettive, ${chf(actual)}` : ''}.`,
           },
   };
 }
@@ -347,12 +360,16 @@ function rentalLine(
     return tr.line(v, LABEL.rental(law), {
       en: `${percent(bp, 'en')} of ${law.rentalShare.of.en}, ${chf(letter)}, as you live there all year: ${chf(v)}.`,
       fr: `${percent(bp, 'fr')} ${law.rentalShare.of.fr}, ${chf(letter)}, car vous y habitez toute l’année${NB}: ${chf(v)}.`,
+      de: `${percent(bp, 'de')} ${law.rentalShare.of.de}, ${chf(letter)}, da du das ganze Jahr dort wohnst: ${chf(v)}.`,
+      it: `${percent(bp, 'it')} ${law.rentalShare.of.it}, ${chf(letter)}, perché ci abiti tutto l’anno: ${chf(v)}.`,
     });
   }
   const v = letter;
   return tr.line(v, LABEL.rental(law), {
     en: `The rental value your papers give for the year${federal ? ' for the federal tax' : ''}: ${chf(v)}.`,
     fr: `La valeur locative que donnent vos papiers pour l’année${federal ? ' pour l’impôt fédéral' : ''}${NB}: ${chf(v)}.`,
+    de: `Der Eigenmietwert, den deine Unterlagen für das Jahr angeben${federal ? ', für die direkte Bundessteuer' : ''}: ${chf(v)}.`,
+    it: `Il valore locativo indicato dai tuoi documenti per l’anno${federal ? ' per l’imposta federale' : ''}: ${chf(v)}.`,
   });
 }
 
@@ -375,7 +392,7 @@ export function perMilleTax(p: {
   /** The value's official term. */
   value: string;
   /** Who owes it, on which day, after a comma. */
-  owed: { en: string; fr: string };
+  owed: Text;
   /** The smallest amount billed, in centimes. */
   least?: number;
 }): Line | undefined {
@@ -387,6 +404,8 @@ export function perMilleTax(p: {
   return tr.line(amount, p.label, {
     en: `${p.place}: ${p.shown} per mille of the ${p.value} ${chf(value)}: ${chf(amount)}, ${p.owed.en}.`,
     fr: `${p.place}${NB}: ${p.shown.replace('.', ',')}${NB}‰ de la valeur (${p.value}) ${chf(value)}${NB}: ${chf(amount)}, ${p.owed.fr}.`,
+    de: `${p.place}: ${p.shown} Promille des Werts (${p.value}) ${chf(value)}: ${chf(amount)}, ${p.owed.de}.`,
+    it: `${p.place}: ${p.shown.replace('.', ',')} per mille del valore (${p.value}) ${chf(value)}: ${chf(amount)}, ${p.owed.it}.`,
   });
 }
 
@@ -521,18 +540,24 @@ export function ownHome(
     const part =
       bp === 10_000
         ? landValue === undefined
-          ? { en: '', fr: '' }
+          ? { en: '', fr: '', de: '', it: '' }
           : {
               en: `the land ${chf(landValue)} and the building ${chf(letter - landValue)}, together `,
               fr: `le terrain ${chf(landValue)} et le bâtiment ${chf(letter - landValue)}, ensemble `,
+              de: `das Land ${chf(landValue)} und das Gebäude ${chf(letter - landValue)}, zusammen `,
+              it: `il terreno ${chf(landValue)} e l’edificio ${chf(letter - landValue)}, insieme `,
             }
         : {
             en: `${chf(letter)}, of which ${percent(bp, 'en')} counts as you live there: `,
             fr: `${chf(letter)}, dont ${percent(bp, 'fr')} compte car vous y habitez${NB}: `,
+            de: `${chf(letter)}, wovon ${percent(bp, 'de')} zählen, da du dort wohnst: `,
+            it: `${chf(letter)}, di cui conta il ${percent(bp, 'it')} perché ci abiti: `,
           };
     value = tr.line(v, LABEL.value(law), {
       en: `The value your papers give for the wealth tax: ${part.en}${chf(v)}. The mortgage counts apart, as a debt.`,
       fr: `La valeur que donnent vos papiers pour l’impôt sur la fortune${NB}: ${part.fr}${chf(v)}. L’hypothèque compte à part, comme une dette.`,
+      de: `Der Wert, den deine Unterlagen für die Vermögenssteuer angeben: ${part.de}${chf(v)}. Die Hypothek zählt separat, als Schuld.`,
+      it: `Il valore indicato dai tuoi documenti per l’imposta sulla sostanza: ${part.it}${chf(v)}. L’ipoteca conta a parte, come debito.`,
     });
   } else {
     incomplete.push(
@@ -759,6 +784,8 @@ export function homeNet(t: HomeTax): { trace: Trace; amount: number; how: Text }
     how: {
       en: `Rental value of your home ${chf(t.rental.amount)}${t.upkeep ? ` less its upkeep ${chf(-t.upkeep.amount)}` : ''}: ${chf(amount)}.${t.upkeep ? ` ${t.upkeep.how.en}` : ''}`,
       fr: `Valeur locative de votre logement ${chf(t.rental.amount)}${t.upkeep ? ` moins son entretien ${chf(-t.upkeep.amount)}` : ''}${NB}: ${chf(amount)}.${t.upkeep ? ` ${t.upkeep.how.fr}` : ''}`,
+      de: `Eigenmietwert deines Zuhauses ${chf(t.rental.amount)}${t.upkeep ? ` abzüglich Unterhalt ${chf(-t.upkeep.amount)}` : ''}: ${chf(amount)}.${t.upkeep ? ` ${t.upkeep.how.de}` : ''}`,
+      it: `Valore locativo della tua abitazione ${chf(t.rental.amount)}${t.upkeep ? ` meno la manutenzione ${chf(-t.upkeep.amount)}` : ''}: ${chf(amount)}.${t.upkeep ? ` ${t.upkeep.how.it}` : ''}`,
     },
   };
 }

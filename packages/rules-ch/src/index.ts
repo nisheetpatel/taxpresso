@@ -26,6 +26,8 @@ export {
   shareFranc,
   Trace,
 } from './core/calc.js';
+export { asksOnly, dayIn, decimals, inEach, say, text, type TextLang } from './core/text.js';
+export { label, printed, UNLISTED, type FormLang } from './words/labels.js';
 export type * from './core/types.js';
 export {
   donationDeduction,
@@ -202,6 +204,7 @@ export {
 // Pillar 3a and the pension fund (2nd pillar): the federal limits, the same for every canton's tax.
 export {
   LPP_ENTRY_SALARY,
+  pensionFundAssumed,
   PILLAR3A_2026,
   PILLAR3A_2026_FACTS,
   PILLAR3A_WHO,

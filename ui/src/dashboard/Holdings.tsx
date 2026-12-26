@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import type { ComponentChildren, JSX } from 'preact';
 import './holdings.css';
 import { api, ApiError } from './api';
+import { formLang } from './form-lang';
 import type { Language } from './i18n';
 import { td } from './i18n-docs';
 import { th } from './i18n-holdings';
@@ -150,6 +151,9 @@ function OfficialForm({
     </form>
   );
 }
+
+/** A label with Geneva's line code; another canton's form has its own, in "Copy values". */
+const coded = (label: string, code?: string) => (code ? `${label} (${code})` : label);
 
 function Figure({
   label,
@@ -310,9 +314,7 @@ function OtherRow({
       <div class="hold-head">
         <div class="hold-name">
           <strong>{item.name}</strong>
-          <span class="muted small-text">
-            {item.label} ({item.code})
-          </span>
+          <span class="muted small-text">{coded(item.label, item.code)}</span>
         </div>
         <div class="hold-head-side">
           <OwnerChoice line={item} view={view} lang={lang} act={act} />
@@ -321,12 +323,12 @@ function OtherRow({
       </div>
       <dl class="hold-figures">
         {item.value !== undefined ? (
-          <Figure label={`${item.label} (${item.code})`}>
+          <Figure label={coded(item.label, item.code)}>
             <span class="tnum">{chf(item.value)}</span>
           </Figure>
         ) : null}
         {item.flow !== undefined && item.flowLabel ? (
-          <Figure label={`${item.flowLabel} (${item.flowCode ?? ''})`}>
+          <Figure label={coded(item.flowLabel, item.flowCode)}>
             <span class="tnum">{chf(item.flow)}</span>
           </Figure>
         ) : null}
@@ -361,7 +363,10 @@ export function Holdings({
     <section class="stack" aria-labelledby="hold-title">
       <div class="section-head">
         <h2 id="hold-title">
-          {th(lang, 'title')} <span class="hold-official">({th(lang, 'official')})</span>
+          {th(lang, 'title')}{' '}
+          <span class="hold-official" lang={formLang(state.canton?.code)}>
+            ({view?.list ?? th(lang, 'official')})
+          </span>
         </h2>
         <span class="muted">
           {count === 1 ? th(lang, 'linesOne') : th(lang, 'lines', { n: count })}
@@ -393,8 +398,8 @@ export function Holdings({
           .map((s) => (
             <div class="hold-section" key={s.id}>
               <h3>
-                <span class="hold-form tnum">{s.form}</span> {s.label}
-                {lang !== 'fr' ? (
+                {s.form ? <span class="hold-form tnum">{s.form}</span> : null} {s.label}
+                {s.official && lang !== 'fr' ? (
                   <span class="hold-official" lang="fr">
                     {' '}
                     ({s.official})
@@ -478,16 +483,20 @@ function Summary({ view, lang }: { view: HoldingsView; lang: Language }) {
       <div class="hold-stat">
         <span class="hold-stat-label">{th(lang, 'value')}</span>
         <strong class="tnum">{chf(view.totals.taxableValue)}</strong>
-        <span class="small-text muted" lang="fr">
-          {th(lang, 'valueOfficial', { code: view.rubrics.wealth })}
-        </span>
+        {view.rubrics ? (
+          <span class="small-text muted" lang="fr">
+            {th(lang, 'valueOfficial', { code: view.rubrics.wealth })}
+          </span>
+        ) : null}
       </div>
       <div class="hold-stat">
         <span class="hold-stat-label">{th(lang, 'income')}</span>
         <strong class="tnum">{chf(view.income)}</strong>
-        <span class="small-text muted" lang="fr">
-          {th(lang, 'incomeOfficial', { code: view.rubrics.income })}
-        </span>
+        {view.rubrics ? (
+          <span class="small-text muted" lang="fr">
+            {th(lang, 'incomeOfficial', { code: view.rubrics.income })}
+          </span>
+        ) : null}
       </div>
       {ies.nonRecoverable || ies.claimable === undefined || ies.recoverableAbroad ? (
         <div class="hold-stat">

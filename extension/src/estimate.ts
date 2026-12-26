@@ -5,6 +5,7 @@
 // computed here and nothing here is a canton's own. Concise by default (C6), the explanation tree
 // with `detail`.
 import {
+  asksOnly,
   chf,
   type CapitalTax,
   type CapitalView,
@@ -17,7 +18,7 @@ import {
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
 import { INCOME_KEYS } from './income-known.js';
-import { contentLang, say, type UiLang } from './lang.js';
+import { say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
 import { partYearGuide } from './part-year.js';
 import { homeHint } from './property.js';
@@ -65,9 +66,9 @@ function lineOut({ id, line: l }: ViewLine) {
 const en = (list: readonly Text[]) => list.map((x) => x.en);
 
 const PERSON: Record<YearComparisonRow['person'], Text> = {
-  A: { en: 'you', fr: 'vous' },
-  B: { en: 'your spouse', fr: 'votre conjoint' },
-  household: { en: 'household', fr: 'ménage' },
+  A: { en: 'you', fr: 'vous', de: 'du', it: 'tu' },
+  B: { en: 'your spouse', fr: 'votre conjoint', de: 'dein Ehepartner', it: 'il tuo coniuge' },
+  household: { en: 'household', fr: 'ménage', de: 'Haushalt', it: 'economia domestica' },
 };
 
 /** "CHF 7'258.00" or "-" when a column is not there. */
@@ -402,10 +403,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
 /** "Your estimate" in the dashboard, in the UI language. */
 export function estimateView(ws: Workspace, lang: UiLang) {
   const { e, view, result: r } = current(ws);
-  // A canton without German (or Italian) content shows English on a German (or Italian) page
-  // (./lang.ts).
-  const own = (lang === 'de' && view?.german) || (lang === 'it' && view?.italian);
-  const l: UiLang = own ? lang : contentLang(lang);
+  const l = lang;
   if (!r || !view) {
     return {
       computed: false as const,
@@ -431,8 +429,12 @@ export function estimateView(ws: Workspace, lang: UiLang) {
     taxYear: r.taxYear,
     total: r.total,
     /** No tax for this household: why, the engine's own reasons (the tax card says them). */
-    ...(r.total === null && r.unsupported.length
+    ...(r.total === null && r.unsupported.length && !asksOnly(r.unsupported)
       ? { stopped: r.unsupported.map((n) => say(n, l)) }
+      : {}),
+    /** No tax yet, and only an answer is missing: what to say. */
+    ...(r.total === null && asksOnly(r.unsupported)
+      ? { asks: r.unsupported.map((n) => say(n, l)) }
       : {}),
     estimate: r.estimates.length > 0,
     // The tax on pension capital, a tax of its own: its rows follow, each saying it is not in the

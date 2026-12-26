@@ -26,6 +26,8 @@ export const FR_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'income column (the tax office derives the federal tax from it)',
         fr: 'colonne du revenu (l’administration en tire l’impôt fédéral)',
+        de: 'Einkommensspalte (das Steueramt leitet daraus die Bundessteuer ab)',
+        it: 'colonna del reddito (l’ufficio di tassazione ne ricava l’imposta federale)',
       },
     },
     wealth: {
@@ -33,14 +35,25 @@ export const FR_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'wealth column, value on 31 December',
         fr: 'colonne de la fortune, au 31 décembre',
+        de: 'Vermögensspalte, Wert am 31. Dezember',
+        it: 'colonna della sostanza, al 31 dicembre',
       },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Personne 1', gloss: { en: 'person 1', fr: 'personne 1' } },
-    B: { label: 'Personne 2', gloss: { en: 'person 2', fr: 'personne 2' } },
-    children: { label: 'Enfants', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Personne 1',
+      gloss: { en: 'person 1', fr: 'personne 1', de: 'Person 1', it: 'persona 1' },
+    },
+    B: {
+      label: 'Personne 2',
+      gloss: { en: 'person 2', fr: 'personne 2', de: 'Person 2', it: 'persona 2' },
+    },
+    children: {
+      label: 'Enfants',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

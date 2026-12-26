@@ -193,14 +193,24 @@ const COLUMN_CODES: Record<
     of: '73.00',
     column: 'icc',
     label: 'Dons ICC',
-    gloss: { en: 'Donations you can deduct, Geneva tax', fr: 'Dons déductibles, impôt cantonal' },
+    gloss: {
+      en: 'Donations you can deduct, Geneva tax',
+      fr: 'Dons déductibles, impôt cantonal',
+      de: 'Abziehbare Spenden, Genfer Steuer',
+      it: 'Donazioni deducibili, imposta di Ginevra',
+    },
     source: `${GUIDE} p. 15`,
   },
   '73.20': {
     of: '73.00',
     column: 'ifd',
     label: 'Dons IFD',
-    gloss: { en: 'Donations you can deduct, federal tax', fr: 'Dons déductibles, impôt fédéral' },
+    gloss: {
+      en: 'Donations you can deduct, federal tax',
+      fr: 'Dons déductibles, impôt fédéral',
+      de: 'Abziehbare Spenden, direkte Bundessteuer',
+      it: 'Donazioni deducibili, imposta federale',
+    },
     source: `${GUIDE} p. 15`,
   },
 };
@@ -208,8 +218,15 @@ const COLUMN_CODES: Record<
 const UNKNOWN: Gloss = {
   en: 'A line Taxpresso doesn’t fill: check it against your documents',
   fr: 'Une ligne que Taxpresso ne remplit pas : vérifiez-la sur vos documents',
+  de: 'Eine Zeile, die Taxpresso nicht ausfüllt: prüfe sie anhand deiner Unterlagen',
+  it: 'Una riga che Taxpresso non compila: verificala sui tuoi documenti',
 };
-const OTHER_PAGES: Gloss = { en: 'Other pages', fr: 'Autres pages' };
+const OTHER_PAGES: Gloss = {
+  en: 'Other pages',
+  fr: 'Autres pages',
+  de: 'Weitere Seiten',
+  it: 'Altre pagine',
+};
 
 /** The securities list (annexe F) has no rubric codes of its own on its lines: not compared yet. */
 const isSecuritiesPage = (page: string) => /^F\d*$/.test(page);

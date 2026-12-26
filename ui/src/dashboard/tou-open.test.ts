@@ -3,6 +3,7 @@
 // instead of a date, and never "final" (extension/test/source-tax-open.test.ts has the household).
 import { describe, expect, it } from 'vitest';
 import { onlyWith, touDay } from './i18n-planning';
+import { messages as openMessages } from './i18n-tou-open';
 import { openDifference } from './Planning';
 import { atSourceLines, factText } from './TaxCard';
 import type { State } from './types';
@@ -22,7 +23,7 @@ describe('the comparison while how the pay came is open', () => {
   };
 
   it('gives no verdict when it can go either way', () => {
-    expect(say(-201_000).text).toBe('Too close to call');
+    expect(say(-201_000).text).toBe('Not settled yet');
     expect(say(-201_000).hint).toBe(
       '≈ CHF 2’010 more with the same pay every month, better otherwise',
     );
@@ -100,5 +101,13 @@ it('past the deadline, the tax withheld is not called final while it may be comp
     expect(plain(text!)).toMatch(/obligat|compulsory|obbligat/);
     expect(plain(text!)).not.toMatch(/final|définitif|endgültig|definitiv/);
     expect(atSourceLines(state(false), 'close', lang)[0]).not.toBe(text);
+  }
+});
+
+it('names the tax year: the question is open until 31 March of the next one', () => {
+  for (const lang of LANGUAGES) {
+    const all = JSON.stringify(openMessages[lang]);
+    expect(all).not.toMatch(/this year|cette année|dieses Jahr|quest’anno/i);
+    expect(openMessages[lang].monthsWorked).toContain('{year}');
   }
 });

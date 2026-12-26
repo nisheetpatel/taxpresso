@@ -12,7 +12,7 @@ import type { Confidence } from './state-adapter';
 
 /** extension/src/estimate.ts, EstimateView. */
 export type EstimateView =
-  | { computed: false; missing: string[]; stopped?: string[] }
+  | { computed: false; missing: string[]; stopped?: string[]; asks?: undefined }
   | {
       computed: true;
       /** Set for a preview canton's return (extension/src/estimate.ts); Geneva's has none. */
@@ -21,6 +21,8 @@ export type EstimateView =
       total: number | null;
       /** No tax for this household: why, in the engine's words. */
       stopped?: string[];
+      /** No tax yet, for want of an answer: what to say, in the engine's words. */
+      asks?: string[];
       estimate: boolean;
       rows: Row[];
       parts: Row[];

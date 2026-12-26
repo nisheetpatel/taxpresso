@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import './copy-panel.css';
 import { api } from './api';
 import { copyText } from './clipboard';
+import { adds, formLang, glossOf, type OfficialLang } from './form-lang';
 import type { Language } from './i18n';
 import { cck, type CopyMessageKey, tc } from './i18n-copy';
 import { chf } from './money';
@@ -114,16 +115,21 @@ export function typedLines(rows: CopyPanelRow[]): CopyPanelRow[][] {
 
 const columnsOf = (r: CopyPanelRow) => r.columns.map((c) => c.label).join(' + ');
 
+/** The form being filled in: the language it is printed in, and whether one person files it. */
+interface Form {
+  lang: OfficialLang;
+  alone: boolean;
+}
+
 /** The code, the official label with its gloss, and whose part of the form it is. */
-function LineLabel({ r, lang }: { r: CopyPanelRow; lang: Language }) {
+function LineLabel({ r, lang, form }: { r: CopyPanelRow; lang: Language; form: Form }) {
+  const gloss = glossOf(r.gloss, r.label, { same: form.lang === lang, alone: form.alone });
   return (
     <div class="cp-label">
-      <span class="cp-official" lang="fr">
+      <span class="cp-official" lang={form.lang}>
         {r.label}
       </span>
-      {r.gloss.toLowerCase() !== r.label.toLowerCase() ? (
-        <span class="cp-gloss">{r.gloss}</span>
-      ) : null}
+      {gloss ? <span class="cp-gloss">{gloss}</span> : null}
       {r.code || r.part ? (
         <span class="cp-where">
           {r.code ? <span class="cp-code">{tc(lang, 'code', { code: r.ref })}</span> : null}
@@ -146,8 +152,10 @@ function Entry({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) 
   const value = shownValue(r, lang);
   return (
     <div class={`cp-entry${r.entered ? ' cp-done' : ''}`} data-ref={r.ref}>
-      {r.columns.length ? <span class="cp-column">{columnsOf(r)}</span> : null}
-      {value !== undefined ? <strong class="cp-amount tnum">{value}</strong> : null}
+      <span class="cp-figure">
+        {r.columns.length ? <span class="cp-column">{columnsOf(r)}</span> : null}
+        {value !== undefined ? <strong class="cp-amount tnum">{value}</strong> : null}
+      </span>
       {r.enterable ? (
         <>
           {r.copy !== undefined ? (
@@ -166,7 +174,17 @@ function Entry({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) 
   );
 }
 
-function Line({ line, lang, act }: { line: CopyPanelRow[]; lang: Language; act: Act }) {
+function Line({
+  line,
+  lang,
+  form,
+  act,
+}: {
+  line: CopyPanelRow[];
+  lang: Language;
+  form: Form;
+  act: Act;
+}) {
   const r = line[0]!;
   const colon = lang === 'fr' ? `${NB}: ` : ': ';
   const files = [...new Set(line.flatMap((x) => x.documents.map((d) => d.filename)))].join(', ');
@@ -178,12 +196,12 @@ function Line({ line, lang, act }: { line: CopyPanelRow[]; lang: Language; act: 
   const pending = line.find((x) => !x.final);
   return (
     <li class={`cp-row${pending ? ' cp-row-pending' : ''}`}>
-      <LineLabel r={r} lang={lang} />
+      <LineLabel r={r} lang={lang} form={form} />
       <div class="cp-entries">
         {r.fields.map((f) => (
           <div class="cp-entry" key={f.id}>
             <span class="cp-field-value">
-              <span lang="fr">{f.label}</span>
+              <span lang={form.lang}>{f.label}</span>
               {colon}
               <strong>{f.value}</strong>
             </span>
@@ -212,7 +230,7 @@ function Line({ line, lang, act }: { line: CopyPanelRow[]; lang: Language; act: 
 }
 
 /** What the form works out itself: nothing to type, only to compare. */
-function Checks({ rows, lang }: { rows: CopyPanelRow[]; lang: Language }) {
+function Checks({ rows, lang, form }: { rows: CopyPanelRow[]; lang: Language; form: Form }) {
   if (!rows.length) return null;
   return (
     <details class="cp-checks">
@@ -221,7 +239,7 @@ function Checks({ rows, lang }: { rows: CopyPanelRow[]; lang: Language }) {
       <ul class="cp-rows">
         {rows.map((r) => (
           <li class="cp-row cp-row-check" key={r.id} data-ref={r.ref}>
-            <LineLabel r={r} lang={lang} />
+            <LineLabel r={r} lang={lang} form={form} />
             <div class="cp-entries">
               <div class="cp-entry">
                 {r.columns.length ? <span class="cp-column">{columnsOf(r)}</span> : null}
@@ -235,7 +253,17 @@ function Checks({ rows, lang }: { rows: CopyPanelRow[]; lang: Language }) {
   );
 }
 
-function Page({ s, lang, act }: { s: CopyPanelSection; lang: Language; act: Act }) {
+function Page({
+  s,
+  lang,
+  form,
+  act,
+}: {
+  s: CopyPanelSection;
+  lang: Language;
+  form: Form;
+  act: Act;
+}) {
   const done = s.total > 0 && s.entered === s.total && s.pending === 0;
   const checks = s.groups.flatMap((g) => g.rows.filter(isCheck));
   const typed = s.groups
@@ -248,11 +276,16 @@ function Page({ s, lang, act }: { s: CopyPanelSection; lang: Language; act: Act 
           {s.page}
         </span>
         <span class="cp-page-title">
-          <span class="cp-official" lang="fr">
+          <span class="cp-official" lang={form.lang}>
             {s.title}
           </span>
           <span class="muted small-text">
-            {typed.length ? s.gloss : `${s.gloss}. ${tc(lang, 'nothing')}.`}
+            {[
+              form.lang !== lang && adds(s.gloss, s.title) ? s.gloss : '',
+              typed.length ? '' : `${tc(lang, 'nothing')}.`,
+            ]
+              .filter(Boolean)
+              .join('. ')}
           </span>
         </span>
         <span class="cp-page-side">
@@ -275,21 +308,21 @@ function Page({ s, lang, act }: { s: CopyPanelSection; lang: Language; act: Act 
           {typed.map(({ g, lines }) => (
             <div class="cp-group" key={g.section}>
               <h4 class="cp-group-title">
-                <span lang="fr">{g.title}</span>
-                {g.gloss.toLowerCase() !== g.title.toLowerCase() ? (
+                <span lang={form.lang}>{g.title}</span>
+                {form.lang !== lang && adds(g.gloss, g.title) ? (
                   <span class="muted"> ({g.gloss})</span>
                 ) : null}
               </h4>
               <ul class="cp-rows">
                 {lines.map((line) => (
-                  <Line key={line[0]!.id} line={line} lang={lang} act={act} />
+                  <Line key={line[0]!.id} line={line} lang={lang} form={form} act={act} />
                 ))}
               </ul>
             </div>
           ))}
         </div>
       ) : null}
-      <Checks rows={checks} lang={lang} />
+      <Checks rows={checks} lang={lang} form={form} />
     </details>
   );
 }
@@ -299,6 +332,7 @@ export function CopyPanel({ state, lang, act }: { state: State; lang: Language; 
   if (!panel || (panel.sections.length === 0 && panel.waiting.length === 0)) return null;
   const person = (id: string) => inSentence(state.people.find((p) => p.id === id)?.label ?? id);
   const canton = state.canton?.code;
+  const form: Form = { lang: formLang(canton), alone: !panel.couple };
   // Inside step 2, "Fill in your declaration", under "Copy values": no heading of its own.
   return (
     <div class="stack">
@@ -328,7 +362,7 @@ export function CopyPanel({ state, lang, act }: { state: State; lang: Language; 
         </p>
       ) : null}
       {panel.sections.map((s) => (
-        <Page key={s.page} s={s} lang={lang} act={act} />
+        <Page key={s.page} s={s} lang={lang} form={form} act={act} />
       ))}
     </div>
   );

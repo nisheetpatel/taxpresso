@@ -27,7 +27,7 @@ export const messages = {
     touRequest: 'Yes, I’ll ask for the {short}',
     touChosenRequest: 'Your choice: ask for the {short} ({date}).',
     touChosenDecline:
-      'Your choice: no {short} this year ({date}). The tax taken at source stays final.',
+      'Your choice: no {short} for {year} ({date}). The tax taken at source stays final.',
     touNextRequest: 'Next, by {date}: {how} Taxpresso doesn’t send it for you.',
     touNextCompulsory: 'By {date}: {how}',
     touAnswerFirst:
@@ -58,16 +58,13 @@ export const messages = {
       'An ordinary assessment after the tax at source ({gloss}) is compulsory for you: you file an ordinary tax return. The tax office must know by {date}.',
     'fact.tou_chosen_request':
       'You chose to ask for the {short}: your request must reach the tax office by {date}. Taxpresso doesn’t send it for you.',
-    'fact.tou_chosen_decline':
-      'You chose no {short} this year: the tax taken at source stays final.',
+    'fact.tou_chosen_decline': 'You chose no {short}: the tax taken at source stays final.',
     'fact.tou_passed':
       'The deadline to ask for the {short} ({date}) has passed: the tax taken at source stays final.',
     'fact.tou_mixed':
       'Only one of you is taxed at source. Taxpresso can’t compare the {short} for you: ask the tax office.',
     'tax.withheldFinal':
       'Without an ordinary assessment ({gloss}), the tax withheld at source is your tax for {year}: {amount}. The figure above is what the {short} would give.',
-    'tax.roughGross':
-      'It’s likely better than this: the tax above counts your rough gross salary, without social and pension fund contributions. Your salary certificate settles it.',
     'tax.churchLeftOut':
       'If you pay church tax, you’ll have that much more to pay: the tax taken at source can include it, and the tax above doesn’t.',
     'tax.withheldOpen':
@@ -86,7 +83,7 @@ export const messages = {
     touUnderstand: `J’ai compris${NB}: une fois envoyée, une demande de {short} ne peut plus être retirée.`,
     touRequest: 'Oui, je demanderai la {short}',
     touChosenRequest: `Votre choix${NB}: demander la {short} ({date}).`,
-    touChosenDecline: `Votre choix${NB}: pas de {short} cette année ({date}). L’impôt retenu à la source reste définitif.`,
+    touChosenDecline: `Votre choix${NB}: pas de {short} pour {year} ({date}). L’impôt retenu à la source reste définitif.`,
     touNextRequest: `Ensuite, d’ici au {date}${NB}: {how} Taxpresso ne l’envoie pas à votre place.`,
     touNextCompulsory: `D’ici au {date}${NB}: {how}`,
     touAnswerFirst: `Répondez d’abord à ces questions${NB}: elles décident si la {short} est obligatoire pour vous ou à votre choix.`,
@@ -106,11 +103,10 @@ export const messages = {
     'fact.tou_already.both': `Vous êtes tous les deux imposés à la source et déjà taxés de façon ordinaire chaque année ({gloss})${NB}: vous remplissez une déclaration ordinaire. Rien à décider.`,
     'fact.tou_compulsory': `Une taxation ordinaire après l’impôt à la source ({gloss}) est obligatoire pour vous${NB}: vous remplissez une déclaration ordinaire. L’administration fiscale doit le savoir d’ici au {date}.`,
     'fact.tou_chosen_request': `Vous avez choisi de demander la {short}${NB}: votre demande doit arriver à l’administration fiscale d’ici au {date}. Taxpresso ne l’envoie pas pour vous.`,
-    'fact.tou_chosen_decline': `Vous avez choisi de ne pas demander la {short} cette année${NB}: l’impôt retenu à la source reste définitif.`,
+    'fact.tou_chosen_decline': `Vous avez choisi de ne pas demander la {short}${NB}: l’impôt retenu à la source reste définitif.`,
     'fact.tou_passed': `Le délai pour demander la {short} ({date}) est passé${NB}: l’impôt retenu à la source reste définitif.`,
     'fact.tou_mixed': `Un seul de vous deux est imposé à la source. Taxpresso ne peut pas comparer la {short} pour vous${NB}: demandez à l’administration fiscale.`,
     'tax.withheldFinal': `Sans taxation ordinaire ultérieure ({gloss}), l’impôt retenu à la source est votre impôt {year}${NB}: {amount}. Le montant ci-dessus est ce que donnerait la {short}.`,
-    'tax.roughGross': `Ce sera sans doute mieux${NB}: l’impôt ci-dessus part de votre salaire brut approximatif, sans les cotisations sociales et de caisse de pension. Votre certificat de salaire donnera le bon chiffre.`,
     'tax.churchLeftOut': `Si vous payez l’impôt ecclésiastique, il s’ajoute à ce que vous devez${NB}: l’impôt retenu à la source peut le contenir, et l’impôt ci-dessus ne le compte pas.`,
     'tax.withheldOpen': `Récupérer une partie ou payer plus dépend d’une taxation ordinaire ultérieure ({gloss})${NB}: voir Payer moins.`,
   },
@@ -131,7 +127,7 @@ export const messages = {
     touRequest: 'Ja, ich beantrage die {short}',
     touChosenRequest: 'Deine Wahl: die {short} beantragen ({date}).',
     touChosenDecline:
-      'Deine Wahl: dieses Jahr keine {short} ({date}). Die Quellensteuer bleibt endgültig.',
+      'Deine Wahl: keine {short} für {year} ({date}). Die Quellensteuer bleibt endgültig.',
     touNextRequest: 'Als Nächstes, bis {date}: {how} Taxpresso schickt den Antrag nicht für dich.',
     touNextCompulsory: 'Bis {date}: {how}',
     touAnswerFirst:
@@ -163,15 +159,13 @@ export const messages = {
     'fact.tou_chosen_request':
       'Du hast gewählt, die {short} zu beantragen: Dein Antrag muss bis {date} beim Steueramt sein. Taxpresso schickt ihn nicht für dich.',
     'fact.tou_chosen_decline':
-      'Du hast gewählt, dieses Jahr keine {short} zu beantragen: Die Quellensteuer bleibt endgültig.',
+      'Du hast gewählt, keine {short} zu beantragen: Die Quellensteuer bleibt endgültig.',
     'fact.tou_passed':
       'Die Frist für die {short} ({date}) ist vorbei: Die Quellensteuer bleibt endgültig.',
     'fact.tou_mixed':
       'Nur eine Person von euch wird an der Quelle besteuert. Taxpresso kann die {short} für euch nicht vergleichen: Frag das Steueramt.',
     'tax.withheldFinal':
       'Ohne nachträgliche ordentliche Veranlagung ({gloss}) ist die Quellensteuer deine Steuer für {year}: {amount}. Der Betrag oben ist, was die {short} ergäbe.',
-    'tax.roughGross':
-      'Es wird wohl besser: Die Steuer oben rechnet mit deinem ungefähren Bruttolohn, ohne Sozial- und Pensionskassenbeiträge. Dein Lohnausweis gibt die genaue Zahl.',
     'tax.churchLeftOut':
       'Wenn du Kirchensteuer zahlst, kommt sie noch dazu: Die Quellensteuer kann sie enthalten, die Steuer oben nicht.',
     'tax.withheldOpen':
@@ -194,7 +188,7 @@ export const messages = {
     touRequest: 'Sì, chiederò la {short}',
     touChosenRequest: 'La tua scelta: chiedere la {short} ({date}).',
     touChosenDecline:
-      'La tua scelta: niente {short} quest’anno ({date}). L’imposta trattenuta alla fonte resta definitiva.',
+      'La tua scelta: niente {short} per il {year} ({date}). L’imposta trattenuta alla fonte resta definitiva.',
     touNextRequest: 'Poi, entro il {date}: {how} Taxpresso non la invia al posto tuo.',
     touNextCompulsory: 'Entro il {date}: {how}',
     touAnswerFirst:
@@ -226,15 +220,13 @@ export const messages = {
     'fact.tou_chosen_request':
       'Hai scelto di chiedere la {short}: la tua richiesta deve arrivare all’ufficio di tassazione entro il {date}. Taxpresso non la invia per te.',
     'fact.tou_chosen_decline':
-      'Hai scelto di non chiedere la {short} quest’anno: l’imposta trattenuta alla fonte resta definitiva.',
+      'Hai scelto di non chiedere la {short}: l’imposta trattenuta alla fonte resta definitiva.',
     'fact.tou_passed':
       'Il termine per chiedere la {short} ({date}) è passato: l’imposta trattenuta alla fonte resta definitiva.',
     'fact.tou_mixed':
       'Solo uno di voi paga l’imposta alla fonte. Taxpresso non può confrontare la {short} per voi: chiedi all’ufficio di tassazione.',
     'tax.withheldFinal':
       'Senza una tassazione ordinaria ulteriore ({gloss}), l’imposta trattenuta alla fonte è la tua imposta {year}: {amount}. L’importo sopra è quello che darebbe la {short}.',
-    'tax.roughGross':
-      'Probabilmente andrà meglio: l’imposta sopra parte dal tuo salario lordo approssimativo, senza i contributi sociali e della cassa pensioni. Il certificato di salario darà la cifra giusta.',
     'tax.churchLeftOut':
       'Se paghi l’imposta di culto, si aggiunge a quanto devi: l’imposta alla fonte può contenerla, l’imposta sopra no.',
     'tax.withheldOpen':
@@ -271,8 +263,5 @@ export function tst(
 
 export const isSourceTaxKey = (key: string): key is SourceTaxMessageKey => key in messages.en;
 
-/** A text of the extension's in the page's language; English where it lacks one. */
-export const lawText = (
-  text: { en: string; fr: string; de?: string; it?: string },
-  lang: Language,
-): string => text[lang] ?? text.en;
+/** A text of the extension's in the page's language. */
+export const lawText = (text: Record<Language, string>, lang: Language): string => text[lang];

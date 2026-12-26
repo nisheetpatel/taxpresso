@@ -241,8 +241,13 @@ describe.each([2025, 2026] as const)('the federal calculator, Basel-Stadt %i', (
       const h = HOUSEHOLDS[c.household]!;
       const taxable = new Trace().line(
         c.income * 100,
-        { en: 'Taxable income', fr: 'Revenu imposable' },
-        { en: 'As given.', fr: 'Tel que donné.' },
+        {
+          en: 'Taxable income',
+          fr: 'Revenu imposable',
+          de: 'Taxable income',
+          it: 'Taxable income',
+        },
+        { en: 'As given.', fr: 'Tel que donné.', de: 'As given.', it: 'As given.' },
       );
       const tax = ifdTax(ifdParamsFor(taxYear), taxable, h.ifd, h.children).tax.amount;
       if (Math.abs(tax - c.estv.IncomeTaxFed * 100) >= 100)

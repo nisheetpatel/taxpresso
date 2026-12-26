@@ -402,13 +402,28 @@ const GENEVA: CantonEntry = {
     const why: Text[] = [];
     const commune = stated(ledger, 'profile.commune');
     if (typeof commune === 'string' && COMMUNES_2026.some((c) => c.slug === commune)) {
-      why.push({ en: 'your commune is in Geneva', fr: 'votre commune est genevoise' });
+      why.push({
+        en: 'your commune is in Geneva',
+        fr: 'votre commune est genevoise',
+        de: 'deine Gemeinde liegt in Genf',
+        it: 'il tuo comune è a Ginevra',
+      });
     }
     if (stated(ledger, 'profile.moved') === 'within_geneva') {
-      why.push({ en: 'you moved within Geneva', fr: 'vous avez déménagé dans le canton' });
+      why.push({
+        en: 'you moved within Geneva',
+        fr: 'vous avez déménagé dans le canton',
+        de: 'du bist innerhalb von Genf umgezogen',
+        it: 'hai traslocato all’interno di Ginevra',
+      });
     }
     if (['p1', 'p2'].some((p) => ledger.get('profile.tou', p as 'p1')?.status === 'stated')) {
-      why.push({ en: 'you answered about TOU', fr: 'vous avez répondu sur la TOU' });
+      why.push({
+        en: 'you answered about TOU',
+        fr: 'vous avez répondu sur la TOU',
+        de: 'du hast zur NOV (TOU) geantwortet',
+        it: 'hai risposto sulla TOU',
+      });
     }
     return why;
   },
@@ -446,7 +461,12 @@ const ZURICH: CantonEntry = {
     incomeTax: (r) => zurichView.incomeTax(r as ZhTaxResult),
     // The City of Zurich, by its BFS number.
     defaultCommune: 261,
-    communeName: { en: 'City of Zurich', fr: 'Ville de Zurich', de: 'Stadt Zürich' },
+    communeName: {
+      en: 'City of Zurich',
+      fr: 'Ville de Zurich',
+      it: 'Città di Zurigo',
+      de: 'Stadt Zürich',
+    },
     sources(taxYear) {
       // The documents a Zurich household's income tax rests on, for the year.
       const P = zhParamsFor(taxYear);
@@ -484,7 +504,12 @@ const BERN: CantonEntry = {
     incomeTax: (r) => bernView.incomeTax(r as BeTaxResult),
     // The City of Bern, by its BFS number.
     defaultCommune: 351,
-    communeName: { en: 'City of Bern', fr: 'Ville de Berne', de: 'Stadt Bern' },
+    communeName: {
+      en: 'City of Bern',
+      fr: 'Ville de Berne',
+      it: 'Città di Berna',
+      de: 'Stadt Bern',
+    },
     sources(taxYear) {
       // The documents a Bern household's income tax rests on, for the year.
       const P = beParamsFor(taxYear);
@@ -528,7 +553,7 @@ const BASEL_LAND: CantonEntry = {
     incomeTax: (r) => baselLandView.incomeTax(r as BlTaxResult),
     // Liestal, the capital, by its name (the canton's table has no BFS numbers).
     defaultCommune: 'Liestal',
-    communeName: { en: 'Liestal', fr: 'Liestal', de: 'Liestal' },
+    communeName: { en: 'Liestal', fr: 'Liestal', it: 'Liestal', de: 'Liestal' },
     sources(taxYear) {
       // The documents a Basel-Landschaft household's income tax rests on, for the year.
       const P = blParamsFor(taxYear);
@@ -566,7 +591,7 @@ const VAUD: CantonEntry = {
     incomeTax: (r) => vaudView.incomeTax(r as VdTaxResult),
     // Lausanne, by its slug (the official tables carry no federal number).
     defaultCommune: 'lausanne',
-    communeName: { en: 'Lausanne', fr: 'Lausanne', de: 'Lausanne' },
+    communeName: { en: 'Lausanne', fr: 'Lausanne', it: 'Losanna', de: 'Lausanne' },
     sources(taxYear) {
       // The documents a Vaud household's income tax rests on, for the year.
       const P = vdParamsFor(taxYear);
@@ -608,7 +633,12 @@ const BASEL: CantonEntry = {
     incomeTax: (r) => baselView.incomeTax(r as BsTaxResult),
     // The city of Basel, by its name (no document gives Basel-Stadt's federal commune numbers).
     defaultCommune: 'Basel',
-    communeName: { en: 'City of Basel', fr: 'Ville de Bâle', de: 'Stadt Basel' },
+    communeName: {
+      en: 'City of Basel',
+      fr: 'Ville de Bâle',
+      it: 'Città di Basilea',
+      de: 'Stadt Basel',
+    },
     sources(taxYear) {
       // The documents a Basel-Stadt household's income tax rests on, for the year.
       const P = bsParamsFor(taxYear);
@@ -646,7 +676,7 @@ const ZUG: CantonEntry = {
     incomeTax: (r) => zugView.incomeTax(r as ZgTaxResult),
     // The town of Zug, the capital, by its name (the canton's table has no BFS numbers).
     defaultCommune: 'Zug',
-    communeName: { en: 'Zug', fr: 'Zoug', de: 'Zug' },
+    communeName: { en: 'Zug', fr: 'Zoug', it: 'Zugo', de: 'Zug' },
     sources(taxYear) {
       // The documents a Zug household's income tax rests on, for the year.
       const P = zgParamsFor(taxYear);
@@ -687,7 +717,12 @@ const LUCERNE: CantonEntry = {
     incomeTax: (r) => lucerneView.incomeTax(r as LuTaxResult),
     // The city of Lucerne, the capital, by its name (the canton's table has no BFS numbers).
     defaultCommune: 'Luzern',
-    communeName: { en: 'City of Lucerne', fr: 'Ville de Lucerne', de: 'Stadt Luzern' },
+    communeName: {
+      en: 'City of Lucerne',
+      fr: 'Ville de Lucerne',
+      it: 'Città di Lucerna',
+      de: 'Stadt Luzern',
+    },
     sources(taxYear) {
       // The documents a Lucerne household's income tax rests on, for the year.
       const P = luParamsFor(taxYear);
@@ -730,7 +765,12 @@ const ST_GALLEN: CantonEntry = {
     incomeTax: (r) => stGallenView.incomeTax(r as SgTaxResult),
     // The city of St. Gallen, the capital, by its name (the canton's table has no BFS numbers).
     defaultCommune: 'St. Gallen',
-    communeName: { en: 'City of St. Gallen', fr: 'Ville de Saint-Gall', de: 'Stadt St. Gallen' },
+    communeName: {
+      en: 'City of St. Gallen',
+      fr: 'Ville de Saint-Gall',
+      it: 'Città di San Gallo',
+      de: 'Stadt St. Gallen',
+    },
     sources(taxYear) {
       // The documents a St. Gallen household's income tax rests on, for the year.
       const P = sgParamsFor(taxYear);
@@ -775,7 +815,12 @@ const FRIBOURG: CantonEntry = {
     incomeTax: (r) => fribourgView.incomeTax(r as FrTaxResult),
     // The city of Fribourg, the capital, by its BFS number.
     defaultCommune: 2196,
-    communeName: { en: 'City of Fribourg', fr: 'Ville de Fribourg', de: 'Stadt Freiburg' },
+    communeName: {
+      en: 'City of Fribourg',
+      fr: 'Ville de Fribourg',
+      it: 'Città di Friburgo',
+      de: 'Stadt Freiburg',
+    },
     sources(taxYear) {
       // The documents a Fribourg household's income tax rests on, for the year.
       const P = frParamsFor(taxYear);
@@ -858,7 +903,7 @@ const AARGAU: CantonEntry = {
     incomeTax: (r) => aargauView.incomeTax(r as AgTaxResult),
     // Aarau, the capital, by its name (the canton's list has no BFS numbers).
     defaultCommune: 'Aarau',
-    communeName: { en: 'Aarau', fr: 'Aarau', de: 'Aarau' },
+    communeName: { en: 'Aarau', fr: 'Aarau', it: 'Aarau', de: 'Aarau' },
     sources(taxYear) {
       // The documents an Aargau household's income tax rests on, for the year.
       const P = agParamsFor(taxYear);

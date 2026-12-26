@@ -18,7 +18,7 @@ import {
 import { readPriorDeclaration } from '@taxpresso/intake';
 import type { VaultDocument } from '@taxpresso/ledger';
 import { ASSISTANT } from './config.js';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import { copyPanelView } from './copy-panel.js';
 import { OFFICIAL_KIND, rememberDeclaration, rememberedDeclaration } from './official.js';
 import type { CantonEntry } from './cantons.js';
@@ -94,7 +94,7 @@ export function declarationCheckView(ws: Workspace, lang: Lang): DeclarationChec
       ...(decl?.pages ? { pages: decl.pages } : {}),
     },
     older: older.length,
-    warnings: (decl?.warnings ?? []).map((w) => w[lang]),
+    warnings: (decl?.warnings ?? []).map((w) => say(w, lang)),
   };
   if (decl === undefined) return { ...base, status: 'pending' };
   if (decl === null) return { ...base, status: 'unreadable' };
@@ -111,7 +111,7 @@ export function declarationCheckView(ws: Workspace, lang: Lang): DeclarationChec
   return {
     ...base,
     status: 'checked',
-    ...(form.provisional && form.note ? { provisional: form.note[lang] } : {}),
+    ...(form.provisional && form.note ? { provisional: say(form.note, lang) } : {}),
     check,
   };
 }

@@ -2,6 +2,7 @@
 // the trace that collects, for each figure, the sources, estimates and facts it rests on. Every
 // canton's engine and the federal tax use these.
 import type { BracketScale, FederalStep, Param } from './cited.js';
+import { decimals, type TextLang } from './text.js';
 import type { Amount, Line, Text } from './types.js';
 
 /** num / den to the nearest multiple of `step` centimes, halves up. num >= 0, den > 0. */
@@ -70,10 +71,9 @@ export function chf(centimes: number): string {
   return `${centimes < 0 ? '-' : ''}CHF ${francs}.${String(abs % 100).padStart(2, '0')}`;
 }
 
-/** Basis points as a percentage: 4750 -> "47.5 %", "47,5 %" in French. */
-export function percent(bp: number, lang: 'en' | 'fr'): string {
-  const s = String(bp / 100);
-  return `${lang === 'fr' ? s.replace('.', ',') : s}\u00a0%`;
+/** Basis points as a percentage: 4750 -> "47.5 %", "47,5 %" in French and Italian. */
+export function percent(bp: number, lang: TextLang): string {
+  return `${decimals(String(bp / 100), lang)}\u00a0%`;
 }
 
 /** A multiplier in percent: 95 -> "95 %". */

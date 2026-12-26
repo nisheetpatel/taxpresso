@@ -8,7 +8,7 @@
 // the income items, the wealth line in the wealth items. The guide groups the loss-of-earnings
 // allowances under codes 1.510 to 1.530 without saying which is which: the engine puts them on
 // 1.510, and the filing step must split them by the form.
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const GUIDE = 'fr-2025-guide-instructions-generales';
 
@@ -18,7 +18,7 @@ export interface Rubric {
 }
 
 const r = (code: string, fr: string, en: string, page: string): Rubric => ({
-  label: { en: `${en} (${fr})`, fr },
+  label: printed(fr, 'fr', en, fr),
   source: `${GUIDE} p. ${page} (code ${code})`,
 });
 

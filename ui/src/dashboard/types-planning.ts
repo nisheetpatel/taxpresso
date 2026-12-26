@@ -49,7 +49,7 @@ export interface AssessmentName {
   short: string;
 }
 
-type LawText = { en: string; fr: string; de?: string; it?: string };
+type LawText = { en: string; fr: string; de: string; it: string };
 
 /** The canton's law on it, in words (extension/src/source-tax-law.ts, lawView). */
 export interface LawView extends AssessmentName {

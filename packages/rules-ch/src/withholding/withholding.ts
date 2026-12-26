@@ -86,7 +86,7 @@ export interface ResidualRate {
   bp: number;
   source: string;
   /** A caveat the official list attaches to the rate. */
-  caveat?: { en: string; fr: string };
+  caveat?: { en: string; fr: string; de: string; it: string };
 }
 
 interface ResidualList {
@@ -137,6 +137,8 @@ export const FOREIGN_RESIDUAL_RATES: Readonly<Record<number, ResidualList>> = {
           caveat: {
             en: 'No credit for dividends of US REITs taxed at 30 %.',
             fr: 'Pas d’imputation pour les dividendes de REIT américains imposés à 30 %.',
+            de: 'Keine Anrechnung für Dividenden von US-REITs, die mit 30 % besteuert werden.',
+            it: 'Nessun computo per i dividendi di REIT statunitensi tassati al 30 %.',
           },
         },
       },

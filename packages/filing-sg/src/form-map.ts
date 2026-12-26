@@ -43,7 +43,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 /** Form 4 Person 1 and Person 2, then the return's pages 2, 3 and 4 ("Seite"). */
 export const SG_PAGE_IDS = ['F4-1', 'F4-2', 'F7', 'S2', 'S3', 'S4'] as const;
@@ -70,7 +70,7 @@ type Options = Partial<
 /** French typography: a no-break space before a colon and a percent sign. */
 const frTypo = (s: string) => s.replace(/ ?: /g, '\u00a0: ').replace(/ %/g, '\u00a0%');
 
-const g = (en: string, fr: string): Gloss => ({ en, fr: frTypo(fr) });
+const g = (en: string, fr: string): Gloss => ({ ...label(en, fr), fr: frTypo(fr) });
 
 /** Page 2: "Einkünfte 2025", one amount for the cantonal, communal and federal tax. */
 const INCOME: readonly FormColumn[] = ['icc_ifd'];
@@ -1249,6 +1249,7 @@ const rubrics = (): FormRubric<SgPageId>[] => [
 export const SG_FORM_NOTE: Text = {
   en: 'The codes and German terms come from St. Gallen’s 2025 return, Formular 1 and Form 4 (sg-2025-form-steuererklaerung, sg-2025-form-berufskosten): no 2026 return is published yet, so check each line on the form you get in 2027.',
   fr: 'Les codes et les termes allemands viennent de la déclaration 2025 de Saint-Gall, formulaire 1 et formulaire 4 (sg-2025-form-steuererklaerung, sg-2025-form-berufskosten)\u00a0: aucune déclaration 2026 n’est encore publiée, vérifiez donc chaque ligne sur celle que vous recevrez en 2027.',
+  it: 'I codici e i termini tedeschi provengono dalla dichiarazione 2025 di San Gallo, modulo 1 e modulo 4 (sg-2025-form-steuererklaerung, sg-2025-form-berufskosten): la dichiarazione 2026 non è ancora pubblicata, quindi controlla ogni riga sul modulo che riceverai nel 2027.',
   de: 'Die Ziffern und Begriffe stammen aus der St. Galler Steuererklärung 2025, Formular 1 und Formular 4 (sg-2025-form-steuererklaerung, sg-2025-form-berufskosten): Eine Steuererklärung 2026 ist noch nicht veröffentlicht, prüfe also jede Zeile auf dem Formular, das du 2027 erhältst.',
 };
 

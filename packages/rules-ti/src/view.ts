@@ -125,7 +125,7 @@ export const view: ResultView<TiTaxResult> = {
     from: ', which the authority derives from the same return (Tabella di confronto delle deduzioni)',
   },
   mainItems: 'Main items, cantonal and communal tax',
-  term: (i) => i.label.it ?? i.label.en,
+  term: (i) => i.label.it,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     incomeBase: icc.taxes.incomeBase.amount,

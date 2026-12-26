@@ -67,7 +67,7 @@ export const messages = {
     'from.stated': 'your figure',
     'from.tariff': 'estimated with tariff {tariff}',
     touNeedWithheld:
-      'How much tax was taken at source this year? It’s on your payslips, then in box 12 of your salary certificate.',
+      'How much tax was taken at source in {year}? It’s on your payslips, then in box 12 of your salary certificate.',
     touWithheldLabel: 'Tax taken at source for the year',
     touTariffLabel: 'Or your tariff (barème) from a payslip',
     touTariffNone: 'Choose',
@@ -92,10 +92,10 @@ export const messages = {
       'Can’t be undone. Once you send the request, you can’t withdraw it, even if the result is worse. It then applies every year while you’re taxed at source, your spouse included.',
     touUnderstand: 'I understand: once sent, a TOU request can’t be withdrawn.',
     touRequest: 'Yes, I’ll ask for TOU',
-    touDecline: 'Not this year',
+    touDecline: 'Not for {year}',
     touChosenRequest: 'Your choice: ask for TOU ({date}).',
     touChosenDecline:
-      'Your choice: no TOU this year ({date}). The tax taken at source stays final.',
+      'Your choice: no TOU for {year} ({date}). The tax taken at source stays final.',
     touChange: 'Change my choice',
     touNextRequest:
       'Next: send the DRIS/TOU form from your e-démarches tax space by {date}. Taxpresso doesn’t send it for you.',
@@ -222,7 +222,7 @@ export const messages = {
     'from.certificate': 'selon vos documents',
     'from.stated': 'votre chiffre',
     'from.tariff': 'estimé avec le barème {tariff}',
-    touNeedWithheld: `Combien d’impôt a été retenu à la source cette année${NB}? C’est sur vos fiches de salaire, puis au chiffre 12 de votre certificat de salaire.`,
+    touNeedWithheld: `Combien d’impôt a été retenu à la source en {year}${NB}? C’est sur vos fiches de salaire, puis au chiffre 12 de votre certificat de salaire.`,
     touWithheldLabel: 'Impôt retenu à la source pour l’année',
     touTariffLabel: 'Ou votre barème, sur une fiche de salaire',
     touTariffNone: 'Choisir',
@@ -243,9 +243,9 @@ export const messages = {
       'Irréversible. Une fois la demande envoyée, vous ne pouvez plus la retirer, même si le résultat est moins bon. Elle s’applique ensuite chaque année tant que vous êtes imposé à la source, conjoint compris.',
     touUnderstand: `J’ai compris${NB}: une fois envoyée, une demande de TOU ne peut plus être retirée.`,
     touRequest: 'Oui, je demanderai la TOU',
-    touDecline: 'Pas cette année',
+    touDecline: 'Pas pour {year}',
     touChosenRequest: `Votre choix${NB}: demander la TOU ({date}).`,
-    touChosenDecline: `Votre choix${NB}: pas de TOU cette année ({date}). L’impôt retenu à la source reste définitif.`,
+    touChosenDecline: `Votre choix${NB}: pas de TOU pour {year} ({date}). L’impôt retenu à la source reste définitif.`,
     touChange: 'Changer mon choix',
     touNextRequest: `Ensuite${NB}: envoyez le formulaire DRIS/TOU depuis votre espace fiscal e-démarches d’ici au {date}. Taxpresso ne l’envoie pas à votre place.`,
     touNextCompulsory:
@@ -362,7 +362,7 @@ export const messages = {
     'from.stated': 'deine Zahl',
     'from.tariff': 'geschätzt mit Tarif {tariff}',
     touNeedWithheld:
-      'Wie viel Steuer wurde dieses Jahr an der Quelle abgezogen? Es steht auf deinen Lohnabrechnungen, dann in Feld 12 deines Lohnausweises.',
+      'Wie viel Steuer wurde {year} an der Quelle abgezogen? Es steht auf deinen Lohnabrechnungen, dann in Feld 12 deines Lohnausweises.',
     touWithheldLabel: 'An der Quelle abgezogene Steuer für das Jahr',
     touTariffLabel: 'Oder dein Tarif (barème) von einer Lohnabrechnung',
     touTariffNone: 'Wählen',
@@ -387,10 +387,10 @@ export const messages = {
       'Nicht rückgängig zu machen. Sobald du den Antrag abschickst, kannst du ihn nicht zurückziehen, auch wenn das Ergebnis schlechter ist. Er gilt dann jedes Jahr, solange du quellenbesteuert bist, auch für deinen Ehepartner.',
     touUnderstand: 'Ich verstehe: Ein abgeschickter TOU-Antrag kann nicht zurückgezogen werden.',
     touRequest: 'Ja, ich beantrage die TOU',
-    touDecline: 'Nicht dieses Jahr',
+    touDecline: 'Nicht für {year}',
     touChosenRequest: 'Deine Wahl: TOU beantragen ({date}).',
     touChosenDecline:
-      'Deine Wahl: keine TOU dieses Jahr ({date}). Die an der Quelle abgezogene Steuer bleibt definitiv.',
+      'Deine Wahl: keine TOU für {year} ({date}). Die an der Quelle abgezogene Steuer bleibt definitiv.',
     touChange: 'Meine Wahl ändern',
     touNextRequest:
       'Als Nächstes: Schick das Formular DRIS/TOU bis {date} aus deinem Steuerbereich bei e-démarches. Taxpresso schickt es nicht für dich.',
@@ -525,7 +525,7 @@ export const messages = {
     'from.stated': 'la tua cifra',
     'from.tariff': 'stimato con la tariffa {tariff}',
     touNeedWithheld:
-      'Quanta imposta ti è stata trattenuta alla fonte quest’anno? La trovi sulle tue buste paga, poi alla cifra 12 del tuo certificato di salario.',
+      'Quanta imposta ti è stata trattenuta alla fonte nel {year}? La trovi sulle tue buste paga, poi alla cifra 12 del tuo certificato di salario.',
     touWithheldLabel: 'Imposta trattenuta alla fonte per l’anno',
     touTariffLabel: 'Oppure la tua tariffa (barème), da una busta paga',
     touTariffNone: 'Scegli',
@@ -551,10 +551,10 @@ export const messages = {
       'Non si può annullare. Una volta inviata la richiesta, non puoi più ritirarla, anche se il risultato è peggiore. Vale poi ogni anno finché paghi l’imposta alla fonte, anche per il tuo coniuge.',
     touUnderstand: 'Ho capito: una volta inviata, una richiesta di TOU non si può ritirare.',
     touRequest: 'Sì, chiederò la TOU',
-    touDecline: 'Non quest’anno',
+    touDecline: 'Non per il {year}',
     touChosenRequest: 'La tua scelta: chiedere la TOU ({date}).',
     touChosenDecline:
-      'La tua scelta: niente TOU quest’anno ({date}). L’imposta trattenuta alla fonte resta definitiva.',
+      'La tua scelta: niente TOU per il {year} ({date}). L’imposta trattenuta alla fonte resta definitiva.',
     touChange: 'Cambia la mia scelta',
     touNextRequest:
       'Poi: invia il modulo DRIS/TOU dal tuo spazio fiscale e-démarches entro il {date}. Taxpresso non lo invia al posto tuo.',

@@ -9,10 +9,22 @@ import { pg } from './i18n-pages';
 import type { Question, Value } from './types';
 import { Why } from './ui';
 
-function initialDraft(q: Question): Value | undefined {
+/** A small count has buttons (children, months worked); a year or a number of days is typed in. */
+export const byButtons = (q: Question): boolean => (q.max ?? 99) - (q.min ?? 0) <= 20;
+
+/** The whole number typed, if it is within the question's limits: "80 %" and "1'200 m²" too. */
+export function numberOf(q: Question, typed: string): number | undefined {
+  const plain = typed.replace(/['’\s\u00a0\u202f]|m²|km|%/g, '');
+  if (!/^\d+$/.test(plain)) return undefined;
+  const n = Number(plain);
+  return n >= (q.min ?? 0) && n <= (q.max ?? 9_999) ? n : undefined;
+}
+
+export function initialDraft(q: Question): Value | undefined {
   const value = q.value ?? q.suggested;
   if (value === undefined)
-    return q.type === 'multi' ? [] : q.type === 'number' ? (q.min ?? 0) : undefined;
+    return q.type === 'multi' ? [] : q.type === 'number' && byButtons(q) ? (q.min ?? 0) : undefined;
+  if (q.type === 'number' && !byButtons(q)) return String(value);
   if (q.type === 'yesno') return value ? 'yes' : 'no';
   // Money arrives in centimes and is typed in francs.
   if (q.type === 'money' && typeof value === 'number') {
@@ -53,12 +65,38 @@ export function AskOne({
     setDraft(value);
     onAnswer(q.type === 'yesno' ? value === 'yes' : value);
   };
-  const ready = q.type === 'multi' ? Array.isArray(draft) : draft !== undefined && draft !== '';
-  const submit = () => ready && draft !== undefined && onAnswer(draft);
+  // A number typed in stays as typed until it is saved.
+  const typed = q.type === 'number' && !byButtons(q);
+  const text = typeof draft === 'string' ? draft : '';
+  const answer = typed ? numberOf(q, text) : draft;
+  const ready = q.type === 'multi' ? Array.isArray(draft) : answer !== undefined && answer !== '';
+  const submit = () => ready && answer !== undefined && onAnswer(answer);
   const chosen = (v: string) => (Array.isArray(draft) ? draft.includes(v) : draft === v);
 
   let control: JSX.Element;
-  if (q.type === 'number') {
+  if (typed) {
+    // Said once enough is typed to be sure: a year has four digits.
+    const off = text.trim().length >= String(q.min ?? 0).length && answer === undefined;
+    control = (
+      <div class="number-box">
+        <input
+          class="tnum"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-labelledby={titleId}
+          aria-invalid={off}
+          value={text}
+          onInput={(e) => setDraft((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.key === 'Enter' && submit()}
+        />
+        {off ? (
+          <span class="small-text muted" role="status">
+            {pg(lang, 'question.between', { min: q.min ?? 0, max: q.max ?? 9_999 })}
+          </span>
+        ) : null}
+      </div>
+    );
+  } else if (q.type === 'number') {
     const n = typeof draft === 'number' ? draft : (q.min ?? 0);
     const set = (v: number) => setDraft(Math.max(q.min ?? 0, Math.min(q.max ?? 99, v)));
     control = (

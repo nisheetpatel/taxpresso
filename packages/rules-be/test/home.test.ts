@@ -131,7 +131,7 @@ describe('the upkeep', () => {
   it('says why the lower deduction counts in one tax', () => {
     const r = rules.computeReturn(household({ upkeep: amt(2_401) }));
     expect(r.home?.icc.upkeep?.how.en.replace(/\s/g, ' ')).toBe(
-      'The flat 20 % of its rental value (the building is over 10 years old): CHF 2’400.00, plus the property tax CHF 384.00: CHF 2’784.00, as both taxes take the same choice here and this one gives less tax in all, instead of the actual costs, CHF 2’785.00.',
+      'The flat 20 % of its rental value (the building is over 10 years old): CHF 2’400.00, plus the property tax CHF 384.00: CHF 2’784.00, as both taxes take the same choice here and this one gives less tax in all, not the actual costs, CHF 2’785.00.',
     );
   });
 

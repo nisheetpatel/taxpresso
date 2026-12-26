@@ -13,41 +13,49 @@ const LABEL = {
   icc: {
     en: 'Cantonal and communal tax (impôts cantonal et communal)',
     fr: 'Impôts cantonal et communal',
+    it: 'Imposta cantonale e comunale (impôts cantonal et communal)',
     de: 'Kantons- und Gemeindesteuern (impôts cantonal et communal)',
   },
   ifd: {
     en: 'Federal direct tax (impôt fédéral direct)',
     fr: 'Impôt fédéral direct',
+    it: 'Imposta federale diretta (impôt fédéral direct)',
     de: 'Direkte Bundessteuer (impôt fédéral direct)',
   },
   cantonalIncome: {
     en: 'Cantonal tax on income (impôt cantonal sur le revenu)',
     fr: 'Impôt cantonal sur le revenu',
+    it: 'Imposta cantonale sul reddito (impôt cantonal sur le revenu)',
     de: 'Kantonssteuer auf dem Einkommen (impôt cantonal sur le revenu)',
   },
   communalIncome: {
     en: 'Communal tax on income (impôt communal sur le revenu)',
     fr: 'Impôt communal sur le revenu',
+    it: 'Imposta comunale sul reddito (impôt communal sur le revenu)',
     de: 'Gemeindesteuer auf dem Einkommen (impôt communal sur le revenu)',
   },
   cantonalWealth: {
     en: 'Cantonal tax on wealth (impôt cantonal sur la fortune)',
     fr: 'Impôt cantonal sur la fortune',
+    it: 'Imposta cantonale sulla sostanza (impôt cantonal sur la fortune)',
     de: 'Kantonssteuer auf dem Vermögen (impôt cantonal sur la fortune)',
   },
   communalWealth: {
     en: 'Communal tax on wealth (impôt communal sur la fortune)',
     fr: 'Impôt communal sur la fortune',
+    it: 'Imposta comunale sulla sostanza (impôt communal sur la fortune)',
     de: 'Gemeindesteuer auf dem Vermögen (impôt communal sur la fortune)',
   },
   churchIncome: {
     en: 'Church tax on income (impôt ecclésiastique sur le revenu)',
     fr: 'Impôt ecclésiastique sur le revenu',
+    it: 'Imposta di culto sul reddito (impôt ecclésiastique sur le revenu)',
     de: 'Kirchensteuer auf dem Einkommen (impôt ecclésiastique sur le revenu)',
   },
   churchWealth: {
     en: 'Church tax on wealth (impôt ecclésiastique sur la fortune)',
     fr: 'Impôt ecclésiastique sur la fortune',
+    it: 'Imposta di culto sulla sostanza (impôt ecclésiastique sur la fortune)',
     de: 'Kirchensteuer auf dem Vermögen (impôt ecclésiastique sur la fortune)',
   },
 } satisfies Record<string, Text>;

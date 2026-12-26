@@ -513,6 +513,8 @@ h2 {
 
 .tab {
   min-height: var(--touch);
+  padding: 0 2px;
+  white-space: nowrap;
   border: none;
   border-radius: 9px;
   background: transparent;
@@ -1166,6 +1168,34 @@ details[open] > summary::after {
   font-size: 16px;
   font-weight: 500;
   outline: none;
+}
+
+.number-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.number-box input {
+  width: 120px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.number-box input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+.number-box input[aria-invalid='true'] {
+  border-color: var(--fix-ink);
 }
 
 .amount-unit {

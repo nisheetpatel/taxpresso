@@ -92,7 +92,7 @@ describe('a saving that needs TOU', () => {
     expect(o.tou.net.allCentimes).toBeGreaterThan(0);
     const amount = `CHF ${(Math.round(o.tou.net.allCentimes / 1000) * 10).toLocaleString('en-US')}`;
     expect(w.next.text).toContain(`You could save at least about ${amount} before 31 December`);
-    expect(w.optimizations).toMatch(/how many months they work this year/);
+    expect(w.optimizations).toMatch(/how many months of work they had in 2026/);
     for (const lang of ['en', 'fr', 'de', 'it'] as const) {
       expect(onlyWith(lang, { touNet: o.tou.net })).toMatch(/at least|au moins|mindestens|almeno/);
     }
@@ -104,7 +104,7 @@ describe('a saving that needs TOU', () => {
     expect(o.pillar3a).toMatchObject({ held: 'tou_open' });
     expect(o.pillar3a.saving).toBeUndefined();
     expect(o.tou.net.costsMore).toBe(false);
-    expect(w.optimizations).toMatch(/Too close to call/);
+    expect(w.optimizations).toMatch(/Not settled yet/);
   });
 
   it('is said in the user’s language on the cards', () => {

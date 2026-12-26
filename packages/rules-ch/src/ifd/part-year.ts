@@ -35,10 +35,10 @@
 // Pure functions on centimes. What isn't spelled out is flagged by the caller, or fails closed.
 import { chf, federalScaleTax, roundFranc, roundTo, Trace } from '../core/calc.js';
 import type { Param } from '../core/cited.js';
-import type { IfdScale, IfdTax, Line, Text } from '../core/types.js';
+import type { IfdScale, IfdTax, Line } from '../core/types.js';
 import type { IfdParams } from './params.js';
+import { text as t } from '../core/text.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 
 export type PartYearKind = 'arrival' | 'departure';
@@ -241,10 +241,14 @@ export function ifdTaxPartYear(
     t(
       'Income for the federal rate, a full year (revenu déterminant le taux)',
       'Revenu déterminant le taux, impôt fédéral',
+      'Einkommen für den Bundessteuersatz, ein ganzes Jahr (revenu déterminant le taux)',
+      'Reddito per l’aliquota federale, un anno intero (revenu déterminant le taux)',
     ),
     t(
       `${chf(rateIncome.amount)}, your income converted to a full year, with the fraction under CHF 100 dropped: ${chf(rateScale)}.`,
       `${chf(rateIncome.amount)}, votre revenu converti sur une année entière, sans la fraction inférieure à CHF 100${NB}: ${chf(rateScale)}.`,
+      `${chf(rateIncome.amount)}, dein auf ein ganzes Jahr umgerechnetes Einkommen, ohne den Bruchteil unter CHF 100: ${chf(rateScale)}.`,
+      `${chf(rateIncome.amount)}, il tuo reddito convertito in un anno intero, senza la frazione inferiore a CHF 100: ${chf(rateScale)}.`,
     ),
   );
   const yTrace = new Trace().from(scaleIncome);
@@ -255,16 +259,33 @@ export function ifdTaxPartYear(
   const year = Math.floor(raw / rounding.taxStep) * rounding.taxStep;
   const scaleName =
     scale === 'single'
-      ? t('single scale', 'barème de base')
+      ? t('single scale', 'barème de base', 'Grundtarif', 'tariffa di base')
       : scale === 'married'
-        ? t('married scale', 'barème pour personnes mariées')
-        : t('parental scale (the married scale)', 'barème parental (celui des personnes mariées)');
+        ? t(
+            'married scale',
+            'barème pour personnes mariées',
+            'Verheiratetentarif',
+            'tariffa per coniugati',
+          )
+        : t(
+            'parental scale (the married scale)',
+            'barème parental (celui des personnes mariées)',
+            'Elterntarif (der Verheiratetentarif)',
+            'tariffa per genitori (quella per coniugati)',
+          );
   const scaleTax = yTrace.line(
     year,
-    t('Federal tax on a full year’s income', 'Impôt fédéral sur le revenu d’une année entière'),
+    t(
+      'Federal tax on a full year’s income',
+      'Impôt fédéral sur le revenu d’une année entière',
+      'Bundessteuer auf dem Einkommen eines ganzen Jahres',
+      'Imposta federale sul reddito di un anno intero',
+    ),
     t(
       `The ${scaleName.en} at ${chf(rateScale)}: ${chf(raw)}, rounded down to 5 centimes: ${chf(year)}.`,
       `Le ${scaleName.fr} à ${chf(rateScale)}${NB}: ${chf(raw)}, ramené aux 5 centimes inférieurs${NB}: ${chf(year)}.`,
+      `Der ${scaleName.de} bei ${chf(rateScale)}: ${chf(raw)}, auf 5 Rappen abgerundet: ${chf(year)}.`,
+      `La ${scaleName.it} a ${chf(rateScale)}: ${chf(raw)}, arrotondato ai 5 centesimi inferiori: ${chf(year)}.`,
     ),
   );
   const here = Math.floor(Math.max(0, taxable.amount) / step) * step;
@@ -276,10 +297,14 @@ export function ifdTaxPartYear(
     t(
       'Federal tax on the income of your months here, at a full year’s rate',
       'Impôt fédéral sur le revenu de la période, au taux d’une année entière',
+      'Bundessteuer auf dem Einkommen deiner Monate hier, zum Satz eines ganzen Jahres',
+      'Imposta federale sul reddito dei tuoi mesi qui, all’aliquota di un anno intero',
     ),
     t(
       `${chf(here)} taxable for your months here x ${chf(year)} / ${chf(rateScale)}, rounded down to 5 centimes: ${chf(atRate)}.`,
       `${chf(here)} imposables pour la période x ${chf(year)} / ${chf(rateScale)}, ramené aux 5 centimes inférieurs${NB}: ${chf(atRate)}.`,
+      `${chf(here)} steuerbar für deine Monate hier x ${chf(year)} / ${chf(rateScale)}, auf 5 Rappen abgerundet: ${chf(atRate)}.`,
+      `${chf(here)} imponibili per i tuoi mesi qui x ${chf(year)} / ${chf(rateScale)}, arrotondato ai 5 centesimi inferiori: ${chf(atRate)}.`,
     ),
   );
   const crTrace = new Trace().from(atRateLine).src(...scaleSources, s.childReduction);
@@ -289,13 +314,25 @@ export function ifdTaxPartYear(
   const reduction = -Math.min(atRate, Math.min(full, share));
   const childReduction = crTrace.line(
     reduction,
-    t('Reduction per child', 'Réduction par enfant'),
+    t(
+      'Reduction per child',
+      'Réduction par enfant',
+      'Ermässigung pro Kind',
+      'Riduzione per figlio',
+    ),
     full
       ? t(
           `${chf(perChild)} x ${childReductions} child${childReductions === 1 ? '' : 'ren'}, in the proportion of ${chf(here)} to ${chf(rateScale)}, at most the tax: ${chf(reduction)}.`,
           `${chf(perChild)} x ${childReductions} enfant${childReductions === 1 ? '' : 's'}, dans la proportion de ${chf(here)} à ${chf(rateScale)}, au plus l’impôt${NB}: ${chf(reduction)}.`,
+          `${chf(perChild)} x ${childReductions} Kind${childReductions === 1 ? '' : 'er'}, im Verhältnis von ${chf(here)} zu ${chf(rateScale)}, höchstens die Steuer: ${chf(reduction)}.`,
+          `${chf(perChild)} x ${childReductions} figli${childReductions === 1 ? 'o' : ''}, in proporzione di ${chf(here)} a ${chf(rateScale)}, al massimo l’imposta: ${chf(reduction)}.`,
         )
-      : t('No child: no reduction.', `Pas d’enfant${NB}: pas de réduction.`),
+      : t(
+          'No child: no reduction.',
+          `Pas d’enfant${NB}: pas de réduction.`,
+          'Kein Kind: keine Ermässigung.',
+          'Nessun figlio: nessuna riduzione.',
+        ),
   );
   const minTrace = new Trace().from(atRateLine, childReduction);
   const minimum = minTrace.p(F.minimumCollected);
@@ -303,15 +340,24 @@ export function ifdTaxPartYear(
   const tax = due < minimum ? 0 : due;
   const taxLine = minTrace.line(
     tax,
-    t('Federal direct tax (IFD)', 'Impôt fédéral direct (IFD)'),
+    t(
+      'Federal direct tax (IFD)',
+      'Impôt fédéral direct (IFD)',
+      'Direkte Bundessteuer (IFD)',
+      'Imposta federale diretta (IFD)',
+    ),
     due < minimum
       ? t(
           `${chf(due)} is under ${chf(minimum)}: not collected.`,
           `${chf(due)} est inférieur à ${chf(minimum)}${NB}: pas perçu.`,
+          `${chf(due)} liegt unter ${chf(minimum)}: wird nicht erhoben.`,
+          `${chf(due)} è inferiore a ${chf(minimum)}: non viene riscossa.`,
         )
       : t(
           `${chf(atRate)} at a full year’s rate${reduction ? ` less ${chf(-reduction)} for the children` : ''}: ${chf(tax)}.`,
           `${chf(atRate)} au taux d’une année entière${reduction ? ` moins ${chf(-reduction)} pour les enfants` : ''}${NB}: ${chf(tax)}.`,
+          `${chf(atRate)} zum Satz eines ganzen Jahres${reduction ? ` abzüglich ${chf(-reduction)} für die Kinder` : ''}: ${chf(tax)}.`,
+          `${chf(atRate)} all’aliquota di un anno intero${reduction ? ` meno ${chf(-reduction)} per i figli` : ''}: ${chf(tax)}.`,
         ),
   );
   return { scaleIncome, scale, scaleTax, childReduction, atRate: atRateLine, tax: taxLine };

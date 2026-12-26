@@ -14,12 +14,11 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { BaselCantonal } from './canton.js';
 import { communeOfAnswer } from './keys.js';
 import { isBsTaxYear } from './params.js';
-
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 export type BaselLedgerInput = CantonLedgerInput<BaselCantonal>;
 
@@ -33,6 +32,8 @@ const NB = ' ';
 export const NOTE_VALUABLES: Text = {
   en: 'Cash, precious metals and other valuables you described are counted on line 835 (Bargeld, Edelmetalle und übrige Vermögenswerte). A vehicle you use every day is tax-free in Basel-Stadt, as household goods (Hausrat): if you described one, take it out.',
   fr: `Les espèces, métaux précieux et autres objets de valeur décrits sont comptés à la ligne 835 (Bargeld, Edelmetalle und übrige Vermögenswerte). Un véhicule d’usage quotidien est exonéré à Bâle-Ville, comme mobilier de ménage (Hausrat)${NB}: si vous en avez décrit un, retirez-le.`,
+  de: 'Bargeld, Edelmetalle und andere Wertsachen, die du beschrieben hast, werden auf Ziffer 835 (Bargeld, Edelmetalle und übrige Vermögenswerte) gezählt. Ein Fahrzeug, das du täglich brauchst, ist in Basel-Stadt als Hausrat steuerfrei: Falls du eines beschrieben hast, nimm es heraus.',
+  it: 'Contanti, metalli preziosi e altri oggetti di valore che hai descritto sono contati alla riga 835 (Bargeld, Edelmetalle und übrige Vermögenswerte). Un veicolo che usi ogni giorno è esente a Basilea Città, come suppellettili domestiche (Hausrat): se ne hai descritto uno, toglilo.',
 };
 
 /** Basel-Stadt's reading of the ledger: its communes and lines, and its own answers. */
@@ -40,8 +41,8 @@ export const BASEL_READING: CantonLedgerReading<BaselCantonal> = {
   isTaxYear: isBsTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('270 and 271', '270 et 271'),
-    paid: t('560 and 561', '560 et 561'),
+    received: t('270 and 271', '270 et 271', '270 und 271', '270 e 271'),
+    paid: t('560 and 561', '560 et 561', '560 und 561', '560 e 561'),
   },
   cantonal({ input, answer, amount }) {
     const couple = input.civilStatus === 'married';

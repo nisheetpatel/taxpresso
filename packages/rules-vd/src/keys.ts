@@ -141,6 +141,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'commune de domicile',
@@ -149,7 +150,12 @@ function vaudOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_vaud', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${guide(6)} (règles d’assujettissement); ${guide(60)}`,
     }),
     'vd.commune_part': choice({
@@ -158,6 +164,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Part of the commune',
         fr: 'Partie de la commune',
+        it: 'Parte del comune',
         de: 'Teil der Gemeinde',
       },
       official: 'fraction de commune',
@@ -169,6 +176,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Keeps a household alone with the children',
         fr: 'Tient un ménage indépendant seul avec les enfants',
+        it: 'Tiene un’economia domestica da solo con i figli',
         de: 'Führt allein mit den Kindern einen eigenen Haushalt',
       },
       official: 'Tenez-vous un ménage indépendant seul avec cet (ces) enfant(s) ?',
@@ -180,6 +188,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Mainly bears the children’s upkeep',
         fr: 'Assume principalement l’entretien des enfants',
+        it: 'Assume principalmente il mantenimento dei figli',
         de: 'Kommt hauptsächlich für den Unterhalt der Kinder auf',
       },
       official: 'assume principalement l’entretien de l’enfant',
@@ -193,6 +202,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Yearly net rent of your home, without charges',
         fr: 'Loyer annuel net de votre logement, sans les charges',
+        it: 'Pigione annua netta della tua abitazione, senza spese accessorie',
         de: 'Jährliche Nettomiete deiner Wohnung, ohne Nebenkosten',
       },
       official: 'Loyer annuel net',
@@ -257,6 +267,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Household contents insured for more than the value left untaxed',
         fr: 'Objets mobiliers assurés pour plus que la valeur non imposable',
+        it: 'Mobilia domestica assicurata per più del valore non tassato',
         de: 'Hausrat höher versichert als der steuerfreie Wert',
       },
       official: 'Objets mobiliers',
@@ -270,6 +281,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Fire insurance value of your household contents',
         fr: 'Valeur d’assurance incendie de vos objets mobiliers',
+        it: 'Valore di assicurazione incendio della tua mobilia domestica',
         de: 'Feuerversicherungswert deines Hausrats',
       },
       official: 'valeur d’assurance incendie',
@@ -283,6 +295,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Betreuungskosten',
       },
       official: 'Déduction pour frais de garde',
@@ -296,6 +309,7 @@ function vaudOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Interest on savings',
         fr: 'Intérêts de capitaux d’épargne',
+        it: 'Interessi su capitali di risparmio',
         de: 'Zinsen auf Sparkapitalien',
       },
       official: 'Déduction des intérêts de capitaux d’épargne',

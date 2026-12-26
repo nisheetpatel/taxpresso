@@ -143,7 +143,7 @@ export function propertyFacts(ws: Workspace): PropertyFact[] {
     return stopped.map((u) => ({
       id: 'property' as const,
       text: /taux d’effort/.test(u.en) ? EFFORT_SHORT : CANT_SHORT,
-      why: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
+      why: u,
       source: 'ge-na-law-lipp art. 24 and 50 let. e; ge-2025-guide-declaration-pp p. 32 to 35',
     }));
   }
@@ -261,7 +261,7 @@ function homeFacts(ws: Workspace): PropertyFact[] {
         de: 'Taxpresso kann dein Zuhause noch nicht vorbereiten.',
         it: 'Taxpresso non può ancora preparare la tua abitazione.',
       },
-      why: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
+      why: u,
       source,
     }));
   }

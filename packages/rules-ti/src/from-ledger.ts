@@ -13,14 +13,13 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { TicinoCantonal } from './canton.js';
 import { communeOfAnswer } from './keys.js';
 import { isTiTaxYear } from './params.js';
 
 const NB = ' ';
-const t = (en: string, fr: string, it: string): Text => ({ en, fr, it });
-
 /**
  * Cash, precious metals and vehicles described together, as other assets (the shared reading): the
  * taxable wealth is the same.
@@ -28,6 +27,7 @@ const t = (en: string, fr: string, it: string): Text => ({ en, fr, it });
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on 29.5 (altri elementi della sostanza mobiliare); the return also has 29.2 for cash and gold and 29.4 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la cifra 29.5 (altri elementi della sostanza mobiliare)${NB}; la déclaration a aussi 29.2 pour les espèces et l’or et 29.4 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, stehen zusammen in 29.5 (altri elementi della sostanza mobiliare); die Steuererklärung hat dazu 29.2 für Bargeld und Gold und 29.4 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
   'Il denaro contante, i metalli preziosi e i veicoli che hai descritto sono presi insieme alla cifra 29.5 (altri elementi della sostanza mobiliare); la dichiarazione ha anche la 29.2 per il contante e l’oro e la 29.4 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
@@ -38,8 +38,8 @@ export const TICINO_READING: CantonLedgerReading<TicinoCantonal> = {
   isTaxYear: isTiTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: { en: '3.6', fr: '3.6', it: '3.6' },
-    paid: { en: '14.1 and 14.2', fr: '14.1 et 14.2', it: '14.1 e 14.2' },
+    received: { en: '3.6', fr: '3.6', de: '3.6', it: '3.6' },
+    paid: { en: '14.1 and 14.2', fr: '14.1 et 14.2', de: '14.1 und 14.2', it: '14.1 e 14.2' },
   },
   // Unemployment benefits have their own line (3.4), the daily allowances of sickness and accident
   // insurance theirs (3.5).

@@ -11,7 +11,7 @@ import { t } from './i18n';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import type { PageProps } from './page-props';
 import type { GroupQuestion, PagesFields } from './state-adapter';
-import { TaxCard } from './TaxCard';
+import { askedBy, TaxCard } from './TaxCard';
 import type { DocStatus, DocumentView, RequirementView, State, Value } from './types';
 import { AskClaude, Icon } from './ui';
 
@@ -241,7 +241,11 @@ export function MakeItExact(p: PageProps): JSX.Element | null {
             <li class="row">
               <Mark done={!state.holdings?.estimate} />
               <details class="row-main more-rows">
-                <summary class="row-title">{pg(lang, 'exact.securities')}</summary>
+                <summary class="row-title">
+                  {pg(lang, 'exact.securities', {
+                    list: state.holdings?.list ?? 'état des titres',
+                  })}
+                </summary>
                 <Holdings state={state} lang={lang} act={act} />
               </details>
             </li>
@@ -286,7 +290,7 @@ const openIn = (list: GroupQuestion[], flags: ReadonlySet<string>) => {
 /** "A few more questions": the rest of group detail, one at a time, never before the number. */
 export function MoreQuestions(p: PageProps): JSX.Element | null {
   const { state, pages, lang, act } = p;
-  if (!state.journey.hasFigures) return null;
+  if (!state.journey.hasFigures && !askedBy(state).length) return null;
   const open = openIn(pages.groups.detail, p.flags);
   const q = open[0];
   if (!q) return null;
@@ -536,9 +540,12 @@ export function Special(p: PageProps): JSX.Element | null {
 
 export function YourTax(p: PageProps): JSX.Element {
   const { state, lang } = p;
+  // The tax waits for an answer: its question comes first, right under the card that says so.
+  const waits = askedBy(state).length > 0;
   return (
     <>
       <TaxCard {...p} />
+      {waits ? <MoreQuestions {...p} /> : null}
       {p.pages.page.current === 'file' ? (
         <div class="note-card note-good" role="status">
           <p>{pg(lang, 'tax.allChecked')}</p>
@@ -559,7 +566,7 @@ export function YourTax(p: PageProps): JSX.Element {
         </section>
       ) : null}
       <MakeItExact {...p} />
-      <MoreQuestions {...p} />
+      {waits ? null : <MoreQuestions {...p} />}
       <Special {...p} />
       <button type="button" class="next-link" onClick={() => p.go('save')}>
         <span>{pg(lang, 'tax.seeSave')}</span>

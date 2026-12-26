@@ -13,7 +13,7 @@ import {
   type CantonLedgerInput,
   type CantonLedgerReading,
   type MovableWealth,
-  type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { BernCantonal } from './canton.js';
 import type { Confession } from './communes.js';
@@ -21,7 +21,6 @@ import { communeOfAnswer, partOfAnswer } from './keys.js';
 import { isBeTaxYear } from './params.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 export type BernLedgerInput = CantonLedgerInput<BernCantonal>;
 
@@ -30,6 +29,8 @@ const CHURCHES = new Set<Confession>(['reformed', 'catholic', 'christ_catholic',
 export const NOTE_CHURCH = t(
   'Church tax (Kirchensteuer): not counted until everyone has said whether they are a member of a church that levies it.',
   `Impôt paroissial (Kirchensteuer)${NB}: pas compté tant que chacun n’a pas dit s’il est membre d’une Église qui le perçoit.`,
+  'Kirchensteuer: nicht gezählt, bis alle gesagt haben, ob sie Mitglied einer Kirche sind, die sie erhebt.',
+  'Imposta di culto (Kirchensteuer): non contata finché tutti non hanno detto se sono membri di una Chiesa che la preleva.',
 );
 
 /** Bern's reading of the ledger: its communes and lines, and its own answers. */
@@ -37,8 +38,8 @@ export const BERN_READING: CantonLedgerReading<BernCantonal> = {
   isTaxYear: isBeTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('2.24', '2.24'),
-    paid: t('5.1', '5.1'),
+    received: t('2.24', '2.24', '2.24', '2.24'),
+    paid: t('5.1', '5.1', '5.1', '5.1'),
   },
   unemploymentApart: true,
   cantonal({ taxYear, input, answer, amount, note }) {

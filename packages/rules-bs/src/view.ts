@@ -11,31 +11,37 @@ const LABEL = {
   icc: {
     en: 'Cantonal and communal tax (Kantons- und Gemeindesteuern)',
     fr: 'Impôts cantonal et communal (Kantons- und Gemeindesteuern)',
+    it: 'Imposte cantonale e comunale (Kantons- und Gemeindesteuern)',
     de: 'Kantons- und Gemeindesteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonalIncome: {
     en: 'Cantonal income tax (kantonale Einkommenssteuer)',
     fr: 'Impôt cantonal sur le revenu (kantonale Einkommenssteuer)',
+    it: 'Imposta cantonale sul reddito (kantonale Einkommenssteuer)',
     de: 'Kantonale Einkommenssteuer',
   },
   communalIncome: {
     en: 'Communal income tax (Gemeindesteuer auf dem Einkommen)',
     fr: 'Impôt communal sur le revenu (Gemeindesteuer auf dem Einkommen)',
+    it: 'Imposta comunale sul reddito (Gemeindesteuer auf dem Einkommen)',
     de: 'Gemeindesteuer auf dem Einkommen',
   },
   cantonalWealth: {
     en: 'Cantonal wealth tax (kantonale Vermögenssteuer)',
     fr: 'Impôt cantonal sur la fortune (kantonale Vermögenssteuer)',
+    it: 'Imposta cantonale sulla sostanza (kantonale Vermögenssteuer)',
     de: 'Kantonale Vermögenssteuer',
   },
   communalWealth: {
     en: 'Communal wealth tax (Gemeindesteuer auf dem Vermögen)',
     fr: 'Impôt communal sur la fortune (Gemeindesteuer auf dem Vermögen)',
+    it: 'Imposta comunale sulla sostanza (Gemeindesteuer auf dem Vermögen)',
     de: 'Gemeindesteuer auf dem Vermögen',
   },
 } satisfies Record<string, Text>;
@@ -106,7 +112,7 @@ export const view: ResultView<BsTaxResult> = {
     from: ', from the Bund column of the Basel-Stadt return',
   },
   mainItems: 'Main items, Kanton column',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     incomeTariffTax: icc.taxes.incomeTariffTax.amount,

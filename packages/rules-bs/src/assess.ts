@@ -22,6 +22,9 @@ import {
   yearRateLine,
   type PartYearRun,
   type BracketScale,
+  text as t,
+  decimals,
+  type TextLang,
 } from '@taxpresso/rules-ch';
 import { communeByName, type BsCommune } from './communes.js';
 import { NOTE } from './explain.js';
@@ -51,15 +54,14 @@ export class BsUnsupported extends Error {
   }
 }
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const PAGE3 = 'bs-2025-form-hauptformular p. 3 (form page 3)';
 const PAGE4 = 'bs-2025-form-hauptformular p. 4 (form page 4)';
 
 /** Hundredths of a percent as a percentage: 3750 -> "37.5 %", "37,5 %". */
-const pc = (hundredths: number, lang: 'en' | 'fr') => {
+const pc = (hundredths: number, lang: TextLang) => {
   const s = String(hundredths / 100);
-  return `${lang === 'fr' ? s.replace('.', ',') : s}${NB}%`;
+  return `${decimals(s, lang)}${NB}%`;
 };
 
 export interface BsAssessInput {
@@ -96,7 +98,7 @@ function asItem(item: Item | ItemAmount, wealth: boolean): Item {
     person: item.person,
     amount: item.amount,
     label: r.label,
-    how: t('As given.', 'Tel que donné.'),
+    how: t('As given.', 'Tel que donné.', 'Wie angegeben.', 'Come indicato.'),
     sources: [r.source],
   };
 }
@@ -205,10 +207,17 @@ export function assess(input: BsAssessInput): BsIccResult {
     .from(...incomeLines)
     .line(
       s.gross,
-      t('Total income (Total der Einkünfte, 499)', 'Total des revenus (Total der Einkünfte, 499)'),
+      t(
+        'Total income (Total der Einkünfte, 499)',
+        'Total des revenus (Total der Einkünfte, 499)',
+        'Total der Einkünfte (499)',
+        'Totale dei redditi (Total der Einkünfte, 499)',
+      ),
       t(
         `The ${incomeLines.length} income lines added up: ${chf(s.gross)}.`,
         `Les ${incomeLines.length} lignes de revenu additionnées${NB}: ${chf(s.gross)}.`,
+        `Die ${incomeLines.length} Einkommenszeilen zusammengezählt: ${chf(s.gross)}.`,
+        `Le ${incomeLines.length} righe di reddito sommate: ${chf(s.gross)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -216,10 +225,17 @@ export function assess(input: BsAssessInput): BsIccResult {
     .from(grossIncome, ...deductionLines)
     .line(
       s.net,
-      t('Net income (Nettoeinkommen, 709)', 'Revenu net (Nettoeinkommen, 709)'),
+      t(
+        'Net income (Nettoeinkommen, 709)',
+        'Revenu net (Nettoeinkommen, 709)',
+        'Nettoeinkommen (709)',
+        'Reddito netto (Nettoeinkommen, 709)',
+      ),
       t(
         `Total income less the deductions (699: ${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
         `Total des revenus moins les déductions (699${NB}: ${chf(-sum(deductionLines))})${NB}: ${chf(s.net)}.`,
+        `Total der Einkünfte minus die Abzüge (699: ${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
+        `Totale dei redditi meno le deduzioni (699: ${chf(-sum(deductionLines))}): ${chf(s.net)}.`,
       ),
     );
   const basedLines = of(items, INCOME_BASED);
@@ -231,10 +247,14 @@ export function assess(input: BsAssessInput): BsIccResult {
       t(
         'Pure income (Reineinkommen, 739)',
         'Revenu net après frais de maladie et dons (Reineinkommen, 739)',
+        'Reineinkommen (739)',
+        'Reddito netto dopo spese per malattia e donazioni (Reineinkommen, 739)',
       ),
       t(
         `${chf(s.net)} less illness costs and donations (${chf(-sum(basedLines))}): ${chf(s.pure)}.`,
         `${chf(s.net)} moins les frais de maladie et les dons (${chf(-sum(basedLines))})${NB}: ${chf(s.pure)}.`,
+        `${chf(s.net)} minus Krankheitskosten und Spenden (${chf(-sum(basedLines))}): ${chf(s.pure)}.`,
+        `${chf(s.net)} meno spese per malattia e donazioni (${chf(-sum(basedLines))}): ${chf(s.pure)}.`,
       ),
     );
   const socialLines = of(items, SOCIAL);
@@ -247,10 +267,14 @@ export function assess(input: BsAssessInput): BsIccResult {
       t(
         'Taxable income (Steuerbares Einkommen, 799)',
         'Revenu imposable (Steuerbares Einkommen, 799)',
+        'Steuerbares Einkommen (799)',
+        'Reddito imponibile (Steuerbares Einkommen, 799)',
       ),
       t(
         `${chf(s.pure)} less the social deductions (${chf(-sum(socialLines))}), never below zero: ${chf(taxableAmount)}.`,
         `${chf(s.pure)} moins les déductions sociales (${chf(-sum(socialLines))}), jamais négatif${NB}: ${chf(taxableAmount)}.`,
+        `${chf(s.pure)} minus die Sozialabzüge (${chf(-sum(socialLines))}), nie unter null: ${chf(taxableAmount)}.`,
+        `${chf(s.pure)} meno le deduzioni sociali (${chf(-sum(socialLines))}), mai sotto zero: ${chf(taxableAmount)}.`,
       ),
     );
 
@@ -267,10 +291,14 @@ export function assess(input: BsAssessInput): BsIccResult {
       t(
         'Total assets (Total der Vermögenswerte, 869)',
         'Total de la fortune (Total der Vermögenswerte, 869)',
+        'Total der Vermögenswerte (869)',
+        'Totale della sostanza (Total der Vermögenswerte, 869)',
       ),
       t(
         `The ${assets.length} asset line${assets.length === 1 ? '' : 's'} added up: ${chf(grossAmount)}.`,
         `Éléments de fortune additionnés (${assets.length})${NB}: ${chf(grossAmount)}.`,
+        `Zusammengezählt (${assets.length} Vermögenszeile${assets.length === 1 ? '' : 'n'}): ${chf(grossAmount)}.`,
+        `Somma di ${assets.length} rig${assets.length === 1 ? 'a' : 'he'} di sostanza: ${chf(grossAmount)}.`,
       ),
     );
   const netAmount = grossAmount + sum(debts);
@@ -279,10 +307,17 @@ export function assess(input: BsAssessInput): BsIccResult {
     .from(grossWealth, ...debts)
     .line(
       netAmount,
-      t('Net wealth (Reinvermögen, 889)', 'Fortune nette (Reinvermögen, 889)'),
+      t(
+        'Net wealth (Reinvermögen, 889)',
+        'Fortune nette (Reinvermögen, 889)',
+        'Reinvermögen (889)',
+        'Sostanza netta (Reinvermögen, 889)',
+      ),
       t(
         `${chf(grossAmount)} less the debts (${chf(-sum(debts))}): ${chf(netAmount)}.`,
         `${chf(grossAmount)} moins les dettes (${chf(-sum(debts))})${NB}: ${chf(netAmount)}.`,
+        `${chf(grossAmount)} minus die Schulden (${chf(-sum(debts))}): ${chf(netAmount)}.`,
+        `${chf(grossAmount)} meno i debiti (${chf(-sum(debts))}): ${chf(netAmount)}.`,
       ),
     );
   const taxableWealthAmount = Math.max(0, netAmount + sum(allowances));
@@ -294,10 +329,14 @@ export function assess(input: BsAssessInput): BsIccResult {
       t(
         'Taxable wealth (Steuerbares Vermögen, 899)',
         'Fortune imposable (Steuerbares Vermögen, 899)',
+        'Steuerbares Vermögen (899)',
+        'Sostanza imponibile (Steuerbares Vermögen, 899)',
       ),
       t(
         `${chf(netAmount)} less the allowances (${chf(-sum(allowances))}), never below zero: ${chf(taxableWealthAmount)}.`,
         `${chf(netAmount)} moins les montants exonérés (${chf(-sum(allowances))}), jamais négatif${NB}: ${chf(taxableWealthAmount)}.`,
+        `${chf(netAmount)} minus die Freibeträge (${chf(-sum(allowances))}), nie unter null: ${chf(taxableWealthAmount)}.`,
+        `${chf(netAmount)} meno gli importi esenti (${chf(-sum(allowances))}), mai sotto zero: ${chf(taxableWealthAmount)}.`,
       ),
     );
 
@@ -312,6 +351,8 @@ export function assess(input: BsAssessInput): BsIccResult {
   const incomeLabel = t(
     `Income tax by tariff ${input.incomeTariff} (einfache Steuer, 100 %)`,
     `Impôt sur le revenu selon le barème ${input.incomeTariff} (einfache Steuer, 100 %)`,
+    `Einkommenssteuer nach Tarif ${input.incomeTariff} (einfache Steuer, 100 %)`,
+    `Imposta sul reddito secondo la tariffa ${input.incomeTariff} (einfache Steuer, 100 %)`,
   );
   const incomeOf = (c: number) => tariffTax(incomeScale, c, incomeStep);
   const incomeTariffTax = run
@@ -320,7 +361,12 @@ export function assess(input: BsAssessInput): BsIccResult {
         year: run.year.icc!.taxableIncome,
         unit: incomeStep,
         tariff: (c) => [incomeOf(c), 1],
-        tariffName: t(`tariff ${input.incomeTariff}`, `barème ${input.incomeTariff}`),
+        tariffName: t(
+          `tariff ${input.incomeTariff}`,
+          `barème ${input.incomeTariff}`,
+          `Tarif ${input.incomeTariff}`,
+          `tariffa ${input.incomeTariff}`,
+        ),
         decimals: 4,
         step: 5,
         round: 'near',
@@ -338,6 +384,8 @@ export function assess(input: BsAssessInput): BsIccResult {
         t(
           `Tariff ${input.incomeTariff} (StG § 36, ${input.taxYear}) at ${chf(incomeRounded)}, the taxable income in whole CHF 100: ${chf(incomeOf(taxableAmount))}.`,
           `Barème ${input.incomeTariff} (StG § 36, ${input.taxYear}) à ${chf(incomeRounded)}, le revenu imposable par CHF 100 entiers${NB}: ${chf(incomeOf(taxableAmount))}.`,
+          `Tarif ${input.incomeTariff} (StG § 36, ${input.taxYear}) bei ${chf(incomeRounded)}, dem steuerbaren Einkommen in ganzen CHF 100: ${chf(incomeOf(taxableAmount))}.`,
+          `Tariffa ${input.incomeTariff} (StG § 36, ${input.taxYear}) a ${chf(incomeRounded)}, il reddito imponibile in CHF 100 interi: ${chf(incomeOf(taxableAmount))}.`,
         ),
       );
   const incomeTax = incomeTariffTax.amount;
@@ -360,16 +408,20 @@ export function assess(input: BsAssessInput): BsIccResult {
   // For part of a year, the tax for its days only (StG § 53 Abs. 3).
   const wealthTax = run ? forDaysTax(wealthYear, 1, run.py, 5, 'near') : wealthYear;
   if (run) trWealth.src(BS_PART_YEAR.sources.wealth);
-  const days = run ? daysText(run.py) : t('', '');
+  const days = run ? daysText(run.py) : t('', '', '', '');
   const wealthTariffTax = trWealth.line(
     wealthTax,
     t(
       `Wealth tax by tariff ${input.wealthTariff} (Vermögenssteuer, 100 %)`,
       `Impôt sur la fortune selon le barème ${input.wealthTariff} (Vermögenssteuer, 100 %)`,
+      `Vermögenssteuer nach Tarif ${input.wealthTariff} (100 %)`,
+      `Imposta sulla sostanza secondo la tariffa ${input.wealthTariff} (Vermögenssteuer, 100 %)`,
     ),
     t(
       `Tariff ${input.wealthTariff} (StG § 50) at ${chf(wealthRounded)}, the taxable wealth in whole CHF 1,000${days.en}: ${chf(wealthTax)}.`,
       `Barème ${input.wealthTariff} (StG § 50) à ${chf(wealthRounded)}, la fortune imposable par CHF 1’000 entiers${days.fr}${NB}: ${chf(wealthTax)}.`,
+      `Tarif ${input.wealthTariff} (StG § 50) bei ${chf(wealthRounded)}, dem steuerbaren Vermögen in ganzen CHF 1’000${days.de}: ${chf(wealthTax)}.`,
+      `Tariffa ${input.wealthTariff} (StG § 50) a ${chf(wealthRounded)}, la sostanza imponibile in CHF 1’000 interi${days.it}: ${chf(wealthTax)}.`,
     ),
   );
   const trRed = new Trace().from(wealthTariffTax, taxableIncome, netWealth);
@@ -384,15 +436,24 @@ export function assess(input: BsAssessInput): BsIccResult {
   const reduction = shareOfTax(wealthTax, redBp);
   const wealthReduction = trRed.line(
     reduction ? -reduction : 0,
-    t('Reduction for a low income (StG § 51)', 'Réduction pour revenu modeste (StG § 51)'),
+    t(
+      'Reduction for a low income (StG § 51)',
+      'Réduction pour revenu modeste (StG § 51)',
+      'Ermässigung für ein tiefes Einkommen (StG § 51)',
+      'Riduzione per reddito basso (StG § 51)',
+    ),
     redBp
       ? t(
           `Taxable income ${chf(taxableAmount)}, at most ${chf(input.lowIncomeFamily ? limits.family : limits.single)}: ${chf(wealthTax)} x ${redBp / 100} %, to 5 centimes: ${chf(reduction)}.`,
           `Revenu imposable ${chf(taxableAmount)}, au plus ${chf(input.lowIncomeFamily ? limits.family : limits.single)}${NB}: ${chf(wealthTax)} x ${redBp / 100}${NB}%, à 5 centimes près${NB}: ${chf(reduction)}.`,
+          `Steuerbares Einkommen ${chf(taxableAmount)}, höchstens ${chf(input.lowIncomeFamily ? limits.family : limits.single)}: ${chf(wealthTax)} x ${redBp / 100} %, auf 5 Rappen: ${chf(reduction)}.`,
+          `Reddito imponibile ${chf(taxableAmount)}, al massimo ${chf(input.lowIncomeFamily ? limits.family : limits.single)}: ${chf(wealthTax)} x ${redBp / 100} %, a 5 centesimi: ${chf(reduction)}.`,
         )
       : t(
           `No reduction: the taxable income ${chf(taxableAmount)} is above ${chf(input.lowIncomeFamily ? limits.family : limits.single)}, or there is no wealth tax.`,
           `Pas de réduction${NB}: le revenu imposable ${chf(taxableAmount)} dépasse ${chf(input.lowIncomeFamily ? limits.family : limits.single)}, ou il n’y a pas d’impôt sur la fortune.`,
+          `Keine Ermässigung: Das steuerbare Einkommen ${chf(taxableAmount)} liegt über ${chf(input.lowIncomeFamily ? limits.family : limits.single)}, oder es gibt keine Vermögenssteuer.`,
+          `Nessuna riduzione: il reddito imponibile ${chf(taxableAmount)} supera ${chf(input.lowIncomeFamily ? limits.family : limits.single)}, o non c’è imposta sulla sostanza.`,
         ),
   );
   const wealthNet = wealthTax - reduction;
@@ -415,15 +476,21 @@ export function assess(input: BsAssessInput): BsIccResult {
         t(
           `Cantonal ${what.en} (kantonale Steuer, ${pc(share, 'en')})`,
           `${what.fr} cantonal (kantonale Steuer, ${pc(share, 'fr')})`,
+          `Kantonale ${what.de} (${pc(share, 'de')})`,
+          `Parte cantonale: ${what.it} (kantonale Steuer, ${pc(share, 'it')})`,
         ),
         basel
           ? t(
               `In Basel the canton levies the whole tax: ${chf(amount)}.`,
               `À Bâle, le canton prélève tout l’impôt${NB}: ${chf(amount)}.`,
+              `In Basel erhebt der Kanton die ganze Steuer: ${chf(amount)}.`,
+              `A Basilea il Cantone preleva tutta l’imposta: ${chf(amount)}.`,
             )
           : t(
               `${C.name}: the canton levies ${pc(share, 'en')} of ${chf(base)}, to 5 centimes: ${chf(amount)}.`,
               `${C.name}${NB}: le canton prélève ${pc(share, 'fr')} de ${chf(base)}, à 5 centimes près${NB}: ${chf(amount)}.`,
+              `${C.name}: Der Kanton erhebt ${pc(share, 'de')} von ${chf(base)}, auf 5 Rappen: ${chf(amount)}.`,
+              `${C.name}: il Cantone preleva ${pc(share, 'it')} di ${chf(base)}, a 5 centesimi: ${chf(amount)}.`,
             ),
       );
   };
@@ -442,20 +509,36 @@ export function assess(input: BsAssessInput): BsIccResult {
         t(
           `Communal ${what.en}, ${C.name} (Gemeindesteuer, ${pc(rate, 'en')})`,
           `${what.fr} communal, ${C.name} (Gemeindesteuer, ${pc(rate, 'fr')})`,
+          `${what.de} der Gemeinde ${C.name} (Gemeindesteuer, ${pc(rate, 'de')})`,
+          `Parte comunale: ${what.it}, ${C.name} (Gemeindesteuer, ${pc(rate, 'it')})`,
         ),
         basel
           ? t(
               'The city of Basel levies no communal tax.',
               'La ville de Bâle ne prélève pas d’impôt communal.',
+              'Die Stadt Basel erhebt keine Gemeindesteuer.',
+              'La città di Basilea non preleva un’imposta comunale.',
             )
           : t(
               `${C.name}’s multiplier ${pc(rate, 'en')} of ${chf(base)}, to 5 centimes: ${chf(amount)}.`,
               `Coefficient de ${C.name} ${pc(rate, 'fr')} de ${chf(base)}, à 5 centimes près${NB}: ${chf(amount)}.`,
+              `Steuerfuss von ${C.name} ${pc(rate, 'de')} von ${chf(base)}, auf 5 Rappen: ${chf(amount)}.`,
+              `Moltiplicatore di ${C.name} ${pc(rate, 'it')} di ${chf(base)}, a 5 centesimi: ${chf(amount)}.`,
             ),
       );
   };
-  const incomeWord = t('income tax', 'Impôt sur le revenu');
-  const wealthWord = t('wealth tax', 'Impôt sur la fortune');
+  const incomeWord = t(
+    'income tax',
+    'Impôt sur le revenu',
+    'Einkommenssteuer',
+    'Imposta sul reddito',
+  );
+  const wealthWord = t(
+    'wealth tax',
+    'Impôt sur la fortune',
+    'Vermögenssteuer',
+    'Imposta sulla sostanza',
+  );
   const cantonalIncome = cantonLine(incomeTax, C.cantonIncomeShare, [incomeTariffTax], incomeWord);
   const communalIncome = communeLine(incomeTax, C.incomeRate, [incomeTariffTax], incomeWord);
   const cantonalWealth = cantonLine(
@@ -481,10 +564,14 @@ export function assess(input: BsAssessInput): BsIccResult {
       t(
         'Cantonal and communal tax (Kantons- und Gemeindesteuern)',
         'Impôt cantonal et communal (Kantons- und Gemeindesteuern)',
+        'Kantons- und Gemeindesteuern',
+        'Imposta cantonale e comunale (Kantons- und Gemeindesteuern)',
       ),
       t(
         `Income: cantonal ${chf(cantonalIncome.amount)} + communal ${chf(communalIncome.amount)}; wealth: cantonal ${chf(cantonalWealth.amount)} + communal ${chf(communalWealth.amount)}; total ${chf(totalAmount)}.`,
         `Revenu${NB}: cantonal ${chf(cantonalIncome.amount)} + communal ${chf(communalIncome.amount)}${NB}; fortune${NB}: cantonal ${chf(cantonalWealth.amount)} + communal ${chf(communalWealth.amount)}${NB}; total ${chf(totalAmount)}.`,
+        `Einkommen: Kanton ${chf(cantonalIncome.amount)} + Gemeinde ${chf(communalIncome.amount)}; Vermögen: Kanton ${chf(cantonalWealth.amount)} + Gemeinde ${chf(communalWealth.amount)}; Total ${chf(totalAmount)}.`,
+        `Reddito: cantonale ${chf(cantonalIncome.amount)} + comunale ${chf(communalIncome.amount)}; sostanza: cantonale ${chf(cantonalWealth.amount)} + comunale ${chf(communalWealth.amount)}; totale ${chf(totalAmount)}.`,
       ),
     );
 

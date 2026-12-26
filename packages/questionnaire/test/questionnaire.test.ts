@@ -484,7 +484,7 @@ describe('Geneva questionnaire 2026', () => {
   });
 
   it('accepts only official https pages as learnMore, without parameters', () => {
-    const label = { en: 'Page', fr: 'Page' };
+    const label = { en: 'Page', fr: 'Page', de: 'Seite', it: 'Pagina' };
     const ok = (url: string) => LearnMore.safeParse({ url, label }).success;
     expect(ok('https://www.ge.ch/taux-donnees-fiscales')).toBe(true);
     expect(ok('https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=7')).toBe(
@@ -791,7 +791,7 @@ describe('the questions every canton shares', () => {
   });
 
   it('link only to the project’s own pages besides the official ones', () => {
-    const label = { en: 'Vote', fr: 'Voter' };
+    const label = { en: 'Vote', fr: 'Voter', de: 'Abstimmen', it: 'Vota' };
     const ok = (url: string) => ProjectLink.safeParse({ url, label }).success;
     expect(ok('https://github.com/nisheetpatel/taxpresso/issues/1')).toBe(true);
     expect(ok('https://github.com/someone/else/issues/1')).toBe(false);

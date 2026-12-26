@@ -13,7 +13,7 @@
 // cantonal parts of 9.1 and 9.2 (MODULO4) and the federal amounts on the same lines. One federal
 // deduction has no line of its own: the married couple deduction, which the canton's table of
 // deductions lists among the other deductions (FEDERAL_RUBRICS).
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'ti-2025-form-modulo-1-de';
 const GUIDE = 'ti-2025-guide-istruzioni-pf-pdf';
@@ -28,8 +28,7 @@ const cap = (it: string) => `${it[0]!.toUpperCase()}${it.slice(1)}`;
 
 /** A line's label: the gloss with the Italian term, and the Italian term alone in Italian. */
 const label = (it: string, en: string, fr: string): Text => ({
-  en: `${en} (${it})`,
-  fr: `${fr} (${it})`,
+  ...printed(it, 'it', en, fr),
   it: cap(it),
 });
 
@@ -391,6 +390,7 @@ export const FEDERAL_RUBRICS = {
     label: {
       en: 'Married couple deduction, federal tax only (dal reddito dei coniugi/partner registrati)',
       fr: 'Déduction pour couple marié, impôt fédéral seulement (dal reddito dei coniugi/partner registrati)',
+      de: 'Abzug für Ehepaare, nur Bundessteuer (dal reddito dei coniugi/partner registrati)',
       it: 'Deduzione dal reddito dei coniugi/partner registrati, solo imposta federale diretta',
     },
     source:

@@ -57,6 +57,8 @@ function propertyTax(home: OwnHomeInput, taxYear: number, commune: string | numb
     owed: {
       en: 'owed by whoever owned the home on 1 January, on its value at the end of the year before',
       fr: 'dû par le propriétaire au 1er janvier, sur la valeur à la fin de l’année précédente',
+      de: 'geschuldet von der Person, der das Zuhause am 1. Januar gehörte, auf seinem Wert am Ende des Vorjahres',
+      it: 'dovuta da chi era proprietario dell’abitazione al 1° gennaio, sul suo valore alla fine dell’anno precedente',
     },
   });
 }
@@ -104,6 +106,8 @@ export const SG_HOME: OwnHomeLaw = {
     of: {
       en: 'the full rental value (Mietwert) of your valuation notice',
       fr: 'de la valeur locative entière (Mietwert) de votre estimation',
+      de: 'des vollen Mietwerts deiner Schätzungsanzeige',
+      it: 'del valore locativo intero (Mietwert) della tua decisione di stima',
     },
   },
   flat: { value: { years: 0, young: 2000, old: 2000 }, source: UPKEEP },

@@ -13,7 +13,12 @@ export const VD_TERMS: CantonTerms = {
   // The return's own label first; the worksheet's federal lines, then the wealth lines.
   label: (code) =>
     rubric(code)?.label ??
-    (FEDERAL_RUBRICS as Record<string, { label: { en: string; fr: string } }>)[code]?.label ??
+    (
+      FEDERAL_RUBRICS as Record<
+        string,
+        { label: { en: string; fr: string; de: string; it: string } }
+      >
+    )[code]?.label ??
     wealthRubric(code)?.label,
   given: {
     commute: 'Frais de transport',

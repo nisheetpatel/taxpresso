@@ -25,7 +25,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const AG_PAGE_IDS = ['EK', 'AB', 'SO', 'VM'] as const;
 export type AgPageId = (typeof AG_PAGE_IDS)[number];
@@ -49,7 +49,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -738,6 +738,7 @@ function pages(y: number): FormPage<AgPageId>[] {
 export const AG_FORM_NOTE: Text = {
   en: 'Aargau doesn’t publish its main form (101.01): these codes are the section numbers of the 2025 guide (Wegleitung), and the guide’s own references sometimes number a line differently (the child deduction is Ziffer 22.1 there, the securities Ziffer 30.1 in eTAX AARGAU’s list of receipts). Check each code against your form or eTAX AARGAU before you type.',
   fr: 'Argovie ne publie pas son formulaire principal (101.01) : ces codes sont les numéros de section du guide 2025 (Wegleitung), et les renvois du guide numérotent parfois une ligne autrement (la déduction pour enfants y est la Ziffer 22.1, les titres la Ziffer 30.1 dans la liste des pièces d’eTAX AARGAU). Vérifiez chaque code sur votre formulaire ou dans eTAX AARGAU avant de saisir.',
+  it: 'Argovia non pubblica il modulo principale (101.01): questi codici sono i numeri delle sezioni della guida 2025 (Wegleitung), e i rinvii della guida numerano talvolta una riga in modo diverso (la deduzione per figli vi è la cifra 22.1, i titoli la cifra 30.1 nell’elenco dei giustificativi di eTAX AARGAU). Controlla ogni codice sul tuo modulo o in eTAX AARGAU prima di inserirlo.',
   de: 'Aargau veröffentlicht den Hauptbogen (101.01) nicht: Diese Ziffern sind die Abschnitte der Wegleitung 2025, und die Verweise der Wegleitung nummerieren eine Zeile manchmal anders (der Kinderabzug ist dort Ziffer 22.1, die Wertschriften Ziffer 30.1 in der Belegliste von eTAX AARGAU). Prüfe jede Ziffer auf deinem Formular oder in eTAX AARGAU, bevor du etwas einträgst.',
 };
 

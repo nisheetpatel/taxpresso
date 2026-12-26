@@ -216,9 +216,9 @@ describe.each(CANTONS)('tax at source in %s', (canton) => {
       expect(planning?.needsTou).toBe(false);
       expect(journey.atSource?.how).toBe('counts');
       expect(journey.atSource?.balanceCentimes).toEqual(expect.any(Number));
-      // The tax rests on a rough gross salary, without contributions: the balance says so.
-      expect(journey.atSource?.roughGross).toBe(true);
-      expect((await t.call('get_status')).text).toMatch(/The real balance is likely better/);
+      // The first tax already takes off social insurance and the pension fund (rules-ch,
+      // NET_SHARE_OF_GROSS_BP): the balance isn't said to be likely better.
+      expect((await t.call('get_status')).text).not.toMatch(/likely better|without social/);
       expect(journey.about.map((f) => f.id)).toContain('tou_compulsory');
       const refused = await t.call('decide_optimization', {
         id: 'tou',
@@ -290,7 +290,6 @@ describe.each(CANTONS)('tax at source in %s', (canton) => {
         if (hasChurch) expect(tariffs).toContain('C2Y');
       }
       expect(journey.atSource).toMatchObject({ withheldCentimes: 642_105, complete: true });
-      expect(journey.atSource?.roughGross).toBeUndefined();
     } finally {
       await t.close();
     }

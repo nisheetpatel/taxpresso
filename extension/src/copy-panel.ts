@@ -26,7 +26,7 @@ import type { CommuneSlug } from '@taxpresso/rules-ge';
 import { CANTONS } from './cantons.js';
 import { hasFigures } from './estimate.js';
 import { holdings } from './holdings.js';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import { WorkspaceError, type Workspace } from './workspace.js';
 
 /** Rubrics the engine computes, by the column they fill (@taxpresso/filing-ge, cited there). */
@@ -74,6 +74,8 @@ export function engineItems(ws: Workspace): FormItem[] {
     gloss: {
       en: 'Net income for the rate: your income converted to a full year (revenu net pour le taux)',
       fr: 'Revenu net pour le taux\u00a0: votre revenu converti sur une année entière',
+      de: 'Reineinkommen für den Satz: dein Einkommen auf ein ganzes Jahr umgerechnet (revenu net pour le taux)',
+      it: 'Reddito netto per l’aliquota: il tuo reddito convertito su un anno intero (revenu net pour le taux)',
     },
     noCheck: true,
   };
@@ -81,6 +83,8 @@ export function engineItems(ws: Workspace): FormItem[] {
     gloss: {
       en: 'The part of a full year’s income not taxed here: the time you didn’t live in Switzerland',
       fr: 'La part du revenu annuel non imposable ici\u00a0: la période où vous ne viviez pas en Suisse',
+      de: 'Der Teil des Einkommens eines ganzen Jahres, der hier nicht besteuert wird: die Zeit, in der du nicht in der Schweiz gelebt hast',
+      it: 'La parte del reddito di un anno intero non tassata qui: il periodo in cui non hai abitato in Svizzera',
     },
     noCheck: true,
   };
@@ -262,7 +266,8 @@ function panel(ws: Workspace, lang: Lang): { panel: CopyPanel; waiting: CopyPane
   const names = new Map(ws.documents.map((d) => [d.id, d.filename]));
   const waiting = unplaced.map((u) => {
     const filename = u.docId ? names.get(u.docId) : undefined;
-    return { label: ws.keys[u.key]?.label[lang] ?? u.key, ...(filename ? { filename } : {}) };
+    const def = ws.keys[u.key];
+    return { label: def ? say(def.label, lang) : u.key, ...(filename ? { filename } : {}) };
   });
   return { panel: built, waiting };
 }

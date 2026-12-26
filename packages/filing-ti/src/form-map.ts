@@ -41,7 +41,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 /** Modulo 4 (taxpayer, spouse), Moduli 6, 7 and 5, then Modulo 1's pages 2, 3 and 4. */
 export const TI_PAGE_IDS = ['M4-1', 'M4-2', 'M6', 'M7', 'M5', 'P2', 'P3', 'P4'] as const;
@@ -96,7 +96,7 @@ type Options = Partial<
 /** French typography: a no-break space before a colon and a percent sign. */
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
-const g = (en: string, fr: string): Gloss => ({ en, fr: frTypo(fr) });
+const g = (en: string, fr: string): Gloss => ({ ...label(en, fr), fr: frTypo(fr) });
 
 /** Page 2: "Redditi 2025", one amount for the cantonal and the federal tax. */
 const INCOME: readonly FormColumn[] = ['icc_ifd'];

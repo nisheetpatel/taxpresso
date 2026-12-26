@@ -149,6 +149,7 @@ function agOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -157,13 +158,18 @@ function agOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_ag', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${GUIDE} p. 5 (unterjährige Steuerpflicht), p. 7 (Wer füllt eine Steuererklärung aus?) and p. 8 (Wohnsitzverlegung)`,
     }),
     'ag.church': choice({
       values: ['reformed', 'catholic', 'christ_catholic', 'none'],
       perPerson: true,
-      label: { en: 'Church', fr: 'Église', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Église', it: 'Chiesa', de: 'Konfession' },
       official: 'Konfession',
       source: `${list} p. 1 (Kirche ev.-ref., röm.-kt., christ-kt.); ${LAW} § 154 Abs. 1 (p. 69)`,
     }),
@@ -173,6 +179,7 @@ function agOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Parish in a commune with a further parish',
         fr: 'Paroisse dans une commune avec une paroisse supplémentaire',
+        it: 'Parrocchia in un comune con un’altra parrocchia',
         de: 'Kirchgemeinde in einer Gemeinde mit Zusatzkirche',
       },
       official: 'Zusatzkirche',
@@ -184,6 +191,7 @@ function agOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Child’s age at the end of the year',
         fr: 'Âge de l’enfant à la fin de l’année',
+        it: 'Età del figlio a fine anno',
         de: 'Alter des Kindes am Ende des Jahres',
       },
       official: 'Kinderabzug pro Kind',
@@ -195,6 +203,7 @@ function agOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Mainly bears the upkeep of the children in shared custody',
         fr: 'Assume l’essentiel de l’entretien des enfants en garde partagée',
+        it: 'Provvede in prevalenza al mantenimento dei figli in custodia condivisa',
         de: 'Kommt für den Unterhalt der Kinder in gemeinsamer Sorge überwiegend auf',
       },
       official: 'überwiegend für den Unterhalt des Kindes aufkommen',
@@ -206,6 +215,7 @@ function agOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderbetreuungskosten',
       },
       official: 'Kinderbetreuungskosten',

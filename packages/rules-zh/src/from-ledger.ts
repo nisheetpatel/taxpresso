@@ -12,6 +12,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { ZurichCantonal } from './canton.js';
 import { communeOfAnswer } from './keys.js';
@@ -19,7 +20,6 @@ import { isZhTaxYear } from './params.js';
 import type { Confession } from './types.js';
 
 const NB = '\u00a0';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Accounts, securities and the other movable wealth, read for the Zurich lines. */
 export type ZurichWealth = MovableWealth;
@@ -31,16 +31,22 @@ const CHURCHES = new Set<Confession>(['reformed', 'catholic', 'christ_catholic',
 export const NOTE_CHURCH = t(
   'Church tax (Kirchensteuer): not counted for anyone who hasn’t said whether they are a member of a church that levies it.',
   `Impôt ecclésiastique (Kirchensteuer)${NB}: pas compté pour qui n’a pas dit s’il est membre d’une Église qui le perçoit.`,
+  'Kirchensteuer: nicht gezählt für alle, die nicht gesagt haben, ob sie Mitglied einer Kirche sind, die sie erhebt.',
+  'Imposta di culto (Kirchensteuer): non contata per chi non ha detto se è membro di una Chiesa che la preleva.',
 );
 export const NOTE_MARRIED_TARIFF = t(
   'Shared custody without child support: the married tariff (Verheiratetentarif) is taken to go to the parent who earns more, as a rule the one who mainly supports the children (zh-2026-tariff-weisung-sozialabzuege p. 7 and 8).',
   `Garde partagée sans contribution d’entretien${NB}: le barème des personnes mariées (Verheiratetentarif) est attribué au parent qui gagne le plus, en règle générale celui qui assume l’essentiel de l’entretien (zh-2026-tariff-weisung-sozialabzuege p. 7 et 8).`,
+  'Alternierende Obhut ohne Kinderunterhalt: Es wird angenommen, dass der Verheiratetentarif dem Elternteil zusteht, der mehr verdient, in der Regel dem, der hauptsächlich für den Unterhalt der Kinder aufkommt (zh-2026-tariff-weisung-sozialabzuege S. 7 und 8).',
+  'Custodia alternata senza alimenti per i figli: si presume che la tariffa per coniugati (Verheiratetentarif) spetti al genitore che guadagna di più, di regola quello che mantiene prevalentemente i figli (zh-2026-tariff-weisung-sozialabzuege p. 7 e 8).',
 );
 
 /** Cash, precious metals and vehicles, which the shared reading takes together as other assets. */
 export const NOTE_VALUABLES: Text = {
   en: 'Cash, precious metals and vehicles you described are taken together on line 416 (Übrige Vermögenswerte); the form also has 404 for cash and gold and 412 for vehicles: the taxable wealth is the same.',
   fr: `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 416 (Übrige Vermögenswerte)${NB}; le formulaire a aussi 404 pour les espèces et l’or et 412 pour les véhicules${NB}: la fortune imposable est la même.`,
+  de: 'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen auf Zeile 416 (Übrige Vermögenswerte) erfasst; das Formular hat auch 404 für Bargeld und Gold und 412 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  it: 'Contanti, metalli preziosi e veicoli che hai descritto sono raccolti insieme alla riga 416 (Übrige Vermögenswerte); il modulo ha anche 404 per contanti e oro e 412 per i veicoli: la sostanza imponibile è la stessa.',
 };
 
 /** Zurich's reading of the ledger: its communes and lines, and its own answers. */
@@ -48,8 +54,8 @@ export const ZURICH_READING: CantonLedgerReading<ZurichCantonal> = {
   isTaxYear: isZhTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer)?.bfs,
   alimonyLines: {
-    received: t('160 and 161', '160 et 161'),
-    paid: t('254 and 255', '254 et 255'),
+    received: t('160 and 161', '160 et 161', '160 und 161', '160 e 161'),
+    paid: t('254 and 255', '254 et 255', '254 und 255', '254 e 255'),
   },
   unemploymentApart: true,
   cantonal({ taxYear, input, answer, amount, note }) {

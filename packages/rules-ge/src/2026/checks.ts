@@ -2,7 +2,7 @@
 // and the document details, never a model. Derived on every read, never stored; only the user's
 // note that settles one is stored (key check.note, instance = the check id).
 import type { Fact, Owner, VaultDocument } from '@taxpresso/ledger';
-import { PILLAR3A_2026_FACTS, type Text } from '@taxpresso/rules-ch';
+import { PILLAR3A_2026_FACTS, type Text, type TextLang, dayIn } from '@taxpresso/rules-ch';
 
 export type { Text };
 
@@ -40,44 +40,6 @@ const MOVED_DURING_YEAR = new Set(['from_other_canton', 'from_abroad', 'leaving_
 /** Values that tell two documents of the same kind and issuer apart. */
 const SUBJECT_KEYS = ['assessment.tax', 'replacement.type', 'pension.type'];
 
-const MONTHS = {
-  en: [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ],
-  fr: [
-    'janvier',
-    'février',
-    'mars',
-    'avril',
-    'mai',
-    'juin',
-    'juillet',
-    'août',
-    'septembre',
-    'octobre',
-    'novembre',
-    'décembre',
-  ],
-} as const;
-
-/** 2026-03-01 -> "1 March 2026" / "1er mars 2026". */
-export function formatDay(iso: string, lang: 'en' | 'fr'): string {
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  const month = MONTHS[lang][m - 1] ?? '';
-  return lang === 'fr' ? `${d === 1 ? '1er' : d} ${month} ${y}` : `${d} ${month} ${y}`;
-}
-
 /** 123456 -> "CHF 1'234.56", the Swiss way of writing it in both languages. */
 export function formatChf(centimes: number): string {
   const abs = Math.abs(centimes);
@@ -107,8 +69,8 @@ function otherYear(doc: VaultDocument, year: number): number | undefined {
   return undefined;
 }
 
-const quoted = (name: string, lang: 'en' | 'fr') =>
-  lang === 'fr' ? `«\u00a0${name}\u00a0»` : `“${name}”`;
+const quoted = (name: string, lang: TextLang) =>
+  ({ en: `“${name}”`, fr: `«\u00a0${name}\u00a0»`, de: `«${name}»`, it: `«${name}»` })[lang];
 
 /** Whether the periods together cover every day from `start` to `end`. */
 function coversPeriod(
@@ -148,7 +110,7 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
     )?.value;
   const docFacts = (key: string, docId: string) =>
     facts.filter((f) => f.key === key && f.instance === docId);
-  const name = (doc: VaultDocument, lang: 'en' | 'fr') => quoted(doc.filename, lang);
+  const name = (doc: VaultDocument, lang: TextLang) => quoted(doc.filename, lang);
   const checks: ConsistencyCheck[] = [];
 
   // 1 and 5. A document for another tax year; a pillar 3a attestation for another year.
@@ -168,14 +130,20 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
         title: {
           en: 'A pillar 3a attestation for another year',
           fr: 'Une attestation 3e pilier A d’une autre année',
+          de: 'Eine Bescheinigung der Säule 3a für ein anderes Jahr',
+          it: 'Un’attestazione del pilastro 3a di un altro anno',
         },
         detail: {
           en: `${name(doc, 'en')} is for ${year}. Only payments made in ${Y} count for your ${Y} return.`,
           fr: `${name(doc, 'fr')} concerne ${year}. Seuls les versements faits en ${Y} comptent pour votre déclaration ${Y}.`,
+          de: `${name(doc, 'de')} betrifft ${year}. Nur Einzahlungen im Jahr ${Y} zählen für deine Steuererklärung ${Y}.`,
+          it: `${name(doc, 'it')} riguarda il ${year}. Solo i versamenti fatti nel ${Y} contano per la tua dichiarazione ${Y}.`,
         },
         todo: {
           en: `Ask your bank or insurer for the ${Y} attestation and add it instead. If you keep this one on purpose, say why in a short note.`,
           fr: `Demandez l’attestation ${Y} à votre banque ou assurance et ajoutez-la à la place. Si vous gardez celle-ci exprès, dites pourquoi en une courte remarque.`,
+          de: `Verlange bei deiner Bank oder Versicherung die Bescheinigung ${Y} und füge stattdessen diese hinzu. Wenn du die vorhandene absichtlich behältst, begründe es in einer kurzen Notiz.`,
+          it: `Chiedi alla tua banca o assicurazione l’attestazione ${Y} e aggiungi quella. Se tieni questa di proposito, spiega perché in una breve nota.`,
         },
         ...(PAID_IN_YEAR[Y] ? { source: PAID_IN_YEAR[Y] } : {}),
       });
@@ -186,14 +154,23 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
       rule: 'other_year',
       documents: [doc.id],
       ...(doc.person ? { person: doc.person } : {}),
-      title: { en: 'A document for another year', fr: 'Un document d’une autre année' },
+      title: {
+        en: 'A document for another year',
+        fr: 'Un document d’une autre année',
+        de: 'Ein Dokument für ein anderes Jahr',
+        it: 'Un documento di un altro anno',
+      },
       detail: {
         en: `${name(doc, 'en')} is for ${year}, not ${Y}.`,
         fr: `${name(doc, 'fr')} concerne ${year}, pas ${Y}.`,
+        de: `${name(doc, 'de')} betrifft ${year}, nicht ${Y}.`,
+        it: `${name(doc, 'it')} riguarda il ${year}, non il ${Y}.`,
       },
       todo: {
         en: `Replace it with the ${Y} version. If you keep it on purpose, say why in a short note.`,
         fr: `Remplacez-le par la version ${Y}. Si vous le gardez exprès, dites pourquoi en une courte remarque.`,
+        de: `Ersetze es durch die Version ${Y}. Wenn du es absichtlich behältst, begründe es in einer kurzen Notiz.`,
+        it: `Sostituiscilo con la versione ${Y}. Se lo tieni di proposito, spiega perché in una breve nota.`,
       },
     });
   }
@@ -254,19 +231,27 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
         title: {
           en: 'A salary certificate for part of the year',
           fr: 'Un certificat de salaire pour une partie de l’année',
+          de: 'Ein Lohnausweis für einen Teil des Jahres',
+          it: 'Un certificato di salario per una parte dell’anno',
         },
         detail: partYear
           ? {
-              en: `${name(doc, 'en')} covers ${formatDay(doc.periodFrom, 'en')} to ${formatDay(doc.periodTo, 'en')}, not your whole time in Switzerland in ${Y} (${formatDay(here.start, 'en')} to ${formatDay(here.end, 'en')}).`,
-              fr: `${name(doc, 'fr')} couvre du ${formatDay(doc.periodFrom, 'fr')} au ${formatDay(doc.periodTo, 'fr')}, pas toute votre période en Suisse en ${Y} (du ${formatDay(here.start, 'fr')} au ${formatDay(here.end, 'fr')}).`,
+              en: `${name(doc, 'en')} covers ${dayIn(doc.periodFrom, 'en')} to ${dayIn(doc.periodTo, 'en')}, not your whole time in Switzerland in ${Y} (${dayIn(here.start, 'en')} to ${dayIn(here.end, 'en')}).`,
+              fr: `${name(doc, 'fr')} couvre du ${dayIn(doc.periodFrom, 'fr')} au ${dayIn(doc.periodTo, 'fr')}, pas toute votre période en Suisse en ${Y} (du ${dayIn(here.start, 'fr')} au ${dayIn(here.end, 'fr')}).`,
+              de: `${name(doc, 'de')} umfasst die Zeit vom ${dayIn(doc.periodFrom, 'de')} bis ${dayIn(doc.periodTo, 'de')}, nicht deine ganze Zeit in der Schweiz im Jahr ${Y} (${dayIn(here.start, 'de')} bis ${dayIn(here.end, 'de')}).`,
+              it: `${name(doc, 'it')} copre il periodo dal ${dayIn(doc.periodFrom, 'it')} al ${dayIn(doc.periodTo, 'it')}, non tutto il tuo periodo in Svizzera nel ${Y} (dal ${dayIn(here.start, 'it')} al ${dayIn(here.end, 'it')}).`,
             }
           : {
-              en: `${name(doc, 'en')} covers ${formatDay(doc.periodFrom, 'en')} to ${formatDay(doc.periodTo, 'en')}, not the whole of ${Y}.`,
-              fr: `${name(doc, 'fr')} couvre du ${formatDay(doc.periodFrom, 'fr')} au ${formatDay(doc.periodTo, 'fr')}, pas toute l’année ${Y}.`,
+              en: `${name(doc, 'en')} covers ${dayIn(doc.periodFrom, 'en')} to ${dayIn(doc.periodTo, 'en')}, not the whole of ${Y}.`,
+              fr: `${name(doc, 'fr')} couvre du ${dayIn(doc.periodFrom, 'fr')} au ${dayIn(doc.periodTo, 'fr')}, pas toute l’année ${Y}.`,
+              de: `${name(doc, 'de')} umfasst die Zeit vom ${dayIn(doc.periodFrom, 'de')} bis ${dayIn(doc.periodTo, 'de')}, nicht das ganze Jahr ${Y}.`,
+              it: `${name(doc, 'it')} copre il periodo dal ${dayIn(doc.periodFrom, 'it')} al ${dayIn(doc.periodTo, 'it')}, non tutto il ${Y}.`,
             },
         todo: {
           en: 'If you started or left a job, or had no salary for part of the year, say so in a short note. If not, ask your employer for a certificate for the whole year.',
           fr: 'Si vous avez commencé ou quitté un emploi, ou n’avez pas eu de salaire pendant une partie de l’année, dites-le en une courte remarque. Sinon, demandez à votre employeur un certificat pour toute l’année.',
+          de: 'Wenn du eine Stelle angetreten oder verlassen hast oder einen Teil des Jahres keinen Lohn hattest, halte das in einer kurzen Notiz fest. Wenn nicht, verlange bei deinem Arbeitgeber einen Ausweis für das ganze Jahr.',
+          it: 'Se hai iniziato o lasciato un impiego, o non hai avuto un salario per una parte dell’anno, indicalo in una breve nota. In caso contrario, chiedi al tuo datore di lavoro un certificato per tutto l’anno.',
         },
         source: `${WAGE_GUIDE} p. 8 (Cm 8)`,
       });
@@ -301,13 +286,22 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
         ? {
             en: 'the attestation says they were paid to your employer',
             fr: 'l’attestation indique qu’elles ont été versées à votre employeur',
+            de: 'laut Bescheinigung wurden sie an deinen Arbeitgeber bezahlt',
+            it: 'l’attestazione indica che sono state versate al tuo datore di lavoro',
           }
         : remark.includes(first)
           ? {
               en: 'its box 15 says benefits paid by your employer are included',
               fr: 'son chiffre 15 indique que des indemnités versées par l’employeur sont comprises',
+              de: 'in Ziffer 15 steht, dass die vom Arbeitgeber bezahlten Leistungen enthalten sind',
+              it: 'la sua cifra 15 indica che le prestazioni pagate dal tuo datore di lavoro sono comprese',
             }
-          : { en: 'its box 7 shows the same amount', fr: 'son chiffre 7 indique le même montant' };
+          : {
+              en: 'its box 7 shows the same amount',
+              fr: 'son chiffre 7 indique le même montant',
+              de: 'Ziffer 7 zeigt denselben Betrag',
+              it: 'la sua cifra 7 indica lo stesso importo',
+            };
       checks.push({
         id: `replacement_in_salary:${doc.id}:${person}`,
         rule: 'replacement_in_salary',
@@ -316,14 +310,20 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
         title: {
           en: 'Benefits that may already be in your salary',
           fr: 'Des indemnités peut-être déjà comprises dans le salaire',
+          de: 'Leistungen, die vielleicht schon in deinem Lohn enthalten sind',
+          it: 'Prestazioni forse già comprese nel tuo salario',
         },
         detail: {
           en: `${name(doc, 'en')} shows ${formatChf(amount)} of benefits that look already included in ${name(first, 'en')}: ${why.en}.`,
           fr: `${name(doc, 'fr')} indique ${formatChf(amount)} d’indemnités qui semblent déjà comprises dans ${name(first, 'fr')}${'\u00a0'}: ${why.fr}.`,
+          de: `${name(doc, 'de')} zeigt ${formatChf(amount)} an Leistungen, die offenbar schon in ${name(first, 'de')} enthalten sind: ${why.de}.`,
+          it: `${name(doc, 'it')} indica ${formatChf(amount)} di prestazioni che sembrano già comprese in ${name(first, 'it')}: ${why.it}.`,
         },
         todo: {
           en: 'Benefits paid through your employer are part of the salary certificate, so they count once. Compare the two documents. If they are separate amounts, say so in a short note.',
           fr: 'Les indemnités versées par l’employeur font partie du certificat de salaire et ne comptent qu’une fois. Comparez les deux documents. S’il s’agit de montants distincts, dites-le en une courte remarque.',
+          de: 'Leistungen, die über den Arbeitgeber bezahlt werden, sind Teil des Lohnausweises und zählen nur einmal. Vergleiche die beiden Dokumente. Wenn es getrennte Beträge sind, halte das in einer kurzen Notiz fest.',
+          it: 'Le prestazioni pagate tramite il datore di lavoro fanno parte del certificato di salario e contano una sola volta. Confronta i due documenti. Se sono importi distinti, indicalo in una breve nota.',
         },
         source: `${WAGE_GUIDE} p. 9 (Cm 14), p. 13 (Cm 33 to 35), p. 19 (Cm 64)`,
       });
@@ -353,14 +353,23 @@ export function consistencyChecks({ taxYear, documents, facts }: CheckInput): Co
         rule: 'duplicate',
         documents: [a.id, b.id],
         ...(a.person ? { person: a.person } : {}),
-        title: { en: 'The same document twice?', fr: 'Le même document deux fois\u00a0?' },
+        title: {
+          en: 'The same document twice?',
+          fr: 'Le même document deux fois\u00a0?',
+          de: 'Zweimal dasselbe Dokument?',
+          it: 'Due volte lo stesso documento?',
+        },
         detail: {
           en: `${name(a, 'en')} and ${name(b, 'en')} are the same kind of document, from ${a.issuer}, for the same period.`,
           fr: `${name(a, 'fr')} et ${name(b, 'fr')} sont le même type de document, de ${a.issuer}, pour la même période.`,
+          de: `${name(a, 'de')} und ${name(b, 'de')} sind dieselbe Art von Dokument, von ${a.issuer}, für denselben Zeitraum.`,
+          it: `${name(a, 'it')} e ${name(b, 'it')} sono lo stesso tipo di documento, di ${a.issuer}, per lo stesso periodo.`,
         },
         todo: {
           en: 'If one is a copy, count it once. If they really are two documents, say so in a short note.',
           fr: 'Si l’un est une copie, comptez-le une seule fois. S’il s’agit vraiment de deux documents, dites-le en une courte remarque.',
+          de: 'Wenn eines eine Kopie ist, zähle es nur einmal. Wenn es wirklich zwei Dokumente sind, halte das in einer kurzen Notiz fest.',
+          it: 'Se uno è una copia, contalo una sola volta. Se sono davvero due documenti, indicalo in una breve nota.',
         },
       });
     }

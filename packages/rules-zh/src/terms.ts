@@ -49,5 +49,6 @@ export const ZH_TERMS: CantonTerms = {
 export const ZH_FORM_NOTE: Text = {
   en: 'The line codes and German terms come from the 2025 Zurich return (zh-2025-form-steuererklaerung-hauptformular): the full-year 2026 form is not published yet. The 2026 forms published so far carry the same codes.',
   fr: `Les codes et les termes allemands viennent de la déclaration zurichoise 2025 (zh-2025-form-steuererklaerung-hauptformular)${NB}: le formulaire 2026 pour l’année entière n’est pas encore publié. Les formulaires 2026 publiés à ce jour portent les mêmes codes.`,
+  it: 'I codici delle righe e i termini tedeschi provengono dalla dichiarazione zurighese 2025 (zh-2025-form-steuererklaerung-hauptformular): il modulo 2026 per l’anno intero non è ancora pubblicato. I moduli 2026 finora pubblicati hanno gli stessi codici.',
   de: 'Die Ziffern und Begriffe stammen aus der Zürcher Steuererklärung 2025 (zh-2025-form-steuererklaerung-hauptformular): Das Formular 2026 für das ganze Jahr ist noch nicht veröffentlicht. Die bisher veröffentlichten Formulare 2026 haben dieselben Ziffern.',
 };

@@ -158,14 +158,24 @@ export const view: ResultView<TaxResult> = {
     if (r.icc) {
       out.push({
         id: 'icc',
-        label: { en: 'Cantonal and communal tax (ICC)', fr: 'Impôt cantonal et communal (ICC)' },
+        label: {
+          en: 'Cantonal and communal tax (ICC)',
+          fr: 'Impôt cantonal et communal (ICC)',
+          de: 'Kantons- und Gemeindesteuer (ICC)',
+          it: 'Imposta cantonale e comunale (ICC)',
+        },
         line: r.icc.taxes.total,
       });
     }
     if (r.ifd) {
       out.push({
         id: 'ifd',
-        label: { en: 'Federal direct tax (IFD)', fr: 'Impôt fédéral direct (IFD)' },
+        label: {
+          en: 'Federal direct tax (IFD)',
+          fr: 'Impôt fédéral direct (IFD)',
+          de: 'Direkte Bundessteuer (IFD)',
+          it: 'Imposta federale diretta (IFD)',
+        },
         line: r.ifd.tax,
       });
     }
@@ -177,6 +187,8 @@ export const view: ResultView<TaxResult> = {
         label: {
           en: 'Impôt immobilier complémentaire (IIC), on your property (not in the total)',
           fr: 'Impôt immobilier complémentaire (IIC) (non compris dans le total)',
+          de: 'Impôt immobilier complémentaire (IIC) auf deiner Liegenschaft (nicht im Total enthalten)',
+          it: 'Impôt immobilier complémentaire (IIC) sul tuo immobile (non compresa nel totale)',
         },
         line: r.property.iic,
       });
@@ -189,17 +201,32 @@ export const view: ResultView<TaxResult> = {
     return [
       {
         id: 'income',
-        label: { en: 'Cantonal tax on income', fr: 'Impôt cantonal sur le revenu' },
+        label: {
+          en: 'Cantonal tax on income',
+          fr: 'Impôt cantonal sur le revenu',
+          de: 'Kantonale Steuer auf dem Einkommen',
+          it: 'Imposta cantonale sul reddito',
+        },
         line: x.incomeCantonal,
       },
       {
         id: 'wealth',
-        label: { en: 'Cantonal tax on wealth', fr: 'Impôt cantonal sur la fortune' },
+        label: {
+          en: 'Cantonal tax on wealth',
+          fr: 'Impôt cantonal sur la fortune',
+          de: 'Kantonale Steuer auf dem Vermögen',
+          it: 'Imposta cantonale sulla sostanza',
+        },
         line: x.wealthCantonal,
       },
       {
         id: 'communal',
-        label: { en: 'Communal tax', fr: 'Impôt communal' },
+        label: {
+          en: 'Communal tax',
+          fr: 'Impôt communal',
+          de: 'Gemeindesteuer',
+          it: 'Imposta comunale',
+        },
         line: {
           ...x.communalIncomeTotal,
           amount: x.communalIncomeTotal.amount + x.communalWealthTotal.amount,
@@ -207,7 +234,12 @@ export const view: ResultView<TaxResult> = {
       },
       {
         id: 'personal',
-        label: { en: 'Personal tax (taxe personnelle)', fr: 'Taxe personnelle' },
+        label: {
+          en: 'Personal tax (taxe personnelle)',
+          fr: 'Taxe personnelle',
+          de: 'Personalsteuer (taxe personnelle)',
+          it: 'Tassa personale (taxe personnelle)',
+        },
         line: x.personalTax,
       },
     ];
@@ -225,6 +257,8 @@ export const view: ResultView<TaxResult> = {
         label: {
           en: 'Pension capital, cantonal and communal tax (not in the total)',
           fr: 'Prestations en capital, impôt cantonal et communal (non compris dans le total)',
+          de: 'Kapitalleistungen der Vorsorge, Kantons- und Gemeindesteuer (nicht im Total enthalten)',
+          it: 'Prestazioni in capitale, imposta cantonale e comunale (non compresa nel totale)',
         },
         line: c.icc.tax,
       });
@@ -235,6 +269,8 @@ export const view: ResultView<TaxResult> = {
         label: {
           en: 'Pension capital, federal direct tax (not in the total)',
           fr: 'Prestations en capital, impôt fédéral direct (non compris dans le total)',
+          de: 'Kapitalleistungen der Vorsorge, direkte Bundessteuer (nicht im Total enthalten)',
+          it: 'Prestazioni in capitale, imposta federale diretta (non compresa nel totale)',
         },
         line: c.ifd.tax,
       });
@@ -245,6 +281,8 @@ export const view: ResultView<TaxResult> = {
         label: {
           en: 'Pension capital of the year (prestations en capital du 2e et 3e pilier A, 98.12)',
           fr: 'Prestations en capital du 2e et 3e pilier A (98.12)',
+          de: 'Kapitalleistungen des Jahres (prestations en capital du 2e et 3e pilier A, 98.12)',
+          it: 'Prestazioni in capitale dell’anno (prestations en capital du 2e et 3e pilier A, 98.12)',
         },
         line: c.amount,
       },
@@ -255,6 +293,8 @@ export const view: ResultView<TaxResult> = {
             label: {
               en: 'Tax on pension capital, taxed apart',
               fr: 'Impôt sur les prestations en capital, imposées à part',
+              de: 'Steuer auf Kapitalleistungen, separat besteuert',
+              it: 'Imposta sulle prestazioni in capitale, tassate a parte',
             },
             line: c.total,
           }
