@@ -46,7 +46,7 @@ export function insuranceCap(
 ) {
   const base = a.married ? p.married : p.other;
   const extra = a.noPension ? (a.married ? p.marriedNoPension : p.otherNoPension) : 0;
-  return base + extra + Math.round(p.perChild * a.children);
+  return roundFranc(base + extra + Math.round(p.perChild * a.children));
 }
 
 /**

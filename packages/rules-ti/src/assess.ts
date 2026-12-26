@@ -12,7 +12,15 @@
 // coefficient (art. 1a), the communal tax the base tax times the commune's multiplier (art. 276);
 // each adult also owes the communal personal tax (art. 290). The brake on the wealth tax (art. 49a)
 // is granted on request: the tax is not computed when it could apply.
-import { chf, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByName, type TiCommune } from './communes.js';
 import { NOTE } from './explain.js';
 import { cantonalTax, communalTax, tariffRule, wealthBrakeRule } from './law.js';
@@ -32,7 +40,16 @@ import {
 } from './rubrics.js';
 import { shareOfTax } from './rules.js';
 import { categoryOf, categoryTax, tariffBase } from './tariff.js';
-import type { CommuneRef, Item, ItemAmount, Line, Text, TiIccResult } from './types.js';
+import type {
+  TiTaxResult,
+  CommuneRef,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+  TiIccResult,
+} from './types.js';
+import { TI_PART_YEAR, TI_RATE } from './part-year.js';
 
 export class TiInputError extends Error {}
 
@@ -72,6 +89,8 @@ export interface TiAssessInput {
   medical?: TiIccResult['medical'];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<TiTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -296,28 +315,47 @@ export function assess(input: TiAssessInput): TiIccResult {
         'le barème des personnes seules (LT art. 35 cpv. 1)',
       );
   const exempt = incomeScale.exemptBelow;
-  const incomeBase = trIncome.line(
-    incomeBaseTax,
-    t(
-      'Cantonal base tax on income (imposta cantonale base sul reddito)',
-      'Impôt cantonal de base sur le revenu (imposta cantonale base sul reddito)',
-    ),
-    incomeRead === 0
-      ? t(
-          `Taxable income under ${chf(exempt)}: no tax by ${which.en}.`,
-          `Revenu imposable inférieur à ${chf(exempt)}${NB}: pas d’impôt selon ${which.fr}.`,
-        )
-      : t(
-          `${which.en[0]!.toUpperCase()}${which.en.slice(1)}, ${y}, at ${chf(incomeRead)} (the taxable income in whole CHF 100), band ${categoryOf(incomeScale, incomeRead)}: ${chf(incomeBaseTax)}.`,
-          `${which.fr[0]!.toUpperCase()}${which.fr.slice(1)}, ${y}, à ${chf(incomeRead)} (le revenu imposable par CHF 100 entiers), tranche ${categoryOf(incomeScale, incomeRead)}${NB}: ${chf(incomeBaseTax)}.`,
-        ),
+  const run = input.run;
+  const incomeLabel = t(
+    'Cantonal base tax on income (imposta cantonale base sul reddito)',
+    'Impôt cantonal de base sur le revenu (imposta cantonale base sul reddito)',
   );
+  const incomeBase = run
+    ? yearRateLine({
+        // At the rate of the full year's income (LT art. 50 cpv. 3).
+        base: taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: incomeScale.step,
+        tariff: (c) => [categoryTax(incomeScale, c), 1],
+        tariffName: t(which.en.replace(/^the /, ''), which.fr.replace(/^le /, '')),
+        decimals: TI_RATE.decimals,
+        step: 5,
+        round: 'near',
+        label: incomeLabel,
+        sources: [...trIncome.sources, TI_PART_YEAR.sources.income, TI_RATE.source],
+      })
+    : trIncome.line(
+        incomeBaseTax,
+        incomeLabel,
+        incomeRead === 0
+          ? t(
+              `Taxable income under ${chf(exempt)}: no tax by ${which.en}.`,
+              `Revenu imposable inférieur à ${chf(exempt)}${NB}: pas d’impôt selon ${which.fr}.`,
+            )
+          : t(
+              `${which.en[0]!.toUpperCase()}${which.en.slice(1)}, ${y}, at ${chf(incomeRead)} (the taxable income in whole CHF 100), band ${categoryOf(incomeScale, incomeRead)}: ${chf(incomeBaseTax)}.`,
+              `${which.fr[0]!.toUpperCase()}${which.fr.slice(1)}, ${y}, à ${chf(incomeRead)} (le revenu imposable par CHF 100 entiers), tranche ${categoryOf(incomeScale, incomeRead)}${NB}: ${chf(incomeBaseTax)}.`,
+            ),
+      );
 
   // The cantonal base tax on wealth.
   const trWealth = new Trace().from(taxableWealth);
   const wealthScale = trWealth.p(P.wealth);
   const wealthRead = tariffBase(wealthScale, taxableWealthAmount);
-  const wealthBaseTax = categoryTax(wealthScale, taxableWealthAmount);
+  const wealthYearTax = categoryTax(wealthScale, taxableWealthAmount);
+  const wealthBaseTax = run ? forDaysTax(wealthYearTax, 1, run.py, 5, 'near') : wealthYearTax;
+  if (run) trWealth.src(TI_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const wealthBase = trWealth.line(
     wealthBaseTax,
     t(
@@ -330,8 +368,8 @@ export function assess(input: TiAssessInput): TiIccResult {
           `Fortune imposable inférieure à ${chf(wealthScale.exemptBelow)}${NB}: pas d’impôt (LT art. 49 cpv. 2).`,
         )
       : t(
-          `The wealth tariff (LT art. 49) at ${chf(wealthRead)} (the taxable wealth in whole CHF 1,000), band ${categoryOf(wealthScale, wealthRead)}: ${chf(wealthBaseTax)}.`,
-          `Le barème de la fortune (LT art. 49) à ${chf(wealthRead)} (la fortune imposable par CHF 1’000 entiers), tranche ${categoryOf(wealthScale, wealthRead)}${NB}: ${chf(wealthBaseTax)}.`,
+          `The wealth tariff (LT art. 49) at ${chf(wealthRead)} (the taxable wealth in whole CHF 1,000), band ${categoryOf(wealthScale, wealthRead)}${days.en}: ${chf(wealthBaseTax)}.`,
+          `Le barème de la fortune (LT art. 49) à ${chf(wealthRead)} (la fortune imposable par CHF 1’000 entiers), tranche ${categoryOf(wealthScale, wealthRead)}${days.fr}${NB}: ${chf(wealthBaseTax)}.`,
         ),
   );
 

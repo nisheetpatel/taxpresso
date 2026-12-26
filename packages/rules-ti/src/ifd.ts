@@ -29,9 +29,9 @@ import {
   federalScale,
   francTotal,
   IFD_NOTE,
-  ifdParamsFor,
+  ifdParamsOf,
   ifdSideJobFlat,
-  ifdTax,
+  ifdTaxOf,
   insurancePremiums,
   marriedCouple,
   mealsCosts,
@@ -49,6 +49,7 @@ import {
   type IfdParams,
   type LimitApplied,
   type RuleResult,
+  type PartYearRun,
 } from '@taxpresso/rules-ch';
 import {
   CHILDCARE,
@@ -186,6 +187,8 @@ export interface FederalChild {
 }
 
 export interface FederalInput {
+  /** The period of a part year (./part-year.ts). */
+  run?: PartYearRun;
   input: TiEngineInput;
   couple: boolean;
   /** The income lines of the return (page 2): the same for both taxes. */
@@ -570,7 +573,7 @@ export function federalReturn(
   const notes = none();
   const { input, couple } = f;
   const y = input.taxYear;
-  const F = ifdParamsFor(y);
+  const F = ifdParamsOf(y, f.run);
   if (f.children.some((c) => !c.livesWithYou)) add(notes.unsupported, FEDERAL_NOTE.elsewhere);
   const full = f.children.filter((c) => c.weight === 1).length;
   const shared = f.children.filter((c) => c.weight === 0.5).length;
@@ -720,7 +723,15 @@ export function federalReturn(
   const scaleSources = f.childSources.length
     ? [...f.childSources, `${CIRCULAR30} p. 23 (ch. 13.4.1)`]
     : [];
-  const tax = ifdTax(F, totals.taxableIncome, scale.scale, scale.childReductions, scaleSources);
+  const tax = ifdTaxOf(
+    F,
+    totals.taxableIncome,
+    scale.scale,
+    scale.childReductions,
+    scaleSources,
+    input.taxYear,
+    f.run,
+  );
   return { ifd: { items, ...totals, ...tax }, notes };
 }
 

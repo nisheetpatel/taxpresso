@@ -81,6 +81,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Ticino behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, ticinoInput, type TicinoCantonal } from './canton.js';
+export { TI_PART_YEAR, tiPeriodParams } from './part-year.js';
 // The federal tax the authority derives from the same return.
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Ticino's household input.

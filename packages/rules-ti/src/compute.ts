@@ -10,12 +10,15 @@ import {
   chf,
   donationDeduction,
   medicalDeduction,
-  ifdParamsFor,
+  ifdParamsOf,
   pillar3a as federalPillar3a,
   roundFranc,
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  yearShare,
+  type PartYear,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, subtotals, TiInputError, TiUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -61,6 +64,7 @@ import type {
   TiIccResult,
   TiTaxResult,
 } from './types.js';
+import { tiPeriodParams, TI_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -269,6 +273,8 @@ function personItems(
   items: Item[],
   professional: Item[],
   notes: Notes,
+  /** Part of a year: the flat amount is that of the period's days (./part-year.ts). */
+  period: PartYear | undefined,
 ): PersonFigures {
   const A = P.amounts;
   const y = P.taxYear;
@@ -358,12 +364,24 @@ function personItems(
       } else if (p.workRate === undefined) {
         tr.with(ot).src(...ot.sources);
         notes.add(notes.unsupported, NOTE.workRate);
-      } else if (p.partYear === true || (p.monthsWorked !== undefined && p.monthsWorked < 12)) {
+      } else if (
+        period
+          ? (p.monthsWorked ?? 12) < Math.floor(period.days / 30)
+          : p.partYear === true || (p.monthsWorked !== undefined && p.monthsWorked < 12)
+      ) {
         tr.with(ot).src(...ot.sources);
         notes.add(notes.unsupported, NOTE.partYear);
+      } else if (
+        period &&
+        period.days < fp.halfBelowMonths * 30 &&
+        p.workRate >= fp.halfBelowRate
+      ) {
+        // Halved for under 6 months and in proportion: no document combines the two.
+        tr.with(ot).src(...ot.sources);
+        notes.add(notes.unsupported, NOTE.halfYear);
       } else {
-        if (p.monthsWorked === undefined) notes.add(notes.assumptions, NOTE.fullYear);
-        const flat = otherFlat(fp, p.workRate, p.monthsWorked ?? 12);
+        if (p.monthsWorked === undefined && !period) notes.add(notes.assumptions, NOTE.fullYear);
+        const flat = otherFlat(fp, p.workRate, period ? 12 : (p.monthsWorked ?? 12));
         other = Math.max(flat, actual);
         if (actual) {
           notes.limit(
@@ -644,8 +662,12 @@ function family(input: TiEngineInput, P: TiYearParams, couple: boolean, notes: N
   };
 }
 
-export function computeReturn(input: TiEngineInput): TiTaxResult {
-  const P = tiParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResult>): TiTaxResult {
+  const P = run ? tiPeriodParams(tiParamsFor(input.taxYear), run.py) : tiParamsFor(input.taxYear);
   const A = P.amounts;
   const y: TiTaxYear = P.taxYear;
   communeOf(y, input.commune);
@@ -676,7 +698,7 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
   notes.add(notes.notCounted, NOTE.church);
   notes.add(notes.assumptions, NOTE.adults);
 
-  const kids = withHouseholdChildcare(input, couple, P, notes);
+  const kids = withHouseholdChildcare(input, couple, P, notes, run);
   const fam = family(input, P, couple, notes);
   const ref = communeRef(y, input.commune);
   const unsupportedResult = (rest: Partial<TiTaxResult> = {}): TiTaxResult => ({
@@ -705,7 +727,7 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
 
   const items: Item[] = [];
   const professional: Item[] = [];
-  const figures = people.map((p) => personItems(P, p, items, professional, notes));
+  const figures = people.map((p) => personItems(P, p, items, professional, notes, run?.py));
   const unverified: Text[] = [NOTE.tariffLine, NOTE.rounding];
   if (fam.sharedTariff) unverified.push(NOTE.sharedTariff);
 
@@ -1043,7 +1065,7 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
   if (fam.childUnits > 0) {
     const tr = new Trace().src(...fam.sources);
     const per = tr.p(A.child);
-    const value = Math.round(per * fam.childUnits);
+    const value = roundFranc(Math.round(per * fam.childUnits));
     items.push(
       item(
         '25.1',
@@ -1058,9 +1080,14 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
     );
   }
 
-  // The exemption for AVS and AI pensioners (27), on the net income (26).
+  // The exemption for AVS and AI pensioners (27), on the net income (26). For part of a year, the
+  // full year's in proportion to the days (LT art. 34 cpv. 5).
   const avsTotal = figures.reduce((s, f) => s + f.avs, 0);
-  if (avsTotal > 0) {
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '27');
+    const s = yearShare(full, run.py, TI_PART_YEAR.sources.social);
+    if (s) items.push(item('27', 'household', s.trace, s.amount, s.how));
+  } else if (avsTotal > 0) {
     const net4 = subtotals(items).net4;
     const tr = new Trace().src(tariffRule(y).source);
     const p = tr.p(A.avsExemption);
@@ -1181,6 +1208,7 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
       familySources: fam.sources,
       professional,
       medical,
+      ...(run ? { run } : {}),
       incomeItems: items,
       wealthItems,
     });
@@ -1215,6 +1243,7 @@ export function computeReturn(input: TiEngineInput): TiTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: icc.items.filter((i) => INCOME.has(i.code)),
         inFull: icc.items.filter((i) => IN_FULL.has(i.code)),
@@ -1298,6 +1327,7 @@ function withHouseholdChildcare(
   couple: boolean,
   P: TiYearParams,
   notes: Notes,
+  run: PartYearRun | undefined,
 ): readonly ChildInput[] {
   const children = input.children ?? [];
   const care = input.household?.childcare;
@@ -1317,7 +1347,7 @@ function withHouseholdChildcare(
   const paid = total(new Trace(), [care]);
   const shared = eligible.some(({ ch }) => ch.custody === 'shared');
   const cantonal = P.amounts.childcare.value / (shared ? 2 : 1);
-  const within = Math.min(cantonal, ifdParamsFor(P.taxYear).childcareMax.value);
+  const within = Math.min(cantonal, ifdParamsOf(P.taxYear, run).childcareMax.value);
   if (eligible.length === 1 || (eligible.length > 1 && paid <= within)) {
     const at = eligible[0]!.i;
     return children.map((ch, i) => (i === at ? { ...ch, childcare: care } : ch));

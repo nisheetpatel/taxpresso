@@ -67,10 +67,14 @@ async function answer(pairs: [string, unknown][]) {
   }
 }
 
-/** What a canton computes no tax without: the rent (Vaud's housing deduction), living alone (Bern). */
+/**
+ * What a canton computes no tax without: the rent (Vaud's housing deduction), living alone (Bern),
+ * the work rate (Ticino).
+ */
 const NEEDED: Record<string, [string, unknown][]> = {
   VD: [['rent', 0]],
   BE: [['own_household', false]],
+  TI: [['work_rate:p1', 100]],
 };
 
 /** Noa Exemple, single, one salary: what the chat learns first, plus the answers given. */

@@ -20,7 +20,8 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
     VD: { rent },
     BE: { ownHousehold: true, church: kids ? { p1: 'none', p2: 'none' } : { p1: 'none' } },
     SG: { children: each({ stage: 'preschool', minor: true }) },
-    TI: { childrenMinor: each(true) },
+    // Half-time: under 6 months at a higher rate, the flat work costs are refused (rules-ti).
+    TI: { childrenMinor: each(true), workRate: kids ? { p1: 40, p2: 40 } : { p1: 40 } },
     FR: { children: each({ age: 'child', under14: true }) },
     BS: { childrenMinor: each(true) },
     ZG: { rent, children: each({ under15: true, minor: true }) },
@@ -105,6 +106,12 @@ function shareOf(c: CantonEntry, h: HouseholdInput, days: number): HouseholdInpu
 const ARRIVALS = ['02-01', '04-16', '07-01', '10-01'];
 const DEPARTURES = ['02-15', '03-31', '06-30', '09-15', '11-30'];
 
+/**
+ * A maximum of the tax that these figures reach and the canton's documents leave open for part of a
+ * year: Ticino's brake on the wealth tax, a whole 3a payment leaving little of six weeks' income.
+ */
+const REFUSED: Record<string, RegExp> = { 'TI family 02-15': /LT art\. 49a/ };
+
 /** Every amount of a result, wherever it is. */
 function amounts(x: unknown, out: number[] = []): number[] {
   if (Array.isArray(x)) for (const y of x) amounts(y, out);
@@ -146,6 +153,12 @@ for (const c of ENTRIES) {
             const days =
               kind === 'arrival' ? days360(date, `${y}-12-31`) : days360(`${y}-01-01`, date);
             const r = compute({ ...shareOf(c, household, days), period: { kind, date } });
+            const refused = REFUSED[`${c.code} ${name} ${monthDay}`];
+            if (refused) {
+              expect(r.total).toBeNull();
+              expect(r.unsupported.map((t) => t.en).join(' ')).toMatch(refused);
+              continue;
+            }
             expect(
               r.unsupported.map((t) => t.en),
               date,

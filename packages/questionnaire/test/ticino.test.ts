@@ -85,6 +85,8 @@ describe('Ticino questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
+      'arrival_date',
+      'departure_date',
       'income_sources',
       'employers',
       'work_rate',
@@ -118,10 +120,7 @@ describe('Ticino questionnaire 2026', () => {
       'months_worked',
     ]);
     // Every shared question and document is taken.
-    expect(ids.filter((id) => shared.has(id)).sort()).toEqual(
-      // The day of an arrival or a departure: asked where the canton's rules compute part of a year.
-      [...shared].filter((id) => id !== 'arrival_date' && id !== 'departure_date').sort(),
-    );
+    expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
     expect(file.requirements.map((r) => r.id)).toEqual(
       sharedQuestionnaire2026().requirements.map((r) => r.id),
     );
@@ -236,6 +235,7 @@ describe('Ticino questionnaire 2026', () => {
     expect(ids).toContain('work_rate:p1');
     expect(ids).not.toContain('work_rate:p2');
     expect(ids).not.toContain('months_worked:p1');
+    e.answer(ledger, 'moved', 'no', USER);
     e.answer(ledger, 'full_year:p1', false, USER);
     expect(slotIds(e, ledger)).toContain('months_worked:p1');
     // Widowed, divorced or separated: whether it changed during the year.
@@ -253,7 +253,24 @@ describe('Ticino questionnaire 2026', () => {
     );
   });
 
-  it('refuses arriving from abroad and tax at source, which it can’t prepare', () => {
+  it('after an arrival from abroad asks for the day, not whether you worked the whole year', () => {
+    const e = engine();
+    const ledger = new Ledger(2026, KEYS);
+    walk(e, ledger, {
+      canton: 'TI',
+      civil_status: 'single',
+      children: 0,
+      commune: 'Bellinzona',
+      moved: 'from_abroad',
+    });
+    expect(slotIds(e, ledger)).toContain('arrival_date:p1');
+    e.answer(ledger, 'income_sources:p1', ['salary'], USER);
+    expect(slotIds(e, ledger)).toContain('work_rate:p1');
+    expect(slotIds(e, ledger)).not.toContain('full_year:p1');
+    expect(e.notSupported(e.snapshot(ledger))).toEqual([]);
+  });
+
+  it('refuses tax at source, which it can’t prepare', () => {
     const e = engine();
     const ledger = new Ledger(2026, KEYS);
     walk(e, ledger, { canton: 'TI', civil_status: 'single', children: 0, commune: 'Bellinzona' });
@@ -263,7 +280,6 @@ describe('Ticino questionnaire 2026', () => {
     e.answer(ledger, 'residence:p1', 'permit_other', USER);
     const what = e.notSupported(e.snapshot(ledger)).map((n) => n.what.it);
     expect(what).toEqual([
-      'Un arrivo dall’estero nel corso dell’anno',
       'L’imposta alla fonte in Ticino e la tassazione ordinaria ulteriore (TOU) che la segue',
     ]);
     expect(e.notSupportedMessage('it')).toMatch(/eTax PF/);
