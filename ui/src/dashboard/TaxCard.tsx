@@ -203,15 +203,24 @@ export function TaxCard(p: PageProps): JSX.Element {
                 : toRead && !over
                   ? pg(lang, toRead === 1 ? 'tax.toReadOne' : 'tax.toRead')
                   : stopped.length
-                    ? stopped.join(' ')
+                    ? pg(lang, 'tax.stopped')
                     : est && !est.computed && est.missing.length && state.journey.hasFigures
                       ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
                       : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
             </p>
             {over || held ? null : stopped.length && !toRead ? (
-              <button type="button" class="hero-link" onClick={p.openBasics}>
-                {pg(lang, 'change')}
-              </button>
+              <>
+                {stopped.map((why) => (
+                  <p key={why} class="hero-line">
+                    {why}
+                  </p>
+                ))}
+                <p class="hero-line">
+                  <button type="button" class="hero-link" onClick={p.openBasics}>
+                    {pg(lang, 'change')}
+                  </button>
+                </p>
+              </>
             ) : toRead ? (
               // A document waits: the assistant reads it first; a rough income is the other way.
               <div class="hero-actions">

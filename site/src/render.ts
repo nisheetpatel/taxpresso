@@ -396,7 +396,7 @@ ${header(lang, undefined, false)}
 <a class="btn btn-crema" href="${startPath(here.path)}">${esc(t.getStarted)}</a>
 <a class="more" href="#how">${esc(t.seeHow)}</a>
 </div>
-<p class="avail">${esc(t.available)}</p>
+<p class="avail">${esc(t.addOn)}<br>${esc(t.available)}</p>
 <ul class="badges">
 <li class="badge">${SWISS}${esc(t.badges.swiss)}</li>
 <li class="badge">${CUP_SVG}${esc(t.badges.open)}</li>

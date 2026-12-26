@@ -560,7 +560,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
     {
       title: 'List tax savings',
       description:
-        'Use for any question about pillar 3a (3e pilier A, Säule 3a): how much can go in, by when, and what it saves in CHF for this user, from the rules engine. Also a pension fund buy-in and the 3a catch-up before 31 December, and, taxed at source, the ordinary assessment (TOU, NOV). Estimates, assumptions, facts with sources.',
+        'Use for any question about pillar 3a (3e pilier A, Säule 3a): how much can go in, by when, what it saves this user in CHF. Also a pension fund buy-in and the 3a catch-up before 31 December, and the ordinary assessment (TOU, NOV) when taxed at source. Estimates, facts with sources.',
       outputSchema: z.object({
         pillar3a: z.record(z.string(), z.unknown()),
         lppBuyIn: z.record(z.string(), z.unknown()),

@@ -146,7 +146,8 @@ const fr = {
   },
 
   tagline: 'Vos impôts, le temps d’un espresso.',
-  lead: 'Répondez à quelques questions. Taxpresso s’occupe du reste.',
+  lead: 'Répondez à quelques questions dans Claude ou ChatGPT. Taxpresso s’occupe du reste.',
+  addOn: 'Une extension gratuite pour Claude Desktop, et en bêta pour ChatGPT.',
   available: 'Disponible pour les déclarations 2026.',
   getStarted: 'Commencer',
   seeHow: 'Voir comment ça marche',
@@ -166,7 +167,7 @@ const fr = {
     ] as [string, string, Tone][],
     totalLabel: 'Temps total',
     totalValue: '1 espresso',
-    footer: 'Rien ne quitte votre ordinateur.',
+    footer: 'Vos fichiers restent sur votre ordinateur.',
   },
 
   how: {
@@ -344,7 +345,7 @@ const fr = {
     metaDescription:
       'Installez Taxpresso dans Claude Desktop et préparez votre déclaration d’impôt suisse, pas à pas.',
     title: 'Commencer',
-    lead: 'Taxpresso est une extension pour Claude Desktop. Elle s’installe en une minute, et tout reste sur votre ordinateur. Aussi pour ChatGPT, en bêta.',
+    lead: 'Taxpresso est une extension pour Claude Desktop. Elle s’installe en une minute, et vos fichiers restent sur votre ordinateur : Claude ne voit que ce que vous lui montrez. Aussi pour ChatGPT, en bêta.',
     download: 'Télécharger Taxpresso',
     downloadNote: 'Gratuit. Un seul fichier, pour Claude Desktop.',
     downloadFor: 'Télécharger pour',
@@ -464,7 +465,8 @@ const en: Copy = {
   },
 
   tagline: 'Your taxes, done over an espresso.',
-  lead: 'Answer a few questions. Taxpresso does the rest.',
+  lead: 'Answer a few questions in Claude or ChatGPT. Taxpresso does the rest.',
+  addOn: 'A free add-on for Claude Desktop, and for ChatGPT as a beta.',
   available: 'Available for 2026 tax returns.',
   getStarted: 'Get started',
   seeHow: 'See how it works',
@@ -484,7 +486,7 @@ const en: Copy = {
     ],
     totalLabel: 'Total time',
     totalValue: '1 espresso',
-    footer: 'Nothing leaves your computer.',
+    footer: 'Your files stay on your computer.',
   },
 
   how: {
@@ -642,7 +644,7 @@ const en: Copy = {
     metaDescription:
       'Install Taxpresso in Claude Desktop and prepare your Swiss tax return, step by step.',
     title: 'Get started',
-    lead: 'Taxpresso is an extension for Claude Desktop. It installs in a minute, and everything stays on your computer. Also for ChatGPT, as a beta.',
+    lead: 'Taxpresso is an extension for Claude Desktop. It installs in a minute, and your files stay on your computer: Claude sees only what you show it. Also for ChatGPT, as a beta.',
     download: 'Download Taxpresso',
     downloadNote: 'Free. One file, for Claude Desktop.',
     downloadFor: 'Download for',
@@ -761,7 +763,8 @@ const de: Copy = {
   },
 
   tagline: 'Deine Steuern, erledigt bei einem Espresso.',
-  lead: 'Beantworte ein paar Fragen. Taxpresso macht den Rest.',
+  lead: 'Beantworte ein paar Fragen in Claude oder ChatGPT. Taxpresso macht den Rest.',
+  addOn: 'Eine kostenlose Erweiterung für Claude Desktop, und als Beta für ChatGPT.',
   available: 'Verfügbar für die Steuererklärung 2026.',
   getStarted: 'Loslegen',
   seeHow: 'So funktioniert’s',
@@ -781,7 +784,7 @@ const de: Copy = {
     ],
     totalLabel: 'Gesamtzeit',
     totalValue: '1 Espresso',
-    footer: 'Nichts verlässt deinen Computer.',
+    footer: 'Deine Dateien bleiben auf deinem Computer.',
   },
 
   how: {
@@ -955,7 +958,7 @@ const de: Copy = {
     metaDescription:
       'Installiere Taxpresso in Claude Desktop und erstelle deine Schweizer Steuererklärung, Schritt für Schritt.',
     title: 'Loslegen',
-    lead: 'Taxpresso ist eine Erweiterung für Claude Desktop. Sie ist in einer Minute installiert, und alles bleibt auf deinem Computer. Auch für ChatGPT, als Beta.',
+    lead: 'Taxpresso ist eine Erweiterung für Claude Desktop. Sie ist in einer Minute installiert, und deine Dateien bleiben auf deinem Computer: Claude sieht nur, was du ihm zeigst. Auch für ChatGPT, als Beta.',
     download: 'Taxpresso herunterladen',
     downloadNote: 'Kostenlos. Eine Datei, für Claude Desktop.',
     downloadFor: 'Download für',
@@ -1075,7 +1078,8 @@ const it: Copy = {
   },
 
   tagline: 'Le tue tasse, il tempo di un espresso.',
-  lead: 'Rispondi a qualche domanda. Al resto ci pensa Taxpresso.',
+  lead: 'Rispondi a qualche domanda in Claude o ChatGPT. Al resto ci pensa Taxpresso.',
+  addOn: 'Un’estensione gratuita per Claude Desktop, e in beta per ChatGPT.',
   available: 'Disponibile per le dichiarazioni 2026.',
   getStarted: 'Inizia',
   seeHow: 'Scopri come funziona',
@@ -1095,7 +1099,7 @@ const it: Copy = {
     ],
     totalLabel: 'Tempo totale',
     totalValue: '1 espresso',
-    footer: 'Niente esce dal tuo computer.',
+    footer: 'I tuoi file restano sul tuo computer.',
   },
 
   how: {
@@ -1261,7 +1265,7 @@ const it: Copy = {
     metaDescription:
       'Installa Taxpresso in Claude Desktop e prepara la tua dichiarazione d’imposta svizzera, passo dopo passo.',
     title: 'Inizia',
-    lead: 'Taxpresso è un’estensione per Claude Desktop. Si installa in un minuto, e tutto resta sul tuo computer. Anche per ChatGPT, in beta.',
+    lead: 'Taxpresso è un’estensione per Claude Desktop. Si installa in un minuto, e i tuoi file restano sul tuo computer: Claude vede solo quello che gli mostri. Anche per ChatGPT, in beta.',
     download: 'Scarica Taxpresso',
     downloadNote: 'Gratis. Un solo file, per Claude Desktop.',
     downloadFor: 'Scarica per',
@@ -1380,7 +1384,8 @@ const es: Copy = {
   },
 
   tagline: 'Tus impuestos, mientras te tomas un espresso.',
-  lead: 'Responde unas preguntas. Taxpresso se encarga del resto.',
+  lead: 'Responde unas preguntas en Claude o ChatGPT. Taxpresso se encarga del resto.',
+  addOn: 'Una extensión gratuita para Claude Desktop, y en beta para ChatGPT.',
   available: 'Disponible para las declaraciones de 2026.',
   getStarted: 'Empieza',
   seeHow: 'Mira cómo funciona',
@@ -1400,7 +1405,7 @@ const es: Copy = {
     ],
     totalLabel: 'Tiempo total',
     totalValue: '1 espresso',
-    footer: 'Nada sale de tu ordenador.',
+    footer: 'Tus archivos se quedan en tu ordenador.',
   },
 
   how: {
@@ -1562,7 +1567,7 @@ const es: Copy = {
     metaDescription:
       'Instala Taxpresso en Claude Desktop y prepara tu declaración de impuestos suiza, paso a paso.',
     title: 'Empieza',
-    lead: 'Taxpresso es una extensión para Claude Desktop. Se instala en un minuto, y todo se queda en tu ordenador. También para ChatGPT, en beta.',
+    lead: 'Taxpresso es una extensión para Claude Desktop. Se instala en un minuto, y tus archivos se quedan en tu ordenador: Claude solo ve lo que le muestras. También para ChatGPT, en beta.',
     download: 'Descarga Taxpresso',
     downloadNote: 'Gratis. Un solo archivo, para Claude Desktop.',
     downloadFor: 'Descarga para',
@@ -1681,7 +1686,8 @@ const pt: Copy = {
   },
 
   tagline: 'Os teus impostos, no tempo de um expresso.',
-  lead: 'Responde a algumas perguntas. O Taxpresso trata do resto.',
+  lead: 'Responde a algumas perguntas no Claude ou no ChatGPT. O Taxpresso trata do resto.',
+  addOn: 'Uma extensão gratuita para o Claude Desktop, e em beta para o ChatGPT.',
   available: 'Disponível para as declarações de 2026.',
   getStarted: 'Começa',
   seeHow: 'Vê como funciona',
@@ -1701,7 +1707,7 @@ const pt: Copy = {
     ],
     totalLabel: 'Tempo total',
     totalValue: '1 expresso',
-    footer: 'Nada sai do teu computador.',
+    footer: 'Os teus ficheiros ficam no teu computador.',
   },
 
   how: {
@@ -1871,7 +1877,7 @@ const pt: Copy = {
     metaDescription:
       'Instala o Taxpresso no Claude Desktop e prepara a tua declaração de impostos suíça, passo a passo.',
     title: 'Começa',
-    lead: 'O Taxpresso é uma extensão para o Claude Desktop. Instala-se num minuto, e tudo fica no teu computador. Também para o ChatGPT, em beta.',
+    lead: 'O Taxpresso é uma extensão para o Claude Desktop. Instala-se num minuto, e os teus ficheiros ficam no teu computador: o Claude só vê o que lhe mostras. Também para o ChatGPT, em beta.',
     download: 'Descarrega o Taxpresso',
     downloadNote: 'Grátis. Um só ficheiro, para o Claude Desktop.',
     downloadFor: 'Descarrega para o',

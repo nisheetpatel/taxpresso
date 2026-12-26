@@ -5,10 +5,12 @@
 // ~/Documents/Taxpresso, and passes the view's tool calls to it.
 //
 //   pnpm build && pnpm --filter @taxpresso/ui preview:card
-//   node ui/scripts/preview-serve.mjs [--demo] [--lang fr] [--port 4173] [--plugin]
+//   node ui/scripts/preview-serve.mjs [--demo] [--household file.json] [--lang fr] [--port 4173] [--plugin]
 //   open http://127.0.0.1:4173/preview/?lang=fr&theme=dark
 //
 // --demo answers a few questions and adds the synthetic Dupont salary certificate.
+// --household answers for made-up people of your own: { "answers": [["canton", "ZH"], ...],
+//   "facts": [{ "key": "plan.gross_salary", "person": "p1", "value": 80000 }] }. Synthetic only.
 // --plugin runs the Claude plugin's server and view instead (`pnpm build:plugin`, build/plugin).
 
 import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -23,6 +25,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 const { values: args } = parseArgs({
   options: {
     demo: { type: 'boolean', default: false },
+    household: { type: 'string' },
     lang: { type: 'string', default: 'en' },
     port: { type: 'string', default: '4173' },
     plugin: { type: 'boolean', default: false },
@@ -47,6 +50,18 @@ await client.connect(
     stderr: 'inherit',
   }),
 );
+
+if (args.household) {
+  const { answers = [], facts = [] } = JSON.parse(await readFile(args.household, 'utf8'));
+  const calls = [
+    ...answers.map(([id, value]) => ({ name: 'answer_question', arguments: { id, value } })),
+    ...facts.map((fact) => ({ name: 'set_fact', arguments: fact })),
+  ];
+  for (const call of calls) {
+    const res = await client.callTool(call);
+    if (res.isError) throw new Error(`${JSON.stringify(call)}: ${JSON.stringify(res.content)}`);
+  }
+}
 
 if (args.demo) {
   for (const [id, value] of [
