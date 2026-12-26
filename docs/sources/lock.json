@@ -7233,5 +7233,975 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T13:45:26.264Z",
     "status": "ok"
+  },
+  "tg-na-stp-222-1-gemeindesteuern": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-222-nr-1-gemeinde-schul-und-kirchensteuern",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-222-nr-1-gemeinde-schul-und-kirchensteuern",
+    "file": "tg/files/tg-na-stp-222-1-gemeindesteuern.html",
+    "bytes": 49439,
+    "sha256": "9b17161143e0c03230a71520b0b23acd7c762e9e2e662193637ccc4d40080d21",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:53.726Z",
+    "status": "ok"
+  },
+  "tg-na-law-berufskostenverordnung": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2387/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2387/pdf_file",
+    "file": "tg/files/tg-na-law-berufskostenverordnung.pdf",
+    "bytes": 149586,
+    "sha256": "fedbc297945b3d2dbb5abd7a1bbb44727ffacf838b1bf093ad9887556ebd2cd4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:29:54.830Z",
+    "status": "ok"
+  },
+  "tg-na-stp-188a-2-steuergutschrift": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188a-nr-2-steuergutschriften-fur-minderjahrige-kinder",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188a-nr-2-steuergutschriften-fur-minderjahrige-kinder",
+    "file": "tg/files/tg-na-stp-188a-2-steuergutschrift.html",
+    "bytes": 55265,
+    "sha256": "5b075e11d545c7002fcde47345fe42391640c9397a5a6db1b17c3d38f936fce4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:55.032Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-1-berufsauslagen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-1-berufsauslagen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-1-berufsauslagen",
+    "file": "tg/files/tg-na-stp-29-1-berufsauslagen.html",
+    "bytes": 48874,
+    "sha256": "f0b917cefeaefa7e9354dda1c589ed31cce071ab8fd6108fe1ec2ad144234e1d",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:55.545Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-14-wochenaufenthalt": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-14-wochenaufenthalt-am-arbeitsort",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-14-wochenaufenthalt-am-arbeitsort",
+    "file": "tg/files/tg-na-stp-29-14-wochenaufenthalt.html",
+    "bytes": 54074,
+    "sha256": "865a4c9deed142bc9152b02c9a3ec416ae037b369ded4cb39b0d43b1aeb1e8f2",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:56.047Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-18-nebenerwerb": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-18-berufsauslagen-fur-nebenerwerb",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-18-berufsauslagen-fur-nebenerwerb",
+    "file": "tg/files/tg-na-stp-29-18-nebenerwerb.html",
+    "bytes": 60033,
+    "sha256": "250ebe25ca690f394c4a6828f788c2d269c07ca1672d30f7d9c30144b5abbcd4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:56.605Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-2-fahrkosten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-2-fahrkosten-zwischen-wohn-und-arbeitsstatte",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-2-fahrkosten-zwischen-wohn-und-arbeitsstatte",
+    "file": "tg/files/tg-na-stp-29-2-fahrkosten.html",
+    "bytes": 71822,
+    "sha256": "65c627ebaee6d24450fdca72f3e47a3c8de0595e4ed95b7d31182171f8ca2233",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:57.122Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-3-auto": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte",
+    "file": "tg/files/tg-na-stp-29-3-auto.html",
+    "bytes": 52723,
+    "sha256": "583f071a61b54f498ffc6a0ab1e16b87d03a3df4e73f5fd1dca0df5a513f52d1",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:57.632Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-4-verpflegung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-4-mehrkosten-der-verpflegung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-4-mehrkosten-der-verpflegung",
+    "file": "tg/files/tg-na-stp-29-4-verpflegung.html",
+    "bytes": 58209,
+    "sha256": "12a0b07f50709fc471c084fe4543af88f80a1d0cd6fe8a5fd7bfc1725d34a2a2",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:58.137Z",
+    "status": "ok"
+  },
+  "tg-na-stp-29-7-uebrige-berufskosten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-7-ubrige-fur-die-ausubung-des-berufes-erforderliche-kosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-7-ubrige-fur-die-ausubung-des-berufes-erforderliche-kosten",
+    "file": "tg/files/tg-na-stp-29-7-uebrige-berufskosten.html",
+    "bytes": 54407,
+    "sha256": "a85919cd7bebecf25a9b5d10f7ea0215432248073ee89705d5f9fbbaedaab930",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:58.685Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-1-liegenschaftsunterhalt": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt",
+    "file": "tg/files/tg-na-stp-34-1-liegenschaftsunterhalt.html",
+    "bytes": 90558,
+    "sha256": "2c0f11881df54053b85b5a8bb9529dac7342ef59401b152fde728202b496d3b1",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:59.198Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-12-unterhaltsbeitraege": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-12-abzug-der-unterhaltsbeitrage",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-12-abzug-der-unterhaltsbeitrage",
+    "file": "tg/files/tg-na-stp-34-12-unterhaltsbeitraege.html",
+    "bytes": 63930,
+    "sha256": "01d90da264631b8b893cb7778de26ff5bfc385e8b5449ad1fb9454ce40400a48",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:29:59.757Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-13-saeulen-1-und-2": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2",
+    "file": "tg/files/tg-na-stp-34-13-saeulen-1-und-2.html",
+    "bytes": 79580,
+    "sha256": "27048eee13ed790341be7ae02e446f62ceccc944dedba775561efd831b11ef65",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:00.277Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-14-einkauf-kapitalbezug": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-14-einkauf-beitragsjahre-in-die-berufliche-vorsorge-und-kapitalbezug",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-14-einkauf-beitragsjahre-in-die-berufliche-vorsorge-und-kapitalbezug",
+    "file": "tg/files/tg-na-stp-34-14-einkauf-kapitalbezug.html",
+    "bytes": 70665,
+    "sha256": "33911d219a291541781d197c924ab7ee1a58ac21b639b6f8555fc7033425059d",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:00.775Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-15-saeule-3a": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-15-beitrage-an-die-gebundene-selbstvorsorge-saule-3a",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-15-beitrage-an-die-gebundene-selbstvorsorge-saule-3a",
+    "file": "tg/files/tg-na-stp-34-15-saeule-3a.html",
+    "bytes": 68770,
+    "sha256": "b9563bbbeb54429dff93102fec4f3efafdb039879b8a0d595a658bc00187d85c",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:01.294Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-16-saeule-3a-hoehe": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-16-abzugsberechtigte-beitrage-an-die-gebundene-selbstvorsorge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-16-abzugsberechtigte-beitrage-an-die-gebundene-selbstvorsorge",
+    "file": "tg/files/tg-na-stp-34-16-saeule-3a-hoehe.html",
+    "bytes": 74200,
+    "sha256": "460f3dda6327161b0e01b098d439ee84a34aef486cdc059a99f03e5be007820f",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:01.831Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-19-versicherungspraemien": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-19-pramien-fur-lebens-renten-kranken-und-unfallversicherungen-sowie-zinsen-von-sparkapitalien",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-19-pramien-fur-lebens-renten-kranken-und-unfallversicherungen-sowie-zinsen-von-sparkapitalien",
+    "file": "tg/files/tg-na-stp-34-19-versicherungspraemien.html",
+    "bytes": 76081,
+    "sha256": "cf1e74fe5ba066cae5bb6844d9f3cf3eab625653a81aadf082d7abf10165e943",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:02.348Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-20-krankheitskosten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-20-krankheits-und-unfallkosten-sowie-behinderungsbedingte-kosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-20-krankheits-und-unfallkosten-sowie-behinderungsbedingte-kosten",
+    "file": "tg/files/tg-na-stp-34-20-krankheitskosten.html",
+    "bytes": 78300,
+    "sha256": "12219062c00ef53a08b9acdafd56cf1e7f3b696099846cac8ec3239c4aec4530",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:02.912Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-21-behinderungskosten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-21-behinderungsbedingte-kosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-21-behinderungsbedingte-kosten",
+    "file": "tg/files/tg-na-stp-34-21-behinderungskosten.html",
+    "bytes": 88479,
+    "sha256": "b053ca09ed95529597ea5ce365ff3659c243dac508a59304c1fdcab049eacdfd",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:03.528Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-23-zuwendungen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-23-freiwillige-zuwendungen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-23-freiwillige-zuwendungen",
+    "file": "tg/files/tg-na-stp-34-23-zuwendungen.html",
+    "bytes": 69894,
+    "sha256": "82632b484c6853cf3ba5d41418086135603df4a73c6d2e8ea931f05c41ee4da9",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:04.066Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-24-drittbetreuung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-24-drittbetreuungskosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-24-drittbetreuungskosten",
+    "file": "tg/files/tg-na-stp-34-24-drittbetreuung.html",
+    "bytes": 69798,
+    "sha256": "37bf8e69a25991159f3e6ab835a13c8ccc66bdd4a810ffa9a7231f9589dc84e4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:04.518Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-25-zweiverdiener": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-25-zweiverdienerabzug",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-25-zweiverdienerabzug",
+    "file": "tg/files/tg-na-stp-34-25-zweiverdiener.html",
+    "bytes": 79979,
+    "sha256": "1a5b9b21809cf152297baf8520f63ae4d119c98a61ebf85512ed8bf40a188434",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:05.033Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-26-parteien": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-26-mitgliederbeitrage-und-zuwendungen-an-politische-parteien",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-26-mitgliederbeitrage-und-zuwendungen-an-politische-parteien",
+    "file": "tg/files/tg-na-stp-34-26-parteien.html",
+    "bytes": 58894,
+    "sha256": "4619b2efe4cac3e4d711513cb759f90afb7820e49a0c8874e4b70e8086267c34",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:05.541Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-27-ansaetze": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-27-allgemeine-abzuge-ansatze",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-27-allgemeine-abzuge-ansatze",
+    "file": "tg/files/tg-na-stp-34-27-ansaetze.html",
+    "bytes": 78367,
+    "sha256": "fb9fdc8693f2470a079820e1d110798c531b0fe6c5a46e8c064c8ff833d7f2b8",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:06.049Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-28-weiterbildung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-28-berufsorientierte-aus-und-weiterbildungskosten-einschliesslich-umschulungskosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-28-berufsorientierte-aus-und-weiterbildungskosten-einschliesslich-umschulungskosten",
+    "file": "tg/files/tg-na-stp-34-28-weiterbildung.html",
+    "bytes": 79133,
+    "sha256": "49d87b31dd1f00b0b0ec5741c5b05a64dc41460c03c65c5dff0de0131eb8e994",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:06.554Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-6-vermoegensverwaltung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-6-vermogensverwaltungskosten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-6-vermogensverwaltungskosten",
+    "file": "tg/files/tg-na-stp-34-6-vermoegensverwaltung.html",
+    "bytes": 60364,
+    "sha256": "0cfb43cf24354f060d2a7dcb396ca1fb59aae5aeeacbd1601d8a48231b14f422",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:07.098Z",
+    "status": "ok"
+  },
+  "tg-na-stp-34-7-schuldzinsen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen",
+    "file": "tg/files/tg-na-stp-34-7-schuldzinsen.html",
+    "bytes": 65881,
+    "sha256": "8fca6e1a85efe9bf341b920a62e98f1683be62580437553a522d089ffc191f64",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:07.610Z",
+    "status": "ok"
+  },
+  "tg-na-stp-36-1-sozialabzuege": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-1-sozialabzuge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-1-sozialabzuge",
+    "file": "tg/files/tg-na-stp-36-1-sozialabzuege.html",
+    "bytes": 64818,
+    "sha256": "7d1899b5afaceceedda687605a8a457194a9cf962e65077d91c3528d7033efe8",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:08.131Z",
+    "status": "ok"
+  },
+  "tg-na-stp-36-2-kinderabzuege": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-2-kinder-und-ausbildungsabzuge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-2-kinder-und-ausbildungsabzuge",
+    "file": "tg/files/tg-na-stp-36-2-kinderabzuege.html",
+    "bytes": 51649,
+    "sha256": "6a900e76d7c6470a424f879bcc3c94c5f4ccd04139c31313f6f8c9073eeca138",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:08.647Z",
+    "status": "ok"
+  },
+  "tg-na-stp-36-3-unterstuetzungsabzug": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-3-unterstutzungsabzug",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-3-unterstutzungsabzug",
+    "file": "tg/files/tg-na-stp-36-3-unterstuetzungsabzug.html",
+    "bytes": 51366,
+    "sha256": "f5232a362ed038fee445024830e737f39ad1b322c4f2f0fe6562551546bed6dd",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:09.260Z",
+    "status": "ok"
+  },
+  "tg-na-stp-36-4-ahv-alter": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-4-abzuge-fur-im-ahv-alter-stehende-erwerbsunfahige-oder-verwitwete-steuerpflichtige",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-4-abzuge-fur-im-ahv-alter-stehende-erwerbsunfahige-oder-verwitwete-steuerpflichtige",
+    "file": "tg/files/tg-na-stp-36-4-ahv-alter.html",
+    "bytes": 81299,
+    "sha256": "c90534c1999bafb3ec75051cb4d8fe441b1d0f0e97c7934e1cdfe428c055caa4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:09.717Z",
+    "status": "ok"
+  },
+  "tg-na-stp-36-6-getrennte-eltern": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-6-kinder-und-ausbildungsabzuge-bei-getrennt-besteuerten-eltern",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-6-kinder-und-ausbildungsabzuge-bei-getrennt-besteuerten-eltern",
+    "file": "tg/files/tg-na-stp-36-6-getrennte-eltern.html",
+    "bytes": 64947,
+    "sha256": "ec33d66bc0e8c6fdb398c141d8edd78890c78caeaea89f21c34f61fe84c1cb2c",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:10.290Z",
+    "status": "ok"
+  },
+  "tg-na-stp-153a-2-elektronisches-verfahren": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-153a-nr-2-elektronisches-verfahren",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-153a-nr-2-elektronisches-verfahren",
+    "file": "tg/files/tg-na-stp-153a-2-elektronisches-verfahren.html",
+    "bytes": 39676,
+    "sha256": "30fd2d8ec85dea1c174cd6ef2a3d49a4608a957cfdb1cbab001d1a79bcd89ff0",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:10.833Z",
+    "status": "ok"
+  },
+  "tg-na-stp-155-1-steuererklaerung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-1-mitwirkung-des-steuerpflichtigen-die-steuererklarung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-1-mitwirkung-des-steuerpflichtigen-die-steuererklarung",
+    "file": "tg/files/tg-na-stp-155-1-steuererklaerung.html",
+    "bytes": 45957,
+    "sha256": "14f6f1768bd2c35a5ef4503ffd4ffcfd59923cfe77d47cf5e12fa6ba7869d8fe",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:11.344Z",
+    "status": "ok"
+  },
+  "tg-na-stp-155-2-fristerstreckung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-2-fristerstreckung-zur-einreichung-der-steuererklarung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-2-fristerstreckung-zur-einreichung-der-steuererklarung",
+    "file": "tg/files/tg-na-stp-155-2-fristerstreckung.html",
+    "bytes": 45921,
+    "sha256": "606390c7cbe3633bbe2bc9d4a493bb51641ba814c1751c4d178d35b99cb0b210",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:11.884Z",
+    "status": "ok"
+  },
+  "tg-na-law-steuergesetz": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2929/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2929/pdf_file",
+    "file": "tg/files/tg-na-law-steuergesetz.pdf",
+    "bytes": 2770379,
+    "sha256": "dbffa5db26a7f9879957a8ee344de0981dd0f39517e67e1144de5a2b73472c61",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:13.548Z",
+    "status": "ok"
+  },
+  "tg-na-stp-11-1-steuerpflicht": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-1-beginn-anderung-ende-der-steuerpflicht-naturlicher-personen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-1-beginn-anderung-ende-der-steuerpflicht-naturlicher-personen",
+    "file": "tg/files/tg-na-stp-11-1-steuerpflicht.html",
+    "bytes": 52464,
+    "sha256": "4b42ebae107357b2dd3ad189bc77a27ae3ab330e19201f7a16afdcfb31e7628a",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:13.973Z",
+    "status": "ok"
+  },
+  "tg-na-law-steuerverordnung": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2927/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2927/pdf_file",
+    "file": "tg/files/tg-na-law-steuerverordnung.pdf",
+    "bytes": 1088126,
+    "sha256": "df382b1c4093b4d8a77c80610b3aee34d92ab59e9ac260980eb37220eea6e476",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:14.166Z",
+    "status": "ok"
+  },
+  "tg-na-stp-11-4-wohnsitzwechsel-international": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international",
+    "file": "tg/files/tg-na-stp-11-4-wohnsitzwechsel-international.html",
+    "bytes": 40713,
+    "sha256": "b3884e074cc01c346e43c1c833da0577ae452336fa68202b7efa82dfc56421ab",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:14.483Z",
+    "status": "ok"
+  },
+  "tg-na-stp-12-2-kinder": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-2-einkommen-und-vermogen-von-unmundigen-kindern",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-2-einkommen-und-vermogen-von-unmundigen-kindern",
+    "file": "tg/files/tg-na-stp-12-2-kinder.html",
+    "bytes": 48779,
+    "sha256": "76701bf9a951dde4bc74691ae1bf2b3fc9dc06b6b201376e6ac8f94d27127dad",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:14.996Z",
+    "status": "ok"
+  },
+  "tg-na-stp-123-1-liegenschaftensteuer": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-123-nr-1-liegenschaftensteuern",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-123-nr-1-liegenschaftensteuern",
+    "file": "tg/files/tg-na-stp-123-1-liegenschaftensteuer.html",
+    "bytes": 46720,
+    "sha256": "9f15db56a9ab76415c002982d0442d3c7e2a4d6702ad086cd709f5a103e14412",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:15.507Z",
+    "status": "ok"
+  },
+  "tg-na-stp-23-1-unbewegliches-vermoegen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen",
+    "file": "tg/files/tg-na-stp-23-1-unbewegliches-vermoegen.html",
+    "bytes": 62290,
+    "sha256": "b00d054484772f76e5c04691e33d95484a8731f03d0cd6de6edc47adb9502d79",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:16.128Z",
+    "status": "ok"
+  },
+  "tg-na-stp-24-1-ahv-iv": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-1-einkunfte-aus-alters-hinterlassenen-und-invalidenversicherung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-1-einkunfte-aus-alters-hinterlassenen-und-invalidenversicherung",
+    "file": "tg/files/tg-na-stp-24-1-ahv-iv.html",
+    "bytes": 53922,
+    "sha256": "3381a747ffb7a2f7c0234d0cf9c80d567fd17e7988ccdfb33be80022abb6c9f5",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:16.720Z",
+    "status": "ok"
+  },
+  "tg-na-stp-24-2-berufliche-vorsorge": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-2-einkunfte-aus-beruflicher-vorsorge-und-aus-anerkannten-formen-der-gebundenen-selbstvorsorge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-2-einkunfte-aus-beruflicher-vorsorge-und-aus-anerkannten-formen-der-gebundenen-selbstvorsorge",
+    "file": "tg/files/tg-na-stp-24-2-berufliche-vorsorge.html",
+    "bytes": 57190,
+    "sha256": "a297ce50d2db162e1abde6a23c008ca2eaac75c2eeb26312fcec23938d0fcc3b",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:17.241Z",
+    "status": "ok"
+  },
+  "tg-na-stp-24-6-leibrenten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-6-leibrenten-und-zeitrenten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-6-leibrenten-und-zeitrenten",
+    "file": "tg/files/tg-na-stp-24-6-leibrenten.html",
+    "bytes": 65977,
+    "sha256": "31b0938565303f786dffc63c8729f200faec5b96765b4b6fa976c032cdebb048",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:17.751Z",
+    "status": "ok"
+  },
+  "tg-na-stp-25-2-unterhaltsbeitraege": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-2-einkunfte-aus-unterhaltsbeitragen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-2-einkunfte-aus-unterhaltsbeitragen",
+    "file": "tg/files/tg-na-stp-25-2-unterhaltsbeitraege.html",
+    "bytes": 58863,
+    "sha256": "9ab56a39ce8221a8f2e0d0f28ef810860abd63aded6b8db5bfc0d30990126ddc",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:18.308Z",
+    "status": "ok"
+  },
+  "tg-na-stp-39-1-kapitalleistungen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge",
+    "file": "tg/files/tg-na-stp-39-1-kapitalleistungen.html",
+    "bytes": 67855,
+    "sha256": "4ddc0b68d0423ec573c0d88a55fde7702b8eba5321e3b9b9af0f0a46d9ca72d2",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:18.824Z",
+    "status": "ok"
+  },
+  "tg-na-stp-39-2-kapitalleistungen-berechnung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-2-berechnung-der-steuer-auf-kapitalleistungen-aus-vorsorge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-2-berechnung-der-steuer-auf-kapitalleistungen-aus-vorsorge",
+    "file": "tg/files/tg-na-stp-39-2-kapitalleistungen-berechnung.html",
+    "bytes": 55160,
+    "sha256": "701c5e967f5bccd7e0e3730c236732b5bacc2b1db15e385c043c7ca8a1ba135b",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:19.385Z",
+    "status": "ok"
+  },
+  "tg-na-stp-39-3-kapitalleistungen-faelligkeit": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-3-falligkeit-der-rentenanspruche-und-kapitalleistungen-aus-vorsorge",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-3-falligkeit-der-rentenanspruche-und-kapitalleistungen-aus-vorsorge",
+    "file": "tg/files/tg-na-stp-39-3-kapitalleistungen-faelligkeit.html",
+    "bytes": 70804,
+    "sha256": "dd991b2d5a49ee9d0d8e4299b365df1d16b38e8552b52185a1e218df9922937e",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:19.909Z",
+    "status": "ok"
+  },
+  "tg-na-stp-43-1-bewertung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-1-bewertung-vermogen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-1-bewertung-vermogen",
+    "file": "tg/files/tg-na-stp-43-1-bewertung.html",
+    "bytes": 51615,
+    "sha256": "4c88871ac287ead201bfafaa0deadbaae97be36a9270ed85af31fce671cc0281",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:20.427Z",
+    "status": "ok"
+  },
+  "tg-na-stp-43-3-liegenschaften": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-3-verkehrswert-liegenschaften",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-3-verkehrswert-liegenschaften",
+    "file": "tg/files/tg-na-stp-43-3-liegenschaften.html",
+    "bytes": 43120,
+    "sha256": "37723d88b05f7ffa8728adec3a18cdcc5b4a8f41a4bfee3370b88e2b3a0d7a80",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:20.934Z",
+    "status": "ok"
+  },
+  "tg-na-stp-49-1-schulden": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-49-nr-1-abzug-von-schulden",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-49-nr-1-abzug-von-schulden",
+    "file": "tg/files/tg-na-stp-49-1-schulden.html",
+    "bytes": 47472,
+    "sha256": "25f926a06f06a32c2569df2866dbcb1d5f3acf88f070584704e531d8b8cbefb7",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:21.433Z",
+    "status": "ok"
+  },
+  "tg-na-stp-55-1-bemessung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-1-bemessung-einkommens-und-vermogenssteuern",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-1-bemessung-einkommens-und-vermogenssteuern",
+    "file": "tg/files/tg-na-stp-55-1-bemessung.html",
+    "bytes": 46336,
+    "sha256": "622c180f6fddd1b167b81cfc4292f2537dd344d58a393f8ce2fda9e9d0284787",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:21.951Z",
+    "status": "ok"
+  },
+  "tg-na-stp-55-2-unterjaehrig": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-2-bemessung-bei-ganz-oder-unterjahriger-steuerpflicht",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-2-bemessung-bei-ganz-oder-unterjahriger-steuerpflicht",
+    "file": "tg/files/tg-na-stp-55-2-unterjaehrig.html",
+    "bytes": 52793,
+    "sha256": "bd70ec9f107f531120e44a36bb68be29ed503ca9d59eee6e7a17203b170ce94e",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:22.447Z",
+    "status": "ok"
+  },
+  "tg-na-stp-55-3-satzbestimmung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-3-satzbestimmung-bei-unterjahriger-steuerpflicht",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-3-satzbestimmung-bei-unterjahriger-steuerpflicht",
+    "file": "tg/files/tg-na-stp-55-3-satzbestimmung.html",
+    "bytes": 50442,
+    "sha256": "adbbc992d7fe48628c0ddf52b95538d68dedcf1fa2bfa5f4ff6a305b209b0534",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:22.984Z",
+    "status": "ok"
+  },
+  "tg-na-stp-55-4-zuzug-beispiel": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-4-zuzug-aus-dem-ausland-beispiel-satzbestimmung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-4-zuzug-aus-dem-ausland-beispiel-satzbestimmung",
+    "file": "tg/files/tg-na-stp-55-4-zuzug-beispiel.html",
+    "bytes": 42342,
+    "sha256": "0f894133744a0f2036a6772f5402de786f3dc559e96a2601a012d1727c1365d8",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:23.497Z",
+    "status": "ok"
+  },
+  "tg-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26tg.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26tg.zip",
+    "file": "tg/files/tg-2026-source-tariff-ascii.zip",
+    "bytes": 430590,
+    "sha256": "50a2a2409f9208e84b8f5b9d8bda48408897542a8b27e529e213b7809d969904",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T20:30:24.926Z",
+    "status": "ok"
+  },
+  "tg-na-stp-111-1-quellensteuertarife": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-111-nr-1-grundsatze-zur-tarifanwendung-bei-der-quellensteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-111-nr-1-grundsatze-zur-tarifanwendung-bei-der-quellensteuer",
+    "file": "tg/files/tg-na-stp-111-1-quellensteuertarife.html",
+    "bytes": 51011,
+    "sha256": "154d6ba3cf96e9e65ad5d13c99db470160136ada96e354c894ef937fff144a2f",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:24.987Z",
+    "status": "ok"
+  },
+  "tg-na-stp-112-1-quellensteuertarif-inhalt": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-112-nr-1-steuertarife-fur-quellenbesteuerung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-112-nr-1-steuertarife-fur-quellenbesteuerung",
+    "file": "tg/files/tg-na-stp-112-1-quellensteuertarif-inhalt.html",
+    "bytes": 57046,
+    "sha256": "4c3a35235886b6065776d93d344c13c2fa4ad45f012cd3ebc2aeb1b5eab9f061",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:25.643Z",
+    "status": "ok"
+  },
+  "tg-na-stp-113-1-nov-grundsaetze": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-1-grundsatze-der-nachtraglich-ordentlichen-veranlagung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-1-grundsatze-der-nachtraglich-ordentlichen-veranlagung",
+    "file": "tg/files/tg-na-stp-113-1-nov-grundsaetze.html",
+    "bytes": 42515,
+    "sha256": "36485bf0da3199cf23bc3bfdfa3d847d7c66cf398609da4f0f269833285cfdc8",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:26.155Z",
+    "status": "ok"
+  },
+  "tg-na-stp-113-3-nov-obligatorisch": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-3-obligatorische-nachtragliche-ordentliche-veranlagung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-3-obligatorische-nachtragliche-ordentliche-veranlagung",
+    "file": "tg/files/tg-na-stp-113-3-nov-obligatorisch.html",
+    "bytes": 43579,
+    "sha256": "bf9eb6dbef577d3bf33f44872d5da552de78d99f6af29691d072368c798769ef",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:26.673Z",
+    "status": "ok"
+  },
+  "tg-na-stp-113a-1-nov-antrag": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-1-nachtragliche-ordentliche-veranlagung-auf-antrag-bei-ansassigkeit-in-der-schweiz",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-1-nachtragliche-ordentliche-veranlagung-auf-antrag-bei-ansassigkeit-in-der-schweiz",
+    "file": "tg/files/tg-na-stp-113a-1-nov-antrag.html",
+    "bytes": 43538,
+    "sha256": "0c5e70abb5a62c9fc130b9a18cd00b7878b8f5ba8879c9d843558ce989f8bde4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:27.206Z",
+    "status": "ok"
+  },
+  "tg-na-stp-113a-2-neuberechnung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-2-neuberechnung-der-quellensteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113a-nr-2-neuberechnung-der-quellensteuer",
+    "file": "tg/files/tg-na-stp-113a-2-neuberechnung.html",
+    "bytes": 43062,
+    "sha256": "68acb843bfc38abdc6eb4bff7726fe9ed874572561d261d58d526f2e708793e4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:27.758Z",
+    "status": "ok"
+  },
+  "tg-na-stp-122-2-quellensteuer-rechte": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-122-nr-2-rechte-und-pflichten-der-quellensteuerpflichtigen-person",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-122-nr-2-rechte-und-pflichten-der-quellensteuerpflichtigen-person",
+    "file": "tg/files/tg-na-stp-122-2-quellensteuer-rechte.html",
+    "bytes": 38216,
+    "sha256": "7ecf84f3c3fad2dca9fe81c8250420ec6826f5474f6ffbb92e94d7c1bbf89b1f",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:28.265Z",
+    "status": "ok"
+  },
+  "tg-2026-law-kalte-progression": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2842/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2842/pdf_file",
+    "file": "tg/files/tg-2026-law-kalte-progression.pdf",
+    "bytes": 169458,
+    "sha256": "5cc865530cd1d5ff952e1eaabc6e006d87bfe58194e96f61abea63103972395c",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:29.410Z",
+    "status": "ok"
+  },
+  "tg-2026-tariff-einfache-steuer": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2929/annexes",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2929/annexes",
+    "file": "tg/files/tg-2026-tariff-einfache-steuer.pdf",
+    "bytes": 558981,
+    "sha256": "62e9cdae821e059c3f13e8f9f6dd1eaba1567d43c7cca81e9c820fd6b28d0239",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:29.830Z",
+    "status": "ok"
+  },
+  "tg-2026-tariff-estv-kantonsblatt": {
+    "url": "https://www.estv2.admin.ch/stp/kb/tg-de.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/kb/tg-de.pdf",
+    "file": "tg/files/tg-2026-tariff-estv-kantonsblatt.pdf",
+    "bytes": 319975,
+    "sha256": "2ce67b6519c738dde4c502cbff2868fd97179c257dca41a191929b526d9466de",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:30.949Z",
+    "status": "ok"
+  },
+  "tg-na-stp-37-1-einkommenssteuer": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-37-nr-1-berechnung-einkommenssteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-37-nr-1-berechnung-einkommenssteuer",
+    "file": "tg/files/tg-na-stp-37-1-einkommenssteuer.html",
+    "bytes": 77560,
+    "sha256": "0af5c60e033de9faae2c37a7235ec739de0c3e3ad71bdd0fc9e44de8c1b97ca7",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:31.089Z",
+    "status": "ok"
+  },
+  "tg-na-stp-53-1-vermoegenssteuer-berechnung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-53-nr-1-berechnung-vermogenssteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-53-nr-1-berechnung-vermogenssteuer",
+    "file": "tg/files/tg-na-stp-53-1-vermoegenssteuer-berechnung.html",
+    "bytes": 42607,
+    "sha256": "67418dbaa5e21043cca5dda1641a529c2fbe5c52ada1df08e5f74d2ef049cb27",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:31.601Z",
+    "status": "ok"
+  },
+  "tg-na-home-estv-eigenmietwert": {
+    "url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "file": "tg/files/tg-na-home-estv-eigenmietwert.pdf",
+    "bytes": 252909,
+    "sha256": "cbcaf150c37c7184748666d8953f7147500f4080b41853bed38caccc420eab4e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:32.173Z",
+    "status": "ok"
+  },
+  "tg-na-lumpsum-estv-kapitalleistungen": {
+    "url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "file": "tg/files/tg-na-lumpsum-estv-kapitalleistungen.pdf",
+    "bytes": 158146,
+    "sha256": "29ea8b3a27b5848cec1b254f4597344b08bf202de4e506732dbd47478a8b6bd9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:32.756Z",
+    "status": "ok"
+  },
+  "tg-na-stp-156-1-beilagen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-156-nr-1-beilagepflicht",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-156-nr-1-beilagepflicht",
+    "file": "tg/files/tg-na-stp-156-1-beilagen.html",
+    "bytes": 38896,
+    "sha256": "51eb5595d2a013f081accc116977f7948d263830e220cf43a0fa6a345b9bc428",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:33.261Z",
+    "status": "ok"
+  },
+  "tg-na-law-evang-landeskirche": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2033/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2033/pdf_file",
+    "file": "tg/files/tg-na-law-evang-landeskirche.pdf",
+    "bytes": 375075,
+    "sha256": "f293b5b7da957cdfc689f819d10a7078ff4702a829fe406a983b88bad87576ee",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:34.624Z",
+    "status": "ok"
+  },
+  "tg-na-law-kath-kirchgemeinden": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2988/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2988/pdf_file",
+    "file": "tg/files/tg-na-law-kath-kirchgemeinden.pdf",
+    "bytes": 197251,
+    "sha256": "6b8284efd6754aff81d0321a79d2e10de2610458c956c50fcb9bd54584476442",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:35.233Z",
+    "status": "ok"
+  },
+  "tg-na-law-kath-landeskirche": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2433/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2433/pdf_file",
+    "file": "tg/files/tg-na-law-kath-landeskirche.pdf",
+    "bytes": 270116,
+    "sha256": "1704e3309dbec5c92fcacb856536f403e8578b0a02de8b0cb2576ddbb9871eaf",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:35.583Z",
+    "status": "ok"
+  },
+  "tg-na-law-schaetzungsverordnung": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2724/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2724/pdf_file",
+    "file": "tg/files/tg-na-law-schaetzungsverordnung.pdf",
+    "bytes": 239338,
+    "sha256": "02b4922216177f94e09a31bf1936cd8365465416d66561119cace50efde2206f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:35.965Z",
+    "status": "ok"
+  },
+  "tg-na-law-verordnung-dbg": {
+    "url": "https://www.rechtsbuch.tg.ch/api/de/versions/2356/pdf_file",
+    "final_url": "https://www.rechtsbuch.tg.ch/api/de/versions/2356/pdf_file",
+    "file": "tg/files/tg-na-law-verordnung-dbg.pdf",
+    "bytes": 161720,
+    "sha256": "600c1fd1451bd62fee9cd7799159fd2fbb5f1852a171f1ce683aaaa7933bb8e8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:30:36.505Z",
+    "status": "ok"
+  },
+  "tg-na-stp-11-2-wohnsitzwechsel-interkantonal": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-2-wohnsitzwechsel-interkantonal",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-2-wohnsitzwechsel-interkantonal",
+    "file": "tg/files/tg-na-stp-11-2-wohnsitzwechsel-interkantonal.html",
+    "bytes": 41595,
+    "sha256": "a26c4588b896846e563d71b3ea083eec533a4647c84236326bb9c267ccf375a0",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:37.021Z",
+    "status": "ok"
+  },
+  "tg-na-stp-12-1-ehegatten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-1-einkommen-und-vermogen-von-ehegatten-sowie-von-personen-in-eingetragener-partnerschaft",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-1-einkommen-und-vermogen-von-ehegatten-sowie-von-personen-in-eingetragener-partnerschaft",
+    "file": "tg/files/tg-na-stp-12-1-ehegatten.html",
+    "bytes": 42608,
+    "sha256": "f8cdcf4f4f6357aa327406c3acf848000f1dd914459ea7792a8c557d3641288b",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:37.545Z",
+    "status": "ok"
+  },
+  "tg-na-stp-163-1-veranlagung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-163-nr-1-eroffnung-der-veranlagung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-163-nr-1-eroffnung-der-veranlagung",
+    "file": "tg/files/tg-na-stp-163-1-veranlagung.html",
+    "bytes": 60777,
+    "sha256": "c6f8beb6799ea95de1abceeb7713b32c356c26a507e869d1cc9c914ffd25b7d2",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:38.056Z",
+    "status": "ok"
+  },
+  "tg-na-stp-188-1-provisorischer-bezug": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188-nr-1-provisorischer-steuerbezug",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188-nr-1-provisorischer-steuerbezug",
+    "file": "tg/files/tg-na-stp-188-1-provisorischer-bezug.html",
+    "bytes": 52268,
+    "sha256": "086fbfc507d79e33ac38ea2092541588cc30059f1f1bcf7a6346acdc4e787ca9",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:38.604Z",
+    "status": "ok"
+  },
+  "tg-na-stp-188a-1-schlussrechnung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188a-nr-1-schlussrechnung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-188a-nr-1-schlussrechnung",
+    "file": "tg/files/tg-na-stp-188a-1-schlussrechnung.html",
+    "bytes": 45279,
+    "sha256": "2dba009fc5c3cdd2d05b8c1d02795127d110a603fd6548b61d08835247386deb",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:39.255Z",
+    "status": "ok"
+  },
+  "tg-na-stp-22-1-bewegliches-vermoegen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-1-einkunfte-aus-beweglichem-vermogen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-1-einkunfte-aus-beweglichem-vermogen",
+    "file": "tg/files/tg-na-stp-22-1-bewegliches-vermoegen.html",
+    "bytes": 64772,
+    "sha256": "e9b5da9f48e42d71ad10b82a35ed5f5443cbe292a482dd6bd2101b2a50795bb4",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:39.640Z",
+    "status": "ok"
+  },
+  "tg-na-stp-22-6-qualifizierende-beteiligungen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-6-teilbesteuerung-der-einkunfte-aus-qualifizierenden-beteiligungen-im-privatvermogen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-6-teilbesteuerung-der-einkunfte-aus-qualifizierenden-beteiligungen-im-privatvermogen",
+    "file": "tg/files/tg-na-stp-22-6-qualifizierende-beteiligungen.html",
+    "bytes": 55346,
+    "sha256": "ca8b942de946762688fc808771952d3d7f90de29040968f71697a051cc465bb7",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:40.173Z",
+    "status": "ok"
+  },
+  "tg-na-stp-23-4-unternutzung": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-4-mietwert-bei-unternutzung-zeitweiser-nutzung-oder-unterpreislicher-vermietung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-4-mietwert-bei-unternutzung-zeitweiser-nutzung-oder-unterpreislicher-vermietung",
+    "file": "tg/files/tg-na-stp-23-4-unternutzung.html",
+    "bytes": 50495,
+    "sha256": "afdf7f175c133f65e9a876ea6c28a2a89d2f8d415a493ccd59865146f8002118",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:40.679Z",
+    "status": "ok"
+  },
+  "tg-na-stp-24-4-kinderrenten": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-4-besteuerung-von-kinder-und-waisenrenten",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-4-besteuerung-von-kinder-und-waisenrenten",
+    "file": "tg/files/tg-na-stp-24-4-kinderrenten.html",
+    "bytes": 55837,
+    "sha256": "d7a36340f63765bf6be2c24782cca00191d1bda42eebdf2d9b856a0f00196f08",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:41.359Z",
+    "status": "ok"
+  },
+  "tg-na-stp-25-1-uebrige-einkuenfte": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-1-ubrige-einkunfte",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-1-ubrige-einkunfte",
+    "file": "tg/files/tg-na-stp-25-1-uebrige-einkuenfte.html",
+    "bytes": 51615,
+    "sha256": "ee126de3814308e096af7ab6ee4241f5d60c6f707e1fe09835f492d6bb7646cc",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:41.921Z",
+    "status": "ok"
+  },
+  "tg-na-stp-25-6-geldspiele": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-6-gewinne-aus-geldspielen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-6-gewinne-aus-geldspielen",
+    "file": "tg/files/tg-na-stp-25-6-geldspiele.html",
+    "bytes": 86456,
+    "sha256": "370ce513d4f9a7937524943a4cfa83bef29eac5f8cc06bc14eea7bcb9dbe9b89",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:42.361Z",
+    "status": "ok"
+  },
+  "tg-na-stp-26-1-steuerfreie-einkuenfte": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-26-nr-1-steuerfreie-einkunfte",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-26-nr-1-steuerfreie-einkunfte",
+    "file": "tg/files/tg-na-stp-26-1-steuerfreie-einkuenfte.html",
+    "bytes": 65050,
+    "sha256": "7cbb5b404fcf4feb56379c48397f3caa4ef82e7c5208080867133a359f2f4026",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:42.881Z",
+    "status": "ok"
+  },
+  "tg-na-stp-30-1-geschaeftsaufwand": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand",
+    "file": "tg/files/tg-na-stp-30-1-geschaeftsaufwand.html",
+    "bytes": 51619,
+    "sha256": "61ef4e5a77a4c8b6485404e9348ede94540860a56a7c4b039e34b477d837949b",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:43.383Z",
+    "status": "ok"
+  },
+  "tg-na-stp-32-1-verluste": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden",
+    "file": "tg/files/tg-na-stp-32-1-verluste.html",
+    "bytes": 53097,
+    "sha256": "64ef5bf0989724370ceec032b539f319fa2a3db54518e51091a08349118cef2b",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:43.941Z",
+    "status": "ok"
+  },
+  "tg-na-stp-41-1-vermoegenssteuer": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-41-nr-1-vermogenssteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-41-nr-1-vermogenssteuer",
+    "file": "tg/files/tg-na-stp-41-1-vermoegenssteuer.html",
+    "bytes": 51198,
+    "sha256": "ede02fa953d4a80ecd7e81e56b3858ebf51a13eb0d48a788ac999477fd1a99f2",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:44.456Z",
+    "status": "ok"
+  },
+  "tg-na-stp-43-2-geschaeftsvermoegen": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-2-bewertung-geschaftsvermogen",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-2-bewertung-geschaftsvermogen",
+    "file": "tg/files/tg-na-stp-43-2-geschaeftsvermoegen.html",
+    "bytes": 53308,
+    "sha256": "3a7adf8e3d08eefb504898f7bd1ffe4a9fddcc45e6e528c440fec7b802e6a17a",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:44.964Z",
+    "status": "ok"
+  },
+  "tg-na-stp-55-5-wegzug-beispiel": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-5-wegzug-selbstandigerwerbender-beispiel-satzbestimmung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-5-wegzug-selbstandigerwerbender-beispiel-satzbestimmung",
+    "file": "tg/files/tg-na-stp-55-5-wegzug-beispiel.html",
+    "bytes": 42298,
+    "sha256": "8fe29ad10aac163d578426bc3c1d0b3f941d2de0fd436669cc6476543a069b4e",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:45.479Z",
+    "status": "ok"
+  },
+  "tg-na-stp-58-1-heirat": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-58-nr-1-bemessung-bei-heirat-oder-bei-eintragung-einer-partnerschaft",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-58-nr-1-bemessung-bei-heirat-oder-bei-eintragung-einer-partnerschaft",
+    "file": "tg/files/tg-na-stp-58-1-heirat.html",
+    "bytes": 48996,
+    "sha256": "f3f3e915f48e740a718690661fe1fea0bd032325896d65581976019c1958c8f0",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:45.983Z",
+    "status": "ok"
+  },
+  "tg-na-stp-109-1-quellensteuerpflicht": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-109-nr-1-subjektive-steuerpflicht-bei-der-quellensteuer",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-109-nr-1-subjektive-steuerpflicht-bei-der-quellensteuer",
+    "file": "tg/files/tg-na-stp-109-1-quellensteuerpflicht.html",
+    "bytes": 50370,
+    "sha256": "435eaf58e8c39947ec7e617396bf659534d0daf042c92e1617ca8cb28062835a",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:46.494Z",
+    "status": "ok"
+  },
+  "tg-na-stp-113-2-nov-wechsel": {
+    "url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-2-wechsel-zwischen-quellenbesteuerung-und-ordentlicher-veranlagung",
+    "final_url": "https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-113-nr-2-wechsel-zwischen-quellenbesteuerung-und-ordentlicher-veranlagung",
+    "file": "tg/files/tg-na-stp-113-2-nov-wechsel.html",
+    "bytes": 40209,
+    "sha256": "7a7c7e5c9c4632cebaeb579864f614e53946ff916d4085c706264bd67d86e7ee",
+    "content_type": "text/html",
+    "retrieved_at": "2026-12-26T20:30:46.999Z",
+    "status": "ok"
   }
 }
