@@ -23,8 +23,6 @@ export interface CantonPagesCopy {
     summary: string;
     /** Geneva's card, which links to its own pages. */
     geneva: string;
-    /** On the card of a canton that isn't complete in Taxpresso yet. */
-    preview: string;
   };
   htmlTitle: string;
   metaDescription: string;
@@ -70,7 +68,6 @@ const en: CantonPagesCopy = {
     open: 'See the figures',
     summary: 'The communal multiplier ({term}) of every commune and the main deductions.',
     geneva: 'Centimes additionnels, pillar 3a limits, deadlines and deductions.',
-    preview: 'Works in Taxpresso',
   },
   htmlTitle: '{canton} tax figures {year}: communal rates and deductions · Taxpresso',
   metaDescription:
@@ -211,7 +208,6 @@ const fr: CantonPagesCopy = frenchSpacing({
     open: 'Voir les chiffres',
     summary: 'Le taux communal ({term}) de chaque commune et les principales déductions.',
     geneva: 'Centimes additionnels, plafonds du 3e pilier A, délais et déductions.',
-    preview: 'Disponible dans Taxpresso',
   },
   htmlTitle: '{canton} : repères fiscaux {year}, taux communaux et déductions · Taxpresso',
   metaDescription:
@@ -352,7 +348,6 @@ const de: CantonPagesCopy = {
     summary: 'Der Gemeindesteuersatz ({term}) jeder Gemeinde und die wichtigsten Abzüge.',
     geneva:
       'Gemeindezuschläge (centimes additionnels), Obergrenzen der Säule 3a, Fristen und Abzüge.',
-    preview: 'Verfügbar in Taxpresso',
   },
   htmlTitle: 'Kanton {canton}: Steuerzahlen {year}, Gemeindesteuern und Abzüge · Taxpresso',
   metaDescription:
@@ -492,7 +487,6 @@ const it: CantonPagesCopy = {
     open: 'Vedi le cifre',
     summary: 'L’aliquota comunale ({term}) di ogni comune e le principali deduzioni.',
     geneva: 'Centesimi addizionali, limiti del pilastro 3a, scadenze e deduzioni.',
-    preview: 'Disponibile in Taxpresso',
   },
   htmlTitle: '{canton}: cifre fiscali {year}, aliquote comunali e deduzioni · Taxpresso',
   metaDescription:
@@ -634,7 +628,6 @@ const es: CantonPagesCopy = {
     summary: 'El tipo municipal ({term}) de cada municipio y las principales deducciones.',
     geneva:
       'Recargos municipales (centimes additionnels), límites del pilar 3a, plazos y deducciones.',
-    preview: 'Disponible en Taxpresso',
   },
   htmlTitle: '{canton}: cifras fiscales {year}, tipos municipales y deducciones · Taxpresso',
   metaDescription:
@@ -775,7 +768,6 @@ const pt: CantonPagesCopy = {
     open: 'Ver os números',
     summary: 'A taxa comunal ({term}) de cada comuna e as principais deduções.',
     geneva: 'Adicionais comunais (centimes additionnels), limites do pilar 3a, prazos e deduções.',
-    preview: 'Disponível no Taxpresso',
   },
   htmlTitle: '{canton}: números fiscais {year}, taxas comunais e deduções · Taxpresso',
   metaDescription:
