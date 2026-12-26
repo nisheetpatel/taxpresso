@@ -1,6 +1,5 @@
-// Self-employment, the simple case (SPEC.md section 1): Geneva prepares it and asks what it needs
-// to know; every other canton still says plainly that it can't. Read in the questionnaires
-// themselves, so a canton added later is checked too.
+// Self-employment, the simple case (SPEC.md section 1), in Geneva's questionnaire, with its annexe
+// B's words. The other cantons' is ./business.test.ts.
 import { describe, expect, it } from 'vitest';
 import * as Q from '../src/index.js';
 import type { QuestionnaireFile } from '../src/index.js';
@@ -9,15 +8,6 @@ const selfEmployment = (file: QuestionnaireFile) =>
   file.questions
     .find((q) => q.key === 'profile.income_sources')
     ?.options?.find((o) => o.value === 'self_employment');
-
-const others = Object.entries(Q)
-  .filter(
-    ([name, f]) =>
-      /^[a-z]{2}Questionnaire2026$/.test(name) &&
-      name !== 'geQuestionnaire2026' &&
-      typeof f === 'function',
-  )
-  .map(([name, f]) => [name.slice(0, 2).toUpperCase(), (f as () => QuestionnaireFile)()] as const);
 
 describe('self-employment in the questionnaires', () => {
   it('is prepared in Geneva: no "not supported" on the answer, its questions asked per person', () => {
@@ -75,20 +65,5 @@ describe('self-employment in the questionnaires', () => {
     // The accounts and AVS statement of the year asked for.
     const accounts = Q.geQuestionnaire(2025).requirements.find((r) => r.id === 'business_accounts');
     expect(accounts?.explain?.en).toMatch(/business year closed in 2025:/);
-  });
-
-  it('is still not supported in every other canton', () => {
-    expect(others.length).toBeGreaterThanOrEqual(9);
-    for (const [canton, file] of others) {
-      expect(selfEmployment(file)?.notSupported?.en, canton).toBeTruthy();
-      expect(
-        file.questions.some((q) => q.key.startsWith('profile.business_')),
-        canton,
-      ).toBe(false);
-      expect(
-        file.requirements.some((r) => r.expects.kinds.includes('business_accounts')),
-        canton,
-      ).toBe(false);
-    }
   });
 });

@@ -654,13 +654,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment',
-            fr: 'L’activité indépendante',
-            de: 'Die selbständige Erwerbstätigkeit',
-            it: 'L’attività lucrativa indipendente',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # ch-2026-ifd-instructions-personnes-physiques p. 1 (chiffre 1er: one certificate per employer)
   - id: employers

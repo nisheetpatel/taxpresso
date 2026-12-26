@@ -48,8 +48,10 @@ const SG_URLS = urls('../../../docs/sources/sg/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
 const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** A business's shared questions on the federal law (data/ch/2026/self-employment.yaml). */
+const BUSINESS = ['business_year', 'business_place', 'business_special', 'business_losses_ifd'];
 /** The questions every canton shares with a federal page. */
-const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX, ...BUSINESS]);
 const GUIDE =
   'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf';
 
@@ -86,8 +88,10 @@ describe('St. Gallen questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = sgQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -141,10 +145,10 @@ describe('St. Gallen questionnaire 2026', () => {
     ]);
     // Every shared question and document is taken (in the return's order, not the shared file's).
     expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
-    // The home its owners live in is ./home.test.ts's.
-    expect(file.requirements.map((r) => r.id).filter((id) => !/^property_/.test(id))).toEqual(
-      sharedQuestionnaire2026().requirements.map((r) => r.id),
-    );
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    expect(
+      file.requirements.map((r) => r.id).filter((id) => !/^(property_|business_|avs_)/.test(id)),
+    ).toEqual(sharedQuestionnaire2026().requirements.map((r) => r.id));
     // No "over 2 hours" choice on the way to work: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
     expect(options('commute').map((o) => o.value)).not.toContain('public_transport_long');
@@ -480,9 +484,11 @@ describe('St. Gallen questionnaire 2026', () => {
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die Steuer der Jüdischen Gemeinde',
-      'Die selbständige Erwerbstätigkeit (2.1 und 2.2)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/E-Tax SG/);
     // The Jewish community's rate is not in the canton's table; the other churches are covered.

@@ -69,7 +69,8 @@ describe('the Lucerne form map', () => {
       for (const code of [
         ...Object.keys(RUBRICS),
         ...Object.keys(WEALTH_RUBRICS),
-        ...Object.keys(FEDERAL_RUBRICS),
+        // EV, the earlier business losses where the two taxes differ, is on no form.
+        ...Object.keys(FEDERAL_RUBRICS).filter((k) => k !== 'EV'),
       ]) {
         expect(codes, `${form.taxYear} ${code}`).toContain(code);
       }
@@ -93,7 +94,11 @@ describe('the Lucerne form map', () => {
     expect([at('190')[0]!.role, at('420')[0]!.role]).toEqual(['report', 'report']);
     expect(at('420')[0]!.supported).toBe(true);
     expect(at('L-A10')[0]!).toMatchObject({ page: 'L', code: 'A10', nature: 'deduction' });
-    expect(at('110')[0]!.supported).toBe(false);
+    expect(at('118')[0]!.supported).toBe(false);
+    for (const code of ['110', '115', '145', '290', '431']) {
+      expect(at(code)[0]!.supported, code).toBe(true);
+    }
+    expect(at('434')[0]!.supported).toBe(false);
   });
 
   it('flags 2026 as provisional: the 2026 forms from the guide’s example, the 2025 Ergänzungsblatt', () => {

@@ -5,6 +5,7 @@
 // person; deductions are negative, income and assets positive.
 import type {
   Amount,
+  BusinessInput,
   CommuteMode,
   EnginePerson,
   IfdResult,
@@ -59,7 +60,9 @@ export interface PersonInput {
   replacementIncome?: Amount;
   /** 3.4: unemployment benefits and other loss-of-earnings allowances, when not on a salary certificate. */
   unemploymentBenefits?: Amount;
-  /** Self-employment: not supported (cifra 2); given, the tax is not computed. */
+  /** One sole proprietorship's year: lines 2.1, 2.2, the box beside 2, 6.3, 31.2 and 33.2 (./business.ts). */
+  business?: BusinessInput;
+  /** Its rough profit, while the accounts aren't in. */
   selfEmploymentProfit?: Amount;
   /** 3.2: AVS and AI pensions. */
   pensionAvs?: Amount;

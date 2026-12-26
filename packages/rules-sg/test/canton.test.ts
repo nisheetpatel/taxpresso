@@ -5,6 +5,7 @@
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  BUSINESS_DOCUMENT_FIELDS_2026,
   homeFields,
   SALARY_CERTIFICATE_FIELDS_2026,
   type HouseholdInput,
@@ -429,6 +430,7 @@ describe('St. Gallen through the canton interface', () => {
         ...ATTESTATION_FIELDS_2026,
         ...DOCUMENT_FIELDS_WEALTH_2026,
         ...homeFields(false),
+        ...BUSINESS_DOCUMENT_FIELDS_2026,
       }).map(([kind, keys]) => ({ kind, keys })),
     );
     // The questionnaire's keys: the shared ones and St. Gallen's own.

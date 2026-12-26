@@ -11,7 +11,7 @@ import { propertyFacts, propertyHint, propertyReadingHint } from './property.js'
 import { movedKind } from './moved.js';
 import { partYearFacts, partYearHint } from './part-year.js';
 import { returnDueFacts } from './return-due.js';
-import { cantonNames, type CantonEntry } from './cantons.js';
+import { cantonNames, readsBusiness, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
 import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
@@ -709,9 +709,9 @@ interface StepContext {
   then: () => NextId;
 }
 
-/** Someone in a Geneva household works for themselves (annexe B, the simple case). */
-function selfEmployedInGeneva(ws: Workspace): boolean {
-  if (ws.canton().canton?.code !== 'GE') return false;
+/** Someone works for themselves in a canton whose rules read a business (the simple case). */
+function selfEmployed(ws: Workspace): boolean {
+  if (!readsBusiness(ws.canton().canton)) return false;
   const answers = ws.snapshot().answers;
   return (['p1', 'p2'] as const).some((p) => {
     const sources = answers.get(`profile.income_sources|${p}`);
@@ -760,7 +760,7 @@ function roughOtherIncome(ws: Workspace): string {
 /** What a document of the household's situation needs when Claude reads it. */
 function readingHint(ws: Workspace): string {
   return [
-    selfEmployedInGeneva(ws)
+    selfEmployed(ws)
       ? " The business's accounts (business_accounts): each line as printed; the person's own AVS contributions come from the compensation fund's statement (avs_contributions), never from the accounts' charges."
       : '',
     ownsPropertyAbroad(ws)
@@ -806,7 +806,7 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
     case 'documents':
       return `Ask for the missing documents. The user drops them in the dashboard or puts them in their Taxpresso folder; then call ingest_vault.${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)}`;
     case 'income':
-      return `There is no income figure yet, so there is no tax to show. Ask, in plain words, roughly what the user (and their partner) earn this year and save it with set_fact (plan.gross_salary, an estimate); or they add a salary certificate.${roughOtherIncome(ws)}${selfEmployedInGeneva(ws) ? " For a business of their own, ask roughly what profit (bénéfice net) it makes this year, after their own AVS contributions, and save it with set_fact (plan.business_profit); or they add the business's accounts." : ''}${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)} Then call compute_tax.`;
+      return `There is no income figure yet, so there is no tax to show. Ask, in plain words, roughly what the user (and their partner) earn this year and save it with set_fact (plan.gross_salary, an estimate); or they add a salary certificate.${roughOtherIncome(ws)}${selfEmployed(ws) ? " For a business of their own, ask roughly what profit (bénéfice net) it makes this year, after their own AVS contributions, and save it with set_fact (plan.business_profit); or they add the business's accounts." : ''}${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)} Then call compute_tax.`;
     case 'stopped':
       return `Their income is saved, and Taxpresso still can't work out this household's tax. Say which part and why, plainly: ${vars.why ?? ''} Never ask for the income again, and never estimate the tax or a saving yourself. Everything else goes on: the questions, their documents${n ? ` (${n} still missing)` : ''} and the values for the form (get_form_values). For the tax itself, suggest ${software} or a fiduciary.`;
     case 'save': {

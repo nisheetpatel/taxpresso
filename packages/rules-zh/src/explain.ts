@@ -33,12 +33,6 @@ export const NOTE = {
     de: 'Alternierende Obhut ohne Kinderunterhalt: Der Verheiratetentarif steht dem Elternteil zu, der hauptsächlich aus versteuertem Einkommen für den Unterhalt der Kinder aufkommt, in der Regel dem, der mehr verdient (Weisung ZStB 34.1). Sag, ob du das bist.',
     it: 'Custodia alternata senza alimenti per i figli: la tariffa per coniugati (Verheiratetentarif) spetta al genitore che mantiene prevalentemente i figli con il reddito tassato, di regola quello che guadagna di più (Weisung ZStB 34.1). Di’ se sei tu.',
   },
-  selfEmployed: {
-    en: 'Self-employment (selbständige Erwerbstätigkeit, Hilfsblatt A) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbständige Erwerbstätigkeit, Hilfsblatt A) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (Hilfsblatt A) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbständige Erwerbstätigkeit, Hilfsblatt A) non è ancora supportata: l’imposta non è calcolata.',
-  },
   communeVariant: {
     en: 'Your commune has parts with different multipliers (for example two school districts). Say which part you live in: the official table numbers them 1, 2 or 3 without naming them, so ask your commune’s tax office (Gemeindesteueramt) if unsure.',
     fr: `Votre commune a des parties avec des coefficients différents (par exemple deux arrondissements scolaires). Dites dans laquelle vous habitez${NB}: le tableau officiel les numérote 1, 2 ou 3 sans les nommer, demandez à l’office des impôts de la commune (Gemeindesteueramt) en cas de doute.`,

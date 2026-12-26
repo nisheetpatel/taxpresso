@@ -573,5 +573,53 @@
     "priority": "useful",
     "why_needed": "The address, telephone and mailbox of each canton's source-tax office, to print next to its request form.",
     "notes": "State on 1 February 2026, three languages, 8 pages. It names officials: use the office lines only."
+  },
+  {
+    "id": "ch-2026-form-selbstaendige-kaufmaennisch-15",
+    "canton": "CH",
+    "doc_type": "form",
+    "title": "Formular 15: Fragebogen für Selbstständigerwerbende mit kaufmännischer Buchführung 2026",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/RN5XXJr39v4z/15-2026-de.pdf",
+    "format": "pdf",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2026-02-27",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The federal questionnaire for a business with commercial accounts, which several cantons use as their own (St. Gallen, Basel-Landschaft): what is added back to the result, interest on own capital among it.",
+    "notes": "3 pages, year 2026. The date is that of the file."
+  },
+  {
+    "id": "ch-2026-form-selbstaendige-vereinfacht-15a",
+    "canton": "CH",
+    "doc_type": "form",
+    "title": "Formular 15a: Fragebogen für Selbstständigerwerbende mit vereinfachter Buchführung 2026",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/IY0htIU-KsOe/15a-2026-de.pdf",
+    "format": "pdf",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2026-02-27",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The federal questionnaire for a business with simple records: the own AHV/IV/EO contributions are an expense (Ziffer 8 d).",
+    "notes": "3 pages, year 2026. The date is that of the file."
+  },
+  {
+    "id": "ch-2026-guide-selbstaendige-15b",
+    "canton": "CH",
+    "doc_type": "guide",
+    "title": "Formular 15b: Wegleitung zum Fragebogen 15 und 15a, 2026",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/SJqFTSCC5R4K/15b-2026-de.pdf",
+    "format": "pdf",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2026-02-27",
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "The instructions for the two federal questionnaires of the self-employed.",
+    "notes": "2 pages. The date is that of the file."
   }
 ]

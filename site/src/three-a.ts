@@ -129,7 +129,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     noScript: 'For a single person on CHF 100’000 in Geneva. Turn on JavaScript to try your own.',
     private: 'Worked out in your browser. Your salary never leaves this page.',
     atSource:
-      'Taxed at source? You only get this with an ordinary tax assessment: ask for it by 31 March. [How that works](/en/guides/newcomers/)',
+      'Taxed at source? You only get this with an ordinary tax assessment: ask for it by 31 March. [Does it pay?](/en/source-tax/)',
     share: 'Share',
     picture: 'Save the picture',
     copied: 'Copied',
@@ -215,7 +215,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     noScript:
       'Pour une personne seule qui gagne CHF 100’000 à Genève. Activez JavaScript pour essayer avec votre salaire.',
     private: 'Calculé dans votre navigateur. Votre salaire ne quitte pas cette page.',
-    atSource: `Imposé à la source${NB}? Il faut alors une taxation ordinaire ultérieure (TOU), à demander avant le 31 mars. [Comment ça marche](/fr/guides/newcomers/)`,
+    atSource: `Imposé à la source${NB}? Il faut alors une taxation ordinaire ultérieure (TOU), à demander avant le 31 mars. [Est-ce que cela vaut la peine${NB}?](/fr/source-tax/)`,
     share: 'Partager',
     picture: 'Enregistrer l’image',
     copied: 'Copié',
@@ -302,7 +302,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Für eine alleinstehende Person mit CHF 100’000 Lohn in Genf. Schalte JavaScript ein, um deinen Lohn zu testen.',
     private: 'In deinem Browser berechnet. Dein Lohn verlässt diese Seite nicht.',
     atSource:
-      'Quellenbesteuert? Dann brauchst du eine nachträgliche ordentliche Veranlagung (NOV): bis 31. März beantragen. [So geht das](/de/guides/newcomers/)',
+      'Quellenbesteuert? Dann brauchst du eine nachträgliche ordentliche Veranlagung (NOV): bis 31. März beantragen. [Lohnt es sich?](/de/source-tax/)',
     share: 'Teilen',
     picture: 'Bild speichern',
     copied: 'Kopiert',
@@ -389,7 +389,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Per una persona sola con CHF 100’000 di salario a Ginevra. Attiva JavaScript per provare con il tuo.',
     private: 'Calcolato nel tuo browser. Il tuo salario non lascia questa pagina.',
     atSource:
-      'Tassato alla fonte? Ti serve una tassazione ordinaria ulteriore (TOU), da chiedere entro il 31 marzo. [Come funziona](/it/guides/newcomers/)',
+      'Tassato alla fonte? Ti serve una tassazione ordinaria ulteriore (TOU), da chiedere entro il 31 marzo. [Conviene?](/it/source-tax/)',
     share: 'Condividi',
     picture: 'Salva l’immagine',
     copied: 'Copiato',
@@ -476,7 +476,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Para una persona sola con CHF 100’000 de salario en Ginebra. Activa JavaScript para probar con el tuyo.',
     private: 'Calculado en tu navegador. Tu salario no sale de esta página.',
     atSource:
-      '¿Pagas el impuesto en la fuente? Entonces necesitas una tributación ordinaria posterior (TOU): pídela antes del 31 de marzo. [Cómo funciona](/es/guides/newcomers/)',
+      '¿Pagas el impuesto en la fuente? Entonces necesitas una tributación ordinaria posterior (TOU): pídela antes del 31 de marzo. [¿Conviene?](/es/source-tax/)',
     share: 'Compartir',
     picture: 'Guardar la imagen',
     copied: 'Copiado',
@@ -563,7 +563,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Para uma pessoa sozinha com CHF 100’000 de salário em Genebra. Ativa o JavaScript para experimentar com o teu.',
     private: 'Calculado no teu navegador. O teu salário não sai desta página.',
     atSource:
-      'És tributado na fonte? Então precisas de uma tributação ordinária posterior (TOU): pede-a até 31 de março. [Como funciona](/pt/guides/newcomers/)',
+      'És tributado na fonte? Então precisas de uma tributação ordinária posterior (TOU): pede-a até 31 de março. [Compensa?](/pt/source-tax/)',
     share: 'Partilhar',
     picture: 'Guardar a imagem',
     copied: 'Copiado',

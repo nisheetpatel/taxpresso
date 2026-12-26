@@ -437,17 +437,13 @@ describe('fail closed', () => {
     expect(without.floor).toBeUndefined();
   });
 
-  it('a 3a catch-up in 2025; self-employment', () => {
+  it('a 3a catch-up in 2025', () => {
     const p1 = { ...base.people[0]!, pillar3a: amt(7_258), pillar3aCatchUp: amt(2_000) };
     expect(computeReturn({ ...base, taxYear: 2025, people: [p1] }).unsupported).toEqual([
       NOTE.catchUp2025,
     ]);
     // In 2026 it is deducted on top of the yearly 3a.
     expect(find(computeReturn({ ...base, people: [p1] }), 'saeule-3a')).toBe(chf(-9_258));
-    expect(
-      computeReturn({ ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(1_000) }] })
-        .unsupported,
-    ).toEqual([NOTE.selfEmployed]);
   });
 
   it('two earners: when the law and the canton’s page give different amounts, not computed', () => {

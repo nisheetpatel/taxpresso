@@ -56,6 +56,7 @@ import {
 import type { SecuritiesSummary } from '@taxpresso/intake';
 import {
   CANTONS,
+  readsBusiness,
   type CantonEntry,
   type CantonRegistry,
   type CantonState,
@@ -232,7 +233,7 @@ export const PLAN_KEYS = [
   // How the year's pay came, for the tax at source (./source-tax.ts).
   'plan.months_worked',
   'plan.extra_pay',
-  // Geneva: a self-employed person's expected profit for the year, for the 3a room.
+  // A self-employed person's expected profit for the year, for the tax and the 3a room.
   'plan.business_profit',
   // Geneva: a property abroad's rough value and rent, with their currency ("250000 EUR"), until its
   // documents are in (abroad.ts): estimates for the return itself, not plans before 31 December.
@@ -270,16 +271,20 @@ const BEFORE_YEAR_END: readonly string[] = [
 
 /**
  * A self-employed person's profit after their own AVS contributions, from the year's accounts when
- * they are read (Geneva, annexe B): what the 3a room without a pension fund is a share of.
+ * they are read: what the 3a room without a pension fund is a share of. `lessLosses`: the canton takes
+ * what is left of earlier losses off it first (SelfEmploymentLaw.lossesLower3a).
  */
 function profitOf(
   people: readonly SharedPerson[] | undefined,
   person: 'p1' | 'p2',
+  lessLosses = false,
 ): number | undefined {
   const business = people?.find((p) => p.id === person)?.business;
   if (!business) return undefined;
   const year = businessYear(business);
-  return year.hasAccounts ? year.earned.amount : undefined;
+  if (!year.hasAccounts) return undefined;
+  const losses = lessLosses ? (business.priorLosses?.cantonal?.value ?? 0) : 0;
+  return year.earned.amount - losses;
 }
 export type PlanKey = (typeof PLAN_KEYS)[number];
 
@@ -494,7 +499,7 @@ export class Workspace {
   /** Whose income is still unknown, although they said what they live on (./income-known.ts). */
   incomeKnown(): IncomeKnown {
     const { people, answers } = this.snapshot();
-    return incomeKnown(people, answers, this.countedFacts(), this.canton().canton?.code === 'GE');
+    return incomeKnown(people, answers, this.countedFacts(), readsBusiness(this.canton().canton));
   }
 
   /** "Check this" items (SPEC.md section 5.8): derived on every read, never stored. */
@@ -985,11 +990,29 @@ export class Workspace {
       people: ctx.people.map((person) => {
         const gross = this.#planMoney('plan.gross_salary', person);
         const net = this.#planMoney('plan.net_salary', person);
+        // Self-employed, where the canton's rules read a business: its profit from the year's
+        // accounts once they are read, or else the one the user gave in the chat; outside the simple
+        // case, why (then no plan shows a saving).
+        const sources = readsBusiness(canton) ? (this.incomeSources(person) ?? []) : [];
+        const self = sources.includes('self_employment');
+        const refused = known?.people.find((x) => x.id === person)?.business?.refused;
+        const business =
+          self && !refused
+            ? (profitOf(
+                known?.people,
+                person,
+                canton.rules.business?.lossesLower3a !== undefined,
+              ) ?? this.#planMoney('plan.business_profit', person))
+            : undefined;
+        const fund = this.ledger.get('plan.has_pension_fund', person)?.value;
         return {
           person,
           ...(gross !== undefined ? { grossCentimes: gross } : {}),
           ...(net !== undefined ? { netCentimes: net } : {}),
-          hasPensionFund: this.ledger.get('plan.has_pension_fund', person)?.value !== false,
+          ...(business !== undefined ? { businessCentimes: business } : {}),
+          ...(refused ? { businessRefused: refused } : {}),
+          // As in Geneva: most employees have one, the self-employed without a salary usually not.
+          hasPensionFund: self && !sources.includes('salary') ? fund === true : fund !== false,
           paidCentimes: this.#planMoney('plan.pillar3a_paid', person) ?? 0,
         };
       }),
@@ -1103,8 +1126,8 @@ export class Workspace {
         throw new WorkspaceError(yearOverPlans(this.taxYear, this.today()));
       }
       const def = this.keys[key];
-      // A business's profit is Geneva's, and taxation at source only where Taxpresso has the
-      // canton's rules: another canton's keys don't have them.
+      // A business's profit and taxation at source only where Taxpresso has the canton's rules:
+      // another canton's keys don't have them.
       if (!def) throw new WorkspaceError(`Not a planning value in this canton: ${key}`);
       const owner: Owner = def.perPerson ? (person as 'p1' | 'p2') : 'household';
       if (def.perPerson && !this.snapshot().people.includes(person as 'p1' | 'p2')) {

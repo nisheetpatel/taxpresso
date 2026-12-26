@@ -6833,5 +6833,145 @@
     "content_type": "text/html;charset=UTF-8",
     "retrieved_at": "2026-12-26T06:16:05.358Z",
     "status": "ok"
+  },
+  "vd-2025-guide-independants": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf",
+    "file": "vd/files/vd-2025-guide-independants.pdf",
+    "bytes": 2021466,
+    "sha256": "5fed82ab94b71d01cbb334acf22259eab072cc915f4ccee7bd2f7492182ca748",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:45.939Z",
+    "status": "ok"
+  },
+  "fr-na-guide-annexe-05-independants": {
+    "url": "https://www.fr.ch/document/448706",
+    "final_url": "https://www.fr.ch/sites/default/files/2025-07/instructions-complementaires-annexe-05.pdf?v=1752496571",
+    "file": "fr/files/fr-na-guide-annexe-05-independants.pdf",
+    "bytes": 79706,
+    "sha256": "e76222e9a1d85d454a51110605f5960ee73fecb643dfe9c4f38f62ecfa67f552",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:47.079Z",
+    "status": "ok"
+  },
+  "be-na-law-taxinfo-verlustvortrag": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f",
+    "file": "be/files/be-na-law-taxinfo-verlustvortrag.html",
+    "bytes": 151164,
+    "sha256": "1bf57db076b6edf6d940a3feb06a8397f7e4f77728be17f31ac69d97e8b453a7",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T08:19:48.729Z",
+    "status": "ok"
+  },
+  "zh-na-form-hilfsblatt-a-kaufmaennisch-329": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/329_hilfsblatt_a_kaufmaennischer_zh_2021_def.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/329_hilfsblatt_a_kaufmaennischer_zh_2021_def.pdf",
+    "file": "zh/files/zh-na-form-hilfsblatt-a-kaufmaennisch-329.pdf",
+    "bytes": 112995,
+    "sha256": "68cd090f6859ea665f1222e5f1d052f8ffb5325023d5580e53462ad6922c8b12",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:49.741Z",
+    "status": "ok"
+  },
+  "zh-na-form-hilfsblatt-a-vereinfacht-328": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/328%20Hilfsblatt%20A%20mit%20vereinfachter%20ZH%202024%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/328%20Hilfsblatt%20A%20mit%20vereinfachter%20ZH%202024%20DEF.pdf",
+    "file": "zh/files/zh-na-form-hilfsblatt-a-vereinfacht-328.pdf",
+    "bytes": 95591,
+    "sha256": "2295ee9aa4ad4c6d0be8f4226f41e70ee715a8c51bb86fab03d6e2330d897750",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:50.125Z",
+    "status": "ok"
+  },
+  "zh-2025-guide-hilfsblatt-a-321": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf",
+    "file": "zh/files/zh-2025-guide-hilfsblatt-a-321.pdf",
+    "bytes": 159145,
+    "sha256": "01cf7adc1d7471ff35ec32499b2397ff7bd06bfce7b38c3e316350f88e1b52b1",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:51.512Z",
+    "status": "ok"
+  },
+  "zg-na-form-einfache-aufstellung-selbstaendige": {
+    "url": "https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf",
+    "final_url": "https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf",
+    "file": "zg/files/zg-na-form-einfache-aufstellung-selbstaendige.pdf",
+    "bytes": 261397,
+    "sha256": "aeec546ae533ce2a7d17ca0b705e6b617ddc13ebd734fce6b2df551754c50f91",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T08:19:52.083Z",
+    "status": "ok"
+  },
+  "zg-2025-form-steuererklaerung-k": {
+    "url": "https://cdn.zg.ch/dam/jcr:959ab411-d2d3-4f64-96c4-cfa8052aad5e/Formular_K_25_A4.pdf",
+    "final_url": "https://cdn.zg.ch/dam/jcr:959ab411-d2d3-4f64-96c4-cfa8052aad5e/Formular_K_25_A4.pdf",
+    "file": "zg/files/zg-2025-form-steuererklaerung-k.pdf",
+    "bytes": 122920,
+    "sha256": "b8b10044244401d81a1542fa725936237ab7a84250898ba5038cec32b3fbb6a3",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T08:19:52.242Z",
+    "status": "ok"
+  },
+  "vd-2025-form-questionnaire-independants-releves": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-b_Quest_gen_indep_sans_compta_2025.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-b_Quest_gen_indep_sans_compta_2025.pdf",
+    "file": "vd/files/vd-2025-form-questionnaire-independants-releves.pdf",
+    "bytes": 4074857,
+    "sha256": "3b883685ae449444ae21154c6229c33b7ecf6f24037db418a6806bb4270449d8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:52.621Z",
+    "status": "ok"
+  },
+  "vd-2025-form-questionnaire-independants-comptabilite": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-a_Quest_gen_indep_avec_compta_2025.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-a_Quest_gen_indep_avec_compta_2025.pdf",
+    "file": "vd/files/vd-2025-form-questionnaire-independants-comptabilite.pdf",
+    "bytes": 3567210,
+    "sha256": "6ecfb1a824a26300b52343b06ba7312097f72209158a2e9fb919308501d49524",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:53.173Z",
+    "status": "ok"
+  },
+  "ch-2026-form-selbstaendige-kaufmaennisch-15": {
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/RN5XXJr39v4z/15-2026-de.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/de/sd-web/RN5XXJr39v4z/15-2026-de.pdf",
+    "file": "ch/files/ch-2026-form-selbstaendige-kaufmaennisch-15.pdf",
+    "bytes": 138691,
+    "sha256": "58f2d9ed10e436a86d895ed8fe857e0b99e243436c3d9a11775168a295193fa3",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:53.596Z",
+    "status": "ok"
+  },
+  "zg-na-law-steuerbuch-28-verluste": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode",
+    "file": "zg/files/zg-na-law-steuerbuch-28-verluste.html",
+    "bytes": 356097,
+    "sha256": "51043fbeb87bc5a3fc2e4ea686dba09f203ae0e594423d1bdf1e15d83661410f",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T08:19:53.734Z",
+    "status": "ok"
+  },
+  "ch-2026-guide-selbstaendige-15b": {
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/SJqFTSCC5R4K/15b-2026-de.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/de/sd-web/SJqFTSCC5R4K/15b-2026-de.pdf",
+    "file": "ch/files/ch-2026-guide-selbstaendige-15b.pdf",
+    "bytes": 106614,
+    "sha256": "57e96971be7798ad43735794b8113f49d8512a1f21bea6b8248c8ba081dcb647",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:53.908Z",
+    "status": "ok"
+  },
+  "ch-2026-form-selbstaendige-vereinfacht-15a": {
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/IY0htIU-KsOe/15a-2026-de.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/de/sd-web/IY0htIU-KsOe/15a-2026-de.pdf",
+    "file": "ch/files/ch-2026-form-selbstaendige-vereinfacht-15a.pdf",
+    "bytes": 159055,
+    "sha256": "1cf749566bd1d529567cfc7f0a0d721b41dc9e76624976b0d9c131a0368e7398",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T08:19:54.129Z",
+    "status": "ok"
   }
 }

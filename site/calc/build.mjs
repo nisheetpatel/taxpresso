@@ -1,8 +1,10 @@
 // Bundles the pillar 3a page's script: the tax engine of the twelve cantons (engine.ts) and the
 // form around it (main.ts), as one file from the site's own address, loaded by that page only.
 // What a sum doesn't need is left out: the questions, the forms, the vault and the server's settings.
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import { build } from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +23,91 @@ const without = {
   },
 };
 
+/**
+ * The cantons' source-tax tables are packed for node:zlib (rules-ch, source-tax/pack.ts), which a
+ * browser doesn't have: they are unpacked here, and what reads them gets their bytes as they are.
+ */
+const unpacked = {
+  name: 'unpacked-tables',
+  setup(b) {
+    b.onLoad({ filter: /source-tax[/\\]tariffs\.json$/ }, async (a) => {
+      const data = JSON.parse(await readFile(a.path, 'utf8'));
+      // Geneva's file has a form of its own, which isn't deflated.
+      if ('minimum' in data)
+        data.rates = inflateRawSync(Buffer.from(data.rates, 'base64')).toString('base64');
+      return { contents: JSON.stringify(data), loader: 'json' };
+    });
+    b.onResolve({ filter: /^node:zlib$/ }, () => ({ path: 'zlib', namespace: 'browser' }));
+    b.onLoad({ filter: /.*/, namespace: 'browser' }, () => ({
+      contents:
+        'export const inflateRawSync = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));' +
+        'export const deflateRawSync = undefined;',
+      loader: 'js',
+    }));
+  },
+};
+
+/**
+ * What a page never reads, so that a phone doesn't load it: the pages work out 2026 only, Geneva's
+ * own source-tax tables serve one page (`asks`), for 2026, and a page shows figures: never the
+ * engine's explanations, the forms' lines nor the list of official documents (calc.test.ts
+ * compares the figures with the engine's).
+ */
+const unread = (asks) => ({
+  name: 'unread',
+  setup(b) {
+    b.onLoad(
+      { filter: /rules-(ag|be|bl|bs|fr|lu|sg|ti|vd|zg|zh)[/\\]src[/\\]2025[/\\]communes\.ts$/ },
+      async (a) => {
+        const names = [...(await readFile(a.path, 'utf8')).matchAll(/^export const (\w+)/gm)];
+        if (!names.length) throw new Error(`${a.path}: no list to leave out`);
+        const empty = names.map(([, n]) => `export const ${n} = { source: '', value: [] };`);
+        return { contents: empty.join('\n'), loader: 'js' };
+      },
+    );
+    // The names of the forms' lines, in German and Italian.
+    b.onLoad({ filter: /rules-ch[/\\]src[/\\]words[/\\]label-list\.ts$/ }, () => ({
+      contents: 'export const LABELS = {};',
+      loader: 'js',
+    }));
+    // The explanations: sentences, or functions that give one.
+    b.onLoad({ filter: /rules-[a-z]{2}[/\\]src[/\\](engine[/\\])?explain\.ts$/ }, async (a) => {
+      const names = [
+        ...(await readFile(a.path, 'utf8')).matchAll(/^export (?:const|function) (\w+)/gm),
+      ];
+      if (!names.length) throw new Error(`${a.path}: no text to leave out`);
+      return {
+        contents: [
+          "const none = { en: '', fr: '', de: '', it: '' };",
+          'const any = new Proxy(() => none, {',
+          "  get: (_, k) => (k === Symbol.toPrimitive ? () => '' : typeof k === 'string' ? any : undefined),",
+          '});',
+          ...names.map(([, n]) => `export const ${n} = any;`),
+        ].join('\n'),
+        loader: 'js',
+      };
+    });
+    // The list of official documents, and Geneva's links to them.
+    b.onLoad(
+      { filter: /rules-[a-z]{2}[/\\]src[/\\](law[/\\])?official-documents\.ts$/ },
+      async (a) => {
+        const source = await readFile(a.path, 'utf8');
+        const names = [...source.matchAll(/^export (const|function) (\w+)/gm)];
+        if (!names.length) throw new Error(`${a.path}: no list to leave out`);
+        const empty = names.map(
+          ([, kind, n]) => `export const ${n} = ${kind === 'const' ? '{}' : '() => []'};`,
+        );
+        return { contents: empty.join('\n'), loader: 'js' };
+      },
+    );
+    const tables = asks ? '2025' : '20\\d\\d';
+    const filter = new RegExp(
+      `data[/\\\\]ge[/\\\\]${tables}[/\\\\]source-tax[/\\\\]tariffs\\.json$`,
+    );
+    b.onLoad({ filter }, () => ({ contents: '{"church":[],"tariffs":{}}', loader: 'json' }));
+  },
+});
+
 /** The text of the bundle: `entry` is main.ts for the page, engine.ts for its numbers at build time. */
 export async function bundle(entry) {
   const r = await build({
@@ -34,7 +121,10 @@ export async function bundle(entry) {
     legalComments: 'none',
     write: false,
     logLevel: 'error',
-    plugins: [without],
+    plugins: [without, unread(entry.startsWith('ask')), unpacked],
+    // pack.ts hands the packed text to inflateRawSync through Buffer: here it goes as it is.
+    define: { 'Buffer.from': '__text' },
+    banner: { js: 'const __text=(s)=>s;' },
   });
   return r.outputFiles[0].text;
 }

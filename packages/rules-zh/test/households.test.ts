@@ -367,15 +367,6 @@ describe('fails closed', () => {
     expect(() => computeReturn({ ...single, commune: 6621 })).toThrow(ZhInputError);
   });
 
-  it('for self-employment', () => {
-    const r = computeReturn({
-      ...single,
-      people: [{ id: 'p1', selfEmploymentProfit: amt(80_000) }],
-    });
-    expect(r.icc).toBeNull();
-    expect(r.unsupported).toContainEqual(NOTE.selfEmployed);
-  });
-
   it('for a church with two parishes when the parish is not said', () => {
     // Wädenswil 2026: reformed 11 % or 14 %.
     const r = computeReturn({ ...single, commune: 293, church: { p1: 'reformed' } });

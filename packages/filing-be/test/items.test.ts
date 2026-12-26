@@ -6,7 +6,7 @@ import { buildCopyPanel, type CopyRow, type FormMap } from '@taxpresso/filing-ge
 import { rules, type BernCantonal, type BeTaxResult } from '@taxpresso/rules-be';
 import type { HouseholdInput } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
-import { BE_COPY_LABELS, bernFormItems, bernFormMap } from '../src/index.js';
+import { BE_COPY_LABELS, bernFormItems, bernFormMap, bernLineOf } from '../src/index.js';
 
 const amt = (francs: number) => ({ value: francs * 100 });
 
@@ -426,5 +426,49 @@ describe('the home its owners live in, on form 7', () => {
     expect(q.value('F7', '7.2')).toBe('9000');
     expect(q.value('F7', 'f7-liegenschaftssteuer')).toBe('384');
     expect(q.value('ZK', '7.2')).toBe('-9384');
+  });
+});
+
+describe('a business, on form 9', () => {
+  const h = (business: object): HouseholdInput<BernCantonal> => ({
+    taxYear: 2026,
+    commune: 942,
+    civilStatus: 'married',
+    people: [
+      { id: 'p1', employments: [{ gross: amt(80_000) }] },
+      { id: 'p2', business: { turnover: amt(90_000), costsOther: amt(31_000), ...business } },
+    ],
+  });
+
+  it('the tick, the result, the losses for each tax and the equity, in her column', () => {
+    const q = panel(
+      h({
+        avsYear: amt(5_000),
+        familyAllowances: amt(2_760),
+        currentAssets: amt(12_000),
+        liabilities: amt(20_000),
+        priorLosses: { cantonal: amt(6_000), federal: amt(4_000) },
+      }),
+    );
+    expect(q.built.unplaced).toEqual([]);
+    expect(q.row('F1', 'f1-selbststaendig')).toHaveLength(1);
+    expect(q.value('F9', '9-erfolg', 'B')).toBe('54000');
+    expect(q.value('F9', 'f9-verlust-kanton', 'B')).toBe('6000');
+    expect(q.value('F9', 'f9-verlust-bund', 'B')).toBe('4000');
+    // More debts than assets: the minus sign stays.
+    expect(q.value('F9', '9-eigenkapital', 'B')).toBe('-8000');
+    expect(q.value('F2', '2.23-taggelder', 'B')).toBe('2760');
+    expect([q.value('ZK', '9-verlust', 'B'), q.value('ZB', '9-verlust', 'B')]).toEqual([
+      '-6000',
+      '-4000',
+    ]);
+    expect(q.value('ZK', '9-eigenkapital', 'B')).toBe('-8000');
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const q = panel(h({ turnover: amt(20_000) }));
+    expect(q.value('F9', '9-erfolg', 'B')).toBe('-11000');
+    expect(q.value('ZB', '9-erfolg', 'B')).toBe('-11000');
+    expect(bernLineOf('avs.contributions_year', 'p2')).toBe('9-erfolg');
   });
 });

@@ -177,7 +177,7 @@ const TICK = { format: 'tick' as const, nature: 'info' as const };
 
 const p2 = (section: string, more: Options = {}) => on('P2', AT.P2, section, { ...EACH, ...more });
 const salaried = p2('salariees');
-const independent = p2('independantes', OUT);
+const independent = p2('independantes');
 const other = p2('autres');
 const benefits = p2('perte-de-gain');
 const pensions = p2('rentes');
@@ -243,22 +243,22 @@ const P2 = [
   independent(
     '180',
     'Principale : chiffre d’affaires total =',
-    'Self-employment, main activity',
-    'Activité indépendante principale',
+    'Your business’s net result, from its accounts; its turnover goes in the box before it. A loss is below zero',
+    'Le résultat net de votre activité indépendante, selon ses comptes ; son chiffre d’affaires va dans l’avant-colonne. Une perte est au-dessous de zéro',
     { guide: 24 },
   ),
   independent(
     '185',
     'Accessoire : chiffre d’affaires total =',
-    'Self-employment, side activity',
-    'Activité indépendante accessoire',
+    'The net result of a business beside your job; its turnover goes in the box before it. A loss is below zero',
+    'Le résultat net d’une activité indépendante accessoire ; son chiffre d’affaires va dans l’avant-colonne. Une perte est au-dessous de zéro',
     { guide: 24 },
   ),
   independent(
     '186',
     'Perte commerciale non compensée et perte sur Participations qualifiées commerciales',
-    'Business losses not yet offset',
-    'Pertes commerciales non compensées',
+    'Losses of your seven earlier business years not deducted yet',
+    'Pertes de vos sept exercices précédents pas encore déduites',
     { ...MINUS, guide: 24 },
   ),
   independent(
@@ -266,7 +266,7 @@ const P2 = [
     'Société en nom collectif / commandite (raison sociale) :',
     'A share in a partnership',
     'Part à une société en nom collectif ou en commandite',
-    { guide: 24 },
+    { ...OUT, guide: 24 },
   ),
   other(
     '195',
@@ -499,9 +499,9 @@ const P3 = [
   wealth(
     '465',
     'Autres actifs d’exploitation sauf immeubles et placements commerciaux',
-    'Other business assets',
-    'Autres actifs commerciaux',
-    { ...OUT, nature: 'wealth', columns: FORTUNE, guide: 40 },
+    'What your business owns, without its bank accounts and securities if you list them in annex 01',
+    'Les actifs de votre activité, sans ses comptes et titres si vous les inscrivez dans l’annexe 01',
+    { nature: 'wealth', columns: FORTUNE, guide: 40 },
   ),
   wealth(
     '480',
@@ -557,11 +557,13 @@ const P3 = [
     'Dettes privées : les intérêts payés dans l’année (Revenu) et les dettes au 31 décembre (Fortune), de l’annexe 02 ; sans amortissement ni leasing',
     { columns: BOTH_COLUMNS, guide: [41, 42] },
   ),
-  debts('615', 'Exploitation', 'Business debts', 'Dettes commerciales', {
-    ...OUT,
-    columns: FORTUNE,
-    guide: 41,
-  }),
+  debts(
+    '615',
+    'Exploitation',
+    'The debts of your business on 31 December, from annex 02',
+    'Les dettes de votre activité au 31 décembre, de l’annexe 02',
+    { columns: FORTUNE, guide: 41 },
+  ),
   special(
     '618',
     'Frais de perfectionnement et de formation (annexe 04)',
@@ -831,11 +833,11 @@ const A02 = [
     'All private debts together: the interest of the year (Montant) and the debts on 31 December, carried to 610',
     'Toutes les dettes privées ensemble : les intérêts de l’année (Montant) et les dettes au 31 décembre, reportés sous le code 610',
   ),
-  a02('B', { ...OUT, ...TOTAL, columns: VALUE, at: AT.A02v, guide: 41 })(
+  a02('B', { ...TOTAL, columns: VALUE, at: AT.A02v, guide: 41 })(
     '615',
     'Total à reporter sous code 615 de la déclaration d’impôt',
-    'Business debts',
-    'Dettes commerciales',
+    'The debts of your business together: list each creditor, with the interest your accounts already count',
+    'Les dettes de votre activité ensemble : inscrivez chaque créancier, avec les intérêts déjà comptés dans vos comptes',
   ),
   a02('C', { nature: 'wealth', repeats: 7, columns: VALUE, at: AT.A02v, guide: 39 })(
     'a02-assurances',
@@ -1174,14 +1176,14 @@ const IFD = [
     'Frais de l’activité accessoire, forfait fédéral',
     { ...MINUS, guide: 62 },
   ),
-  ifdOut('180', 'Activité indépendante principale', 'Self-employment', 'Activité indépendante'),
-  ifdOut(
+  ifd('180', 'Activité indépendante principale', 'Self-employment', 'Activité indépendante'),
+  ifd(
     '185',
     'Activité indépendante accessoire',
     'Self-employment, side',
     'Activité indépendante accessoire',
   ),
-  ifdOut(
+  ifd(
     '186',
     'Perte commerciale non compensée / perte sur participations qualifiées commerciales',
     'Business losses',
@@ -1633,8 +1635,8 @@ function pages(year: number): FormPage<VdPageId>[] {
         section(
           'B',
           'B. Dettes d’exploitation et rendements négatifs de placements de capitaux d’exploitation',
-          'Business debts (not supported)',
-          'Dettes commerciales (non prises en charge)',
+          'Business debts',
+          'Dettes commerciales',
         ),
         section('C', 'C. Assurances sur la vie', 'Life insurance', 'Assurances sur la vie'),
       ],

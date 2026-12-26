@@ -169,7 +169,7 @@ function annexes(): FormRubric<FrPageId>[] {
 
 function income(): FormRubric<FrPageId>[] {
   const job = on('V', 'salariee', { nature: 'income', ...PEOPLE });
-  const self = on('V', 'independante', { nature: 'income', ...PEOPLE, ...OUT });
+  const self = on('V', 'independante', { nature: 'income', ...PEOPLE });
   const other = on('V', 'autres', { nature: 'income', ...PEOPLE });
   const lost = on('V', 'perte', { nature: 'income', ...PEOPLE, page: '10' });
   return [
@@ -192,23 +192,24 @@ function income(): FormRubric<FrPageId>[] {
       'Allocations non versées par l’employeur-euse (familiales, naissance, etc.)',
       'Allowances not paid by the employer (family, birth)',
       'Allocations non versées par l’employeur (familiales, de naissance)',
-      { ...OUT, page: '9' },
+      { page: '9' },
     ),
     self(
       '1.210',
       'Activité indépendante principale',
-      'Self-employment, main',
-      'Activité indépendante principale',
+      'Your business’s net result, from its accounts by way of annex 05, less the losses of earlier years; a loss is below zero',
+      'Le résultat net de votre activité indépendante, selon ses comptes par l’annexe 05, moins les pertes antérieures ; une perte est au-dessous de zéro',
       { page: '9' },
     ),
     self(
       '1.220',
       'Activité indépendante accessoire',
-      'Self-employment, side',
-      'Activité indépendante accessoire',
+      'The net result of a business beside a job, by way of annex 03, less the losses of earlier years; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, par l’annexe 03, moins les pertes antérieures ; une perte est au-dessous de zéro',
       { page: '10' },
     ),
     self('1.310', 'Activité agricole principale et/ou accessoire', 'Farming', 'Activité agricole', {
+      ...OUT,
       page: '10',
     }),
     other(
@@ -391,9 +392,9 @@ function otherIncome(): FormRubric<FrPageId>[] {
     assets(
       '3.570',
       'Fortune mobilière placée dans l’exploitation',
-      'Business assets',
-      'Fortune commerciale',
-      { ...OUT, page: '23' },
+      'The assets of your business, from its balance sheet (a couple: both added up)',
+      'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
+      { page: '23' },
     ),
   ];
 }
@@ -458,9 +459,9 @@ function deductions(): FormRubric<FrPageId>[] {
     debts(
       '4.220',
       'Intérêts et dettes commerciaux',
-      'Business debts and their interest',
-      'Dettes commerciales et leurs intérêts',
-      { ...OUT, page: '27' },
+      'The debts of your business on 31 December, from annex 02 (a couple: both added up); their interest is already in its accounts',
+      'Les dettes de votre activité au 31 décembre, de l’annexe 02 (pour un couple : les deux additionnées) ; leurs intérêts sont déjà dans ses comptes',
+      { page: '27' },
     ),
     property(
       '4.310',

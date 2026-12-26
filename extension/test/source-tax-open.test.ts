@@ -196,7 +196,14 @@ describe('while it may be compulsory', () => {
 });
 
 describe('someone who also works for themselves', () => {
-  const both = { 'income_sources:p1': ['salary', 'self_employment'] };
+  const both = {
+    'income_sources:p1': ['salary', 'self_employment'],
+    'business_form:p1': 'sole_proprietor',
+    'business_year:p1': 'calendar',
+    'business_place:p1': 'home_commune',
+    'business_special:p1': [],
+    'business_losses:p1': false,
+  };
   it.each(['BS', 'ZH'] as const)('%s: never a choice on a "no"', async (canton) => {
     await household(canton, both, [salary(84_000), ...NO], async (t) => {
       const p = await planningOf(t);

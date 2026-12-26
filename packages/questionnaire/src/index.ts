@@ -8,6 +8,7 @@ import be2026 from '../../../data/be/2026/questionnaire.yaml';
 import bl2026 from '../../../data/bl/2026/questionnaire.yaml';
 import bs2026 from '../../../data/bs/2026/questionnaire.yaml';
 import ch2026 from '../../../data/ch/2026/questions.yaml';
+import selfEmployment2026 from '../../../data/ch/2026/self-employment.yaml';
 import sourceTax2026 from '../../../data/ch/2026/source-tax.yaml';
 import fr2026 from '../../../data/fr/2026/questionnaire.yaml';
 import ge2026 from '../../../data/ge/2026/questionnaire.yaml';
@@ -19,15 +20,23 @@ import zg2026 from '../../../data/zg/2026/questionnaire.yaml';
 import zh2026 from '../../../data/zh/2026/questionnaire.yaml';
 import { parseQuestionnaire, servedYears, type QuestionnaireFile } from './schema.js';
 
+type Shared = { questions: unknown[]; requirements: unknown[] };
+
 /**
- * What the cantons other than Geneva take from: the shared questions, and those on tax at source
- * (data/ch/2026/source-tax.yaml), which are asked only once the canton is known.
+ * What the cantons other than Geneva take from: the shared questions, and those asked only once the
+ * canton is known, on tax at source (data/ch/2026/source-tax.yaml) and on self-employment
+ * (data/ch/2026/self-employment.yaml, with the documents of a business).
  */
 const cantons2026 = {
   ...(ch2026 as object),
   questions: [
-    ...(ch2026 as { questions: unknown[] }).questions,
-    ...(sourceTax2026 as { questions: unknown[] }).questions,
+    ...(ch2026 as Shared).questions,
+    ...(sourceTax2026 as Pick<Shared, 'questions'>).questions,
+    ...(selfEmployment2026 as Shared).questions,
+  ],
+  requirements: [
+    ...(ch2026 as Shared).requirements,
+    ...(selfEmployment2026 as Shared).requirements,
   ],
 };
 

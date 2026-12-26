@@ -40,13 +40,19 @@ export const NOTE = {
     de: 'Höchstbelastung: Das Gesetz sagt nicht, wie die Kürzung gerundet oder zwischen Kanton, Gemeinde und Kirche aufgeteilt wird. Taxpresso zeigt sie als eine Kürzung, auf den Rappen, und liest «jedoch höchstens auf die Hälfte der geschuldeten Vermögenssteuern» (StG § 56 Abs. 1) so: Die Kürzung beträgt höchstens die Hälfte der Vermögenssteuern.',
     it: 'Onere massimo (Höchstbelastung): la legge non dice come la riduzione è arrotondata o ripartita tra il Cantone, il comune e la Chiesa. Taxpresso la mostra come un’unica riduzione, al centesimo, e legge «jedoch höchstens auf die Hälfte der geschuldeten Vermögenssteuern» (StG § 56 Abs. 1) così: la riduzione è al massimo la metà delle imposte sulla sostanza.',
   },
-  // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbstständige Erwerbstätigkeit) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbstständige Erwerbstätigkeit) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbstständige Erwerbstätigkeit wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbstständige Erwerbstätigkeit) non è ancora supportata: l’imposta non è calcolata.',
+  twoEarnerLosses: {
+    en: 'Deduction for two earners (Sonderabzug, 16): the guide limits it to the second earner’s income after professional costs, pillar 3a and buy-ins, and doesn’t say whether business losses of earlier years come off too. Taxpresso doesn’t take them off; if the tax office does, the deduction is lower.',
+    fr: `Déduction pour double revenu (Sonderabzug, 16)${NB}: le guide la limite au revenu du deuxième revenu après frais professionnels, pilier 3a et rachats, sans dire si les pertes commerciales des années précédentes viennent aussi en moins. Taxpresso ne les retire pas${NB}; si l’administration le fait, la déduction est plus basse.`,
+    de: 'Sonderabzug für zweitverdienende Eheteile (16): Die Wegleitung begrenzt ihn auf das Einkommen des zweiten Eheteils nach Berufskosten, Säule 3a und Einkäufen und sagt nicht, ob Geschäftsverluste früherer Jahre auch abgehen. Taxpresso zieht sie dort nicht ab; tut es das Steueramt, ist der Abzug tiefer.',
+    it: 'Deduzione per doppio reddito (Sonderabzug, 16): la guida la limita al reddito del secondo coniuge dopo spese professionali, pilastro 3a e riscatti, senza dire se vanno tolte anche le perdite dell’attività degli anni precedenti. Taxpresso non le toglie; se lo fa l’ufficio delle imposte, la deduzione è più bassa.',
   },
+  maxBurdenLosses: {
+    en: 'Maximum burden (Höchstbelastung): the law adds exceptional deductions back to the net income before it cuts the taxes (StG § 56), and doesn’t say whether business losses of earlier years are among them. Taxpresso leaves them off, which gives the larger cut: the cantonal tax is at least what is shown.',
+    fr: `Charge maximale (Höchstbelastung)${NB}: la loi réintègre les déductions extraordinaires dans le revenu net avant de réduire les impôts (LI § 56), sans dire si les pertes commerciales des années précédentes en font partie. Taxpresso ne les réintègre pas, ce qui donne la réduction la plus forte${NB}: l’impôt cantonal est au moins celui affiché.`,
+    de: 'Höchstbelastung: Das Gesetz rechnet ausserordentliche Aufwendungen zum Reineinkommen hinzu, bevor es die Steuern herabsetzt (§ 56 StG), und sagt nicht, ob Geschäftsverluste früherer Jahre dazugehören. Taxpresso rechnet sie nicht hinzu, was die grössere Herabsetzung ergibt: Die Kantonssteuer beträgt mindestens den angezeigten Betrag.',
+    it: 'Onere massimo (Höchstbelastung): la legge aggiunge al reddito netto le deduzioni straordinarie prima di ridurre le imposte (StG § 56), senza dire se ne fanno parte le perdite dell’attività degli anni precedenti. Taxpresso non le aggiunge, il che dà la riduzione maggiore: l’imposta cantonale è almeno quella mostrata.',
+  },
+  // Why the tax is not computed (unsupported).
   childSupport: {
     en: 'Shared parental authority: whether you receive or pay child support decides who counts the children (child deduction, Tarif B). Answer the question on child support.',
     fr: `Autorité parentale conjointe${NB}: recevoir ou verser une contribution d’entretien décide qui compte les enfants (déduction pour enfants, Tarif B). Répondez à la question sur la contribution d’entretien.`,

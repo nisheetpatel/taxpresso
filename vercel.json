@@ -309,6 +309,71 @@
       "permanent": false
     },
     {
+      "source": "/source-tax{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/source-tax/",
+      "permanent": false
+    },
+    {
+      "source": "/source-tax{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/source-tax/",
+      "permanent": false
+    },
+    {
+      "source": "/source-tax{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/source-tax/",
+      "permanent": false
+    },
+    {
+      "source": "/source-tax{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/source-tax/",
+      "permanent": false
+    },
+    {
+      "source": "/source-tax{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/source-tax/",
+      "permanent": false
+    },
+    {
+      "source": "/source-tax{/}?",
+      "destination": "/en/source-tax/",
+      "permanent": false
+    },
+    {
       "source": "/demo{/}?",
       "has": [
         {

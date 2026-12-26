@@ -5,7 +5,7 @@ import { buildCopyPanel, type FormItem } from '@taxpresso/filing-ge';
 import { rules, type BaselCantonal } from '@taxpresso/rules-bs';
 import type { HouseholdInput } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
-import { baselFormItems, baselFormMap, BS_COPY_LABELS } from '../src/index.js';
+import { baselFormItems, baselFormMap, baselLineOf, BS_COPY_LABELS } from '../src/index.js';
 
 const chf = (francs: number) => Math.round(francs * 100);
 const amt = (francs: number) => ({ value: chf(francs) });
@@ -215,5 +215,51 @@ describe('the home its owners live in, on form L', () => {
       ['icc', -4_000],
       ['ifd', 4_000],
     ]);
+  });
+});
+
+describe('a business (150 to 165, 280, 650, 840 and 872)', () => {
+  const show = (business: object) => {
+    const r = rules.computeReturn({
+      ...COUPLE,
+      people: [
+        COUPLE.people[0]!,
+        { id: 'p2', business: { turnover: amt(90_000), costsOther: amt(31_000), ...business } },
+      ],
+    });
+    const items = baselFormItems(r);
+    const built = buildCopyPanel({
+      form: baselFormMap(2026),
+      items,
+      lang: 'en',
+      labels: BS_COPY_LABELS,
+    });
+    expect(built.unplaced).toEqual([]);
+    return (code: string) => find(items, code).map((i) => [i.column, i.amount! / 100]);
+  };
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const at = show({
+      avsYear: amt(5_000),
+      familyAllowances: amt(2_760),
+      currentAssets: amt(12_000),
+      liabilities: amt(20_000),
+      priorLosses: { cantonal: amt(6_000), federal: amt(4_000) },
+    });
+    expect(at('155')).toEqual([[undefined, 54_000]]);
+    expect(at('280')).toEqual([[undefined, 2_760]]);
+    expect(at('650')).toEqual([
+      ['icc', 6_000],
+      ['ifd', 4_000],
+    ]);
+    expect(at('840')).toEqual([['wealth', 12_000]]);
+    expect(at('872')).toEqual([['wealth', 20_000]]);
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const at = show({ turnover: amt(20_000) });
+    expect(at('155')).toEqual([[undefined, -11_000]]);
+    expect(baselLineOf('avs.contributions_year', 'p2')).toBe('155');
+    expect(baselLineOf('avs.family_allowances', 'p1')).toBe('280');
   });
 });

@@ -572,10 +572,7 @@ describe('fails closed', () => {
     civilStatus: 'single',
     people: [{ id: 'p1', employments: [{ gross: amt(60_000) }] }],
   };
-  it('self-employment, a 3a catch-up in 2025, an adult child, a married couple with a shared child', () => {
-    expect(
-      computeReturn({ ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(1) }] }).unsupported,
-    ).toEqual([NOTE.selfEmployed]);
+  it('a 3a catch-up in 2025, an adult child, a married couple with a shared child', () => {
     expect(
       computeReturn({
         ...base,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE } from '../src/three-a-example.ts';
+import { askedEverywhere } from '../calc/ask-engine.ts';
 import { chf, grouped } from '../calc/francs.ts';
 import {
   answer,
@@ -13,6 +14,7 @@ import {
 } from '../calc/engine.ts';
 import { PLACES, townOf } from '../src/communes-example.ts';
 import { COUPLE } from '../src/married-example.ts';
+import { bundle } from '../calc/build.mjs';
 import { GLASS, levels } from '../src/posters.ts';
 
 describe('the pillar 3a page: sums', () => {
@@ -191,5 +193,33 @@ describe('every commune of the twelve cantons', () => {
     // Uster: 112 % in one part, 110 % in the other. Le Brassus adds its own rate to Le Chenit's.
     expect(tax('ZH', 'Uster, Teil 1')).toBeGreaterThan(tax('ZH', 'Uster, Teil 2'));
     expect(tax('VD', 'Le Chenit, Le Brassus')).toBeGreaterThan(tax('VD', 'Le Chenit'));
+  });
+});
+
+describe('what the browser loads', () => {
+  const load = async (entry: 'engine.ts' | 'ask-engine.ts') => {
+    const code = await bundle(entry);
+    // What a phone loads for one page, before compression.
+    expect(code.length, entry).toBeLessThan(entry === 'engine.ts' ? 1_900_000 : 2_800_000);
+    return (await import(
+      `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+    )) as unknown;
+  };
+
+  it('gives the engine’s own figures, in every canton', async () => {
+    const page = (await load('engine.ts')) as typeof import('../calc/engine.ts');
+    const couple = { canton: 'ZH', salaries: [100_000, 70_000], children: 2 } as const;
+    expect(page.everywhere(couple)).toEqual(everywhere(couple));
+    const two = { canton: 'BE', salaries: [100_000, 80_000] } as const;
+    expect(page.pairEverywhere(two)).toEqual(pairEverywhere(two));
+    for (const c of CODES) expect(page.communes(c), c).toEqual(communes(c));
+  });
+
+  it('gives the same tables for tax at source', async () => {
+    const page = (await load('ask-engine.ts')) as typeof import('../calc/ask-engine.ts');
+    for (const salaries of [[90_000], [90_000, 0], [70_000, 60_000]] as const)
+      expect(page.askedEverywhere({ canton: 'GE', salaries })).toEqual(
+        askedEverywhere({ canton: 'GE', salaries }),
+      );
   });
 });

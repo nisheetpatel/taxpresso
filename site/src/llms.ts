@@ -11,6 +11,7 @@ import { GUIDE_IDS, guidePath, guides, guidesPath } from './guides.ts';
 import { privacy, privacyPath } from './privacy.ts';
 import { say, words } from './render.ts';
 import { absoluteUrl, plain } from './seo.ts';
+import { ASK, askPath } from './ask.ts';
 import { DEMO, demoPath } from './demo.ts';
 import { PLACES_COPY, communesPath } from './communes.ts';
 import { MARRIED, marriedPath } from './married.ts';
@@ -67,6 +68,12 @@ ${PLACES_COPY.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 ${link(MARRIED.en.title, marriedPath(EN), MARRIED.en.metaDescription)}
 
 ${MARRIED.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
+
+## Taxed at source: should you ask for a tax return?
+
+${link(ASK.en.title, askPath(EN), ASK.en.metaDescription)}
+
+${ASK.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 
 ## Guides
 

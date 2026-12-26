@@ -53,6 +53,23 @@ export const RUBRICS = {
     2,
     13,
   ),
+  // Self-employment (./business.ts): the box on the left of line 2 for the losses, which the form
+  // doesn't number, then the result.
+  '2': r(
+    'perdite degli esercizi precedenti non compensate',
+    'Business losses of earlier years, the box beside line 2',
+    'Pertes commerciales des années précédentes, case à côté de la ligne 2',
+    2,
+    15,
+  ),
+  '2.1': r('attività indipendente principale', 'Self-employment', 'Activité indépendante', 2, 14),
+  '2.2': r(
+    'attività indipendente accessoria',
+    'Self-employment beside a job',
+    'Activité indépendante accessoire',
+    2,
+    14,
+  ),
   '3.1': r(
     'pensioni della previdenza professionale e individuale vincolata',
     'Pension fund and pillar 3a pensions',
@@ -262,7 +279,9 @@ export const WEALTH_RUBRICS = {
     34,
   ),
   '30': r('sostanza immobiliare', 'Your home’s value', 'Valeur de votre logement', 4, 34),
+  '31.2': r('sostanza aziendale, attivi mobiliari', 'Business assets', 'Actifs commerciaux', 4, 36),
   '33.1': r('debiti privati', 'Private debts', 'Dettes privées', 4, 36),
+  '33.2': r('debiti aziendali', 'Business debts', 'Dettes commerciales', 4, 36),
   '35.1': r(
     'deduzione sociale per i coniugi',
     'Social deduction for spouses',
@@ -425,6 +444,9 @@ export const PERSON_CODES = {
 export const INCOME = new Set<string>([
   '1.1',
   '1.2',
+  '2',
+  '2.1',
+  '2.2',
   '3.1',
   '3.2',
   '3.3',
@@ -462,8 +484,8 @@ export const SOCIAL = new Set<string>(['24', '25.1']);
 /** 27: from 26 to the taxable income (28). */
 export const EXEMPTION = new Set<string>(['27']);
 /** Wealth: assets (32), debts (34), social deductions (36). */
-export const ASSETS = new Set<string>(['29.1', '29.2', '29.3', '29.4', '29.5', '30']);
-export const DEBTS = new Set<string>(['33.1']);
+export const ASSETS = new Set<string>(['29.1', '29.2', '29.3', '29.4', '29.5', '30', '31.2']);
+export const DEBTS = new Set<string>(['33.1', '33.2']);
 export const WEALTH_SOCIAL = new Set<string>(['35.1', '35.2']);
 
 /** Modulo 4's lines but its totals: a person's professional costs, line by line. */

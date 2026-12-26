@@ -500,7 +500,7 @@ describe('the basics card', () => {
         kinds,
       }),
     ).toEqual([{ answer: { id: 'income_sources:p1', value: ['replacement_income'] } }]);
-    // A kind the canton doesn't take writes no figure (a business is Geneva's only).
+    // A kind the canton doesn't take writes no figure (a business, where its rules don't read one).
     expect(
       incomeWrites({
         person: 'p1',
@@ -1316,6 +1316,14 @@ describe('only what applies', () => {
     });
     // Biggest saving first: TOU's 3,000 before the 3a's 1,820.
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
+  });
+
+  it('Pay less offers no buy-in when nobody has a pension fund at work', () => {
+    const base = household();
+    const own = household({
+      planning: { ...base.planning, lpp: { ...base.planning!.lpp, noFund: true } },
+    });
+    expect(saveCards(props(own) as never).map((c) => c.id)).toEqual(['pillar3a']);
   });
 
   it('Pay less offers nothing to pay in once they have left Switzerland, and says why', () => {

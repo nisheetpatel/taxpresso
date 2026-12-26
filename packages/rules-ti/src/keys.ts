@@ -19,6 +19,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
 import { childRule, communalTax, professionalRule, tariffRule } from './law.js';
+import { TI_BUSINESS_KEYS } from './business.js';
 import { TI_HOME_KEYS } from './home.js';
 import { tiParamsFor } from './params.js';
 
@@ -264,6 +265,7 @@ export function tiKeys(taxYear: number): KeyRegistry {
     ...tiTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...TI_HOME_KEYS,
+    ...TI_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

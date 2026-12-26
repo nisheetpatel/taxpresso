@@ -47,12 +47,6 @@ export const NOTE = {
     it: 'Imposta di culto: la tabella del Cantone indica l’imposta di culto cattolica romana in percento dell’imposta cantonale; Taxpresso la applica all’imposta cantonale sul reddito e sulla sostanza insieme, come l’esempio del Cantone aggiunge l’imposta comunale e di culto all’imposta cantonale.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbständige Erwerbstätigkeit, 150 to 165) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbständige Erwerbstätigkeit, 150 à 165) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (150 bis 165) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbständige Erwerbstätigkeit, da 150 a 165) non è ancora supportata: l’imposta non è calcolata.',
-  },
   catchUp2025: {
     en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) is possible from tax year 2026 only.',
     fr: `Un rachat dans le pilier 3a n’est possible qu’à partir de l’année fiscale 2026.`,

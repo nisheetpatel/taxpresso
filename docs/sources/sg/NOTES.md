@@ -208,3 +208,13 @@ The rules common to all cantons are in ch/NOTES.md. St. Gallen's own:
 - The tariffs contain the fire service levy at the city of St. Gallen's rate (sg-na-law-steuerverordnung art. 56 Abs. 3, p. 16), which the ordinary calculation leaves out: said on the card.
 - Checked 2026-12-26: every rate printed in sg-2026-source-tax-tarif-a equals sg-2026-source-tariff-ascii. No printed table of B, C and H is in the library.
 - Review of 26 December 2026: a home owner has a rental value and wealth not taxed at source, so the assessment may be compulsory, and no document says from which amount. The ordinary tax of a home owner who is taxed at source is therefore still refused here, unless something else settles that the assessment is ordinary (a salary at the limit, one already in place, a request).
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: the federal questionnaires 15 and 15a (sg-2025-guide-wegleitung p. 16).
+- Income: Ziffer 2.1, codes 112 and 114 (p. 15; sg-2025-form-steuererklaerung p. 2). The own AHV contributions are a cost of the business (p. 17). Family allowances not in the salary certificate go to Ziffer 3.5 (p. 19).
+- Losses of the seven previous business years: StG Art. 42 (sg-2026-law-steuergesetz p. 21).
+- The line for those losses: no document names it, and the canton's tax manual (Steuerbuch, art. 42) could not be reached on 2026-12-26. Reading: Ziffer 16.5 "Übrige Abzüge" (code 222), which the guide describes by examples only ("gelten z.B.", p. 29) and which is the one line for deductions without their own. Taxpresso puts them there and says that the tax office can confirm it. The return has one column: when the losses left differ between the two taxes, the canton's are typed and the federal tax counts its own (said to the user).
+- Two-earner deduction, Ziffer 17 (code 226): a fixed amount off the earned income of a spouse (Art. 45 Abs. 2, p. 24). Reading: none for a business that makes a loss, since there is no earned income to take it from.
+- Wealth: Ziffer 32.2 (code 316) the business assets of the closing balance sheet, 34.2 (code 506) the business debts through form 5 (p. 33 and 34).
+- Pillar 3a without a pension fund: 20 % of the earned income of every activity, the business's after its own AHV contributions and after the losses of earlier years (sg-na-deductions-saeule-3a p. 8), none in a year of loss (p. 9, with a worked example). St. Gallen is the only canton whose documents settle the earlier losses. Taxpresso takes each tax's own losses for each tax's limit.

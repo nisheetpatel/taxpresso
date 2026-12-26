@@ -995,6 +995,38 @@
       "notes": "Edition V2 07.25 (form code 0210_B 21010). No formal title printed on the form; the title here is descriptive. Both spouses or partners living together must sign."
     },
     {
+      "id": "vd-2025-form-questionnaire-independants-comptabilite",
+      "canton": "VD",
+      "doc_type": "form",
+      "title": "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante tenant une comptabilité selon l'usage commercial (21021-a)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-a_Quest_gen_indep_avec_compta_2025.pdf",
+      "format": "pdf",
+      "publisher": "Direction générale de la fiscalité, canton de Vaud",
+      "published": "2025-12-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The questionnaire to attach to the return with commercial accounts.",
+      "notes": "3 pages. The date is that of the file."
+    },
+    {
+      "id": "vd-2025-form-questionnaire-independants-releves",
+      "canton": "VD",
+      "doc_type": "form",
+      "title": "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante ne tenant pas une comptabilité selon l'usage commercial (21021-b)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-b_Quest_gen_indep_sans_compta_2025.pdf",
+      "format": "pdf",
+      "publisher": "Direction générale de la fiscalité, canton de Vaud",
+      "published": "2025-12-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The questionnaire to attach to the return with simple records.",
+      "notes": "4 pages. The date is that of the file."
+    },
+    {
       "id": "vd-2026-vaudtax-aide",
       "canton": "VD",
       "doc_type": "guide",
@@ -1025,6 +1057,22 @@
       "priority": "core",
       "why_needed": "Official filing instructions for the 2025 return: deadlines, filing channels, source-tax and TOU rules.",
       "notes": "Form 21001, edition code 03.26 printed on the document. States ordinary deadline 15 March 2026 and tolerance to 30 June 2026."
+    },
+    {
+      "id": "vd-2025-guide-independants",
+      "canton": "VD",
+      "doc_type": "guide",
+      "title": "Instructions complémentaires concernant les contribuables exerçant une activité lucrative indépendante 2025 (21003)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf",
+      "format": "pdf",
+      "publisher": "Direction générale de la fiscalité, canton de Vaud",
+      "published": "2026-01-07",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The Vaud guide for the self-employed: what the result is, the own AVS contributions, the losses of the seven previous business years (code 186), business wealth and debts.",
+      "notes": "33 pages. The date is that of the file."
     },
     {
       "id": "vd-2025-guide-propriete-immobiliere",
@@ -2065,6 +2113,22 @@
       "priority": "core",
       "why_needed": "Official instructions for the 2025 individual return: annexes, supporting documents, filing options and deadlines",
       "notes": "Cover title: Déclaration d'impôt 2025 pour les personnes physiques. Also served at https://www.fr.ch/media/57721"
+    },
+    {
+      "id": "fr-na-guide-annexe-05-independants",
+      "canton": "FR",
+      "doc_type": "guide",
+      "title": "Instructions complémentaires à l'annexe 05 pour les contribuables exerçant une activité lucrative indépendante",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/448706",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions (SCC), canton de Fribourg",
+      "published": "2025-07-14",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What annex 05 asks of a self-employed person: the net result to code 1.210, the accounts or records to attach, the losses of the seven previous business years.",
+      "notes": "4 pages, edition for the 2024 accounts, still the one the canton links in December 2026. The form itself (annex 05) is not online: the canton orders it on paper or fills it in FriTax."
     },
     {
       "id": "fr-na-guide-estimation-immeubles",
@@ -4033,6 +4097,22 @@
       "priority": "useful",
       "why_needed": "Cantonal source tax ordinance: tariff calculation, NOV conditions and procedure.",
       "notes": "14 pages, Stand 01.01.2021. belex lists it as the current version (in force since 01.01.2021, no future version)."
+    },
+    {
+      "id": "be-na-law-taxinfo-verlustvortrag",
+      "canton": "BE",
+      "doc_type": "law",
+      "title": "TaxInfo: Verlustvortrag bei Selbstständigerwerbenden (Einzelfirmen, Personengesellschaften)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern",
+      "published": "2020-03-03",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The losses of the seven previous business years, for the cantonal tax.",
+      "notes": "A page of the TaxInfo manual, version of 3 March 2020."
     },
     {
       "id": "be-na-other-taxinfo-ausgleich-kalte-progression",
@@ -6643,6 +6723,38 @@
       "notes": "Form code StA Form. 340 (2023) 12.25. Splits holdings into groups with and without 35% withholding tax; crypto holdings are declared here."
     },
     {
+      "id": "zh-na-form-hilfsblatt-a-kaufmaennisch-329",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Hilfsblatt A für Selbständigerwerbende mit kaufmännischer Buchführung (Formular 329)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/329_hilfsblatt_a_kaufmaennischer_zh_2021_def.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2021-10-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The same annex for commercial accounts: the own AHV contributions added back, the losses carried forward taken off, the equity.",
+      "notes": "2 pages, for every year. The date is that of the file."
+    },
+    {
+      "id": "zh-na-form-hilfsblatt-a-vereinfacht-328",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Hilfsblatt A für Selbständigerwerbende mit vereinfachter Buchführung (Formular 328)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/328%20Hilfsblatt%20A%20mit%20vereinfachter%20ZH%202024%20DEF.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2024-12-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The annex of a self-employed person with simple records: the result carried to lines 120 to 123 of the return, the equity to line 430.",
+      "notes": "4 pages, for every year. The date is that of the file."
+    },
+    {
       "id": "zh-na-form-schuldenverzeichnis-355",
       "canton": "ZH",
       "doc_type": "form",
@@ -6657,6 +6769,22 @@
       "priority": "core",
       "why_needed": "The list of private debts and interest, mortgages included: codes 3200 and 3201, carried to return lines 34 (470) and 12 (250).",
       "notes": "Edition 12.20, still the one served."
+    },
+    {
+      "id": "zh-2025-guide-hilfsblatt-a-321",
+      "canton": "ZH",
+      "doc_type": "guide",
+      "title": "Merkblatt zum Hilfsblatt A (mit kaufmännischer und vereinfachter Buchführung) 2025",
+      "tax_year": 2025,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2025-12-17",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How a self-employed person fills Hilfsblatt A, line by line: the own AHV/IV/EO contributions, the losses of the seven previous business years, the business year, the own 2nd pillar.",
+      "notes": "4 pages. The date is that of the file."
     },
     {
       "id": "zh-2025-guide-natuerliche-personen",
@@ -9633,6 +9761,22 @@
       "notes": "4 pages, form code WV, values at 31.12.2025, codes 600, 620, 621, 160, 115, 116, 410. Linked from zg.ch/de/steuern-finanzen/steuern/verrechnungssteuer/wertschriftenkontendevisen. The only 2025 schedule linked from a zg.ch page; blank K, BA, SV/VZ and KI forms for 2025 were not found online."
     },
     {
+      "id": "zg-na-form-einfache-aufstellung-selbstaendige",
+      "canton": "ZG",
+      "doc_type": "form",
+      "title": "Einfache Aufstellung für Selbständigerwerbende",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2020-04-29",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The annex of a self-employed person without commercial accounts: the own AHV contributions are a cost, the result goes to codes 115 and 116, the assets to 620 and 621, the debts to 642 and 643.",
+      "notes": "1 page, for every year. The date is that of the file."
+    },
+    {
       "id": "zg-2025-guide-wegleitung",
       "canton": "ZG",
       "doc_type": "guide",
@@ -10017,6 +10161,22 @@
       "notes": "4 pages, form code LVZ, Steuererklärung 2025. Found through a search engine, not linked from any zg.ch page read; zg.ch/dam redirects to this cdn.zg.ch URL."
     },
     {
+      "id": "zg-2025-form-steuererklaerung-k",
+      "canton": "ZG",
+      "doc_type": "form",
+      "title": "Steuererklärung 2025 für natürliche Personen (Formular K)",
+      "tax_year": 2025,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:959ab411-d2d3-4f64-96c4-cfa8052aad5e/Formular_K_25_A4.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2025-09-22",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The return itself, with the codes of self-employment: 115 and 116, 620, 621, 642 and 643.",
+      "notes": "4 pages. The date is that of the file. It names no code for losses of earlier years: see zg/NOTES.md."
+    },
+    {
       "id": "zg-2025-guide-en-how-to-fill",
       "canton": "ZG",
       "doc_type": "guide",
@@ -10031,6 +10191,22 @@
       "priority": "useful",
       "why_needed": "Official English walkthrough for expats: form order (K, WV, BA, VZ), documents to attach and the 30 April deadline.",
       "notes": "4 pages with annotated images of form K and the salary certificate. Not a full translation of the Wegleitung. Linked from the eTax.zug Instructions in English page. A second copy with identical text exists under jcr:047e591e (StKtZug_Wegleitung_Fremdsprache_2025_A4 FINAL.pdf); this URL is the newer file (modified Dec 2025)."
+    },
+    {
+      "id": "zg-na-law-steuerbuch-28-verluste",
+      "canton": "ZG",
+      "doc_type": "law",
+      "title": "Zuger Steuerbuch, Erläuterungen zu § 28 Verluste: Bestimmung des Verlustvortrages, Verrechnung in Folgeperiode",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What a loss carried forward is worked out from: the net income, without the social deductions.",
+      "notes": "A page of the online tax manual."
     },
     {
       "id": "zg-na-law-verordnung-steuergesetz",
@@ -10223,6 +10399,38 @@
       "priority": "core",
       "why_needed": "Says, canton by canton, how the rental value for the federal tax differs from the cantonal one (Aargau, Bern, Basel-Landschaft, Basel-Stadt, Vaud, Geneva and others); a canton not listed has one value for both.",
       "notes": "The latest list on the ESTV's page of circular letters on 26 December 2026, but it dates from July 2019 and describes tax period 2018 on: a canton's own 2025 or 2026 document wins where it says otherwise (see the canton's NOTES.md, Own home). German text for the German-speaking cantons, French for the others; 3 pages."
+    },
+    {
+      "id": "ch-2026-form-selbstaendige-kaufmaennisch-15",
+      "canton": "CH",
+      "doc_type": "form",
+      "title": "Formular 15: Fragebogen für Selbstständigerwerbende mit kaufmännischer Buchführung 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv.admin.ch/dam/de/sd-web/RN5XXJr39v4z/15-2026-de.pdf",
+      "format": "pdf",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2026-02-27",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The federal questionnaire for a business with commercial accounts, which several cantons use as their own (St. Gallen, Basel-Landschaft): what is added back to the result, interest on own capital among it.",
+      "notes": "3 pages, year 2026. The date is that of the file."
+    },
+    {
+      "id": "ch-2026-form-selbstaendige-vereinfacht-15a",
+      "canton": "CH",
+      "doc_type": "form",
+      "title": "Formular 15a: Fragebogen für Selbstständigerwerbende mit vereinfachter Buchführung 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv.admin.ch/dam/de/sd-web/IY0htIU-KsOe/15a-2026-de.pdf",
+      "format": "pdf",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2026-02-27",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The federal questionnaire for a business with simple records: the own AHV/IV/EO contributions are an expense (Ziffer 8 d).",
+      "notes": "3 pages, year 2026. The date is that of the file."
     },
     {
       "id": "ch-2026-afc-guide-futur-contribuable",
@@ -10607,6 +10815,22 @@
       "priority": "useful",
       "why_needed": "Tariffs and deductions already published for tax year 2027, so 2026 values are not reused",
       "notes": "Lettre circulaire ref 2-220-D-2026-f. Interest rates and income-in-kind valuation unchanged."
+    },
+    {
+      "id": "ch-2026-guide-selbstaendige-15b",
+      "canton": "CH",
+      "doc_type": "guide",
+      "title": "Formular 15b: Wegleitung zum Fragebogen 15 und 15a, 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv.admin.ch/dam/de/sd-web/SJqFTSCC5R4K/15b-2026-de.pdf",
+      "format": "pdf",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2026-02-27",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The instructions for the two federal questionnaires of the self-employed.",
+      "notes": "2 pages. The date is that of the file."
     },
     {
       "id": "ch-2026-ordonnance-frais-professionnels",

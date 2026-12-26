@@ -201,6 +201,36 @@ export {
   type ChargeLine,
   type RevenueLine,
 } from './business/self-employment.js';
+// The same in the cantons other than Geneva: where each figure goes on a canton's return, what is
+// refused, and the ledger's answers and documents read into it.
+export {
+  addParts,
+  BUSINESS_REFUSED,
+  BUSINESS_SAID,
+  BUSINESS_TAX_YEAR,
+  businessItems,
+  businessLines,
+  businessOf,
+  businessRefusals,
+  businessReturn,
+  federalLines,
+  joinItems,
+  type BusinessEarned,
+  type BusinessFigures,
+  type BusinessLines,
+  type BusinessOwn,
+  type BusinessPart,
+  type SelfEmploymentLaw,
+} from './business/in-canton.js';
+export {
+  BUSINESS_MISSING,
+  BUSINESS_OUTSIDE,
+  BUSINESS_ROUGH,
+  businessFromFacts,
+  businessOfPerson,
+  type BusinessReading,
+  type PersonBusiness,
+} from './business/ledger.js';
 // Pillar 3a and the pension fund (2nd pillar): the federal limits, the same for every canton's tax.
 export {
   LPP_ENTRY_SALARY,
@@ -289,6 +319,13 @@ export {
   homeFromFacts,
   type HomeReading,
 } from './property/home-ledger.js';
+export {
+  BUSINESS_DOCUMENT_FIELDS_2026,
+  businessKeys,
+  KEYS_BUSINESS_2026,
+  type BusinessKey,
+  type BusinessTerms,
+} from './keys/business.js';
 export {
   HOME_FIELDS_2026,
   homeFields,

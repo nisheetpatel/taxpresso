@@ -8,6 +8,8 @@
 import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
+  BUSINESS_DOCUMENT_FIELDS_2026,
+  businessReturn,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -23,6 +25,7 @@ import {
 import { ZhInputError } from './assess.js';
 import { communesFor, foldName } from './communes.js';
 import { computeReturn } from './compute.js';
+import { ZH_BUSINESS } from './business.js';
 import { ZH_HOME } from './home.js';
 import { zurichKeys } from './keys.js';
 import { ZH_TAX_YEARS, zhParamsFor, type ZhTaxYear } from './params.js';
@@ -136,6 +139,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
+    ...BUSINESS_DOCUMENT_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -148,11 +152,14 @@ export const rules: CantonRules<ZurichCantonal, ZhTaxResult> = {
   taxYears: ZH_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    homeReturn(input, ZH_HOME, (x) =>
-      partYearReturn(x, ZH_PART_YEAR, (h, run) => computeReturn(zurichInput(h), run)),
+    businessReturn(input, ZH_BUSINESS, (own) =>
+      homeReturn(own, ZH_HOME, (x) =>
+        partYearReturn(x, ZH_PART_YEAR, (h, run) => computeReturn(zurichInput(h), run)),
+      ),
     ),
   partYear: ZH_PART_YEAR,
   home: ZH_HOME,
+  business: ZH_BUSINESS,
   keys: (taxYear) => {
     zhParamsFor(taxYear);
     return zurichKeys(taxYear);

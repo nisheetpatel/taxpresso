@@ -112,7 +112,7 @@ function both(
 
 function income(): FormRubric<AgPageId>[] {
   const job = on('EK', 'unselbststaendig', { guide: 13 });
-  const self = on('EK', 'selbststaendig', { ...OUT, guide: 14 });
+  const self = on('EK', 'selbststaendig', { guide: 15 });
   const social = on('EK', 'versicherungen', { guide: 16, sheet: SHEET.renten });
   const securities = on('EK', 'wertschriften', { guide: 17, sheet: SHEET.wertschriften });
   const other = on('EK', 'weitere', { guide: 18 });
@@ -135,12 +135,47 @@ function income(): FormRubric<AgPageId>[] {
       'Autres rémunérations (tantièmes et autres)',
       OUT,
     ),
-    ...both(
-      self,
-      '2',
-      'Einkünfte aus selbstständiger Tätigkeit',
-      'Self-employment',
-      'Activité indépendante',
+    self(
+      '2.1',
+      'Einkünfte aus selbstständiger Tätigkeit, Person 1',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
+      A,
+    ),
+    self(
+      '2.1',
+      'Einkünfte aus selbstständiger Tätigkeit, Person 2',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
+      B,
+    ),
+    self(
+      '2.2',
+      'Anteil Personengesellschaft, Person 1',
+      'Share in a partnership, person 1',
+      'Part à une société de personnes, personne 1',
+      { ...A, ...OUT },
+    ),
+    self(
+      '2.2',
+      'Anteil Personengesellschaft, Person 2',
+      'Share in a partnership, person 2',
+      'Part à une société de personnes, personne 2',
+      { ...B, ...OUT },
+    ),
+    self(
+      '2.3',
+      'Familienzulagen, Person 1',
+      'Family allowances paid to person 1 for the business, only when the accounts don’t show them as income',
+      'Allocations familiales versées à la personne 1 pour l’activité indépendante, seulement si les comptes ne les montrent pas comme produit',
+      { ...A, guide: 16 },
+    ),
+    self(
+      '2.3',
+      'Familienzulagen, Person 2',
+      'Family allowances paid to person 2 for the business, only when the accounts don’t show them as income',
+      'Allocations familiales versées à la personne 2 pour l’activité indépendante, seulement si les comptes ne les montrent pas comme produit',
+      { ...B, guide: 16 },
     ),
     ...both(
       social,
@@ -381,10 +416,14 @@ function deductions(): FormRubric<AgPageId>[] {
       'Formation professionnelle',
       { guide: 29 },
     ),
-    other('15.6', 'Weitere Abzüge', 'Other deductions', 'Autres déductions', {
-      ...OUT,
-      guide: 30,
-    }),
+    // The guide names no line for these losses (packages/rules-ag, business.ts).
+    other(
+      '15.6',
+      'Weitere Abzüge',
+      'Other deductions: the losses of your seven earlier business years not deducted yet, unless eTAX AARGAU asks for them in the questionnaire for the self-employed',
+      'Autres déductions : les pertes de vos sept exercices précédents pas encore déduites, sauf si eTAX AARGAU les demande dans le questionnaire pour indépendants',
+      { guide: 30 },
+    ),
     second(
       '16',
       'Sonderabzug für zweitverdienenden Eheteil bzw. Partner/in',
@@ -535,10 +574,17 @@ function wealth(): FormRubric<AgPageId>[] {
       { supported: true, sheet: SHEET.liegenschaften },
     ),
     property(
-      '22',
-      'Betriebsvermögen selbstständig Erwerbende',
-      'Business assets',
-      'Fortune commerciale',
+      '22.1',
+      'Anteile Personengesellschaft',
+      'Capital in partnerships',
+      'Capital investi dans des sociétés de personnes',
+    ),
+    property(
+      '22.2',
+      'Geschäftsaktiven',
+      'The assets of your business, from its balance sheet (a couple: both added up)',
+      'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
+      { supported: true },
     ),
     total(
       'vermoegen',
@@ -550,8 +596,8 @@ function wealth(): FormRubric<AgPageId>[] {
     debts(
       '34',
       'Total der Schulden',
-      'Debts on 31 December, from the list of debts (Schuldenverzeichnis)',
-      'Dettes au 31 décembre, de l’état des dettes (Schuldenverzeichnis)',
+      'Debts on 31 December, from the list of debts (Schuldenverzeichnis), a business’s with them',
+      'Dettes au 31 décembre, de l’état des dettes (Schuldenverzeichnis), celles d’une activité indépendante comprises',
       { nature: 'wealth' },
     ),
     free(

@@ -26,6 +26,14 @@ export const RUBRICS = {
   // Income (revenu).
   '1.110': r('1.110', 'Activité salariée principale', 'Main employment, net salary', '8'),
   '1.120': r('1.120', 'Activité salariée accessoire', 'Side job, net salary', '9'),
+  '1.130': r(
+    '1.130',
+    'Allocations non versées par l’employeur-euse',
+    'Family allowances paid by the fund',
+    '9',
+  ),
+  '1.210': r('1.210', 'Activité indépendante principale', 'Self-employment', '9'),
+  '1.220': r('1.220', 'Activité indépendante accessoire', 'Self-employment beside a job', '10'),
   '1.510': r(
     '1.510',
     'Indemnités pour perte de gain',
@@ -138,7 +146,9 @@ export const WEALTH_RUBRICS = {
     'Collections, works of art, jewellery and other assets',
     '23',
   ),
+  '3.570': r('3.570', 'Fortune mobilière placée dans l’exploitation', 'Business assets', '23'),
   '4.210': r('4.210', 'Dettes privées', 'Private debts', '26 and 27'),
+  '4.220': r('4.220', 'Dettes commerciales', 'Business debts', '27'),
   '7.110': r('7.110', 'Déduction sociale sur la fortune', 'Social deduction on wealth', '39'),
 } as const satisfies Record<string, Rubric>;
 
@@ -184,6 +194,9 @@ export function anyRubric(code: string): Rubric | undefined {
 export const INCOME = new Set<string>([
   '1.110',
   '1.120',
+  '1.130',
+  '1.210',
+  '1.220',
   '1.510',
   '3.110',
   '3.120',
@@ -220,6 +233,14 @@ export const SOCIAL = new Set<string>(['6.110']);
 /** The modest income deduction, on 6.910, down to the taxable income (7.910). */
 export const MODEST = new Set<string>(['7.110']);
 /** Wealth: assets, debts, then the social deduction on wealth. */
-export const ASSETS = new Set<string>(['3.210', '3.230', '3.310', '3.510', '3.520', '3.530']);
-export const DEBTS = new Set<string>(['4.210']);
+export const ASSETS = new Set<string>([
+  '3.210',
+  '3.230',
+  '3.310',
+  '3.510',
+  '3.520',
+  '3.530',
+  '3.570',
+]);
+export const DEBTS = new Set<string>(['4.210', '4.220']);
 export const WEALTH_SOCIAL = new Set<string>(['7.110']);

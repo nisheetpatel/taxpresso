@@ -48,8 +48,10 @@ const BASEL_URLS = urls('../../../docs/sources/bs/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
 const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** A business's shared questions on the federal law (data/ch/2026/self-employment.yaml). */
+const BUSINESS = ['business_year', 'business_place', 'business_special', 'business_losses_ifd'];
 /** The questions every canton shares with a federal page. */
-const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX, ...BUSINESS]);
 const GUIDE =
   'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf';
 
@@ -89,8 +91,10 @@ describe('Basel-Stadt questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the Basel-Stadt return’s order', () => {
     const file = bsQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -383,8 +387,10 @@ describe('Basel-Stadt questionnaire 2026', () => {
       'work_rate:p1': 100,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Die selbstständige Erwerbstätigkeit (Ziffern 150 bis 175)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/BalTax Online/);
     // A move from another canton is supported: Basel-Stadt taxes the whole year.

@@ -7,6 +7,7 @@
 // guide, zh-2025-guide-natuerliche-personen p. 19); the married couple deduction is a social
 // deduction, line 365 after line 350 (p. 3; Form. 2a p. 9, chiffre 23).
 import {
+  type BusinessFigures,
   childcareCosts,
   childDeduction,
   chf,
@@ -178,11 +179,16 @@ const NOTE = {
 
 interface FederalPerson {
   id: 'p1' | 'p2';
-  /** The net salary of line 100/101 less the federal professional costs, 3a and buy-ins (290). */
+  /**
+   * The net salary of line 100/101 less the federal professional costs, 3a and buy-ins, and the
+   * business's result after the owner's own contributions (290).
+   */
   earned: number;
   earns: boolean;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
   contributes: boolean;
-  lines: Item[];
+  lines: Line[];
 }
 
 /** One person's federal deductions: professional costs (220/240), 3a (260/261), training (292). */
@@ -190,6 +196,7 @@ function federalPerson(
   F: IfdParams,
   p: PersonInput,
   salaryLine: Item | undefined,
+  business: BusinessFigures | undefined,
   items: Item[],
   notes: FederalNotes,
 ): FederalPerson {
@@ -222,6 +229,7 @@ function federalPerson(
     social,
     self: 0,
     earnedFrom: [gTrace, sTrace],
+    ...(business ? { business: business.for3a('ifd') } : {}),
   });
   apply(notes, p3a, p.id);
   if (p3a.deduction) items.push(deductionItem(p3a.deduction, p.id));
@@ -313,14 +321,20 @@ function federalPerson(
   // Earned income after its professional costs, 3a and buy-ins (LIFD art. 33 al. 2): line 100 is
   // already net of the buy-ins taken from the salary (box 10.2); those paid directly are line 280.
   const direct = francTotal(new Trace(), [p.pensionBuyIn]);
+  const self = business?.earned ?? 0;
   const earned =
-    salary + own(personCode('professional', p.id)) + own(personCode('pillar3a', p.id)) - direct;
+    salary +
+    self +
+    own(personCode('professional', p.id)) +
+    own(personCode('pillar3a', p.id)) -
+    direct;
   return {
     id: p.id,
     earned,
-    earns: salary > 0,
+    earns: salary + self > 0,
+    works: salary > 0 || business !== undefined,
     contributes: hasFund || fund > 0 || buyIn > 0 || p3a.paid > 0,
-    lines: [...(salaryLine ? [salaryLine] : []), ...lines],
+    lines: [...(salaryLine ? [salaryLine] : []), ...(business ? [business.line] : []), ...lines],
   };
 }
 
@@ -446,7 +460,11 @@ const LINE_310 = t(
  */
 export function federalReturn(
   f: FederalInput,
-  persons: readonly { input: PersonInput; salary: Item | undefined }[],
+  persons: readonly {
+    input: PersonInput;
+    salary: Item | undefined;
+    business?: BusinessFigures | undefined;
+  }[],
   run?: PartYearRun,
 ): { ifd: ZhIfdResult | null; notes: FederalNotes } {
   const notes = none();
@@ -468,7 +486,7 @@ export function federalReturn(
   if (notes.unsupported.length) return { ifd: null, notes };
 
   const items: Item[] = [...f.incomeItems];
-  const figures = persons.map((p) => federalPerson(F, p.input, p.salary, items, notes));
+  const figures = persons.map((p) => federalPerson(F, p.input, p.salary, p.business, items, notes));
   const hh = input.household ?? {};
 
   // Insurance premiums and savings interest (LIFD art. 33 al. 1 let. g, al. 1bis).
@@ -523,7 +541,7 @@ export function federalReturn(
     F.childcareMax.value,
   );
   if (older) add(notes.notCounted, IFD_NOTE.childcareAge);
-  const eligible = couple ? figures.length === 2 && figures.every((x) => x.earns) : true;
+  const eligible = couple ? figures.length === 2 && figures.every((x) => x.works) : true;
   if (split && eligible) {
     add(notes.unsupported, IFD_NOTE.childcareSplit);
     return { ifd: null, notes };

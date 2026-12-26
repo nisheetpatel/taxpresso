@@ -99,7 +99,7 @@ Found while reading the downloaded documents for the cantonal and communal incom
 - The other professional costs' flat amount of 3,500 from 2026 comes from the law of 10 June 2026 (ti-2026-deductions-lt-art25 p. 1), subject to an optional referendum when published (BU 28/2026); the consolidated law has it in force from 1 January 2026 (ti-na-law-lt-640-100, note to art. 25).
 - The return has no federal column: the authority derives the federal tax from the cantonal return (instructions p. 5). rules-ti's result has `ifd: null`; the federal tax for a Ticino household is packages/rules-ch's.
 - The brake on the wealth tax (LT art. 49a; instructions p. 38) is granted on request: rules-ti fails closed when the cantonal and communal income and wealth taxes exceed 60 % of the taxable income.
-- Not covered by rules-ti: property (cifra 5, 30), self-employment (2, 31), capital benefits taxed apart (art. 38), lottery winnings (6.2), children in education (25.2), dependants (25.3), disability costs (15.1), permanent charges and annuities paid (14.3, 14.4), weekly stays and shift work (Modulo 4, 3.2 and 4), the 3 per mille flat for securities costs on a global statement (13.1: actual costs only), part-year liability, source tax.
+- Not covered by rules-ti: partnerships and undivided property (2.3, 2.4, 31.1), capital benefits taxed apart (art. 38), lottery winnings (6.2), children in education (25.2), dependants (25.3), disability costs (15.1), permanent charges and annuities paid (14.3, 14.4), weekly stays and shift work (Modulo 4, 3.2 and 4), the 3 per mille flat for securities costs on a global statement (13.1: actual costs only), part-year liability, source tax.
 
 ## Wiring Ticino in the app (2026-10-14)
 Found while giving rules-ti its federal tax and wiring Ticino as a preview. Each cites the document id and page; the numbers live in the documents.
@@ -181,3 +181,14 @@ The rules common to all cantons are in ch/NOTES.md. Ticino's own:
 - In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/ti.ts): who is taxed at source, the tariff's code, the TOU (compulsory or on request) and its balance with the tax of the salary certificate. No estimate of the tax withheld: the packed table of ti-2026-source-tariff-ascii isn't in the repository yet, because the owner's local commit guard stops the generated file (`node scripts/source-tax-tables.mjs --canton ti` makes it again).
 - Checked 2026-12-26: every rate printed in ti-2026-source-tax-tabella-a, -b, -c and -h (0 to 6 children) equals ti-2026-source-tariff-ascii. The directive's worked examples (p. 18 and 19) use 2024 rates.
 - Review of 26 December 2026: both points above stay as the documents leave them. 120,000 exactly is compulsory by the law ("raggiunge o supera", art. 108 cpv. 1 lett. a, p. 38), although the directive and the page say "supera". Whether the 200,000 of "sostanza" (directive p. 20) is before or after debts is OPEN: the question says so, and a home whose value less its mortgage is above the amount gives "may be compulsory", not a verdict.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: Modulo 10 for a business without commercial accounts (ti-2025-form-modulo-10), the signed accounts otherwise (ti-2025-guide-istruzioni-pf-pdf p. 14).
+- Income: 2.1 main occupation, 2.2 side occupation, a loss with a minus sign in the same column (p. 14). The own AVS contributions are a cost of the business (ti-2025-form-modulo-10 p. 2, 8 c); 10.1 takes only what isn't already deducted (p. 25).
+- Losses of the seven previous business years: not in the income column but in the box on the left of line 2 (p. 15; LT art. 30, ti-2026-law-lt-640-100 p. 13).
+- Debt interest: 13.3 takes business interest only when it isn't already in line 2 (p. 27).
+- Readings chosen: the losses' box stands outside the income column and the guide doesn't say from which total they come off; Taxpresso takes them off the total income (8) and says so. The family allowances the compensation fund pays a self-employed person have no line of their own (p. 13 names them with a salary only): they go on 6.3, the other taxable income with no place in the lines before it (p. 21).
+- Not settled, no tax where it matters: whether the lower of the two incomes that caps the deduction for two earners (15.5, p. 29) is a business's result before or after the losses of earlier years.
+- Wealth: 31.2 the movable business assets (p. 36), 33.2 the business debts through Modulo 5 (p. 36; LT art. 52, ti-2026-law-lt-640-100 p. 22).
+- Pillar 3a without a pension fund: 20 % of the earned income, 36,288 for 2025 (p. 25).

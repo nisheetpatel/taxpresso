@@ -37,7 +37,7 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   words: {
     amounts: ' (CHF ohne Rappen)',
     guide:
-      'Basel-Landschaft: type them in E-Tax BL (etax.bl.ch), the canton’s online return, or on the paper form, page by page: page 2 the income, page 3 the deductions in two columns (Staatssteuer, Bundessteuer), page 4 the wealth. Lines 500 to 535 come from the Berufsauslagen form and 720 from the Krankheitskosten form: type the details there, then check the line. Some lines the tax office works out (the federal threshold on 720, the child reduction of the state tax): check them. The securities list (Wertschriften- und Guthabenverzeichnis) is not laid out yet: 300 and 800 are its totals.',
+      'Basel-Landschaft: type them in E-Tax BL (etax.bl.ch), the canton’s online return, or on the paper form, page by page: page 2 the income, page 3 the deductions in two columns (Staatssteuer, Bundessteuer), page 4 the wealth. Lines 500 to 535 come from the Berufsauslagen form and 720 from the Krankheitskosten form: type the details there, then check the line. A business: its net result goes to 150 (155 for person 2; 160 and 165 beside a job) from its accounts. Some lines the tax office works out (the federal threshold on 720, the child reduction of the state tax): check them. The securities list (Wertschriften- und Guthabenverzeichnis) is not laid out yet: 300 and 800 are its totals.',
     persons:
       'Person 1 is you (p1), Person 2 your spouse or partner (p2), as on the Basel-Landschaft return; registered partners file as a married couple.',
     example: 'S3',

@@ -47,12 +47,6 @@ export const NOTE = {
     it: 'Onere massimo (Höchstbelastung): la legge non dice come la riduzione è arrotondata o ripartita tra Cantone, comune e Chiesa. Taxpresso la mostra come un’unica riduzione, al centesimo.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbstständige Erwerbstätigkeit, form 9) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbstständige Erwerbstätigkeit, formulaire 9) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (Formular 9) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbstständige Erwerbstätigkeit, modulo 9) non è ancora supportata: l’imposta non è calcolata.',
-  },
   childSupport: {
     en: 'Shared parental authority: whether you receive or pay child support decides who counts the children (child deduction, tariff). Answer the question on child support.',
     fr: `Autorité parentale conjointe${NB}: recevoir ou verser une contribution d’entretien décide qui compte les enfants (déduction pour enfants, barème). Répondez à la question sur la contribution d’entretien.`,
@@ -233,6 +227,12 @@ export const NOTE = {
     fr: `Charge maximale (Höchstbelastung)${NB}: l’impôt ecclésiastique que vous avez indiqué est compté dans la comparaison, comme la loi le demande.`,
     de: 'Höchstbelastung: Die Kirchensteuer, die du laut deinen Angaben bezahlst, wird im Vergleich mitgezählt, wie es das Gesetz verlangt.',
     it: 'Onere massimo (Höchstbelastung): l’imposta di culto che hai detto di pagare è contata nel confronto, come chiede la legge.',
+  },
+  wealthCapBusiness: {
+    en: 'Maximum burden (Höchstbelastung) on the wealth tax: Bern also counts an interest on your business’s wealth in the income from wealth (StG Art. 66 Abs. 2). Its rate is the one of the AVS, which no document Taxpresso has gives for 2026, so it is left out: the wealth tax is at least what is shown.',
+    fr: `Charge maximale (Höchstbelastung) de l’impôt sur la fortune${NB}: Berne compte aussi un intérêt sur la fortune de votre activité dans le rendement de la fortune (StG art. 66 al. 2). Son taux est celui de l’AVS, qu’aucun document dont dispose Taxpresso ne donne pour 2026${NB}; il n’est donc pas compté${NB}: l’impôt sur la fortune est au moins celui affiché.`,
+    de: 'Höchstbelastung bei der Vermögenssteuer: Bern zählt zum Ertrag des Vermögens auch einen Zins auf dem Vermögen deines Geschäfts (StG Art. 66 Abs. 2). Sein Satz ist der der AHV, und keines der Dokumente von Taxpresso nennt ihn für 2026. Darum ist er weggelassen: Die Vermögenssteuer beträgt mindestens so viel wie angezeigt.',
+    it: 'Onere massimo (Höchstbelastung) dell’imposta sulla sostanza: Berna conta nel reddito della sostanza anche un interesse sulla sostanza della tua attività (StG art. 66 cpv. 2). Il suo tasso è quello dell’AVS, che nessun documento di cui dispone Taxpresso indica per il 2026, quindi non è contato: l’imposta sulla sostanza è almeno quella mostrata.',
   },
   // What is not in the calculation.
   medicalBelow: {

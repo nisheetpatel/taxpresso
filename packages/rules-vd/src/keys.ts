@@ -19,6 +19,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor, foldName, slugOf } from './communes.js';
+import { VD_BUSINESS_KEYS } from './business.js';
 import { VD_HOME_KEYS } from './home.js';
 import { vdParamsFor } from './params.js';
 
@@ -339,6 +340,7 @@ export function vaudKeys(taxYear: number): KeyRegistry {
     },
     ...vaudOwn(taxYear),
     ...VD_HOME_KEYS,
+    ...VD_BUSINESS_KEYS,
     ...KEYS_SECURITIES_2026,
     ...KEYS_WEALTH_2026,
     ...KEYS_SALARY_CERTIFICATE_2026,

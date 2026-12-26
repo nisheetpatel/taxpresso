@@ -83,6 +83,22 @@ export const RUBRICS = {
     2,
     '15',
   ),
+  '112': r(
+    '2.1',
+    'Einkünfte aus selbständiger Erwerbstätigkeit, Person 1',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    2,
+    '15',
+  ),
+  '114': r(
+    '2.1',
+    'Einkünfte aus selbständiger Erwerbstätigkeit, Person 2',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    2,
+    '15',
+  ),
   '126': r(
     '3.1',
     'AHV/IV-Renten, Person 1',
@@ -144,6 +160,14 @@ export const RUBRICS = {
     'Arbeitslosen-Taggelder, Person 2',
     'Unemployment benefits, person 2',
     'Indemnités de chômage, personne 2',
+    2,
+    '19',
+  ),
+  '142': r(
+    '3.5',
+    'Von Ausgleichskassen direkt ausbezahlte Familienzulagen',
+    'Family allowances paid by the fund',
+    'Allocations familiales versées par la caisse',
     2,
     '19',
   ),
@@ -356,6 +380,14 @@ export const RUBRICS = {
     3,
     '28',
   ),
+  '222': r(
+    '16.5',
+    'Übrige Abzüge: Geschäftsverluste aus Vorjahren',
+    'Business losses of earlier years',
+    'Pertes commerciales des années précédentes',
+    3,
+    '29',
+  ),
   '226': r(
     '17.',
     'Zweiverdienerabzug',
@@ -429,7 +461,16 @@ export const WEALTH_RUBRICS = {
   '306': r('30.4', 'Motorfahrzeuge', 'Vehicles', 'Véhicules', 4, '33'),
   '310': r('30.6', 'Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 4, '33'),
   '710': r('31.', 'Liegenschaften', 'Your home', 'Votre logement', 4, '44'),
+  '316': r(
+    '32.2',
+    'Aktiven gemäss Schlussbilanz',
+    'Business assets',
+    'Actifs commerciaux',
+    4,
+    '34',
+  ),
   '504': r('34.1', 'Privatschulden', 'Private debts', 'Dettes privées', 4, '34'),
+  '506': r('34.2', 'Geschäftsschulden', 'Business debts', 'Dettes commerciales', 4, '34'),
   '330': r(
     '36.1',
     'Abzug für alleinstehende Steuerpflichtige',
@@ -509,6 +550,8 @@ export const ORDER: readonly string[] = [
   '102',
   '104',
   '106',
+  '112',
+  '114',
   '126',
   '128',
   '130',
@@ -517,6 +560,7 @@ export const ORDER: readonly string[] = [
   '136',
   '138',
   '140',
+  '142',
   '146',
   '712',
   '154',
@@ -548,6 +592,7 @@ export const ORDER: readonly string[] = [
   '555',
   '223',
   '224',
+  '222',
   '226',
   '240',
   '244',
@@ -562,7 +607,9 @@ export const WEALTH_ORDER: readonly string[] = [
   '306',
   '310',
   '710',
+  '316',
   '504',
+  '506',
   '330',
   '332',
   '334',
@@ -588,9 +635,9 @@ export const PERSON_CODES = {
 } as const satisfies Record<string, { p1: RubricCode; p2: RubricCode }>;
 
 /** Income lines (Einkünfte): their total is 168 (Ziffer 7). */
-export const INCOME = new Set<string>(ORDER.slice(0, 17));
+export const INCOME = new Set<string>(ORDER.slice(0, 20));
 /** Deductions 10 to 17: 168 less them is the Nettoeinkommen, 234 (Ziffer 20). */
-export const DEDUCTIONS = new Set<string>(ORDER.slice(17, 44));
+export const DEDUCTIONS = new Set<string>(ORDER.slice(20, 48));
 /** Deductions from the Nettoeinkommen, 21.1 to 21.3: 234 less them is the Reineinkommen, 248. */
 export const NET_DEDUCTIONS = new Set<string>(['240', '244']);
 /** Social deductions (Sozialabzüge), 23.1 to 23.3: 248 less them is the taxable income, 268. */
@@ -598,6 +645,6 @@ export const SOCIAL = new Set<string>(['252', '254', '256']);
 /** The federal social deductions: the Reineinkommen (22.) less them is the federal taxable income. */
 export const FEDERAL_SOCIAL = new Set<string>(['23.1-23.3', 'Ehepaare']);
 /** Wealth: assets, debts, then the social deductions. */
-export const ASSETS = new Set<string>(['300', '302', '304', '306', '310', '710']);
-export const DEBTS = new Set<string>(['504']);
+export const ASSETS = new Set<string>(['300', '302', '304', '306', '310', '710', '316']);
+export const DEBTS = new Set<string>(['504', '506']);
 export const ALLOWANCES = new Set<string>(['330', '332', '334']);

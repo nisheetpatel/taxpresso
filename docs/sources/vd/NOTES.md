@@ -169,3 +169,12 @@ The rules common to all cantons are in ch/NOTES.md. Vaud's own:
 - Difference between documents: the 2025 guide (p. 8) and the employers' brochure (vd-2026-source-tax p. 6) say "above 120,000", the regulation "120,000 at least" (vd-2026-law-ris art. 7). The regulation is the one to follow.
 - In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/vd.ts). The wealth limit is the wealth tax's own ("n'atteint pas CHF 60 000": from 60,000, vd-2026-deductions p. 2), where the form says "supérieure à". A single parent with shared custody has tariff A0 (vd-2026-source-tax p. 11, ch. 5.2.4.1); for a couple with shared custody the documents give no rule, so no tariff is worked out. Tariffs A1 to A6 exist only on the tax office's authorisation (p. 10, ch. 5.2.1): never worked out, taken from a payslip.
 - Checked 2026-12-26: every rate printed in vd-2026-source-tax (all tariffs, 0 to 6 children) equals vd-2026-source-tariff-ascii. The library has no worked example of the calculation for Vaud: the instructions send to circular 45, ch. 7.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annexes: vd-2025-form-questionnaire-independants-comptabilite with commercial accounts, vd-2025-form-questionnaire-independants-releves with simple records, explained by vd-2025-guide-independants.
+- Income: the net result to code 180 for the main occupation, 185 for a side one (vd-2025-guide p. 24). A loss of the year comes off the other income (vd-2025-guide-independants p. 26). The own AVS contributions are a cost of the business (vd-2025-guide-independants p. 19); family allowances for the owner are neither a cost nor income of the business but go to code 195 (p. 20 and 11; vd-2025-guide p. 25).
+- Losses of the seven previous business years: code 186, never taken off code 180 (vd-2025-guide-independants p. 26; vd-2025-guide p. 24; LI art. 35, vd-2026-law-li p. 21).
+- Wealth: the other business assets at book value to code 465, the business debts to code 615 through annex 02 (vd-2025-guide-independants p. 28 and 7; vd-2025-guide p. 40; vd-2025-form-21010 p. 2). Bank accounts and securities of the business go in the securities list instead (code 410).
+- Debt interest: the business interest is inside code 180 or 185 (vd-2025-guide p. 42).
+- Pillar 3a without a pension fund: 20 % of the net earned income, 36,288 for 2025, none with a loss (vd-2025-guide p. 31).

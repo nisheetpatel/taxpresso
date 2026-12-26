@@ -17,9 +17,11 @@ import {
   renderPrivacy,
   renderStart,
 } from './render.ts';
+import { askPath } from './ask.ts';
 import { communesPath } from './communes.ts';
 import { demoPath } from './demo.ts';
 import { marriedPath } from './married.ts';
+import { renderAsk } from './render-ask.ts';
 import { renderCommunes } from './render-communes.ts';
 import { renderMarried } from './render-married.ts';
 import { renderDemo } from './render-demo.ts';
@@ -43,6 +45,7 @@ export const PAGES: readonly Page[] = [
   { at: threeAPath, render: renderThreeA },
   { at: marriedPath, render: renderMarried },
   { at: communesPath, render: renderCommunes },
+  { at: askPath, render: renderAsk },
   { at: guidesPath, render: renderGuides },
   ...GUIDE_IDS.map((id): Page => ({
     at: (p) => guidePath(p, id),

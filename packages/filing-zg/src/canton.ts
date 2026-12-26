@@ -37,7 +37,7 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   words: {
     amounts: ' (keine Rappenbeträge)',
     guide:
-      'Zug: type them in eTax.zug (zg.ch/etax), the canton’s online return, or on the paper form K, page by page: page 2 the income, page 3 the deductions, each in two columns, Kanton and Bund, page 4 the wealth. Lines 201/202 come from the Berufsauslagen form (BA), 230 from the Versicherungsprämien form (VZ), 253 from the KDBK form and 296 from the Gemeinnützige Zuwendungen form (GZ): type the details there, then check the line. Some lines the tax office works out (230, 260, the social deductions 400 to 407): check them. The securities list (Wertschriften- und Guthabenverzeichnis, WV) is not laid out yet: 160 and 600 are its totals.',
+      'Zug: type them in eTax.zug (zg.ch/etax), the canton’s online return, or on the paper form K, page by page: page 2 the income, page 3 the deductions, each in two columns, Kanton and Bund, page 4 the wealth. Lines 201/202 come from the Berufsauslagen form (BA), 230 from the Versicherungsprämien form (VZ), 253 from the KDBK form and 296 from the Gemeinnützige Zuwendungen form (GZ): type the details there, then check the line. A business: its net result goes to 115 (116 for person 2) from its accounts, beside a job too. Some lines the tax office works out (230, 260, the social deductions 400 to 407): check them. The securities list (Wertschriften- und Guthabenverzeichnis, WV) is not laid out yet: 160 and 600 are its totals.',
     persons:
       'Person 1 is you (p1), Person 2 your spouse or partner (p2), as on Zug’s form K; registered partners file as a married couple.',
     example: 'K3',

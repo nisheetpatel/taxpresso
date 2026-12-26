@@ -11,7 +11,11 @@ const LANGUAGES = ['en', 'fr', 'de', 'it'] as const;
 const DATA = fileURLToPath(new URL('../../../data/', import.meta.url));
 
 const FILES = (readdirSync(DATA, { recursive: true }) as string[])
-  .filter((f) => /(^|\/)(questionnaire|questions|source-tax)\.yaml$/.test(f.replaceAll('\\', '/')))
+  .filter((f) =>
+    /(^|\/)(questionnaire|questions|source-tax|self-employment)\.yaml$/.test(
+      f.replaceAll('\\', '/'),
+    ),
+  )
   .sort();
 
 type Language = (typeof LANGUAGES)[number];
@@ -55,6 +59,7 @@ describe('the questionnaires’ languages', () => {
     expect(FILES).toContain('ge/2026/questionnaire.yaml');
     expect(FILES.length).toBeGreaterThan(10);
     expect(FILES).toContain('ch/2026/source-tax.yaml');
+    expect(FILES).toContain('ch/2026/self-employment.yaml');
     for (const { file, found } of parsed) {
       expect(found.length, file).toBeGreaterThan(file.endsWith('source-tax.yaml') ? 15 : 50);
     }

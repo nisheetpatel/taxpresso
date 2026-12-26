@@ -227,3 +227,55 @@ describe('the home its owners live in, on Modulo 7', () => {
     expect(ticinoLineOf('property.upkeep', 'household')).toBe('5.5');
   });
 });
+
+describe('a business (2.1, 2.2, the box beside 2, 6.3, 31.2 and 33.2)', () => {
+  const show = (business: object, employed = false) => {
+    const r = rules.computeReturn({
+      ...BERNASCONI,
+      people: [
+        BERNASCONI.people[0]!,
+        {
+          ...(employed ? BERNASCONI.people[1]! : {}),
+          id: 'p2',
+          business: { turnover: chf(90_000), costsOther: chf(31_000), ...business },
+        },
+      ],
+    });
+    expect(r.unsupported).toEqual([]);
+    const built = buildCopyPanel({
+      form: FORM_TI_2026,
+      items: ticinoFormItems(r),
+      lang: 'en',
+      labels: TI_COPY_LABELS,
+    });
+    const all = built.sections.flatMap((s) => s.groups.flatMap((g) => g.rows));
+    const at = (key: string, person = 'household') =>
+      all.find((x) => x.key === key && x.person === person)?.copy;
+    return { built, at };
+  };
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const { built, at } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(at('2.1', 'B')).toBe('54000');
+    expect(at('2')).toBe('6000');
+    expect(at('6.3')).toBe('2760');
+    expect(at('31.2')).toBe('12000');
+    expect(at('33.2')).toBe('20000');
+    // The private debts alone on 33.1.
+    expect(at('33.1')).toBe('40000');
+  });
+
+  it('keeps the minus sign of a loss, beside a job too, and names the lines of its documents', () => {
+    expect(show({ turnover: chf(20_000) }).at('2.1', 'B')).toBe('-11000');
+    expect(show({ turnover: chf(20_000) }, true).at('2.2', 'B')).toBe('-11000');
+    expect(ticinoLineOf('avs.contributions_year', 'p2')).toBe('2.1');
+    expect(ticinoLineOf('avs.family_allowances', 'p1')).toBe('6.3');
+  });
+});

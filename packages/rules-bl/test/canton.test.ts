@@ -5,6 +5,7 @@
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  BUSINESS_DOCUMENT_FIELDS_2026,
   homeFields,
   SALARY_CERTIFICATE_FIELDS_2026,
   type HouseholdInput,
@@ -382,6 +383,7 @@ describe('Basel-Landschaft through the canton interface', () => {
         ...ATTESTATION_FIELDS_2026,
         ...DOCUMENT_FIELDS_WEALTH_2026,
         ...homeFields(true, true),
+        ...BUSINESS_DOCUMENT_FIELDS_2026,
       }).map(([kind, keys]) => ({ kind, keys })),
     );
     expect(rules.sourcesIndex).toBe('docs/sources/bl');

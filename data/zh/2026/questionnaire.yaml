@@ -482,13 +482,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (Hilfsblatt A)',
-            fr: 'L’activité indépendante (Hilfsblatt A)',
-            de: 'Die selbständige Erwerbstätigkeit (Hilfsblatt A)',
-            it: 'L’attività lucrativa indipendente (Hilfsblatt A)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # zh-2025-guide-natuerliche-personen p. 10 (Haupterwerb, Lohnausweis)
   - use: employers
@@ -886,6 +880,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 14: Schuldzinsen'
         it: 'Guida fiscale di Zurigo 2025, p. 14: interessi passivi'
 
+  # One sole proprietorship: zh-2025-guide-natuerliche-personen p. 10; the losses of earlier years: zh-2025-guide-hilfsblatt-a-321 p. 2
+  - use: business_form
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=10'
+      label:
+        en: 'Zurich tax guide 2025, p. 10: self-employment'
+        fr: 'Guide fiscal zurichois 2025, p. 10 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 10: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Zurigo 2025, p. 10: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf#page=2'
+      label:
+        en: 'Zurich notes on Hilfsblatt A 2025, p. 2: losses of earlier years'
+        fr: 'Notice zurichoise sur la feuille annexe (Hilfsblatt A) 2025, p. 2 : Pertes des années antérieures'
+        de: 'Merkblatt zum Hilfsblatt A 2025, S. 2: Verluste aus Vorjahren'
+        it: 'Note di Zurigo sul foglio ausiliario (Hilfsblatt A) 2025, p. 2: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf#page=2'
+      label:
+        en: 'Zurich notes on Hilfsblatt A 2025, p. 2: losses of earlier years'
+        fr: 'Notice zurichoise sur la feuille annexe (Hilfsblatt A) 2025, p. 2 : Pertes des années antérieures'
+        de: 'Merkblatt zum Hilfsblatt A 2025, S. 2: Verluste aus Vorjahren'
+        it: 'Note di Zurigo sul foglio ausiliario (Hilfsblatt A) 2025, p. 2: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Zurich guide (zh-2025-guide-natuerliche-personen index, p. 2).
 requirements:
   - use: salary_certificate
@@ -1062,6 +1092,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 14: Schuldzinsen'
         it: 'Guida fiscale di Zurigo 2025, p. 14: interessi passivi'
     source: 'zh-2025-guide-natuerliche-personen p. 14'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf#page=1'
+      label:
+        en: 'Zurich notes on Hilfsblatt A 2025, p. 1: self-employment'
+        fr: 'Notice zurichoise sur la feuille annexe (Hilfsblatt A) 2025, p. 1 : Activité indépendante'
+        de: 'Merkblatt zum Hilfsblatt A 2025, S. 1: Selbständige Erwerbstätigkeit'
+        it: 'Note di Zurigo sul foglio ausiliario (Hilfsblatt A) 2025, p. 1: attività indipendente'
+    source: 'zh-2025-guide-hilfsblatt-a-321 p. 1'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=16'
+      label:
+        en: 'Zurich tax guide 2025, p. 16: your own AVS contributions'
+        fr: 'Guide fiscal zurichois 2025, p. 16 : Vos propres cotisations AVS'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 16: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di Zurigo 2025, p. 16: i tuoi contributi AVS'
+    source: 'zh-2025-guide-natuerliche-personen p. 16'
 
   - use: alimony
     learnMore:

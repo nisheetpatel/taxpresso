@@ -1210,13 +1210,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (selbständige Erwerbstätigkeit, 2.1 and 2.2)',
-            fr: 'L’activité indépendante (selbständige Erwerbstätigkeit, 2.1 et 2.2)',
-            de: 'Die selbständige Erwerbstätigkeit (2.1 und 2.2)',
-            it: 'L’attività lucrativa indipendente (selbständige Erwerbstätigkeit, 2.1 e 2.2)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbstständig', it: 'Indipendente' }
 
   # sg-2025-guide-wegleitung p. 14 (one salary certificate per employer) and p. 15 (1.1 and 1.2: the
   # net salary of the main job and of a side job for another employer).
@@ -1643,6 +1637,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
         it: 'Guida fiscale di San Gallo 2025, p. 25: interessi passivi'
 
+  # One sole proprietorship: sg-2025-guide-wegleitung p. 15; the losses of earlier years: sg-2026-law-steuergesetz p. 21
+  - use: business_form
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=15'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 15: self-employment'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 15 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 15: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di San Gallo 2025, p. 15: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/3822/pdf_file#page=21'
+      label:
+        en: 'St. Gallen tax law (art. 42), p. 21: losses of earlier years'
+        fr: 'Loi fiscale de Saint-Gall (art. 42), p. 21 : Pertes des années antérieures'
+        de: 'Steuergesetz St. Gallen (Art. 42), S. 21: Verluste aus Vorjahren'
+        it: 'Legge tributaria di San Gallo (art. 42), p. 21: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/3822/pdf_file#page=21'
+      label:
+        en: 'St. Gallen tax law (art. 42), p. 21: losses of earlier years'
+        fr: 'Loi fiscale de Saint-Gall (art. 42), p. 21 : Pertes des années antérieures'
+        de: 'Steuergesetz St. Gallen (Art. 42), S. 21: Verluste aus Vorjahren'
+        it: 'Legge tributaria di San Gallo (art. 42), p. 21: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the St. Gallen guide for 2025 (sg-2025-guide-wegleitung p. 7 lists
 # what to gather; each line says what to attach).
 requirements:
@@ -1820,6 +1850,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
         it: 'Guida fiscale di San Gallo 2025, p. 25: interessi passivi'
     source: 'sg-2025-guide-wegleitung p. 25'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=16'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 16: self-employment'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 16 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 16: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di San Gallo 2025, p. 16: attività indipendente'
+    source: 'sg-2025-guide-wegleitung p. 16'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=17'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 17: your own AVS contributions'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 17 : Vos propres cotisations AVS'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 17: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di San Gallo 2025, p. 17: i tuoi contributi AVS'
+    source: 'sg-2025-guide-wegleitung p. 17'
 
   - use: alimony
     learnMore:

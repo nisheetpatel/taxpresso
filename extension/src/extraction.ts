@@ -12,7 +12,7 @@ import {
   type KeyDef,
   type KeyRegistry,
 } from '@taxpresso/ledger';
-import { KEYS_HOME_2026 } from '@taxpresso/rules-ch';
+import { BUSINESS_DOCUMENT_FIELDS_2026, KEYS_HOME_2026 } from '@taxpresso/rules-ch';
 import { documentFields, DOCUMENT_KEYS_2026 } from '@taxpresso/rules-ge';
 import { KIND_LABELS } from './kinds.js';
 
@@ -20,12 +20,14 @@ export class ExtractionError extends Error {}
 
 /**
  * Keys Claude may propose from a document, and the user may confirm or correct: Geneva's, and what
- * only another canton's papers print (a rental value for the federal tax).
+ * only another canton's papers print (a rental value for the federal tax, the family allowances of
+ * the self-employed).
  */
 export const DOCUMENT_VALUE_KEYS = [
   ...new Set([
     ...Object.keys(DOCUMENT_KEYS_2026),
     ...Object.keys(KEYS_HOME_2026).filter((k) => k.startsWith('property.')),
+    ...Object.values(BUSINESS_DOCUMENT_FIELDS_2026).flat(),
   ]),
 ].filter((k) => k !== 'check.note') as [string, ...string[]];
 
@@ -219,17 +221,20 @@ export const ENUM_LABELS: Record<
 
 const FEDERAL_RENTAL = 'property.rental_value_federal';
 const LAND = 'property.land_value';
+const ALLOWANCES = 'avs.family_allowances';
 
 /**
  * The values a document of this kind gives, in the form's order: Geneva's list, and what some
  * cantons' papers print beside it (their keys say so): the land's value apart from the building's,
- * and the federal rental value beside the canton's.
+ * the federal rental value beside the canton's, and the family allowances the AVS fund paid a
+ * self-employed person directly.
  */
 export function fieldsOf(kind: DocumentKind | undefined, keys: KeyRegistry): readonly string[] {
   return documentFields(kind).flatMap((k) => [
     ...(k === 'property.tax_value' && LAND in keys ? [LAND] : []),
     k,
     ...(k === 'property.rental_value' && FEDERAL_RENTAL in keys ? [FEDERAL_RENTAL] : []),
+    ...(k === 'avs.contributions_earlier' && ALLOWANCES in keys ? [ALLOWANCES] : []),
   ]);
 }
 

@@ -42,8 +42,10 @@ const FR_URLS = urls('../../../docs/sources/fr/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
 const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** A business's shared questions on the federal law (data/ch/2026/self-employment.yaml). */
+const BUSINESS = ['business_year', 'business_place', 'business_special', 'business_losses_ifd'];
 /** The questions every canton shares with a federal page. */
-const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX, ...BUSINESS]);
 const GUIDE = 'https://www.fr.ch/document/57721';
 
 /** A single employee in Fribourg (synthetic). */
@@ -95,8 +97,10 @@ describe('Fribourg questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = frQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -196,6 +200,8 @@ describe('Fribourg questionnaire 2026', () => {
       }
     }
     for (const r of file.requirements) {
+      // A business's documents cite the notes on annex 05 too (./business.test.ts).
+      if (/^(business_|avs_)/.test(r.id)) continue;
       expect(r.source, r.id).toMatch(/^fr-2025-guide-instructions-generales p\. \d+(, p\. \d+)*$/);
     }
     const de = JSON.stringify(file.questions.map((q) => [q.text, q.help, q.explain]));
@@ -333,10 +339,12 @@ describe('Fribourg questionnaire 2026', () => {
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Alternierende Obhut ohne Unterhaltsbeiträge (garde alternée sans contribution d’entretien): Die Freiburger Dokumente widersprechen sich, wer die Kinder zählt',
       'Ein Umzug zwischen Freiburger Gemeinden während des Jahres (die Gemeindesteuer wird zwischen ihnen aufgeteilt)',
-      'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 1.210 und 1.220)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/FriTax/);
     // A move from another canton is supported: Fribourg taxes the whole year.

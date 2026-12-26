@@ -81,9 +81,13 @@ const sourceOf = (l: Line) => ({
 
 /**
  * Lines that can be below zero, and keep their sign: the home (190) when its upkeep is above its
- * rental value, the totals it leads to, and the net wealth of someone who owes more than they have.
+ * rental value, the result of a business (110 to 115), the totals they lead to, on the federal
+ * sheet too, and the net wealth of someone who owes more than they have.
  */
-const SIGNED = new Set(['190', '199', '301', '310', '330', '470']);
+const SIGNED = new Set([
+  ...['110', '111', '114', '115', '190', '199', '301', '310', '330', '470'],
+  ...['E1', 'E7', 'E12', 'E19'],
+]);
 
 /** One value, in its column: a deduction or a debt without its sign (the form prints it). */
 function one(code: string, person: Item['person'], line: Line, column: FormColumn): FormItem {
@@ -228,7 +232,8 @@ export function lucerneFormItems(r: LuTaxResult): FormItem[] {
   // The Ergänzungsblatt Direkte Bundessteuer, to check.
   const ifd = r.ifd;
   if (ifd) {
-    for (const i of ifd.items) out.push(one(i.code, i.person, i, 'ifd'));
+    // EV, the earlier business losses where the two taxes differ, has no line on the sheet.
+    for (const i of ifd.items) if (i.code !== 'EV') out.push(one(i.code, i.person, i, 'ifd'));
     out.push(
       one('E7', 'household', ifd.subtotal, 'ifd'),
       one('E12', 'household', ifd.incomeAfterDeductions, 'ifd'),
@@ -253,6 +258,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'pension.amount': ['130', '131'],
   'health.premiums': '270',
   'health.subsidy': '270',
+  'avs.contributions_year': ['110', '111'],
+  'avs.contributions_earlier': ['110', '111'],
+  'avs.family_allowances': '145',
   'debt.interest': '252',
   'debt.balance': '462',
   'childcare.costs': '360',

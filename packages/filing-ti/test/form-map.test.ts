@@ -87,7 +87,7 @@ describe('Ticino’s form map', () => {
     const supported = new Set(
       FORM_TI_2026.rubrics.filter((r) => r.supported).map((r) => `${r.key}|${r.person}`),
     );
-    const perPerson = new Set(['1.1', '1.2', '3.1', '3.2', '3.3', '3.4', '3.5']);
+    const perPerson = new Set(['1.1', '1.2', '2.1', '2.2', '3.1', '3.2', '3.3', '3.4', '3.5']);
     for (const code of Object.keys(RUBRICS)) {
       const persons = perPerson.has(code)
         ? ['A', 'B']

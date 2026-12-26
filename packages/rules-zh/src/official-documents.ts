@@ -43,6 +43,11 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/300%20STE%20ZH%202025%20HA%20DEF.pdf',
     pdf: true,
   },
+  'zh-2025-guide-hilfsblatt-a-321': {
+    title: 'Merkblatt zum Hilfsblatt A (mit kaufmännischer und vereinfachter Buchführung) 2025',
+    url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf',
+    pdf: true,
+  },
   'zh-2025-guide-natuerliche-personen': {
     title: 'Wegleitung zur Steuererklärung 2025',
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf',
@@ -146,6 +151,16 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: 'Steuererklärung Privatpersonen',
     url: 'https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen.html',
     pdf: false,
+  },
+  'zh-na-form-hilfsblatt-a-kaufmaennisch-329': {
+    title: 'Hilfsblatt A für Selbständigerwerbende mit kaufmännischer Buchführung (Formular 329)',
+    url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/329_hilfsblatt_a_kaufmaennischer_zh_2021_def.pdf',
+    pdf: true,
+  },
+  'zh-na-form-hilfsblatt-a-vereinfacht-328': {
+    title: 'Hilfsblatt A für Selbständigerwerbende mit vereinfachter Buchführung (Formular 328)',
+    url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/328%20Hilfsblatt%20A%20mit%20vereinfachter%20ZH%202024%20DEF.pdf',
+    pdf: true,
   },
   'zh-na-other-crypto-zstb-16-5': {
     title: 'Steuerliche Behandlung von Kryptowährungen (Bitcoin etc.)',

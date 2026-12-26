@@ -832,6 +832,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 27: private Schuldzinsen, auf Italienisch'
         it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 27: interessi passivi privati'
 
+  # One sole proprietorship: ti-2025-guide-istruzioni-pf-pdf p. 14; the losses of earlier years: ti-2025-guide-istruzioni-pf-pdf p. 15
+  - use: business_form
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=14'
+      label:
+        en: 'Ticino tax instructions 2025, p. 14: self-employment, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 14 : Activité indépendante, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 14: Selbständige Erwerbstätigkeit, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 14: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=15'
+      label:
+        en: 'Ticino tax instructions 2025, p. 15: losses of earlier years, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 15 : Pertes des années antérieures, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 15: Verluste aus Vorjahren, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 15: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=15'
+      label:
+        en: 'Ticino tax instructions 2025, p. 15: losses of earlier years, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 15 : Pertes des années antérieures, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 15: Verluste aus Vorjahren, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 15: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 requirements:
   - use: salary_certificate
     learnMore:
@@ -1007,6 +1043,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 27: private Schuldzinsen, auf Italienisch'
         it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 27: interessi passivi privati'
     source: 'ti-2025-guide-istruzioni-pf-pdf p. 27, p. 36'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Moduli_principali/PF_VS_0608-2025_Mod10_A4.pdf#page=1'
+      label:
+        en: 'Ticino’s Modulo 10, 2025, p. 1: self-employment, in Italian'
+        fr: 'Modulo 10 du Tessin, 2025, p. 1 : Activité indépendante, en italien'
+        de: 'Modulo 10 des Kantons Tessin 2025, S. 1: Selbständige Erwerbstätigkeit, auf Italienisch'
+        it: 'Modulo 10, 2025, p. 1: attività indipendente'
+    source: 'ti-2025-form-modulo-10 p. 1'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Moduli_principali/PF_VS_0608-2025_Mod10_A4.pdf#page=2'
+      label:
+        en: 'Ticino’s Modulo 10, 2025, p. 2: your own AVS contributions, in Italian'
+        fr: 'Modulo 10 du Tessin, 2025, p. 2 : Vos propres cotisations AVS, en italien'
+        de: 'Modulo 10 des Kantons Tessin 2025, S. 2: Eigene AHV-Beiträge, auf Italienisch'
+        it: 'Modulo 10, 2025, p. 2: i tuoi contributi AVS'
+    source: 'ti-2025-form-modulo-10 p. 2'
 
   - use: alimony
     learnMore:

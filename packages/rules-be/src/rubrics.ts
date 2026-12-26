@@ -93,6 +93,20 @@ export const RUBRICS = {
     label: label('Grundstückskosten', 'Upkeep of your home', 'Entretien de votre logement'),
     source: 'be-2025-wegleitung-np-de p. 172 to 175',
   },
+  // A business of one's own (./business.ts), Formular 9: the blank form is not in the library, so its
+  // terms are the guide's (be-2025-wegleitung-np-de p. 62, 71 and 76).
+  '9-erfolg': {
+    label: label(
+      'Einzelunternehmen, steuerbarer Erfolg',
+      'Your business’s result',
+      'Résultat de votre activité indépendante',
+    ),
+    source: 'be-2025-wegleitung-np-de p. 62',
+  },
+  '9-verlust': {
+    label: label('Verlustverrechnung', 'Losses of earlier years', 'Pertes des années antérieures'),
+    source: 'be-2025-wegleitung-np-de p. 71',
+  },
   // Expenses and general deductions (Aufwendungen und allgemeine Abzüge), forms 4 to 6.
   '6.1': r('Fahrkosten', 'Travel to work', 'Frais de déplacement', 6),
   '6.2': r('Auswärtige Verpflegung', 'Meals away from home', 'Repas pris à l’extérieur', 6),
@@ -206,6 +220,10 @@ export const RUBRICS = {
     label: label('Amtlicher Wert', 'Your home', 'Votre logement'),
     source: 'be-2025-wegleitung-np-de p. 157',
   },
+  '9-eigenkapital': {
+    label: label('Eigenkapital', 'Your business’s equity', 'Capital propre de votre activité'),
+    source: 'be-2025-wegleitung-np-de p. 76',
+  },
   '4.3-schulden': r('Schulden', 'Debts', 'Dettes', 4),
   'vermoegen-verheiratet': {
     label: label(
@@ -249,6 +267,8 @@ export const INCOME = new Set<string>([
   '3.0-kosten',
   '7.1',
   '7.2',
+  '9-erfolg',
+  '9-verlust',
 ]);
 /** Total Aufwendungen und allgemeine Abzüge (Art. 31 to 38): from the Einkünfte to the Reineinkommen. */
 export const DEDUCTIONS = new Set<string>([
@@ -278,6 +298,12 @@ export const PERSONAL = new Set<string>([
   'bescheiden',
 ]);
 /** Vermögenswerte, Schulden and the Sozialabzüge on wealth (Art. 64). */
-export const ASSETS = new Set<string>(['3.0-vermoegen', '4.1', '4.2-wert', '7.0']);
+export const ASSETS = new Set<string>([
+  '3.0-vermoegen',
+  '4.1',
+  '4.2-wert',
+  '7.0',
+  '9-eigenkapital',
+]);
 export const DEBTS = new Set<string>(['4.3-schulden']);
 export const WEALTH_SOCIAL = new Set<string>(['vermoegen-verheiratet', 'vermoegen-kinder']);

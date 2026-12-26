@@ -44,6 +44,7 @@ import {
   isSupportedCanton,
   KEYS_CANTON_2026,
   type OwnHomeLaw,
+  type SelfEmploymentLaw,
   KEYS_HOUSEHOLD_2026,
   SUPPORTED_CANTONS,
   type CantonAnswer,
@@ -242,6 +243,8 @@ export interface CantonEntry {
     partYear?: Pick<PartYearLaw, 'name' | 'rateTerm' | 'sources'>;
     /** The home its owners live in: the canton's law, where its rules compute it. */
     home?: OwnHomeLaw;
+    /** Self-employment, the simple case: the canton's law, where its rules read a business. */
+    business?: SelfEmploymentLaw;
   };
   /**
    * The tax years Taxpresso prepares for the canton (docs/design/tax-years.md): only years its
@@ -294,6 +297,13 @@ export interface CantonEntry {
 }
 
 /**
+ * The canton's rules read a business, one sole proprietorship per person: Geneva's own (annexe B),
+ * and the cantons whose law gives where it goes (CantonRules.business).
+ */
+export const readsBusiness = (canton: Pick<CantonEntry, 'code' | 'rules'> | undefined): boolean =>
+  canton?.code === 'GE' || canton?.rules.business !== undefined;
+
+/**
  * A canton read through the shared ledger reading (rules-ch, cantonInputFromFacts) and computed by
  * its rules behind the canton interface: everything but its own answers is generic.
  * `valuables`: the note when the canton's form has its own lines for cash, gold and vehicles.
@@ -313,6 +323,7 @@ export function sharedLedger<Cantonal extends object>(
         partYear: rules.partYear !== undefined,
         ...(rules.home ? { home: rules.home } : {}),
         ...(ctx.homeAtSourceOpen ? { homeAtSourceOpen: true } : {}),
+        ...(rules.business ? { business: rules.business } : {}),
       },
       movableWealth(ctx.taxYear, ctx.people, ctx.facts, ctx.documents, valuables),
     );

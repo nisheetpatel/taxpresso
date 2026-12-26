@@ -19,6 +19,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf, type SgCommune } from './communes.js';
 import { communeAtYearEnd } from './law.js';
+import { SG_BUSINESS_KEYS } from './business.js';
 import { SG_HOME_KEYS } from './home.js';
 import { sgParamsFor } from './params.js';
 
@@ -279,6 +280,7 @@ export function sgKeys(taxYear: number): KeyRegistry {
     ...sgTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...SG_HOME_KEYS,
+    ...SG_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

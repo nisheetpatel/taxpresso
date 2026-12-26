@@ -41,6 +41,7 @@ import {
   type RuleResult,
   type PartYearRun,
   text as t,
+  type BusinessFigures,
 } from '@taxpresso/rules-ch';
 import { DEDUCTIONS, FEDERAL_RUBRICS, INCOME, RUBRICS, type RubricCode } from './rubrics.js';
 import type {
@@ -116,6 +117,10 @@ export interface FederalInput {
   childSources: readonly string[];
   /** The people, sorted. */
   people: readonly PersonInput[];
+  /** Their businesses (./business.ts). */
+  businesses?: readonly BusinessFigures[];
+  /** Lines of the return whose federal amount rests on a business's federal losses. */
+  federalItems?: readonly Item[];
 }
 
 export const FEDERAL_NOTE = {
@@ -242,8 +247,17 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
 
   // The return's lines the federal tax takes as they are: the income, and the costs and general
   // deductions the chapter doesn't list.
+  const federal = new Map((f.federalItems ?? []).map((i) => [`${i.code}|${i.person}`, i]));
   for (const i of form.items) {
     if (!INCOME.has(i.code) && !(DEDUCTIONS.has(i.code) && !FEDERAL_DIFFERENT.has(i.code))) {
+      continue;
+    }
+    const differs = federal.get(`${i.code}|${i.person}`);
+    if (differs && differs.amount !== i.amount) {
+      items.push({
+        ...differs,
+        sources: [...new Set([...differs.sources, FEDERAL_CHAPTER])],
+      });
       continue;
     }
     items.push({
@@ -299,13 +313,22 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
   }
 
   // 2.510 both spouses work (LIFD art. 33 al. 2): 50 % of the lower earned income after its costs
-  // (2.110 to 2.140, the federal travel) and its 3a and buy-ins (4.130, 4.140), p. 47.
+  // (2.110 to 2.140, the federal travel) and its 3a and buy-ins (4.130, 4.140), p. 47. A business's
+  // result is taken before its losses of earlier years, as the federal circular reads (circular 30
+  // p. 17 and 18).
   const earned = f.people.map((p) => {
     const lines = items.filter(
       (i) => i.person === p.id && (EARNED.has(i.code) || EARNING_COSTS.has(i.code)),
     );
-    const income = lines.filter((i) => EARNED.has(i.code));
-    return { id: p.id, earns: sum(income) > 0, earned: sum(lines), lines };
+    const business = f.businesses?.find((x) => x.person === p.id);
+    const income = sum(lines.filter((i) => EARNED.has(i.code))) + (business?.earned ?? 0);
+    return {
+      id: p.id,
+      earns: income > 0,
+      works: income > 0 || business !== undefined,
+      earned: sum(lines) + (business?.earned ?? 0),
+      lines: [...lines, ...(business ? [business.line] : [])] as Line[],
+    };
   });
   const [a, b] = earned;
   if (couple && a && b && a.earns && b.earns) {
@@ -358,7 +381,7 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
       add(notes.notCounted, IFD_NOTE.childcareAge);
     }
     if (cared.length) {
-      const eligible = couple ? earned.length === 2 && earned.every((x) => x.earns) : true;
+      const eligible = couple ? earned.length === 2 && earned.every((x) => x.works) : true;
       if (!eligible) add(notes.notCounted, FEDERAL_NOTE.childcareWork);
       else {
         // One child at a time: the maximum is per child.
@@ -412,23 +435,33 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
 
   // In the order of the codes, person 1 before person 2 (the sort is stable).
   items.sort((x, y) => x.code.localeCompare(y.code));
+  const incomeLines = items.filter((i) => INCOME.has(i.code));
+  const gross = sum(incomeLines);
+  const same = gross === form.grossIncome.amount;
   const grossIncome = new Trace()
-    .from(form.grossIncome)
+    .from(...(same ? [form.grossIncome] : incomeLines))
     .src(FEDERAL_CHAPTER)
     .line(
-      form.grossIncome.amount,
+      gross,
       t(
         'Total income, federal tax',
         'Total des revenus, impôt fédéral direct',
         'Total der Einkünfte, Bundessteuer',
         'Totale dei redditi, imposta federale',
       ),
-      t(
-        `The same income as on the return: ${chf(form.grossIncome.amount)}.`,
-        `Les mêmes revenus que dans la déclaration${NB}: ${chf(form.grossIncome.amount)}.`,
-        `Dieselben Einkünfte wie in der Steuererklärung: ${chf(form.grossIncome.amount)}.`,
-        `Gli stessi redditi della dichiarazione: ${chf(form.grossIncome.amount)}.`,
-      ),
+      same
+        ? t(
+            `The same income as on the return: ${chf(gross)}.`,
+            `Les mêmes revenus que dans la déclaration${NB}: ${chf(gross)}.`,
+            `Dieselben Einkünfte wie in der Steuererklärung: ${chf(gross)}.`,
+            `Gli stessi redditi della dichiarazione: ${chf(gross)}.`,
+          )
+        : t(
+            `The income of the return, with the losses of earlier years left for the federal tax: ${chf(gross)}.`,
+            `Les revenus de la déclaration, avec les pertes antérieures restantes pour l’impôt fédéral${NB}: ${chf(gross)}.`,
+            `Die Einkünfte der Steuererklärung, mit den früheren Verlusten, die für die Bundessteuer noch übrig sind: ${chf(gross)}.`,
+            `I redditi della dichiarazione, con le perdite precedenti ancora disponibili per l’imposta federale: ${chf(gross)}.`,
+          ),
     );
   const before = sum(items);
   const incomeAfterDeductions = new Trace()

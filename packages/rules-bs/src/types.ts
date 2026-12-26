@@ -5,6 +5,7 @@
 // negative, income and assets positive.
 import type {
   Amount,
+  BusinessInput,
   CommuteMode,
   EnginePerson,
   IfdResult,
@@ -59,7 +60,9 @@ export interface PersonInput {
   replacementIncome?: Amount;
   /** 260/265: unemployment benefits (ALV), when not on a salary certificate. */
   unemploymentBenefits?: Amount;
-  /** Self-employment: not supported (codes 150 to 175); given, the tax is not computed. */
+  /** One sole proprietorship's year: lines 150 to 165, 280, 650, 840 and 872 (./business.ts). */
+  business?: BusinessInput;
+  /** Its rough profit, while the accounts aren't in. */
   selfEmploymentProfit?: Amount;
   /** 200/205: AHV/IV pensions. */
   pensionAvs?: Amount;

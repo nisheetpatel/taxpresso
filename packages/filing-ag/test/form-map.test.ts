@@ -81,7 +81,13 @@ describe('the Aargau form map', () => {
     expect(at('10.1')[0]!.source).toMatch(/101\.02 Berufskosten/);
     expect(at('17.1')[0]!.source).toMatch(/101\.06 Krankheits/);
     expect(at('19.1')[0]!.gloss.en).toMatch(/Ziffer 22\.1/);
-    expect(at('2')[0]!.supported).toBe(false);
+    expect(at('2.1').map((r) => [r.person, r.supported])).toEqual([
+      ['A', true],
+      ['B', true],
+    ]);
+    // Partnerships stay out, in the income and in the wealth.
+    expect(at('2.2')[0]!.supported).toBe(false);
+    expect(at('22.1')[0]!.supported).toBe(false);
     expect(at('einkuenfte')[0]!.code).toBeUndefined();
     expect(at('25')[0]).toMatchObject({ code: '25', role: 'total' });
   });

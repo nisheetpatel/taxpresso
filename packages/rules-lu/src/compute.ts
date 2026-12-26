@@ -23,9 +23,15 @@ import {
   type LimitApplied,
   type PartYearRun,
   text as t,
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  joinItems,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, LuInputError, LuUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { LU_BUSINESS, LU_BUSINESS_WEALTH } from './business.js';
 import { formularL, LU_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import { familyTariff, sharedChildren } from './law.js';
@@ -285,8 +291,14 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries (main and side) and replacement income: the Erwerbseinkommen (StV § 13). */
+  /**
+   * Net salaries (main and side), replacement income and the balance of a business's accounts: the
+   * Erwerbseinkommen (StV § 13).
+   */
   earned: number;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
+  business?: BusinessFigures;
   /** Professional costs, main job and side job. */
   professional: number;
   pillar3a: number;
@@ -311,6 +323,8 @@ function personItems(
   const side = (p.employments ?? []).filter((e) => e.side);
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (110 to 115; ./business.ts).
+  const business = businessOf(LU_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
@@ -564,6 +578,7 @@ function personItems(
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -605,9 +620,12 @@ function personItems(
     }
   }
 
+  const earned = mainSalary.net + sideSalary.net + replacement.value + (business?.earned ?? 0);
   return {
     id: p.id,
-    earned: mainSalary.net + sideSalary.net + replacement.value,
+    earned,
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     professional,
     pillar3a,
     buyInDirect,
@@ -643,7 +661,6 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
     throw new LuInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (people.some((p) => p.pillar3aCatchUp && p.pillar3aCatchUp.value > 0)) {
     notes.add(notes.unsupported, NOTE.catchUp);
   }
@@ -687,6 +704,13 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
+  // Self-employment (./business.ts): its lines, which the federal tax takes from the return.
+  const own_ = businessLines(
+    figures.map((f) => f.business),
+    LU_BUSINESS,
+    item,
+  );
+  items.splice(0, items.length, ...joinItems([...items, ...own_.icc]));
 
   // Accounts and securities (Wertschriftenverzeichnis): gross income (WV 4), the costs of keeping
   // them (WV 6) and their value (400); a minor child's too.
@@ -1064,8 +1088,8 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
   // Own care (353) and childcare by others (360) of each child under 14 living with you.
   {
     const careWorking = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     const trOwn = new Trace();
     const trThird = new Trace();
     let ownTotal = 0;
@@ -1187,7 +1211,20 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
     const tr = new Trace().from(home.value).src(...home.value.sources);
     wealthItems.push(item('420', 'household', tr, home.value.amount, home.value.how));
   }
+  for (const f of figures) {
+    const part = f.business?.assets;
+    if (!part) continue;
+    const code = LU_BUSINESS_WEALTH.assets[f.id];
+    wealthItems.push(item(code, f.id, part.trace, part.amount, part.how));
+  }
+  // The debts (462): the private ones and those of the businesses, one amount.
   asset('462', [hh.debts], -1);
+  const businessDebts = addParts(figures.map((f) => f.business?.debts));
+  if (businessDebts) {
+    const { trace, amount, how } = businessDebts;
+    const all = [...wealthItems, item(LU_BUSINESS_WEALTH.debts, 'household', trace, amount, how)];
+    wealthItems.splice(0, wealthItems.length, ...joinItems(all));
+  }
   {
     const tr = new Trace();
     const wf = tr.p(A.wealthFree);
@@ -1261,6 +1298,14 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
     notes.add(notes.unverified, NOTE.trainingCouple);
   }
 
+  // The losses of earlier years by tax: the return has one line for both (290).
+  const lossesOf = (tax: 'icc' | 'ifd') =>
+    addParts(figures.map((f) => f.business?.parts(tax).losses));
+  const losses = { icc: lossesOf('icc'), ifd: lossesOf('ifd') };
+  if ((losses.icc?.amount ?? 0) !== (losses.ifd?.amount ?? 0)) {
+    notes.add(notes.assumptions, NOTE.lossesDiffer);
+  }
+
   const allLines: Line[] = [...items, ...wealthItems];
   const base = {
     canton: 'LU' as const,
@@ -1312,6 +1357,7 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
       ...(run ? { run } : {}),
       couple,
       icc,
+      losses,
       ...federalChildren(input, children, couple),
       persons: people.map((p) => {
         const id = p.id;
@@ -1322,6 +1368,7 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
         const C = PERSON_CODES;
         return {
           input: p,
+          business: figures.find((f) => f.id === id)?.business,
           earnings: mine([C.salary, C.side, C.replacement]),
           costs: mine([
             C.commute,

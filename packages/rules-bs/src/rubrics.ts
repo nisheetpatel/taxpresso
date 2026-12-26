@@ -49,6 +49,34 @@ export const RUBRICS = {
     2,
     20,
   ),
+  '150': r(
+    'Selbständiger Haupterwerb, Person 1',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    2,
+    21,
+  ),
+  '155': r(
+    'Selbständiger Haupterwerb, Person 2',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    2,
+    21,
+  ),
+  '160': r(
+    'Selbständiger Nebenerwerb, Person 1',
+    'Self-employment beside a job, person 1',
+    'Activité indépendante accessoire, personne 1',
+    2,
+    21,
+  ),
+  '165': r(
+    'Selbständiger Nebenerwerb, Person 2',
+    'Self-employment beside a job, person 2',
+    'Activité indépendante accessoire, personne 2',
+    2,
+    21,
+  ),
   '200': r(
     'AHV-/IV-Renten, Person 1',
     'AHV/IV pensions, person 1',
@@ -208,6 +236,13 @@ export const RUBRICS = {
     3,
     35,
   ),
+  '650': r(
+    'Verrechenbare Geschäftsverluste der Vorjahre',
+    'Business losses of earlier years',
+    'Pertes commerciales des années précédentes',
+    3,
+    35,
+  ),
   '652': r(
     'Selbstgetragene Aus- und Weiterbildungskosten Person 1',
     'Professional training, person 1',
@@ -290,7 +325,9 @@ export const WEALTH_RUBRICS = {
     4,
     41,
   ),
+  '840': r('Aktiven gemäss Bilanz', 'Business assets', 'Actifs commerciaux', 4, 42),
   '870': r('Privatschulden', 'Private debts', 'Dettes privées', 4, 42),
+  '872': r('Geschäftsschulden', 'Business debts', 'Dettes commerciales', 4, 42),
   '890': r(
     'Freibetrag für Ehegatten und für alleinerziehende Personen',
     'Wealth allowance for spouses and single parents',
@@ -329,6 +366,8 @@ export function wealthRubric(code: string): Rubric | undefined {
 export const PERSON_CODES = {
   main: { p1: '100', p2: '105' },
   side: { p1: '110', p2: '115' },
+  business: { p1: '150', p2: '155' },
+  sideBusiness: { p1: '160', p2: '165' },
   avs: { p1: '200', p2: '205' },
   occupational: { p1: '220', p2: '225' },
   otherPension: { p1: '240', p2: '245' },
@@ -370,6 +409,10 @@ export const INCOME = new Set<string>([
   '105',
   '110',
   '115',
+  '150',
+  '155',
+  '160',
+  '165',
   '200',
   '205',
   '220',
@@ -398,6 +441,7 @@ export const DEDUCTIONS = new Set<string>([
   '630',
   '631',
   '632',
+  '650',
   '652',
   '657',
   '660',
@@ -409,6 +453,6 @@ export const INCOME_BASED = new Set<string>(['725', '732']);
 /** Social deductions, from 739 to the taxable income (799). */
 export const SOCIAL = new Set<string>(['750', '760', '765', '767', '770']);
 /** Wealth: assets (869), debts (889), allowances (899). */
-export const ASSETS = new Set<string>(['800', '815', '821', '835']);
-export const DEBTS = new Set<string>(['870']);
+export const ASSETS = new Set<string>(['800', '815', '821', '835', '840']);
+export const DEBTS = new Set<string>(['870', '872']);
 export const ALLOWANCES = new Set<string>(['890', '891', '892']);

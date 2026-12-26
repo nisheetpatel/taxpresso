@@ -554,13 +554,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (activité indépendante, codes 180 to 190)',
-            fr: 'L’activité indépendante (codes 180 à 190)',
-            de: 'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 180 bis 190)',
-            it: 'L’attività indipendente (activité indépendante, codici da 180 a 190)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # vd-2025-guide p. 17 (code 100: each salary certificate, annex 03 Relevé des certificats de
   # salaire) and p. 15 (the certificates of all employers are a required document).
@@ -1263,6 +1257,42 @@ questions:
         de: 'Waadtländer Wegleitung zu Liegenschaften 2025, S. 6: Schuldzinsen, auf Französisch'
         it: 'Guida vodese sugli immobili 2025, p. 6: interessi passivi, in francese'
 
+  # One sole proprietorship: vd-2025-guide p. 24; the losses of earlier years: vd-2025-guide-independants p. 26
+  - use: business_form
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf#page=24'
+      label:
+        en: 'Vaud tax guide 2025, p. 24: self-employment, in French'
+        fr: 'Instructions générales 2025, p. 24 : Activité indépendante'
+        de: 'Wegleitung Waadt 2025, S. 24: Selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Vaud 2025, p. 24: attività indipendente, in francese'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf#page=26'
+      label:
+        en: 'Vaud’s guide for the self-employed 2025, p. 26: losses of earlier years, in French'
+        fr: 'Instructions pour les indépendants 2025, p. 26 : Pertes des années antérieures'
+        de: 'Waadtländer Wegleitung für Selbständige 2025, S. 26: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida vodese per gli indipendenti 2025, p. 26: perdite degli anni precedenti, in francese'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf#page=26'
+      label:
+        en: 'Vaud’s guide for the self-employed 2025, p. 26: losses of earlier years, in French'
+        fr: 'Instructions pour les indépendants 2025, p. 26 : Pertes des années antérieures'
+        de: 'Waadtländer Wegleitung für Selbständige 2025, S. 26: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida vodese per gli indipendenti 2025, p. 26: perdite degli anni precedenti, in francese'
+
+  - use: business_losses_ifd
+
   # The housing deduction (déduction sociale pour le logement, code 660): the net rent without
   # charges of the main home, above 20% of the net income (code 650), with a limit; the form asks
   # the "Loyer annuel net" next to code 660 (vd-2025-guide p. 44; vd-2025-form-21010 p. 2, form page
@@ -1489,6 +1519,26 @@ requirements:
         de: 'Waadtländer Wegleitung zu Liegenschaften 2025, S. 6: Schuldzinsen, auf Französisch'
         it: 'Guida vodese sugli immobili 2025, p. 6: interessi passivi, in francese'
     source: 'vd-2025-guide-propriete-immobiliere p. 6; vd-2025-guide p. 41 and 42'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf#page=7'
+      label:
+        en: 'Vaud’s guide for the self-employed 2025, p. 7: self-employment, in French'
+        fr: 'Instructions pour les indépendants 2025, p. 7 : Activité indépendante'
+        de: 'Waadtländer Wegleitung für Selbständige 2025, S. 7: Selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida vodese per gli indipendenti 2025, p. 7: attività indipendente, in francese'
+    source: 'vd-2025-guide-independants p. 7'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf#page=19'
+      label:
+        en: 'Vaud’s guide for the self-employed 2025, p. 19: your own AVS contributions, in French'
+        fr: 'Instructions pour les indépendants 2025, p. 19 : Vos propres cotisations AVS'
+        de: 'Waadtländer Wegleitung für Selbständige 2025, S. 19: Eigene AHV-Beiträge, auf Französisch'
+        it: 'Guida vodese per gli indipendenti 2025, p. 19: i tuoi contributi AVS, in francese'
+    source: 'vd-2025-guide-independants p. 19'
 
   - use: alimony
     learnMore:

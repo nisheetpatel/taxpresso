@@ -15,6 +15,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor } from './communes.js';
+import { ZH_BUSINESS_KEYS } from './business.js';
 import { ZH_HOME_KEYS } from './home.js';
 import { zhParamsFor } from './params.js';
 
@@ -190,5 +191,6 @@ export function zurichKeys(taxYear: number): KeyRegistry {
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
     ...ZH_HOME_KEYS,
+    ...ZH_BUSINESS_KEYS,
   };
 }

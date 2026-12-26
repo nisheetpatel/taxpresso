@@ -81,7 +81,10 @@ describe('the Fribourg form map', () => {
     expect(at('4.110')[0]!.role).toBe('computed');
     expect(at('7.910')[0]!).toMatchObject({ columns: ['icc', 'wealth'], role: 'total' });
     expect(at('A01-F')[0]!.columns).toEqual(['wealth']);
-    expect(at('1.210')[0]!.supported).toBe(false);
+    expect(at('1.310')[0]!.supported).toBe(false);
+    for (const code of ['1.130', '1.210', '1.220', '3.570', '4.220']) {
+      expect(at(code)[0]!.supported, code).toBe(true);
+    }
     expect(at('3.310')[0]!).toMatchObject({ columns: ['icc', 'wealth'], role: 'report' });
     expect(at('3.320')[0]!.supported).toBe(false);
     expect(at('6.120')[0]!.supported).toBe(false);

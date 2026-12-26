@@ -203,6 +203,12 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.belex.sites.be.ch/api/de/versions/2017/pdf_file',
     pdf: true,
   },
+  'be-na-law-taxinfo-verlustvortrag': {
+    title:
+      'TaxInfo: Verlustvortrag bei Selbstständigerwerbenden (Einzelfirmen, Personengesellschaften)',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/15206cf1-0b48-4976-a7c6-bd9670aee25f',
+    pdf: false,
+  },
   'be-na-law-vubv': {
     title:
       'Verordnung über die Unterhalts-, Betriebs- und Verwaltungskosten von Grundstücken (VUBV, BSG 661.312.51)',

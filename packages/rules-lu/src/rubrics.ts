@@ -36,6 +36,30 @@ export const RUBRICS = {
   ),
   '104': r('Nebenerwerb Person 1', 'Side job, person 1', 'Activité accessoire, personne 1', 15),
   '105': r('Nebenerwerb Person 2', 'Side job, person 2', 'Activité accessoire, personne 2', 15),
+  '110': r(
+    'Selbständige Erwerbstätigkeit, Haupterwerb Person 1',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    15,
+  ),
+  '111': r(
+    'Selbständige Erwerbstätigkeit, Haupterwerb Person 2',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    15,
+  ),
+  '114': r(
+    'Selbständige Erwerbstätigkeit, Nebenerwerb Person 1',
+    'Self-employment beside a job, person 1',
+    'Activité indépendante accessoire, personne 1',
+    15,
+  ),
+  '115': r(
+    'Selbständige Erwerbstätigkeit, Nebenerwerb Person 2',
+    'Self-employment beside a job, person 2',
+    'Activité indépendante accessoire, personne 2',
+    15,
+  ),
   '130': r('AHV- / IV-Renten Person 1', 'AHV/IV pension, person 1', 'Rente AVS/AI, personne 1', 15),
   '131': r('AHV- / IV-Renten Person 2', 'AHV/IV pension, person 2', 'Rente AVS/AI, personne 2', 15),
   '132': r(
@@ -62,6 +86,12 @@ export const RUBRICS = {
     'Erwerbsausfallentschädigungen Person 2',
     'Daily allowances and unemployment benefits, person 2',
     'Indemnités journalières et de chômage, personne 2',
+    15,
+  ),
+  '145': r(
+    'Von Ausgleichskassen direkt ausbezahlte Zulagen',
+    'Family allowances paid by the fund',
+    'Allocations familiales versées par la caisse',
     15,
   ),
   WV4: r(
@@ -215,6 +245,12 @@ export const RUBRICS = {
     'Rachat de prévoyance versé, personne 2',
     17,
   ),
+  '290': r(
+    'Verrechenbare Geschäftsverluste',
+    'Business losses of earlier years',
+    'Pertes commerciales des années précédentes',
+    17,
+  ),
   // Additional deductions (Zusätzliche Abzüge, p. 17).
   '320': r(
     'Krankheits-, Unfall- und behinderungsbedingte Kosten',
@@ -276,6 +312,18 @@ export const WEALTH_RUBRICS = {
   '412': r('Motorfahrzeuge', 'Vehicles', 'Véhicules', 19),
   '416': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 19),
   '420': r('Liegenschaften', 'Your home', 'Votre logement', 19),
+  '430': r(
+    'Bewegliches Betriebsvermögen Person 1',
+    'Business assets, person 1',
+    'Actifs commerciaux, personne 1',
+    19,
+  ),
+  '431': r(
+    'Bewegliches Betriebsvermögen Person 2',
+    'Business assets, person 2',
+    'Actifs commerciaux, personne 2',
+    19,
+  ),
   '462': r('Schulden', 'Debts', 'Dettes', 19),
   '472': r(
     'Steuerfreie Beträge für Verheiratete / eingetragene Partner',
@@ -332,6 +380,16 @@ export const FEDERAL_RUBRICS = {
     'Cantonal insurance deduction added back',
     'Déduction d’assurance cantonale rajoutée',
   ),
+  // Not on the sheet: the losses of earlier years, where what is left differs between the two taxes.
+  EV: {
+    label: {
+      en: 'Earlier business losses, the difference between the two taxes (Geschäftsverluste der Vorjahre)',
+      fr: 'Pertes commerciales antérieures, écart entre les deux impôts (Geschäftsverluste der Vorjahre)',
+      it: 'Perdite commerciali precedenti, differenza tra le due imposte (Geschäftsverluste der Vorjahre)',
+      de: 'Geschäftsverluste der Vorjahre, Differenz zur Staatssteuer',
+    },
+    source: 'ch-na-law-lifd p. 23 (art. 31 al. 1)',
+  },
   E7: e('Zwischentotal (7)', 'Subtotal', 'Sous-total'),
   E8: e(
     'Abzug für Fahrkosten zwischen Wohn- und Arbeitsstätte; Ziffer 2 (8)',
@@ -406,6 +464,10 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '101',
   '104',
   '105',
+  '110',
+  '111',
+  '114',
+  '115',
   '130',
   '131',
   '132',
@@ -414,6 +476,7 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '137',
   '140',
   '141',
+  '145',
   'WV4',
   'WV6',
   '160',
@@ -440,6 +503,7 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '270',
   '280',
   '282',
+  '290',
   '320',
   '324',
   '325',
@@ -455,6 +519,8 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '412',
   '416',
   '420',
+  '430',
+  '431',
   '462',
   '472',
   '473',
@@ -468,6 +534,10 @@ export const INCOME = set([
   '101',
   '104',
   '105',
+  '110',
+  '111',
+  '114',
+  '115',
   '130',
   '131',
   '132',
@@ -476,6 +546,7 @@ export const INCOME = set([
   '137',
   '140',
   '141',
+  '145',
   'WV4',
   'WV6',
   '160',
@@ -505,12 +576,13 @@ export const DEDUCTIONS = set([
   '270',
   '280',
   '282',
+  '290',
 ]);
 /** Zusätzliche Abzüge, from the Nettoeinkommen (310) to the Reineinkommen (330). */
 export const ADDITIONAL = set(['320', '324', '325', '326']);
 /** Sozialabzüge, from the Reineinkommen (330) to the taxable income (380). */
 export const SOCIAL = set(['340', '350', '352', '353', '360']);
-export const ASSETS = set(['400', '404', '410', '412', '416', '420']);
+export const ASSETS = set(['400', '404', '410', '412', '416', '420', '430', '431']);
 export const DEBTS = set(['462']);
 export const WEALTH_FREE = set(['472', '473', '474']);
 

@@ -59,12 +59,6 @@ export const NOTE = {
     it: 'Attività di entrambi i coniugi (Zweiverdienerabzug, 17): uno di voi ha indennità (disoccupazione o perdita di guadagno) ma nessun salario. La legge parla di reddito da attività lucrativa (Erwerbseinkommen); Taxpresso conta tali indennità come reddito da attività lucrativa.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbständige Erwerbstätigkeit, 2.1 and 2.2) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbständige Erwerbstätigkeit, 2.1 et 2.2) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (2.1 und 2.2) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbständige Erwerbstätigkeit, 2.1 e 2.2) non è ancora supportata: l’imposta non è calcolata.',
-  },
   childSupport: {
     en: 'Joint custody with a parent you are not taxed with: whether you receive or pay child support (Unterhaltsbeiträge) decides who gets the child deduction (Kinderabzug). Answer the question on child support.',
     fr: `Autorité parentale conjointe avec un parent avec qui vous n’êtes pas taxé${NB}: recevoir ou verser une contribution d’entretien (Unterhaltsbeiträge) décide qui a la déduction pour enfant (Kinderabzug). Répondez à la question sur la contribution d’entretien.`,

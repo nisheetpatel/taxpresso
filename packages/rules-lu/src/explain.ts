@@ -46,13 +46,13 @@ export const NOTE = {
     de: 'Berufliche Ausbildung: Das Gesetz begrenzt den Abzug auf CHF 13,000 (StG § 40 Abs. 1 lit. m), und das Formular hat für jeden Ehegatten eine Zeile (Ziffer 248 und 249); Taxpresso wendet die Grenze auf jeden von euch an.',
     it: 'Formazione professionale: la legge la limita a CHF 13,000 (StG § 40 cpv. 1 lett. m) e il modulo ha una riga per ciascun coniuge (Ziffer 248 e 249); Taxpresso applica il limite a ognuno di voi.',
   },
-  // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbständige Erwerbstätigkeit, Ziffer 110 to 119) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbständige Erwerbstätigkeit, Ziffer 110 à 119) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (Ziffer 110 bis 119) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbständige Erwerbstätigkeit, Ziffer da 110 a 119) non è ancora supportata: l’imposta non è calcolata.',
+  lossesDiffer: {
+    en: 'Your losses of earlier years differ between the two taxes. The return has one line for both taxes (290), and it takes the canton’s. The federal sheet (Ergänzungsblatt) has no line for the difference: Taxpresso counts it in the federal tax, and you tell the tax office about it.',
+    fr: `Vos pertes des années précédentes diffèrent entre les deux impôts. La déclaration a une seule ligne pour les deux (290), qui prend celles du canton. La feuille fédérale (Ergänzungsblatt) n’a pas de ligne pour l’écart${NB}: Taxpresso en tient compte dans l’impôt fédéral, et vous le signalez à l’administration fiscale.`,
+    de: 'Deine früheren Verluste sind in den beiden Steuern verschieden hoch. Die Steuererklärung hat für beide Steuern eine einzige Zeile (290), und dort steht der Betrag für den Kanton. Das Ergänzungsblatt für die Bundessteuer hat keine Zeile für den Unterschied: Taxpresso zählt ihn bei der Bundessteuer, und du meldest ihn dem Steueramt.',
+    it: 'Le tue perdite precedenti sono diverse nelle due imposte. La dichiarazione ha una sola riga per entrambe (290), che riprende quelle del Cantone. Il foglio federale (Ergänzungsblatt) non ha una riga per la differenza: Taxpresso ne tiene conto nell’imposta federale, e tu la segnali all’ufficio di tassazione.',
   },
+  // Why the tax is not computed (unsupported).
   catchUp: {
     en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) was given, and no Lucerne document Taxpresso has says how it is deducted: the tax is not computed. Your commune’s tax office (Gemeindesteueramt) can tell you.',
     fr: `Un rachat dans le pilier 3a (Einkauf in die Säule 3a) est indiqué, et aucun document lucernois dont dispose Taxpresso ne dit comment il se déduit${NB}: l’impôt n’est pas calculé. Le service des impôts de votre commune (Gemeindesteueramt) peut vous renseigner.`,

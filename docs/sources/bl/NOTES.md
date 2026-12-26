@@ -205,3 +205,11 @@ The rules common to all cantons are in ch/NOTES.md. Basel-Landschaft's own ("pri
 - The tariffs contain the fire service levy (Feuerwehrersatzabgabe, PDF p. 21, 5.3), which the ordinary calculation leaves out: said on the card.
 - Review of 26 December 2026: the limits for wealth (bl-2026-wegleitung p. 45) are on the net wealth after debts, and the question now says so. The guide names real estate and orphans' and widows' pensions among the other income (bl-2026-source-tax-wegleitung-tarife PDF p. 10), and so does the question.
 - OPEN: whether a property abroad counts here. The guide says "real estate" without saying where; Taxpresso says it may be compulsory and sends the person to the tax office.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: the federal questionnaires 15 and 15a (ch-2026-form-selbstaendige-kaufmaennisch-15, ch-2026-form-selbstaendige-vereinfacht-15a). The canton's own pages refuse scripted downloads.
+- Income: 150 (155 for the spouse) main occupation, 160 and 165 side occupation (bl-2025-wegleitung p. 13 to 15; bl-2026-steuererklaerung-form p. 2). Family allowances booked in the accounts are taken out (154, 159) and go to 380 (p. 13). The own AHV contributions are usually booked in the accounts; if not, they are declared apart (bl-na-steuerbuch p. 187, 29 Nr. 16).
+- Losses of the seven previous business years: line 670, "Übrige Abzüge" (bl-2025-wegleitung p. 34; StG § 89, bl-na-steuergesetz-331).
+- Wealth: 860 to 869 the business assets (p. 41), 892 the business debts (bl-2026-steuererklaerung-form p. 4).
+- Pillar 3a without a pension fund: 20 % of the earned income, 36,288 for 2025, none with a loss (p. 30 and 31).

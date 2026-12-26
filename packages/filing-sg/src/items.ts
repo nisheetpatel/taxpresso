@@ -99,13 +99,16 @@ const sourceOf = (l: Line) => ({
   rule: l.sources.join('; '),
 });
 
+/** What a business's loss can take below zero: its sign is typed. */
+const SIGNED = new Set(['112', '114']);
+
 /** A line as typed: a deduction, a debt or a tax-free amount without its sign. */
 function one(code: string, person: Owner, l: Line, wealth = false): FormItem {
   return {
     code,
     person,
     ...(wealth ? { column: 'wealth' as const } : {}),
-    amount: Math.abs(l.amount),
+    amount: SIGNED.has(code) ? l.amount : Math.abs(l.amount),
     status: statusOf(l),
     source: sourceOf(l),
   };
@@ -219,6 +222,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'lpp.buyin': ['218', '219'],
   'replacement.amount': ['134', '136'],
   'health.premiums': '600',
+  'avs.contributions_year': ['112', '114'],
+  'avs.contributions_earlier': ['112', '114'],
+  'avs.family_allowances': '142',
   'debt.interest': '500',
   'debt.balance': '504',
   'childcare.costs': '258',

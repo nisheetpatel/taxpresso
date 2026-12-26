@@ -42,8 +42,10 @@ const ZG_URLS = urls('../../../docs/sources/zg/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
 const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** A business's shared questions on the federal law (data/ch/2026/self-employment.yaml). */
+const BUSINESS = ['business_year', 'business_place', 'business_special', 'business_losses_ifd'];
 /** The questions every canton shares with a federal page. */
-const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX, ...BUSINESS]);
 const GUIDE =
   'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf';
 
@@ -89,8 +91,10 @@ describe('Zug questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of form K', () => {
     const file = zgQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -201,6 +205,11 @@ describe('Zug questionnaire 2026', () => {
     }
     // Every document cites the Zug guide, by the page of the PDF.
     for (const r of file.requirements) {
+      // The own AVS contributions and the accounts: the form for simple records (no guide page).
+      if (/^(business_|avs_)/.test(r.id)) {
+        expect(r.source, r.id).toBe('zg-na-form-einfache-aufstellung-selbstaendige p. 1');
+        continue;
+      }
       expect(r.source, r.id).toMatch(/^zg-2025-guide-wegleitung p\. \d+(, p\. \d+)*$/);
     }
     // Informal German: no "Sie" addressed to the user in Taxpresso's text.
@@ -362,8 +371,10 @@ describe('Zug questionnaire 2026', () => {
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Die selbständige Erwerbstätigkeit (115 und 116)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/eTax\.zug/);
     // A move from another canton is supported: Zug taxes the whole year.

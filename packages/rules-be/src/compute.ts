@@ -5,8 +5,13 @@
 // stages, with the same names, as packages/rules-zh/src/compute.ts.
 import {
   answered,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
   chf,
+  federalLines,
   homeLimits,
+  joinItems,
   ownHome,
   pillar3a as federalPillar3a,
   PART_YEAR_MAXIMUM_DAYS,
@@ -23,6 +28,7 @@ import {
 import { assess, BeInputError, BeUnsupported, communeOf, communeRef } from './assess.js';
 import type { Confession } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { BE_BUSINESS } from './business.js';
 import { BE_HOME } from './home.js';
 import { sharedChildren, tariffRule } from './law.js';
 import { federalReturn, type FederalChild } from './ifd.js';
@@ -250,8 +256,14 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries (main and side) and replacement income: the Erwerbseinkommen. */
+  /**
+   * Net salaries (main and side), replacement income and the business's result after the owner's own
+   * contributions (a loss is below zero): the Erwerbseinkommen.
+   */
   earned: number;
+  /** Works: earns, or runs a business, also in a year of loss. */
+  works: boolean;
+  business?: BusinessFigures;
   /** Professional costs, main job and side job. */
   professional: number;
   pillar3a: number;
@@ -263,6 +275,7 @@ interface PersonFigures {
 
 function personItems(P: BeYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
   const A = P.amounts;
+  const business = businessOf(BE_BUSINESS, p, P.taxYear);
   const main = (p.employments ?? []).filter((e) => !e.side);
   const side = (p.employments ?? []).filter((e) => e.side);
   if (side.length && !main.length) {
@@ -497,6 +510,7 @@ function personItems(P: BeYearParams, p: PersonInput, items: Item[], notes: Note
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -542,9 +556,20 @@ function personItems(P: BeYearParams, p: PersonInput, items: Item[], notes: Note
     }
   }
 
+  const earned =
+    mainSalary.net +
+    sideSalary.net +
+    unemployment +
+    replacement +
+    (business?.earned ?? 0) +
+    // Declared with the daily allowances so that they count for the Zweiverdienerabzug
+    // (be-2025-wegleitung-np-de p. 115).
+    (business?.allowances?.amount ?? 0);
   return {
     id: p.id,
-    earned: mainSalary.net + sideSalary.net + unemployment + replacement,
+    earned,
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     professional,
     pillar3a,
     buyInSalary: mainSalary.buyIn + sideSalary.buyIn,
@@ -602,7 +627,6 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
       'Political party payments: give them per person or for the household, not both.',
     );
   }
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (!couple && input.ownHousehold === undefined) notes.add(notes.unsupported, NOTE.ownHousehold);
   const confession = input.church ? householdConfession(input, couple, notes) : undefined;
   notes.add(notes.notCounted, NOTE.fireLevy);
@@ -644,6 +668,13 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes));
+  // Self-employment (Formular 9): its lines in both taxes (./business.ts).
+  const own = businessLines(
+    figures.map((f) => f.business),
+    BE_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
 
   // Accounts and securities (form 3): income (line 31) and value (line 32); a minor child's too.
   const incomeTr = new Trace();
@@ -858,8 +889,8 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
     notes.add(notes.notCounted, NOTE.childcareAge);
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) {
       notes.add(notes.notCounted, NOTE.childcareWork);
     } else {
@@ -1135,8 +1166,16 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
     const tr = new Trace().from(home.value).src(...home.value.sources);
     wealthItems.push(item('7.0', 'household', tr, home.value.amount, home.value.how));
   }
+  // The equity of each business (Formular 9), below zero when it owes more than it owns.
+  let businessWealth = 0;
+  for (const f of figures) {
+    const equity = f.business?.equity;
+    if (!equity) continue;
+    businessWealth += equity.amount;
+    wealthItems.push(item('9-eigenkapital', f.id, equity.trace, equity.amount, equity.how));
+  }
   const debts = asset('4.3-schulden', [hh.debts], -1);
-  const reinvermoegen = movableValue + otherAssets + insuranceValue - debts;
+  const reinvermoegen = movableValue + otherAssets + insuranceValue + businessWealth - debts;
   if (couple || counted.length) {
     const tr = new Trace();
     const wd = tr.p(A.wealthDeductions);
@@ -1225,6 +1264,8 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
     }
   }
 
+  const federalItems = joinItems(federalLines(items, own));
+  items.splice(0, items.length, ...joinItems(items));
   const cantonalLines: Line[] = [...items, ...wealthItems];
   const summary = (lines: readonly Line[], needsOk: readonly Line[]) => ({
     estimates: lines.some((l) => l.estimates?.includes('input-estimate'))
@@ -1261,6 +1302,7 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
   const order = Object.keys(RUBRICS);
   const byForm = (x: Item, y: Item) => order.indexOf(x.code) - order.indexOf(y.code);
   items.sort(byForm);
+  federalItems.sort(byForm);
   wealthItems.sort(byForm);
   // What was declared on the form where a cap, a minimum or a threshold changed it.
   for (const [n, it] of items.entries()) {
@@ -1311,6 +1353,7 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.wealthCap) {
       unverified.push(NOTE.wealthCapRounding);
+      if (businessWealth > 0) notes.add(notes.floor, NOTE.wealthCapBusiness);
       if (run) unverified.push(PART_YEAR_MAXIMUM_DAYS);
       if (icc.taxes.church) notes.add(notes.assumptions, NOTE.wealthCapChurch);
     }
@@ -1339,7 +1382,7 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
         ...(run ? { run } : {}),
         couple,
         incomeItems: [
-          ...items.filter((i) => INCOME.has(i.code) && !HOME.has(i.code)),
+          ...federalItems.filter((i) => INCOME.has(i.code) && !HOME.has(i.code)),
           ...(home ? homeItems(home, 'ifd') : []),
         ],
         inFull: items.filter((i) => IN_FULL.has(i.code)),
@@ -1357,6 +1400,7 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
         salaries: items.filter(
           (i) => i.person === p.id && (i.code === '2.21-haupt' || i.code === '2.21-neben'),
         ),
+        business: figures.find((f) => f.id === p.id)?.business,
       })),
     );
     const ifd = federal.ifd;

@@ -31,22 +31,23 @@ export interface IncomeKnown {
   none: boolean;
 }
 
-/** What has a figure to give: alimony has none yet, and a business has one in Geneva only. */
-const hasFigure = (source: unknown, geneva: boolean) =>
+/** What has a figure to give: alimony has none yet, a business where the canton's rules read one. */
+const hasFigure = (source: unknown, business: boolean) =>
   source === 'salary' ||
   source === 'pension' ||
   source === 'replacement_income' ||
-  (geneva && source === 'self_employment');
+  (business && source === 'self_employment');
 
 export function incomeKnown(
   people: readonly string[],
   answers: ReadonlyMap<string, unknown>,
   facts: readonly Fact[],
-  geneva: boolean,
+  /** The canton's rules read a business (./cantons.ts, readsBusiness). */
+  business: boolean,
 ): IncomeKnown {
   const earning = people.filter((p): p is PersonId => {
     const sources = answers.get(`profile.income_sources|${p}`);
-    return Array.isArray(sources) && sources.some((s) => hasFigure(s, geneva));
+    return Array.isArray(sources) && sources.some((s) => hasFigure(s, business));
   });
   const unknown = earning.filter(
     (p) =>

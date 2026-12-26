@@ -69,8 +69,8 @@ const sourceOf = (l: Line) => ({
   rule: l.sources.join('; '),
 });
 
-/** The totals a home can take below zero: its upkeep above its rental value, its mortgage. */
-const SIGNED = new Set(['4.910', '6.910']);
+/** What a business's loss or a home (its upkeep, its mortgage) can take below zero. */
+const SIGNED = new Set(['1.210', '1.220', '4.910', '6.910']);
 
 /** One value, in its column. */
 function one(code: string, person: Item['person'], line: Line, column: FormColumn): FormItem {
@@ -155,6 +155,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'pension.amount': '3.110',
   'health.premiums': '4.110',
   'health.subsidy': '4.110',
+  'avs.contributions_year': '1.210',
+  'avs.contributions_earlier': '1.210',
+  'avs.family_allowances': '1.130',
   'debt.interest': '4.210',
   'debt.balance': '4.210',
   'property.rental_value': 'A04-R',

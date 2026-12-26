@@ -32,7 +32,7 @@ import { exportFolder, exportView } from './export.js';
 import { declarationCheckReady, declarationCheckView } from './reconcile.js';
 import { finalCheckView } from './final-check.js';
 import { WorkspaceError, type PlanKey, type Workspace } from './workspace.js';
-import { CANTONS } from './cantons.js';
+import { CANTONS, readsBusiness } from './cantons.js';
 import { TaxYears } from './years.js';
 import { citations, journey, pageOf } from './journey.js';
 import { documentStatus, pagesState, ROUGH_INCOME } from './pages.js';
@@ -151,16 +151,10 @@ const LineOwnerChange = z.object({
 });
 /** "Something else" last in the list of kinds. */
 const KIND_ORDER = [...DOCUMENT_KINDS.filter((k) => k !== 'other'), 'other' as const];
-/**
- * Kinds only Geneva reads so far: self-employment, the simple case, a property abroad and a property
- * let in Geneva (SPEC.md section 1).
- */
-const GENEVA_ONLY: ReadonlySet<string> = new Set([
-  'business_accounts',
-  'avs_contributions',
-  ...ABROAD_KINDS,
-  'property_rent_statement',
-]);
+/** The documents of a business, where the canton's rules read one: self-employment, the simple case. */
+const BUSINESS_KINDS: ReadonlySet<string> = new Set(['business_accounts', 'avs_contributions']);
+/** Kinds only Geneva reads so far: a property abroad and one let in Geneva (SPEC.md section 1). */
+const GENEVA_ONLY: ReadonlySet<string> = new Set([...ABROAD_KINDS, 'property_rent_statement']);
 
 /** Where a question's suggestion comes from: last year's declaration, its year and page, or the
  * user's own answer for the year before (Workspace.suggestFrom). */
@@ -290,6 +284,7 @@ export function dashboardState(
     kinds: KIND_ORDER.filter(
       (k) =>
         (canton.canton?.code === 'GE' || !GENEVA_ONLY.has(k)) &&
+        (!BUSINESS_KINDS.has(k) || readsBusiness(canton.canton)) &&
         (!ABROAD_KINDS.has(k) || ownsPropertyAbroad(ws)) &&
         (!PROPERTY_KINDS.has(k) || ownsProperty(ws)),
     ).map((k) => ({ value: k, label: say(KIND_LABELS[k], lang) })),

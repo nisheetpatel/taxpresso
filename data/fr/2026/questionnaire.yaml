@@ -1128,13 +1128,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (activité indépendante, codes 1.210 and 1.220)',
-            fr: 'L’activité indépendante (codes 1.210 et 1.220)',
-            de: 'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 1.210 und 1.220)',
-            it: 'L’attività indipendente (activité indépendante, codici 1.210 e 1.220)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # fr-2025-guide-instructions-generales p. 8 (1.110: proven by the salary certificate of each
   # employer).
@@ -1640,6 +1634,42 @@ questions:
         de: 'Wegleitung Freiburg 2025, S. 26: Schuldzinsen, auf Französisch'
         it: 'Guida fiscale di Friburgo 2025, p. 26: interessi passivi'
 
+  # One sole proprietorship: fr-2025-guide-instructions-generales p. 9; the losses of earlier years: fr-na-guide-annexe-05-independants p. 2
+  - use: business_form
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=9'
+      label:
+        en: 'Fribourg tax guide 2025, p. 9: self-employment, undefined'
+        fr: 'Instructions générales 2025, p. 9 : Activité indépendante'
+        de: 'Wegleitung Freiburg 2025, S. 9: Selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 9: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.fr.ch/document/448706#page=2'
+      label:
+        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, undefined'
+        fr: 'Instructions sur l’annexe 05, p. 2 : Pertes des années antérieures'
+        de: 'Freiburger Hinweise zum Anhang 05, S. 2: Verluste aus Vorjahren, auf Französisch'
+        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.fr.ch/document/448706#page=2'
+      label:
+        en: 'Fribourg’s notes on annex 05, p. 2: losses of earlier years, undefined'
+        fr: 'Instructions sur l’annexe 05, p. 2 : Pertes des années antérieures'
+        de: 'Freiburger Hinweise zum Anhang 05, S. 2: Verluste aus Vorjahren, auf Französisch'
+        it: 'Note di Friburgo sull’allegato 05, p. 2: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Fribourg guide for 2025. No attestation of health premiums:
 # Fribourg deducts a flat amount per insured person (p. 24), and the federal tax takes it (p. 48).
 requirements:
@@ -1807,6 +1837,26 @@ requirements:
         de: 'Wegleitung Freiburg 2025, S. 26: Schuldzinsen, auf Französisch'
         it: 'Guida fiscale di Friburgo 2025, p. 26: interessi passivi'
     source: 'fr-2025-guide-instructions-generales p. 26, p. 27'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.fr.ch/document/448706#page=1'
+      label:
+        en: 'Fribourg’s notes on annex 05, p. 1: self-employment, undefined'
+        fr: 'Instructions sur l’annexe 05, p. 1 : Activité indépendante'
+        de: 'Freiburger Hinweise zum Anhang 05, S. 1: Selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Note di Friburgo sull’allegato 05, p. 1: attività indipendente'
+    source: 'fr-na-guide-annexe-05-independants p. 1'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=9'
+      label:
+        en: 'Fribourg tax guide 2025, p. 9: your own AVS contributions, undefined'
+        fr: 'Instructions générales 2025, p. 9 : Vos propres cotisations AVS'
+        de: 'Wegleitung Freiburg 2025, S. 9: Eigene AHV-Beiträge, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 9: i tuoi contributi AVS'
+    source: 'fr-2025-guide-instructions-generales p. 9'
 
   - use: alimony
     learnMore:

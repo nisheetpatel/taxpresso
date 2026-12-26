@@ -3,7 +3,7 @@
 // 10.2, the totals are the engine's, 21.1 is laid out as the form prints it, and the canton's filing
 // side answers the generic views. Synthetic households only.
 import { buildCopyPanel, roundToFranc, type CopyRow } from '@taxpresso/filing-ge';
-import type { HouseholdInput } from '@taxpresso/rules-ch';
+import { BUSINESS_OUTSIDE, type HouseholdInput } from '@taxpresso/rules-ch';
 import { rules, type StGallenCantonal } from '@taxpresso/rules-sg';
 import { describe, expect, it } from 'vitest';
 import {
@@ -205,7 +205,10 @@ describe('the values to type on St. Gallen’s return', () => {
   it('gives nothing to type when the cantonal tax is not computed', () => {
     const r = rules.computeReturn({
       ...KELLER,
-      people: [{ ...KELLER.people[0]!, selfEmploymentProfit: chf(20_000) }, KELLER.people[1]!],
+      people: [
+        { ...KELLER.people[0]!, business: { refused: [BUSINESS_OUTSIDE.farm!] } },
+        KELLER.people[1]!,
+      ],
     });
     expect(r.icc).toBeNull();
     expect(stGallenFormItems(r)).toEqual([]);
@@ -293,5 +296,39 @@ describe('the home its owners live in, on Formular 7', () => {
     ]);
     expect(one('S3', '716').copy).toBe('6368');
     expect(stGallenLineOf('property.upkeep', 'household')).toBe('f7-kosten');
+  });
+});
+
+describe('a business (112, 114, 142, 222, 316 and 506)', () => {
+  const show = (business: object) =>
+    panel({
+      ...KELLER,
+      people: [
+        KELLER.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+    });
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const { built, one } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(one('S2', '114').copy).toBe('54000');
+    expect(one('S2', '142').copy).toBe('2760');
+    expect(one('S3', '222').copy).toBe('6000');
+    expect(one('S4', '316').copy).toBe('12000');
+    expect(one('S4', '506').copy).toBe('20000');
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const { one } = show({ turnover: chf(20_000) });
+    expect(one('S2', '114').copy).toBe('-11000');
+    expect(stGallenLineOf('avs.contributions_year', 'p2')).toBe('114');
+    expect(stGallenLineOf('avs.family_allowances', 'p1')).toBe('142');
   });
 });

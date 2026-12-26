@@ -781,5 +781,53 @@
     "priority": "core",
     "why_needed": "Every 2026 source-tax tariff of the canton, codes A, B, C and H with 0 to 9 children: what an estimate of the tax withheld is read from.",
     "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires; no church tax codes. Vaud works the tax out over the year (vd-2026-source-tax)."
+  },
+  {
+    "id": "vd-2025-guide-independants",
+    "canton": "VD",
+    "doc_type": "guide",
+    "title": "Instructions complémentaires concernant les contribuables exerçant une activité lucrative indépendante 2025 (21003)",
+    "tax_year": 2025,
+    "language": "fr",
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf",
+    "format": "pdf",
+    "publisher": "Direction générale de la fiscalité, canton de Vaud",
+    "published": "2026-01-07",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The Vaud guide for the self-employed: what the result is, the own AVS contributions, the losses of the seven previous business years (code 186), business wealth and debts.",
+    "notes": "33 pages. The date is that of the file."
+  },
+  {
+    "id": "vd-2025-form-questionnaire-independants-comptabilite",
+    "canton": "VD",
+    "doc_type": "form",
+    "title": "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante tenant une comptabilité selon l'usage commercial (21021-a)",
+    "tax_year": 2025,
+    "language": "fr",
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-a_Quest_gen_indep_avec_compta_2025.pdf",
+    "format": "pdf",
+    "publisher": "Direction générale de la fiscalité, canton de Vaud",
+    "published": "2025-12-10",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The questionnaire to attach to the return with commercial accounts.",
+    "notes": "3 pages. The date is that of the file."
+  },
+  {
+    "id": "vd-2025-form-questionnaire-independants-releves",
+    "canton": "VD",
+    "doc_type": "form",
+    "title": "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante ne tenant pas une comptabilité selon l'usage commercial (21021-b)",
+    "tax_year": 2025,
+    "language": "fr",
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-b_Quest_gen_indep_sans_compta_2025.pdf",
+    "format": "pdf",
+    "publisher": "Direction générale de la fiscalité, canton de Vaud",
+    "published": "2025-12-10",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The questionnaire to attach to the return with simple records.",
+    "notes": "4 pages. The date is that of the file."
   }
 ]

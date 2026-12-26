@@ -5,8 +5,14 @@
 // with the limits each rule applied), second stage in ./assess.ts (lines to taxes). The same two
 // stages, with the same names, as packages/rules-zh and packages/rules-be.
 import {
+  addParts,
   answered,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
   chf,
+  federalLines,
+  joinItems,
   pillar3a as federalPillar3a,
   roundFranc,
   shareFranc,
@@ -33,6 +39,7 @@ import {
 } from './assess.js';
 import { communeRate } from './communes.js';
 import { ESTIMATE_TEXT, NOTE, personalTaxNote } from './explain.js';
+import { VD_BUSINESS, VD_BUSINESS_WEALTH } from './business.js';
 import { annex07, VD_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import { familySituation, parts, personalTax, sharedChildren } from './law.js';
@@ -328,8 +335,14 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries (main and side job): the income of an activité lucrative. */
+  /**
+   * Net salaries (main and side job) and the business's result after the owner's own contributions
+   * (a loss is below zero): the income of an activité lucrative.
+   */
   earned: number;
+  /** Works: earns, or runs a business, also in a year of loss. */
+  works: boolean;
+  business?: BusinessFigures;
   /** Professional costs (140 to 165). */
   costs: number;
   /** Pension contributions deducted (310 to 340). */
@@ -338,6 +351,7 @@ interface PersonFigures {
 
 function personItems(P: VdYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
   const A = P.amounts;
+  const business = businessOf(VD_BUSINESS, p, P.taxYear);
   const main = (p.employments ?? []).filter((e) => !e.side);
   const side = (p.employments ?? []).filter((e) => e.side);
   const mainSalary = salary(main);
@@ -510,6 +524,7 @@ function personItems(P: VdYearParams, p: PersonInput, items: Item[], notes: Note
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -556,9 +571,12 @@ function personItems(P: VdYearParams, p: PersonInput, items: Item[], notes: Note
     }
   }
 
+  const earned = mainSalary.net + sideSalary.net + (business?.earned ?? 0);
   return {
     id: p.id,
-    earned: mainSalary.net + sideSalary.net,
+    earned,
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     costs,
     contributions,
   };
@@ -650,7 +668,6 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
     throw new VdInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (communeRate(commune, input.communePart) === 'part') {
     notes.add(notes.unsupported, NOTE.communePart);
   }
@@ -749,6 +766,13 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
       : undefined;
   };
   const figures = people.map((p) => personItems(P, p, items, notes));
+  // Self-employment (180 to 186): its lines in both taxes (./business.ts).
+  const own = businessLines(
+    figures.map((f) => f.business),
+    VD_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
 
   // Both spouses work (235): from the lower income, at most that income after its costs (140 to
   // 165) and pension contributions (310 to 340).
@@ -991,8 +1015,8 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
     notes.add(notes.notCounted, NOTE.childcareAge);
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) notes.add(notes.notCounted, NOTE.childcareWork);
     else {
       const tr = new Trace();
@@ -1350,6 +1374,16 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
     );
   }
   asset('610', [hh.debts], -1);
+  // The assets and the debts of the household's businesses (465, 615).
+  for (const [code, part] of [
+    [VD_BUSINESS_WEALTH.assets, addParts(figures.map((f) => f.business?.assets))],
+    [VD_BUSINESS_WEALTH.debts, addParts(figures.map((f) => f.business?.debts))],
+  ] as const) {
+    if (part) wealthItems.push(wealthItem(code, part.trace, part.amount, part.how));
+  }
+
+  const federalItems = joinItems(federalLines(items, own));
+  items.splice(0, items.length, ...joinItems(items));
 
   const cantonalLines: Line[] = [...items, ...wealthItems];
   const summary = (lines: readonly Line[], needsOk: readonly Line[]) => ({
@@ -1387,6 +1421,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
   const order = Object.keys(RUBRICS).sort();
   const byForm = (x: Item, y: Item) => order.indexOf(x.code) - order.indexOf(y.code);
   items.sort(byForm);
+  federalItems.sort(byForm);
   const wealthOrder = Object.keys(WEALTH_RUBRICS).sort();
   wealthItems.sort((x, y) => wealthOrder.indexOf(x.code) - wealthOrder.indexOf(y.code));
   const annex = input.home && annex07(input.home, input.taxYear, input.commune);
@@ -1426,7 +1461,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
         ...(run ? { run } : {}),
         couple,
         incomeItems: [
-          ...items.filter((i) => INCOME.has(i.code) && i.code !== '500'),
+          ...federalItems.filter((i) => INCOME.has(i.code) && i.code !== '500'),
           ...(home ? homeItems(home, 'ifd').filter((i) => i.code === '500') : []),
         ],
         inFull: [
@@ -1445,6 +1480,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
       people.map((p) => ({
         input: p,
         salaries: items.filter((i) => i.person === p.id && (i.code === '100' || i.code === '105')),
+        business: figures.find((f) => f.id === p.id)?.business,
       })),
     );
     const ifd = federal.ifd;

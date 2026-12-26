@@ -6,6 +6,7 @@
 // The shapes every canton shares (Text, Amount, Line, the way to work) are packages/rules-ch's.
 import type {
   Amount,
+  BusinessInput,
   CommuteMode,
   EnginePerson,
   IfdResult,
@@ -56,7 +57,9 @@ export interface PersonInput {
   replacementIncome?: Amount;
   /** 140/141: unemployment benefits paid directly. */
   unemploymentBenefits?: Amount;
-  /** Self-employment: not supported (Hilfsblatt A); given, the tax is not computed. */
+  /** One sole proprietorship's year (Hilfsblatt A): 120/121 or 122/123, 280 and 430 (./business.ts). */
+  business?: BusinessInput;
+  /** Its rough profit, while the accounts aren't in. */
   selfEmploymentProfit?: Amount;
   /** 130/131: AHV/IV pensions. */
   pensionAvs?: Amount;

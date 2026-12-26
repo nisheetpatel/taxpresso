@@ -203,3 +203,42 @@ describe('the home its owners live in, on annex 04', () => {
     expect(net?.amount).toBe(-16_200_000);
   });
 });
+
+describe('a business (1.130, 1.210, 1.220, 3.570 and 4.220)', () => {
+  const show = (business: object) =>
+    panel({
+      ...BERSET,
+      taxYear: 2026,
+      people: [
+        BERSET.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+    });
+
+  it('puts the result, the allowances and the wealth on their lines', () => {
+    const { built, row } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(built.unplaced).toEqual([]);
+    // The losses come off before the line, the canton's: the return has no federal part.
+    expect(row('V', '1.210').map((r) => `${r.part?.label}: ${r.copy}`)).toEqual([
+      'Personne 2: 48000',
+    ]);
+    expect(copies(row('V', '1.130'))).toEqual(['2760']);
+    expect(copies(row('VII', '3.570'))).toEqual(['12000']);
+    expect(row('VIII', '4.220').map((r) => `${r.columns[0]!.label} ${r.copy}`)).toEqual([
+      'Fortune 20000',
+    ]);
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const { row } = show({ turnover: chf(20_000) });
+    expect(copies(row('V', '1.210'))).toEqual(['-11000']);
+    expect(fribourgLineOf('avs.contributions_year')).toBe('1.210');
+    expect(fribourgLineOf('avs.family_allowances')).toBe('1.130');
+  });
+});

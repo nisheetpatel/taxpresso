@@ -2,7 +2,7 @@
 // every value finds its line, in the one column, and the canton's filing side answers the generic
 // views. Synthetic households only.
 import { buildCopyPanel } from '@taxpresso/filing-ge';
-import type { HouseholdInput } from '@taxpresso/rules-ch';
+import { BUSINESS_OUTSIDE, type HouseholdInput } from '@taxpresso/rules-ch';
 import { rules, type AargauCantonal } from '@taxpresso/rules-ag';
 import { describe, expect, it } from 'vitest';
 import {
@@ -90,7 +90,7 @@ describe('the values to type on the Aargau return', () => {
     const [first, ...others] = KELLER.people;
     const stopped = rules.computeReturn({
       ...KELLER,
-      people: [{ ...first!, selfEmploymentProfit: chf(20_000) }, ...others],
+      people: [{ ...first!, business: { refused: [BUSINESS_OUTSIDE.farm!] } }, ...others],
     });
     expect(stopped.icc).toBeNull();
     expect(aargauFormItems(stopped)).toEqual([]);
@@ -153,5 +153,44 @@ describe('the values to type on the Aargau return', () => {
     expect(filing.words.guide).toMatch(/eTAX AARGAU/);
     expect(filing.words.guide).toMatch(/check each against the form or eTAX AARGAU/);
     expect(filing.words.example).toBe('AB');
+  });
+});
+
+describe('a business (2.1, 2.3, 15.6, 22.2 and 34)', () => {
+  const show = (business: object) => {
+    const { result, built, rows } = panel({
+      ...KELLER,
+      household: { ...KELLER.household, debts: chf(40_000) },
+      people: [
+        KELLER.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+    });
+    expect(result.unsupported).toEqual([]);
+    expect(built.unplaced).toEqual([]);
+    return (code: string, person = 'household') =>
+      rows.find((x) => x.id.split('|')[1] === code && x.person === person)?.copy;
+  };
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const at = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(at('2.1', 'B')).toBe('54000');
+    expect(at('2.3', 'B')).toBe('2760');
+    expect(at('15.6')).toBe('6000');
+    expect(at('22.2')).toBe('12000');
+    // The total of all debts, the private 40,000 with them.
+    expect(at('34')).toBe('60000');
+  });
+
+  it('keeps the minus sign of a loss and names the lines of its documents', () => {
+    expect(show({ turnover: chf(20_000) })('2.1', 'B')).toBe('-11000');
+    expect(aargauLineOf('avs.contributions_year')).toBe('2.1');
+    expect(aargauLineOf('avs.family_allowances')).toBe('2.3');
   });
 });

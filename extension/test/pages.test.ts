@@ -501,18 +501,19 @@ describe('rough income', () => {
     expect(s.rough.people[0]).toMatchObject({ kind: 'salary', amount: 9_000_000 });
   });
 
-  it('takes a business’s profit in Geneva only, and no rough income for a year that is over', async () => {
+  it('takes a business’s profit outside Geneva too, and no rough income for a year that is over', async () => {
     const zh = await workspace();
     await answerAll(zh, { canton: 'ZH', civil_status: 'single', commune: 'Winterthur' });
     expect((await state(zh)).rough.kinds.map((k) => k.kind)).toEqual([
       'salary',
       'replacement_income',
       'pension',
+      'self_employment',
     ]);
-    const refused = await createApi(zh)(
+    const taken = await createApi(zh)(
       req('POST', '/plan', { person: 'p1', field: 'business', value: 1 }, 'en'),
     );
-    expect(refused.status).toBe(400);
+    expect(taken.status).toBe(200);
     // 2025 is over: its documents give the figures.
     const over = await workspace({ year: 2025, today: '2026-10-14' });
     await answerAll(over, MARTIN);

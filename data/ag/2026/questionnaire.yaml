@@ -1013,13 +1013,7 @@ questions:
             de: 'Einkommen aus selbstständiger Erwerbstätigkeit',
             it: 'Reddito da attività indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (selbstständige Erwerbstätigkeit, 2)',
-            fr: 'L’activité indépendante (selbstständige Erwerbstätigkeit, 2)',
-            de: 'Die selbstständige Erwerbstätigkeit (2)',
-            it: 'L’attività indipendente (selbstständige Erwerbstätigkeit, 2)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbstständig', it: 'Indipendente' }
 
   # ag-2025-guide-wegleitung p. 13 (1.1 Haupterwerb, 1.2 Nebenerwerb: every salary with its
   # salary certificate).
@@ -1431,6 +1425,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
         it: 'Guida fiscale di Argovia 2025, p. 25: interessi passivi'
 
+  # One sole proprietorship: ag-2025-guide-wegleitung p. 14; the losses of earlier years: ag-na-law-steuergesetz p. 24
+  - use: business_form
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=14'
+      label:
+        en: 'Aargau tax guide 2025, p. 14: self-employment'
+        fr: 'Guide fiscal argovien 2025, p. 14 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 14: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Argovia 2025, p. 14: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://gesetzessammlungen.ag.ch/api/de/versions/4018/pdf_file#page=24'
+      label:
+        en: 'Aargau tax law (§ 38), p. 24: losses of earlier years'
+        fr: 'Loi fiscale argovienne (§ 38), p. 24 : Pertes des années antérieures'
+        de: 'Steuergesetz Aargau (§ 38), S. 24: Verluste aus Vorjahren'
+        it: 'Legge tributaria di Argovia (§ 38), p. 24: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://gesetzessammlungen.ag.ch/api/de/versions/4018/pdf_file#page=24'
+      label:
+        en: 'Aargau tax law (§ 38), p. 24: losses of earlier years'
+        fr: 'Loi fiscale argovienne (§ 38), p. 24 : Pertes des années antérieures'
+        de: 'Steuergesetz Aargau (§ 38), S. 24: Verluste aus Vorjahren'
+        it: 'Legge tributaria di Argovia (§ 38), p. 24: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Aargau guide for 2025 (ag-2025-guide-wegleitung p. 8 and 9
 # list what to have at hand; eTAX AARGAU flags the receipts each line needs,
 # ag-2025-efiling-belege-online).
@@ -1625,6 +1655,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
         it: 'Guida fiscale di Argovia 2025, p. 25: interessi passivi'
     source: 'ag-2025-guide-wegleitung p. 25'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=15'
+      label:
+        en: 'Aargau tax guide 2025, p. 15: self-employment'
+        fr: 'Guide fiscal argovien 2025, p. 15 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 15: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Argovia 2025, p. 15: attività indipendente'
+    source: 'ag-2025-guide-wegleitung p. 15'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=15'
+      label:
+        en: 'Aargau tax guide 2025, p. 15: your own AVS contributions'
+        fr: 'Guide fiscal argovien 2025, p. 15 : Vos propres cotisations AVS'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 15: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di Argovia 2025, p. 15: i tuoi contributi AVS'
+    source: 'ag-2025-guide-wegleitung p. 15'
 
   - use: alimony
     learnMore:

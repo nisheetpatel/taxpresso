@@ -5,6 +5,7 @@
 // assets positive.
 import type {
   Amount,
+  BusinessInput,
   CommuteMode,
   EnginePerson,
   IfdResult,
@@ -60,7 +61,9 @@ export interface PersonInput {
   replacementIncome?: Amount;
   /** 1.510 to 1.530: unemployment benefits not on a salary certificate. */
   unemploymentBenefits?: Amount;
-  /** Self-employment: not supported (codes 1.210 and 1.220); given, the tax is not computed. */
+  /** One sole proprietorship's year: codes 1.130, 1.210, 1.220, 3.570 and 4.220 (./business.ts). */
+  business?: BusinessInput;
+  /** Its rough profit, while the accounts aren't in. */
   selfEmploymentProfit?: Amount;
   /** 3.110: AVS/AI pensions. Receiving them makes you an AVS/AI beneficiary for code 7.110. */
   pensionAvs?: Amount;

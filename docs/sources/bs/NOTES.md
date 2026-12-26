@@ -179,3 +179,11 @@ The rules common to all cantons are in ch/NOTES.md. Basel-Stadt's own:
 - Checked 2026-12-26: every rate printed in bs-2026-source-tax-wegleitung for A, B, C and H (0 to 6 children, Y and N) equals bs-2026-source-tariff-ascii.
 - Review of 26 December 2026: the limits for wealth are the tax-free amounts, on the net wealth after debts. The form names 150,000 for married people and 75,000 for the others (bs-2026-nov-antrag p. 1), but the law gives single parents the couple's amount and adds 15,000 for each minor child (bs-na-law-stg § 49, p. 20). The question names the law's amounts, which are the ones wealth tax starts from.
 - OPEN: whether a property abroad counts as other income or wealth here. No document of the canton says; Taxpresso says it may be compulsory and sends the person to the tax office.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- No annex of its own: the signed accounts, or a list of income, costs, assets and debts (bs-2025-guide-wegleitung p. 20).
+- Income: 150 (155 for the spouse) main occupation, 160 and 165 side occupation (p. 20; bs-2025-form-hauptformular p. 2). The own AHV/IV/EO contributions come off in the accounts, interest on own capital doesn't (p. 21). Family allowances paid to the owner go to 280 and 285 (p. 20).
+- Losses of the seven previous business years: line 650 (p. 35; StG § 30, bs-na-law-stg p. 13).
+- Wealth: 840 the assets of the balance sheet, 841 less the book value of property; business debts on line 872 through form S (p. 42; StG, bs-na-law-stg p. 22).
+- Pillar 3a without a pension fund: 20 % of the balance after the own contributions, 36,288 for 2025, none with a loss (p. 34).

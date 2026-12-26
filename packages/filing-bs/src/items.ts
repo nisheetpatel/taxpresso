@@ -82,8 +82,11 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
-/** Totals a home can take below zero ("Minuszeichen wenn negativ" on the form). */
-const SIGNED = new Set(['479', 'L-479', '499', '700', '709', '739', '889']);
+/** What a business or a home can take below zero ("Minuszeichen wenn negativ" on the form). */
+const SIGNED = new Set([
+  ...['150', '155', '160', '165', '299'],
+  ...['479', 'L-479', '499', '700', '709', '739', '889'],
+]);
 
 const shown = (c: Cell) => (SIGNED.has(c.code) ? c.amount : Math.abs(c.amount));
 
@@ -301,6 +304,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'pillar3a.paid': ['620', '625'],
   'lpp.buyin': ['610', '615'],
   'replacement.amount': ['260', '265'],
+  'avs.contributions_year': ['150', '155'],
+  'avs.contributions_earlier': ['150', '155'],
+  'avs.family_allowances': '280',
   'debt.interest': '550',
   'debt.balance': '870',
   'property.tax_value': 'L-821',

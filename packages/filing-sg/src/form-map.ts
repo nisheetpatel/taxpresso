@@ -320,7 +320,7 @@ function page2(): FormRubric<SgPageId>[] {
   const s2 = (section: string, more: Options = {}) =>
     on('S2', `${FORM} p. 2`, section, { nature: 'income', columns: INCOME, ...more });
   const job = s2('unselbstaendig', { guide: '15' });
-  const self = s2('selbstaendig', { ...OUT, guide: '15 to 18' });
+  const self = s2('selbstaendig', { guide: '15 to 18' });
   const social = s2('versicherungen');
   const securities = s2('vermoegen');
   const more = s2('weitere', { guide: '21' });
@@ -378,16 +378,16 @@ function page2(): FormRubric<SgPageId>[] {
       '112',
       '2.1',
       'Einkünfte aus selbständiger Erwerbstätigkeit, Person 1',
-      'Self-employment (trade, farming, liberal professions), person 1',
-      'Activité indépendante (commerce, agriculture, professions libérales), personne 1',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
       A,
     ),
     self(
       '114',
       '2.1',
       'Einkünfte aus selbständiger Erwerbstätigkeit, Person 2',
-      'Self-employment (trade, farming, liberal professions), person 2',
-      'Activité indépendante (commerce, agriculture, professions libérales), personne 2',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
       B,
     ),
     self(
@@ -396,7 +396,7 @@ function page2(): FormRubric<SgPageId>[] {
       'Aus Kollektiv-, Kommandit- und einfachen Gesellschaften, Person 1',
       'Partnerships, person 1',
       'Sociétés de personnes, personne 1',
-      A,
+      { ...A, ...OUT },
     ),
     self(
       '122',
@@ -404,7 +404,7 @@ function page2(): FormRubric<SgPageId>[] {
       'Aus Kollektiv-, Kommandit- und einfachen Gesellschaften, Person 2',
       'Partnerships, person 2',
       'Sociétés de personnes, personne 2',
-      B,
+      { ...B, ...OUT },
     ),
     social(
       '126',
@@ -476,7 +476,7 @@ function page2(): FormRubric<SgPageId>[] {
       'Von Ausgleichskassen direkt ausbezahlte Familienzulagen',
       'Family allowances paid directly by a compensation fund',
       'Allocations familiales versées directement par une caisse de compensation',
-      { ...OUT, guide: '19' },
+      { guide: '19' },
     ),
     securities(
       '146',
@@ -728,10 +728,14 @@ function page3(): FormRubric<SgPageId>[] {
       'Formation et perfectionnement professionnels payés vous-même, personne 2 (liste)',
       { ...B, guide: '28 and 29' },
     ),
-    further('222', '16.5', 'Übrige Abzüge', 'Other deductions', 'Autres déductions', {
-      ...OUT,
-      guide: '29',
-    }),
+    further(
+      '222',
+      '16.5',
+      'Übrige Abzüge',
+      'Losses of your seven earlier business years not deducted yet',
+      'Pertes de vos sept exercices précédents pas encore déduites',
+      { guide: '29' },
+    ),
     s3('zweiverdiener', { role: 'computed', guide: '29' })(
       '226',
       '17.',
@@ -845,7 +849,7 @@ function page4(): FormRubric<SgPageId>[] {
   const s4 = (section: string, more: Options = {}) =>
     on('S4', `${FORM} p. 4`, section, { nature: 'wealth', columns: WEALTH, ...more });
   const movable = s4('beweglich');
-  const business = s4('betrieb', { ...OUT, guide: '33 and 34' });
+  const business = s4('betrieb', { guide: '33 and 34' });
   const debts = s4('schulden', { guide: '34' });
   const free = s4('sozialabzuege', { role: 'computed', guide: '34' });
   return [
@@ -910,13 +914,14 @@ function page4(): FormRubric<SgPageId>[] {
       'Geschäftskapital in Kollektiv-, Kommandit- und einfachen Gesellschaften',
       'Capital in partnerships',
       'Capital dans des sociétés de personnes',
+      OUT,
     ),
     business(
       '316',
       '32.2',
       'Aktiven gemäss Schlussbilanz',
-      'Business assets, from the closing balance sheet',
-      'Actifs commerciaux, selon le bilan de clôture',
+      'The assets of your business, from its balance sheet (a couple: both added up)',
+      'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
     ),
     business(
       '318',
@@ -924,6 +929,7 @@ function page4(): FormRubric<SgPageId>[] {
       'Vermögen im landwirtschaftlichen Betrieb',
       'Farm assets',
       'Fortune de l’exploitation agricole',
+      OUT,
     ),
     s4('total', { role: 'total' })(
       '322',
@@ -943,9 +949,8 @@ function page4(): FormRubric<SgPageId>[] {
       '506',
       '34.2',
       'Geschäftsschulden',
-      'Business debts (Form 5)',
-      'Dettes commerciales (formulaire 5)',
-      OUT,
+      'The debts of your business on 31 December (Form 5; a couple: both added up)',
+      'Les dettes de votre activité au 31 décembre (formulaire 5 ; pour un couple : les deux additionnées)',
     ),
     s4('rein', { role: 'total' })(
       '326',

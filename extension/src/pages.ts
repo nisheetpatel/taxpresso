@@ -18,7 +18,7 @@ import type { PlanKey, Workspace } from './workspace.js';
 /**
  * The kinds of income the basics card takes a rough yearly figure for: the income source it is
  * (profile.income_sources), the key set_fact saves it under, and POST /plan's field for it. A
- * business's profit is Geneva's only (its key exists in Geneva's keys alone).
+ * business's profit has a key only where the canton's rules read a business.
  */
 export const ROUGH_INCOME = [
   { kind: 'salary', key: 'plan.gross_salary', field: 'gross' },

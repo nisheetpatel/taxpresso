@@ -5829,4 +5829,210 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   ],
   'wealth on 31 December': ['Vermögen am 31. Dezember', 'sostanza al 31 dicembre'],
   'whole francs': ['ganze Franken', 'franchi interi'],
+  'Business debt interest, only when it isn’t already a cost in the accounts (line 2)': [
+    'Geschäftliche Schuldzinsen, nur wenn sie nicht schon in der Buchhaltung stehen (Zeile 2)',
+    'Interessi di debiti commerciali, solo se non sono già un costo nei conti (riga 2)',
+  ],
+  'Business equity of the self-employed, from Hilfsblatt A': [
+    'Eigenkapital der Selbständigen, aus dem Hilfsblatt A',
+    'Capitale proprio degli indipendenti, dal foglio ausiliario (Hilfsblatt A)',
+  ],
+  'Business losses of earlier years, the box beside line 2': [
+    'Geschäftsverluste früherer Jahre, das Feld neben Zeile 2',
+    'Perdite commerciali degli anni precedenti, casella accanto alla riga 2',
+  ],
+  'Debts on 31 December, from the list of debts (Schuldenverzeichnis), a business’s with them': [
+    'Schulden am 31. Dezember, aus dem Schuldenverzeichnis, die eines Geschäfts eingeschlossen',
+    'Debiti al 31 dicembre, dall’elenco dei debiti (Schuldenverzeichnis), compresi quelli di un’attività',
+  ],
+  'Debts, a business’s included (form S)': [
+    'Schulden, die eines Geschäfts eingeschlossen (Formular S)',
+    'Debiti, compresi quelli di un’attività (modulo S)',
+  ],
+  'Family allowances of a self-employed person': [
+    'Familienzulagen einer selbständigen Person',
+    'Assegni familiari di una persona indipendente',
+  ],
+  'Family allowances paid by the fund': [
+    'Familienzulagen, von der Kasse ausbezahlt',
+    'Assegni familiari versati dalla cassa',
+  ],
+  'Family allowances paid to person 1 for the business, only when the accounts don’t show them as income':
+    [
+      'Familienzulagen an Person 1 für das Geschäft, nur wenn sie im Abschluss nicht als Ertrag stehen',
+      'Assegni familiari versati alla persona 1 per l’attività, solo se nei conti non figurano come reddito',
+    ],
+  'Family allowances paid to person 2 for the business, only when the accounts don’t show them as income':
+    [
+      'Familienzulagen an Person 2 für das Geschäft, nur wenn sie im Abschluss nicht als Ertrag stehen',
+      'Assegni familiari versati alla persona 2 per l’attività, solo se nei conti non figurano come reddito',
+    ],
+  'Its result': ['Sein Ergebnis', 'Il suo risultato'],
+  'Losses of earlier years': ['Verluste früherer Jahre', 'Perdite degli anni precedenti'],
+  'Losses of the seven earlier business years the canton hasn’t deducted yet': [
+    'Verluste der sieben früheren Geschäftsjahre, die der Kanton noch nicht abgezogen hat',
+    'Perdite dei sette esercizi precedenti che il Cantone non ha ancora dedotto',
+  ],
+  'Losses of your seven earlier business years not deducted yet, in the box on the left of line 2, not in the income column':
+    [
+      'Noch nicht abgezogene Verluste deiner sieben früheren Geschäftsjahre, im Feld links von Zeile 2, nicht in der Einkommensspalte',
+      'Perdite dei tuoi sette esercizi precedenti non ancora dedotte, nella casella a sinistra della riga 2, non nella colonna del reddito',
+    ],
+  'Losses of your seven earlier business years not deducted yet': [
+    'Noch nicht abgezogene Verluste deiner sieben früheren Geschäftsjahre',
+    'Perdite dei tuoi sette esercizi precedenti non ancora dedotte',
+  ],
+  'Other deductions: business losses of earlier years': [
+    'Weitere Abzüge: Geschäftsverluste früherer Jahre',
+    'Altre deduzioni: perdite commerciali degli anni precedenti',
+  ],
+  'Other deductions: the losses of your seven earlier business years not deducted yet, unless eTAX AARGAU asks for them in the questionnaire for the self-employed':
+    [
+      'Weitere Abzüge: die noch nicht abgezogenen Verluste deiner sieben früheren Geschäftsjahre, ausser eTAX AARGAU fragt im Fragebogen für Selbständige danach',
+      'Altre deduzioni: le perdite dei tuoi sette esercizi precedenti non ancora dedotte, a meno che eTAX AARGAU le chieda nel questionario per gli indipendenti',
+    ],
+  'Self-employment beside a job, person 1, from Hilfsblatt A': [
+    'Selbständige Nebenerwerbstätigkeit, Person 1, aus dem Hilfsblatt A',
+    'Attività indipendente accessoria, persona 1, dal foglio ausiliario (Hilfsblatt A)',
+  ],
+  'Self-employment beside a job, person 2, from Hilfsblatt A': [
+    'Selbständige Nebenerwerbstätigkeit, Person 2, aus dem Hilfsblatt A',
+    'Attività indipendente accessoria, persona 2, dal foglio ausiliario (Hilfsblatt A)',
+  ],
+  'Self-employment beside a job': [
+    'Selbständige Nebenerwerbstätigkeit',
+    'Attività indipendente accessoria',
+  ],
+  'Self-employment, person 1, from Hilfsblatt A': [
+    'Selbständige Erwerbstätigkeit, Person 1, aus dem Hilfsblatt A',
+    'Attività indipendente, persona 1, dal foglio ausiliario (Hilfsblatt A)',
+  ],
+  'Self-employment, person 2, from Hilfsblatt A': [
+    'Selbständige Erwerbstätigkeit, Person 2, aus dem Hilfsblatt A',
+    'Attività indipendente, persona 2, dal foglio ausiliario (Hilfsblatt A)',
+  ],
+  'The assets of person 1’s business, from its balance sheet': [
+    'Das Vermögen des Geschäfts von Person 1, aus der Bilanz',
+    'Gli attivi dell’attività della persona 1, dal bilancio',
+  ],
+  'The assets of person 2’s business, from its balance sheet': [
+    'Das Vermögen des Geschäfts von Person 2, aus der Bilanz',
+    'Gli attivi dell’attività della persona 2, dal bilancio',
+  ],
+  'The assets of your business, from its balance sheet (a couple: both added up)': [
+    'Das Vermögen deines Geschäfts, aus der Bilanz (bei einem Paar beide zusammengezählt)',
+    'Gli attivi della tua attività, dal bilancio (per una coppia: la somma dei due)',
+  ],
+  'The debts of person 1’s business on 31 December, with its provisions': [
+    'Die Schulden des Geschäfts von Person 1 am 31. Dezember, mit den Rückstellungen',
+    'I debiti dell’attività della persona 1 al 31 dicembre, con gli accantonamenti',
+  ],
+  'The debts of person 2’s business on 31 December, with its provisions': [
+    'Die Schulden des Geschäfts von Person 2 am 31. Dezember, mit den Rückstellungen',
+    'I debiti dell’attività della persona 2 al 31 dicembre, con gli accantonamenti',
+  ],
+  'The debts of your business on 31 December (Form 5; a couple: both added up)': [
+    'Die Schulden deines Geschäfts am 31. Dezember (Formular 5; bei einem Paar beide zusammengezählt)',
+    'I debiti della tua attività al 31 dicembre (modulo 5; per una coppia: la somma dei due)',
+  ],
+  'The debts of your business on 31 December (form S, part B)': [
+    'Die Schulden deines Geschäfts am 31. Dezember (Formular S, Teil B)',
+    'I debiti della tua attività al 31 dicembre (modulo S, parte B)',
+  ],
+  'The debts of your business on 31 December, also on Modulo 5, letter B (a couple: both added up)':
+    [
+      'Die Schulden deines Geschäfts am 31. Dezember, auch auf dem Modulo 5, Buchstabe B (bei einem Paar beide zusammengezählt)',
+      'I debiti della tua attività al 31 dicembre, anche sul Modulo 5, lettera B (per una coppia: la somma dei due)',
+    ],
+  'The debts of your business on 31 December, from annex 02 (a couple: both added up); their interest is already in its accounts':
+    [
+      'Die Schulden deines Geschäfts am 31. Dezember, aus Beilage 02 (bei einem Paar beide zusammengezählt); ihre Zinsen stehen schon in der Buchhaltung',
+      'I debiti della tua attività al 31 dicembre, dall’allegato 02 (per una coppia: la somma dei due); i loro interessi sono già nei conti',
+    ],
+  'The debts of your business on 31 December, from annex 02': [
+    'Die Schulden deines Geschäfts am 31. Dezember, aus Beilage 02',
+    'I debiti della tua attività al 31 dicembre, dall’allegato 02',
+  ],
+  'The debts of your business on 31 December': [
+    'Die Schulden deines Geschäfts am 31. Dezember',
+    'I debiti della tua attività al 31 dicembre',
+  ],
+  'The debts of your business together: list each creditor, with the interest your accounts already count':
+    [
+      'Die Schulden deines Geschäfts zusammen: Trag jeden Gläubiger ein, mit den Zinsen, die dein Abschluss schon zählt',
+      'I debiti della tua attività insieme: elenca ogni creditore, con gli interessi che i tuoi conti già contano',
+    ],
+  'The losses of earlier years, taken off your business’s result': [
+    'Die Verluste früherer Jahre, vom Ergebnis deines Geschäfts abgezogen',
+    'Le perdite degli anni precedenti, dedotte dal risultato della tua attività',
+  ],
+  'The net result of a business beside a job, by way of annex 03, less the losses of earlier years; a loss is below zero':
+    [
+      'Das Nettoergebnis eines Geschäfts neben einer Stelle, über Beilage 03, minus die Verluste früherer Jahre; ein Verlust ist unter null',
+      'Il risultato netto di un’attività accanto a un impiego, tramite l’allegato 03, meno le perdite degli anni precedenti; una perdita è sotto zero',
+    ],
+  'The net result of a business beside a job, person 1; a loss is below zero': [
+    'Das Nettoergebnis eines Geschäfts neben einer Stelle, Person 1; ein Verlust ist unter null',
+    'Il risultato netto di un’attività accanto a un impiego, persona 1; una perdita è sotto zero',
+  ],
+  'The net result of a business beside a job, person 2; a loss is below zero': [
+    'Das Nettoergebnis eines Geschäfts neben einer Stelle, Person 2; ein Verlust ist unter null',
+    'Il risultato netto di un’attività accanto a un impiego, persona 2; una perdita è sotto zero',
+  ],
+  'The net result of a business beside your job; its turnover goes in the box before it. A loss is below zero':
+    [
+      'Das Nettoergebnis eines Geschäfts neben deiner Stelle; sein Umsatz kommt ins Feld davor. Ein Verlust ist unter null',
+      'Il risultato netto di un’attività accanto al tuo impiego; la sua cifra d’affari va nella casella precedente. Una perdita è sotto zero',
+    ],
+  'The same losses, as the federal tax counts them': [
+    'Dieselben Verluste, wie sie die Bundessteuer zählt',
+    'Le stesse perdite, come le conta l’imposta federale',
+  ],
+  'What it is worth': ['Was es wert ist', 'Quanto vale'],
+  'What your business owns less what it owes, on 31 December': [
+    'Was dein Geschäft besitzt minus was es schuldet, am 31. Dezember',
+    'Quello che la tua attività possiede meno quello che deve, al 31 dicembre',
+  ],
+  'What your business owns, without its bank accounts and securities if you list them in annex 01':
+    [
+      'Was dein Geschäft besitzt, ohne seine Bankkonten und Wertschriften, wenn du sie in Beilage 01 einträgst',
+      'Gli attivi della tua attività, senza i suoi conti bancari e titoli se li inserisci nell’allegato 01',
+    ],
+  'Your business': ['Dein Geschäft', 'La tua attività'],
+  'Your business’s equity, from form 9': [
+    'Das Eigenkapital deines Geschäfts, aus Formular 9',
+    'Il capitale proprio della tua attività, dal modulo 9',
+  ],
+  'Your business’s equity': [
+    'Eigenkapital deines Geschäfts',
+    'Capitale proprio della tua attività',
+  ],
+  'Your business’s net result, from its accounts by way of annex 05, less the losses of earlier years; a loss is below zero':
+    [
+      'Das Nettoergebnis deines Geschäfts, aus dem Abschluss über Beilage 05, minus die Verluste früherer Jahre; ein Verlust ist unter null',
+      'Il risultato netto della tua attività, dai suoi conti tramite l’allegato 05, meno le perdite degli anni precedenti; una perdita è sotto zero',
+    ],
+  'Your business’s net result, from its accounts; its turnover goes in the box before it. A loss is below zero':
+    [
+      'Das Nettoergebnis deines Geschäfts, aus dem Abschluss; sein Umsatz kommt ins Feld davor. Ein Verlust ist unter null',
+      'Il risultato netto della tua attività, dai suoi conti; la sua cifra d’affari va nella casella precedente. Una perdita è sotto zero',
+    ],
+  'Your business’s net result, person 1, from its accounts; a loss is below zero': [
+    'Das Nettoergebnis deines Geschäfts, Person 1, aus dem Abschluss; ein Verlust ist unter null',
+    'Il risultato netto della tua attività, persona 1, dai suoi conti; una perdita è sotto zero',
+  ],
+  'Your business’s net result, person 2, from its accounts; a loss is below zero': [
+    'Das Nettoergebnis deines Geschäfts, Person 2, aus dem Abschluss; ein Verlust ist unter null',
+    'Il risultato netto della tua attività, persona 2, dai suoi conti; una perdita è sotto zero',
+  ],
+  'Your business’s result, from form 9. TaxMe may print it with its earlier losses, on one line': [
+    'Das Ergebnis deines Geschäfts, aus Formular 9. TaxMe druckt es vielleicht mit den früheren Verlusten auf einer Zeile',
+    'Il risultato della tua attività, dal modulo 9. TaxMe può stamparlo con le perdite precedenti, su una sola riga',
+  ],
+  'Your business’s result, from your accounts, after your own AHV/IV/EO contributions (staff costs, Personalaufwand). A loss is below zero':
+    [
+      'Das Ergebnis deines Geschäfts, aus deinem Abschluss, nach deinen eigenen AHV/IV/EO-Beiträgen (Personalaufwand). Ein Verlust ist unter null',
+      'Il risultato della tua attività, dai tuoi conti, dopo i tuoi contributi AVS/AI/IPG (spese per il personale, Personalaufwand). Una perdita è sotto zero',
+    ],
+  'Your business’s result': ['Ergebnis deines Geschäfts', 'Risultato della tua attività'],
 };

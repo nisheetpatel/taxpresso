@@ -36,12 +36,6 @@ export const NOTE = {
     it: 'Riehen e Bettingen prelevano la loro imposta in percento dell’imposta calcolata secondo la legge; Taxpresso prende come tale l’imposta sulla sostanza dopo la riduzione per reddito basso (StG § 51), cosa che i documenti non dicono espressamente.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbstständige Erwerbstätigkeit, codes 150 to 175) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbstständige Erwerbstätigkeit, codes 150 à 175) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbstständige Erwerbstätigkeit (Ziffern 150 bis 175) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbstständige Erwerbstätigkeit, codici da 150 a 175) non è ancora supportata: l’imposta non è calcolata.',
-  },
   vehicles: {
     en: 'Vehicles and collections: vehicles you use every day are tax-free household goods, while others, boats and collections are taxed at their market value (code 835). Taxpresso does not sort them yet, so the tax is not computed.',
     fr: `Véhicules et collections${NB}: les véhicules d’usage quotidien font partie du mobilier de ménage exonéré, les autres, les bateaux et les collections sont imposés à leur valeur vénale (code 835). Taxpresso ne les distingue pas encore${NB}: l’impôt n’est pas calculé.`,

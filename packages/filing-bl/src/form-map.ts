@@ -86,7 +86,7 @@ function on(y: number, page: BlPageId, pdfPage: number, section: string, default
 function page2(y: number): FormRubric<BlPageId>[] {
   const s2 = (section: string, more: Options = {}) => on(y, 'S2', 2, section, more);
   const job = s2('unselbstaendig', { guide: 12 });
-  const self = s2('selbstaendig', { ...OUT, guide: 13 });
+  const self = s2('selbstaendig', { guide: 13 });
   const social = s2('versicherungen', { guide: 16 });
   const securities = s2('wertschriften', { guide: 17 });
   const other = s2('weitere', { guide: 17 });
@@ -137,29 +137,29 @@ function page2(y: number): FormRubric<BlPageId>[] {
     self(
       '150',
       'Haupterwerb (selbständige Erwerbstätigkeit), Person 1',
-      'Self-employment, person 1',
-      'Activité indépendante, personne 1',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
       A,
     ),
     self(
       '155',
       'Haupterwerb (selbständige Erwerbstätigkeit), Person 2',
-      'Self-employment, person 2',
-      'Activité indépendante, personne 2',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
       B,
     ),
     self(
       '160',
       'Nebenerwerb (selbständige Erwerbstätigkeit), Person 1',
-      'Self-employed side job, person 1',
-      'Activité indépendante accessoire, personne 1',
+      'The net result of a business beside a job, person 1; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 1 ; une perte est au-dessous de zéro',
       A,
     ),
     self(
       '165',
       'Nebenerwerb (selbständige Erwerbstätigkeit), Person 2',
-      'Self-employed side job, person 2',
-      'Activité indépendante accessoire, personne 2',
+      'The net result of a business beside a job, person 2; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 2 ; une perte est au-dessous de zéro',
       B,
     ),
     social(
@@ -553,7 +553,13 @@ function page3(y: number): FormRubric<BlPageId>[] {
       'Frais d’administration de la fortune',
       { guide: 33 },
     ),
-    more('670', 'Übrige Abzüge', 'Other deductions', 'Autres déductions', { ...OUT, guide: 34 }),
+    more(
+      '670',
+      'Übrige Abzüge',
+      'Losses of your seven earlier business years not deducted yet',
+      'Pertes de vos sept exercices précédents pas encore déduites',
+      { guide: 34 },
+    ),
     more(
       '680',
       'Abzug bei Erwerbstätigkeit beider Personen (P1+P2)',
@@ -699,8 +705,9 @@ function page4(y: number): FormRubric<BlPageId>[] {
     property(
       '869',
       'Geschäftsaktiven Selbständigerwerbender',
-      'Business assets of the self-employed',
-      'Actifs commerciaux des indépendants',
+      'The assets of your business, from its balance sheet (a couple: both added up)',
+      'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
+      { supported: true },
     ),
     property(
       '879',
@@ -721,7 +728,12 @@ function page4(y: number): FormRubric<BlPageId>[] {
       'Other private debts (receipts)',
       'Autres dettes privées (justificatifs)',
     ),
-    debts('892', 'Geschäftliche Schulden', 'Business debts', 'Dettes commerciales', OUT),
+    debts(
+      '892',
+      'Geschäftliche Schulden',
+      'The debts of your business on 31 December',
+      'Les dettes de votre activité au 31 décembre',
+    ),
     s4('reinvermoegen', { role: 'total' })('899', 'Reinvermögen', 'Net wealth', 'Fortune nette'),
     free(
       '900',
