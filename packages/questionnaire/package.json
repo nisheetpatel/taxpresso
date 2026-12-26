@@ -23,6 +23,7 @@
     "@taxpresso/rules-sg": "workspace:*",
     "@taxpresso/rules-ti": "workspace:*",
     "@taxpresso/rules-vd": "workspace:*",
+    "@taxpresso/rules-vs": "workspace:*",
     "@taxpresso/rules-zg": "workspace:*",
     "@taxpresso/rules-zh": "workspace:*",
     "@types/node": "catalog:",

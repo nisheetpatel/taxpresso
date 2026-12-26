@@ -22,6 +22,7 @@ import {
   sharedQuestionnaire2026,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
+  vsQuestionnaire2026,
   zgQuestionnaire2026,
   zhQuestionnaire2026,
   type QuestionnaireFile,
@@ -64,6 +65,7 @@ const RESOLVED: Record<string, QuestionnaireFile> = {
   FR: frQuestionnaire2026(),
   TI: tiQuestionnaire2026(),
   AG: agQuestionnaire2026(),
+  VS: vsQuestionnaire2026(),
 };
 
 /** The design note's table: each example question and its group. */

@@ -7,7 +7,8 @@
 // lu-2025-guide-wegleitung p. 8 (Zuzug in den Kanton Luzern), sg-2025-guide-wegleitung p. 11 (Zuzug
 // aus einem anderen Kanton), fr-2025-guide-instructions-generales p. 4 (arriving from another
 // canton: taxable for the whole year), ti-2025-guide-istruzioni-pf-pdf p. 10 (Arrivo in Ticino di
-// contribuenti provenienti da altri cantoni) and ag-2025-guide-wegleitung p. 7 and 8.
+// contribuenti provenienti da altri cantoni), ag-2025-guide-wegleitung p. 7 and 8 and
+// vs-2025-guide-declaration p. 6 (Déplacement de domicile).
 import type { KeyRegistry } from '@taxpresso/ledger';
 import type { CantonCode } from '../canton.js';
 
@@ -25,6 +26,7 @@ export const SUPPORTED_CANTONS = [
   'FR',
   'TI',
   'AG',
+  'VS',
 ] as const satisfies readonly CantonCode[];
 export type SupportedCanton = (typeof SUPPORTED_CANTONS)[number];
 

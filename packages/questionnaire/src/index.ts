@@ -17,6 +17,7 @@ import lu2026 from '../../../data/lu/2026/questionnaire.yaml';
 import sg2026 from '../../../data/sg/2026/questionnaire.yaml';
 import ti2026 from '../../../data/ti/2026/questionnaire.yaml';
 import vd2026 from '../../../data/vd/2026/questionnaire.yaml';
+import vs2026 from '../../../data/vs/2026/questionnaire.yaml';
 import zg2026 from '../../../data/zg/2026/questionnaire.yaml';
 import zh2026 from '../../../data/zh/2026/questionnaire.yaml';
 import { parseQuestionnaire, servedYears, type QuestionnaireFile } from './schema.js';
@@ -163,4 +164,12 @@ export function tiQuestionnaire2026(): QuestionnaireFile {
  */
 export function agQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(ag2026, cantons2026);
+}
+
+/**
+ * The Valais questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the
+ * 2026 guide is not published yet (data/vs/2026/questionnaire.yaml).
+ */
+export function vsQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(vs2026, cantons2026);
 }

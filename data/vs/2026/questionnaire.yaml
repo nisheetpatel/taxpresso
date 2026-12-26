@@ -1,0 +1,1422 @@
+# Valais questionnaire for tax year 2026 (SPEC.md section 6; docs/design/cantons.md). Data, not code:
+# packages/questionnaire reads it, and every key and value must exist in Valais's keys
+# (packages/rules-vs, src/keys.ts; a test checks).
+#
+# The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), in the order
+# of the Valais return as its guide explains it code by code (vs-2025-guide-declaration: the personal
+# situation, p. 6; the income, p. 10 to 16; the securities, p. 19 to 26; the work costs, p. 27 to 30;
+# the other deductions, p. 31 to 39; the wealth, p. 44 to 47), with Valais's own explanations and
+# official pages. The questions only Valais asks are written out here, as packages/rules-vs reads
+# them (ValaisCantonal): who someone not married lives with (the deduction for a modest income and the
+# cut of the tax depend on it), each child's age (the child deduction, code 2510, and childcare under
+# 14, code 2512), the childcare paid for each child, whether you look after your children yourself
+# (2512a), the commune by name and whether you moved, the church in the five communes that levy a
+# church tax, and the AVS reference age with a pension.
+#
+# Wording and documents follow the Valais guide for 2025 (Guide de la déclaration d'impôts, the latest
+# published): the 2026 guide comes out early in 2027 (docs/sources/vs/NOTES.md). "p." is the page of
+# the PDF file, which is also the printed page. The amounts of 2026 come from the canton's own table
+# (vs-2026-deductions-forfaitaires), the communes' coefficients and indexed scales from the Federal
+# Tax Administration's calculator (ch-na-simulateur-fiscal).
+#
+# Valais is bilingual: the guide in the library is the French one, so the official terms are its
+# French ones, next to the gloss in English, German and Italian. German: informal "du", Swiss
+# spelling (ss). French: write plain spaces before ? ! : ; and the loader makes them non-breaking.
+
+taxYear: 2026
+
+place: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' }
+
+people:
+  p1: { en: 'You', fr: 'Vous', de: 'Du', it: 'Tu' }
+  p2:
+    {
+      en: 'Your spouse or partner',
+      fr: 'Votre conjoint ou partenaire',
+      de: 'Dein Partner oder deine Partnerin',
+      it: 'Il tuo coniuge o partner',
+    }
+  p2Chip: { en: 'Partner', fr: 'Conjoint', de: 'Partner', it: 'Partner' }
+  child: { en: 'Child {n}', fr: 'Enfant {n}', de: 'Kind {n}', it: 'Figlio {n}' }
+
+# VSTax is the canton's free program, the one that sends the return online (docs/sources/vs/NOTES.md,
+# Filing channels; vs-2025-efiling-vstax).
+notSupported:
+  en: 'Taxpresso can’t prepare this part yet. VSTax, the canton’s free program (vstax.ch), or a fiduciary can.'
+  fr: 'Taxpresso ne peut pas encore préparer cette partie. VSTax, le programme gratuit du canton (vstax.ch), ou une fiduciaire le peuvent.'
+  de: 'Diesen Teil kann Taxpresso noch nicht vorbereiten. VSTax, das kostenlose Programm des Kantons (vstax.ch), oder eine Treuhand kann es.'
+  it: 'Taxpresso non può ancora preparare questa parte. Può farlo VSTax, il programma gratuito del Cantone (vstax.ch), o una fiduciaria.'
+
+questions:
+  - use: canton
+
+  # vs-2025-guide-declaration p. 6 (the civil status on 31 December decides; spouses are taxed
+  # together, a couple that separated each apart, for the whole year).
+  - use: civil_status
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=6'
+      label:
+        en: 'Valais tax guide 2025, p. 6: change of civil status'
+        fr: 'Guide de la déclaration 2025, p. 6 : Changement d’état civil'
+        de: 'Wegleitung Wallis 2025, S. 6: Änderung des Zivilstands, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 6: cambiamento di stato civile'
+    help:
+      en: 'A registered partnership files like a married couple, on one return. Married during the year: one return for the whole year.'
+      fr: 'Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration. Mariés en cours d’année : une seule déclaration pour toute l’année.'
+      de: 'Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus. Heirat im Lauf des Jahres: eine Steuererklärung für das ganze Jahr.'
+      it: 'Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata. Sposati nel corso dell’anno: una sola dichiarazione per tutto l’anno.'
+
+  # Who someone not married lives with. LF art. 32 al. 3 (vs-2026-law-loi-fiscale p. 30): the cut of
+  # the tax for those who have the child deduction (let. a), the deduction for a modest income (let. b)
+  # and the one of an AVS pensioner living alone (let. d); the first two are not given to people living
+  # as a couple without being married ("union libre", let. c). The wealth deduction too (art. 59 al. 1,
+  # p. 40).
+  - id: living
+    key: vs.living
+    group: detail
+    type: choice
+    assume:
+      value: alone
+      say:
+        en: 'Counted as living alone.'
+        fr: 'Compte comme vivant seul(e).'
+        de: 'Gerechnet wird, dass du allein lebst.'
+        it: 'Conta come se vivessi da solo o da sola.'
+    when: { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+    explain:
+      en: 'Valais takes an amount off a modest income (déduction sur le revenu net imposable) and cuts the tax of a parent alone (abattement). Neither is given to people who live as a couple without being married (union libre). A pensioner who lives alone has a further deduction.'
+      fr: 'Le Valais déduit un montant d’un revenu modeste (déduction sur le revenu net imposable) et réduit l’impôt d’un parent seul (abattement). Ni l’un ni l’autre ne sont accordés aux personnes en union libre. Un rentier qui vit seul a une déduction de plus.'
+      de: 'Das Wallis zieht von einem bescheidenen Einkommen einen Betrag ab (déduction sur le revenu net imposable) und kürzt die Steuer eines alleinstehenden Elternteils (abattement). Beides gilt nicht für Paare im Konkubinat (union libre). Wer als Rentner oder Rentnerin allein lebt, hat einen weiteren Abzug.'
+      it: 'Il Vallese toglie un importo da un reddito modesto (déduction sur le revenu net imposable) e riduce l’imposta di un genitore solo (abattement). Nessuno dei due vale per chi vive in coppia senza essere sposato (union libre). Chi riceve una rendita e vive da solo ha un’altra deduzione.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=41'
+      label:
+        en: 'Valais tax guide 2025, p. 41: the cut of the tax and the deduction for a modest income'
+        fr: 'Guide de la déclaration 2025, p. 41 : Abattement et déduction sur le revenu net imposable'
+        de: 'Wegleitung Wallis 2025, S. 41: Kürzung der Steuer und Abzug bei bescheidenem Einkommen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 41: riduzione dell’imposta e deduzione per redditi modesti'
+    text:
+      en: 'On 31 December 2026, who did you live with?'
+      fr: 'Au 31 décembre 2026, avec qui viviez-vous ?'
+      de: 'Mit wem hast du am 31. Dezember 2026 zusammengelebt?'
+      it: 'Il 31 dicembre 2026, con chi vivevi?'
+    options:
+      - value: alone
+        label:
+          en: 'Alone, or only with my children'
+          fr: 'Seul(e), ou seulement avec mes enfants'
+          de: 'Allein oder nur mit meinen Kindern'
+          it: 'Da solo o da sola, o soltanto con i miei figli'
+        chip:
+          en: 'Lives alone'
+          fr: 'Vit seul(e)'
+          de: 'Lebt allein'
+          it: 'Vive solo o sola'
+      - value: partner
+        label:
+          en: 'With my partner, without being married (union libre)'
+          fr: 'Avec mon partenaire, sans être marié(e) (union libre)'
+          de: 'Mit meinem Partner oder meiner Partnerin, ohne verheiratet zu sein (union libre)'
+          it: 'Con il mio partner, senza essere sposati (union libre)'
+        chip:
+          en: 'Lives with a partner'
+          fr: 'En union libre'
+          de: 'Im Konkubinat'
+          it: 'Convive'
+      - value: others
+        label:
+          en: 'With other people, such as parents or flatmates'
+          fr: 'Avec d’autres personnes, par exemple des parents ou des colocataires'
+          de: 'Mit anderen Leuten, zum Beispiel Eltern oder Mitbewohnern'
+          it: 'Con altre persone, per esempio genitori o coinquilini'
+        chip:
+          en: 'Shares a home'
+          fr: 'Partage un logement'
+          de: 'Teilt eine Wohnung'
+          it: 'Condivide l’abitazione'
+
+  # vs-2025-guide-declaration p. 33 (2510: minors, and children in apprenticeship or studies whose upkeep
+  # you bear).
+  - use: children
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=33'
+      label:
+        en: 'Valais tax guide 2025, p. 33: children at your charge'
+        fr: 'Guide de la déclaration 2025, p. 33 : Enfants à charge'
+        de: 'Wegleitung Wallis 2025, S. 33: Kinder, für die du aufkommst, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 33: figli a carico'
+    help:
+      en: 'Minors, and older children in apprenticeship or studies whose upkeep you bear. On the return: code 2510, enfants à charge.'
+      fr: 'Les mineurs, et les enfants plus âgés en apprentissage ou aux études dont vous assurez l’entretien. Sur la déclaration : code 2510, enfants à charge.'
+      de: 'Minderjährige und ältere Kinder in Lehre oder Studium, deren Unterhalt du bestreitest. Auf der Steuererklärung: Code 2510, enfants à charge.'
+      it: 'I figli minorenni, e quelli più grandi in apprendistato o agli studi che mantieni tu. Nella dichiarazione: codice 2510, enfants à charge.'
+
+  # vs-2025-guide-declaration p. 33 and 40 (parents taxed apart: the one who receives child support has
+  # the child deduction; without any and with joint custody, half each).
+  - use: children_custody
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=33'
+      label:
+        en: 'Valais tax guide 2025, p. 33: parents taxed apart'
+        fr: 'Guide de la déclaration 2025, p. 33 : Enfants à charge, parents imposés séparément'
+        de: 'Wegleitung Wallis 2025, S. 33: getrennt besteuerte Eltern, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 33: genitori tassati separatamente'
+    help:
+      en: 'Parents taxed apart with joint custody share the child deduction half and half when neither pays child support to the other.'
+      fr: 'Des parents imposés séparément avec la garde conjointe se partagent la déduction pour enfant par moitié quand aucun ne verse de contribution d’entretien à l’autre.'
+      de: 'Getrennt besteuerte Eltern mit gemeinsamer Obhut (garde conjointe) teilen sich den Kinderabzug je zur Hälfte, wenn keiner dem anderen Unterhaltsbeiträge zahlt.'
+      it: 'I genitori tassati separatamente con custodia congiunta (garde conjointe) si dividono a metà la deduzione per figli quando nessuno dei due versa contributi di mantenimento all’altro.'
+
+  # LF art. 31 al. 1 let. b and al. 2, art. 31a and 32 al. 3 let. a (vs-2026-law-loi-fiscale p. 26 to 30);
+  # vs-2025-guide-declaration p. 33, 40 and 41: without child support, half the child deduction, half the
+  # CHF 300 and half the cut of the tax each; for the federal tax, the parental scale to the one who
+  # earns more (ch-na-circulaire-30-epoux-famille p. 24).
+  - use: child_support
+    explain:
+      en: 'With shared custody, child support (contribution d’entretien) decides who counts the children. The parent who receives it counts them, and the one who pays it deducts it instead (code 2531). Without child support, Valais gives each parent half the child deduction, and the federal tax gives the parental scale, a lower rate, to the one who earns more.'
+      fr: 'En garde partagée, la contribution d’entretien décide qui compte les enfants. Le parent qui la reçoit les compte, et celui qui la verse la déduit à la place (code 2531). Sans contribution, le Valais donne à chacun la moitié de la déduction pour enfant, et l’impôt fédéral donne le barème parental, un taux plus bas, à celui qui gagne le plus.'
+      de: 'Bei geteilter Obhut entscheiden die Unterhaltsbeiträge (contribution d’entretien), wer die Kinder zählt. Wer sie erhält, zählt die Kinder, und wer sie bezahlt, zieht sie stattdessen ab (Code 2531). Ohne Unterhaltsbeiträge gibt das Wallis jedem Elternteil den halben Kinderabzug, und die Bundessteuer gibt den Elterntarif, einen tieferen Satz, dem, der mehr verdient.'
+      it: 'In custodia alternata, i contributi di mantenimento (contribution d’entretien) decidono chi conta i figli. Il genitore che li riceve li conta, e quello che li versa li deduce invece (codice 2531). Senza contributi, il Vallese dà a ciascun genitore metà della deduzione per figli, e l’imposta federale dà la tariffa per i genitori, un’aliquota più bassa, a chi guadagna di più.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=37'
+      label:
+        en: 'Valais tax guide 2025, p. 37: alimony and child support paid'
+        fr: 'Guide de la déclaration 2025, p. 37 : Pensions alimentaires et contributions d’entretien versées'
+        de: 'Wegleitung Wallis 2025, S. 37: bezahlte Unterhaltsbeiträge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 37: alimenti e contributi di mantenimento versati'
+    help:
+      en: 'Child support is a regular amount for the children, set by a judgment or an agreement. Earning more means a higher net income.'
+      fr: 'La contribution d’entretien est un montant régulier pour les enfants, fixé par un jugement ou une convention. Gagner plus signifie un revenu net plus élevé.'
+      de: 'Unterhaltsbeiträge sind ein regelmässiger Betrag für die Kinder, festgelegt durch ein Urteil oder eine Vereinbarung. Mehr verdienen heisst ein höheres Nettoeinkommen.'
+      it: 'I contributi di mantenimento sono un importo regolare per i figli, fissato da una sentenza o da una convenzione. Guadagnare di più significa avere un reddito netto più alto.'
+
+  - use: child_age
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=33'
+      label:
+        en: 'Valais tax guide 2025, p. 33: the child deduction by age'
+        fr: 'Guide de la déclaration 2025, p. 33 : Enfants à charge, montants selon l’âge'
+        de: 'Wegleitung Wallis 2025, S. 33: Kinderabzug nach Alter, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 33: deduzione per figli secondo l’età'
+
+  # Each child's age at the end of the year: the child deduction by its three bands (2510: up to six, six
+  # to 16, from 16; LF art. 31 al. 1 let. b, vs-2026-law-loi-fiscale p. 26) and childcare under 14 (2512;
+  # vs-2025-guide-declaration p. 33 and 34).
+  - id: child_age_band
+    key: vs.child_age
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 15 }
+        value: from16
+        because:
+          en: '16 or older on 31 December, by the age you gave.'
+          fr: '16 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 16 oder älter, nach dem angegebenen Alter.'
+          it: '16 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'vs-2025-guide-declaration p. 33 (2510)'
+      - when: { key: profile.child_age, gt: 13 }
+        value: from14
+        because:
+          en: '14 or 15 on 31 December, by the age you gave.'
+          fr: '14 ou 15 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 oder 15, nach dem angegebenen Alter.'
+          it: '14 o 15 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'vs-2025-guide-declaration p. 33 and 34 (2510, 2512)'
+      - when: { key: profile.child_age, gt: 5 }
+        value: from6
+        because:
+          en: '6 to 13 on 31 December, by the age you gave.'
+          fr: 'De 6 à 13 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 6 bis 13, nach dem angegebenen Alter.'
+          it: 'Da 6 a 13 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'vs-2025-guide-declaration p. 33 and 34 (2510, 2512)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under6
+        because:
+          en: 'Under 6 on 31 December, by the age you gave.'
+          fr: 'Moins de 6 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 6, nach dem angegebenen Alter.'
+          it: 'Meno di 6 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'vs-2025-guide-declaration p. 33 and 34 (2510, 2512)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'The child deduction (enfants à charge, code 2510) grows with the child’s age: one amount under 6, one from 6 and one from 16. Childcare (frais de garde, code 2512) counts for a child under 14.'
+      fr: 'La déduction pour enfant à charge (code 2510) augmente avec l’âge : un montant avant 6 ans, un autre dès 6 ans, un autre dès 16 ans. Les frais de garde (code 2512) comptent pour un enfant de moins de 14 ans.'
+      de: 'Der Kinderabzug (enfants à charge, Code 2510) steigt mit dem Alter: ein Betrag unter 6, einer ab 6 und einer ab 16. Die Betreuungskosten (frais de garde, Code 2512) zählen für ein Kind unter 14.'
+      it: 'La deduzione per figli (enfants à charge, codice 2510) cresce con l’età: un importo sotto i 6 anni, uno dai 6 e uno dai 16. Le spese di custodia (frais de garde, codice 2512) contano per un figlio sotto i 14 anni.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=33'
+      label:
+        en: 'Valais tax guide 2025, p. 33: the child deduction by age'
+        fr: 'Guide de la déclaration 2025, p. 33 : Enfants à charge, montants selon l’âge'
+        de: 'Wegleitung Wallis 2025, S. 33: Kinderabzug nach Alter, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 33: deduzione per figli secondo l’età'
+    text:
+      en: 'How old was child {n} at the end of 2026?'
+      fr: 'Quel âge avait l’enfant {n} à la fin de 2026 ?'
+      de: 'Wie alt war Kind {n} Ende 2026?'
+      it: 'Quanti anni aveva il figlio {n} alla fine del 2026?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: under6
+        label:
+          en: 'Under 6'
+          fr: 'Moins de 6 ans'
+          de: 'Unter 6'
+          it: 'Meno di 6 anni'
+      - value: from6
+        label:
+          en: '6 to 13'
+          fr: 'De 6 à 13 ans'
+          de: '6 bis 13'
+          it: 'Da 6 a 13 anni'
+      - value: from14
+        label:
+          en: '14 or 15'
+          fr: '14 ou 15 ans'
+          de: '14 oder 15'
+          it: '14 o 15 anni'
+      - value: from16
+        label:
+          en: '16 or older'
+          fr: '16 ans ou plus'
+          de: '16 oder älter'
+          it: '16 anni o più'
+
+  # vs-2025-guide-declaration p. 34 (2512: childcare by others for a child under 14 living with you, while
+  # you work, train or can't work).
+  - use: childcare
+    explain:
+      en: 'What you paid so someone else looks after your children under 14 while you work, train or can’t work: a crèche, day care or a day mother (frais de garde des enfants par des tiers, code 2512).'
+      fr: 'Ce que vous avez payé pour faire garder vos enfants de moins de 14 ans par un tiers pendant que vous travaillez, vous formez ou êtes incapable de travailler : crèche, garderie ou maman de jour (frais de garde des enfants par des tiers, code 2512).'
+      de: 'Was du bezahlt hast, damit jemand anderes deine Kinder unter 14 betreut, während du arbeitest, in Ausbildung bist oder nicht arbeiten kannst: Kita, Hort oder Tagesmutter (frais de garde des enfants par des tiers, Code 2512).'
+      it: 'Quello che hai pagato perché qualcun altro custodisca i tuoi figli sotto i 14 anni mentre lavori, segui una formazione o non puoi lavorare: un asilo nido, un centro diurno o una mamma diurna (frais de garde des enfants par des tiers, codice 2512).'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=34'
+      label:
+        en: 'Valais tax guide 2025, p. 34: childcare'
+        fr: 'Guide de la déclaration 2025, p. 34 : Frais de garde des enfants'
+        de: 'Wegleitung Wallis 2025, S. 34: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 34: custodia dei figli'
+    help:
+      en: 'Crèche, day care, after-school care or a day mother. Keep the invoices.'
+      fr: 'Crèche, garderie, accueil extrascolaire ou maman de jour. Gardez les factures.'
+      de: 'Kita, Hort, Tagesstruktur oder Tagesmutter. Bewahr die Rechnungen auf.'
+      it: 'Asilo nido, centro diurno, accoglienza extrascolastica o mamma diurna. Conserva le fatture.'
+
+  # The limit of 2512 is per child (LF art. 29 al. 1 let. l, vs-2026-law-loi-fiscale p. 25): with several
+  # children, how the invoices' total splits can decide the deduction (packages/rules-vs,
+  # NOTE.childcareSplit). Asked per child.
+  - id: child_care
+    key: vs.child_care
+    group: deduction
+    type: money
+    perChild: true
+    when:
+      all:
+        - { key: profile.children_count, gt: 1 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    explain:
+      en: 'Valais’s limit for childcare (frais de garde des enfants, code 2512) is per child, so the split between your children can change the deduction. Your invoices give the total.'
+      fr: 'La limite valaisanne des frais de garde (code 2512) est par enfant : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'
+      de: 'Der Walliser Höchstbetrag für Kinderbetreuung (frais de garde des enfants, Code 2512) gilt pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
+      it: 'Il limite del Vallese per la custodia dei figli (frais de garde des enfants, codice 2512) vale per ogni figlio: la ripartizione tra i tuoi figli può quindi cambiare la deduzione. Le tue fatture danno il totale.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=34'
+      label:
+        en: 'Valais tax guide 2025, p. 34: childcare'
+        fr: 'Guide de la déclaration 2025, p. 34 : Frais de garde des enfants'
+        de: 'Wegleitung Wallis 2025, S. 34: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 34: custodia dei figli'
+    text:
+      en: 'How much of the childcare you paid in 2026 was for child {n}?'
+      fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
+      de: 'Wie viel der 2026 bezahlten Betreuungskosten (frais de garde) war für Kind {n}?'
+      it: 'Quanto delle spese di custodia pagate nel 2026 era per il figlio {n}?'
+    help:
+      en: 'In CHF, 0 if child {n} had none. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'En CHF, 0 si l’enfant {n} n’en a pas eu. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'In CHF, 0, wenn Kind {n} keine hatte. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'In CHF, 0 se il figlio {n} non ne ha avute. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
+  # 2512a: a flat amount for each child under 14 you look after yourself, when a parent alone works at most
+  # 80 % and a couple at most 160 % together, "Le contribuable doit revendiquer la déduction dans sa
+  # déclaration" (vs-2025-guide-declaration p. 34; LF art. 29 al. 1 let. l, vs-2026-law-loi-fiscale
+  # p. 25). Asked, never assumed.
+  - id: own_childcare
+    key: vs.own_childcare
+    group: deduction
+    type: yesno
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'Valais deducts a flat amount for each child under 14 you look after yourself (frais de garde de ses propres enfants, code 2512a). A parent alone must work at most 80 %, a couple at most 160 % together. It only comes if you claim it.'
+      fr: 'Le Valais déduit un forfait pour chaque enfant de moins de 14 ans que vous gardez vous-même (frais de garde de ses propres enfants, code 2512a). Un parent seul doit travailler à 80 % au plus, un couple à 160 % au plus en tout. Il faut la demander dans la déclaration.'
+      de: 'Das Wallis zieht für jedes Kind unter 14, das du selbst betreust, einen Pauschalbetrag ab (frais de garde de ses propres enfants, Code 2512a). Ein alleinstehender Elternteil darf höchstens 80 % arbeiten, ein Paar zusammen höchstens 160 %. Der Abzug kommt nur, wenn du ihn in der Steuererklärung verlangst.'
+      it: 'Il Vallese deduce un importo forfettario per ogni figlio sotto i 14 anni che custodisci tu (frais de garde de ses propres enfants, codice 2512a). Un genitore solo deve lavorare al massimo all’80 %, una coppia al massimo al 160 % in tutto. La deduzione arriva solo se la chiedi nella dichiarazione.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=34'
+      label:
+        en: 'Valais tax guide 2025, p. 34: looking after your own children'
+        fr: 'Guide de la déclaration 2025, p. 34 : Frais de garde de ses propres enfants'
+        de: 'Wegleitung Wallis 2025, S. 34: eigene Kinderbetreuung, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 34: custodia dei propri figli'
+    text:
+      en: 'In 2026, did you look after a child under 14 yourself, working at most 80 % alone or 160 % as a couple?'
+      fr: 'En 2026, avez-vous gardé vous-même un enfant de moins de 14 ans, en travaillant à 80 % au plus seul(e) ou à 160 % au plus en couple ?'
+      de: 'Hast du 2026 ein Kind unter 14 selbst betreut und dabei allein höchstens 80 % oder als Paar höchstens 160 % gearbeitet?'
+      it: 'Nel 2026 hai custodito tu un figlio sotto i 14 anni, lavorando al massimo all’80 % da solo o al 160 % in coppia?'
+    help:
+      en: 'Two parents who work 100 % and 60 % make 160 %. No child under 14: no.'
+      fr: 'Deux parents à 100 % et 60 % font 160 %. Pas d’enfant de moins de 14 ans : non.'
+      de: 'Zwei Elternteile mit 100 % und 60 % ergeben 160 %. Kein Kind unter 14: Nein.'
+      it: 'Due genitori al 100 % e al 60 % fanno 160 %. Nessun figlio sotto i 14 anni: no.'
+    chip:
+      en: 'Own childcare'
+      fr: 'Garde par les parents'
+      de: 'Eigene Betreuung'
+      it: 'Custodia propria'
+
+  # The commune applies its own coefficient and indexes the scale its own way (LF art. 178 al. 4 and 5, p.
+  # 103 and 104), and its council sets the personal tax (art. 177, p. 102). The list is Valais's 2026
+  # communes by their federal number (packages/rules-vs, communeOptions(2026), from the federal
+  # calculator's data).
+  - id: commune
+    key: profile.commune
+    group: basics
+    type: commune
+    assume:
+      value: '6266'
+      say:
+        en: 'No commune yet: the tax of Sion is counted.'
+        fr: 'Pas encore de commune : l’impôt de Sion est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit der Steuer von Sitten.'
+        it: 'Ancora nessun Comune: è contata l’imposta di Sion.'
+    explain:
+      en: 'Each commune sets its own coefficient (between 1 and 1.5) and its own indexation of the scale (indexation), so two communes with the same coefficient can still tax differently.'
+      fr: 'Chaque commune fixe son propre coefficient (entre 1 et 1,5) et sa propre indexation du barème : deux communes au même coefficient peuvent donc imposer différemment.'
+      de: 'Jede Gemeinde legt ihren eigenen Koeffizienten (zwischen 1 und 1,5) und ihre eigene Indexierung des Tarifs (indexation) fest. Zwei Gemeinden mit demselben Koeffizienten können also verschieden besteuern.'
+      it: 'Ogni Comune fissa il proprio coefficiente (tra 1 e 1,5) e la propria indicizzazione della tariffa (indexation): due Comuni con lo stesso coefficiente possono quindi tassare in modo diverso.'
+    learnMore:
+      url: 'https://www.vs.ch/fr/web/scc/baremes-canton-communes'
+      label:
+        en: 'Valais: scales of the canton and the communes'
+        fr: 'Barèmes canton communes'
+        de: 'Wallis: Tarife von Kanton und Gemeinden, auf Französisch'
+        it: 'Vallese: tariffe del Cantone e dei Comuni'
+    text:
+      en: 'Which commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'The official name, such as Sion, Sierre or Visp.'
+      fr: 'Le nom officiel, par exemple Sion, Sierre ou Visp.'
+      de: 'Der offizielle Name, zum Beispiel Sion, Sierre oder Visp. Sitten, Siders und Brig gehen auch.'
+      it: 'Il nome ufficiale, per esempio Sion, Sierre o Visp.'
+
+  # The commune of 31 December taxes the whole year, after a move inside Valais (LF art. 189 al. 1,
+  # vs-2026-law-loi-fiscale p. 108) or from another canton (vs-2025-guide-declaration p. 6). Arriving
+  # from abroad or leaving Switzerland means part of the year only (p. 6 and 10): packages/rules-vs,
+  # part-year.ts.
+  - id: moved
+    key: profile.moved
+    group: special
+    type: choice
+    explain:
+      en: 'Your commune of 31 December taxes your whole year, whether you came from another Valais commune or from another canton. Arriving from abroad, or leaving Switzerland, means you were taxed here for part of the year only.'
+      fr: 'Votre commune du 31 décembre vous impose pour toute l’année, que vous veniez d’une autre commune valaisanne ou d’un autre canton. Arriver de l’étranger, ou quitter la Suisse, signifie que vous n’étiez imposé ici qu’une partie de l’année.'
+      de: 'Deine Wohngemeinde vom 31. Dezember besteuert dein ganzes Jahr, ob du aus einer anderen Walliser Gemeinde oder aus einem anderen Kanton gekommen bist. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
+      it: 'Il tuo Comune del 31 dicembre ti tassa per tutto l’anno, che tu venga da un altro Comune del Vallese o da un altro Cantone. Arrivare dall’estero, o lasciare la Svizzera, significa che qui hai pagato le imposte solo per una parte dell’anno.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=6'
+      label:
+        en: 'Valais tax guide 2025, p. 6: moving during the year'
+        fr: 'Guide de la déclaration 2025, p. 6 : Déplacement de domicile'
+        de: 'Wegleitung Wallis 2025, S. 6: Wohnsitzwechsel, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 6: trasloco nel corso dell’anno'
+    text:
+      en: 'Did you move in 2026?'
+      fr: 'Avez-vous déménagé en 2026 ?'
+      de: 'Bist du 2026 umgezogen?'
+      it: 'Hai traslocato nel 2026?'
+    options:
+      - value: 'no'
+        label:
+          en: 'No'
+          fr: 'Non'
+          de: 'Nein'
+          it: 'No'
+      - value: within_vs
+        label:
+          en: 'Yes, from another Valais commune'
+          fr: 'Oui, depuis une autre commune valaisanne'
+          de: 'Ja, aus einer anderen Walliser Gemeinde'
+          it: 'Sì, da un altro Comune del Vallese'
+        chip:
+          en: 'Moved within Valais'
+          fr: 'Déménagement en Valais'
+          de: 'Umzug im Wallis'
+          it: 'Trasloco in Vallese'
+      - value: from_other_canton
+        label:
+          en: 'Yes, from another canton'
+          fr: 'Oui, depuis un autre canton'
+          de: 'Ja, aus einem anderen Kanton'
+          it: 'Sì, da un altro Cantone'
+        chip:
+          en: 'Moved from another canton'
+          fr: 'Arrivé(e) d’un autre canton'
+          de: 'Zuzug aus einem anderen Kanton'
+          it: 'Arrivo da un altro Cantone'
+      - value: from_abroad
+        label:
+          en: 'Yes, I arrived from abroad'
+          fr: 'Oui, je suis arrivé(e) de l’étranger'
+          de: 'Ja, ich bin aus dem Ausland zugezogen'
+          it: 'Sì, sono arrivato o arrivata dall’estero'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
+      - value: leaving_switzerland
+        label:
+          en: 'I left, or I’m leaving, Switzerland'
+          fr: 'J’ai quitté ou je quitte la Suisse'
+          de: 'Ich habe die Schweiz verlassen oder verlasse sie'
+          it: 'Ho lasciato o sto per lasciare la Svizzera'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day: vs-2025-guide-declaration p. 6 (déplacement de domicile) and 10.
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=6'
+      label:
+        en: 'Valais tax guide 2025, p. 6: arriving from abroad'
+        fr: 'Guide de la déclaration 2025, p. 6 : Arrivée de l’étranger'
+        de: 'Wegleitung Wallis 2025, S. 6: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 6: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=6'
+      label:
+        en: 'Valais tax guide 2025, p. 6: leaving for abroad'
+        fr: 'Guide de la déclaration 2025, p. 6 : Départ à l’étranger'
+        de: 'Wegleitung Wallis 2025, S. 6: Wegzug ins Ausland, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 6: partenza per l’estero'
+
+  # Church tax (impôt de culte): in most communes the general budget pays the churches; five levy a tax of
+  # their own in 2026, in percent of the communal tax (LREE art. 13 and 14, vs-na-law-lree p. 5 and 6;
+  # the federal calculator's data, ch-na-simulateur-fiscal). Asked only there; the numbers are
+  # packages/rules-vs's churchCommunes(2026), a test keeps them equal. The calculator has a rate for the
+  # Roman Catholic church only (packages/rules-vs, NOTE.churchReformed).
+  - id: church
+    key: vs.church
+    group: detail
+    type: choice
+    perPerson: true
+    when: { key: profile.commune, in: ['6141', '6159', '6265', '6266', '6296'] }
+    explain:
+      en: 'Your commune is one of the few in Valais that levy a church tax (impôt de culte), a small percentage of the communal tax. Members of the Roman Catholic or the Evangelical Reformed church pay it, others don’t.'
+      fr: 'Votre commune est l’une des rares du Valais à percevoir un impôt de culte, un petit pourcentage de l’impôt communal. Les membres de l’Église catholique romaine ou évangélique réformée le paient, les autres non.'
+      de: 'Deine Gemeinde ist eine der wenigen im Wallis, die eine Kirchensteuer (impôt de culte) erheben, einen kleinen Prozentsatz der Gemeindesteuer. Mitglieder der römisch-katholischen oder der evangelisch-reformierten Kirche zahlen sie, andere nicht.'
+      it: 'Il tuo Comune è uno dei pochi del Vallese che riscuotono un’imposta di culto (impôt de culte), una piccola percentuale dell’imposta comunale. La pagano i membri della Chiesa cattolica romana o evangelica riformata, gli altri no.'
+    learnMore:
+      url: 'https://lex.vs.ch/api/fr/versions/1674/pdf_file#page=5'
+      label:
+        en: 'Valais law on churches and the State, art. 13 and 14, in French'
+        fr: 'Loi sur les rapports entre les Églises et l’État, art. 13 et 14'
+        de: 'Walliser Gesetz über das Verhältnis von Kirchen und Staat, Art. 13 und 14, auf Französisch'
+        it: 'Legge del Vallese sui rapporti tra le Chiese e lo Stato, art. 13 e 14, in francese'
+    text:
+      p1:
+        en: 'On 31 December 2026, were you a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, étiez-vous membre de l’une de ces Églises ?'
+        de: 'Warst du am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026, eri membro di una di queste Chiese?'
+      p2:
+        en: 'On 31 December 2026, was your spouse or partner a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, votre conjoint ou partenaire était-il membre de l’une de ces Églises ?'
+        de: 'War dein Partner oder deine Partnerin am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026, il tuo coniuge o partner era membro di una di queste Chiese?'
+    help:
+      en: 'Another religion, or none, pays no church tax.'
+      fr: 'Une autre religion, ou aucune, ne paie pas d’impôt de culte.'
+      de: 'Eine andere Religion oder keine zahlt keine Kirchensteuer.'
+      it: 'Con un’altra religione, o nessuna, non si paga l’imposta di culto.'
+    options:
+      - value: catholic
+        label:
+          en: 'Roman Catholic (catholique romaine)'
+          fr: 'Catholique romaine'
+          de: 'Römisch-katholisch (catholique romaine)'
+          it: 'Cattolica romana (catholique romaine)'
+        chip:
+          en: 'Catholic'
+          fr: 'Catholique'
+          de: 'Katholisch'
+          it: 'Chiesa cattolica'
+      - value: reformed
+        label:
+          en: 'Evangelical Reformed (évangélique réformée)'
+          fr: 'Évangélique réformée'
+          de: 'Evangelisch-reformiert (évangélique réformée)'
+          it: 'Evangelica riformata (évangélique réformée)'
+        chip:
+          en: 'Reformed'
+          fr: 'Réformé(e)'
+          de: 'Reformiert'
+          it: 'Chiesa riformata'
+      - value: none
+        label:
+          en: 'None of these'
+          fr: 'Aucune de ces Églises'
+          de: 'Keine davon'
+          it: 'Nessuna di queste'
+
+  - use: income_sources
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=13'
+      label:
+        en: 'Valais tax guide 2025, p. 13: income from work'
+        fr: 'Guide de la déclaration 2025, p. 13 : Revenu de l’activité salariée'
+        de: 'Wegleitung Wallis 2025, S. 13: Einkommen aus Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 13: reddito da attività lucrativa'
+
+  # A person who has reached the AVS reference age: at most the earnings of a job that goes on, 2566 (LF art.
+  # 31 al. 1 let. j, vs-2026-law-loi-fiscale p. 28), and, living alone, a further deduction (art. 32 al. 3
+  # let. d, p. 30). Asked with a pension, which can be an AI one; nothing is computed without it when it
+  # matters (packages/rules-vs, NOTE.referenceAge).
+  - id: avs_age
+    key: vs.avs_age
+    group: detail
+    type: yesno
+    perPerson: true
+    assume:
+      value: true
+      say:
+        en: 'Your pension is counted as an old-age pension.'
+        fr: 'Votre rente est comptée comme une rente de vieillesse.'
+        de: 'Deine Rente ist als Altersrente gerechnet.'
+        it: 'La tua rendita è contata come rendita di vecchiaia.'
+    when: { key: profile.income_sources, includes: pension }
+    explain:
+      en: 'From the AVS reference age (âge de référence), Valais deducts part of what you still earn from work (code 2566), and gives a pensioner who lives alone on a modest income a further deduction. Neither goes with a disability pension (AI).'
+      fr: 'Dès l’âge de référence AVS, le Valais déduit une partie de ce que vous gagnez encore en travaillant (code 2566) et accorde une déduction de plus au rentier qui vit seul avec un revenu modeste. Ni l’une ni l’autre ne vont avec une rente AI.'
+      de: 'Ab dem AHV-Referenzalter (âge de référence) zieht das Wallis einen Teil dessen ab, was du noch mit Arbeit verdienst (Code 2566), und wer allein von einem bescheidenen Einkommen lebt, hat einen weiteren Abzug. Beides gilt nicht mit einer IV-Rente.'
+      it: 'Dall’età di riferimento AVS (âge de référence), il Vallese deduce una parte di quello che guadagni ancora lavorando (codice 2566) e dà un’altra deduzione a chi vive da solo con un reddito modesto. Nessuna delle due vale con una rendita AI.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=41'
+      label:
+        en: 'Valais tax guide 2025, p. 41: deductions on the net taxable income'
+        fr: 'Guide de la déclaration 2025, p. 41 : Déduction sur le revenu net imposable'
+        de: 'Wegleitung Wallis 2025, S. 41: Abzüge vom steuerbaren Reineinkommen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 41: deduzioni sul reddito netto imponibile'
+    text:
+      p1:
+        en: 'Had you reached the AVS reference age by 31 December 2026?'
+        fr: 'Aviez-vous atteint l’âge de référence AVS au 31 décembre 2026 ?'
+        de: 'Hattest du am 31. Dezember 2026 das AHV-Referenzalter erreicht?'
+        it: 'Il 31 dicembre 2026 avevi raggiunto l’età di riferimento AVS?'
+      p2:
+        en: 'Had your spouse or partner reached the AVS reference age by 31 December 2026?'
+        fr: 'Votre conjoint ou partenaire avait-il atteint l’âge de référence AVS au 31 décembre 2026 ?'
+        de: 'Hatte dein Partner oder deine Partnerin am 31. Dezember 2026 das AHV-Referenzalter erreicht?'
+        it: 'Il 31 dicembre 2026 il tuo coniuge o partner aveva raggiunto l’età di riferimento AVS?'
+    help:
+      en: 'The reference age is the age at which the AVS old-age pension starts as a rule.'
+      fr: 'L’âge de référence est l’âge auquel la rente de vieillesse AVS commence en règle générale.'
+      de: 'Das Referenzalter ist das Alter, ab dem die AHV-Altersrente in der Regel beginnt.'
+      it: 'L’età di riferimento è l’età in cui di regola inizia la rendita di vecchiaia AVS.'
+    chip:
+      en: 'Reference age'
+      fr: 'Âge de référence'
+      de: 'Referenzalter'
+      it: 'Età di riferimento'
+
+  - use: employers
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=13'
+      label:
+        en: 'Valais tax guide 2025, p. 13: salaried work'
+        fr: 'Guide de la déclaration 2025, p. 13 : Revenu de l’activité salariée'
+        de: 'Wegleitung Wallis 2025, S. 13: unselbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 13: attività dipendente'
+    help:
+      en: 'Each one gives you a salary certificate (certificat de salaire).'
+      fr: 'Chacun vous remet un certificat de salaire.'
+      de: 'Jeder gibt dir einen Lohnausweis (certificat de salaire).'
+      it: 'Ognuno ti dà un certificato di salario (certificat de salaire).'
+
+  # Swiss, a C permit or another permit: whether tax is taken at source follows from it and the income
+  # (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
+  - use: residence
+
+  # Tax at source (impôt à la source): vs-2025-guide-declaration p. 9. The canton's law is
+  # packages/rules-ch/src/source-tax/cantons/vs.ts; the questions are in data/ch/2026/source-tax.yaml.
+  - use: taxed_at_source
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=9'
+      label:
+        en: 'Valais tax guide 2025, p. 9: tax at source and the ordinary assessment afterwards'
+        fr: 'Guide de la déclaration 2025, p. 9 : Imposition à la source et taxation ordinaire ultérieure'
+        de: 'Wegleitung Wallis 2025, S. 9: Quellensteuer und nachträgliche ordentliche Veranlagung, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 9: imposta alla fonte e tassazione ordinaria ulteriore'
+    help:
+      en: 'If so, it shows on the salary certificate (certificat de salaire).'
+      fr: 'Si c’est le cas, cela figure sur le certificat de salaire.'
+      de: 'Wenn ja, steht es auf dem Lohnausweis (certificat de salaire).'
+      it: 'Se è così, lo trovi sul certificato di salario (certificat de salaire).'
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
+
+  # Travel to work (annex 5, 1.): vs-2025-guide-declaration p. 27 (public transport, what it cost; a bike or
+  # moped, a flat amount; a car or motorbike only when there is no public transport or you can't use it).
+  # No "over 2 hours a day" choice: only Geneva's meal rule needs it.
+  - use: commute
+    explain:
+      en: 'Getting to work is deducted as travel costs (frais de déplacement, annex 5), for the cantonal tax and, up to a yearly limit, the federal tax. How you get there decides how they are counted.'
+      fr: 'Le trajet pour le travail se déduit comme frais de déplacement (annexe 5), pour l’impôt cantonal et, jusqu’à une limite annuelle, pour l’impôt fédéral. Votre moyen de transport décide comment ils sont comptés.'
+      de: 'Der Arbeitsweg wird als Fahrkosten (frais de déplacement, Anhang 5) abgezogen, bei der Kantonssteuer und, bis zu einem jährlichen Höchstbetrag, bei der Bundessteuer. Wie du hinkommst, entscheidet, wie sie gezählt werden.'
+      it: 'Il tragitto per andare al lavoro si deduce come spese di trasporto (frais de déplacement, allegato 5), per l’imposta cantonale e, fino a un limite annuo, per l’imposta federale. Il mezzo che usi decide come vengono calcolate.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: travel to work'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement'
+        de: 'Wegleitung Wallis 2025, S. 27: Fahrkosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: tragitto casa-lavoro'
+    help:
+      en: 'Choose how you went on most work days. On the return: annex 5, 1. Frais de déplacement.'
+      fr: 'Choisissez comment vous y alliez la plupart des jours de travail. Sur la déclaration : annexe 5, 1. Frais de déplacement.'
+      de: 'Wähl, wie du an den meisten Arbeitstagen hingekommen bist. Auf der Steuererklärung: Anhang 5, 1. Frais de déplacement.'
+      it: 'Scegli come ci andavi nella maggior parte dei giorni di lavoro. Nella dichiarazione: allegato 5, 1. Frais de déplacement.'
+    options:
+      - value: public_transport
+        label:
+          en: 'Public transport'
+          fr: 'Transports publics'
+          de: 'Öffentlicher Verkehr'
+          it: 'Trasporti pubblici'
+      - value: car
+        label:
+          en: 'Car'
+          fr: 'Voiture'
+          de: 'Auto'
+          it: 'Auto'
+      - value: motorbike
+        label:
+          en: 'Motorbike or scooter with a white number plate'
+          fr: 'Moto ou scooter à plaque blanche'
+          de: 'Motorrad oder Roller mit weissem Kontrollschild'
+          it: 'Moto o scooter con targa bianca'
+      - value: bike
+        label:
+          en: 'Bike, e-bike or moped with a yellow number plate'
+          fr: 'Vélo, vélo électrique ou cyclomoteur à plaque jaune'
+          de: 'Velo, E-Bike oder Mofa mit gelbem Kontrollschild'
+          it: 'Bicicletta, e-bike o ciclomotore con targa gialla'
+      - value: walk
+        label:
+          en: 'On foot'
+          fr: 'À pied'
+          de: 'Zu Fuss'
+          it: 'A piedi'
+      - value: mostly_home
+        label:
+          en: 'From home, almost every day'
+          fr: 'Depuis chez moi, presque tous les jours'
+          de: 'Von zu Hause, fast jeden Tag'
+          it: 'Da casa, quasi tutti i giorni'
+        chip:
+          en: 'Works from home'
+          fr: 'Télétravail'
+          de: 'Homeoffice'
+          it: 'Telelavoro'
+
+  - use: commute_transit_cost
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: travel to work'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement'
+        de: 'Wegleitung Wallis 2025, S. 27: Fahrkosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: tragitto casa-lavoro'
+
+  # vs-2025-guide-declaration p. 27: a car only when there is no public transport or the taxpayer can't use
+  # it.
+  - use: commute_transit_usable
+    explain:
+      en: 'A driver deducts what public transport would have cost. The kilometres count only if there is no public transport for the trip or you can’t use it: a disability, the distance to a stop, or a timetable that doesn’t fit.'
+      fr: 'Un conducteur déduit ce qu’auraient coûté les transports publics. Les kilomètres ne comptent que s’il n’y a pas de transports publics pour ce trajet ou si vous ne pouvez pas les utiliser : infirmité, éloignement, horaire défavorable.'
+      de: 'Wer fährt, zieht ab, was der öffentliche Verkehr gekostet hätte. Die Kilometer zählen nur, wenn es für diesen Weg keinen öffentlichen Verkehr gibt oder du ihn nicht benutzen kannst: eine Behinderung, die Entfernung zur Haltestelle oder ein ungünstiger Fahrplan.'
+      it: 'Chi guida deduce quanto sarebbero costati i trasporti pubblici. I chilometri contano solo se per quel tragitto non ci sono trasporti pubblici o se non puoi usarli: una disabilità, la distanza da una fermata o un orario che non va bene.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: travel to work'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement'
+        de: 'Wegleitung Wallis 2025, S. 27: Fahrkosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: tragitto casa-lavoro'
+    options:
+      - value: 'yes'
+        label:
+          en: 'Yes, I could have used public transport'
+          fr: 'Oui, j’aurais pu prendre les transports publics'
+          de: 'Ja, ich hätte den öffentlichen Verkehr nutzen können'
+          it: 'Sì, avrei potuto usare i trasporti pubblici'
+      - value: 'no'
+        label:
+          en: 'No: none for the trip, a disability, the distance to a stop, or the timetable'
+          fr: 'Non : aucun pour ce trajet, une infirmité, l’éloignement ou l’horaire'
+          de: 'Nein: keiner für diesen Weg, eine Behinderung, die Entfernung oder der Fahrplan'
+          it: 'No: non ce ne sono per quel tragitto, una disabilità, la distanza da una fermata o l’orario'
+
+  - use: commute_transit_equivalent
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: travel to work'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement'
+        de: 'Wegleitung Wallis 2025, S. 27: Fahrkosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: tragitto casa-lavoro'
+
+  - use: commute_distance
+    explain:
+      en: 'With a reason to drive, Valais counts a rate per kilometre, there and back once a day, lower for a long yearly mileage. The federal tax counts it up to a yearly limit.'
+      fr: 'Avec une raison de prendre le véhicule, le Valais compte un montant par kilomètre, un aller et retour par jour, plus bas pour un long kilométrage annuel. L’impôt fédéral le compte jusqu’à une limite annuelle.'
+      de: 'Mit einem Grund fürs Fahren zählt das Wallis einen Betrag pro Kilometer, einmal hin und zurück pro Tag, tiefer bei vielen Kilometern im Jahr. Die Bundessteuer zählt ihn bis zu einem jährlichen Höchstbetrag.'
+      it: 'Se hai un motivo per usare il veicolo, il Vallese conta un importo per chilometro, andata e ritorno una volta al giorno, più basso se percorri molti chilometri all’anno. L’imposta federale lo conta fino a un limite annuo.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: travel by car'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement, voiture'
+        de: 'Wegleitung Wallis 2025, S. 27: Fahrkosten mit dem Auto, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: tragitto in auto'
+
+  # vs-2025-guide-declaration p. 27 (an average of 220 working days a year).
+  - use: commute_drive_days
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=27'
+      label:
+        en: 'Valais tax guide 2025, p. 27: working days'
+        fr: 'Guide de la déclaration 2025, p. 27 : Frais de déplacement, jours de travail'
+        de: 'Wegleitung Wallis 2025, S. 27: Arbeitstage, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 27: giorni lavorativi'
+    help:
+      en: 'The days you actually drove there; a full year of work counts 220 days at most. Leave out holidays, sick days and days worked from home.'
+      fr: 'Les jours où vous y êtes réellement allé(e) ; une année entière compte 220 jours au plus. Sans les vacances, les jours de maladie et les jours de télétravail.'
+      de: 'Die Tage, an denen du wirklich hingefahren bist; ein ganzes Jahr zählt höchstens 220 Tage. Ohne Ferien, Krankheitstage und Tage im Homeoffice.'
+      it: 'I giorni in cui ci sei andato davvero; un anno intero di lavoro conta al massimo 220 giorni. Senza le vacanze, i giorni di malattia e i giorni di telelavoro.'
+
+  # vs-2025-guide-declaration p. 28 (annex 5, 2.: a fixed amount per meal up to a yearly limit, half with a canteen).
+  - use: meal_days
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=28'
+      label:
+        en: 'Valais tax guide 2025, p. 28: lunch away from home'
+        fr: 'Guide de la déclaration 2025, p. 28 : Repas pris hors du domicile'
+        de: 'Wegleitung Wallis 2025, S. 28: Mahlzeiten auswärts, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 28: pranzo fuori casa'
+
+  # vs-2025-guide-declaration p. 31 and 32 (2210 and 2220: only with the attestation).
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=32'
+      label:
+        en: 'Valais tax guide 2025, p. 32: pillar 3a'
+        fr: 'Guide de la déclaration 2025, p. 32 : Prévoyance individuelle liée (pilier 3a)'
+        de: 'Wegleitung Wallis 2025, S. 32: Säule 3a, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 32: pilastro 3a'
+    help:
+      en: 'Your bank or insurer sends an attestation: attach it to your return. On the return: code 2210 for you, 2220 for your spouse.'
+      fr: 'Votre banque ou votre assurance vous envoie une attestation : joignez-la à votre déclaration. Sur la déclaration : code 2210 pour vous, 2220 pour votre conjoint.'
+      de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung: Leg sie der Steuererklärung bei. Auf der Steuererklärung: Code 2210 für dich, 2220 für deinen Partner oder deine Partnerin.'
+      it: 'La tua banca o la tua assicurazione ti manda un’attestazione: allegala alla dichiarazione. Nella dichiarazione: codice 2210 per te, 2220 per il tuo coniuge.'
+
+  # vs-2025-guide-declaration p. 31 (2100: a buy-in the salary certificate doesn’t already take off).
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=31'
+      label:
+        en: 'Valais tax guide 2025, p. 31: pension fund buy-ins'
+        fr: 'Guide de la déclaration 2025, p. 31 : Rachat des années d’assurance (2e pilier)'
+        de: 'Wegleitung Wallis 2025, S. 31: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 31: riscatti nella cassa pensione'
+    help:
+      en: 'A voluntary payment on top of the usual contributions. Count only a buy-in your salary certificate doesn’t show (box 10.2). On the return: code 2100.'
+      fr: 'Un versement volontaire en plus des cotisations habituelles. Ne comptez qu’un rachat que votre certificat de salaire n’indique pas (chiffre 10.2). Sur la déclaration : code 2100.'
+      de: 'Eine freiwillige Zahlung zusätzlich zu den üblichen Beiträgen. Zähl nur einen Einkauf, den dein Lohnausweis nicht zeigt (Ziffer 10.2). Auf der Steuererklärung: Code 2100.'
+      it: 'Un versamento volontario oltre ai contributi abituali. Conta solo un riscatto che il tuo certificato di salario non indica (cifra 10.2). Nella dichiarazione: codice 2100.'
+
+  # vs-2025-guide-declaration p. 25 (1720), 37 (2531 and 2565) and 39 (2570).
+  - use: payments
+    explain:
+      en: 'Each of these can lower your tax if you keep the proof: debt interest (intérêts des dettes privées, code 1720), alimony paid (2531), medical and dental costs (frais de maladie, 2565) and donations (prestations bénévoles, 2570).'
+      fr: 'Chacun de ces frais peut diminuer votre impôt si vous en gardez la preuve : intérêts des dettes privées (code 1720), pensions alimentaires versées (2531), frais de maladie et de dentiste (2565) et prestations bénévoles (2570).'
+      de: 'Jede dieser Ausgaben kann deine Steuer senken, wenn du den Beleg aufbewahrst: Schuldzinsen (intérêts des dettes privées, Code 1720), bezahlte Unterhaltsbeiträge (2531), Arzt- und Zahnarztkosten (frais de maladie, 2565) und Spenden (prestations bénévoles, 2570).'
+      it: 'Ognuna di queste spese può ridurre le tue imposte se ne conservi la prova: interessi passivi (intérêts des dettes privées, codice 1720), alimenti versati (2531), spese mediche e dentarie (frais de maladie, 2565) e donazioni (prestations bénévoles, 2570).'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=37'
+      label:
+        en: 'Valais tax guide 2025, p. 37: medical costs'
+        fr: 'Guide de la déclaration 2025, p. 37 : Frais de maladie et de guérison'
+        de: 'Wegleitung Wallis 2025, S. 37: Krankheitskosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 37: spese di malattia'
+
+  # vs-2025-guide-declaration p. 20 and 21 (annex 3, état des titres), p. 45 (crypto-assets).
+  - use: banks
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=20'
+      label:
+        en: 'Valais tax guide 2025, p. 20: securities and accounts'
+        fr: 'Guide de la déclaration 2025, p. 20 : État des titres (annexe 3)'
+        de: 'Wegleitung Wallis 2025, S. 20: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 20: titoli e conti'
+    help:
+      en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. On the return: annex 3, état des titres.'
+      fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Sur la déclaration : annexe 3, état des titres.'
+      de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Auf der Steuererklärung: Anhang 3, état des titres (Wertschriftenverzeichnis).'
+      it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Nella dichiarazione: allegato 3, état des titres.'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=45'
+      label:
+        en: 'Valais tax guide 2025, p. 45: crypto-assets'
+        fr: 'Guide de la déclaration 2025, p. 45 : Cryptomonnaies'
+        de: 'Wegleitung Wallis 2025, S. 45: Kryptowährungen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 45: criptovalute'
+
+  # What Taxpresso can't prepare for Valais yet: property but the home below, inheritances and gifts,
+  # income from abroad. VSTax is the canton's free program (vs-2025-efiling-vstax).
+  - use: special
+    learnMore:
+      url: 'https://www.vs.ch/fr/web/ext-cant-gouv-scc-vstax'
+      label:
+        en: 'VSTax, the canton’s free program'
+        fr: 'VSTax, le programme gratuit du canton'
+        de: 'VSTax, das kostenlose Programm des Kantons, auf Französisch'
+        it: 'VSTax, il programma gratuito del Cantone'
+    options:
+      - value: real_estate
+        label:
+          {
+            en: 'I own real estate, in Switzerland or abroad',
+            fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
+            de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
+            it: 'Sono proprietario o proprietaria di un immobile, in Svizzera o all’estero',
+          }
+      - value: inheritance_or_gift
+        label:
+          {
+            en: 'I received an inheritance or a large gift',
+            fr: 'J’ai reçu un héritage ou une donation importante',
+            de: 'Ich habe eine Erbschaft oder eine grosse Schenkung erhalten',
+            it: 'Ho ricevuto un’eredità o una donazione importante',
+          }
+        notSupported:
+          {
+            en: 'An inheritance or a gift',
+            fr: 'Un héritage ou une donation',
+            de: 'Eine Erbschaft oder Schenkung',
+            it: 'Un’eredità o una donazione',
+          }
+      - value: foreign_income
+        label:
+          {
+            en: 'I had income from abroad (salary, pension, rent)',
+            fr: 'J’ai eu des revenus de l’étranger (salaire, rente, loyer)',
+            de: 'Ich hatte Einkünfte aus dem Ausland (Lohn, Rente, Miete)',
+            it: 'Ho avuto redditi dall’estero (salario, rendita, affitto)',
+          }
+        notSupported:
+          {
+            en: 'Income from abroad',
+            fr: 'Des revenus de l’étranger',
+            de: 'Einkünfte aus dem Ausland',
+            it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+      - value: pension_capital
+        label:
+          {
+            en: 'I withdrew pension capital (2nd or 3rd pillar)',
+            fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)',
+            de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
+            it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
+          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-vs, capital.ts): section 7 of the return,
+  # vs-2025-guide-declaration p. 42 and 43.
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=42'
+      label:
+        en: 'Valais tax guide 2025, p. 42: lump sums from pension provision'
+        fr: 'Guide de la déclaration 2025, p. 42 : Prestations en capital touchées'
+        de: 'Wegleitung Wallis 2025, S. 42: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 42: prestazioni in capitale della previdenza'
+
+  # The rate goes by the yearly annuity the lump sum is worth, which the Federal Tax Administration's
+  # table gives by the age and the sex of the person who received it (LF art. 33b al. 1,
+  # vs-2026-law-loi-fiscale p. 32; vs-2026-afc-prestations-capital p. 3). Asked of each person who
+  # received one: the tax waits for the answer only when it changes the rate.
+  - id: capital_age
+    key: vs.capital_age
+    group: special
+    type: number
+    perPerson: true
+    min: 0
+    max: 120
+    when: { key: profile.pension_capital, includesAny: [pillar2, pillar3a] }
+    explain:
+      en: 'Valais converts a lump sum into a yearly annuity (prestations périodiques) to find its rate, between 2 and 4 %. The older you are, the higher the annuity.'
+      fr: 'Le Valais convertit un capital en rente annuelle (prestations périodiques) pour trouver son taux, entre 2 et 4 %. Plus vous êtes âgé(e), plus la rente est élevée.'
+      de: 'Das Wallis rechnet eine Kapitalleistung in eine jährliche Rente um (prestations périodiques), um ihren Satz zu finden, zwischen 2 und 4 %. Je älter du bist, desto höher die Rente.'
+      it: 'Il Vallese converte un capitale in una rendita annua (prestations périodiques) per trovare la sua aliquota, tra il 2 e il 4 %. Più sei in là con gli anni, più la rendita è alta.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=42'
+      label:
+        en: 'Valais tax guide 2025, p. 42: lump sums from pension provision'
+        fr: 'Guide de la déclaration 2025, p. 42 : Prestations en capital touchées'
+        de: 'Wegleitung Wallis 2025, S. 42: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 42: prestazioni in capitale della previdenza'
+    text:
+      p1:
+        en: 'How old were you when the lump sum was paid?'
+        fr: 'Quel âge aviez-vous quand le capital a été versé ?'
+        de: 'Wie alt warst du, als das Kapital ausbezahlt wurde?'
+        it: 'Quanti anni avevi quando il capitale è stato versato?'
+      p2:
+        en: 'How old was your spouse or partner when the lump sum was paid?'
+        fr: 'Quel âge avait votre conjoint ou partenaire quand le capital a été versé ?'
+        de: 'Wie alt war dein Partner oder deine Partnerin, als das Kapital ausbezahlt wurde?'
+        it: 'Quanti anni aveva il tuo coniuge o partner quando il capitale è stato versato?'
+    help:
+      en: 'In whole years. Several lump sums: the age at the last one.'
+      fr: 'En années entières. Plusieurs capitaux : l’âge au dernier versement.'
+      de: 'In ganzen Jahren. Bei mehreren Auszahlungen: das Alter bei der letzten.'
+      it: 'In anni interi. Più capitali: l’età all’ultimo versamento.'
+    chip:
+      one:
+        {
+          en: 'Lump sum at age 1',
+          fr: 'Capital à 1 an',
+          de: 'Kapital mit 1',
+          it: 'Capitale a 1 anno',
+        }
+      other:
+        {
+          en: 'Lump sum at age {n}',
+          fr: 'Capital à {n} ans',
+          de: 'Kapital mit {n}',
+          it: 'Capitale a {n} anni',
+        }
+
+  - id: capital_column
+    key: vs.capital_column
+    group: special
+    type: choice
+    perPerson: true
+    when: { key: profile.pension_capital, includesAny: [pillar2, pillar3a] }
+    explain:
+      en: 'The federal table that Valais uses has one column for men and one for women, because it counts on how long an annuity would be paid.'
+      fr: 'La table fédérale que le Valais utilise a une colonne pour les hommes et une pour les femmes, parce qu’elle tient compte de la durée probable d’une rente.'
+      de: 'Die Tabelle des Bundes, die das Wallis verwendet, hat eine Spalte für Männer und eine für Frauen, weil sie berücksichtigt, wie lange eine Rente voraussichtlich bezahlt würde.'
+      it: 'La tabella federale che il Vallese usa ha una colonna per gli uomini e una per le donne, perché tiene conto di quanto a lungo una rendita verrebbe probabilmente versata.'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=42'
+      label:
+        en: 'Valais tax guide 2025, p. 42: lump sums from pension provision'
+        fr: 'Guide de la déclaration 2025, p. 42 : Prestations en capital touchées'
+        de: 'Wegleitung Wallis 2025, S. 42: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 42: prestazioni in capitale della previdenza'
+    text:
+      p1:
+        en: 'Which column of the federal annuity table applies to you?'
+        fr: 'Quelle colonne de la table fédérale des rentes s’applique à vous ?'
+        de: 'Welche Spalte der Rententabelle des Bundes gilt für dich?'
+        it: 'Quale colonna della tabella federale delle rendite vale per te?'
+      p2:
+        en: 'Which column of the federal annuity table applies to your spouse or partner?'
+        fr: 'Quelle colonne de la table fédérale des rentes s’applique à votre conjoint ou partenaire ?'
+        de: 'Welche Spalte der Rententabelle des Bundes gilt für deinen Partner oder deine Partnerin?'
+        it: 'Quale colonna della tabella federale delle rendite vale per il tuo coniuge o partner?'
+    options:
+      - value: women
+        label: { en: 'Women', fr: 'Femmes', de: 'Frauen', it: 'Donne' }
+        chip:
+          {
+            en: 'Annuity table: women',
+            fr: 'Table des rentes : femmes',
+            de: 'Rententabelle: Frauen',
+            it: 'Tabella delle rendite: donne',
+          }
+      - value: men
+        label: { en: 'Men', fr: 'Hommes', de: 'Männer', it: 'Uomini' }
+        chip:
+          {
+            en: 'Annuity table: men',
+            fr: 'Table des rentes : hommes',
+            de: 'Rententabelle: Männer',
+            it: 'Tabella delle rendite: uomini',
+          }
+
+  # The home they own and live in (annex 2; vs-2025-guide-declaration p. 15, 17, 18 and 44): the owner
+  # declares the rental value, the last assessment gives the valeur fiscale (packages/rules-vs, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=15'
+      label:
+        en: 'Valais tax guide 2025, p. 15: the rental value'
+        fr: 'Guide de la déclaration 2025, p. 15 : Valeur locative'
+        de: 'Wegleitung Wallis 2025, S. 15: Eigenmietwert (valeur locative), auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 15: valore locativo'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=15'
+      label:
+        en: 'Valais tax guide 2025, p. 15: income from property'
+        fr: 'Guide de la déclaration 2025, p. 15 : Revenu de la fortune immobilière'
+        de: 'Wegleitung Wallis 2025, S. 15: Ertrag aus Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 15: reddito da immobili'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=18'
+      label:
+        en: 'Valais tax guide 2025, p. 18: the flat deduction'
+        fr: 'Guide de la déclaration 2025, p. 18 : Déduction forfaitaire'
+        de: 'Wegleitung Wallis 2025, S. 18: Pauschalabzug, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 18: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=16'
+      label:
+        en: 'Valais tax guide 2025, p. 16: income from property'
+        fr: 'Guide de la déclaration 2025, p. 16 : Revenu de la fortune immobilière'
+        de: 'Wegleitung Wallis 2025, S. 16: Ertrag aus Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 16: reddito da immobili'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=25'
+      label:
+        en: 'Valais tax guide 2025, p. 25: debt interest'
+        fr: 'Guide de la déclaration 2025, p. 25 : Intérêts des dettes privées'
+        de: 'Wegleitung Wallis 2025, S. 25: Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 25: interessi passivi'
+
+  # One sole proprietorship: vs-2025-guide-declaration p. 12 and 60 to 69; the losses of the seven years
+  # before: LF art. 27 (vs-2026-law-loi-fiscale p. 22).
+  - use: business_form
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=12'
+      label:
+        en: 'Valais tax guide 2025, p. 12: self-employment'
+        fr: 'Guide de la déclaration 2025, p. 12 : Revenu de l’activité indépendante'
+        de: 'Wegleitung Wallis 2025, S. 12: Selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 12: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=12'
+      label:
+        en: 'Valais tax guide 2025, p. 12: self-employment'
+        fr: 'Guide de la déclaration 2025, p. 12 : Pertes commerciales non absorbées'
+        de: 'Wegleitung Wallis 2025, S. 12: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 12: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=12'
+      label:
+        en: 'Valais tax guide 2025, p. 12: self-employment'
+        fr: 'Guide de la déclaration 2025, p. 12 : Pertes commerciales non absorbées'
+        de: 'Wegleitung Wallis 2025, S. 12: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 12: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
+# The documents, with the page of the Valais guide for 2025.
+requirements:
+  - use: salary_certificate
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=13'
+      label:
+        en: 'Valais tax guide 2025, p. 13: salaried work'
+        fr: 'Guide de la déclaration 2025, p. 13 : Revenu de l’activité salariée'
+        de: 'Wegleitung Wallis 2025, S. 13: unselbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 13: attività dipendente'
+    source: 'vs-2025-guide-declaration p. 13'
+
+  - use: replacement_income
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=15'
+      label:
+        en: 'Valais tax guide 2025, p. 15: loss-of-earnings allowances'
+        fr: 'Guide de la déclaration 2025, p. 15 : Allocations pour perte de gain'
+        de: 'Wegleitung Wallis 2025, S. 15: Erwerbsausfallentschädigungen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 15: indennità per perdita di guadagno'
+    source: 'vs-2025-guide-declaration p. 15'
+
+  - use: pension
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=14'
+      label:
+        en: 'Valais tax guide 2025, p. 14: pensions'
+        fr: 'Guide de la déclaration 2025, p. 14 : Rentes et pensions'
+        de: 'Wegleitung Wallis 2025, S. 14: Renten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 14: rendite'
+    source: 'vs-2025-guide-declaration p. 14'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=32'
+      label:
+        en: 'Valais tax guide 2025, p. 32: pillar 3a'
+        fr: 'Guide de la déclaration 2025, p. 32 : Prévoyance individuelle liée (pilier 3a)'
+        de: 'Wegleitung Wallis 2025, S. 32: Säule 3a, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 32: pilastro 3a'
+    source: 'vs-2025-guide-declaration p. 32'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=31'
+      label:
+        en: 'Valais tax guide 2025, p. 31: pension fund buy-ins'
+        fr: 'Guide de la déclaration 2025, p. 31 : Rachat des années d’assurance (2e pilier)'
+        de: 'Wegleitung Wallis 2025, S. 31: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 31: riscatti nella cassa pensione'
+    source: 'vs-2025-guide-declaration p. 31'
+
+  - use: health_premiums
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=37'
+      label:
+        en: 'Valais tax guide 2025, p. 37: insurance premiums and savings interest'
+        fr: 'Guide de la déclaration 2025, p. 37 : Primes d’assurance et intérêts d’épargne'
+        de: 'Wegleitung Wallis 2025, S. 37: Versicherungsprämien und Sparzinsen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 37: premi assicurativi e interessi di risparmio'
+    source: 'vs-2025-guide-declaration p. 37'
+
+  - use: banks
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=20'
+      label:
+        en: 'Valais tax guide 2025, p. 20: securities and accounts'
+        fr: 'Guide de la déclaration 2025, p. 20 : État des titres (annexe 3)'
+        de: 'Wegleitung Wallis 2025, S. 20: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 20: titoli e conti'
+    source: 'vs-2025-guide-declaration p. 20'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=45'
+      label:
+        en: 'Valais tax guide 2025, p. 45: crypto-assets'
+        fr: 'Guide de la déclaration 2025, p. 45 : Cryptomonnaies'
+        de: 'Wegleitung Wallis 2025, S. 45: Kryptowährungen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 45: criptovalute'
+    source: 'vs-2025-guide-declaration p. 45'
+
+  - use: childcare
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=34'
+      label:
+        en: 'Valais tax guide 2025, p. 34: childcare'
+        fr: 'Guide de la déclaration 2025, p. 34 : Frais de garde des enfants'
+        de: 'Wegleitung Wallis 2025, S. 34: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 34: custodia dei figli'
+    source: 'vs-2025-guide-declaration p. 34'
+
+  - use: medical
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=37'
+      label:
+        en: 'Valais tax guide 2025, p. 37: medical costs'
+        fr: 'Guide de la déclaration 2025, p. 37 : Frais de maladie et de guérison'
+        de: 'Wegleitung Wallis 2025, S. 37: Krankheitskosten, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 37: spese di malattia'
+    source: 'vs-2025-guide-declaration p. 37'
+
+  - use: donations
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=39'
+      label:
+        en: 'Valais tax guide 2025, p. 39: donations'
+        fr: 'Guide de la déclaration 2025, p. 39 : Prestations bénévoles'
+        de: 'Wegleitung Wallis 2025, S. 39: Spenden, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 39: donazioni'
+    source: 'vs-2025-guide-declaration p. 39'
+
+  - use: loan_interest
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=25'
+      label:
+        en: 'Valais tax guide 2025, p. 25: debt interest'
+        fr: 'Guide de la déclaration 2025, p. 25 : Intérêts des dettes privées'
+        de: 'Wegleitung Wallis 2025, S. 25: Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 25: interessi passivi'
+    source: 'vs-2025-guide-declaration p. 25'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: your last tax return and assessment'
+      fr: 'Votre logement : votre dernière déclaration et sa taxation'
+      de: 'Dein Zuhause: deine letzte Steuererklärung und ihre Veranlagung'
+      it: 'La tua abitazione: l’ultima dichiarazione e la sua tassazione'
+    explain:
+      en: 'Annex 2 of your last return gives the rental value (valeur locative) you declared: what you would pay to rent a similar home nearby. Your last assessment gives the tax value (valeur fiscale), for the wealth tax.'
+      fr: 'L’annexe 2 de votre dernière déclaration donne la valeur locative déclarée : ce que vous paieriez pour louer un logement semblable dans une situation semblable. Votre dernière taxation donne la valeur fiscale, pour l’impôt sur la fortune.'
+      de: 'Der Anhang 2 deiner letzten Steuererklärung zeigt den angegebenen Eigenmietwert (valeur locative): was du für ein ähnliches Zuhause in ähnlicher Lage an Miete bezahlen würdest. Deine letzte Veranlagung zeigt den Steuerwert (valeur fiscale) für die Vermögenssteuer.'
+      it: 'L’allegato 2 della tua ultima dichiarazione dà il valore locativo (valeur locative) dichiarato: quanto pagheresti per affittare un’abitazione simile in una posizione simile. La tua ultima tassazione dà il valore fiscale (valeur fiscale), per l’imposta sulla sostanza.'
+    reason:
+      en: 'Your own last return, and the tax office’s assessment (Service cantonal des contributions).'
+      fr: 'Votre dernière déclaration, et la taxation du Service cantonal des contributions.'
+      de: 'Deine letzte Steuererklärung und die Veranlagung der Steuerverwaltung (Service cantonal des contributions).'
+      it: 'La tua ultima dichiarazione e la tassazione dell’amministrazione delle imposte (Service cantonal des contributions).'
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=15'
+      label:
+        en: 'Valais tax guide 2025, p. 15: the rental value'
+        fr: 'Guide de la déclaration 2025, p. 15 : Valeur locative'
+        de: 'Wegleitung Wallis 2025, S. 15: Eigenmietwert (valeur locative), auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 15: valore locativo'
+    source: 'vs-2025-guide-declaration p. 15, p. 44'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=17'
+      label:
+        en: 'Valais tax guide 2025, p. 17: upkeep of property'
+        fr: 'Guide de la déclaration 2025, p. 17 : Frais d’entretien d’immeubles'
+        de: 'Wegleitung Wallis 2025, S. 17: Unterhalt von Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 17: manutenzione degli immobili'
+    source: 'vs-2025-guide-declaration p. 17, p. 18'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=17'
+      label:
+        en: 'Valais tax guide 2025, p. 17: upkeep of property'
+        fr: 'Guide de la déclaration 2025, p. 17 : Frais d’entretien d’immeubles'
+        de: 'Wegleitung Wallis 2025, S. 17: Unterhalt von Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 17: manutenzione degli immobili'
+    source: 'vs-2025-guide-declaration p. 17, p. 18'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=25'
+      label:
+        en: 'Valais tax guide 2025, p. 25: debt interest'
+        fr: 'Guide de la déclaration 2025, p. 25 : Intérêts des dettes privées'
+        de: 'Wegleitung Wallis 2025, S. 25: Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 25: interessi passivi'
+    source: 'vs-2025-guide-declaration p. 25'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=60'
+      label:
+        en: 'Valais tax guide 2025, p. 60: guide for the self-employed'
+        fr: 'Guide de la déclaration 2025, p. 60 : Guide pour les indépendants'
+        de: 'Wegleitung Wallis 2025, S. 60: Wegleitung für Selbständige, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 60: guida per gli indipendenti'
+    source: 'vs-2025-guide-declaration p. 12, p. 60'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=31'
+      label:
+        en: 'Valais tax guide 2025, p. 31: your own AVS contributions'
+        fr: 'Guide de la déclaration 2025, p. 31 : Cotisations personnelles AVS'
+        de: 'Wegleitung Wallis 2025, S. 31: Eigene AHV-Beiträge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 31: i tuoi contributi AVS'
+    source: 'vs-2025-guide-declaration p. 31'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=42'
+      label:
+        en: 'Valais tax guide 2025, p. 42: lump sums from pension provision'
+        fr: 'Guide de la déclaration 2025, p. 42 : Prestations en capital touchées'
+        de: 'Wegleitung Wallis 2025, S. 42: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 42: prestazioni in capitale della previdenza'
+    source: 'vs-2025-guide-declaration p. 42'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=42'
+      label:
+        en: 'Valais tax guide 2025, p. 42: lump sums from pension provision'
+        fr: 'Guide de la déclaration 2025, p. 42 : Prestations en capital touchées'
+        de: 'Wegleitung Wallis 2025, S. 42: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 42: prestazioni in capitale della previdenza'
+    source: 'vs-2025-guide-declaration p. 42'
+  - use: alimony
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=37'
+      label:
+        en: 'Valais tax guide 2025, p. 37: alimony and child support'
+        fr: 'Guide de la déclaration 2025, p. 37 : Pensions alimentaires et contributions d’entretien'
+        de: 'Wegleitung Wallis 2025, S. 37: Unterhaltsbeiträge, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 37: alimenti e contributi di mantenimento'
+    source: 'vs-2025-guide-declaration p. 24, p. 37'
+
+  - use: separation_judgment
+    learnMore:
+      url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final#page=6'
+      label:
+        en: 'Valais tax guide 2025, p. 6: change of civil status'
+        fr: 'Guide de la déclaration 2025, p. 6 : Changement d’état civil'
+        de: 'Wegleitung Wallis 2025, S. 6: Änderung des Zivilstands, auf Französisch'
+        it: 'Guida fiscale del Vallese 2025, p. 6: cambiamento di stato civile'
+    source: 'vs-2025-guide-declaration p. 6'
