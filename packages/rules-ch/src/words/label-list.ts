@@ -6047,4 +6047,22 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Il risultato della tua attività, dai tuoi conti, dopo i tuoi contributi AVS/AI/IPG (spese per il personale, Personalaufwand). Una perdita è sotto zero',
     ],
   'Your business’s result': ['Ergebnis deines Geschäfts', 'Risultato della tua attività'],
+  // Valais (packages/rules-vs, ./rubrics.ts).
+  'AVS pensioner living alone': [
+    'AHV-Rentnerin oder AHV-Rentner, allein lebend',
+    'Persona pensionata AVS che vive sola',
+  ],
+  'Looking after your own children': ['Betreuung der eigenen Kinder', 'Custodia dei propri figli'],
+  'Pension fund, pillar 3a and other pensions': [
+    'Renten der Pensionskasse, der Säule 3a und andere Renten',
+    'Rendite della cassa pensione, del pilastro 3a e altre rendite',
+  ],
+  'Side job, net salary less its flat costs': [
+    'Nebenerwerb, Nettolohn abzüglich der Pauschale',
+    'Attività accessoria, salario netto meno il forfait',
+  ],
+  'Working after the reference age': [
+    'Arbeit nach dem Referenzalter',
+    'Lavoro dopo l’età di riferimento',
+  ],
 };

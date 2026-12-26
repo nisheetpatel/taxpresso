@@ -272,6 +272,22 @@
     "notes": "State 1 January 2017."
   },
   {
+    "id": "vs-na-law-lree",
+    "canton": "VS",
+    "doc_type": "law",
+    "title": "Loi sur les rapports entre les Eglises et l'Etat dans le canton du Valais (LREE), RS 180.1",
+    "tax_year": null,
+    "language": "fr",
+    "url": "https://lex.vs.ch/api/fr/versions/1674/pdf_file",
+    "format": "pdf",
+    "publisher": "Canton du Valais (lex.vs.ch)",
+    "published": null,
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The church tax a commune may levy (impôt de culte): who pays it and what it is a share of",
+    "notes": "lex.vs.ch version 1674, state 1 May 1996. Five communes levy one in 2026, by the federal calculator."
+  },
+  {
     "id": "vs-2026-afc-feuille-cantonale",
     "canton": "VS",
     "doc_type": "other",

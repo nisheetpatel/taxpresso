@@ -60,6 +60,14 @@ const CANTONS = {
     name: 'Sion',
     years: [2026],
     everyCommune: [30_000, 60_000, 100_000, 150_000, 1_000_000],
+    // Its church tax is a share of the communal tax, so the tax cut changes it, and a couple of whom
+    // one belongs to the church pays half of it: households for both.
+    households: {
+      marriedCatholic: [2, [], 2],
+      married2Catholic: [2, [5, 9], 2],
+      single1Catholic: [1, [5], 2],
+      marriedOneCatholic: [2, [], 2, 5],
+    },
   },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
@@ -94,10 +102,10 @@ async function post(operation, body) {
  * Households as the calculator takes them. Relationship 1 is a person alone, 2 a married couple.
  * Confession: 1 reformed, 2 Roman Catholic, 3 Christian Catholic, 5 other or none (no church tax).
  */
-const household = (relationship, children, confession = 5) => ({
+const household = (relationship, children, confession = 5, spouse = confession) => ({
   Relationship: relationship,
   Confession1: confession,
-  Confession2: relationship === 2 ? confession : 0,
+  Confession2: relationship === 2 ? spouse : 0,
   Children: children.map((Age) => ({ Age })),
 });
 const HOUSEHOLDS = {
@@ -122,13 +130,19 @@ const WEALTH = [
   3_000_000, 5_000_000, 10_000_000,
 ];
 
-function grid() {
+function grid(own) {
   const cases = [];
   for (const h of ['single', 'married', 'married2', 'single1'])
     for (const income of INCOMES) cases.push({ household: h, income, wealth: 0 });
   for (const h of ['single', 'married'])
     for (const wealth of WEALTH) cases.push({ household: h, income: 60_000, wealth });
-  for (const h of ['singleReformed', 'singleCatholic', 'singleChristCatholic', 'marriedReformed'])
+  for (const h of [
+    'singleReformed',
+    'singleCatholic',
+    'singleChristCatholic',
+    'marriedReformed',
+    ...own,
+  ])
     for (const [income, wealth] of [
       [60_000, 0],
       [150_000, 500_000],
@@ -185,14 +199,18 @@ for (const code of cantons) {
     const capital = rows.find((r) => r.Location.BfsID === canton.capital);
     if (!capital) throw new Error(`${code} ${taxYear}: no ${canton.name} (BFS ${canton.capital}).`);
 
+    const own = Object.fromEntries(
+      Object.entries(canton.households ?? {}).map(([h, args]) => [h, household(...args)]),
+    );
+    const households = { ...HOUSEHOLDS, ...own };
     const cases = [];
-    const todo = grid();
+    const todo = grid(Object.keys(own));
     for (const [n, c] of todo.entries()) {
       const response = await post('API_calculateSimpleTaxes', {
         SimKey: null,
         TaxYear: taxYear,
         TaxLocationID: capital.Location.TaxLocationID,
-        ...HOUSEHOLDS[c.household],
+        ...households[c.household],
         TaxableIncomeCanton: c.income,
         TaxableIncomeFed: c.income,
         TaxableFortune: c.wealth,
@@ -250,7 +268,7 @@ for (const code of cantons) {
         writtenBy: 'node scripts/estv-cantons-golden.mjs',
         canton: code.toUpperCase(),
         capital: { bfs: canton.capital, name: canton.name },
-        households: HOUSEHOLDS,
+        households,
         taxYear,
         retrievedOn: new Date().toISOString().slice(0, 10),
       },

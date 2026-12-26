@@ -70,6 +70,41 @@
       "Confession1": 1,
       "Confession2": 1,
       "Children": []
+    },
+    "marriedCatholic": {
+      "Relationship": 2,
+      "Confession1": 2,
+      "Confession2": 2,
+      "Children": []
+    },
+    "married2Catholic": {
+      "Relationship": 2,
+      "Confession1": 2,
+      "Confession2": 2,
+      "Children": [
+        {
+          "Age": 5
+        },
+        {
+          "Age": 9
+        }
+      ]
+    },
+    "single1Catholic": {
+      "Relationship": 1,
+      "Confession1": 2,
+      "Confession2": 0,
+      "Children": [
+        {
+          "Age": 5
+        }
+      ]
+    },
+    "marriedOneCatholic": {
+      "Relationship": 2,
+      "Confession1": 2,
+      "Confession2": 5,
+      "Children": []
     }
   },
   "taxYear": 2026,
@@ -372,7 +407,15 @@
     {"household":"singleChristCatholic","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":3591,"IncomeTaxCity":3740,"IncomeTaxChurch":0,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":671}},
     {"household":"singleChristCatholic","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":18314,"IncomeTaxCity":14033,"IncomeTaxChurch":0,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":7076}},
     {"household":"marriedReformed","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":2334,"IncomeTaxCity":2431,"IncomeTaxChurch":0,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":369}},
-    {"household":"marriedReformed","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":13414,"IncomeTaxCity":9133,"IncomeTaxChurch":0,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":5408}}
+    {"household":"marriedReformed","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":13414,"IncomeTaxCity":9133,"IncomeTaxChurch":0,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":5408}},
+    {"household":"marriedCatholic","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":2334,"IncomeTaxCity":2431,"IncomeTaxChurch":73,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":369}},
+    {"household":"marriedCatholic","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":13414,"IncomeTaxCity":9133,"IncomeTaxChurch":274,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":36,"PersonalTax":24,"IncomeTaxFed":5408}},
+    {"household":"married2Catholic","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":1734,"IncomeTaxCity":2431,"IncomeTaxChurch":73,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":0}},
+    {"household":"married2Catholic","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":12814,"IncomeTaxCity":9133,"IncomeTaxChurch":274,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":36,"PersonalTax":24,"IncomeTaxFed":4882}},
+    {"household":"single1Catholic","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":2034,"IncomeTaxCity":2431,"IncomeTaxChurch":73,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":106}},
+    {"household":"single1Catholic","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":13114,"IncomeTaxCity":9133,"IncomeTaxChurch":274,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":36,"PersonalTax":24,"IncomeTaxFed":5145}},
+    {"household":"marriedOneCatholic","income":60000,"wealth":0,"estv":{"IncomeSimpleTaxCanton":3591,"IncomeSimpleTaxCity":3400,"IncomeTaxCanton":2334,"IncomeTaxCity":2431,"IncomeTaxChurch":36,"FortuneSimpleTaxCanton":0,"FortuneSimpleTaxCity":0,"FortuneTaxCanton":0,"FortuneTaxCity":0,"FortuneTaxChurch":0,"PersonalTax":24,"IncomeTaxFed":369}},
+    {"household":"marriedOneCatholic","income":150000,"wealth":500000,"estv":{"IncomeSimpleTaxCanton":18314,"IncomeSimpleTaxCity":12757,"IncomeTaxCanton":13414,"IncomeTaxCity":9133,"IncomeTaxChurch":137,"FortuneSimpleTaxCanton":1100,"FortuneSimpleTaxCity":1100,"FortuneTaxCanton":1100,"FortuneTaxCity":1210,"FortuneTaxChurch":18,"PersonalTax":24,"IncomeTaxFed":5408}}
   ],
   "communes": [
     {"bfs":6002,"name":"Brig-Glis","incomes":[{"income":30000,"simple":1054,"tax":1054},{"income":60000,"simple":3400,"tax":3400},{"income":100000,"simple":7389,"tax":7389},{"income":150000,"simple":12757,"tax":12757},{"income":1000000,"simple":100000,"tax":100000}],"wealthOfOneMillion":2500,"personal":24},

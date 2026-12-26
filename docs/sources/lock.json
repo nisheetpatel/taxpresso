@@ -533,7 +533,7 @@
     "url": "https://lex.vs.ch/frontend/materials/1124?locale=fr",
     "status": "failed",
     "error": "HTTP 404",
-    "tried_at": "2026-12-26T13:02:36.377Z"
+    "tried_at": "2026-12-26T13:45:25.859Z"
   },
   "vs-2025-guide-simplifie": {
     "url": "https://www.vs.ch/documents/d/scc/guide_simplifie_2025_f",
@@ -7062,6 +7062,16 @@
     "sha256": "dd3e6d50f29f7d41d5d94fb20fd38a09e06377494f3f1d39a75f195e5d6aef28",
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T13:02:37.112Z",
+    "status": "ok"
+  },
+  "vs-na-law-lree": {
+    "url": "https://lex.vs.ch/api/fr/versions/1674/pdf_file",
+    "final_url": "https://lex.vs.ch/api/fr/versions/1674/pdf_file",
+    "file": "vs/files/vs-na-law-lree.pdf",
+    "bytes": 218710,
+    "sha256": "492c2a6fd3af406db6cc66dabdf7eaf4b852318690f441785ae6c6233e6c3159",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:45:26.264Z",
     "status": "ok"
   }
 }
