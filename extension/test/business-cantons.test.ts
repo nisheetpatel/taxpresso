@@ -19,7 +19,7 @@ import { walk } from './scenarios/runner.js';
 
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.business && c.plan);
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'];
+const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'NE'];
 
 it('is computed in the cantons whose documents settle it', () => {
   expect(ENTRIES.map((c) => c.code).sort()).toEqual([...CODES].sort());
@@ -218,7 +218,10 @@ for (const c of ENTRIES) {
         ...['partnership', 'vat', 'own_pension', 'spouse_works', 'farm', 'taxed_at_source'].map(
           (v) => [own(single, { refused: [BUSINESS_OUTSIDE[v]!] }), BUSINESS_OUTSIDE[v]!] as const,
         ),
-        [{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const,
+        // Neuchâtel's rules start in 2026: another year throws before anything is computed.
+        ...(c.rules.taxYears.includes(2025)
+          ? [[{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const]
+          : []),
       ]) {
         const r = compute(h);
         expect([r.icc, r.ifd, r.total]).toEqual([null, null, null]);
@@ -373,6 +376,18 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['11.2', '8000'],
       ['31.2', '40000'],
       ['33.2', '15000'],
+    ],
+  },
+  NE: {
+    commune: 'Neuchâtel',
+    answers: {},
+    // Mira is column B: the profit and the equity (40,000 - 15,000) on 1.22, the losses on 6.6.
+    form: [
+      ['1.22', '65000'],
+      ['1.22', '25000'],
+      ['6.6', '5000'],
+      ['1.13', '3000'],
+      ['6.1', '8000'],
     ],
   },
   AG: {

@@ -421,11 +421,6 @@ questions:
           de: 'Einkommen aus selbständiger Erwerbstätigkeit'
           it: 'Reddito da attività lucrativa indipendente'
         chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
-        notSupported:
-          en: 'Self-employment'
-          fr: 'Une activité indépendante'
-          de: 'Selbständige Erwerbstätigkeit'
-          it: 'Un’attività lucrativa indipendente'
 
   - use: employers
     learnMore:
@@ -804,6 +799,43 @@ questions:
         de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
         it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
 
+  # One sole proprietorship (annex 6, lines 1.21, 1.22 and 1.24; guide p. 17 and 18); the losses of
+  # earlier years, 6.6 (guide p. 40; ne-na-law-lcdir art. 34, p. 18).
+  - use: business_form
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: self-employment'
+        fr: 'Instructions générales 2025, p. 17 : Activité indépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 17: selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=40'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 40: losses of earlier years'
+        fr: 'Instructions générales 2025, p. 40 : Report de perte'
+        de: 'Wegleitung Neuenburg 2025, S. 40: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 40: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=40'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 40: losses of earlier years'
+        fr: 'Instructions générales 2025, p. 40 : Report de perte'
+        de: 'Wegleitung Neuenburg 2025, S. 40: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 40: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Neuchâtel guide for 2025.
 requirements:
   - use: salary_certificate
@@ -980,6 +1012,26 @@ requirements:
         de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
         it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
     source: 'ne-2025-guide-instructions-generales-pp p. 36'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: self-employment'
+        fr: 'Instructions générales 2025, p. 17 : Activité indépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 17: selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: attività indipendente'
+    source: 'ne-2025-guide-instructions-generales-pp p. 17'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: your own AVS contributions'
+        fr: 'Instructions générales 2025, p. 17 : Vos propres cotisations AVS'
+        de: 'Wegleitung Neuenburg 2025, S. 17: eigene AHV-Beiträge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: i tuoi contributi AVS'
+    source: 'ne-2025-guide-instructions-generales-pp p. 17'
 
   - use: alimony
     learnMore:
