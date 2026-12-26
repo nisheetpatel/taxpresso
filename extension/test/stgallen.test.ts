@@ -333,25 +333,25 @@ describe('a St. Gallen return', () => {
     expect(ws.next()?.id).toBe('main_upkeep');
     await answer([['main_upkeep', true]]);
     const ids = ws.snapshot().slots.map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['child_stage:child1', 'child_stage:child2']));
+    expect(ids).toEqual(expect.arrayContaining(['child_age:child1', 'child_age:child2']));
     await answer([
-      ['child_stage:child1', 'preschool'],
-      ['child_stage:child2', 'school'],
+      ['child_age:child1', 3],
+      ['child_age:child2', 16],
     ]);
-    // Whether a minor, and the education costs, only for the child in school.
+    // Their age settles the stage and whether a minor; the education costs only for the child in school.
     const perChild = (prefix: string) =>
       ws
         .snapshot()
         .slots.filter((s) => s.id.startsWith(prefix))
         .map((s) => s.id);
-    expect(perChild('child_minor')).toEqual(['child_minor:child2']);
+    expect(perChild('child_stage')).toEqual([]);
+    expect(perChild('child_minor')).toEqual([]);
+    expect(ws.snapshot().answers.get('sg.child_stage|child1')).toBe('preschool');
+    expect(ws.snapshot().answers.get('sg.child_minor|child2')).toBe(true);
     expect(perChild('child_education')).toEqual(['child_education:child2']);
     // Scholarships only once there are education costs.
     expect(perChild('child_scholarships')).toEqual([]);
-    await answer([
-      ['child_minor:child2', true],
-      ['child_education:child2', 5_000],
-    ]);
+    await answer([['child_education:child2', 5_000]]);
     expect(perChild('child_scholarships')).toEqual(['child_scholarships:child2']);
     await answer([
       ['child_scholarships:child2', 1_000],

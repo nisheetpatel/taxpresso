@@ -107,6 +107,14 @@ questions:
   # the child to the parent with the higher income): packages/rules-fr does not compute it
   # (NOTE.sharedNoSupport), so those answers are said not supported here.
   - use: child_support
+    # Without child support the documents differ on the child deduction (NOTES.md): no tax then.
+    assume:
+      value: i_pay
+      say:
+        en: 'No answer on child support yet: the children are counted with the other parent.'
+        fr: 'Pas encore de réponse sur la contribution d’entretien : les enfants sont comptés chez l’autre parent.'
+        de: 'Noch keine Antwort zu den Unterhaltsbeiträgen: Die Kinder sind beim anderen Elternteil gezählt.'
+        it: 'Ancora nessuna risposta sui contributi di mantenimento: i figli sono contati presso l’altro genitore.'
     explain:
       en: 'With shared custody (garde alternée), child support decides who counts the children. In Fribourg, the parent who receives child support (contribution d’entretien) counts them; the parent who pays it deducts what was paid instead.'
       fr: 'En garde alternée, la contribution d’entretien décide qui compte les enfants. À Fribourg, le parent qui la reçoit les compte ; le parent qui la verse déduit à la place ce qu’il a versé.'
@@ -189,16 +197,59 @@ questions:
           }
         notSupported: *noSupport
 
+  - use: child_age
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=24'
+      label:
+        en: 'Fribourg tax guide 2025, p. 24: health and accident insurance'
+        fr: 'Instructions générales 2025, p. 24 : Caisse-maladie et accidents'
+        de: 'Wegleitung Freiburg 2025, S. 24: Kranken- und Unfallversicherung, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 24: assicurazione malattia e infortuni'
+
   # The age band of each child at the end of the year (fr-na-deductions-primes-assurance art. 1 al. 1
   # and 2, p. 1 and 2; fr-2025-guide-instructions-generales p. 24, code 4.110): the flat health amount
   # of a child (up to 18), of a young adult in training at your charge (18 to 25), none for an older
   # child (packages/rules-fr, NOTE.adultChild); and childcare counts for a child under 14 (code 4.380,
   # p. 32).
-  - id: child_age
+  - id: child_age_band
     key: fr.child_age
     group: detail
     type: choice
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 25 }
+        value: adult
+        because:
+          en: '26 or older on 31 December, by the age you gave.'
+          fr: '26 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 26 oder älter, nach dem angegebenen Alter.'
+          it: '26 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'fr-2025-guide-instructions-generales p. 24 (code 4.110)'
+      - when: { key: profile.child_age, gt: 17 }
+        value: young
+        because:
+          en: '18 to 25 on 31 December, by the age you gave, and in training, as you support them.'
+          fr: 'De 18 à 25 ans au 31 décembre, selon l’âge indiqué, et en formation, puisque vous en avez la charge.'
+          de: 'Am 31. Dezember 18 bis 25, nach dem angegebenen Alter, und in Ausbildung, da du für das Kind aufkommst.'
+          it: 'Da 18 a 25 anni il 31 dicembre, secondo l’età indicata, e in formazione, dato che è a tuo carico.'
+        source: 'fr-2025-guide-instructions-generales p. 24 (code 4.110)'
+      - when: { key: profile.child_age, gt: 13 }
+        value: minor
+        because:
+          en: '14 to 17 on 31 December, by the age you gave.'
+          fr: 'De 14 à 17 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 bis 17, nach dem angegebenen Alter.'
+          it: 'Da 14 a 17 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'fr-2025-guide-instructions-generales p. 24 (code 4.110)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under14
+        because:
+          en: 'Under 14 on 31 December, by the age you gave.'
+          fr: 'Moins de 14 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 14, nach dem angegebenen Alter.'
+          it: 'Meno di 14 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'fr-2025-guide-instructions-generales p. 24 (code 4.110)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -317,6 +368,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: '2196'
+      say:
+        en: 'No commune yet: the rate of the town of Fribourg is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Fribourg est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Freiburg.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Friburgo.'
     explain:
       en: 'Each commune sets its own coefficient (coefficient communal), the same on income and wealth, a percentage of the cantonal base tax (impôt cantonal de base).'
       fr: 'Chaque commune fixe son propre coefficient communal, le même sur le revenu et la fortune, un pourcentage de l’impôt cantonal de base.'

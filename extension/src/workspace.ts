@@ -30,7 +30,7 @@ import type {
   Snapshot,
 } from '@taxpresso/questionnaire';
 import type { UiLang } from './lang.js';
-import { replacedByDocument, roughBasis } from './pages.js';
+import { replacedByDocument, ROUGH_INCOME, roughBasis } from './pages.js';
 import { sourceTaxLawOf } from './source-tax-rules.js';
 import {
   assessmentViews,
@@ -122,8 +122,17 @@ export type CantonEstimate =
       result: SharedTaxResult | null;
       missing: Text[];
       notes: Text[];
+      /** What it counts that nobody said yet, a sentence each (Workspace.assumedFacts). */
+      taken: Text[];
     }
-  | { canton: undefined; entry?: undefined; result: null; missing: Text[]; notes: Text[] };
+  | {
+      canton: undefined;
+      entry?: undefined;
+      result: null;
+      missing: Text[];
+      notes: Text[];
+      taken: Text[];
+    };
 
 export interface ActivityEntry {
   at: string;
@@ -494,11 +503,15 @@ export class Workspace {
   }
 
   snapshot() {
+    return this.engine.snapshot(this.ledger, this.#taken());
+  }
+
+  /** A canton taken from earlier answers counts as the answer until the user gives one. */
+  #taken(): Record<string, FactValue> {
     const state = this.canton();
-    // A canton taken from earlier answers counts as the answer until the user gives one.
-    const assumed: Record<string, string> =
-      state.from === 'earlier_answers' && state.answer ? { 'profile.canton': state.answer } : {};
-    return this.engine.snapshot(this.ledger, assumed);
+    return state.from === 'earlier_answers' && state.answer
+      ? { 'profile.canton': state.answer }
+      : {};
   }
 
   /**
@@ -622,13 +635,13 @@ export class Workspace {
    * The tax of the canton of the year (SPEC.md section 7), from the values that count, on every
    * read; never stored: the canton's registry entry reads the ledger and runs its engine
    * (./cantons.ts), with the federal tax; nothing without the canton. It counts what everyone
-   * pays and nobody gave yet (assumedFacts) and says so; knownEstimate doesn't.
+   * pays and nobody gave yet, takes the ordinary case for what is still open (assumedFacts), and
+   * says so; knownEstimate doesn't.
    */
   estimate(): CantonEstimate {
     return this.memo('estimate', '', () => {
-      const assumed = this.assumedFacts();
-      const e = this.#estimate(this.ledgerContext(assumed));
-      return assumed.length && e.result ? { ...e, notes: [...e.notes, PREMIUMS_NOTE] } : e;
+      const e = this.#estimate(this.ledgerContext(this.assumedFacts()));
+      return e.result ? { ...e, taken: this.#assumed().say } : e;
     });
   }
 
@@ -640,11 +653,53 @@ export class Workspace {
   }
 
   /**
-   * Health premiums nobody gave yet, as the federal tax calculator counts them (rules-ch,
-   * assumedPremiums): for the estimate and the plans' savings, never written to the ledger. None
-   * for a year someone came or left, which has premiums for part of it only.
+   * What nobody gave yet, for the estimate and the plans' savings, never written to the ledger: the
+   * ordinary case of the questions still open that a first figure needs (the questionnaire's
+   * `assume`; docs/design/simple.md, "The first figure") and the health premiums.
    */
   assumedFacts(): Fact[] {
+    return this.#assumed().facts;
+  }
+
+  #assumed(): { facts: Fact[]; say: Text[] } {
+    return this.memo('assumed', '', () => {
+      const premiums = this.#assumedPremiums();
+      const say = premiums.length ? [PREMIUMS_NOTE] : [];
+      if (!this.canton().canton) return { facts: premiums, say };
+      // Someone who gave a pay, a pension or a profit has that kind of income.
+      const from: Record<string, FactValue> = { ...this.#taken() };
+      for (const f of this.countedFacts()) {
+        const kind = ROUGH_INCOME.find((r) => r.key === f.key)?.kind;
+        if (!kind || typeof f.value !== 'number' || f.value <= 0) continue;
+        const key = `profile.income_sources|${f.person}`;
+        from[key] = [...new Set([...((from[key] as string[] | undefined) ?? []), kind])];
+      }
+      const open = this.engine.assumptions(this.ledger, from);
+      const createdAt = this.today();
+      return {
+        facts: [
+          ...premiums,
+          ...open.values.map(({ key, person, value }): Fact => ({
+            id: `assumed:${key}:${person}`,
+            key,
+            person,
+            taxYear: this.engine.taxYear,
+            value,
+            status: 'estimate',
+            source: { method: 'user' },
+            createdAt,
+          })),
+        ],
+        say: [...open.say, ...say],
+      };
+    });
+  }
+
+  /**
+   * Health premiums nobody gave yet, as the federal tax calculator counts them (rules-ch,
+   * assumedPremiums). None for a year someone came or left, which has premiums for part of it only.
+   */
+  #assumedPremiums(): Fact[] {
     if (this.countedFacts().some((f) => f.key === 'health.premiums')) return [];
     const { answers, people } = this.snapshot();
     if (movedKind(answers.get('profile.moved|household'))) return [];
@@ -697,6 +752,7 @@ export class Workspace {
       return {
         canton: canton.code,
         entry: canton,
+        taken: [],
         ...e,
         ...(e.result
           ? {
@@ -722,10 +778,11 @@ export class Workspace {
           },
         ],
         notes: [],
+        taken: [],
       };
     }
     // Another canton, answered: nothing is missing, it isn't prepared (outsideCantons).
-    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [] };
+    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [], taken: [] };
     return {
       canton: undefined,
       result: null,
@@ -738,14 +795,33 @@ export class Workspace {
         },
       ],
       notes: [],
+      taken: [],
     };
   }
 
   /** What a canton's tax is computed from: the values that count, for the year's household. */
   ledgerContext(assumed: readonly Fact[] = []): LedgerContext {
+    // What a child's age settles (Question.settledBy) stands where its own answer would.
+    const settled = this.snapshot()
+      .derived.filter((s) => s.question.settledBy)
+      .map((s): Fact => ({
+        id: `settled:${s.id}`,
+        key: s.question.key,
+        person: s.person,
+        taxYear: this.engine.taxYear,
+        value: s.value!,
+        status: 'stated',
+        source: { method: 'user' },
+        createdAt: this.today(),
+      }));
+    const known = settled.length
+      ? this.countedFacts().filter(
+          (f) => !settled.some((s) => s.key === f.key && s.person === f.person),
+        )
+      : this.countedFacts();
     return {
       taxYear: this.engine.taxYear,
-      facts: [...this.countedFacts(), ...assumed],
+      facts: [...known, ...settled, ...assumed],
       documents: this.activeDocuments(),
       people: this.snapshot().people.filter((p): p is 'p1' | 'p2' => p === 'p1' || p === 'p2'),
       ...(homeAtSourceOpen(this) ? { homeAtSourceOpen: true } : {}),

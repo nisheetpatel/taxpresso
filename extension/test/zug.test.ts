@@ -322,20 +322,16 @@ describe('a Zug return', () => {
     expect(ws.next()?.id).toBe('main_care');
     await answer([['main_care', true]]);
     const ids = ws.snapshot().slots.map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['child_under15:child1', 'child_under15:child2']));
+    expect(ids).toEqual(expect.arrayContaining(['child_age:child1', 'child_age:child2']));
     await answer([
-      ['child_under15:child1', true],
-      ['child_under15:child2', false],
+      ['child_age:child1', 9],
+      ['child_age:child2', 16],
     ]);
-    // Whether a minor only for the child aged 15 or more.
-    expect(
-      ws
-        .snapshot()
-        .slots.filter((s) => s.id.startsWith('child_minor'))
-        .map((s) => s.id),
-    ).toEqual(['child_minor:child2']);
+    // Their age settles the rest: whether a minor only for the child aged 15 or more.
+    expect(ws.snapshot().answers.get('zg.child_under15|child1')).toBe(true);
+    expect(ws.snapshot().answers.get('zg.child_minor|child1')).toBeUndefined();
+    expect(ws.snapshot().answers.get('zg.child_minor|child2')).toBe(true);
     await answer([
-      ['child_minor:child2', true],
       ['childcare', 'none'],
       ['commune', 'Unterägeri'],
       ['moved', 'no'],

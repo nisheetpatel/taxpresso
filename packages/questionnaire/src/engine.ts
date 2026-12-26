@@ -69,7 +69,12 @@ export interface Snapshot {
   slots: Slot[];
   /** Questions answered from the other answers (Slot.derived), never asked. */
   derived: Slot[];
-  /** Both, in the questionnaire's order. */
+  /**
+   * Questions that apply and can be answered, but aren't asked: they wait for the one that settles
+   * them (Question.settledBy), or are that one, already settled in an older version's words.
+   */
+  waiting: Slot[];
+  /** The asked and the derived ones, in the questionnaire's order. */
   all: Slot[];
   /** Effective answers: only those of questions that still apply, the derived ones included. */
   answers: ReadonlyMap<string, FactValue>;
@@ -125,6 +130,8 @@ export class QuestionnaireEngine {
    * question can wait until the documents show it is needed.
    */
   readonly #held: readonly string[];
+  /** The questions each key settles (Question.settledBy). */
+  readonly #settles = new Map<string, Question[]>();
 
   constructor(file: QuestionnaireFile, keys: KeyRegistry, communes: readonly CommuneOption[]) {
     this.file = file;
@@ -141,6 +148,9 @@ export class QuestionnaireEngine {
       c.all?.forEach(walk);
     };
     for (const q of file.questions) {
+      if (q.settledBy) {
+        this.#settles.set(q.settledBy, [...(this.#settles.get(q.settledBy) ?? []), q]);
+      }
       walk(q.when);
       q.derive?.forEach((r) => walk(r.when));
     }
@@ -201,6 +211,17 @@ export class QuestionnaireEngine {
           problems.push(`${q.id}: options must be exactly the values of ${q.key}`);
         }
       }
+      if (q.settledBy) {
+        const by = this.file.questions.find((x) => x.key === q.settledBy);
+        if (!by || !keysSeen.has(by.key) || by === q)
+          problems.push(`${q.id}: settled by ${q.settledBy}, which no earlier question asks`);
+        else if (by.perPerson !== q.perPerson || by.perChild !== q.perChild)
+          problems.push(`${q.id}: settled by ${q.settledBy}, asked of someone else`);
+      }
+      if (q.assume) {
+        const why = invalidValue(def, q.assume.value);
+        if (why) problems.push(`${q.id} assume: ${why}`);
+      }
       checkCondition(q.when, q.id);
       for (const [i, rule] of (q.derive ?? []).entries()) {
         checkCondition(rule.when, `${q.id} derive ${i}`);
@@ -219,8 +240,9 @@ export class QuestionnaireEngine {
   }
 
   /**
-   * The questions that apply, with their answers. `assumed` gives household answers taken from the
-   * user's other answers (by key): each counts until the question is answered.
+   * The questions that apply, with their answers. `assumed` gives answers taken from the user's
+   * other answers, or for an estimate (by key for the household's, by slotKey for anyone's): each
+   * counts until the question is answered.
    */
   snapshot(ledger: Ledger, assumed: Readonly<Record<string, FactValue>> = {}): Snapshot {
     const answers = new Map<string, FactValue>();
@@ -248,6 +270,7 @@ export class QuestionnaireEngine {
       );
     };
     const all: Slot[] = [];
+    const waiting: Slot[] = [];
     for (const question of this.file.questions) {
       const owners: Owner[] = question.perPerson
         ? people()
@@ -274,6 +297,19 @@ export class QuestionnaireEngine {
           continue;
         }
         const stored = ledger.get(question.key, person);
+        // Answered in the words of a question this one settles, by an older version: not asked.
+        if (
+          !stored &&
+          this.#settles.get(question.key)?.some((q) => ledger.get(q.key, person) !== undefined)
+        ) {
+          waiting.push({ id, question, person });
+          continue;
+        }
+        // The question that settles this one comes first.
+        if (question.settledBy && !stored && !answers.has(slotKey(question.settledBy, person))) {
+          waiting.push({ id, question, person });
+          continue;
+        }
         // An answer the key no longer accepts (an option that was replaced) is asked again.
         const def = this.keys[question.key];
         // An option offered only where its condition holds (a commune's own parishes) no longer
@@ -293,12 +329,11 @@ export class QuestionnaireEngine {
         // Read from a document and not confirmed yet: a suggestion, not an answer.
         const suggestion = fact?.status === 'extracted' ? fact : undefined;
         const answer = suggestion ? undefined : fact;
+        const other =
+          assumed[slotKey(question.key, person)] ??
+          (person === 'household' ? assumed[question.key] : undefined);
         const taken =
-          !answer && person === 'household' && assumed[question.key] !== undefined && def
-            ? invalidValue(def, assumed[question.key]!)
-              ? undefined
-              : assumed[question.key]
-            : undefined;
+          !answer && other !== undefined && def && !invalidValue(def, other) ? other : undefined;
         const slot: Slot = {
           id,
           question,
@@ -316,9 +351,44 @@ export class QuestionnaireEngine {
       people: people(),
       slots: all.filter((s) => !s.derived),
       derived: all.filter((s) => s.derived),
+      waiting,
       all,
       answers,
     };
+  }
+
+  /**
+   * What an estimate takes for the questions still open (Question.assume), given what the user's
+   * other answers already say (`from`, as in `snapshot`): the values, with those they settle, and
+   * the sentences that tell the user. A value read from a document, even unconfirmed, comes first.
+   */
+  assumptions(
+    ledger: Ledger,
+    from: Readonly<Record<string, FactValue>> = {},
+  ): { values: { key: string; person: Owner; value: FactValue }[]; say: Text[] } {
+    const taken: Record<string, FactValue> = { ...from };
+    const said = new Map<string, Text>();
+    const real = this.snapshot(ledger, from).answers;
+    for (;;) {
+      const snapshot = this.snapshot(ledger, taken);
+      const open = snapshot.slots.filter(
+        (s) => s.value === undefined && !s.suggestion && s.question.assume,
+      );
+      if (!open.length) {
+        return {
+          values: snapshot.all
+            .filter((s) => s.value !== undefined && (s.assumed || s.derived))
+            .filter((s) => !real.has(slotKey(s.question.key, s.person)))
+            .map((s) => ({ key: s.question.key, person: s.person, value: s.value! })),
+          say: [...said.values()],
+        };
+      }
+      for (const s of open) {
+        const { value, say: text } = s.question.assume!;
+        taken[slotKey(s.question.key, s.person)] = value;
+        said.set(text.en, text);
+      }
+    }
   }
 
   /** The next question: the first unanswered one, skipped ones last. */
@@ -336,7 +406,7 @@ export class QuestionnaireEngine {
         `${slotId} follows from the other answers: ${derived.derived.because.en} Change those answers instead.`,
       );
     }
-    const slot = snapshot.slots.find((s) => s.id === slotId);
+    const slot = [...snapshot.slots, ...snapshot.waiting].find((s) => s.id === slotId);
     if (!slot) throw new QuestionnaireError(`Question ${slotId} doesn't apply now.`);
     const value = this.#coerce(slot.question, raw);
     try {

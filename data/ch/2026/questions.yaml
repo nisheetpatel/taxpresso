@@ -303,6 +303,13 @@ questions:
     key: profile.children_custody
     group: detail
     type: choice
+    assume:
+      value: with_household
+      say:
+        en: 'The children are counted as living with you.'
+        fr: 'Les enfants comptent comme vivant avec vous.'
+        de: 'Die Kinder zählen als bei dir wohnhaft.'
+        it: 'I figli contano come conviventi con te.'
     when: { key: profile.children_count, gt: 0 }
     explain:
       en: 'Who the children mainly live with. Shared custody means they live with each parent about half the time.'
@@ -355,6 +362,52 @@ questions:
             it: 'Soprattutto con l’altro genitore',
           }
 
+  # ch-2026-ifd-instructions-personnes-physiques p. 1 (Enfants: the situation on 31 December).
+  # How old each child was at the end of the year, once, for every rule of the cantons that turns on
+  # it (own care under 14 or 15, a minor or of age, school age): a canton whose rules need it takes
+  # it, and its own questions follow from it (settledBy).
+  - id: child_age
+    key: profile.child_age
+    group: detail
+    type: number
+    perChild: true
+    min: 0
+    max: 40
+    assume:
+      value: 10
+      say:
+        en: 'No ages yet: each child is counted as 10 years old.'
+        fr: 'Pas encore d’âge : chaque enfant compte comme ayant 10 ans.'
+        de: 'Noch kein Alter: Jedes Kind zählt als 10 Jahre alt.'
+        it: 'Ancora nessuna età: ogni figlio conta come se avesse 10 anni.'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'Several deductions depend on a child’s age on 31 December: own care for the young ones, more for older ones, tax-free wealth for minors. One answer settles them all.'
+      fr: 'Plusieurs déductions dépendent de l’âge de l’enfant au 31 décembre : la garde par les parents pour les plus jeunes, davantage pour les plus grands, la fortune exonérée pour les mineurs. Une seule réponse les règle toutes.'
+      de: 'Mehrere Abzüge hängen vom Alter des Kindes am 31. Dezember ab: die eigene Betreuung für die Kleinen, mehr für die Grösseren, steuerfreies Vermögen für Minderjährige. Eine Antwort klärt sie alle.'
+      it: 'Diverse deduzioni dipendono dall’età del figlio al 31 dicembre: la cura da parte dei genitori per i più piccoli, di più per i più grandi, la sostanza esente per i minorenni. Una sola risposta le risolve tutte.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=1'
+      label:
+        en: 'Federal tax instructions 2026, p. 1: children, in French'
+        fr: 'Instructions IFD 2026, p. 1 : Enfants'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 1: Kinder, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 1: figli, in francese'
+    text:
+      en: 'How old was child {n} on 31 December {year}?'
+      fr: 'Quel âge avait l’enfant {n} au 31 décembre {year} ?'
+      de: 'Wie alt war Kind {n} am 31. Dezember {year}?'
+      it: 'Quanti anni aveva il figlio {n} il 31 dicembre {year}?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
   # Parents who share custody without a partner: child support decides who gets the federal
   # parental scale and the child deductions (ch-na-circulaire-30-epoux-famille p. 24, ch. 13.4.2;
   # p. 32 and 33, ch. 14.4 and 14.5); each canton's own rules say what it decides there.
@@ -366,6 +419,13 @@ questions:
       all:
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+    assume:
+      value: none_other_earns_more
+      say:
+        en: 'No answer on child support yet: none is counted, with the other parent earning more.'
+        fr: 'Pas encore de réponse sur la contribution d’entretien : aucune n’est comptée, l’autre parent gagnant plus.'
+        de: 'Noch keine Antwort zu den Unterhaltsbeiträgen: Es sind keine gezählt, und der andere Elternteil verdient mehr.'
+        it: 'Ancora nessuna risposta sui contributi di mantenimento: non ne sono contati, con l’altro genitore che guadagna di più.'
     explain:
       en: 'With shared custody, only one parent gets the federal parental scale (barème parental), a lower rate: the one who receives child support or, without child support, the one who earns more. Without child support, you each get half the child deductions.'
       fr: 'En garde partagée, un seul parent a droit au barème parental fédéral, un taux plus bas : celui qui reçoit la contribution d’entretien ou, sans contribution, celui qui gagne le plus. Sans contribution d’entretien, chacun a la moitié des déductions pour enfants.'

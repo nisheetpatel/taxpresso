@@ -195,12 +195,7 @@ export const ribeiro = (canton: SourceTaxCanton, church?: 'yes' | 'no') => ({
 const CHILDREN = Object.fromEntries(
   ['child1', 'child2'].flatMap((c) =>
     Object.entries({
-      child_minor: true,
-      child_band: 'under14',
-      child_age: 'under14',
-      child_under14: true,
-      child_under15: true,
-      child_stage: 'school',
+      child_age: 9,
       child_away: 'no',
       child_lives_with_you: true,
       child_income: false,

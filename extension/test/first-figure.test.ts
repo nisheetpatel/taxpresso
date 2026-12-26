@@ -1,41 +1,266 @@
-// The first tax, from a rough salary only: the page's figure, the savings and the comparison for
-// people taxed at source all start from the same tax. Synthetic people, temporary folders.
-import { ordinaryTaxEstimator } from '@taxpresso/optimizer';
-import type { SourceTaxCanton } from '@taxpresso/rules-ch';
-import { view as genevaView } from '@taxpresso/rules-ge';
+// The first figure (docs/design/simple.md, "The first figure"): what people say in their first
+// message (canton, alone or a couple, children, pay) is enough for an estimate in every canton.
+// What is still open is assumed in its ordinary form, said in one sentence, never saved, never
+// part of the return, and gone once answered.
 import { describe, expect, it } from 'vitest';
-import { connect, PLACES, ribeiro } from './source-tax-households.js';
+import { pillar3aView } from '../src/planning.js';
+import { connect } from './source-tax-households.js';
+import type { Workspace } from '../src/workspace.js';
+import { makeWorkspace } from './helpers.js';
 
-type Ws = Awaited<ReturnType<typeof connect>>['ws'];
+const TOWNS = {
+  GE: 'Genève',
+  VD: 'Lausanne',
+  ZH: 'Zürich',
+  BE: 'Bern',
+  AG: 'Aarau',
+  ZG: 'Zug',
+  BS: 'Basel',
+  BL: 'Liestal',
+  SG: 'St. Gallen',
+  LU: 'Luzern',
+  FR: 'Fribourg',
+  TI: 'Lugano',
+} as const;
+type Canton = keyof typeof TOWNS;
+/** As the sentence says it. */
+const SAID: Partial<Record<keyof typeof TOWNS, string>> = {
+  GE: 'Geneva',
+  ZH: 'Zurich',
+  LU: 'Lucerne',
+};
+const CANTONS = Object.keys(TOWNS) as Canton[];
 
-/** The income tax of the page's own figure, and the one the plans start from. */
-function both(ws: Ws) {
-  const { h } = ws.planHousehold();
-  const result = ws.estimate().result!;
-  return {
-    page: h.other ? h.other.plan.incomeTax(result) : genevaView.incomeTax(result as never),
-    plans: ordinaryTaxEstimator(h)!.taxWith([]),
-  };
+const HOUSEHOLDS = [
+  ['someone single', 'single', 0, undefined],
+  ['a couple with two pays', 'married', 0, 'salary'],
+  ['a couple with two children', 'married', 2, 'salary'],
+  ['a single parent', 'single', 1, undefined],
+  ['a couple with one pay and a child', 'married', 1, undefined],
+  ['a couple, one of them self-employed', 'married', 1, 'business'],
+] as const;
+
+async function household(
+  canton: Canton,
+  status: string,
+  children: number,
+  spouse?: 'salary' | 'business',
+): Promise<Workspace> {
+  const ws = await makeWorkspace();
+  await ws.answer('canton', canton, 'chat');
+  await ws.answer('civil_status', status, 'chat');
+  await ws.answer('children', children, 'chat');
+  await ws.setPlan('p1', 'plan.gross_salary', 92_000, 'chat');
+  if (spouse === 'salary') await ws.setPlan('p2', 'plan.gross_salary', 48_000, 'chat');
+  if (spouse === 'business') {
+    await ws.answer('income_sources:p2', ['self_employment'], 'chat');
+    await ws.setPlan('p2', 'plan.business_profit', 78_000, 'chat');
+  }
+  return ws;
 }
+const open = (ws: Workspace) =>
+  ws
+    .snapshot()
+    .slots.filter((s) => s.value === undefined)
+    .map((s) => s.id);
+const notes = (ws: Workspace) =>
+  ws
+    .estimate()
+    .taken.map((n) => n.en)
+    .join('\n');
 
-const swiss = { 'residence:p1': 'swiss' };
-const people = {
-  ...Object.fromEntries((Object.keys(PLACES) as SourceTaxCanton[]).map((c) => [c, ribeiro(c)])),
-  GE: { ...ribeiro('ZH'), canton: 'GE', commune: 'meyrin', 'work_commune:p1': 'meyrin' },
-} as Record<string, Record<string, unknown>>;
+describe.each(CANTONS)('in %s, a first figure from the first message', (canton) => {
+  it.each(HOUSEHOLDS)('for %s', async (_, status, children, spouse) => {
+    const ws = await household(canton, status, children, spouse);
+    const saved = JSON.stringify(ws.ledger.view());
+    const e = ws.estimate();
+    expect(e.missing.map((m) => m.en)).toEqual([]);
+    expect(e.result?.unsupported.map((m) => m.en)).toEqual([]);
+    expect(e.result?.total).toBeGreaterThan(10_000);
+    // Said, in the four languages; the commune's in every canton.
+    expect(notes(ws)).toContain(SAID[canton] ?? TOWNS[canton]);
+    for (const n of e.taken) {
+      expect([n.en, n.fr, n.de, n.it].every((t) => t.length > 10 && !/[–—{}]/.test(t))).toBe(true);
+    }
+    // Never saved, still asked, and no part of the return.
+    expect(JSON.stringify(ws.ledger.view())).toBe(saved);
+    expect(open(ws)).toContain('commune');
+    expect(ws.knownEstimate().result?.total ?? null).toBeNull();
+    // It is that town's own rate: the same figure once they say they live there.
+    const total = e.result!.total;
+    await ws.answer('commune', TOWNS[canton], 'chat');
+    expect(ws.estimate().result!.total).toBe(total);
+  });
+});
 
-describe('the first tax from a rough salary', () => {
-  it.each(Object.keys(people))('%s: the page and the plans count the same tax', async (canton) => {
-    for (const salary of [84_000, 20_000]) {
+describe('what is assumed', () => {
+  it('goes once it is answered, and the figure moves with the answer', async () => {
+    const ws = await household('AG', 'married', 2, 'salary');
+    const first = ws.estimate().result!.total!;
+    expect(notes(ws)).toMatch(/No ages yet: each child is counted as 10 years old/);
+    await ws.answer('commune', 'Aarau', 'chat');
+    await ws.answer('children_custody', 'with_household', 'chat');
+    await ws.answer('child_age:child1', 7, 'chat');
+    await ws.answer('child_age:child2', 4, 'chat');
+    expect(ws.estimate().result!.total).toBe(first);
+    expect(notes(ws)).not.toMatch(/No ages yet|No commune yet/);
+    await ws.answer('child_age:child1', 16, 'chat');
+    expect(ws.estimate().result!.total).not.toBe(first);
+  });
+
+  // Fribourg's documents differ without child support, and Ticino's say nothing when you pay it:
+  // answered so, there is no tax there (their NOTES.md). Everywhere else, a figure at once.
+  it.each(CANTONS)('covers a parent alone, whatever the custody, in %s', async (canton) => {
+    for (const status of ['single', 'divorced', 'widowed']) {
+      for (const custody of ['with_household', 'shared', 'elsewhere']) {
+        const ws = await household(canton, status, 1);
+        await ws.answer('children_custody', custody, 'chat');
+        const e = ws.estimate();
+        expect(
+          e.result?.unsupported.map((m) => m.en),
+          `${status} ${custody}`,
+        ).toEqual([]);
+        expect(e.result?.total).toBeGreaterThan(10_000);
+      }
+    }
+  });
+
+  it('is said in one sentence for a business, and never covers an answer outside the simple case', async () => {
+    const ws = await household('TI', 'married', 1, 'business');
+    expect(notes(ws).match(/in its simple form/g)).toHaveLength(1);
+    await ws.answer('business_form:p2', 'partnership', 'chat');
+    expect(ws.estimate().result?.total ?? null).toBeNull();
+  });
+
+  it('can only make the tax look too high where it is about a deduction', async () => {
+    const vaud = await household('VD', 'single', 0);
+    await vaud.setPlan('p1', 'plan.gross_salary', 45_000, 'chat');
+    const most = vaud.estimate().result!.total!;
+    expect(notes(vaud)).toMatch(/No rent yet: .*can only be lower/);
+    await vaud.answer('commune', 'Lausanne', 'chat');
+    await vaud.answer('rent', 15_000, 'chat');
+    expect(vaud.estimate().result!.total!).toBeLessThan(most);
+    const bern = await household('BE', 'single', 0);
+    const shared = bern.estimate().result!.total!;
+    await bern.answer('commune', 'Bern', 'chat');
+    await bern.answer('own_household', true, 'chat');
+    expect(bern.estimate().result!.total!).toBeLessThan(shared);
+  });
+
+  it.each(CANTONS)('is what the savings are worked out from too, in %s', async (canton) => {
+    const ws = await household(canton, 'married', 2, 'salary');
+    const saving = pillar3aView(ws).saving?.totalCentimes;
+    expect(saving).toBeGreaterThan(100_000);
+    await ws.answer('commune', TOWNS[canton], 'chat');
+    expect(pillar3aView(ws).saving?.totalCentimes).toBe(saving);
+  });
+});
+
+describe('how the first figure is told', () => {
+  it.each(['ZH', 'GE', 'TI'])(
+    'in %s: about so much, and what it counts for now',
+    async (canton) => {
       const t = await connect();
       try {
-        await t.answer({ ...people[canton], ...swiss });
-        await t.fact('plan.gross_salary', salary);
-        const { page, plans } = both(t.ws);
-        expect(page, `CHF ${salary}`).toEqual(plans);
+        for (const [id, value] of Object.entries({ canton, civil_status: 'married', children: 1 }))
+          await t.call('answer_question', { id, value });
+        await t.fact('plan.gross_salary', 92_000);
+        const { text, structured } = await t.call('compute_tax');
+        // Whole francs: centimes on an estimate read as if it were exact.
+        expect(text).toMatch(/^Total: about CHF [\d’]+ \(an estimate/m);
+        expect(text).toMatch(
+          /^Counted for now, until they say: .*No commune yet: .*No health premiums/m,
+        );
+        expect(structured.countedForNow).toContainEqual(expect.stringMatching(/^No commune yet/));
+        // The rules only a specialist would ask about wait until they do.
+        expect(text).not.toContain('Say so once');
+        if (canton !== 'GE') expect(text).toContain('say them only if they ask');
+        for (const lang of ['en', 'fr', 'de', 'it']) {
+          const { estimate } = await t.state(lang);
+          expect(estimate).toMatchObject({ computed: true });
+          const view = estimate as unknown as { taken: string[]; assumptions?: string[] };
+          expect(view.taken.length).toBeGreaterThan(2);
+          expect(view.assumptions ?? []).not.toContain(view.taken[0]);
+        }
       } finally {
         await t.close();
       }
+    },
+  );
+});
+
+describe('the age of each child, asked once', () => {
+  const settled = async (canton: Canton, age: number) => {
+    const ws = await household(canton, 'married', 1, 'salary');
+    await ws.answer('children_custody', 'with_household', 'chat');
+    expect(open(ws)).toContain('child_age:child1');
+    await ws.answer('child_age:child1', age, 'chat');
+    return {
+      ws,
+      derived: Object.fromEntries(ws.snapshot().derived.map((s) => [s.question.key, s.value])),
+    };
+  };
+  it.each([
+    ['ZG', 14, { 'zg.child_under15': true }],
+    ['ZG', 15, { 'zg.child_under15': false, 'zg.child_minor': true }],
+    ['ZG', 18, { 'zg.child_under15': false, 'zg.child_minor': false }],
+    ['AG', 13, { 'ag.child_band': 'under14' }],
+    ['AG', 17, { 'ag.child_band': 'under18' }],
+    ['AG', 18, { 'ag.child_band': 'adult' }],
+    ['LU', 13, { 'lu.child_under14': true }],
+    ['LU', 14, { 'lu.child_under14': false }],
+    ['SG', 3, { 'sg.child_stage': 'preschool' }],
+    ['SG', 5, { 'sg.child_stage': 'school', 'sg.child_minor': true }],
+    ['SG', 18, { 'sg.child_stage': 'school', 'sg.child_minor': false }],
+    ['BS', 17, { 'bs.child_minor': true }],
+    ['BS', 18, { 'bs.child_minor': false }],
+    ['TI', 17, { 'ti.child_minor': true }],
+    ['FR', 13, { 'fr.child_age': 'under14' }],
+    ['FR', 17, { 'fr.child_age': 'minor' }],
+    ['FR', 25, { 'fr.child_age': 'young' }],
+  ] as const)('in %s, at %i', async (canton, age, want) => {
+    const { ws, derived } = await settled(canton, age);
+    if (canton === 'LU') await ws.answer('child_lives_with_you:child1', true, 'chat');
+    const now = Object.fromEntries(ws.snapshot().derived.map((s) => [s.question.key, s.value]));
+    expect({ ...derived, ...now }).toMatchObject(want);
+    // The engine reads it: no total held back over an age.
+    expect(ws.estimate().result?.unsupported.map((m) => m.en)).toEqual([]);
+  });
+
+  it('at 4 in St Gallen, school starts by birthday: asked', async () => {
+    const { ws } = await settled('SG', 4);
+    expect(open(ws)).toContain('child_stage:child1');
+  });
+
+  it('is not asked where no rule needs it', async () => {
+    for (const canton of ['GE', 'ZH', 'VD', 'BE', 'BL'] as const) {
+      const ws = await household(canton, 'married', 1, 'salary');
+      await ws.answer('children_custody', 'with_household', 'chat');
+      expect(open(ws)).not.toContain('child_age:child1');
     }
+  });
+
+  it('keeps an answer an older version saved in the canton’s own words', async () => {
+    const ws = await household('ZG', 'married', 1, 'salary');
+    await ws.answer('commune', 'Zug', 'chat');
+    ws.ledger.append({
+      key: 'zg.child_under15',
+      person: 'child1',
+      value: false,
+      status: 'stated',
+      source: { method: 'user', via: 'chat' },
+    });
+    ws.ledger.append({
+      key: 'zg.child_minor',
+      person: 'child1',
+      value: true,
+      status: 'stated',
+      source: { method: 'user', via: 'chat' },
+    });
+    const old = ws.estimate().result!.total;
+    expect(notes(ws)).not.toMatch(/No ages yet/);
+    await ws.answer('children_custody', 'with_household', 'chat');
+    await ws.answer('child_age:child1', 16, 'chat');
+    expect(ws.estimate().result!.total).toBe(old);
   });
 });

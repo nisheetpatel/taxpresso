@@ -141,6 +141,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody and no child support, St. Gallen counts the children for the parent who mainly bears their upkeep (zur Hauptsache für den Unterhalt aufkommen): that parent gets the child deduction (Kinderabzug), the childcare deduction and Vollsplitting, the lower rate for single parents. When you both bear the upkeep equally, the canton presumes it is the parent with the lower net income (Reineinkommen).'
       fr: 'En garde partagée sans contribution d’entretien, Saint-Gall compte les enfants pour le parent qui assume l’essentiel de leur entretien (zur Hauptsache für den Unterhalt aufkommen) : ce parent a la déduction pour enfant (Kinderabzug), la déduction des frais de garde et le Vollsplitting, le taux plus bas des familles monoparentales. Si vous assumez l’entretien à parts égales, le canton présume que c’est le parent au revenu net le plus bas (Reineinkommen).'
@@ -171,6 +178,15 @@ questions:
         it: 'Mantiene i figli',
       }
 
+  - use: child_age
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=31'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 31: child deductions'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 31 : Déductions pour enfants'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 31: Sozialabzüge, Kinderabzug'
+        it: 'Guida fiscale di San Gallo 2025, p. 31: deduzioni per i figli'
+
   # The child deduction is smaller for a child not yet of school age (23.1) than for a child in
   # school or training, an adult child in training too (23.2), on 31 December
   # (sg-2026-law-steuergesetz Art. 48 Abs. 1 lit. a Ziff. 1 and 2, p. 25; Abs. 2, p. 26). A child
@@ -181,6 +197,33 @@ questions:
     group: detail
     type: choice
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 4 }
+        value: school
+        because:
+          en: 'Of school age: 5 or older on 31 December.'
+          fr: 'En âge de scolarité : 5 ans ou plus au 31 décembre.'
+          de: 'Schulpflichtig: am 31. Dezember 5 oder älter.'
+          it: 'In età scolastica: 5 anni o più il 31 dicembre.'
+        source: 'sg-na-deductions-kinderabzug p. 2 (Ziff. 2.1.2)'
+      - when:
+          {
+            any:
+              [
+                { key: profile.child_age, eq: 0 },
+                { key: profile.child_age, eq: 1 },
+                { key: profile.child_age, eq: 2 },
+                { key: profile.child_age, eq: 3 },
+              ],
+          }
+        value: preschool
+        because:
+          en: 'Not yet of school age: under 4 on 31 December.'
+          fr: 'Pas encore en âge de scolarité : moins de 4 ans au 31 décembre.'
+          de: 'Noch nicht schulpflichtig: am 31. Dezember jünger als 4.'
+          it: 'Non ancora in età scolastica: meno di 4 anni il 31 dicembre.'
+        source: 'sg-na-deductions-kinderabzug p. 2 (Ziff. 2.1.2)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -247,6 +290,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: false
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'sg-2025-guide-wegleitung p. 34 (36.3)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 18 on 31 December, by the age you gave.'
+          fr: 'Moins de 18 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 18, nach dem angegebenen Alter.'
+          it: 'Meno di 18 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'sg-2025-guide-wegleitung p. 34 (36.3)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -421,6 +482,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: st-gallen
+      say:
+        en: 'No commune yet: the rate of the city of St. Gallen is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Saint-Gall est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt St. Gallen.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di San Gallo.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each political commune (politische Gemeinde) sets its own Steuerfuss, a percentage of the simple tax (einfache Steuer), on top of the canton’s.'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune politique (politische Gemeinde) fixe son propre coefficient (Steuerfuss), un pourcentage de l’impôt simple (einfache Steuer), en plus de celui du canton.'

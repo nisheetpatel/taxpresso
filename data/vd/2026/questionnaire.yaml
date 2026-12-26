@@ -108,6 +108,15 @@ questions:
   # (vd-na-law-rifam art. 5 al. 2, p. 3). Federal parental scale: ch-na-circulaire-30-epoux-famille
   # p. 24; vd-2025-guide p. 64 (barème parental).
   - use: child_support
+    # Without child support and without the part of 1.3, the documents differ on the family deduction
+    # (code 725, NOTES.md): no tax then.
+    assume:
+      value: i_pay
+      say:
+        en: 'No answer on child support yet: the children are counted with the other parent.'
+        fr: 'Pas encore de réponse sur la contribution d’entretien : les enfants sont comptés chez l’autre parent.'
+        de: 'Noch keine Antwort zu den Unterhaltsbeiträgen: Die Kinder sind beim anderen Elternteil gezählt.'
+        it: 'Ancora nessuna risposta sui contributi di mantenimento: i figli sono contati presso l’altro genitore.'
     explain:
       en: 'With shared custody (garde alternée), child support (contribution d’entretien) decides who counts the children. The parent who receives it has the part of 0.5 per child in the family quotient (quotient familial); the one who pays deducts it. Without child support, you each have half the part. For the federal tax, the parental scale (barème parental), a lower rate, goes to the parent who receives child support or, without it, to the one who earns more.'
       fr: 'En garde alternée, la contribution d’entretien décide qui compte les enfants. Le parent qui la reçoit a la part de 0,5 par enfant au quotient familial ; celui qui la verse la déduit. Sans contribution d’entretien, chacun a la moitié de la part. Pour l’impôt fédéral, le barème parental, un taux plus bas, revient au parent qui reçoit la contribution ou, sans contribution, à celui qui gagne le plus.'
@@ -132,6 +141,13 @@ questions:
     key: vd.own_household
     group: detail
     type: yesno
+    assume:
+      value: true
+      say:
+        en: 'Counted as living alone with your children, without a partner.'
+        fr: 'Compte comme vivant seul(e) avec vos enfants, sans vie de couple.'
+        de: 'Gerechnet wird, dass du allein mit deinen Kindern lebst, ohne Konkubinat.'
+        it: 'Conta come se vivessi da solo o da sola con i tuoi figli, senza convivenza.'
     when:
       all:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
@@ -181,6 +197,13 @@ questions:
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
         - { key: vd.own_household, is: true }
+    assume:
+      value: true
+      say:
+        en: 'Counted as the parent who mainly bears the children’s upkeep.'
+        fr: 'Compte comme le parent qui assume l’essentiel de l’entretien des enfants.'
+        de: 'Gerechnet wird, dass du hauptsächlich für den Unterhalt der Kinder aufkommst.'
+        it: 'Conta come il genitore che sostiene prevalentemente il mantenimento dei figli.'
     explain:
       en: 'With shared custody (garde alternée) and no child support, you and the other parent each have half the part of 0.5 per child. The part of 1.3 of a single-parent family goes to one of you only: the parent who mainly bears the children’s upkeep (assume principalement l’entretien), when keeping a household alone with them.'
       fr: 'En garde alternée sans contribution d’entretien, l’autre parent et vous avez chacun la moitié de la part de 0,5 par enfant. La part de 1,3 de la famille monoparentale ne revient qu’à l’un de vous : le parent qui assume principalement l’entretien des enfants, s’il tient un ménage indépendant seul avec eux.'
@@ -278,6 +301,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: lausanne
+      say:
+        en: 'No commune yet: the rate of the city of Lausanne is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Lausanne est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Lausanne.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Losanna.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year, also after a move within the canton. Each commune sets its own rate (coefficient communal), a percentage of the cantonal base tax (impôt cantonal de base).'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année, même après un déménagement dans le canton. Chaque commune fixe son propre coefficient communal, un pourcentage de l’impôt cantonal de base.'
@@ -1302,6 +1332,13 @@ questions:
     key: vd.rent
     group: deduction
     type: money
+    assume:
+      value: 0
+      say:
+        en: 'No rent yet: the housing deduction (déduction sociale pour le logement) isn’t counted, so your tax can only be lower.'
+        fr: 'Pas encore de loyer : la déduction sociale pour le logement n’est pas comptée, votre impôt ne peut donc qu’être plus bas.'
+        de: 'Noch keine Miete: Der Abzug für die Wohnung (déduction sociale pour le logement) ist nicht gezählt, deine Steuer kann also nur tiefer sein.'
+        it: 'Ancora nessun affitto: la deduzione per l’alloggio (déduction sociale pour le logement) non è contata, quindi la tua imposta può solo essere più bassa.'
     derive:
       - when: { key: profile.special, includes: real_estate }
         value: 0

@@ -179,6 +179,8 @@ export function TaxCard(p: PageProps): JSX.Element {
   const follows = pages.groups.detail.some((q) => !q.answered);
   // The breakdown only next to a figure: never "Computed, CHF 0.00" with nothing counted.
   const breakdown = Boolean(figure && est?.computed);
+  // What the figure counts that nobody said yet: it moves as they answer.
+  const taken = figure && est?.computed ? (est.taken ?? []) : [];
   return (
     <>
       <section class="hero" aria-labelledby="tax-title">
@@ -281,8 +283,20 @@ export function TaxCard(p: PageProps): JSX.Element {
           </>
         )}
       </section>
-      {facts.length || lastYear || breakdown ? (
+      {facts.length || lastYear || breakdown || taken.length ? (
         <div class="card disclosures">
+          {taken.length ? (
+            <details class="disclosure">
+              <summary>{pg(lang, 'tax.taken', { n: taken.length })}</summary>
+              <ul class="facts">
+                {taken.map((what) => (
+                  <li key={what} class="fact">
+                    <p class="fact-text">{what}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
           {facts.length ? (
             <details class="disclosure">
               <summary>{pg(lang, 'tax.worked', { n: facts.length })}</summary>

@@ -165,6 +165,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: '261'
+      say:
+        en: 'No commune yet: the rate of the city of Zurich is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Zurich est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Zürich.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Zurigo.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each commune sets its own multiplier (Steuerfuss), a percentage of the simple cantonal tax. A few communes have two parts with different multipliers, often two school districts.'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune fixe son propre coefficient (Steuerfuss), un pourcentage de l’impôt cantonal simple. Quelques communes ont deux parties avec des coefficients différents, souvent deux arrondissements scolaires.'

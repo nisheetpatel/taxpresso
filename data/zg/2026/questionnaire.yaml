@@ -130,6 +130,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody and no child support, Zug counts the children for the parent with the larger share of their actual care (überwiegender Anteil an der tatsächlichen Betreuung): that parent gets the child deduction (Kinderabzug), the higher personal deduction and the Mehrpersonentarif, a lower rate. The insurance deduction for the children is shared half and half.'
       fr: 'En garde partagée sans contribution d’entretien, Zoug compte les enfants pour le parent qui en assume la plus grande part de la garde effective (überwiegender Anteil an der tatsächlichen Betreuung) : ce parent a la déduction pour enfant (Kinderabzug), la déduction personnelle plus élevée et le Mehrpersonentarif, un taux plus bas. La déduction d’assurance pour les enfants est partagée par moitié.'
@@ -154,6 +161,15 @@ questions:
       it: 'Chi se ne è occupato per più tempo, secondo l’accordo o la decisione. Hai un dubbio? La tua ultima decisione di tassazione (Veranlagung) mostra se hai ottenuto la deduzione per figli.'
     chip: { en: 'Main care', fr: 'Garde principale', de: 'Hauptbetreuung', it: 'Cura principale' }
 
+  - use: child_age
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=41'
+      label:
+        en: 'Zug tax guide 2025, p. 41: child deduction and own care'
+        fr: 'Guide fiscal de Zoug 2025, p. 41 : Déduction pour enfant et garde par les parents'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 41: Kinderabzug und Eigenbetreuungsabzug'
+        it: 'Guida fiscale di Zugo 2025, p. 41: deduzione per figli e cura da parte dei genitori'
+
   # zg-2025-guide-wegleitung p. 41 (Code 403a: from the year the child turns 15, a higher child
   # deduction; Code 404: own care of each child under 15 with a child deduction); StG § 33 Abs. 1
   # Ziff. 2 and Abs. 2 (zg-2026-law-steuergesetz p. 25).
@@ -162,6 +178,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: false
+        because:
+          en: '15 or older on 31 December, by the age you gave.'
+          fr: '15 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 15 oder älter, nach dem angegebenen Alter.'
+          it: '15 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'zg-2025-guide-wegleitung p. 41 (codes 403a, 404)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 15 on 31 December, by the age you gave.'
+          fr: 'Moins de 15 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 15, nach dem angegebenen Alter.'
+          it: 'Meno di 15 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'zg-2025-guide-wegleitung p. 41 (codes 403a, 404)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -196,6 +230,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: false
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'zg-2025-guide-wegleitung p. 45 (code 673)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 18 on 31 December, by the age you gave.'
+          fr: 'Moins de 18 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 18, nach dem angegebenen Alter.'
+          it: 'Meno di 18 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'zg-2025-guide-wegleitung p. 45 (code 673)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -284,6 +336,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: zug
+      say:
+        en: 'No commune yet: the rate of the town of Zug is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Zoug est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Zug.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Zugo.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year, and so do its parish and its Bürgergemeinde. Each commune sets its own Steuerfuss, a percentage of the simple tax (einfache Steuer).'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année, de même que sa paroisse et sa bourgeoisie. Chaque commune fixe son propre coefficient (Steuerfuss), un pourcentage de l’impôt simple (einfache Steuer).'

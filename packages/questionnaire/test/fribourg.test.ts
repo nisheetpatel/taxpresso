@@ -80,7 +80,7 @@ describe('Fribourg questionnaire 2026', () => {
     const file = frQuestionnaire2026();
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
     expect(options('church').map((o) => o.value)).toEqual(['catholic', 'reformed', 'none']);
-    expect(options('child_age').map((o) => o.value)).toEqual([
+    expect(options('child_age_band').map((o) => o.value)).toEqual([
       'under14',
       'minor',
       'young',
@@ -108,6 +108,7 @@ describe('Fribourg questionnaire 2026', () => {
       'children_custody',
       'child_support',
       'child_age',
+      'child_age_band',
       'childcare',
       'child_care',
       'commune',
@@ -140,7 +141,7 @@ describe('Fribourg questionnaire 2026', () => {
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
     expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
-      'child_age',
+      'child_age_band',
       'child_care',
       'commune',
       'moved',
@@ -262,14 +263,15 @@ describe('Fribourg questionnaire 2026', () => {
       'child_age:child2',
     ]);
     const second = snap.slots.find((s) => s.id === 'child_age:child2')!;
-    expect(e.render(second, snap, 'en').text).toBe('How old was child 2 at the end of 2026?');
+    expect(e.render(second, snap, 'en').text).toBe('How old was child 2 on 31 December 2026?');
     for (const lang of ['en', 'fr', 'de'] as const) {
       const r = e.render(second, snap, lang);
       expect(JSON.stringify([r.text, r.help, r.explain, r.who])).not.toMatch(/\{n\}/);
     }
-    e.answer(ledger, 'child_age:child1', 'young', USER);
-    e.answer(ledger, 'child_age:child2', 'under14', USER);
-    expect(ledger.get('fr.child_age', 'child1')?.value).toBe('young');
+    e.answer(ledger, 'child_age:child1', 20, USER);
+    e.answer(ledger, 'child_age:child2', 9, USER);
+    expect(e.snapshot(ledger).answers.get('fr.child_age|child1')).toBe('young');
+    expect(e.snapshot(ledger).answers.get('fr.child_age|child2')).toBe('under14');
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     snap = e.snapshot(ledger);
     expect(snap.slots.filter((s) => s.question.id === 'child_care').map((s) => s.id)).toEqual([
@@ -279,7 +281,7 @@ describe('Fribourg questionnaire 2026', () => {
     e.answer(ledger, 'child_care:child2', "9'000", USER);
     expect(ledger.get('fr.child_care', 'child2')?.value).toBe(900_000);
     // An adult child: not supported (no flat health amount for them).
-    e.answer(ledger, 'child_age:child1', 'adult', USER);
+    e.answer(ledger, 'child_age:child1', 26, USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.en)).toContainEqual(
       expect.stringMatching(/A child over 25/),
     );
@@ -330,7 +332,7 @@ describe('Fribourg questionnaire 2026', () => {
       children: 1,
       children_custody: 'shared',
       child_support: 'none_i_earn_more',
-      'child_age:child1': 'under14',
+      'child_age:child1': 9,
       childcare: 'none',
       commune: 'Bulle',
       moved: 'within_fr',

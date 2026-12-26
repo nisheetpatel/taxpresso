@@ -99,6 +99,7 @@ describe('Lucerne questionnaire 2026', () => {
       'children_custody',
       'child_support',
       'family_tariff',
+      'child_age',
       'child_lives_with_you',
       'child_under14',
       'child_away',
@@ -296,21 +297,19 @@ describe('Lucerne questionnaire 2026', () => {
     }
     e.answer(ledger, 'child_lives_with_you:child1', true, USER);
     e.answer(ledger, 'child_lives_with_you:child2', true, USER);
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_under14'))).toEqual([
-      'child_under14:child1',
-      'child_under14:child2',
-    ]);
-    e.answer(ledger, 'child_under14:child1', false, USER);
-    e.answer(ledger, 'child_under14:child2', true, USER);
+    e.answer(ledger, 'child_age:child1', 16, USER);
+    e.answer(ledger, 'child_age:child2', 9, USER);
+    expect(e.snapshot(ledger).answers.get('lu.child_under14|child1')).toBe(false);
+    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_under14'))).toEqual([]);
     // Only the child of 14 or more: away for its education?
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_away'))).toEqual([
       'child_away:child1',
     ]);
     e.answer(ledger, 'child_away:child1', true, USER);
     expect(ledger.get('lu.child_away', 'child1')?.value).toBe(true);
-    // A child not living with you: no age asked, away for its education asked.
+    // A child not living with you: under 14 or not doesn't matter, away for its education asked.
     e.answer(ledger, 'child_lives_with_you:child2', false, USER);
-    expect(slotIds(e, ledger)).not.toContain('child_under14:child2');
+    expect(e.snapshot(ledger).answers.get('lu.child_under14|child2')).toBeUndefined();
     expect(slotIds(e, ledger)).toContain('child_away:child2');
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     snap = e.snapshot(ledger);
@@ -337,7 +336,7 @@ describe('Lucerne questionnaire 2026', () => {
       children: 1,
       children_custody: 'with_household',
       'child_lives_with_you:child1': true,
-      'child_under14:child1': true,
+      'child_age:child1': 9,
       childcare: 'none',
       commune: 'Kriens',
       moved: 'no',

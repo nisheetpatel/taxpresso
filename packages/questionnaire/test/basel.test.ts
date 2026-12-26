@@ -104,6 +104,7 @@ describe('Basel-Stadt questionnaire 2026', () => {
       'child_support',
       'cohabiting',
       'main_upkeep',
+      'child_age',
       'child_minor',
       'childcare',
       'child_care',
@@ -299,11 +300,11 @@ describe('Basel-Stadt questionnaire 2026', () => {
     expect(e.next(e.snapshot(ledger))?.id).toBe('main_upkeep');
     e.answer(ledger, 'main_upkeep', true, USER);
     expect(ledger.get('bs.main_upkeep')?.value).toBe(true);
-    // Each child under 18, asked per child.
+    // Each child's age, asked per child.
     expect(slotIds(e, ledger)).toEqual(
-      expect.arrayContaining(['child_minor:child1', 'child_minor:child2']),
+      expect.arrayContaining(['child_age:child1', 'child_age:child2']),
     );
-    expect(e.next(e.snapshot(ledger))?.id).toBe('child_minor:child1');
+    expect(e.next(e.snapshot(ledger))?.id).toBe('child_age:child1');
     // Paying child support: the other parent counts the children, no main upkeep asked.
     e.answer(ledger, 'child_support', 'i_pay', USER);
     expect(slotIds(e, ledger)).not.toContain('main_upkeep');
@@ -317,7 +318,7 @@ describe('Basel-Stadt questionnaire 2026', () => {
     expect(slotIds(e, ledger)).not.toContain('cohabiting');
     expect(slotIds(e, ledger)).not.toContain('main_upkeep');
     e.answer(ledger, 'children_custody', 'elsewhere', USER);
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_minor'))).toEqual([]);
+    expect(slotIds(e, ledger).filter((id) => /^child_(age|minor)/.test(id))).toEqual([]);
   });
 
   it('asks the childcare once per child when there are several, with the child’s number', () => {

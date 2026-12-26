@@ -750,6 +750,16 @@ describe('the number', () => {
     expect(plain(textOf(card('exact')))).not.toContain(line);
   });
 
+  it('lists what it counts until you answer, and nothing once you have', () => {
+    const taken = ['No commune yet: the rate of the city of Geneva is counted.'];
+    const text = (estimate: Record<string, unknown>) =>
+      plain(textOf(card('rough', { estimate: { ...household().estimate, ...estimate } })));
+    expect(text({ taken })).toContain('Counted until you answer (1)No commune yet');
+    expect(text({ taken: [] })).not.toContain('Counted until you answer');
+    // No figure, nothing counted.
+    expect(text({ taken, total: null })).not.toContain('Counted until you answer');
+  });
+
   it('says when the balance leaves out church tax (not Geneva)', () => {
     const card = (atSource: Record<string, unknown>, law?: { short: string; name: string }) => {
       const base = household();

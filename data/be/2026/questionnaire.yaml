@@ -74,6 +74,13 @@ questions:
     key: be.own_household
     group: detail
     type: yesno
+    assume:
+      value: false
+      say:
+        en: 'If you live alone, or only with your children, your tax is lower: Bern’s deduction for that isn’t counted yet.'
+        fr: 'Si vous vivez seul(e), ou seulement avec vos enfants, votre impôt est plus bas : la déduction bernoise pour cela n’est pas encore comptée.'
+        de: 'Wenn du allein lebst oder nur mit deinen Kindern, ist deine Steuer tiefer: Der Berner Abzug dafür ist noch nicht gezählt.'
+        it: 'Se vivi da solo o da sola, o solo con i tuoi figli, la tua imposta è più bassa: la deduzione bernese per questo non è ancora contata.'
     when: { key: profile.civil_status, in: [single, separated, divorced, widowed] }
     explain:
       en: 'You keep your own household alone if you live alone, only with your own children who give you a child deduction, or with a person in need who can’t work and whom you support. Living with a partner (Konkubinat) or in a flat share (Wohngemeinschaft) doesn’t count. A yes gives you the deduction for people living alone (Abzug für Alleinstehende).'
@@ -175,6 +182,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'Bern has two income tax tariffs: a lower one for married couples and single parents (Tarif für Verheiratete und Einelternfamilien), and one for everyone else. With shared custody and no child support, the lower one goes to the parent who mainly supports the children, and Bern’s documents don’t say how that is decided between two homes. Taxpresso uses what your last assessment applied.'
       fr: 'Berne a deux barèmes de l’impôt sur le revenu : un plus bas pour les couples mariés et les familles monoparentales (Tarif für Verheiratete und Einelternfamilien), et un pour toutes les autres personnes. En garde partagée sans contribution d’entretien, le plus bas revient au parent qui assume l’essentiel de l’entretien des enfants, et les documents bernois ne disent pas comment on le décide entre deux ménages. Taxpresso reprend ce que votre dernière taxation a appliqué.'
@@ -392,6 +406,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: '351'
+      say:
+        en: 'No commune yet: the rate of the city of Bern is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Berne est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Bern.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Berna.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each commune sets its own Steueranlage, a multiple of the simple tax (einfache Steuer), as the canton does.'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune fixe sa propre quotité d’impôt (Steueranlage), un multiple de l’impôt simple (einfache Steuer), comme le canton.'

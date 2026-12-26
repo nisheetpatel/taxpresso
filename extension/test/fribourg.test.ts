@@ -101,8 +101,8 @@ async function berset() {
     ['civil_status', 'married'],
     ['children', 2],
     ['children_custody', 'with_household'],
-    ['child_age:child1', 'minor'],
-    ['child_age:child2', 'under14'],
+    ['child_age:child1', 15],
+    ['child_age:child2', 9],
     ['childcare', 'creche_or_daycare'],
     ['child_care:child1', 0],
     ['child_care:child2', 9_000],
@@ -365,7 +365,7 @@ describe('a Fribourg return, tax year 2026', () => {
     ]);
     expect(ws.next()?.id).toBe('child_age:child1');
     await answer([
-      ['child_age:child1', 'young'],
+      ['child_age:child1', 20],
       ['childcare', 'none'],
       ['commune', 'Düdingen'],
       ['moved', 'no'],
@@ -378,7 +378,7 @@ describe('a Fribourg return, tax year 2026', () => {
     expect(texts(q)).toMatch(/Düdingen: St\. Antoni/);
     await answer([['parish', '2293:reformed:St. Antoni']]);
     expect(ws.ledger.get('profile.commune')?.value).toBe('2293');
-    expect(ws.ledger.get('fr.child_age', 'child1')?.value).toBe('young');
+    expect(ws.snapshot().answers.get('fr.child_age|child1')).toBe('young');
     // Savings interest only with accounts.
     expect(ws.snapshot().slots.map((s) => s.id)).not.toContain('savings_interest');
     await answer([

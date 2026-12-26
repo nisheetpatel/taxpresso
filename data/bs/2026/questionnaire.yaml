@@ -74,6 +74,13 @@ questions:
     group: detail
     type: yesno
     perPerson: true
+    assume:
+      value: false
+      say:
+        en: 'Counted as under the AHV reference age (65).'
+        fr: 'Compte comme n’ayant pas atteint l’âge de référence AVS (65 ans).'
+        de: 'Gerechnet wird, dass du das AHV-Referenzalter (65) noch nicht erreicht hast.'
+        it: 'Conta come sotto l’età di riferimento AVS (65 anni).'
     when: { key: profile.civil_status, in: [single, separated, divorced, widowed] }
     explain:
       en: 'A person filing alone who reached the AHV reference age (Referenzalter) gets an extra deduction for single retirees (Abzug für alleinstehende Rentner/innen, line 770). Before that age, it depends on how much of the income is pensions.'
@@ -163,6 +170,13 @@ questions:
     key: bs.cohabiting
     group: detail
     type: yesno
+    assume:
+      value: false
+      say:
+        en: 'Counted as a single parent living without a partner.'
+        fr: 'Compte comme parent seul, sans vie de couple.'
+        de: 'Gerechnet wird als alleinerziehend, ohne Konkubinat.'
+        it: 'Conta come genitore solo, senza convivenza.'
     when:
       all:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
@@ -213,6 +227,13 @@ questions:
             key: profile.child_support,
             in: [i_receive, none_i_earn_more, none_other_earns_more, none_unsure],
           }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody, Basel-Stadt gives the deduction for single parents (line 765), the lower tariff and the higher wealth allowance only to the parent who mainly bears the children’s upkeep.'
       fr: 'En garde partagée, Bâle-Ville n’accorde la déduction pour familles monoparentales (ligne 765), le barème plus bas et le montant exonéré de fortune plus élevé qu’au parent qui assume principalement l’entretien des enfants.'
@@ -243,6 +264,15 @@ questions:
         it: 'Mantenimento principale',
       }
 
+  - use: child_age
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=43'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 43: wealth allowances, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 43 : montants exonérés de fortune, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 43: Steuerfreie Beträge'
+        it: 'Guida fiscale di Basilea Città 2025, p. 43: quote esenti di sostanza, in tedesco'
+
   # Line 892, Freibetrag für minderjährige Kinder: a wealth allowance per minor child
   # (bs-na-law-stg § 49 al. 1 lit. c, p. 20; bs-2025-guide-wegleitung p. 43). Page 1, section 2 of
   # the 2025 return lists minors by year of birth (2008 to 2025). Asked per child.
@@ -251,6 +281,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: false
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'bs-2025-guide-wegleitung p. 43 (line 892)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 18 on 31 December, by the age you gave.'
+          fr: 'Moins de 18 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 18, nach dem angegebenen Alter.'
+          it: 'Meno di 18 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'bs-2025-guide-wegleitung p. 43 (line 892)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -337,6 +385,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: basel
+      say:
+        en: 'No commune yet: the rate of the city of Basel is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Bâle est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Basel.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Basilea.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. In the city of Basel the canton levies the whole tax and there is no communal tax; in Riehen and Bettingen the canton levies part of it and the commune its own tax (Gemeindesteuer), at its own rate (Steuerfuss).'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. En ville de Bâle, le canton prélève tout l’impôt et il n’y a pas d’impôt communal ; à Riehen et Bettingen, le canton en prélève une part et la commune son propre impôt (Gemeindesteuer), à son propre taux (Steuerfuss).'
@@ -592,6 +647,13 @@ questions:
     perPerson: true
     min: 1
     max: 100
+    assume:
+      value: 100
+      say:
+        en: 'No work rate yet: full-time work is counted.'
+        fr: 'Pas encore de taux d’activité : un plein temps est compté.'
+        de: 'Noch kein Arbeitspensum: Gerechnet wird mit 100 Prozent.'
+        it: 'Ancora nessun grado di occupazione: è contato un tempo pieno.'
     when: { key: profile.income_sources, includes: salary }
     explain:
       en: 'Basel-Stadt deducts a flat amount for professional costs (Pauschalabzug für Berufskosten) unless your actual costs are higher. For part-time work at a low work rate, the flat amount is cut in proportion.'
