@@ -32,7 +32,7 @@ describe.each(readdirSync(from))('a folder left by %s', (version) => {
     expect(ws.ledger.toJSON().facts).toEqual(before.facts);
     expect(ws.documents.map((d) => d.filename)).toEqual(['certificat.pdf']);
     expect(ws.canton().canton?.code).toBe('GE');
-    expect(journey(ws, 'en')).toBeTruthy();
+    expect(journey(ws)).toBeTruthy();
     // Taxpresso may ask what it didn't ask then; nothing it asked then is asked again.
     const known = new Set(before.facts.map((f) => f.key));
     const next = ws.next();
