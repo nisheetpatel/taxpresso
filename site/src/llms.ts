@@ -1,0 +1,68 @@
+// llms.txt (https://llmstxt.org): what the site says, in one plain English file for AI assistants
+// that look something up for someone. Everything in it is the pages' own copy, never a sentence of
+// its own about taxes: what changes there changes here.
+import { CANTON_PAGES, cantonPath, cantonsPath } from './canton-data.ts';
+import { cantonPages } from './canton-pages.ts';
+import { CANTONS } from './cantons.ts';
+import { copy, downloadPath, LANGS, SOURCE_URL, startPath } from './content.ts';
+import { TAX_YEAR } from './geneva-data.ts';
+import { GENEVA_IDS, geneva, genevaPagePath, genevaPath } from './geneva.ts';
+import { GUIDE_IDS, guidePath, guides, guidesPath } from './guides.ts';
+import { privacy, privacyPath } from './privacy.ts';
+import { say, words } from './render.ts';
+import { absoluteUrl, plain } from './seo.ts';
+
+const EN = '/en/';
+const link = (title: string, path: string, text = '') =>
+  `- [${title}](${absoluteUrl(path)})${text ? `: ${plain(text)}` : ''}`;
+
+export function llms(): string {
+  const t = copy.en;
+  const g = guides.en;
+  const ge = geneva.en;
+  const cantons = cantonPages.en.index;
+  const names = (status: 'complete' | 'preview') =>
+    CANTONS.filter((c) => c.status === status)
+      .map((c) => c.name.en)
+      .join(', ');
+  return `# Taxpresso
+
+> ${t.metaDescription}
+
+${t.lead} ${t.addOn} ${t.available}
+
+- Complete canton: ${names('complete')}
+- Preview cantons, with the gaps the app says: ${names('preview')}
+- Languages of the site: ${LANGS.map((l) => `${l.name} (${absoluteUrl(l.path)})`).join(', ')}
+
+## Get it
+
+${link('Get started', startPath(EN))}
+${link('Download', downloadPath(EN))}
+- [Source code](${SOURCE_URL})
+
+## How it works
+
+${t.how.steps.map(([title, text]) => `- ${title}: ${plain(text)}`).join('\n')}
+
+## Guides
+
+${link(g.title, guidesPath(EN), g.lead)}
+${GUIDE_IDS.map((id) => link(g.guides[id].title, guidePath(EN, id), g.guides[id].summary)).join('\n')}
+
+## Figures by canton, each with its official source
+
+${link(words(ge.title), genevaPath(EN), words(ge.metaDescription))}
+${GENEVA_IDS.map((id) => link(words(ge.pages[id].title), genevaPagePath(EN, id), words(ge.pages[id].summary))).join('\n')}
+${link(cantons.title, cantonsPath(EN), say(cantons.metaDescription, { year: String(TAX_YEAR) }))}
+${CANTON_PAGES.map((page) => link(page.canton.name.en, cantonPath(EN, page.slug))).join('\n')}
+
+## Privacy
+
+${link(privacy.en.title, privacyPath(EN), privacy.en.metaDescription)}
+
+## Questions
+
+${t.faq.items.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
+`;
+}
