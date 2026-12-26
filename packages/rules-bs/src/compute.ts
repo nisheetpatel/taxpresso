@@ -1041,14 +1041,14 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
     );
   }
   // Minor children (892): every reading must give the same taxable wealth. When they differ in the
-  // amount but not in the taxable wealth (zero either way), the line is left out: its amount is not
-  // settled, and the tax is the same.
+  // amount but not in the taxable wealth (zero either way), the line holds what is certain if it
+  // takes that to get there, and is left out otherwise: its amount is not settled, the tax is.
   const { low, high, unknownMinor } = fam.minorAllowance;
   if (high > 0) {
     const before = wealthItems.reduce((sum, i) => sum + i.amount, 0);
     if (Math.max(0, before - low) !== Math.max(0, before - high)) {
       notes.add(notes.unsupported, unknownMinor ? NOTE.minorChild : NOTE.sharedAllowance);
-    } else if (low === high) {
+    } else if (low === high || before > 0) {
       const tr = new Trace().src(...fam.sources);
       const per = tr.p(A.wealthFree).perMinorChild;
       wealthItems.push(
@@ -1056,10 +1056,15 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
           '892',
           tr,
           -low,
-          t(
-            `${chf(per)} per minor child you mainly provide for: ${chf(low)}.`,
-            `${chf(per)} par enfant mineur à votre charge principale${NB}: ${chf(low)}.`,
-          ),
+          low === high
+            ? t(
+                `${chf(per)} per minor child you mainly provide for: ${chf(low)}.`,
+                `${chf(per)} par enfant mineur à votre charge principale${NB}: ${chf(low)}.`,
+              )
+            : t(
+                `${chf(per)} per minor child you mainly provide for: at least ${chf(low)}, which already leaves no wealth to tax.`,
+                `${chf(per)} par enfant mineur à votre charge principale${NB}: au moins ${chf(low)}, ce qui ne laisse déjà plus de fortune à imposer.`,
+              ),
         ),
       );
     }
