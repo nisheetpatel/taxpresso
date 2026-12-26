@@ -6071,7 +6071,7 @@
     "bytes": 251813,
     "sha256": "b4e22310b1c6dd08cc5f6b9b5c786c7adc55d9a9f66e9572280706a4b2af06f3",
     "content_type": "application/pdf",
-    "retrieved_at": "2026-11-29T00:00:00.000Z",
+    "retrieved_at": "2026-12-26T05:35:05.504Z",
     "status": "ok"
   },
   "lu-2026-guide-wegleitung": {
@@ -6092,6 +6092,256 @@
     "sha256": "ebb356f906923bf7f84b105914131824d6bcad63e2321890be0e9323d19f6e57",
     "content_type": "application/pdf",
     "retrieved_at": "2026-11-30T20:52:46.422Z",
+    "status": "ok"
+  },
+  "ch-na-ordonnance-frais-immeubles": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-fr-pdf-a-2.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-fr-pdf-a-2.pdf",
+    "file": "ch/files/ch-na-ordonnance-frais-immeubles.pdf",
+    "bytes": 203829,
+    "sha256": "5c1107c7cb3986d5e8fe115c8aa14abc72d2eeb17cc6036b3b66ac8505cbb1ed",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.196Z",
+    "status": "ok"
+  },
+  "ch-na-ordonnance-impot-source": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/274/20250110/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-274-20250110-fr-pdf-a.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/274/20250110/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-274-20250110-fr-pdf-a.pdf",
+    "file": "ch/files/ch-na-ordonnance-impot-source.pdf",
+    "bytes": 267456,
+    "sha256": "e30949e41f697d9ade691fac439538e646f21557e7beec5c4cb717a438c48d4b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.256Z",
+    "status": "ok"
+  },
+  "ch-na-valeur-locative-cantons-differents": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/hTrAo53H1PeZ/dbst-rs-2-172-d-2019-anhang-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/hTrAo53H1PeZ/dbst-rs-2-172-d-2019-anhang-fr.pdf",
+    "file": "ch/files/ch-na-valeur-locative-cantons-differents.pdf",
+    "bytes": 227536,
+    "sha256": "f66168b94eee1bdf3693d8374c48e33fff9bf091371977b71f37fcb997b84369",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.279Z",
+    "status": "ok"
+  },
+  "ch-na-law-lhid": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1256_1256_1256/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1256_1256_1256-20250101-fr-pdf-a-5.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1256_1256_1256/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1256_1256_1256-20250101-fr-pdf-a-5.pdf",
+    "file": "ch/files/ch-na-law-lhid.pdf",
+    "bytes": 770831,
+    "sha256": "a5030ad428009af04e206c3c86bc79d1576ae268eead91173260a7077fbaea23",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.525Z",
+    "status": "ok"
+  },
+  "ch-2026-is-organisation-cantons": {
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZwDPTBymScFi/kant-org-qst-2026.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/de/sd-web/ZwDPTBymScFi/kant-org-qst-2026.pdf",
+    "file": "ch/files/ch-2026-is-organisation-cantons.pdf",
+    "bytes": 226925,
+    "sha256": "b1597f3c35dc9e8135a644005d318bf351e7a362a6b722fdf02595fb6614a33d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.012Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45-annexe-3-modeles": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/GZkIZ1vnmJmI/dbst-ks-2019-1-045-d-anhang3-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/GZkIZ1vnmJmI/dbst-ks-2019-1-045-d-anhang3-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45-annexe-3-modeles.pdf",
+    "bytes": 80795,
+    "sha256": "387161f9a7754f3c85ac59b050cf05ea140d52966861ee40e00cc00eea646989",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.186Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45-annexe-2-tou": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/4JMYjJ9kp0rL/dbst-ks-2019-1-045-d-anhang2-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/4JMYjJ9kp0rL/dbst-ks-2019-1-045-d-anhang2-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45-annexe-2-tou.pdf",
+    "bytes": 216167,
+    "sha256": "fb92db30573572064353b9b5c6c0ff20f2dac58e3acd0835bed94de354170fc9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.365Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45.pdf",
+    "bytes": 1029930,
+    "sha256": "5eb5611b8e0062ee3163cafbceaffcdb91f2a90e64fea953ccecb3588d6618b1",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:07.113Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-unterhaltspauschale-zstb-30-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-2.pdf",
+    "file": "zh/files/zh-na-deductions-unterhaltspauschale-zstb-30-2.pdf",
+    "bytes": 65699,
+    "sha256": "e58736dda861a1b8e3e1ef835d47a623bd3011389a91de95012d114132fe5adc",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.023Z",
+    "status": "ok"
+  },
+  "zh-2025-form-liegenschaftenverzeichnis-350": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+    "file": "zh/files/zh-2025-form-liegenschaftenverzeichnis-350.pdf",
+    "bytes": 71322,
+    "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.213Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-unternutzung-eigenmietwert-zstb-21-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-2.pdf",
+    "file": "zh/files/zh-na-deductions-unternutzung-eigenmietwert-zstb-21-2.pdf",
+    "bytes": 272214,
+    "sha256": "4f57359dc535d48d4de35a55b46c54ccf06c37971976bbc2ae9844bab1662103",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.269Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf",
+    "file": "zh/files/zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3.pdf",
+    "bytes": 218977,
+    "sha256": "87f0adb619b449a83684473cda638bac1c7ef92e9341eedd74b0d67ed3ff9360",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.274Z",
+    "status": "ok"
+  },
+  "zh-na-form-schuldenverzeichnis-355": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/355_schulden_zh_2020_def.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/355_schulden_zh_2020_def.pdf",
+    "file": "zh/files/zh-na-form-schuldenverzeichnis-355.pdf",
+    "bytes": 54514,
+    "sha256": "8de09c14f6b3a91bd93bd3e425cc48e1cdf60e0438b346f3fccc827d14b0e383",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.410Z",
+    "status": "ok"
+  },
+  "zh-2026-law-uebergangsregelung-eigenmietwert-631-321": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf",
+    "file": "zh/files/zh-2026-law-uebergangsregelung-eigenmietwert-631-321.pdf",
+    "bytes": 31138,
+    "sha256": "78a40af0798e1fe44a47c4b57e545a8d4be64a178758fb5e05d2df06235ce4e4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.830Z",
+    "status": "ok"
+  },
+  "zh-2026-law-haertefalleinschlag-631-322": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A3BA8721A0E88759C1258DC4002AAE3A/$File/631.322_25.2.26_132.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A3BA8721A0E88759C1258DC4002AAE3A/$File/631.322_25.2.26_132.pdf",
+    "file": "zh/files/zh-2026-law-haertefalleinschlag-631-322.pdf",
+    "bytes": 58986,
+    "sha256": "5294b5b505e7d1e76b7ec5f391ea263380c6b21070eb0efbf270faf193fac04f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.924Z",
+    "status": "ok"
+  },
+  "zh-na-law-quellensteuerverordnung-631-41": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/9EDC05C94963A7B0C1258645002A79AE/$File/631.41_2.2.94_111.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/9EDC05C94963A7B0C1258645002A79AE/$File/631.41_2.2.94_111.pdf",
+    "file": "zh/files/zh-na-law-quellensteuerverordnung-631-41.pdf",
+    "bytes": 171189,
+    "sha256": "52da09b9ae6b539f130a8223f75c60387bfe4e61a29b4eb9192d923939490bc9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.456Z",
+    "status": "ok"
+  },
+  "zh-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zh.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zh.zip",
+    "file": "zh/files/zh-2026-source-tariff-ascii.zip",
+    "bytes": 108414,
+    "sha256": "7dc961a15e614d87be189a0991a8aa43d93b2f2ed27865d0741918d5b258fcb1",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:37:46.585Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-merkblatt-energiesparen-zstb-30-4": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-4/zstb-nr-30-4.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-4/zstb-nr-30-4.pdf",
+    "file": "zh/files/zh-na-deductions-merkblatt-energiesparen-zstb-30-4.pdf",
+    "bytes": 108203,
+    "sha256": "97abf516caa096f7cf1e9a733fe146ad80e5c31385aa168f7c675025c59669a0",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.617Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-miteigentum-schuldzinsen-zstb-31-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-2.pdf",
+    "file": "zh/files/zh-na-deductions-miteigentum-schuldzinsen-zstb-31-2.pdf",
+    "bytes": 58969,
+    "sha256": "734c486ba11ca0495c42c0859072422ed26bb569817afefab516bc2755f27529",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.756Z",
+    "status": "ok"
+  },
+  "zh-2026-law-weisung-liegenschaftenbewertung-631-32": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/D27604B617D80D23C1258D64004DEC5F/$File/631.32_28.8.24_131.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/D27604B617D80D23C1258D64004DEC5F/$File/631.32_28.8.24_131.pdf",
+    "file": "zh/files/zh-2026-law-weisung-liegenschaftenbewertung-631-32.pdf",
+    "bytes": 315023,
+    "sha256": "7b42eb99854b049b976345b29332577d4869d7d34af0f6e74334d58efa70d334",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.792Z",
+    "status": "ok"
+  },
+  "zh-na-form-liegenschaften-beiblatt-352": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/352%20Liegensch_Beiblatt%20ZH%202024%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/352%20Liegensch_Beiblatt%20ZH%202024%20DEF.pdf",
+    "file": "zh/files/zh-na-form-liegenschaften-beiblatt-352.pdf",
+    "bytes": 55770,
+    "sha256": "17071fe74435869d718454500d98a51e66d52f5018c90f0bced647e0946cef83",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.930Z",
+    "status": "ok"
+  },
+  "zh-na-eigenmietwert-beginn-zstb-21-5": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-5.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-5.pdf",
+    "file": "zh/files/zh-na-eigenmietwert-beginn-zstb-21-5.pdf",
+    "bytes": 40928,
+    "sha256": "2c749be6facf518f87455084092ff084881966d743da5576c11c1f4d2f97eb5a",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.939Z",
+    "status": "ok"
+  },
+  "zh-2026-form-steuererklaerung-unterjaehrig": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare-uj/300%20STE%20ZH%202026.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare-uj/300%20STE%20ZH%202026.pdf",
+    "file": "zh/files/zh-2026-form-steuererklaerung-unterjaehrig.pdf",
+    "bytes": 94565,
+    "sha256": "fe7a0d160bb4070e988c065d2b1601586ece2479e4d714c23ce1ccb1617ceaea",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.955Z",
+    "status": "ok"
+  },
+  "zh-na-source-tax-ersatzeinkuenfte-zstb-88-1": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-88-1/zstb-nr-88-1.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-88-1/zstb-nr-88-1.pdf",
+    "file": "zh/files/zh-na-source-tax-ersatzeinkuenfte-zstb-88-1.pdf",
+    "bytes": 263355,
+    "sha256": "b959d6d82e7f6c77ae3492b1120650b959121bc2dae0fa7587c6584efc5f5292",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:47.280Z",
+    "status": "ok"
+  },
+  "zh-na-law-weisung-2009-liegenschaftenbewertung": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-1/zstb-nr-21-1_g%C3%BCltig-bis-31_12_2025%202.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-1/zstb-nr-21-1_g%C3%BCltig-bis-31_12_2025%202.pdf",
+    "file": "zh/files/zh-na-law-weisung-2009-liegenschaftenbewertung.pdf",
+    "bytes": 518225,
+    "sha256": "0b2568f0531c07f13ac1a722d4898b23a4bddd27d7b21e35506126a14a2b2448",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:47.330Z",
     "status": "ok"
   }
 }
