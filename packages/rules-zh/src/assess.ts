@@ -265,7 +265,7 @@ export function communeRate(
 }
 
 /** The church multiplier for one confession in the commune, or undefined when the parish is needed. */
-function churchRate(
+export function churchRate(
   taxYear: ZhTaxYear,
   bfs: number,
   confession: Confession,
@@ -282,7 +282,7 @@ function churchRate(
   return pick(values, parish);
 }
 
-const CONFESSION: Record<Exclude<Confession, 'none'>, Text> = {
+export const CONFESSION: Record<Exclude<Confession, 'none'>, Text> = {
   reformed: t('Reformed', 'réformée', 'reformiert', 'riformata'),
   catholic: t('Catholic', 'catholique', 'katholisch', 'cattolica'),
   christ_catholic: t(

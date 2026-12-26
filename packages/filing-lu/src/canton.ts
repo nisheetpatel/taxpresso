@@ -9,10 +9,15 @@
 // forms, sent signed to the Scan-Center with the attachments (lu-2025-guide-wegleitung p. 10 and
 // 11). Who is who: the return calls the people taxed together Person 1 (Einzelperson, Ehemann,
 // Partner) and Person 2 (Ehefrau, Partnerin), lu-2025-guide-wegleitung p. 20.
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { LuTaxResult } from '@taxpresso/rules-lu';
-import { LU_FORM_NOTE, lucerneFormMap } from './form-map.js';
+import { LU_LUMP_SUMS, LU_FORM_NOTE, lucerneFormMap } from './form-map.js';
 import { LU_COPY_LABELS, lucerneFormItems, lucerneLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -36,7 +41,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   // Tax year 2026: the 2026 forms as the guide prints them and the 2025 Ergänzungsblatt, until the
   // blank 2026 forms and sheet are published: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : LU_FORM_NOTE),
-  formValues: (result) => lucerneFormItems(result as LuTaxResult),
+  formValues: (result) => [
+    ...lucerneFormItems(result as LuTaxResult),
+    ...lumpSumFormItems(result, LU_LUMP_SUMS),
+  ],
   labels: LU_COPY_LABELS,
   words: {
     amounts: ' (CHF ohne Rappen)',

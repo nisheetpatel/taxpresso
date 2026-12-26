@@ -15,7 +15,7 @@ import { to } from './i18n-tou-open';
 import { th } from './i18n-held';
 import { t3a } from './i18n-pillar3a';
 import { ty } from './i18n-years';
-import { aboutFrancs, francs, roughFrancs } from './money';
+import { aboutFrancs, amount, francs, roughFrancs } from './money';
 import type { PageProps } from './page-props';
 import { CatchUpCard, LppCard, TouCard } from './Planning';
 import type { GroupQuestion, PagesFields } from './state-adapter';
@@ -166,18 +166,22 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         </p>
       )}
       {result.saving?.smaller && !state.planning.needsTou && !heldByTou(state.planning) ? (
-        <p class="muted small-text">
-          {pg(lang, 'save.smaller', {
-            list: result.saving.smaller
-              .map((s) =>
-                pg(lang, 'save.smallerOne', {
-                  paid: francs(s.paidInCentimes),
-                  amount: aboutFrancs(s.savingCentimes),
-                }),
-              )
-              .join(', '),
-          })}
-        </p>
+        <table class="smaller">
+          <tbody>
+            <tr>
+              <th scope="row">{pg(lang, 'save.payIn')}</th>
+              {result.saving.smaller.map((s) => (
+                <td key={s.paidInCentimes}>{amount(s.paidInCentimes)}</td>
+              ))}
+            </tr>
+            <tr class="smaller-saves">
+              <th scope="row">{pg(lang, 'save.youSave')}</th>
+              {result.saving.smaller.map((s) => (
+                <td key={s.paidInCentimes}>{amount(Math.round(s.savingCentimes / 1000) * 1000)}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
       ) : null}
       {state.planning.needsTou ? (
         <p class="banner banner-estimate">{onlyWith(lang, state.planning)}</p>

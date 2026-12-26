@@ -1073,13 +1073,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistungen aus Vorsorge)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistungen aus Vorsorge)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-lu, capital.ts):
+  # lu-2026-guide-wegleitung p. 55
+  - use: pension_capital
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=55'
+      label:
+        en: 'Lucerne tax guide 2026, p. 55: lump sums from pension provision'
+        fr: 'Guide fiscal de Lucerne 2026, p. 55 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 55: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Lucerna 2026, p. 55: prestazioni in capitale della previdenza'
 
   # The home they own and live in (Formular L; lu-2026-guide-wegleitung p. 18, 24 to 26): both values
   # are on the valuation notice; Taxpresso applies the Mietwertansatz, the 30 % and the 75 %
@@ -1395,6 +1399,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 31: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Lucerna 2026, p. 31: i tuoi contributi AVS'
     source: 'lu-2026-guide-wegleitung p. 31'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=55'
+      label:
+        en: 'Lucerne tax guide 2026, p. 55: lump sums from pension provision'
+        fr: 'Guide fiscal de Lucerne 2026, p. 55 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 55: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Lucerna 2026, p. 55: prestazioni in capitale della previdenza'
+    source: 'lu-2026-guide-wegleitung p. 55'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=55'
+      label:
+        en: 'Lucerne tax guide 2026, p. 55: lump sums from pension provision'
+        fr: 'Guide fiscal de Lucerne 2026, p. 55 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 55: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Lucerna 2026, p. 55: prestazioni in capitale della previdenza'
+    source: 'lu-2026-guide-wegleitung p. 55'
 
   - use: alimony
     learnMore:

@@ -13,7 +13,7 @@
 // tax yet (leaving Switzerland, taxed at source: ge-2025-source-directives and
 // ge-2026-source-directives p. 39; another reason: another rubric, 98.75, or no tax); a person whose
 // salary is taxed at source (the directives tax some lump sums at source and others in the
-// declaration, p. 11); a household that arrived from abroad in the year. A reason not read is an
+// declaration, p. 11); a household that arrived from abroad or from another canton in the year. A reason not read is an
 // assumption, said: you live in Geneva on 31 December, so not leaving Switzerland, and the other
 // reasons the law allows (retirement, a home, self-employment) are taxed the same way.
 // A lump sum dated another year belongs to that year's tax (art. 38 al. 1bis LIFD).
@@ -22,6 +22,9 @@ import {
   chf,
   floorFranc,
   ifdCapitalTax,
+  saidRoughly,
+  LUMP_SUM_REFUSED,
+  lumpSumFrom,
   percent,
   round5,
   roundFranc,
@@ -49,8 +52,8 @@ import type {
   CapitalInput,
   CapitalTax,
   EnginePerson,
-  Item,
   Line,
+  LumpSumItem,
   Text,
 } from './types.js';
 
@@ -364,7 +367,9 @@ export function capitalTax(
     );
   }
   if (!counted.length) return { notes, secondPillar: [] };
-  if (counted.some((b) => !b.date)) {
+  // A rough amount has no paper to miss anything on: rules-ch, capital/ledger.ts says it.
+  const papers = counted.filter((b) => !saidRoughly(b));
+  if (papers.some((b) => !b.date)) {
     add(
       notes.assumptions,
       t(
@@ -378,9 +383,10 @@ export function capitalTax(
 
   // One item per lump sum, on 98.12.
   const rubric = RUBRICS['98.12'];
-  const items: Item[] = counted.map((b) => {
+  const items: LumpSumItem[] = counted.map((b) => {
     const tr = new Trace().src(rubric.source);
     const v = tr.a(b.amount);
+    const from = lumpSumFrom(b);
     const when = b.date
       ? t(
           `, paid on ${b.date}`,
@@ -392,14 +398,17 @@ export function capitalTax(
     return {
       code: '98.12',
       person: b.person,
+      ...(b.id ? { id: b.id } : {}),
+      pillar: b.pillar,
+      ...(b.date ? { date: b.date } : {}),
       ...tr.line(
         v,
         rubric.label,
         t(
-          `Lump sum from ${PILLAR[b.pillar].en}${when.en}, as on its attestation: ${chf(v)}.`,
-          `Capital du ${PILLAR[b.pillar].fr}${when.fr}, selon son attestation${NB}: ${chf(v)}.`,
-          `Kapitalleistung (${PILLAR[b.pillar].de})${when.de}, laut Bescheinigung: ${chf(v)}.`,
-          `Capitale (${PILLAR[b.pillar].it})${when.it}, secondo l’attestazione: ${chf(v)}.`,
+          `Lump sum from ${PILLAR[b.pillar].en}${when.en}, ${from.en}: ${chf(v)}.`,
+          `Capital du ${PILLAR[b.pillar].fr}${when.fr}, ${from.fr}${NB}: ${chf(v)}.`,
+          `Kapitalleistung (${PILLAR[b.pillar].de})${when.de}, ${from.de}: ${chf(v)}.`,
+          `Capitale (${PILLAR[b.pillar].it})${when.it}, ${from.it}: ${chf(v)}.`,
         ),
       ),
     };
@@ -442,7 +451,7 @@ export function capitalTax(
       if (!blocked.some((x) => x.en === text.en)) blocked.push(text);
     }
   }
-  if (counted.some((b) => !b.reason)) {
+  if (papers.some((b) => !b.reason)) {
     add(
       notes.assumptions,
       t(
@@ -493,6 +502,8 @@ export function capitalTax(
       ),
     );
   }
+  // The canton where they lived the day it was paid taxes it (ch-na-law-lhid art. 4b al. 1, p. 4).
+  if (input?.moved === 'from_other_canton') blocked.push(LUMP_SUM_REFUSED.otherCanton);
   for (const b of blocked) add(notes.unsupported, b);
   if (blocked.length) {
     return {

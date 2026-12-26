@@ -20,8 +20,9 @@
 // is typed in FriTax (the canton's program, installed on the computer) or on the paper return.
 //
 // Not mapped as values: annex 03's details (FriTax works the codes 2.110 to 2.140 out from them; the
-// codes themselves are mapped), the last page's rubrics (Taxpresso fills none of their details),
+// codes themselves are mapped), the last page's rubrics (Taxpresso fills only E, the lump sums),
 // the federal tax (the return has no federal part: the tax office derives it, guide p. 47).
+import { lumpSumRubric, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -676,13 +677,15 @@ function lastPage(): FormRubric<FrPageId>[] {
       'Pension alimentaire, la part du conjoint et celle des enfants',
       { code: 'D', page: '15 and 31' },
     ),
-    dp(
-      'DP-E',
-      '- E - Prestations en capital',
-      'Capital payments from pension schemes, taxed apart',
-      'Prestations en capital de la prévoyance, imposées séparément',
-      { code: 'E', page: '40' },
-    ),
+    lumpSumRubric<FrPageId>({
+      key: 'DP-E',
+      code: 'E',
+      page: 'DP',
+      section: 'rubriques',
+      label: '- E - Prestations en capital',
+      what: 'total',
+      source: `${GUIDE} p. 40`,
+    }),
     unsupported('A03', '9 to 13')(
       'A03',
       'Annexe 03 «Revenu d’activité-Frais d’acquisition»',
@@ -955,3 +958,6 @@ export function fribourgFormMap(taxYear: number): FormMap<FrPageId> {
   if (taxYear === 2026) return FORM_FR_2026;
   throw new Error(`No Fribourg form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: rubric E of the last page. */
+export const FR_LUMP_SUMS = (): readonly LumpSumPlace[] => [{ code: 'DP-E', person: 'household' }];

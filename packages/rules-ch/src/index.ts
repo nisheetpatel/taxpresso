@@ -319,6 +319,39 @@ export {
   homeFromFacts,
   type HomeReading,
 } from './property/home-ledger.js';
+// A lump sum from the 2nd pillar or pillar 3a: its keys and the ledger read into it.
+export {
+  CAPITAL_FIELDS_2026,
+  capitalKeys,
+  KEYS_CAPITAL_2026,
+  type CapitalKey,
+  type CapitalTerms,
+} from './keys/capital.js';
+export { lumpSumTariff, type LumpSumTariff, type TariffTax } from './capital/tariff.js';
+export {
+  CAPITAL_ROUGH,
+  CAPITAL_UNREAD,
+  capitalFromFacts,
+  saidRoughly,
+  lumpSumFrom,
+} from './capital/ledger.js';
+// The tax on them in the cantons other than Geneva: the engine each canton's law goes through.
+export {
+  LUMP_SUM_REFUSED,
+  LUMP_SUM_ROUNDING,
+  LUMP_SUM_SAID,
+  LUMP_SUM_TAX_YEAR,
+  lumpSumBase,
+  lumpSumLevy,
+  lumpSumLines,
+  lumpSumReturn,
+  lumpSumView,
+  type LumpSumContext,
+  type LumpSumLaw,
+  type LumpSumPart,
+  type LumpSumStep,
+  type LumpSumWorked,
+} from './capital/in-canton.js';
 export {
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessKeys,

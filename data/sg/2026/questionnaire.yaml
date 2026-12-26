@@ -1649,13 +1649,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistungen aus Vorsorge, 40.)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistungen aus Vorsorge, 40.)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge, 40.)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge, 40.)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-sg, capital.ts):
+  # sg-2025-guide-wegleitung p. 35
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=35'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 35: lump sums from pension provision (40.)'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 35 : Prestations en capital de la prévoyance (40.)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 35: Kapitalleistungen aus Vorsorge (40.)'
+        it: 'Guida fiscale di San Gallo 2025, p. 35: prestazioni in capitale della previdenza (40.)'
 
   # The home they own and live in (Formular 7; sg-2025-guide-wegleitung p. 42 to 47): both values are
   # on the valuation notice; Taxpresso takes the 30 % off and works out the Grundsteuer
@@ -1938,6 +1942,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 17: Eigene AHV-Beiträge'
         it: 'Guida fiscale di San Gallo 2025, p. 17: i tuoi contributi AVS'
     source: 'sg-2025-guide-wegleitung p. 17'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=35'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 35: lump sums from pension provision (40.)'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 35 : Prestations en capital de la prévoyance (40.)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 35: Kapitalleistungen aus Vorsorge (40.)'
+        it: 'Guida fiscale di San Gallo 2025, p. 35: prestazioni in capitale della previdenza (40.)'
+    source: 'sg-2025-guide-wegleitung p. 35'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=35'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 35: lump sums from pension provision (40.)'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 35 : Prestations en capital de la prévoyance (40.)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 35: Kapitalleistungen aus Vorsorge (40.)'
+        it: 'Guida fiscale di San Gallo 2025, p. 35: prestazioni in capitale della previdenza (40.)'
+    source: 'sg-2025-guide-wegleitung p. 35'
 
   - use: alimony
     learnMore:

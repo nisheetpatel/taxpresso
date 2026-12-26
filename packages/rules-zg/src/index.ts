@@ -86,6 +86,7 @@ export type * from './types.js';
 // Zug behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, zugInput, type ZugCantonal } from './canton.js';
 export { ZG_BUSINESS } from './business.js';
+export { ZG_LUMP_SUM } from './capital.js';
 export { ZG_HOME } from './home.js';
 export { ZG_PART_YEAR, zgPeriodParams } from './part-year.js';
 // The federal tax on form K (its Bund column).

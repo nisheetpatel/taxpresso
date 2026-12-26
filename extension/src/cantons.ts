@@ -43,6 +43,7 @@ import {
   cantonInputFromFacts,
   isSupportedCanton,
   KEYS_CANTON_2026,
+  type LumpSumLaw,
   type OwnHomeLaw,
   type SelfEmploymentLaw,
   KEYS_HOUSEHOLD_2026,
@@ -192,6 +193,22 @@ import { named } from './config.js';
 import { movedKind, PART_YEAR_NOT_COMPUTED } from './moved.js';
 import { movableWealth } from './wealth.js';
 
+/** The language of each canton's forms: its questions reach the assistant in it, beside English. */
+export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>> = {
+  GE: 'fr',
+  ZH: 'de',
+  BE: 'de',
+  VD: 'fr',
+  BS: 'de',
+  BL: 'de',
+  ZG: 'de',
+  LU: 'de',
+  SG: 'de',
+  FR: 'fr',
+  TI: 'it',
+  AG: 'de',
+};
+
 /** A canton's name in the UI languages. */
 export interface CantonName extends Text {
   de: string;
@@ -245,6 +262,11 @@ export interface CantonEntry {
     home?: OwnHomeLaw;
     /** Self-employment, the simple case: the canton's law, where its rules read a business. */
     business?: SelfEmploymentLaw;
+    /** Lump sums from the 2nd pillar and pillar 3a, taxed apart: the canton's law and form line. */
+    lumpSum?: Pick<
+      LumpSumLaw<never, never>,
+      'line' | 'form' | 'terms' | 'together' | 'source' | 'within'
+    >;
   };
   /**
    * The tax years Taxpresso prepares for the canton (docs/design/tax-years.md): only years its
@@ -324,6 +346,7 @@ export function sharedLedger<Cantonal extends object>(
         ...(rules.home ? { home: rules.home } : {}),
         ...(ctx.homeAtSourceOpen ? { homeAtSourceOpen: true } : {}),
         ...(rules.business ? { business: rules.business } : {}),
+        ...(rules.lumpSum ? { lumpSum: true } : {}),
       },
       movableWealth(ctx.taxYear, ctx.people, ctx.facts, ctx.documents, valuables),
     );
@@ -334,11 +357,7 @@ export function sharedLedger<Cantonal extends object>(
       const { input, missing, notes, leftOut } = household(ctx);
       const result = input ? withLeftOut(rules.computeReturn(input), leftOut) : null;
       return {
-        result:
-          result &&
-          (rules.partYear
-            ? capitalRefused(result, ctx)
-            : partYearRefused(capitalRefused(result, ctx), ctx)),
+        result: result && (rules.partYear ? result : partYearRefused(result, ctx)),
         missing,
         notes,
       };
@@ -364,30 +383,6 @@ function partYearRefused(result: TaxResult, ctx: LedgerContext): TaxResult {
     notCounted: [],
     unverifiedRules: [],
     unsupported: [PART_YEAR_NOT_COMPUTED[kind], ...result.unsupported],
-  };
-}
-
-/**
- * A lump sum from the 2nd pillar or pillar 3a in a canton whose tax on it Taxpresso doesn't compute
- * (every canton but Geneva so far): said, never left out silently. Its questionnaire says it is not
- * supported; an attestation added anyway is caught here.
- */
-function capitalRefused(result: TaxResult, ctx: LedgerContext): TaxResult {
-  const lumpSum = ctx.facts.some(
-    (f) => f.key === 'capital.amount' && typeof f.value === 'number' && f.value > 0,
-  );
-  if (!lumpSum) return result;
-  return {
-    ...result,
-    unsupported: [
-      ...result.unsupported,
-      {
-        en: 'Tax on pension capital (a lump sum from the 2nd pillar or pillar 3a) not computed: Taxpresso computes it for Geneva only so far. It is taxed apart from your income; your canton’s free software or a fiduciary can compute it.',
-        fr: 'Impôt sur les prestations en capital (un capital du 2e pilier ou du 3e pilier A) non calculé\u00a0: Taxpresso ne le calcule pour l’instant que pour Genève. Il est imposé à part de vos revenus\u00a0; le logiciel gratuit de votre canton ou une fiduciaire peuvent le calculer.',
-        de: 'Steuer auf Kapitalleistungen (Kapital aus der 2. Säule oder der Säule 3a) nicht berechnet: Taxpresso berechnet sie bisher nur für Genf. Sie wird getrennt vom Einkommen besteuert; die kostenlose Software deines Kantons oder eine Treuhand kann sie berechnen.',
-        it: 'Imposta sulle prestazioni in capitale (un capitale del 2° pilastro o del pilastro 3a) non calcolata: per ora Taxpresso la calcola solo per Ginevra. È tassata a parte dal reddito; il software gratuito del tuo Cantone o una fiduciaria possono calcolarla.',
-      },
-    ],
   };
 }
 

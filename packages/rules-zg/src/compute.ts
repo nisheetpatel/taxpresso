@@ -95,7 +95,7 @@ const NB = ' ';
 /** Centimes per km as francs: 70 -> "0.70". */
 const perKm = (c: number) => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, '0')}`;
 
-class Notes {
+export class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
@@ -739,8 +739,8 @@ function familyOf(
  * for, or not computed (the result says why). A mixed marriage without children pays half of each
  * spouse's parish (StG § 169 Abs. 2).
  */
-function churchOf(
-  input: ZgEngineInput,
+export function churchOf(
+  input: Pick<ZgEngineInput, 'church' | 'commune' | 'children'>,
   P: ZgYearParams,
   couple: boolean,
   notes: Notes,
@@ -777,8 +777,8 @@ function churchOf(
  * The Bürgergemeinde's levy, when asked for: null when nobody is an Ortsbürger of a Bürgergemeinde
  * that levies an ordinary tax; undefined when not asked for or not computed (StG § 170).
  */
-function citizensOf(
-  input: ZgEngineInput,
+export function citizensOf(
+  input: Pick<ZgEngineInput, 'citizenOf'>,
   P: ZgYearParams,
   couple: boolean,
   notes: Notes,

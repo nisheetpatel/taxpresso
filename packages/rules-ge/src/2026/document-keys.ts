@@ -9,10 +9,12 @@
 import type { DocumentKind, KeyDef, KeyRegistry } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   DOCUMENT_KEYS_WEALTH_2026,
   KEY_CHECK_NOTE_2026,
   KEYS_ATTESTATIONS_2026,
+  KEYS_CAPITAL_2026,
   KEYS_SALARY_CERTIFICATE_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
 } from '@taxpresso/rules-ch';
@@ -242,51 +244,20 @@ export const DOCUMENT_KEYS_2026 = {
   ),
 
   // A lump sum from a pension fund or vested benefits institution (2nd pillar) or from pillar 3a,
-  // one per attestation (lpp_capital_attestation, pillar3a_capital_attestation): the institution
-  // sends you a copy of what it reports (ch-na-law-lifd art. 129 al. 1 let. b and al. 2, p. 69),
-  // declared at 98.12 and taxed apart (ge-2025-guide-declaration-pp p. 13; ../engine/capital.ts).
-  'capital.amount': money(
-    true,
-    {
-      en: 'Pension capital paid',
-      fr: 'Prestation en capital versée',
-      de: 'Ausbezahltes Vorsorgekapital',
-      it: 'Capitale di previdenza versato',
-    },
-    'Prestations en capital du 2e et 3e pilier A',
-    `ch-na-law-lifd art. 129 al. 1 let. b and al. 2 (p. 69); ${GE_GUIDE} p. 13`,
-  ),
+  // one per attestation (lpp_capital_attestation, pillar3a_capital_attestation), declared at 98.12
+  // and taxed apart (ge-2025-guide-declaration-pp p. 13; ../engine/capital.ts): packages/rules-ch.
+  'capital.amount': {
+    ...KEYS_CAPITAL_2026['capital.amount'],
+    official: 'Prestations en capital du 2e et 3e pilier A',
+    source: `ch-na-law-lifd art. 129 al. 1 let. b and al. 2 (p. 69); ${GE_GUIDE} p. 13`,
+  },
   'capital.date': {
-    type: 'date',
-    perPerson: true,
-    multiple: true,
-    label: {
-      en: 'Date it was paid',
-      fr: 'Date du versement',
-      de: 'Datum der Auszahlung',
-      it: 'Data del versamento',
-    },
-    official: 'date du versement',
-    // The tax is for the year the capital was received (acquis).
+    ...KEYS_CAPITAL_2026['capital.date'],
     source: 'ch-na-law-lifd art. 38 al. 1bis (p. 32); ge-na-law-lipp art. 45 al. 1',
   },
-  // Why it was paid, as the attestation says: the reasons the law allows a lump sum
-  // (ch-na-law-opp3 art. 3; ch-na-law-lpp art. 30c). Leaving Switzerland is taxed at source
-  // (ge-2026-source-directives p. 39) and another reason may go elsewhere (98.75): not computed.
-  'capital.reason': {
-    type: 'enum',
-    values: ['retirement', 'home', 'self_employment', 'leaving', 'other'],
-    perPerson: true,
-    multiple: true,
-    label: {
-      en: 'Why it was paid',
-      fr: 'Motif du versement',
-      de: 'Grund der Auszahlung',
-      it: 'Motivo del versamento',
-    },
-    official: 'motif du versement',
-    source: 'ch-na-law-opp3 art. 3 (p. 2 and 3); ch-na-law-lpp art. 30c (p. 16)',
-  },
+  // Leaving Switzerland is taxed at source (ge-2026-source-directives p. 39) and another reason may
+  // go elsewhere (98.75): not computed.
+  'capital.reason': KEYS_CAPITAL_2026['capital.reason'],
 
   // Bank statements, tax statements, crypto and life insurance: ./document-keys-wealth.ts.
   ...DOCUMENT_KEYS_WEALTH_2026,
@@ -335,8 +306,7 @@ export const DOCUMENT_FIELDS_2026: Partial<Record<DocumentKind, readonly Documen
     'assessment.debt_interest',
   ],
   ...DOCUMENT_FIELDS_WEALTH_2026,
-  lpp_capital_attestation: ['capital.amount', 'capital.date', 'capital.reason'],
-  pillar3a_capital_attestation: ['capital.amount', 'capital.date', 'capital.reason'],
+  ...CAPITAL_FIELDS_2026,
   ...BUSINESS_FIELDS_2026,
   ...ABROAD_FIELDS_2026,
   // A loan statement: in francs, or in the loan's own currency (a mortgage abroad).

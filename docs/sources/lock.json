@@ -6973,5 +6973,15 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T08:19:54.129Z",
     "status": "ok"
+  },
+  "ti-na-circolare-3-2009-prestazioni-capitale": {
+    "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-CIRC/circ_2009_03.pdf",
+    "final_url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-CIRC/circ_2009_03.pdf",
+    "file": "ti/files/ti-na-circolare-3-2009-prestazioni-capitale.pdf",
+    "bytes": 156454,
+    "sha256": "e531ea3f3cd633f9200ec6e5ca15507fa9c757c2758e87b468737a329479a742",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T11:09:42.478Z",
+    "status": "ok"
   }
 }

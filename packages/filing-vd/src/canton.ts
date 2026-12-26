@@ -10,10 +10,15 @@
 // annexes come first, then the return (p. 13). Contribuable 1 and 2 are as preprinted on page 1 of
 // the return, and each one's data stays in their column (p. 12); registered partners are taxed as
 // spouses (p. 10). The return has no federal form (p. 62): VaudTax works out the federal tax.
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { VdTaxResult } from '@taxpresso/rules-vd';
-import { VD_FORM_NOTE, vaudFormMap } from './form-map.js';
+import { VD_LUMP_SUMS, VD_FORM_NOTE, vaudFormMap } from './form-map.js';
 import { VD_COPY_LABELS, vaudFormItems, vaudLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -36,7 +41,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => vaudLineOf('salary.gross', person)!,
   // The codes and terms are the 2025 return's until the 2026 return is published.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : VD_FORM_NOTE),
-  formValues: (result) => vaudFormItems(result as VdTaxResult),
+  formValues: (result) => [
+    ...vaudFormItems(result as VdTaxResult),
+    ...lumpSumFormItems(result, VD_LUMP_SUMS),
+  ],
   labels: VD_COPY_LABELS,
   words: {
     amounts: ' (sans les centimes)',

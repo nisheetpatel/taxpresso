@@ -8,10 +8,15 @@
 // (forms marked Ansichtsexemplar are not for filing). The guide's order (p. 5): page 1, then the
 // auxiliary forms, then pages 2, 3 and 4. Who is who: Person 1 and Person 2 (main form p. 1:
 // "Person 1 (Einzelperson / Ehemann / Partner/in)", "Person 2 (Ehefrau / Partner/in)").
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { BsTaxResult } from '@taxpresso/rules-bs';
 import type { CantonFiling } from '@taxpresso/rules-ch';
-import { BS_FORM_NOTE, baselFormMap } from './form-map.js';
+import { BS_LUMP_SUMS, BS_FORM_NOTE, baselFormMap } from './form-map.js';
 import { BS_COPY_LABELS, baselFormItems, baselLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -34,7 +39,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => baselLineOf('salary.gross', person)!,
   // The form's codes and terms are the 2025 forms' until the 2026 ones are published.
   formNote: (taxYear) => (taxYear === 2026 ? BS_FORM_NOTE : undefined),
-  formValues: (result) => baselFormItems(result as BsTaxResult),
+  formValues: (result) => [
+    ...baselFormItems(result as BsTaxResult),
+    ...lumpSumFormItems(result, BS_LUMP_SUMS),
+  ],
   labels: BS_COPY_LABELS,
   words: {
     amounts: ' (CHF ohne Rappen)',

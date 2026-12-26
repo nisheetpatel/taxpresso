@@ -93,7 +93,7 @@ describe('MCP surface', () => {
   it('asks the questions and saves answers given in the chat', async () => {
     // The canton comes first: before it, only the questions every canton shares.
     const first = await call('next_questions');
-    expect(text(first)).toMatch(/\[canton\] Où habitiez-vous au 31 décembre 2026/);
+    expect(text(first)).toMatch(/\[canton\] Where did you live on 31 December 2026/);
     expect(text(first)).toMatch(
       /GE = Canton of Geneva; ZH = Canton of Zurich; BE = Canton of Bern; BL = Canton of Basel-Landschaft; VD = Canton of Vaud; BS = Canton of Basel-Stadt; ZG = Canton of Zug; LU = Canton of Lucerne; SG = Canton of St. Gallen; FR = Canton of Fribourg; TI = Canton of Ticino; AG = Canton of Aargau; other = Another canton \[not supported yet\]/,
     );
@@ -106,7 +106,9 @@ describe('MCP surface', () => {
     ).toMatch(/^https:\/\/www\.fedlex\.admin\.ch\/.+#page=58$/);
     await call('answer_question', { id: 'canton', value: 'GE' });
     const q = await call('next_questions');
-    expect(text(q)).toMatch(/\[civil_status\] Quel était votre état civil/);
+    expect(text(q)).toMatch(
+      /\[civil_status\] What was your civil status [^\n]*\nFR: Quel était votre état civil/,
+    );
     // An official page Claude can give the user, from the sources library.
     expect(text(q)).toMatch(
       /Official page \(Geneva tax guide 2025, p\. 53: [^)]+\): https:\/\/www\.ge\.ch\//,

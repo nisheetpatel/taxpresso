@@ -12,6 +12,7 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -23,11 +24,13 @@ import {
   partYearReturn,
   homeFields,
   homeReturn,
+  lumpSumReturn,
 } from '@taxpresso/rules-ch';
 import { FrInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { FR_BUSINESS } from './business.js';
+import { FR_LUMP_SUM } from './capital.js';
 import { FR_HOME } from './home.js';
 import { frKeys } from './keys.js';
 import { FR_TAX_YEARS, frParamsFor, type FrTaxYear } from './params.js';
@@ -169,6 +172,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -181,14 +185,17 @@ export const rules: CantonRules<FribourgCantonal, FrTaxResult> = {
   taxYears: FR_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, FR_BUSINESS, (own) =>
-      homeReturn(own, FR_HOME, (x) =>
-        partYearReturn(x, FR_PART_YEAR, (h, run) => computeReturn(fribourgInput(h), run)),
+    lumpSumReturn(input, FR_LUMP_SUM, (all) =>
+      businessReturn(all, FR_BUSINESS, (own) =>
+        homeReturn(own, FR_HOME, (x) =>
+          partYearReturn(x, FR_PART_YEAR, (h, run) => computeReturn(fribourgInput(h), run)),
+        ),
       ),
     ),
   partYear: FR_PART_YEAR,
   home: FR_HOME,
   business: FR_BUSINESS,
+  lumpSum: FR_LUMP_SUM,
   keys: (taxYear) => {
     frParamsFor(taxYear);
     return frKeys(taxYear);

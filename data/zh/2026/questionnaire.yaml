@@ -839,13 +839,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistung)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistung)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistung)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistung)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-zh, capital.ts):
+  # zh-2025-guide-natuerliche-personen p. 22
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=22'
+      label:
+        en: 'Zurich tax guide 2025, p. 22: lump sums from pension provision (5.5)'
+        fr: 'Guide fiscal zurichois 2025, p. 22 : Prestations en capital de la prévoyance (5.5)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 22: Kapitalleistungen aus Vorsorge (5.5)'
+        it: 'Guida fiscale di Zurigo 2025, p. 22: prestazioni in capitale della previdenza (5.5)'
 
   # The home they own and live in (Liegenschaftenverzeichnis, StA Form. 350): zh-2025-guide-natuerliche-
   # personen p. 28 and 29; the values: zh-2026-guide-unterjaehrig p. 29 (packages/rules-zh, home.ts).
@@ -1119,6 +1123,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 16: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Zurigo 2025, p. 16: i tuoi contributi AVS'
     source: 'zh-2025-guide-natuerliche-personen p. 16'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=22'
+      label:
+        en: 'Zurich tax guide 2025, p. 22: lump sums from pension provision (5.5)'
+        fr: 'Guide fiscal zurichois 2025, p. 22 : Prestations en capital de la prévoyance (5.5)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 22: Kapitalleistungen aus Vorsorge (5.5)'
+        it: 'Guida fiscale di Zurigo 2025, p. 22: prestazioni in capitale della previdenza (5.5)'
+    source: 'zh-2025-guide-natuerliche-personen p. 22'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=22'
+      label:
+        en: 'Zurich tax guide 2025, p. 22: lump sums from pension provision (5.5)'
+        fr: 'Guide fiscal zurichois 2025, p. 22 : Prestations en capital de la prévoyance (5.5)'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 22: Kapitalleistungen aus Vorsorge (5.5)'
+        it: 'Guida fiscale di Zurigo 2025, p. 22: prestazioni in capitale della previdenza (5.5)'
+    source: 'zh-2025-guide-natuerliche-personen p. 22'
 
   - use: alimony
     learnMore:

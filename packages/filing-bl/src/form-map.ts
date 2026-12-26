@@ -11,12 +11,14 @@
 // its code. The 2026 return has the codes and labels of 2025, but for the pensioners' deduction,
 // split into 770 (AHV) and 771 (IV), and a field for a 3a catch-up next to 610/615.
 //
-// Page 1 (the personal details, the children, capital benefits, the totals carried from the
-// securities list, 950 to 973) is not mapped: Taxpresso fills none of its amounts. Not mapped
+// Of page 1 (the personal details, the children, the totals carried from the securities list) only
+// the lump sums from pension provision (965 to 968) are mapped. Not mapped
 // either: the securities list itself (Wertschriften- und Guthabenverzeichnis, its totals 300 and 800
 // are) and the forms that feed lines (Berufsauslagen for 500 to 535, Krankheitskosten for 720): the
 // line gets the amount they carry. What Taxpresso doesn't prepare (self-employment, property
-// but the home its owners live in, capital payments, inheritances, support and care deductions) is listed, marked unsupported.
+// but the home its owners live in, inheritances, support and care deductions) is listed, marked
+// unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -25,9 +27,9 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import { label, type Text } from '@taxpresso/rules-ch';
+import { label, type Text, type LumpSumItem } from '@taxpresso/rules-ch';
 
-export const BL_PAGE_IDS = ['S2', 'S3', 'S4'] as const;
+export const BL_PAGE_IDS = ['S1', 'S2', 'S3', 'S4'] as const;
 export type BlPageId = (typeof BL_PAGE_IDS)[number];
 
 type Options = Partial<
@@ -767,6 +769,15 @@ const section = (id: string, title: string, en: string, fr: string) => ({
 function pages(y: number): FormPage<BlPageId>[] {
   return [
     {
+      id: 'S1',
+      title: `Personalien ${y}`,
+      gloss: g('Your details (page 1 of the return)', 'Vos données (page 1 de la déclaration)'),
+      pdfPage: 1,
+      supported: true,
+      sections: [lumpSumSection('kapital', 'Kapitalleistungen aus Vorsorge')],
+      source: `${form(y)} p. 1`,
+    },
+    {
       id: 'S2',
       title: `Einkünfte ${y}`,
       gloss: g('Income in Switzerland and abroad', 'Revenus en Suisse et à l’étranger'),
@@ -885,7 +896,33 @@ function pages(y: number): FormPage<BlPageId>[] {
   ];
 }
 
-const rubrics = (y: number): FormRubric<BlPageId>[] => [...page2(y), ...page3(y), ...page4(y)];
+/** Seite 1: the lump sums from pension provision, a line per person with the date they were paid. */
+const page1 = (y: number): FormRubric<BlPageId>[] =>
+  (
+    [
+      ['965', 'A', '966'],
+      ['967', 'B', '968'],
+    ] as const
+  ).map(([key, person, date]) =>
+    lumpSumRubric<BlPageId>({
+      key,
+      code: key,
+      page: 'S1',
+      section: 'kapital',
+      person,
+      label: `Kapitalleistungen aus Vorsorge, Person ${person === 'A' ? 1 : 2}`,
+      what: 'total',
+      date: `Auszahlungsdatum (${date})`,
+      source: `${form(y)} p. 1; ${guide(y)} p. 10`,
+    }),
+  );
+
+const rubrics = (y: number): FormRubric<BlPageId>[] => [
+  ...page1(y),
+  ...page2(y),
+  ...page3(y),
+  ...page4(y),
+];
 
 /** Shown with the 2026 return: its codes come from an early edition of the 2026 form. */
 export const BL_FORM_NOTE: Text = {
@@ -921,3 +958,6 @@ export function baselLandFormMap(taxYear: number): FormMap<BlPageId> {
   if (taxYear === 2026) return FORM_BL_2026;
   throw new Error(`No Basel-Landschaft form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one box per person on page 1. */
+export const BL_LUMP_SUMS = (i: LumpSumItem): readonly LumpSumPlace[] => [{ code: i.code }];

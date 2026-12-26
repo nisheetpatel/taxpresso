@@ -308,7 +308,7 @@ export const communeRef = (c: BeCommune): CommuneRef => ({
   rate: c.rate,
 });
 
-const CONFESSION: Record<Exclude<Confession, 'none'>, Text> = {
+export const CONFESSION: Record<Exclude<Confession, 'none'>, Text> = {
   reformed: t('Reformed', 'réformée', 'reformiert', 'riformata'),
   catholic: t('Roman Catholic', 'catholique romaine', 'römisch-katholisch', 'cattolica romana'),
   christ_catholic: t(

@@ -4515,6 +4515,22 @@
       "notes": "91 pages. Same law as the html entry ti-na-law-lt-640-100, which always shows the latest state."
     },
     {
+      "id": "ti-na-circolare-3-2009-prestazioni-capitale",
+      "canton": "TI",
+      "doc_type": "law",
+      "title": "Circolare n. 3/2009, Modalità d'imposizione delle liquidazioni in capitale",
+      "tax_year": null,
+      "language": "it",
+      "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-CIRC/circ_2009_03.pdf",
+      "format": "pdf",
+      "publisher": "Divisione delle contribuzioni, Repubblica e Cantone Ticino",
+      "published": "2009-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How the tax on a lump sum from the 2nd pillar or pillar 3a is worked out (LT art. 38): the yearly annuity it is worth, by age and sex, the rate read at that annuity, spouses added up, the commune that taxes it.",
+      "notes": "16 pages, in force from 1 January 2009. Still among the circulars in force on 26 December 2026: https://www4.ti.ch/dfe/dc/basi-legali/circolari/circolari-attuale. Its maximum rate is missing: art. 38 cpv. 2 has had one of 3 % since 1 January 2024 (note 122 of the consolidated law). The table on p. 15 is the Federal Tax Administration's, for lump sums received after 1 January 2006."
+    },
+    {
       "id": "ti-na-law-lt-640-100",
       "canton": "TI",
       "doc_type": "law",

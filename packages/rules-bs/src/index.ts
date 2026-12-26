@@ -77,6 +77,7 @@ export type * from './types.js';
 // Basel-Stadt behind the canton interface (packages/rules-ch, canton.ts).
 export { baselInput, rules, type BaselCantonal } from './canton.js';
 export { BS_BUSINESS } from './business.js';
+export { BS_LUMP_SUM } from './capital.js';
 export { RENTAL_2026, BS_HOME } from './home.js';
 export { BS_PART_YEAR, bsPeriodParams } from './part-year.js';
 // The federal tax on the Basel-Stadt return (its Bund column).

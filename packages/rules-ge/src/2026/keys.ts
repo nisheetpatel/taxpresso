@@ -4,6 +4,7 @@
 // Official terms: ge-2025-guide-declaration-pp (p. 8 documents to gather, p. 10 attachments).
 import type { KeyRegistry } from '@taxpresso/ledger';
 import {
+  KEYS_CAPITAL_2026,
   KEYS_ECH0196_2026,
   KEYS_HOUSEHOLD_2026 as H,
   KEYS_SECURITIES_2026,
@@ -210,15 +211,7 @@ export const KEYS_2026 = {
   // (ge-2025-guide-declaration-pp p. 13): who received which (../engine/capital.ts). The amount, the
   // date and the reason are read on the attestation (./document-keys.ts).
   'profile.pension_capital': {
-    type: 'enum_list',
-    values: ['pillar2', 'pillar3a'],
-    perPerson: true,
-    label: {
-      en: 'Pension capital received',
-      fr: 'Prestations en capital reçues',
-      de: 'Erhaltenes Vorsorgekapital',
-      it: 'Capitale di previdenza ricevuto',
-    },
+    ...KEYS_CAPITAL_2026['profile.pension_capital'],
     official: 'prestations en capital du 2e et 3e pilier A',
     source: 'ge-2025-guide-declaration-pp p. 13; ch-na-law-lifd art. 22 al. 1 (p. 17)',
   },
@@ -227,6 +220,8 @@ export const KEYS_2026 = {
   'plan.gross_salary': H['plan.gross_salary'],
   'plan.replacement_income': H['plan.replacement_income'],
   'plan.pension_income': H['plan.pension_income'],
+  'plan.capital_pillar2': KEYS_CAPITAL_2026['plan.capital_pillar2'],
+  'plan.capital_pillar3a': KEYS_CAPITAL_2026['plan.capital_pillar3a'],
   'plan.net_salary': H['plan.net_salary'],
   'plan.has_pension_fund': H['plan.has_pension_fund'],
   'plan.pillar3a_paid': H['plan.pillar3a_paid'],

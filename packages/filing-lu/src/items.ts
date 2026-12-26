@@ -31,6 +31,10 @@ export const LU_COPY_LABELS: CopyLabels = {
         it: 'la colonna della dichiarazione d’imposta (imposte cantonale, comunale e federale)',
       },
     },
+    amount: {
+      label: 'Betrag',
+      gloss: { en: 'amount', fr: 'montant', de: 'Betrag', it: 'importo' },
+    },
     wealth: {
       label: 'Steuerwert am 31.12.',
       gloss: {

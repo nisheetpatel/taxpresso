@@ -15,6 +15,7 @@ import { cantonNames, readsBusiness, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
 import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
+import { askRoughLumpSum } from './lump-sums.js';
 import {
   planningView,
   savingsTotal,
@@ -729,18 +730,21 @@ function selfEmployed(ws: Workspace): boolean {
 }
 
 /**
- * A lump sum from a pension fund or pillar 3a in Geneva (98.12) whose attestation isn't read yet:
- * the questions only ask who received which, the figures come from the attestation.
+ * A lump sum from a pension fund or pillar 3a whose attestation isn't read yet: the questions only
+ * ask who received which; a rough amount gives an estimate, and the attestation the final figures.
  */
 function capitalHint(ws: Workspace): string {
-  if (ws.canton().canton?.code !== 'GE') return '';
+  const canton = ws.canton().canton;
+  const geneva = canton?.code === 'GE';
+  if (!geneva && !canton?.rules.lumpSum) return '';
   const answers = ws.snapshot().answers;
   const received = (['p1', 'p2'] as const).some((p) => {
     const which = answers.get(`profile.pension_capital|${p}`);
     return Array.isArray(which) && which.length > 0;
   });
   if (!received || (ws.estimate().result?.capital?.amount.amount ?? 0) > 0) return '';
-  return " For the lump sum from a pension fund or pillar 3a, ask for the institution's attestation: its amount, date and reason (motif du versement) are read from it, never asked.";
+  const rough = askRoughLumpSum(ws);
+  return `${rough && ` ${rough}`} For the lump sum from a pension fund or pillar 3a, ask for the institution's attestation: its amount, date and reason${geneva ? ' (motif du versement)' : ''} are read from it.`;
 }
 
 /**

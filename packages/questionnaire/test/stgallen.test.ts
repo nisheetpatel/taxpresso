@@ -88,10 +88,11 @@ describe('St. Gallen questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = sgQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's, a
+    // lump sum ./lump-sums.test.ts's.
     const ids = file.questions
       .map((q) => q.id)
-      .filter((id) => !/^(swiss_property|business_)/.test(id));
+      .filter((id) => !/^(swiss_property|business_|pension_capital|capital_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -146,9 +147,12 @@ describe('St. Gallen questionnaire 2026', () => {
     ]);
     // Every shared question and document is taken (in the return's order, not the shared file's).
     expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
-    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's, a
+    // lump sum ./lump-sums.test.ts's.
     expect(
-      file.requirements.map((r) => r.id).filter((id) => !/^(property_|business_|avs_)/.test(id)),
+      file.requirements
+        .map((r) => r.id)
+        .filter((id) => !/^(property_|business_|avs_|lpp_capital|pillar3a_capital)/.test(id)),
     ).toEqual(sharedQuestionnaire2026().requirements.map((r) => r.id));
     // No "over 2 hours" choice on the way to work: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;

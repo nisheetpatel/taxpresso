@@ -142,7 +142,7 @@ export function communeRef(taxYear: SgTaxYear, name: string): CommuneRef {
   return { bfs: null, name: c.name, rate: c.rate };
 }
 
-const CHURCH_NAME: Record<ChurchShare['confession'], Text> = {
+export const CHURCH_NAME: Record<ChurchShare['confession'], Text> = {
   catholic: t('Catholic', 'catholique', 'katholisch', 'cattolica'),
   reformed: t(
     'Evangelical Reformed',

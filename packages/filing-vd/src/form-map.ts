@@ -45,6 +45,7 @@
 // 01-1 and annex 07's invoices one by one. Lines Taxpresso doesn't prepare (self-employment,
 // business property, successions, lottery winnings, 110, 120, 220, 260, 330, 340, 640, 680...) are listed and marked
 // unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -53,7 +54,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import { label, type Text } from '@taxpresso/rules-ch';
+import { label, type Text, type LumpSumItem } from '@taxpresso/rules-ch';
 
 export const VD_PAGE_IDS = [
   'P2',
@@ -723,11 +724,22 @@ const P4 = [
     'Table 1B: alimony and child support you paid, to whom and how much; the total, carried to 630',
     'Tableau 1B : pensions alimentaires versées, à qui et combien ; le total, reporté sous le code 630',
   ),
-  p4('2', { ...OUT, nature: 'info' })(
-    'p4-capital',
-    'Montant total des prestations',
-    'Lump sums from a pension, pillar 3a, life insurance or a liquidation profit',
-    'Prestations en capital de la prévoyance, du 3e pilier A, d’assurances ou bénéfice de liquidation',
+  ...(
+    [
+      ['p4-capital-2', '2e pilier (Caisse de pension)', 'pillar2'],
+      ['p4-capital-3a', '3e pilier A (Prévoyance individuelle liée)', 'pillar3a'],
+      ['p4-capital', 'Montant total des prestations', 'total'],
+    ] as const
+  ).map(([key, label, what]) =>
+    lumpSumRubric<VdPageId>({
+      key,
+      page: 'P4',
+      section: '2',
+      label,
+      what,
+      ...(what === 'total' ? {} : { tick: true }),
+      source: `${AT.P4}; ${guide(55)}`,
+    }),
   ),
   p4('3', { ...OUT, nature: 'info' })(
     'p4-capitaux-remplacant',
@@ -1551,11 +1563,9 @@ function pages(year: number): FormPage<VdPageId>[] {
           'Alimony received (1A) and paid (1B)',
           'Pensions alimentaires reçues (1A) et versées (1B)',
         ),
-        section(
+        lumpSumSection(
           '2',
           'Détail des prestations en capital provenant de la prévoyance et autres assurances privées / bénéfice de liquidation',
-          'Lump sums (not supported)',
-          'Prestations en capital (non prises en charge)',
         ),
         section(
           '3',
@@ -1801,3 +1811,13 @@ export function vaudFormMap(taxYear: number): FormMap<VdPageId> {
   if (taxYear === 2026) return FORM_VD_2026;
   throw new Error(`No Vaud form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one amount for the year, and a tick for each pillar. */
+export const VD_LUMP_SUMS = (i: LumpSumItem): readonly LumpSumPlace[] => [
+  {
+    code: i.pillar === 'pillar2' ? 'p4-capital-2' : 'p4-capital-3a',
+    person: 'household',
+    tick: true,
+  },
+  { code: 'p4-capital', person: 'household' },
+];

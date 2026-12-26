@@ -82,6 +82,8 @@ export type * from './types.js';
 // Ticino behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, ticinoInput, type TicinoCantonal } from './canton.js';
 export { TI_BUSINESS } from './business.js';
+export { TI_LUMP_SUM, tiLumpSumRate } from './capital.js';
+export { ANNUITY_PER_THOUSAND, annuityPerThousand } from './annuities.js';
 export { PROPERTY_TAX, TI_RULE_OF_THUMB, TI_TURNS_TEN, TI_HOME } from './home.js';
 export { TI_PART_YEAR, tiPeriodParams } from './part-year.js';
 // The federal tax the authority derives from the same return.

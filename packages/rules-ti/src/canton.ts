@@ -11,6 +11,7 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -23,11 +24,13 @@ import {
   partYearReturn,
   homeFields,
   homeReturn,
+  lumpSumReturn,
 } from '@taxpresso/rules-ch';
 import { TiInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { TI_BUSINESS } from './business.js';
+import { TI_LUMP_SUM } from './capital.js';
 import { TI_HOME } from './home.js';
 import { tiKeys } from './keys.js';
 import { TI_TAX_YEARS, tiParamsFor, type TiTaxYear } from './params.js';
@@ -168,6 +171,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -180,14 +184,17 @@ export const rules: CantonRules<TicinoCantonal, TiTaxResult> = {
   taxYears: TI_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, TI_BUSINESS, (own) =>
-      homeReturn(own, TI_HOME, (x) =>
-        partYearReturn(x, TI_PART_YEAR, (h, run) => computeReturn(ticinoInput(h), run)),
+    lumpSumReturn(input, TI_LUMP_SUM, (all) =>
+      businessReturn(all, TI_BUSINESS, (own) =>
+        homeReturn(own, TI_HOME, (x) =>
+          partYearReturn(x, TI_PART_YEAR, (h, run) => computeReturn(ticinoInput(h), run)),
+        ),
       ),
     ),
   partYear: TI_PART_YEAR,
   home: TI_HOME,
   business: TI_BUSINESS,
+  lumpSum: TI_LUMP_SUM,
   keys: (taxYear) => {
     tiParamsFor(taxYear);
     return tiKeys(taxYear);

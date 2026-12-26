@@ -1,0 +1,152 @@
+{
+  "what": "What the Federal Tax Administration’s calculator computes on a lump sum from the 2nd pillar or pillar 3a, for made-up cases in three communes of the canton, in whole francs: [canton, commune, church, federal] by BFS number. Gender 1 is a man, 2 a woman.",
+  "calculator": "https://swisstaxcalculator.estv.admin.ch/",
+  "operations": [
+    "API_calculateManyCapitalTaxes"
+  ],
+  "writtenBy": "node scripts/estv-capital-golden.mjs",
+  "canton": "BE",
+  "communes": {
+    "351": "Bern",
+    "356": "Muri bei Bern",
+    "371": "Biel/Bienne"
+  },
+  "households": {
+    "single": {
+      "Relationship": 1,
+      "Confession1": 5,
+      "Confession2": 0,
+      "NumberOfChildren": 0
+    },
+    "married": {
+      "Relationship": 2,
+      "Confession1": 5,
+      "Confession2": 5,
+      "NumberOfChildren": 0
+    },
+    "single1": {
+      "Relationship": 1,
+      "Confession1": 5,
+      "Confession2": 0,
+      "NumberOfChildren": 1
+    },
+    "married2": {
+      "Relationship": 2,
+      "Confession1": 5,
+      "Confession2": 5,
+      "NumberOfChildren": 2
+    },
+    "singleReformed": {
+      "Relationship": 1,
+      "Confession1": 1,
+      "Confession2": 0,
+      "NumberOfChildren": 0
+    },
+    "singleCatholic": {
+      "Relationship": 1,
+      "Confession1": 2,
+      "Confession2": 0,
+      "NumberOfChildren": 0
+    },
+    "singleChristCatholic": {
+      "Relationship": 1,
+      "Confession1": 3,
+      "Confession2": 0,
+      "NumberOfChildren": 0
+    },
+    "marriedReformed": {
+      "Relationship": 2,
+      "Confession1": 1,
+      "Confession2": 1,
+      "NumberOfChildren": 0
+    },
+    "marriedMixed": {
+      "Relationship": 2,
+      "Confession1": 1,
+      "Confession2": 2,
+      "NumberOfChildren": 0
+    },
+    "marriedOneReformed": {
+      "Relationship": 2,
+      "Confession1": 1,
+      "Confession2": 5,
+      "NumberOfChildren": 0
+    }
+  },
+  "taxYear": 2026,
+  "retrievedOn": "2026-12-26",
+  "cases": [
+    {"household":"single","amount":3000,"age":65,"gender":1,"estv":{"351":[0,0,0,0],"356":[0,0,0,0],"371":[0,0,0,0]}},
+    {"household":"single","amount":5300,"age":65,"gender":1,"estv":{"351":[102,53,0,0],"356":[102,39,0,0],"371":[102,56,0,0]}},
+    {"household":"single","amount":10000,"age":65,"gender":1,"estv":{"351":[193,100,0,0],"356":[193,74,0,0],"371":[193,106,0,0]}},
+    {"household":"single","amount":25000,"age":65,"gender":1,"estv":{"351":[483,250,0,15],"356":[483,185,0,15],"371":[483,265,0,15]}},
+    {"household":"single","amount":40000,"age":65,"gender":1,"estv":{"351":[847,438,0,40],"356":[847,324,0,40],"371":[847,464,0,40]}},
+    {"household":"single","amount":50000,"age":65,"gender":1,"estv":{"351":[1100,569,0,80],"356":[1100,421,0,80],"371":[1100,602,0,80]}},
+    {"household":"single","amount":61700,"age":65,"gender":1,"estv":{"351":[1442,747,0,144],"356":[1442,553,0,144],"371":[1442,790,0,144]}},
+    {"household":"single","amount":75000,"age":65,"gender":1,"estv":{"351":[1878,972,0,223],"356":[1878,719,0,223],"371":[1878,1029,0,223]}},
+    {"household":"single","amount":100000,"age":65,"gender":1,"estv":{"351":[2696,1395,0,537],"356":[2696,1033,0,537],"371":[2696,1477,0,537]}},
+    {"household":"single","amount":123456,"age":65,"gender":1,"estv":{"351":[3480,1801,0,910],"356":[3480,1334,0,910],"371":[3480,1907,0,910]}},
+    {"household":"single","amount":150000,"age":65,"gender":1,"estv":{"351":[4390,2273,0,1415],"356":[4390,1682,0,1415],"371":[4390,2405,0,1415]}},
+    {"household":"single","amount":200000,"age":65,"gender":1,"estv":{"351":[6252,3236,0,2581],"356":[6252,2396,0,2581],"371":[6252,3425,0,2581]}},
+    {"household":"single","amount":250000,"age":65,"gender":1,"estv":{"351":[8185,4237,0,3901],"356":[8185,3137,0,3901],"371":[8185,4485,0,3901]}},
+    {"household":"single","amount":300000,"age":65,"gender":1,"estv":{"351":[10324,5344,0,5221],"356":[10324,3956,0,5221],"371":[10324,5657,0,5221]}},
+    {"household":"single","amount":400000,"age":65,"gender":1,"estv":{"351":[15084,7808,0,7861],"356":[15084,5780,0,7861],"371":[15084,8265,0,7861]}},
+    {"household":"single","amount":500000,"age":65,"gender":1,"estv":{"351":[20267,10491,0,10501],"356":[20267,7766,0,10501],"371":[20267,11104,0,10501]}},
+    {"household":"single","amount":650000,"age":65,"gender":1,"estv":{"351":[28523,14765,0,14461],"356":[28523,10930,0,14461],"371":[28523,15627,0,14461]}},
+    {"household":"single","amount":800000,"age":65,"gender":1,"estv":{"351":[36897,19100,0,18400],"356":[36897,14139,0,18400],"371":[36897,20216,0,18400]}},
+    {"household":"single","amount":1000000,"age":65,"gender":1,"estv":{"351":[48202,24952,0,23000],"356":[48202,18471,0,23000],"371":[48202,26410,0,23000]}},
+    {"household":"single","amount":1500000,"age":65,"gender":1,"estv":{"351":[77137,39930,0,34500],"356":[77137,29558,0,34500],"371":[77137,42263,0,34500]}},
+    {"household":"single","amount":2000000,"age":65,"gender":1,"estv":{"351":[106887,55330,0,46000],"356":[106887,40958,0,46000],"371":[106887,58563,0,46000]}},
+    {"household":"single","amount":3000000,"age":65,"gender":1,"estv":{"351":[166387,86130,0,69000],"356":[166387,63758,0,69000],"371":[166387,91163,0,69000]}},
+    {"household":"single","amount":5000000,"age":65,"gender":1,"estv":{"351":[285387,147730,0,115000],"356":[285387,109358,0,115000],"371":[285387,156363,0,115000]}},
+    {"household":"married","amount":3000,"age":65,"gender":1,"estv":{"351":[0,0,0,0],"356":[0,0,0,0],"371":[0,0,0,0]}},
+    {"household":"married","amount":5300,"age":65,"gender":1,"estv":{"351":[102,53,0,0],"356":[102,39,0,0],"371":[102,56,0,0]}},
+    {"household":"married","amount":10000,"age":65,"gender":1,"estv":{"351":[193,100,0,0],"356":[193,74,0,0],"371":[193,106,0,0]}},
+    {"household":"married","amount":25000,"age":65,"gender":1,"estv":{"351":[483,250,0,0],"356":[483,185,0,0],"371":[483,265,0,0]}},
+    {"household":"married","amount":40000,"age":65,"gender":1,"estv":{"351":[774,400,0,21],"356":[774,296,0,21],"371":[774,424,0,21]}},
+    {"household":"married","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,0,41],"356":[967,371,0,41],"371":[967,530,0,41]}},
+    {"household":"married","amount":61700,"age":65,"gender":1,"estv":{"351":[1240,642,0,81],"356":[1240,475,0,81],"371":[1240,679,0,81]}},
+    {"household":"married","amount":75000,"age":65,"gender":1,"estv":{"351":[1596,826,0,161],"356":[1596,612,0,161],"371":[1596,874,0,161]}},
+    {"household":"married","amount":100000,"age":65,"gender":1,"estv":{"351":[2265,1173,0,363],"356":[2265,868,0,363],"371":[2265,1241,0,363]}},
+    {"household":"married","amount":123456,"age":65,"gender":1,"estv":{"351":[2986,1546,0,632],"356":[2986,1144,0,632],"371":[2986,1636,0,632]}},
+    {"household":"married","amount":150000,"age":65,"gender":1,"estv":{"351":[3896,2017,0,1082],"356":[3896,1493,0,1082],"371":[3896,2134,0,1082]}},
+    {"household":"married","amount":200000,"age":65,"gender":1,"estv":{"351":[5606,2902,0,2376],"356":[5606,2148,0,2376],"371":[5606,3072,0,2376]}},
+    {"household":"married","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,0,3676],"356":[7444,2852,0,3676],"371":[7444,4078,0,3676]}},
+    {"household":"married","amount":300000,"age":65,"gender":1,"estv":{"351":[9377,4854,0,4976],"356":[9377,3593,0,4976],"371":[9377,5138,0,4976]}},
+    {"household":"married","amount":400000,"age":65,"gender":1,"estv":{"351":[13647,7064,0,7576],"356":[13647,5230,0,7576],"371":[13647,7477,0,7576]}},
+    {"household":"married","amount":500000,"age":65,"gender":1,"estv":{"351":[18110,9374,0,10176],"356":[18110,6940,0,10176],"371":[18110,9922,0,10176]}},
+    {"household":"married","amount":650000,"age":65,"gender":1,"estv":{"351":[25661,13283,0,14076],"356":[25661,9833,0,14076],"371":[25661,14060,0,14076]}},
+    {"household":"married","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,0,17976],"356":[33694,12911,0,17976],"371":[33694,18461,0,17976]}},
+    {"household":"married","amount":1000000,"age":65,"gender":1,"estv":{"351":[44742,23161,0,23000],"356":[44742,17145,0,23000],"371":[44742,24514,0,23000]}},
+    {"household":"married","amount":1500000,"age":65,"gender":1,"estv":{"351":[73183,37883,0,34500],"356":[73183,28043,0,34500],"371":[73183,40097,0,34500]}},
+    {"household":"married","amount":2000000,"age":65,"gender":1,"estv":{"351":[102933,53283,0,46000],"356":[102933,39443,0,46000],"371":[102933,56397,0,46000]}},
+    {"household":"married","amount":3000000,"age":65,"gender":1,"estv":{"351":[162433,84083,0,69000],"356":[162433,62243,0,69000],"371":[162433,88997,0,69000]}},
+    {"household":"married","amount":5000000,"age":65,"gender":1,"estv":{"351":[281433,145683,0,115000],"356":[281433,107843,0,115000],"371":[281433,154197,0,115000]}},
+    {"household":"single1","amount":10000,"age":65,"gender":1,"estv":{"351":[193,100,0,0],"356":[193,74,0,0],"371":[193,106,0,0]}},
+    {"household":"single1","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,0,41],"356":[967,371,0,41],"371":[967,530,0,41]}},
+    {"household":"single1","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,0,3676],"356":[7444,2852,0,3676],"371":[7444,4078,0,3676]}},
+    {"household":"single1","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,0,17976],"356":[33694,12911,0,17976],"371":[33694,18461,0,17976]}},
+    {"household":"married2","amount":10000,"age":65,"gender":1,"estv":{"351":[193,100,0,0],"356":[193,74,0,0],"371":[193,106,0,0]}},
+    {"household":"married2","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,0,41],"356":[967,371,0,41],"371":[967,530,0,41]}},
+    {"household":"married2","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,0,3676],"356":[7444,2852,0,3676],"371":[7444,4078,0,3676]}},
+    {"household":"married2","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,0,17976],"356":[33694,12911,0,17976],"371":[33694,18461,0,17976]}},
+    {"household":"singleReformed","amount":50000,"age":65,"gender":1,"estv":{"351":[1100,569,68,80],"356":[1100,421,65,80],"371":[1100,602,85,80]}},
+    {"household":"singleReformed","amount":250000,"age":65,"gender":1,"estv":{"351":[8185,4237,506,3901],"356":[8185,3137,484,3901],"371":[8185,4485,633,3901]}},
+    {"household":"singleReformed","amount":800000,"age":65,"gender":1,"estv":{"351":[36897,19100,2282,18400],"356":[36897,14139,2183,18400],"371":[36897,20216,2853,18400]}},
+    {"household":"singleCatholic","amount":50000,"age":65,"gender":1,"estv":{"351":[1100,569,70,80],"356":[1100,421,70,80],"371":[1100,602,85,80]}},
+    {"household":"singleCatholic","amount":250000,"age":65,"gender":1,"estv":{"351":[8185,4237,523,3901],"356":[8185,3137,523,3901],"371":[8185,4485,633,3901]}},
+    {"household":"singleCatholic","amount":800000,"age":65,"gender":1,"estv":{"351":[36897,19100,2356,18400],"356":[36897,14139,2356,18400],"371":[36897,20216,2853,18400]}},
+    {"household":"singleChristCatholic","amount":50000,"age":65,"gender":1,"estv":{"351":[1100,569,102,80],"356":[1100,421,102,80],"371":[1100,602,103,80]}},
+    {"household":"singleChristCatholic","amount":250000,"age":65,"gender":1,"estv":{"351":[8185,4237,759,3901],"356":[8185,3137,759,3901],"371":[8185,4485,770,3901]}},
+    {"household":"singleChristCatholic","amount":800000,"age":65,"gender":1,"estv":{"351":[36897,19100,3423,18400],"356":[36897,14139,3423,18400],"371":[36897,20216,3473,18400]}},
+    {"household":"marriedReformed","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,60,41],"356":[967,371,57,41],"371":[967,530,75,41]}},
+    {"household":"marriedReformed","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,460,3676],"356":[7444,2852,440,3676],"371":[7444,4078,575,3676]}},
+    {"household":"marriedReformed","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,2084,17976],"356":[33694,12911,1993,17976],"371":[33694,18461,2605,17976]}},
+    {"household":"marriedMixed","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,61,41],"356":[967,371,59,41],"371":[967,530,75,41]}},
+    {"household":"marriedMixed","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,468,3676],"356":[7444,2852,458,3676],"371":[7444,4078,575,3676]}},
+    {"household":"marriedMixed","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,2118,17976],"356":[33694,12911,2073,17976],"371":[33694,18461,2605,17976]}},
+    {"household":"marriedOneReformed","amount":50000,"age":65,"gender":1,"estv":{"351":[967,501,30,41],"356":[967,371,29,41],"371":[967,530,37,41]}},
+    {"household":"marriedOneReformed","amount":250000,"age":65,"gender":1,"estv":{"351":[7444,3853,230,3676],"356":[7444,2852,220,3676],"371":[7444,4078,288,3676]}},
+    {"household":"marriedOneReformed","amount":800000,"age":65,"gender":1,"estv":{"351":[33694,17441,1042,17976],"356":[33694,12911,997,17976],"371":[33694,18461,1302,17976]}}
+  ]
+}

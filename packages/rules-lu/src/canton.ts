@@ -11,9 +11,11 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   homeReturn,
+  lumpSumReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -27,6 +29,7 @@ import { LuInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { LU_BUSINESS } from './business.js';
+import { LU_LUMP_SUM } from './capital.js';
 import { LU_HOME } from './home.js';
 import { luKeys } from './keys.js';
 import { LU_TAX_YEARS, luParamsFor, type LuTaxYear } from './params.js';
@@ -169,6 +172,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -181,14 +185,17 @@ export const rules: CantonRules<LucerneCantonal, LuTaxResult> = {
   taxYears: LU_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, LU_BUSINESS, (own) =>
-      homeReturn(own, LU_HOME, (x) =>
-        partYearReturn(x, LU_PART_YEAR, (h, run) => computeReturn(lucerneInput(h), run)),
+    lumpSumReturn(input, LU_LUMP_SUM, (all) =>
+      businessReturn(all, LU_BUSINESS, (own) =>
+        homeReturn(own, LU_HOME, (x) =>
+          partYearReturn(x, LU_PART_YEAR, (h, run) => computeReturn(lucerneInput(h), run)),
+        ),
       ),
     ),
   partYear: LU_PART_YEAR,
   home: LU_HOME,
   business: LU_BUSINESS,
+  lumpSum: LU_LUMP_SUM,
   keys: (taxYear) => {
     luParamsFor(taxYear);
     return luKeys(taxYear);

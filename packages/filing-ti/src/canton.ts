@@ -15,10 +15,15 @@
 // Amounts: the forms' amount columns are headed "Fr." (ti-2025-form-modulo-4 p. 1,
 // ti-2025-form-modulo-6 p. 1), in whole francs; neither the forms nor the instructions state a
 // rounding rule in words.
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { TiTaxResult } from '@taxpresso/rules-ti';
-import { TI_FORM_NOTE, ticinoFormMap } from './form-map.js';
+import { TI_LUMP_SUMS, TI_FORM_NOTE, ticinoFormMap } from './form-map.js';
 import { TI_COPY_LABELS, ticinoFormItems, ticinoLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -41,7 +46,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: () => '1.1',
   // Tax year 2026 uses the 2025 forms until the 2026 ones are published: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : TI_FORM_NOTE),
-  formValues: (result) => ticinoFormItems(result as TiTaxResult),
+  formValues: (result) => [
+    ...ticinoFormItems(result as TiTaxResult),
+    ...lumpSumFormItems(result, TI_LUMP_SUMS),
+  ],
   labels: TI_COPY_LABELS,
   words: {
     amounts: ' (Fr., without centimes)',

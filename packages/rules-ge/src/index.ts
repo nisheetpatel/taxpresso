@@ -232,7 +232,6 @@ export { bracketTax, federalScaleTax, chf } from '@taxpresso/rules-ch';
 export type * from './engine/types.js';
 export {
   abroadFromFacts,
-  capitalFromFacts,
   engineInputFromFacts,
   propertyFromFacts,
   type LedgerInput,
@@ -247,6 +246,7 @@ export {
   type FinalCheckCanton,
   type FinalCheckInput,
   type FinalCheckItem,
+  type FinalCheckLumpSums,
   type FinalCheckKind,
   type FinalCheckResult,
   type FinalCheckStatus,

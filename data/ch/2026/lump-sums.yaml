@@ -1,0 +1,149 @@
+# The question on lump sums from the 2nd pillar and pillar 3a for the cantons other than Geneva, tax
+# year 2026, and the attestations that go with it, written once: a canton whose tax on them
+# Taxpresso has (CantonRules.lumpSum; packages/rules-ch/src/capital) takes them with `use: <id>` and
+# gives its own guide's page. Apart from questions.yaml, which is what Taxpresso asks before it knows
+# the canton; Geneva has its own, with rubric 98.12 (data/ge/2026/questionnaire.yaml).
+#
+# Only what you know is asked: who received which. The amount, the date and the reason are read on
+# the institution's attestation (capital.amount, capital.date, capital.reason), and what Taxpresso
+# can't tax (leaving Switzerland, another reason) is derived from them.
+questions:
+  # 2nd pillar and pillar 3a: ch-na-law-lifd art. 22 al. 1 and 2 (p. 17); taxed apart, at a fifth of
+  # the scale: art. 38 (p. 32); ch-2026-ifd-instructions-personnes-physiques p. 4 and 9
+  - id: pension_capital
+    key: profile.pension_capital
+    group: special
+    type: multi
+    perPerson: true
+    when: { key: profile.special, includes: pension_capital }
+    explain:
+      en: 'A lump sum from your pension fund, a vested benefits account (2nd pillar) or pillar 3a is taxed apart from your other income, at a lower rate. The lump sums of one year are added together.'
+      fr: 'Un capital versé par votre caisse de pension, un compte de libre passage (2e pilier) ou le 3e pilier A est imposé séparément de vos autres revenus, à un taux réduit. Les capitaux d’une même année sont additionnés.'
+      de: 'Kapital aus deiner Pensionskasse, einem Freizügigkeitskonto (2. Säule) oder der Säule 3a wird getrennt von deinem übrigen Einkommen besteuert, zu einem tieferen Satz. Die Kapitalbezüge eines Jahres werden zusammengezählt.'
+      it: 'Un capitale versato dalla tua cassa pensione, da un conto di libero passaggio (2° pilastro) o dal pilastro 3a è tassato separatamente dagli altri redditi, a un’aliquota ridotta. I capitali di uno stesso anno sono sommati.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=9'
+      label:
+        en: 'Federal tax instructions 2026, p. 9: lump sums from pension provision, in French'
+        fr: 'Instructions IFD 2026, p. 9 : Prestations en capital provenant de la prévoyance'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 9: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 9: prestazioni in capitale della previdenza, in francese'
+    text:
+      p1:
+        en: 'Which lump sum did you receive in {year}?'
+        fr: 'Quel capital avez-vous reçu en {year} ?'
+        de: 'Welches Kapital hast du {year} bezogen?'
+        it: 'Quale capitale hai ricevuto nel {year}?'
+      p2:
+        en: 'Which lump sum did your spouse or partner receive in {year}?'
+        fr: 'Quel capital votre conjoint ou partenaire a-t-il reçu en {year} ?'
+        de: 'Welches Kapital hat dein Partner oder deine Partnerin {year} bezogen?'
+        it: 'Quale capitale ha ricevuto il tuo coniuge o partner nel {year}?'
+    help:
+      en: 'A lump sum, not a pension paid every month. Money taken out early for your home counts too. Choose all that apply.'
+      fr: 'Un capital, pas une rente versée chaque mois. L’argent retiré par anticipation pour votre logement compte aussi. Choisissez tout ce qui s’applique.'
+      de: 'Ein Kapital, keine monatliche Rente. Ein Vorbezug für dein Zuhause zählt auch. Wähl alles, was zutrifft.'
+      it: 'Un capitale, non una rendita mensile. Conta anche un prelievo anticipato per la tua abitazione. Scegli tutto ciò che vale.'
+    none: { en: 'None', fr: 'Aucun', de: 'Keines', it: 'Nessuno' }
+    options:
+      - value: pillar2
+        label:
+          {
+            en: 'From a pension fund or a vested benefits account (2nd pillar)',
+            fr: 'D’une caisse de pension ou d’un compte de libre passage (2e pilier)',
+            de: 'Aus einer Pensionskasse oder einem Freizügigkeitskonto (2. Säule)',
+            it: 'Da una cassa pensione o da un conto di libero passaggio (2° pilastro)',
+          }
+        chip:
+          {
+            en: 'Capital, 2nd pillar',
+            fr: 'Capital 2e pilier',
+            de: 'Kapital 2. Säule',
+            it: 'Capitale 2° pilastro',
+          }
+      - value: pillar3a
+        label:
+          {
+            en: 'From pillar 3a',
+            fr: 'Du 3e pilier A',
+            de: 'Aus der Säule 3a',
+            it: 'Dal pilastro 3a',
+          }
+        chip:
+          {
+            en: 'Capital, pillar 3a',
+            fr: 'Capital 3e pilier A',
+            de: 'Kapital Säule 3a',
+            it: 'Capitale pilastro 3a',
+          }
+
+requirements:
+  # The institution that paid a lump sum reports it to the tax office and sends you a copy
+  # (ch-na-law-lifd art. 129 al. 1 let. b and al. 2, p. 69); the federal instructions ask you to
+  # attach it (ch-2026-ifd-instructions-personnes-physiques p. 9).
+  - id: lpp_capital
+    perPerson: true
+    when: { key: profile.pension_capital, includes: pillar2 }
+    expects: { kinds: [lpp_capital_attestation] }
+    label:
+      {
+        en: 'Pension capital attestation, 2nd pillar',
+        fr: 'Attestation de prestation en capital du 2e pilier',
+        de: 'Bescheinigung Kapitalleistung 2. Säule',
+        it: 'Attestazione di prestazione in capitale, 2° pilastro',
+      }
+    explain:
+      en: 'The statement your pension fund or vested benefits institution sends when it pays a lump sum: the amount, the date and the reason. Paid by two institutions? Add both.'
+      fr: 'Le décompte que votre caisse de pension ou votre institution de libre passage envoie quand elle verse un capital : le montant, la date et le motif. Versé par deux institutions ? Ajoutez les deux.'
+      de: 'Die Abrechnung, die deine Pensionskasse oder Freizügigkeitseinrichtung schickt, wenn sie Kapital auszahlt: Betrag, Datum und Grund. Von zwei Einrichtungen bezahlt? Füg beide hinzu.'
+      it: 'Il conteggio che la tua cassa pensione o il tuo istituto di libero passaggio invia quando versa un capitale: l’importo, la data e il motivo. Versato da due istituti? Aggiungili entrambi.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=9'
+      label:
+        en: 'Federal tax instructions 2026, p. 9: lump sums from pension provision, in French'
+        fr: 'Instructions IFD 2026, p. 9 : Prestations en capital provenant de la prévoyance'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 9: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 9: prestazioni in capitale della previdenza, in francese'
+    reason:
+      {
+        en: 'From your pension fund or vested benefits institution.',
+        fr: 'De votre caisse de pension ou institution de libre passage.',
+        de: 'Von deiner Pensionskasse oder Freizügigkeitseinrichtung.',
+        it: 'Dalla tua cassa pensione o dal tuo istituto di libero passaggio.',
+      }
+    source: 'ch-na-law-lifd art. 129 al. 1 let. b and al. 2 (p. 69); ch-2026-ifd-instructions-personnes-physiques p. 9'
+
+  - id: pillar3a_capital
+    perPerson: true
+    when: { key: profile.pension_capital, includes: pillar3a }
+    expects: { kinds: [pillar3a_capital_attestation] }
+    label:
+      {
+        en: 'Pension capital attestation, pillar 3a',
+        fr: 'Attestation de prestation en capital du 3e pilier A',
+        de: 'Bescheinigung Kapitalleistung Säule 3a',
+        it: 'Attestazione di prestazione in capitale, pilastro 3a',
+      }
+    explain:
+      en: 'The statement your bank or insurer sends when it pays out a pillar 3a account: the amount, the date and the reason. Several 3a accounts? Add each one.'
+      fr: 'Le décompte que votre banque ou votre assurance envoie quand elle verse un compte du 3e pilier A : le montant, la date et le motif. Plusieurs comptes 3a ? Ajoutez chacun.'
+      de: 'Die Abrechnung, die deine Bank oder Versicherung schickt, wenn sie ein Säule-3a-Konto auszahlt: Betrag, Datum und Grund. Mehrere 3a-Konten? Füg jedes hinzu.'
+      it: 'Il conteggio che la tua banca o la tua assicurazione invia quando versa un conto del pilastro 3a: l’importo, la data e il motivo. Più conti 3a? Aggiungili tutti.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=9'
+      label:
+        en: 'Federal tax instructions 2026, p. 9: lump sums from pension provision, in French'
+        fr: 'Instructions IFD 2026, p. 9 : Prestations en capital provenant de la prévoyance'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 9: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 9: prestazioni in capitale della previdenza, in francese'
+    reason:
+      {
+        en: 'From your bank or insurer.',
+        fr: 'De votre banque ou de votre assurance.',
+        de: 'Von deiner Bank oder Versicherung.',
+        it: 'Dalla tua banca o dalla tua assicurazione.',
+      }
+    source: 'ch-na-law-lifd art. 129 al. 1 let. b and al. 2 (p. 69); ch-2026-ifd-instructions-personnes-physiques p. 9'

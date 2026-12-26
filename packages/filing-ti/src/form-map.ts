@@ -21,18 +21,19 @@
 // authority derives the federal tax from it (ti-2025-guide-istruzioni-pf-pdf p. 5 and 47). Page 2
 // heads it "Redditi 2025" (here 'icc_ifd': one amount for both taxes), Modulo 4 and page 3
 // "Deduzioni 2025" ('amount'), page 4 "Valore fiscale al 31 dicembre 2025" ('wealth'), Modulo 6
-// "Importi effettivi 2025" ('amount').
+// "Importi effettivi 2025" ('amount'); the lump sums at the foot of page 4 have their own ('value').
 //
 // Labels: without the amounts and rates some of them print (Modulo 4's "Fr. 15.-", "Fr. 3'000.-",
 // page 3's "max. Fr. 10'700.-"): those are the engine's, each cited there (packages/rules-ti), and
 // the 2026 amounts differ.
 //
 // Not mapped: page 1 (personal details, children, the refund of the withholding tax), the
-// information lines of page 4 (abroad, capital benefits), and the securities list (Modulo 2) behind
+// information lines of page 4 (abroad), and the securities list (Modulo 2) behind
 // 4.1 and 29.1: the line gets the total it carries. What Taxpresso doesn't prepare (self-employment,
-// board fees, property but the home its owners live in, lottery winnings, capital payments, disability costs, permanent charges and
+// board fees, property but the home its owners live in, lottery winnings, disability costs, permanent charges and
 // annuities paid, children in education, dependants, shift work, weekly stays, a side job's actual
 // costs) is listed, marked unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -1459,6 +1460,7 @@ function pages(y: number): FormPage<TiPageId>[] {
         section('totale', '32. 34. 36. Totali', 'Totals', 'Totaux'),
         section('debiti', '33. Debiti', 'Debts', 'Dettes'),
         section('sociali', '35. Deduzioni sociali', 'Tax-free amounts', 'Montants exonérés'),
+        lumpSumSection('capitale', 'Prestazioni in capitale della previdenza'),
       ],
       source: `${FORM} p. 4 (Modulo 1, page 4)`,
     },
@@ -1474,6 +1476,27 @@ const rubrics = (): FormRubric<TiPageId>[] => [
   ...page2(),
   ...page3(),
   ...page4(),
+  lumpSumRubric({
+    key: 'capitale',
+    page: 'P4',
+    section: 'capitale',
+    label: 'Importo della prestazione in capitale (Betrag)',
+    what: 'each',
+    column: 'value',
+    date: 'Data del versamento (Auszahlungsdatum)',
+    repeats: 2,
+    source: `${FORM} p. 4 (Modulo 1, page 4); ${GUIDE} p. 37`,
+  }),
+  lumpSumRubric({
+    key: 'capitale-totale',
+    page: 'P4',
+    section: 'capitale',
+    label: 'Totale delle prestazioni in capitale (Total)',
+    what: 'total',
+    role: 'total',
+    column: 'value',
+    source: `${FORM} p. 4 (Modulo 1, page 4)`,
+  }),
 ];
 
 /** Shown with tax year 2026: its codes come from the 2025 forms. */
@@ -1507,3 +1530,9 @@ export function ticinoFormMap(taxYear: number): FormMap<TiPageId> {
   if (taxYear === 2026) return FORM_TI_2026;
   throw new Error(`No Ticino form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: a line per payment with its date at the foot of page 4, and their total. */
+export const TI_LUMP_SUMS = (): readonly LumpSumPlace[] => [
+  { code: 'capitale', person: 'household', each: true, column: 'value' },
+  { code: 'capitale-totale', person: 'household', column: 'value' },
+];

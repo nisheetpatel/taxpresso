@@ -94,6 +94,7 @@ export type * from './types.js';
 // St. Gallen behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, stGallenInput, type StGallenCantonal } from './canton.js';
 export { SG_BUSINESS } from './business.js';
+export { SG_LUMP_SUM } from './capital.js';
 export { SG_FEDERAL_FLAT, SG_HOME } from './home.js';
 export { SG_PART_YEAR, sgPeriodParams } from './part-year.js';
 // The federal tax the tax office derives from the same return.

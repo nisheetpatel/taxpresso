@@ -9,10 +9,15 @@
 // browser can't fill it, so the copy panel is the way, the user typing each value. Who is who: the
 // return calls the people taxed together person 1 and person 2
 // (fr-2025-guide-instructions-generales p. 8).
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { FrTaxResult } from '@taxpresso/rules-fr';
-import { FR_FORM_NOTE, FR_FORM_NOTE_2025, fribourgFormMap } from './form-map.js';
+import { FR_LUMP_SUMS, FR_FORM_NOTE, FR_FORM_NOTE_2025, fribourgFormMap } from './form-map.js';
 import { FR_COPY_LABELS, fribourgFormItems, fribourgLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -35,7 +40,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: () => '1.110',
   // The codes are the 2025 guide's, the return itself not in the sources library: always flagged.
   formNote: (taxYear) => (taxYear === 2025 ? FR_FORM_NOTE_2025 : FR_FORM_NOTE),
-  formValues: (result) => fribourgFormItems(result as FrTaxResult),
+  formValues: (result) => [
+    ...fribourgFormItems(result as FrTaxResult),
+    ...lumpSumFormItems(result, FR_LUMP_SUMS),
+  ],
   labels: FR_COPY_LABELS,
   words: {
     amounts: ' (en francs entiers)',

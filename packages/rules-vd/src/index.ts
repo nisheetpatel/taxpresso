@@ -90,6 +90,7 @@ export type * from './types.js';
 export { rules, vaudInput, type VaudCantonal } from './canton.js';
 export { VD_PART_YEAR, vdPeriodParams } from './part-year.js';
 export { VD_BUSINESS } from './business.js';
+export { VD_LUMP_SUM } from './capital.js';
 export { annex07, baseRent, rentalValueFigures, VD_HOME, type Annex07 } from './home.js';
 // The federal tax on the guide's worksheet.
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';

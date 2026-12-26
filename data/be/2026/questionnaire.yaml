@@ -1616,13 +1616,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistung)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistung)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistung)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistung)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-be, capital.ts):
+  # be-2025-wegleitung-np-de p. 117
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=117'
+      label:
+        en: 'Bern tax guide 2025, p. 117: lump sums'
+        fr: 'Guide fiscal bernois 2025, p. 117 : Prestations en capital, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 117: Kapitalleistungen'
+        it: 'Guida fiscale di Berna 2025, p. 117: prestazioni in capitale, in tedesco'
 
   # The home they own and live in (form 7; be-2025-wegleitung-np-de p. 156 to 176): both rental values are on
   # the Mietwertblatt, the property tax is worked out (packages/rules-be, home.ts).
@@ -1911,6 +1915,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 56: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Berna 2025, p. 56: i tuoi contributi AVS'
     source: 'be-2025-wegleitung-np-de p. 56'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=117'
+      label:
+        en: 'Bern tax guide 2025, p. 117: lump sums'
+        fr: 'Guide fiscal bernois 2025, p. 117 : Prestations en capital, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 117: Kapitalleistungen'
+        it: 'Guida fiscale di Berna 2025, p. 117: prestazioni in capitale, in tedesco'
+    source: 'be-2025-wegleitung-np-de p. 117'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=117'
+      label:
+        en: 'Bern tax guide 2025, p. 117: lump sums'
+        fr: 'Guide fiscal bernois 2025, p. 117 : Prestations en capital, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 117: Kapitalleistungen'
+        it: 'Guida fiscale di Berna 2025, p. 117: prestazioni in capitale, in tedesco'
+    source: 'be-2025-wegleitung-np-de p. 117'
 
   - use: alimony
     learnMore:

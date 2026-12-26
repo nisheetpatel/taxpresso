@@ -263,6 +263,8 @@ export interface LuIccResult {
     communal: Line;
     /** Kirchensteuer, only when asked for. */
     church: Line | null;
+    /** The confession of each member of the family it is shared by (§ 240 Abs. 2), when asked for. */
+    churchMembers?: readonly Confession[];
     /** The cut of the income tax and of the wealth tax by the Höchstbelastung (§ 62), when it applies. */
     incomeCap: Line | null;
     wealthCap: Line | null;

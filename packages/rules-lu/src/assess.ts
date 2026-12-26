@@ -387,7 +387,7 @@ const CONFESSIONS: readonly Exclude<Confession, 'none'>[] = [
   'reformed',
   'christ_catholic',
 ];
-const CONFESSION_NAME: Record<Exclude<Confession, 'none'>, Text> = {
+export const CONFESSION_NAME: Record<Exclude<Confession, 'none'>, Text> = {
   catholic: t('Roman Catholic', 'catholique romaine', 'römisch-katholisch', 'cattolica romana'),
   reformed: t('Reformed', 'réformée', 'reformiert', 'riformata'),
   christ_catholic: t(
@@ -756,6 +756,7 @@ export function assess(input: LuAssessInput): LuIccResult {
       cantonal,
       communal,
       church,
+      ...(input.church ? { churchMembers: input.church } : {}),
       incomeCap,
       wealthCap,
       personal,

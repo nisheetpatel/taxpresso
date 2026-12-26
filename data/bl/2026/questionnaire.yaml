@@ -957,13 +957,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistungen aus Vorsorge)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistungen aus Vorsorge)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-bl, capital.ts):
+  # bl-2026-wegleitung p. 11
+  - use: pension_capital
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=11'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 11: lump sums from pension provision'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 11 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 11: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 11: prestazioni in capitale della previdenza'
 
   # The home they own and live in (400, 415, 831 and 841; bl-2026-wegleitung p. 20 to 24 and 44): every
   # value is on the letter the canton sends each year (packages/rules-bl, home.ts).
@@ -1245,6 +1249,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 13: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Basilea Campagna 2026, p. 13: i tuoi contributi AVS'
     source: 'bl-2026-wegleitung p. 13'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=11'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 11: lump sums from pension provision'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 11 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 11: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 11: prestazioni in capitale della previdenza'
+    source: 'bl-2026-wegleitung p. 11'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=11'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 11: lump sums from pension provision'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 11 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 11: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 11: prestazioni in capitale della previdenza'
+    source: 'bl-2026-wegleitung p. 11'
 
   - use: alimony
     learnMore:

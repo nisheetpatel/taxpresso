@@ -155,7 +155,7 @@ Found while reading the downloaded documents for the cantonal, communal, church 
 - Bürgergemeinde tax: levied on the Ortsbürger living in the canton (§ 170 Abs. 1); a couple pays where both are Ortsbürger, half when only one spouse has a Zug Bürgerrecht (§ 170 Abs. 3). The law says nothing of spouses with two different Zug Bürgerrechte; rules-zg fails closed. Walchwil's Bürgergemeinde taxes only income under special taxes (the tables' footnote 3), so no ordinary tax; a "-" is no tax.
 - The child deduction needs the child's own net income under an amount the 2025 guide gives (p. 41); rules-zg does not ask and assumes the children qualify (NOTE.childrenAtCharge).
 - No document of the library gives the communes' federal numbers (BFS); rules-zg finds the 11 communes by name.
-- Not covered by rules-zg: property (181, 610, the rental value), self-employment (115, 116), capital benefits taxed apart (§ 37; their threshold is on the table of amounts), the support deduction (405), disability costs (257), the reduction for qualifying participations (410), weekly stays, lottery winnings, part-year liability, and the 2 % discount for early payment. The federal column of form K came with the wiring (below).
+- Not covered by rules-zg: property (181, 610, the rental value), self-employment (115, 116), capital benefits taxed apart (§ 37; their threshold is on the table of amounts) (since computed for the simple case, 2026: "Lump sums from the 2nd pillar and pillar 3a" below), the support deduction (405), disability costs (257), the reduction for qualifying participations (410), weekly stays, lottery winnings, part-year liability, and the 2 % discount for early payment. The federal column of form K came with the wiring (below).
 
 ## Checked against the federal calculator (packages/rules-zg/test/estv-golden.test.ts, 2026-11-25)
 
@@ -244,3 +244,12 @@ The rules common to all cantons are in ch/NOTES.md (same heading). One sole prop
 - Two earners (260): the earned income of the business counts after the costs of StG § 25 to 28, so after the losses of earlier years too (zg-na-law-verordnung-steuergesetz § 15, p. 5). The federal tax: after the own contributions, without the earlier losses (ch-na-circulaire-30-epoux-famille p. 17 and 18).
 - Wealth: 620 and 621 the business assets, 642 and 643 the business debts with the provisions (zg-2025-guide-wegleitung p. 45).
 - Pillar 3a without a pension fund: 20 % of the earned income after the AHV contributions, 36,288 for 2025, none with a loss (p. 36).
+
+## Lump sums from the 2nd pillar and pillar 3a, tax year 2026 (added 2026-12-26)
+The rules common to all cantons, and what is refused everywhere, are in ch/NOTES.md (same heading). packages/rules-zg, capital.ts.
+- The rule: StG § 37 (zg-2026-law-steuergesetz p. 27): apart from the other income, a full year's tax, no social deductions; the einfache Kantonssteuer is 30 % of the household's tariff (§ 35) up to a limit and 40 % for what is above it, at least 1 %; a calendar year's lump sums are added up. The canton, the commune, the parishes and the Bürgergemeinden then levy their Steuerfuss, as on the income.
+- The limit: the law prints CHF 216,000 and has it adjusted. The table of amounts gives CHF 230,600 for 2026 (zg-2026-deductions-sozialabzuege p. 1). The 2025 guide prints 230,400, the amount of 2025 (zg-2025-guide-wegleitung p. 46).
+- Reading chosen: "30 % of the tariff for the first 230,600, 40 % for the amount above" is taken as 30 % of what the tariff gives on 230,600 and 40 % of what it adds above. Another reading (the rate of the whole amount, split at the limit) gives a little less. The federal calculator computes the first one, to the franc.
+- Form: "Kapitalleistungen aus Vorsorge, Gesamtbetrag" (zg-2025-form-steuererklaerung-k p. 4). No code is printed.
+- Refused: a move between two communes of the canton in the year. The commune where you lived when it fell due taxes it (§ 171 Abs. 1 with § 11 Abs. 3).
+- Compared with the federal calculator (test/golden/estv/capital-zg-2026.json, 72 cases in Zug, Baar and Unterägeri; extension/test/capital-golden.test.ts): within 1 franc, churches included.

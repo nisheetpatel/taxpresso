@@ -1520,10 +1520,10 @@ questions:
     group: special
     type: multi
     explain:
-      en: 'Most of these need checks that Taxpresso can’t do yet. Better to know now than in March. A home you own and live in is the exception: Taxpresso prepares it and asks a few questions about it.'
-      fr: 'La plupart de ces situations demandent des vérifications que Taxpresso ne sait pas encore faire. Mieux vaut le savoir maintenant qu’en mars. Un logement dont vous êtes propriétaire et que vous habitez fait exception : Taxpresso le prépare et vous pose quelques questions à son sujet.'
-      de: 'Die meisten davon brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März. Ein eigenes Zuhause, in dem du wohnst, ist die Ausnahme: Taxpresso bereitet es vor und stellt dir ein paar Fragen dazu.'
-      it: 'La maggior parte di queste situazioni richiede verifiche che Taxpresso non sa ancora fare. Meglio saperlo ora che a marzo. Un’abitazione di tua proprietà in cui vivi è l’eccezione: Taxpresso la prepara e ti fa qualche domanda.'
+      en: 'Most of these need checks that Taxpresso can’t do yet. Better to know now than in March. A home you own and live in and money taken out of your pension fund or pillar 3a are the exceptions: Taxpresso prepares them and asks a few questions about them.'
+      fr: 'La plupart de ces situations demandent des vérifications que Taxpresso ne sait pas encore faire. Mieux vaut le savoir maintenant qu’en mars. Un logement dont vous êtes propriétaire et que vous habitez et un capital retiré de votre caisse de pension ou du 3e pilier A font exception : Taxpresso les prépare et vous pose quelques questions à leur sujet.'
+      de: 'Die meisten davon brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März. Ein eigenes Zuhause, in dem du wohnst, und Kapital aus deiner Pensionskasse oder der Säule 3a sind die Ausnahmen: Taxpresso bereitet sie vor und stellt dir ein paar Fragen dazu.'
+      it: 'La maggior parte di queste situazioni richiede verifiche che Taxpresso non sa ancora fare. Meglio saperlo ora che a marzo. Un’abitazione di tua proprietà in cui vivi e un capitale prelevato dalla cassa pensione o dal pilastro 3a sono le eccezioni: Taxpresso li prepara e ti fa qualche domanda.'
     learnMore:
       year: 2026
       url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=4'
@@ -1601,13 +1601,6 @@ questions:
             fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)',
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
-          }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal',
-            fr: 'Un retrait de capital de prévoyance',
-            de: 'Ein Kapitalbezug aus der Vorsorge',
-            it: 'Un prelievo di capitale di previdenza',
           }
 
   # The home its owners live in, in every canton but Geneva (which asks its own questions, with a

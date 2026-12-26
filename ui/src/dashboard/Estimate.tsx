@@ -471,10 +471,11 @@ export function Estimate({
           <>
             <h3 class="est-subtitle">{tr(lang, 'items')}</h3>
             <ul class="est-items">
-              {view.items.map((i) => (
-                <li key={`${i.code}-${i.who}`} class="est-item" title={i.how}>
+              {view.items.map((i, n) => (
+                <li key={`${i.code}-${i.who}-${n}`} class="est-item" title={i.how}>
                   <span class="est-label">
-                    <span class="tnum est-code">{i.code}</span> {i.label}
+                    {i.code ? <span class="tnum est-code">{i.code} </span> : null}
+                    {i.label}
                     {i.who ? <span class="muted"> · {i.who}</span> : null}
                   </span>
                   <Amount centimes={i.amount} about={i.estimate} lang={lang} />

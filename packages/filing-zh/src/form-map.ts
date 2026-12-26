@@ -21,8 +21,9 @@
 //
 // Not mapped yet: the personal details (p. 1), the securities list (Wertschriftenverzeichnis, its
 // totals 150 and 400 are shown as carried from it), and the lines for what Taxpresso doesn't
-// prepare (self-employment, property let, capital payments, gifts and inheritances): listed, marked
+// prepare (self-employment, property let, gifts and inheritances): listed, marked
 // unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -976,6 +977,7 @@ function pages(taxYear: number): FormPage<ZhPageId>[] {
         section('beweglich', 'Bewegliches Vermögen', 'Movable wealth', 'Fortune mobilière'),
         section('liegenschaften', 'Liegenschaften', 'Property', 'Immeubles'),
         section('total', 'Vermögensberechnung', 'Wealth calculation', 'Calcul de la fortune'),
+        lumpSumSection('kapital', '40. Kapitalleistungen'),
       ],
       source: `${MAIN} p. 4`,
     },
@@ -991,6 +993,16 @@ function rubrics(taxYear: number): FormRubric<ZhPageId>[] {
     ...versicherung(taxYear),
     ...S3,
     ...S4,
+    lumpSumRubric({
+      key: '510',
+      code: '510',
+      page: 'S4',
+      section: 'kapital',
+      label: 'Kapitalleistungen',
+      what: 'total',
+      date: 'Auszahlungsdatum',
+      source: `${MAIN} p. 4; ${GUIDE} p. 22 and 23`,
+    }),
   ];
 }
 
@@ -1025,3 +1037,6 @@ export function zurichFormMap(taxYear: number): FormMap<ZhPageId> {
   if (taxYear === 2026) return FORM_ZH_2026;
   throw new Error(`No Zurich form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one box for the year. */
+export const ZH_LUMP_SUMS = (): readonly LumpSumPlace[] => [{ code: '510', person: 'household' }];

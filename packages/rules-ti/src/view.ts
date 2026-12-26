@@ -5,7 +5,15 @@
 // terms of the Ticino return. Its content is Italian on an Italian page (`italian`). The extension's
 // generic views (compute_tax, the estimate card, the final check, the plans) read it; nothing is
 // computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { TI_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { TiTaxResult } from './types.js';
 
@@ -105,7 +113,7 @@ function lines(r: TiTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<TiTaxResult> = {
+const own: ResultView<TiTaxResult> = {
   canton: 'TI',
   preview: true,
   german: false,
@@ -182,3 +190,6 @@ export const view: ResultView<TiTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<TiTaxResult> = lumpSumView(own, TI_LUMP_SUM);

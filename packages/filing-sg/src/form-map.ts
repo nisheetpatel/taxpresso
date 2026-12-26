@@ -26,15 +26,15 @@
 // engine's, each cited there (packages/rules-sg), and the 2026 amounts may differ. The form's en
 // dashes ("1.1 – 1.3") are written as hyphens, as page 3 prints "23.1-23.3".
 //
-// Not mapped: the return's page 1 (personal details, children, the refund account), its
-// supplementary capital benefits 40.1 to 40.3 (only their total 950 is listed), and the forms that
-// feed a line: the securities list (Wertschriften- und Guthabenverzeichnis, Formular 2) for 146 and
+// Not mapped: the return's page 1 (personal details, children, the refund account), 40.3 (capital
+// after death or injury), and the forms that feed a line: the securities list (Wertschriften- und Guthabenverzeichnis, Formular 2) for 146 and
 // 300, Form 5 (Schulden, Zuwendungen) for 500, 555, 244 and 504, Form 6 (Versicherungsprämien,
 // Krankheitskosten) for 600 and 650, Form 10 (Kinderbetreuungs- und Ausbildungskosten) for 258 and
 // 256: the line gets the amount they carry. What Taxpresso doesn't prepare (self-employment,
-// qualifying participations, property, inheritances, capital payments, annuities paid, other and
+// qualifying participations, property, inheritances, annuities paid, other and
 // disability deductions, the support deduction, shift work, weekly stays, a side job's actual costs,
 // the information lines) is listed, marked unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -43,7 +43,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import { label, type Text } from '@taxpresso/rules-ch';
+import { label, type Text, type LumpSumItem } from '@taxpresso/rules-ch';
 
 /** Form 4 Person 1 and Person 2, then the return's pages 2, 3 and 4 ("Seite"). */
 export const SG_PAGE_IDS = ['F4-1', 'F4-2', 'F7', 'S2', 'S3', 'S4'] as const;
@@ -987,12 +987,24 @@ function page4(): FormRubric<SgPageId>[] {
       'Taxable wealth: 35 less the tax-free amounts 36.1 to 36.3',
       'Fortune imposable : 35 moins les montants exonérés 36.1 à 36.3',
     ),
-    s4('kapital', { ...OUT, nature: 'info', guide: '35' })(
-      '950',
-      '41.',
-      'Total Kapitalleistungen aus Vorsorge',
-      'Capital benefits from pension schemes received in the year (information only, taxed apart)',
-      'Prestations en capital de prévoyance reçues dans l’année (information, imposées à part)',
+    ...(
+      [
+        ['40.1', 'aus gebundener Vorsorge Säule 3a', 'pillar3a', 'input'],
+        ['40.2', 'aus Einrichtungen der beruflichen Vorsorge (2. Säule)', 'pillar2', 'input'],
+        ['950', '41. Total Kapitalleistungen aus Vorsorge', 'total', 'total'],
+      ] as const
+    ).map(([key, label, what, role]) =>
+      lumpSumRubric<SgPageId>({
+        key,
+        code: key,
+        page: 'S4',
+        section: 'kapital',
+        label,
+        what,
+        role,
+        column: 'value',
+        source: `${FORM} p. 4 (Ziffer ${key === '950' ? '41' : key}); ${GUIDE} p. 35`,
+      }),
     ),
   ];
 }
@@ -1229,12 +1241,7 @@ function pages(y: number): FormPage<SgPageId>[] {
           'Taxable wealth',
           'Fortune imposable',
         ),
-        section(
-          'kapital',
-          '40. Kapitalleistungen aus Vorsorge',
-          'Capital benefits, information only',
-          'Prestations en capital, information',
-        ),
+        lumpSumSection('kapital', '40. Kapitalleistungen aus Vorsorge'),
       ],
       source: `${FORM} p. 4 (Formular 1, Seite 4)`,
     },
@@ -1281,3 +1288,9 @@ export function stGallenFormMap(taxYear: number): FormMap<SgPageId> {
   if (taxYear === 2026) return FORM_SG_2026;
   throw new Error(`No St. Gallen form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: each pillar’s amount, and their total. */
+export const SG_LUMP_SUMS = (i: LumpSumItem): readonly LumpSumPlace[] => [
+  { code: i.code, person: 'household', column: 'value' },
+  { code: '950', person: 'household', column: 'value' },
+];

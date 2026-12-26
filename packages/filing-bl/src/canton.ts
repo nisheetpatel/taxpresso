@@ -7,10 +7,15 @@
 // canton's online return, bl-na-efiling-verordnung-331-21 § 1), or on the paper form. Who is who:
 // the guide calls the single taxpayer and the first spouse or partner "Person 1 (P1)", the other
 // "Person 2 (P2)" (bl-2026-wegleitung p. 3).
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { BlTaxResult } from '@taxpresso/rules-bl';
 import type { CantonFiling } from '@taxpresso/rules-ch';
-import { BL_FORM_NOTE, baselLandFormMap } from './form-map.js';
+import { BL_LUMP_SUMS, BL_FORM_NOTE, baselLandFormMap } from './form-map.js';
 import { BL_COPY_LABELS, baselLandFormItems, baselLandLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -32,7 +37,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => baselLandLineOf('salary.gross', person)!,
   // The 2026 codes and terms come from the edition of 20 March 2026: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : BL_FORM_NOTE),
-  formValues: (result) => baselLandFormItems(result as BlTaxResult),
+  formValues: (result) => [
+    ...baselLandFormItems(result as BlTaxResult),
+    ...lumpSumFormItems(result, BL_LUMP_SUMS),
+  ],
   labels: BL_COPY_LABELS,
   words: {
     amounts: ' (CHF ohne Rappen)',

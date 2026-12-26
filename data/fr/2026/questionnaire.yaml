@@ -1636,13 +1636,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (prestations en capital)',
-            fr: 'Un retrait de capital de prévoyance (prestations en capital)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (prestations en capital)',
-            it: 'Un prelievo di capitale di previdenza (prestations en capital)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-fr, capital.ts):
+  # fr-2025-guide-instructions-generales p. 40
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=40'
+      label:
+        en: 'Fribourg tax guide 2025, p. 40: lump sums (letter E)'
+        fr: 'Instructions générales 2025, p. 40 : Prestations en capital (lettre E)'
+        de: 'Wegleitung Freiburg 2025, S. 40: Kapitalleistungen (prestations en capital, Buchstabe E), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 40: prestazioni in capitale (lettera E)'
 
   # The home they own and live in (annex 04, 3.310 and 4.310; fr-2025-guide-instructions-generales
   # p. 19, 20 and 28): both values are on the avis de taxation; Taxpresso works out the contribution
@@ -1915,6 +1919,26 @@ requirements:
         de: 'Wegleitung Freiburg 2025, S. 9: Eigene AHV-Beiträge, auf Französisch'
         it: 'Guida fiscale di Friburgo 2025, p. 9: i tuoi contributi AVS'
     source: 'fr-2025-guide-instructions-generales p. 9'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=40'
+      label:
+        en: 'Fribourg tax guide 2025, p. 40: lump sums (letter E)'
+        fr: 'Instructions générales 2025, p. 40 : Prestations en capital (lettre E)'
+        de: 'Wegleitung Freiburg 2025, S. 40: Kapitalleistungen (prestations en capital, Buchstabe E), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 40: prestazioni in capitale (lettera E)'
+    source: 'fr-2025-guide-instructions-generales p. 40'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=40'
+      label:
+        en: 'Fribourg tax guide 2025, p. 40: lump sums (letter E)'
+        fr: 'Instructions générales 2025, p. 40 : Prestations en capital (lettre E)'
+        de: 'Wegleitung Freiburg 2025, S. 40: Kapitalleistungen (prestations en capital, Buchstabe E), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 40: prestazioni in capitale (lettera E)'
+    source: 'fr-2025-guide-instructions-generales p. 40'
 
   - use: alimony
     learnMore:

@@ -4,6 +4,7 @@
 // extension keeps one registry of them by canton.
 import type { DocumentKind, Fact, KeyRegistry, VaultDocument } from '@taxpresso/ledger';
 import type { SelfEmploymentLaw } from './business/in-canton.js';
+import type { LumpSumLaw } from './capital/in-canton.js';
 import type { Cited } from './core/cited.js';
 import type { PartYearLaw } from './core/part-year.js';
 import type { HouseholdInput, TaxResult, Text } from './core/types.js';
@@ -72,6 +73,12 @@ export interface CantonRules<Cantonal = unknown, Result extends TaxResult = TaxR
    * Absent: Taxpresso prepares no business in this canton (Geneva's engine has its own rules).
    */
   business?: SelfEmploymentLaw;
+  /**
+   * What the canton's documents say about lump sums from the 2nd pillar and pillar 3a, taxed apart
+   * (capital/in-canton.ts). Absent: Taxpresso computes no tax on them in this canton (Geneva's
+   * engine has its own rules).
+   */
+  lumpSum?: LumpSumLaw<Cantonal, Result>;
   /** The ledger keys of the year: the shared ones (this package, keys/) and the canton's own. */
   keys(taxYear: number): KeyRegistry;
   documents(taxYear: number): readonly DocumentRule[];

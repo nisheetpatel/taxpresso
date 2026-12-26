@@ -80,32 +80,32 @@ function cantonsAnswer(lang: Lang): string {
   const sentences: Record<Lang, string[]> = {
     en: [
       `${all}, for employees, the self-employed, retirees and families, whether you rent or own your home.`,
-      `${complete} only for now: tax year 2025, a pension paid out as a lump sum and a property abroad.`,
+      `${complete} only for now: tax year 2025 and a property abroad.`,
       vote('Vote for your canton'),
     ],
     fr: [
       `${all}, pour les personnes salariées, indépendantes ou retraitées et les familles, locataires ou propriétaires.`,
-      `${complete} seulement pour l’instant${NB}: l’année fiscale 2025, un capital de prévoyance touché dans l’année et un bien à l’étranger.`,
+      `${complete} seulement pour l’instant${NB}: l’année fiscale 2025 et un bien à l’étranger.`,
       vote('Votez pour votre canton'),
     ],
     de: [
       `${all}, für Angestellte, Selbständige, Pensionierte und Familien, zur Miete oder im eigenen Zuhause.`,
-      `Vorerst nur in ${complete}: das Steuerjahr 2025, ein Kapitalbezug aus der Vorsorge und eine Immobilie im Ausland.`,
+      `Vorerst nur in ${complete}: das Steuerjahr 2025 und eine Immobilie im Ausland.`,
       vote('Stimm für deinen Kanton ab'),
     ],
     it: [
       `${all}, per dipendenti, indipendenti, pensionati e famiglie, in affitto o in casa propria.`,
-      `Per ora solo ${complete}: l’anno fiscale 2025, un capitale di previdenza riscosso nell’anno e un immobile all’estero.`,
+      `Per ora solo ${complete}: l’anno fiscale 2025 e un immobile all’estero.`,
       vote('Vota il tuo cantone'),
     ],
     es: [
       `${all}, para asalariados, autónomos, jubilados y familias, de alquiler o en casa propia.`,
-      `Por ahora, solo ${complete}: el año fiscal 2025, un capital de previsión cobrado en el año y un inmueble en el extranjero.`,
+      `Por ahora, solo ${complete}: el año fiscal 2025 y un inmueble en el extranjero.`,
       vote('Vota por tu cantón'),
     ],
     pt: [
       `${all}, para trabalhadores por conta de outrem, independentes, reformados e famílias, em casa arrendada ou própria.`,
-      `Por agora, só ${complete}: o ano fiscal 2025, um capital de previdência recebido no ano e um imóvel no estrangeiro.`,
+      `Por agora, só ${complete}: o ano fiscal 2025 e um imóvel no estrangeiro.`,
       vote('Vota no teu cantão'),
     ],
   };
@@ -335,7 +335,7 @@ const fr = {
       ],
       [
         'Répondez',
-        `Quelques questions simples, une à la fois. Ajoutez vos documents quand vous les avez. Vous préférez cliquer${NB}? Demandez à Claude d’ouvrir votre tableau de bord.`,
+        `Dites où vous habitez et ce que vous gagnez${NB}: vous voyez votre impôt. Vos documents le précisent. Vous préférez cliquer${NB}? Demandez à Claude votre tableau de bord.`,
       ],
       [
         'Transmettez',
@@ -589,7 +589,7 @@ const en: Copy = {
       ],
       [
         'Answer',
-        'A few simple questions, one at a time. Add your documents whenever you have them. Prefer to click? Ask Claude to open your dashboard.',
+        'Say where you live and what you earn, and you see your tax. Your documents make it exact. Prefer to click? Ask Claude to open your dashboard.',
       ],
       [
         'File',
@@ -857,7 +857,7 @@ const de: Copy = {
       ],
       [
         'Antworten',
-        'Ein paar einfache Fragen, eine nach der anderen. Deine Dokumente gibst du dazu, wenn du sie hast. Lieber klicken? Bitte Claude, dein Dashboard zu öffnen.',
+        'Sag, wo du wohnst und was du verdienst, und du siehst deine Steuer. Deine Dokumente machen sie genau. Lieber klicken? Bitte Claude, dein Dashboard zu öffnen.',
       ],
       [
         'Einreichen',
@@ -1117,7 +1117,7 @@ const it: Copy = {
       ],
       [
         'Rispondi',
-        'Qualche domanda semplice, una alla volta. Aggiungi i documenti quando li hai. Preferisci cliccare? Chiedi a Claude di aprire la tua dashboard.',
+        'Di’ dove abiti e quanto guadagni, e vedi la tua imposta. I tuoi documenti la rendono precisa. Preferisci cliccare? Chiedi a Claude di aprire la tua dashboard.',
       ],
       [
         'Trasmetti',
@@ -1372,7 +1372,7 @@ const es: Copy = {
       ],
       [
         'Responde',
-        'Unas preguntas sencillas, una a una. Añade tus documentos cuando los tengas. ¿Prefieres hacer clic? Pídele a Claude que abra tu panel.',
+        'Di dónde vives y cuánto ganas, y ves tu impuesto. Tus documentos lo hacen exacto. ¿Prefieres hacer clic? Pídele a Claude que abra tu panel.',
       ],
       [
         'Presenta',
@@ -1636,7 +1636,7 @@ const pt: Copy = {
       ],
       [
         'Responde',
-        'Algumas perguntas simples, uma de cada vez. Junta os documentos quando os tiveres. Preferes clicar? Pede ao Claude que abra o teu painel.',
+        'Diz onde vives e quanto ganhas, e vês o teu imposto. Os teus documentos tornam-no exato. Preferes clicar? Pede ao Claude que abra o teu painel.',
       ],
       [
         'Envia',

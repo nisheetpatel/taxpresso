@@ -240,6 +240,9 @@ export const PLAN_KEYS = [
   // docs/design/three-pages.md): estimates for the year still running, as the rough salary.
   'plan.replacement_income',
   'plan.pension_income',
+  // Roughly what someone took out of their pension fund or pillar 3a, until its attestation is in.
+  'plan.capital_pillar2',
+  'plan.capital_pillar3a',
   'plan.net_salary',
   'plan.has_pension_fund',
   'plan.pillar3a_paid',
