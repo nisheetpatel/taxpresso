@@ -40,7 +40,7 @@ const household = (
   ...more,
 });
 const compute = (input: HouseholdInput<SolothurnCantonal>): SoTaxResult =>
-  rules.computeReturn(input) as SoTaxResult;
+  rules.computeReturn(input);
 const lines = (r: TaxResult, tax: 'icc' | 'ifd' = 'icc') =>
   Object.fromEntries((r[tax]?.items ?? []).map((i) => [`${i.code} ${i.person}`, i.amount / 100]));
 

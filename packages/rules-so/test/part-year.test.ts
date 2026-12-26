@@ -8,7 +8,7 @@ import { rules, type SolothurnCantonal, type SoTaxResult } from '../src/index.js
 const chf = (francs: number) => Math.round(francs * 100);
 const amt = (francs: number) => ({ value: chf(francs) });
 const compute = (input: HouseholdInput<SolothurnCantonal>): SoTaxResult =>
-  rules.computeReturn(input) as SoTaxResult;
+  rules.computeReturn(input);
 
 describe('arriving alone on 1 May 2026, Olten', () => {
   const input = (premiums?: number): HouseholdInput<SolothurnCantonal> => ({
@@ -58,7 +58,8 @@ describe('arriving alone on 1 May 2026, Olten', () => {
   });
 
   it('a year from 1 January is a full year', () => {
-    const { period: _, ...whole } = input(4_000);
+    const whole = input(4_000);
+    delete whole.period;
     expect(compute({ ...whole, period: { kind: 'arrival', date: '2026-01-01' } })).toEqual(
       compute(whole),
     );

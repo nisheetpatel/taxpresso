@@ -53,7 +53,7 @@ const household = (
   ...more,
 });
 const compute = (input: HouseholdInput<SolothurnCantonal>): SoTaxResult =>
-  rules.computeReturn(input) as SoTaxResult;
+  rules.computeReturn(input);
 const line = (r: SoTaxResult, code: string, tax: 'icc' | 'ifd' = 'icc') =>
   r[tax]?.items.find((i) => i.code === code)?.amount;
 
@@ -109,7 +109,8 @@ describe('a flat of its own in Olten, 2026', () => {
   });
 
   it('no final figure while the Katasterwert is missing: it decides the federal value too', () => {
-    const { taxValue: _, ...without } = household().home!;
+    const without = { ...household().home! };
+    delete without.taxValue;
     const open = compute({ ...household(), home: without });
     expect(open.complete).toBe(false);
     expect(line(open, 'mietwert', 'ifd')).toBeUndefined();

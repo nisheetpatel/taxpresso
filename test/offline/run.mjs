@@ -3340,6 +3340,98 @@ describe('offline end to end', { timeout: 240_000 }, () => {
     }
   });
 
+  test('a Solothurn return: its questions, its tax and the values to type, offline', async () => {
+    // Another household in its own folder, in its own server process with the same guard: Nora
+    // Beispiel, single, in Olten, Roman Catholic, with the synthetic salary certificate read from its
+    // barcode. The canton (104 %), Olten (108 %) and the parish (18 %) multiply one whole state tax.
+    const soVault = path.join(work, 'Solothurn');
+    const soTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: soVault,
+        TAXPRESSO_UI_LANGUAGE: 'de',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    soTransport.stderr?.on('data', (d) => (stderr += d));
+    const so = new Client({ name: 'taxpresso-offline-test-so', version: '0.0.0' });
+    await so.connect(soTransport);
+    try {
+      const answers = [
+        ['canton', 'SO'],
+        ['civil_status', 'single'],
+        ['children', 0],
+        ['commune', 'Olten'],
+        ['moved', 'no'],
+        ['church:p1', 'catholic'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['residence:p1', 'swiss'],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 800],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await so.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await so.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'SO');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(soVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await so.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await so.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'SO');
+      assert.equal(tax.structuredContent.commune.bfs, 2581);
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      const soIcc = tax.structuredContent.icc;
+      assert.ok(soIcc.total > 0, tax.content[0].text);
+      // No wealth here: each levy is its share of the same whole state tax, to 5 centimes; the
+      // personal tax is a fixed amount.
+      assert.ok(Math.abs(soIcc.cantonal - soIcc.simpleIncome * 1.04) <= 3);
+      assert.ok(Math.abs(soIcc.communal - soIcc.simpleIncome * 1.08) <= 3);
+      assert.ok(Math.abs(soIcc.church - soIcc.simpleIncome * 0.18) <= 3);
+      assert.equal(soIcc.personal, 8000);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(tax.structuredContent.total, soIcc.total + tax.structuredContent.ifd.tax);
+      assert.match(tax.content[0].text, /commune Olten \(Steuerfuss 108 %/);
+
+      const sections = await so.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['EK', 'AB', 'SO'],
+      );
+      const income = await so.callTool({ name: 'get_form_values', arguments: { section: 'EK' } });
+      assert.match(income.content[0].text, /- Unselbständige Erwerbstätigkeit/);
+
+      const check = await so.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      // Every answer is in, the certificate is verified by its barcode and the tax is computed: only
+      // the insurer's certificate of the health premiums is missing.
+      assert.equal(check.structuredContent.fix.length, 1, check.content[0].text);
+      assert.match(check.structuredContent.fix[0].id, /health_premiums/);
+      const pdf = await so.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await so.close();
+    }
+  });
+
   test('a filing kit, the Thônex retirees (2025), to the centime, offline', async () => {
     // test/fixtures/households/fictif-thonex: invented documents (two Swissdec barcodes, an
     // eCH-0196 statement, letters Claude reads), the household's answers, and the tax worked out
