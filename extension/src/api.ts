@@ -393,7 +393,10 @@ export function createApi(
     // The open year's workspace, taken once for the whole request (./years.ts).
     let ws = years.current;
     const asked = req.query.get('lang');
-    const lang: Lang = isUiLanguage(asked) ? asked : ws.config.uiLanguage;
+    // The page's own choice, then the one made at install, then the app's or browser's language.
+    const preferred = ws.config.languageChosen ? null : req.query.get('prefer');
+    const lang: Lang =
+      [asked, preferred].find((l): l is Lang => isUiLanguage(l)) ?? ws.config.uiLanguage;
     const state = () => ({ status: 200, body: dashboardState(ws, lang, req.csrf, years) });
     try {
       // A change made on a page that still shows another year (the user switched in the chat

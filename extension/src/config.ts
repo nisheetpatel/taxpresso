@@ -89,6 +89,8 @@ export interface Config {
   /** User-visible folder holding documents and the ledger (manifest user_config `vault_path`). */
   vaultPath: string;
   uiLanguage: UiLanguage;
+  /** False when no language was chosen at install: the dashboard then follows the app's or browser's. */
+  languageChosen: boolean;
   /** Folder with the built UI: `dashboard/` (localhost page) and `views/` (MCP Apps resources). */
   uiDir: string;
   /**
@@ -115,7 +117,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     const value = env[name]?.trim();
     return value && !value.startsWith('${') ? value : undefined;
   };
-  const language = given('TAXPRESSO_UI_LANGUAGE')?.toLowerCase() ?? 'en';
+  const language = given('TAXPRESSO_UI_LANGUAGE')?.toLowerCase();
   // The bundle lives at <extension>/server/index.mjs and the UI at <extension>/ui.
   const bundledUiDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'ui');
   return {
@@ -123,6 +125,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     taxYear: CURRENT_TAX_YEAR,
     vaultPath: path.resolve(given('TAXPRESSO_VAULT_PATH') ?? defaultVaultPath()),
     uiLanguage: isUiLanguage(language) ? language : 'en',
+    languageChosen: isUiLanguage(language),
     uiDir: path.resolve(given('TAXPRESSO_UI_DIR') ?? bundledUiDir),
   };
 }

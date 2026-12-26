@@ -20,6 +20,21 @@ const req = (
 });
 
 describe('dashboard API', () => {
+  it('opens in the app’s language, unless one was chosen on the page or at install', async () => {
+    const lang = async (query: string, chosen?: 'fr') => {
+      const ws = await makeWorkspace();
+      if (chosen) Object.assign(ws.config, { uiLanguage: chosen, languageChosen: true });
+      const api = createApi(ws);
+      const res = await api(req('GET', '/state', {}, { query: new URLSearchParams(query) }));
+      return (res.body as DashboardState).lang;
+    };
+    expect(await lang('prefer=de')).toBe('de');
+    expect(await lang('prefer=es')).toBe('en');
+    expect(await lang('')).toBe('en');
+    expect(await lang('lang=it&prefer=de')).toBe('it');
+    expect(await lang('prefer=de', 'fr')).toBe('fr');
+  });
+
   it('serves the state in the page language, with the CSRF token', async () => {
     const api = createApi(await makeWorkspace());
     const res = await api(req('GET', '/state'));

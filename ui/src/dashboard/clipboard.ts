@@ -23,7 +23,7 @@ function copySelected(text: string): boolean {
   field.select();
   try {
     // Deprecated, and still the only way left where the clipboard API is refused.
-     
+
     return document.execCommand('copy');
   } catch {
     return false;

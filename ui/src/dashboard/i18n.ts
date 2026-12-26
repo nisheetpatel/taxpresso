@@ -470,6 +470,12 @@ export const messages = {
 } as const;
 
 export type Language = keyof typeof messages;
+
+/** The dashboard's language for a locale of the app or the browser ("fr-CH"), when it speaks it. */
+export function languageOf(locale: unknown): Language | undefined {
+  const code = typeof locale === 'string' ? locale.slice(0, 2).toLowerCase() : '';
+  return code in messages ? (code as Language) : undefined;
+}
 export type MessageKey = keyof (typeof messages)['en'];
 
 export function t(
