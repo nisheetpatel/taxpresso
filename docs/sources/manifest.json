@@ -4099,6 +4099,22 @@
       "notes": "Columns headed 2025. Cites art. 79a LPP for pillar 2 contributions. Only 2025 is published; no 2026 table found."
     },
     {
+      "id": "ti-na-deductions-circolare-7-2024-immobili",
+      "canton": "TI",
+      "doc_type": "deductions",
+      "title": "Circolare n. 7/2024, Deduzione sui proventi della sostanza immobiliare privata",
+      "tax_year": null,
+      "language": "it",
+      "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+      "format": "pdf",
+      "publisher": "Divisione delle contribuzioni, Repubblica e Cantone Ticino",
+      "published": "2024-07-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What a home owner deducts for upkeep, item by item, the flat rate for the canton and for the federal tax, and the costs carried over.",
+      "notes": "25 pages, dated 1 July 2024 on every page, replaces Circolare n. 7/2023. The list of the circulars in force: https://www4.ti.ch/dfe/dc/basi-legali/circolari/circolari-attuale."
+    },
+    {
       "id": "ti-2025-efiling-etax-pf",
       "canton": "TI",
       "doc_type": "efiling_rules",
@@ -4275,6 +4291,22 @@
       "notes": "56 pages, about 43.7 MB (large, under the fetch limit). Contents: deductions from p. 22, deduction comparison p. 50, cantonal income tax table 2025 p. 51, wealth tax table p. 52, federal table p. 53; explains the cantonal coefficient reintroduced from 2024. Failed in the first pass; downloads now with the fetch user agent"
     },
     {
+      "id": "ti-2026-law-lt-640-100",
+      "canton": "TI",
+      "doc_type": "law",
+      "title": "Legge tributaria del 21 giugno 1994 (LT), 640.100, stato 1° gennaio 2026",
+      "tax_year": 2026,
+      "language": "it",
+      "url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+      "format": "pdf",
+      "publisher": "Repubblica e Cantone Ticino, Raccolta delle leggi (CAN)",
+      "published": "2026-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The cantonal tax law with page numbers: rental value (art. 20), upkeep (art. 31), debt interest (art. 32), tax value of property (art. 42), tax at source (art. 104 to 122), communal property tax (art. 291 to 296).",
+      "notes": "91 pages. Same law as the html entry ti-na-law-lt-640-100, which always shows the latest state."
+    },
+    {
       "id": "ti-na-law-lt-640-100",
       "canton": "TI",
       "doc_type": "law",
@@ -4321,6 +4353,22 @@
       "priority": "core",
       "why_needed": "Lists the 2025 legal changes that affect individuals",
       "notes": "Covers electronic first extension request, life annuities, cross-border telework at source. No deduction changes reported."
+    },
+    {
+      "id": "ti-2026-source-tariff-ascii",
+      "canton": "TI",
+      "doc_type": "source_tax",
+      "title": "Tabelle dell'imposta alla fonte 2026 del Cantone Ticino, file per programmi salariali (tar26ti)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-02",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Yearly model, no church tax (N only). Also has the codes R, S, T, U, V of the agreement with Italy."
     },
     {
       "id": "ti-2026-source-tax-directive",

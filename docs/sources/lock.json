@@ -6563,5 +6563,35 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T06:03:35.262Z",
     "status": "ok"
+  },
+  "ti-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+    "file": "ti/files/ti-2026-source-tariff-ascii.zip",
+    "bytes": 424986,
+    "sha256": "57da4b90c6b67d39d4b22a83f4fac1bf0abf554b50dd91f7638ea0a3ed774b36",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:05:39.096Z",
+    "status": "ok"
+  },
+  "ti-2026-law-lt-640-100": {
+    "url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+    "final_url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+    "file": "ti/files/ti-2026-law-lt-640-100.pdf",
+    "bytes": 714503,
+    "sha256": "02ca3a675a9a51f122031ebb57b7f8011c8563e10562f0163747a60b24c72a77",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:05:41.278Z",
+    "status": "ok"
+  },
+  "ti-na-deductions-circolare-7-2024-immobili": {
+    "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+    "final_url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+    "file": "ti/files/ti-na-deductions-circolare-7-2024-immobili.pdf",
+    "bytes": 1278377,
+    "sha256": "e7779643cca6c82511bc104e646522ebe40464b1f726ceacb986c8970c0cc10d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:05:41.284Z",
+    "status": "ok"
   }
 }
