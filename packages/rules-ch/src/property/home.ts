@@ -106,9 +106,10 @@ export interface OwnHomeLaw {
   /**
    * The share of the letter's rental value that both taxes take for a home lived in all year, in
    * basis points (St. Gallen: 30 % less; Ticino: 90 % of an income value). `of`: what the share is
-   * taken of, which isn't the rental value of the last return. Absent: all of it.
+   * taken of, which isn't the rental value of the last return. `federal`: the federal tax's own
+   * share, where it differs (Thurgau: 20 % less instead of 40 %). Absent: all of it.
    */
-  rentalShare?: Cited<number> & { of: Words };
+  rentalShare?: Cited<number> & { of: Words; federal?: Cited<number> };
   /**
    * The share of the letter's value the wealth tax takes for a home its owners live in, in basis
    * points (Lucerne: 75 %). Absent: all of it.
@@ -365,7 +366,8 @@ function rentalLine(
   const letter = roundFranc(tr.a(a));
   const federal = law.federalValue && tax === 'ifd';
   if (law.rentalShare) {
-    const bp = tr.p(law.rentalShare);
+    const share = (tax === 'ifd' && law.rentalShare.federal) || law.rentalShare;
+    const bp = tr.p(share);
     const v = roundFranc(letter * bp, 10_000);
     return tr.line(v, LABEL.rental(law), {
       en: `${percent(bp, 'en')} of ${law.rentalShare.of.en}, ${chf(letter)}, as you live there all year: ${chf(v)}.`,

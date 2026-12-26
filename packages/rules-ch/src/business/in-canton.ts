@@ -73,6 +73,11 @@ export interface SelfEmploymentLaw<Code extends string = string> {
    * measured on (St. Gallen). Absent: they don't say so, and the result says that they don't.
    */
   lossesLower3a?: string;
+  /**
+   * Where a canton's documents show that they don't lower it (Thurgau's worked example): nothing is
+   * open then.
+   */
+  lossesKeep3a?: string;
   /** What the result says of any business in this canton. */
   notes?: readonly Words[];
   /** Said when losses of earlier years count, where the documents leave something open. */
@@ -606,7 +611,7 @@ function businessSaid<C>(input: HouseholdInput<C>, law: SelfEmploymentLaw, nothi
       if (law.lossesOpen) unverified.push(law.lossesOpen);
       const fund =
         p.hasPensionFund ?? p.employments?.some((e) => (e.pensionFund?.value ?? 0) > 0) ?? false;
-      if (!law.lossesLower3a && !fund && (p.pillar3a?.value ?? 0) > 0) {
+      if (!law.lossesLower3a && !law.lossesKeep3a && !fund && (p.pillar3a?.value ?? 0) > 0) {
         unverified.push(BUSINESS_SAID.losses3a);
       }
     }

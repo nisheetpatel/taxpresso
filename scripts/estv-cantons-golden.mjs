@@ -71,6 +71,19 @@ const CANTONS = {
       marriedOneCatholic: [2, [], 2, 5],
     },
   },
+  tg: {
+    id: 20,
+    capital: 4566,
+    name: 'Frauenfeld',
+    years: [2026],
+    // Half the church tax when one of a couple belongs to the church, and half to each church when
+    // they belong to two; the tax credit for children comes off the church tax too, or not.
+    households: {
+      marriedMixed: [2, [], 1, 2],
+      marriedOneReformed: [2, [], 1, 5],
+      married2Reformed: [2, [5, 9], 1],
+    },
+  },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),

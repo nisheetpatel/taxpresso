@@ -1,0 +1,24 @@
+{
+  "name": "@taxpresso/rules-tg",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic Thurgau cantonal, communal and church income and wealth tax (Staats-, Gemeinde- und Kirchensteuer), and the federal tax the tax office derives from the same return, every constant cited (SPEC.md section 7). Wired into the extension as a preview (docs/design/cantons.md).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@taxpresso/rules-ge": "workspace:*",
+    "@taxpresso/rules-sg": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@taxpresso/ledger": "workspace:*",
+    "@taxpresso/rules-ch": "workspace:*"
+  }
+}
