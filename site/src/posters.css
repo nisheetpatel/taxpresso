@@ -982,16 +982,16 @@ article > .guides-hero h1 {
   color: var(--paper);
 }
 
-/* The guide for newcomers first, across the page. */
-.guide-list:not(.ref-list) li:first-child {
+/* The two guides for every canton first, across the page. */
+.guide-list:not(.ref-list) li:nth-child(-n + 2) {
   grid-column: 1 / -1;
 }
 
-.guide-list:not(.ref-list) li:first-child h2 {
+.guide-list:not(.ref-list) li:nth-child(-n + 2) h2 {
   font-size: clamp(1.9rem, 4.4vw, 4.2rem);
 }
 
-.guide-list:not(.ref-list) li:first-child p {
+.guide-list:not(.ref-list) li:nth-child(-n + 2) p {
   max-width: 34em;
   font-size: 19px;
 }
