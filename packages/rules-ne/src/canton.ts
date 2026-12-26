@@ -16,12 +16,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { NeInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { neKeys } from './keys.js';
 import { NE_TAX_YEARS, neParamsFor, type NeTaxYear } from './params.js';
+import { NE_PART_YEAR } from './part-year.js';
 import type { ChildInput, MovableOwner, NeEngineInput, NeTaxResult, PersonInput } from './types.js';
 
 /** What only Neuchâtel asks for. */
@@ -148,7 +150,9 @@ export const rules: CantonRules<NeuchatelCantonal, NeTaxResult> = {
   canton: 'NE',
   taxYears: NE_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(neuchatelInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, NE_PART_YEAR, (h, run) => computeReturn(neuchatelInput(h), run)),
+  partYear: NE_PART_YEAR,
   keys: (taxYear) => {
     neParamsFor(taxYear);
     return neKeys(taxYear);

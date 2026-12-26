@@ -23,6 +23,7 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
     // Half-time: under 6 months at a higher rate, the flat work costs are refused (rules-ti).
     TI: { childrenMinor: each(true), workRate: kids ? { p1: 40, p2: 40 } : { p1: 40 } },
     FR: { children: each({ age: 'child', under14: true }) },
+    NE: { children: each({ band: 'under4' }) },
     BS: {
       childrenMinor: each(true),
       workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },

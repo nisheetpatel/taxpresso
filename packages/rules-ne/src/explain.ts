@@ -138,6 +138,25 @@ export const NOTE = {
     de: 'Fahrten und Mittagessen gelten für ein volles Jahr mit 230 Arbeitstagen; sind weniger Tage angegeben, werden die Jahresbeträge anteilmässig gekürzt.',
     it: 'Tragitto e pranzo valgono per un anno intero di 230 giorni di lavoro; se sono indicati meno giorni, gli importi annui sono ridotti in proporzione.',
   },
+  // Part of a year (ne-2026-guide-depart-deces-pp p. 2, 5 and 6).
+  partYearKept: {
+    en: 'In Neuchâtel two limits stay a full year’s, as the canton’s own example shows: the minimum and the maximum of the flat professional costs, and the maximum for insurance premiums and savings interest.',
+    fr: `A Neuchâtel, deux limites restent celles d’une année entière, comme le montre l’exemple du canton${NB}: le minimum et le maximum du forfait pour frais professionnels, et le maximum pour les primes d’assurances et les intérêts d’épargne.`,
+    de: 'In Neuenburg bleiben zwei Grenzen die eines ganzen Jahres, wie das Beispiel des Kantons zeigt: Minimum und Maximum der Berufskostenpauschale und das Maximum für Versicherungsprämien und Sparzinsen.',
+    it: 'A Neuchâtel due limiti restano quelli di un anno intero, come mostra l’esempio del Cantone: il minimo e il massimo del forfait per le spese professionali e il massimo per i premi assicurativi e gli interessi di risparmio.',
+  },
+  departurePaper: {
+    en: 'The return for the year you leave can’t be made in Clic&Tax or sent through the canton’s Guichet unique: fill in the paper return and post it.',
+    fr: `La déclaration de l’année du départ ne peut être ni remplie dans Clic&Tax ni envoyée par le Guichet unique${NB}: remplissez la déclaration sur papier et envoyez-la par la poste.`,
+    de: 'Die Steuererklärung für das Jahr des Wegzugs kannst du weder in Clic&Tax ausfüllen noch über den Guichet unique des Kantons senden: Füll sie auf Papier aus und schick sie per Post.',
+    it: 'La dichiarazione dell’anno della partenza non si può compilare in Clic&Tax né inviare tramite il Guichet unique del Cantone: compila quella cartacea e spediscila per posta.',
+  },
+  departureAges: {
+    en: 'The child deduction goes by each child’s age on the day you leave, not on 31 December. If a child turns 4 or 14 between the two, give their age on the day you leave.',
+    fr: `La déduction pour enfant dépend de l’âge de chaque enfant le jour de votre départ, pas au 31 décembre. Si un enfant fête ses 4 ou 14 ans entre les deux, indiquez son âge le jour du départ.`,
+    de: 'Der Kinderabzug richtet sich nach dem Alter jedes Kindes am Tag deines Wegzugs, nicht am 31. Dezember. Wird ein Kind dazwischen 4 oder 14, gib sein Alter am Tag des Wegzugs an.',
+    it: 'La deduzione per i figli dipende dall’età di ogni figlio il giorno della tua partenza, non il 31 dicembre. Se un figlio compie 4 o 14 anni nel frattempo, indica la sua età il giorno della partenza.',
+  },
   daysCapped: {
     en: 'Travel to work counts at most 230 working days a year.',
     fr: `Les trajets comptent au plus 230 jours de travail par an.`,

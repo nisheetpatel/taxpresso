@@ -341,22 +341,41 @@ questions:
           fr: 'Oui, je suis arrivé(e) de l’étranger'
           de: 'Ja, ich bin aus dem Ausland zugezogen'
           it: 'Sì, sono arrivato o arrivata dall’estero'
-        notSupported:
-          en: 'Arriving from abroad during the year (you were taxed here for part of it only)'
-          fr: 'Une arrivée de l’étranger en cours d’année (vous n’étiez imposé ici qu’une partie de l’année)'
-          de: 'Ein Zuzug aus dem Ausland während des Jahres (du warst nur einen Teil des Jahres hier steuerpflichtig)'
-          it: 'Un arrivo dall’estero nel corso dell’anno (qui hai pagato le imposte solo per una parte dell’anno)'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
       - value: leaving_switzerland
         label:
           en: 'I left, or I’m leaving, Switzerland'
           fr: 'J’ai quitté ou je quitte la Suisse'
           de: 'Ich habe die Schweiz verlassen oder verlasse sie'
           it: 'Ho lasciato o sto per lasciare la Svizzera'
-        notSupported:
-          en: 'Leaving Switzerland during the year (you were taxed here for part of it only)'
-          fr: 'Un départ de Suisse en cours d’année (vous n’étiez imposé ici qu’une partie de l’année)'
-          de: 'Ein Wegzug aus der Schweiz während des Jahres (du warst nur einen Teil des Jahres hier steuerpflichtig)'
-          it: 'Una partenza dalla Svizzera nel corso dell’anno (qui hai pagato le imposte solo per una parte dell’anno)'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day (guide p. 10; the year's part, ne-2026-guide-depart-deces-pp p. 2).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=10'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 10: arriving from abroad'
+        fr: 'Instructions générales 2025, p. 10 : arrivée de l’étranger'
+        de: 'Wegleitung Neuenburg 2025, S. 10: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 10: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I759_InstructionsGeneralesIntermediaires_PP.pdf#page=2'
+      label:
+        en: 'Neuchâtel guide for departures 2026, p. 2: leaving for abroad'
+        fr: 'Instructions générales en cas de départ 2026, p. 2 : départ à l’étranger'
+        de: 'Wegleitung Neuenburg bei Wegzug 2026, S. 2: Wegzug ins Ausland, auf Französisch'
+        it: 'Guida di Neuchâtel per la partenza 2026, p. 2: partenza per l’estero'
 
   # ne-2025-guide-instructions-generales-pp p. 16 to 20 (1.11 to 1.42, 2.1 to 2.5).
   - use: income_sources

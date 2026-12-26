@@ -689,6 +689,13 @@ export function computeReturn(input: NeEngineInput, run?: PartYearRun<NeTaxResul
   }
   const hh = input.household ?? {};
   if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
+  else {
+    notes.add(notes.assumptions, NOTE.partYearKept);
+    if (run.py.kind === 'departure') {
+      notes.add(notes.assumptions, NOTE.departurePaper);
+      if (input.children?.length) notes.add(notes.assumptions, NOTE.departureAges);
+    }
+  }
   notes.add(notes.assumptions, NOTE.churchVoluntary);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
   notes.add(notes.notCounted, NOTE.dependents);
