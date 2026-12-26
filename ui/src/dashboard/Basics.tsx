@@ -23,6 +23,8 @@ export type Write =
 
 export interface BasicsActions {
   write: (writes: Write[]) => void;
+  /** "Yes, all still right": every suggestion, those an answer brings up included. */
+  confirmAll: () => void;
   close: () => void;
 }
 
@@ -91,6 +93,30 @@ export function filingWrite(q: GroupQuestion, choice: 'single' | 'couple'): Writ
   };
 }
 
+/** What a list shows as chosen: the answer, or the suggestion waiting for a yes. */
+const chosen = (q: GroupQuestion): string =>
+  [q.value, q.suggested].find((v): v is string => typeof v === 'string') ?? '';
+
+/**
+ * One yes for every suggestion: an answer can bring up the next one (the canton its commune, the
+ * couple the partner's), so it goes on until none waits. `run` saves and gives the page's new state.
+ */
+export async function confirmEvery(
+  basics: GroupQuestion[],
+  run: (writes: Write[]) => Promise<State>,
+): Promise<State | undefined> {
+  const done = new Set<string>();
+  let state: State | undefined;
+  for (;;) {
+    const waiting = confirmAll(state ? state.groups.basics : basics).filter(
+      (w) => 'answer' in w && !done.has(w.answer.id),
+    );
+    if (!waiting.length) return state;
+    for (const w of waiting) if ('answer' in w) done.add(w.answer.id);
+    state = await run(waiting);
+  }
+}
+
 /** Every suggestion from last year still waiting in the card, answered as it is. */
 export function confirmAll(basics: GroupQuestion[]): Write[] {
   return basics
@@ -157,12 +183,7 @@ export function BasicsCard({
       {pending.length ? (
         <div class="note-card" role="note">
           <p>{pg(lang, 'basics.lastYear')}</p>
-          <button
-            type="button"
-            class="ghost"
-            disabled={busy}
-            onClick={() => actions.write(pending)}
-          >
+          <button type="button" class="ghost" disabled={busy} onClick={actions.confirmAll}>
             {pg(lang, 'basics.allRight')}
           </button>
         </div>
@@ -181,7 +202,7 @@ export function BasicsCard({
               <select
                 id="b-canton"
                 class="select"
-                value={typeof canton.value === 'string' ? canton.value : ''}
+                value={chosen(canton)}
                 aria-describedby="b-where-hint"
                 onChange={(e) => answer(canton, (e.target as HTMLSelectElement).value)}
               >
@@ -202,7 +223,7 @@ export function BasicsCard({
                   <select
                     id="b-commune"
                     class="select"
-                    value={typeof commune.value === 'string' ? commune.value : ''}
+                    value={chosen(commune)}
                     onChange={(e) => answer(commune, (e.target as HTMLSelectElement).value)}
                   >
                     <option value="" disabled>

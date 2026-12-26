@@ -6,7 +6,7 @@ import { wordmark } from '../shared/logo';
 import type { ComponentChildren, JSX } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, embedded } from './api';
-import { BasicsCard, type Write } from './Basics';
+import { BasicsCard, confirmEvery, type Write } from './Basics';
 import { FilePage } from './File';
 import { t, type Language } from './i18n';
 import { tj } from './i18n-journey';
@@ -207,6 +207,11 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
         busy={busy !== ''}
         actions={{
           write: (writes) => void act(() => runWrites(writes, L)),
+          confirmAll: () =>
+            void act(
+              async () =>
+                (await confirmEvery(pages.groups.basics, (w) => runWrites(w, L))) ?? api.state(L),
+            ),
           close: () => {
             setBasics(false);
             window.scrollTo?.({ top: 0 });

@@ -6,7 +6,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setTransport } from './api';
 import { AskOne } from './Ask';
 import { Assessment } from './Assessment';
-import { BasicsCard, confirmAll, filingWrite, incomeWrites, type Write } from './Basics';
+import {
+  BasicsCard,
+  confirmAll,
+  confirmEvery,
+  filingWrite,
+  incomeWrites,
+  type Write,
+} from './Basics';
 import { CheckItem } from './Checks';
 import { CopyPanel } from './CopyPanel';
 import { ValueCheck, ValueRow } from './DocumentCards';
@@ -527,7 +534,11 @@ describe('the basics card', () => {
         pages: pagesOf(state),
         lang: 'en',
         busy: false,
-        actions: { write: (w) => void writes.push(w), close: () => undefined },
+        actions: {
+          write: (w) => void writes.push(w),
+          confirmAll: () => void writes.push(confirmAll(pagesOf(state).groups.basics)),
+          close: () => undefined,
+        },
       }),
     );
     return { tree, writes };
@@ -539,6 +550,30 @@ describe('the basics card', () => {
     )[0];
     return group ? ofType([group], 'button') : [];
   };
+
+  it('one yes keeps going while an answer brings up the next suggestion', async () => {
+    const canton = q('canton', { answered: false, suggested: 'GE' });
+    const commune = q('commune', { answered: false, suggested: 'Lancy' });
+    const after = (basics: GroupQuestion[]): State => {
+      const s = household();
+      return { ...s, groups: { ...s.groups, basics } };
+    };
+    const runs: Write[][] = [];
+    const last = await confirmEvery([canton], (writes) => {
+      runs.push(writes);
+      // The commune is asked only once the canton is known; it stays suggested to the end here, as
+      // when the server refuses it: it is never sent twice.
+      return Promise.resolve(after([{ ...canton, answered: true, value: 'GE' }, commune]));
+    });
+    expect(runs).toEqual([
+      [{ answer: { id: 'canton', value: 'GE' } }],
+      [{ answer: { id: 'commune', value: 'Lancy' } }],
+    ]);
+    expect(last?.groups.basics).toHaveLength(2);
+    expect(await confirmEvery([], () => Promise.reject(new Error('nothing to send')))).toBe(
+      undefined,
+    );
+  });
 
   it('answers with each tap: who is filing, the children, the permit', () => {
     const { tree, writes } = card(household());
