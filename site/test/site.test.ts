@@ -301,9 +301,9 @@ describe('landing page', () => {
       const html = render(lang);
       const h1 = /<h1>(.*?)<\/h1>/s.exec(html)?.[1] ?? '';
       expect(h1.replace(/&amp;/g, '&'), lang).toBe(copy[lang].tagline);
-      expect(html, lang).toContain('<div class="saucer tp-play" aria-hidden="true">');
+      expect(html.split('class="p-cup"').length - 1, lang).toBe(1);
       // Only the hero cup plays: the logo in the bar stays still on the home page.
-      expect(html.split('tp-play').length - 1, lang).toBe(1);
+      expect(html, lang).not.toContain('tp-play');
     }
   });
 
