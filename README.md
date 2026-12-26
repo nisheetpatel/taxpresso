@@ -1,6 +1,6 @@
 # Taxpresso
 
-**Your Swiss tax return, done over an espresso.** In Claude or ChatGPT, on your own computer. Free and open source.
+**Your Swiss tax return, done over an espresso.** With Claude or ChatGPT, on your own computer, in fifteen cantons. Free and open source.
 
 [Get started](https://www.taxpresso.ch/en/start/) · [Try it without installing anything](https://www.taxpresso.ch/en/demo/) · [taxpresso.ch](https://www.taxpresso.ch/en/)
 
