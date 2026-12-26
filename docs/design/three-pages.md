@@ -57,11 +57,12 @@ All screens are one column, designed at the panel's width beside the chat (about
 - **Costs you can deduct**, "Tap what applies": one row per deduction question that applies (getting to work, meals away from home, childcare, donations, medical costs, loan interest, alimony paid). A tap answers the question and opens its follow-up questions in place; where the amount comes from a document, the row says "Add the receipts" and the document joins Make it exact.
 - Rules and the saving's assumptions stay behind "How it works".
 - Every plan runs on one household (`Workspace.planHousehold`, 26 November 2026): the planning inputs, with this year's documents on top where they exist, as in the tax itself. The pillar 3a card takes the salary from the salary certificate and what was paid from the year's 3a attestations (shown as a fact, "from your documents", not typed), so the card, the total in the strip and `list_optimizations` always agree; a 3a that is full shows no saving.
-- For a year that is over: one line, "Plans before 31 December are for {current year}", with the year switch.
+- For a year that is over: one line, "Plans before 31 December are for {current year}", with the year switch. From 2025 on, whoever may have paid less than their maximum into pillar 3a also reads that it isn't lost, and until when it can be made up (OPP 3 art. 7a).
 
 **File** (A6).
 - Before the documents are in: one line ("Filing opens when your documents are in. Most arrive in January and February.") and what is still missing.
 - Once in, three steps: 1. **Check** (the final check's items, one at a time), 2. **Fill in your declaration**: "Fill in with Claude" or "Copy values" (the copy panel, unchanged inside), 3. **Send it yourself** ("You press Transmettre. Taxpresso never sends anything."), with the official PDF check here for Geneva. The assessment check appears here once an assessment is in.
+- Once nothing is left for the user to fix (the final check is ready, or waits only for amounts the canton hasn't published yet), **a receipt** (26 December 2026): canton, tax year, one tax return, how many documents, fee CHF 0.00. It never holds a figure of the return. "Copy the picture" draws it on the computer; nothing is sent.
 
 **Gone from the main path**: the stage accordions, the "Next" card, the rows of answer chips (answers are edited through "Change" and the chips that set them), the activity card (menu), sources and codes (behind "Why?").
 

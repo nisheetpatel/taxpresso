@@ -13,6 +13,8 @@ const messages = {
       '{year} is over. What you pay now into pillar 3a or a pension fund counts for {plans}.',
     paid: 'Paid into pillar 3a in {year}: {amount}.',
     paidOf: 'Paid into pillar 3a in {year}, {who}: {amount}.',
+    missed:
+      'Paid less than you could into pillar 3a in {year}? It isn’t lost: you can make it up until {until}. First pay in the full amount of the year you’re in (OPP 3, art. 7a).',
   },
   fr: {
     label: 'Année fiscale',
@@ -22,6 +24,7 @@ const messages = {
       'L’année {year} est terminée. Ce que vous versez maintenant au 3e pilier A ou à la caisse de pension compte pour {plans}.',
     paid: `Versé au 3e pilier A en {year}${NB}: {amount}.`,
     paidOf: `Versé au 3e pilier A en {year}, {who}${NB}: {amount}.`,
+    missed: `Vous avez versé moins que possible au 3e pilier A en {year}${NB}? Ce n’est pas perdu${NB}: vous pouvez le rattraper jusqu’en {until}. Versez d’abord le maximum de l’année en cours (OPP 3, art. 7a).`,
   },
   de: {
     label: 'Steuerjahr',
@@ -31,6 +34,8 @@ const messages = {
       '{year} ist vorbei. Was du jetzt in die Säule 3a oder die Pensionskasse einzahlst, zählt für {plans}.',
     paid: '{year} in die Säule 3a eingezahlt: {amount}.',
     paidOf: '{year} in die Säule 3a eingezahlt, {who}: {amount}.',
+    missed:
+      'Im Jahr {year} weniger in die Säule 3a eingezahlt als möglich? Das ist nicht verloren: Du kannst es bis {until} nachholen. Zahle zuerst das Maximum des laufenden Jahres ein (BVV 3, Art. 7a).',
   },
   it: {
     label: 'Anno fiscale',
@@ -40,6 +45,8 @@ const messages = {
       'Il {year} è finito. Quello che versi ora nel pilastro 3a o nella cassa pensione conta per il {plans}.',
     paid: 'Versato nel pilastro 3a nel {year}: {amount}.',
     paidOf: 'Versato nel pilastro 3a nel {year}, {who}: {amount}.',
+    missed:
+      'Nel {year} hai versato nel pilastro 3a meno del possibile? Non è perso: puoi recuperarlo fino al {until}. Versa prima il massimo dell’anno in corso (OPP 3, art. 7a).',
   },
 } as const;
 

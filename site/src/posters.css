@@ -281,6 +281,14 @@
   gap: 14px;
 }
 
+.posters section > div > .p-try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  max-width: none;
+  margin: 40px 0 0;
+}
+
 .p-legend svg {
   width: 52px;
 }

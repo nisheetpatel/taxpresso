@@ -12,6 +12,7 @@ import { messages as holdings } from './i18n-holdings';
 import { messages as journey } from './i18n-journey';
 import { messages as pages } from './i18n-pages';
 import { messages as planning } from './i18n-planning';
+import { messages as receipt } from './i18n-receipt';
 import { messages as reconcile } from './i18n-reconcile';
 import { messages as review } from './i18n-review';
 import { text as lastYear } from './LastYear';
@@ -27,6 +28,7 @@ const TABLES: Record<string, Table> = {
   journey,
   pages,
   planning,
+  receipt,
   reconcile,
   review,
   estimate,

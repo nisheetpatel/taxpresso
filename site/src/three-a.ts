@@ -55,6 +55,8 @@ export interface ThreeACopy {
   /** The link to the page, in the top bar and on the home page's strip. */
   nav: string;
   strip: string;
+  /** The same link once the year is over (film.js, by the date). */
+  stripAfter: string;
   title: string;
   form: {
     salary: string;
@@ -109,6 +111,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Type your salary and see what a pillar 3a payment saves you in tax, in twelve Swiss cantons. It runs in your browser and sends nothing. Then: missed years, where to open one, and why not from an agent.',
     nav: 'Pillar 3a',
     strip: 'Pillar 3a closes on 31 December. What would it save you?',
+    stripAfter: 'Missed pillar 3a in 2026? It’s not lost.',
     title: 'What does pillar 3a save you?',
     form: {
       salary: 'Your gross salary, per year',
@@ -194,6 +197,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Indiquez votre salaire et voyez l’impôt qu’un versement au 3e pilier A vous fait économiser, dans douze cantons. Tout se calcule dans votre navigateur, rien n’est envoyé. Et aussi : les années manquées, où l’ouvrir, et pourquoi pas chez un agent.',
     nav: 'Pilier 3a',
     strip: `Le 3e pilier A ferme le 31 décembre. Et vous, combien d’impôt en moins${NB}?`,
+    stripAfter: `Pilier 3a manqué en 2026${NB}? Il n’est pas perdu.`,
     title: `Combien d’impôt en moins avec le pilier 3a${NB}?`,
     form: {
       salary: 'Votre salaire brut par an',
@@ -279,6 +283,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Gib deinen Lohn ein und sieh, wie viel Steuern dir eine Einzahlung in die Säule 3a spart, in zwölf Kantonen. Alles rechnet in deinem Browser, nichts wird verschickt. Dazu: verpasste Jahre, wo eröffnen, und warum nicht beim Vertreter.',
     nav: 'Säule 3a',
     strip: 'Die Säule 3a schliesst am 31. Dezember. Was spart sie dir?',
+    stripAfter: 'Säule 3a 2026 verpasst? Sie ist nicht verloren.',
     title: 'Was spart dir die Säule 3a?',
     form: {
       salary: 'Dein Bruttolohn pro Jahr',
@@ -365,6 +370,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Scrivi il tuo salario e guarda quante imposte ti fa risparmiare un versamento nel pilastro 3a, in dodici cantoni. Tutto si calcola nel tuo browser, niente viene inviato. E poi: anni mancati, dove aprirlo e perché non da un agente.',
     nav: 'Pilastro 3a',
     strip: 'Il pilastro 3a chiude il 31 dicembre. Quanto ti farebbe risparmiare?',
+    stripAfter: 'Pilastro 3a mancato nel 2026? Non è perso.',
     title: 'Quanto ti fa risparmiare il pilastro 3a?',
     form: {
       salary: 'Il tuo salario lordo annuo',
@@ -451,6 +457,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Escribe tu salario y mira cuántos impuestos te ahorra una aportación al pilar 3a, en doce cantones suizos. Todo se calcula en tu navegador y no se envía nada. Además: años perdidos, dónde abrirlo y por qué no con un agente.',
     nav: 'Pilar 3a',
     strip: 'El pilar 3a cierra el 31 de diciembre. ¿Cuánto te ahorraría?',
+    stripAfter: '¿Se te pasó el pilar 3a en 2026? No está perdido.',
     title: '¿Cuánto te ahorra el pilar 3a?',
     form: {
       salary: 'Tu salario bruto anual',
@@ -537,6 +544,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
       'Escreve o teu salário e vê quantos impostos te poupa uma contribuição para o pilar 3a, em doze cantões suíços. Tudo é calculado no teu navegador e nada é enviado. E ainda: anos perdidos, onde abrir e porque não com um agente.',
     nav: 'Pilar 3a',
     strip: 'O pilar 3a fecha a 31 de dezembro. Quanto te pouparia?',
+    stripAfter: 'Falhaste o pilar 3a em 2026? Não está perdido.',
     title: 'Quanto te poupa o pilar 3a?',
     form: {
       salary: 'O teu salário bruto anual',

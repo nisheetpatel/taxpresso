@@ -9,6 +9,7 @@ import { FinalCheckStep } from './FinalCheck';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import type { PageProps } from './page-props';
 import type { GroupQuestion, PagesFields } from './state-adapter';
+import { Receipt } from './Receipt';
 import { Reconcile } from './Reconcile';
 import { TaxStrip } from './TaxCard';
 import type { State } from './types';
@@ -173,6 +174,7 @@ export function FilePage(p: PageProps): JSX.Element {
           />
         </Step>
       </ol>
+      <Receipt state={state} lang={lang} embedded={p.embedded} />
       <Assessment state={state} lang={lang} />
     </>
   );

@@ -19,6 +19,7 @@ import { CopyPanel } from './CopyPanel';
 import { ValueCheck, ValueRow } from './DocumentCards';
 import { Estimate, type EstimateView } from './Estimate';
 import { FilePage, stillToDo } from './File';
+import { ReceiptActions, receiptLines } from './Receipt';
 import { FinalCheckItems, FinalCheckStep } from './FinalCheck';
 import { Holdings } from './Holdings';
 import { LastYear } from './LastYear';
@@ -48,6 +49,7 @@ import { chipsOf, MakeItExact, Special, YourTax } from './YourTax';
 
 /** Kept as they are, with their props: they hold their own state, or are covered elsewhere. */
 const OPAQUE = new Set<unknown>([
+  ReceiptActions,
   AskOne,
   AmountInput,
   AskClaude,
@@ -1327,6 +1329,33 @@ describe('only what applies', () => {
     expect(all(tree, (e) => e.props.class?.toString().includes('save-card') ?? false)).toHaveLength(
       0,
     );
+    expect(textOf(tree)).not.toContain('isn’t lost');
+  });
+
+  it('Pay less says that a pillar 3a year paid in part, or not at all, is not lost', () => {
+    const missed = (open: ('p1' | 'p2')[]) =>
+      plain(
+        textOf(
+          expand(
+            PayLess(
+              props(
+                household({
+                  yearOver: {
+                    year: 2026,
+                    plansIn: 2027,
+                    paidInYear: 'x',
+                    catchUp: { sources: ['x'], open, until: 2036 },
+                  },
+                  plan: null,
+                  planning: null,
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
+    expect(missed(['p1'])).toContain("It isn't lost: you can make it up until 2036");
+    expect(missed(['p1'])).toContain('OPP 3, art. 7a');
   });
 
   it('Pay less, from 1 January, says what was paid and what a payment made now counts for', () => {
@@ -1497,6 +1526,35 @@ describe('File', () => {
     expect(
       heading(household({ journey: docsIn, finalCheck: { ...check, verdict: 'ready', fix: [] } })),
     ).toEqual({ h1: 'Ready to file', lead: 'Three steps.' });
+  });
+
+  it('gives a receipt once there is nothing to fix, without any figure of the return', () => {
+    const docsIn = { ...household().journey, documentsIn: true };
+    const receipt = (s: State) =>
+      all(expand(FilePage(props(s))), (e) => e.props.class === 'receipt');
+    expect(receipt(household({ journey: docsIn, finalCheck: check }))).toHaveLength(0);
+    const ready = household({
+      journey: docsIn,
+      finalCheck: { ...check, verdict: 'ready', fix: [] },
+    });
+    const paper = receipt(ready);
+    expect(paper).toHaveLength(1);
+    const text = plain(textOf(paper));
+    expect(text).toContain('Tax year 2026');
+    expect(text).toContain('1 tax returnready');
+    // The one amount on it is what Taxpresso costs.
+    expect(text.match(/CHF|\d+['’.,]\d+/g)).toEqual(['CHF', '0.00']);
+    // All that is left is an amount the canton hasn't published: the user's own part is done.
+    const rule = { id: 'r', kind: 'estimate_rule', title: 'x', detail: 'x', sources: [] } as const;
+    const waiting = receipt(household({ journey: docsIn, finalCheck: { ...check, fix: [rule] } }));
+    expect(textOf(waiting)).toContain('1 tax returnalmost ready');
+    expect(textOf(waiting)).toContain('Your part is done.');
+    // The picture says the same as the page, in every language.
+    for (const lang of ['en', 'fr', 'de', 'it'] as const) {
+      const lines = receiptLines(ready, lang);
+      expect(lines.fee[1]).toBe('CHF 0.00');
+      expect(lines.rows).toHaveLength(ready.documents.length ? 2 : 1);
+    }
   });
 
   it('before the documents are in, gives the real reason filing waits', () => {

@@ -1,6 +1,7 @@
 // The pillar 3a page (/en/3a/): the calculator, the same salary in twelve cantons, what we would do
 // ourselves, and the questions people ask. The page is complete without its script, for one example
 // (three-a-example.ts); with it, site/calc/main.ts redraws the cup and the cantons as you type.
+import { CALENDAR, calendarPath } from './calendar.ts';
 import { CANTONS } from './cantons.ts';
 import { copy, type Lang, LANGS, startPath } from './content.ts';
 import { chf, grouped } from '../calc/francs.ts';
@@ -115,7 +116,7 @@ ${header(lang, threeAPath, true, 'pistachio')}
 </form>
 <div class="c-result">
 <p class="c-answer" aria-live="polite"><strong id="c-saving">${chf(example.saving)}</strong> <b>${esc(t.youSave)}</b> <span id="c-said">${esc(t.ifYouPay.replace('{room}', chf(EXAMPLE.room)))}</span></p>
-<p class="c-buttons"><button class="p-btn" type="button" id="c-share">${esc(t.share)}</button><button class="c-quiet" type="button" id="c-picture">${esc(t.picture)}</button></p>
+<p class="c-buttons"><button class="p-btn" type="button" id="c-share">${esc(t.share)}</button><button class="c-quiet" type="button" id="c-picture">${esc(t.picture)}</button><a class="c-quiet" href="${calendarPath(here.path)}">${esc(CALENDAR[lang].link)}</a></p>
 ${mug(example.saving / example.tax, esc(t.columns[1]), chf(example.tax - example.saving))}
 </div>
 </section>

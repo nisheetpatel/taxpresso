@@ -93,3 +93,8 @@ for (const film of document.querySelectorAll('.film')) {
   });
   film.taxpresso = { seek: (s) => ((now = s), show()) };
 }
+
+// The strip above the title names the year's last day for pillar 3a: from 1 January on, what to do
+// about a year that was missed.
+const strip = document.querySelector('.p-strip[data-after]');
+if (strip && new Date() >= new Date(2027, 0, 1)) strip.textContent = strip.dataset.after;

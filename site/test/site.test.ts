@@ -71,6 +71,7 @@ import { plain } from '../src/seo.ts';
 import { renderThreeA } from '../src/render-three-a.ts';
 import { AMOUNTS, appLang, DEMO, DEMO_SHORT, demoPath, TURN_STEPS } from '../src/demo.ts';
 import { tj } from '../../ui/src/dashboard/i18n-journey.ts';
+import { CALENDAR, calendar, calendarPath } from '../src/calendar.ts';
 import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
 import { renderMarried } from '../src/render-married.ts';
@@ -530,6 +531,8 @@ describe('guides', () => {
         if (assets.test(href!)) continue;
         // The files themselves: redirects to the latest release (vercel.json; their own tests above).
         if (href === DOWNLOAD_URL || href === CHATGPT_DOWNLOAD_URL) continue;
+        // The calendar files (build.ts; their own test below).
+        if (LANGS.some((l) => calendarPath(l.path) === href)) continue;
         expect(built, `${page.path} links to ${href}`).toContain(href!.replace(/#.*$/, ''));
       }
     }
@@ -1036,7 +1039,9 @@ describe('site: the pillar 3a page', () => {
   it('is one click from the home page, the 3a guide and every footer, and has a short address', async () => {
     for (const { lang, path: p } of LANGS) {
       const link = `href="${threeAPath(p)}"`;
-      expect(render(lang).split(link), lang).toHaveLength(3);
+      // The strip, the cantons and the footer.
+      expect(render(lang).split(link), lang).toHaveLength(4);
+      expect(render(lang), lang).toContain(`data-after="${THREE_A[lang].stripAfter}"`);
       expect(renderGuide(lang, 'pillar-3a').split(link), lang).toHaveLength(3);
       expect(renderStart(lang).split(link), lang).toHaveLength(2);
     }
@@ -1154,7 +1159,8 @@ describe('site: the couples page', () => {
 
   it('is in every footer and has a short address', async () => {
     for (const { lang, path: p } of LANGS)
-      expect(render(lang), lang).toContain(`href="${marriedPath(p)}"`);
+      // The cantons and the footer.
+      expect(render(lang).split(`href="${marriedPath(p)}"`), lang).toHaveLength(3);
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { redirects: { source: string; destination: string }[] };
@@ -1164,5 +1170,29 @@ describe('site: the couples page', () => {
       LANGS.map((l) => marriedPath(l.path)).sort(),
     );
     expect(rules.at(-1)!.destination).toBe('/en/married/');
+  });
+});
+
+describe('site: the calendar file', () => {
+  it('holds two yearly reminders per language, each with its link, in the calendar format', () => {
+    for (const { lang, path: p } of LANGS) {
+      const file = calendar(lang);
+      expect(file.split('\r\n').at(-1), lang).toBe('');
+      expect(file, lang).not.toMatch(/[^\r]\n/);
+      for (const line of file.split('\r\n'))
+        expect(Buffer.byteLength(line), `${lang}: ${line}`).toBeLessThanOrEqual(75);
+      const text = file.replaceAll('\r\n ', '');
+      expect(text.match(/BEGIN:VEVENT/g), lang).toHaveLength(2);
+      expect(text.match(/RRULE:FREQ=YEARLY/g), lang).toHaveLength(2);
+      expect(text, lang).toContain('DTSTART;VALUE=DATE:20270201');
+      expect(text, lang).toContain('DTSTART;VALUE=DATE:20271201');
+      expect(text, lang).toContain(`URL:${BASE_URL}${p}`);
+      expect(text, lang).toContain(`URL:${THREE_A_SHORT}`);
+      // A bare comma or semicolon in a text ends it early.
+      for (const line of text.split('\r\n').filter((l) => /^(SUMMARY|DESCRIPTION):/.test(l)))
+        expect(line, lang).not.toMatch(/(?<!\\)[,;]/);
+      for (const s of strings(CALENDAR[lang])) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      expect(renderThreeA(lang), lang).toContain(`href="${calendarPath(p)}"`);
+    }
   });
 });

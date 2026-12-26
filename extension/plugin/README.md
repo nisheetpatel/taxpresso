@@ -7,9 +7,10 @@ cantonal, communal and federal tax, with the official source of every figure. It
 a pillar 3a payment (3e pilier A) before 31 December would save you, and later checks your tax bill
 (avis de taxation) against what you declared.
 
-Geneva is supported for the tax years 2025 and 2026. Zurich, Bern, Basel-Landschaft, Vaud,
-Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau are previews. Taxpresso never
-files for you: you type the values into your canton's official software yourself.
+It works for the tax year 2026 in Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug,
+Lucerne, St. Gallen, Fribourg, Ticino and Aargau, and for 2025 in Geneva. If your situation isn't
+supported in your canton yet, it says so instead of guessing. Taxpresso never files for you: you type
+the values into your canton's official software yourself.
 
 Taxpresso is free and open source, under the GNU AGPL-3.0-or-later.
 

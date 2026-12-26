@@ -7,22 +7,19 @@ cantonal, communal and federal tax, with the official source of every figure. It
 a pillar 3a payment (3e pilier A) before 31 December would save you, and later checks your tax bill
 (avis de taxation) against what you declared.
 
-Geneva is supported for the tax years 2025 and 2026. Zurich, Bern, Basel-Landschaft, Vaud,
-Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau are previews. Taxpresso never
-files for you: you type the values into your canton's official software yourself.
+It works for the tax year 2026 in Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug,
+Lucerne, St. Gallen, Fribourg, Ticino and Aargau, and for 2025 in Geneva. If your situation isn't
+supported in your canton yet, it says so instead of guessing. Taxpresso never files for you: you type
+the values into your canton's official software yourself.
 
 Taxpresso is free and open source, under the GNU AGPL-3.0-or-later.
 
-## A test build
-
-This package is a test build. It has not been tried in the ChatGPT desktop app yet. The project's
-notes say what is known and what is left to check:
-[docs/spikes/S6.md](https://github.com/nisheetpatel/taxpresso/blob/main/docs/spikes/S6.md).
-
 ## Where it runs
 
-In the ChatGPT desktop app, in a conversation that runs on your computer. Taxpresso's server runs
-on your computer, with Node.js (version 20 or later). It does not run on the web or on a phone.
+In the ChatGPT desktop app on a Mac. Taxpresso's server runs on your computer, with Node.js (version
+20 or later), and its dashboard opens as a link in your browser. Windows and Linux are not tried yet.
+It does not run on the web or on a phone. What was tried, and how:
+[docs/spikes/S6.md](https://github.com/nisheetpatel/taxpresso/blob/main/docs/spikes/S6.md).
 
 ## What it reads and what it sends
 
