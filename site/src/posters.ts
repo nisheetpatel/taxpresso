@@ -416,3 +416,45 @@ export const PAYSLIP = svg(
   `<g transform="rotate(-4 260 230)"><path class="p-shade" d="M88 34h360v420H88z"/><path d="M70 20h360v400l-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22-30-22-30 22z" fill="#fff"/><g stroke="#eadccb" stroke-width="18" stroke-linecap="round"><path d="M112 78h150M112 138h110M112 188h130M112 238h90"/><path d="M330 138h58M330 188h58M330 238h58"/></g><path d="M326 78h62" stroke="#2a170e" stroke-width="18" stroke-linecap="round"/><path d="M100 112h300M100 276h300" stroke="#2a170e" stroke-width="5"/><rect x="104" y="300" width="292" height="58" rx="12" fill="#ef5a3e"/><path d="M130 329h100M322 329h48" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
 <g transform="translate(392 300) rotate(38)"><rect x="-18" y="-150" width="36" height="190" rx="6" fill="#f8c640"/><path d="M-18 40h36L0 88z" fill="#eadccb"/><path d="M-7 68h14L0 88z" fill="#2a170e"/><rect x="-18" y="-176" width="36" height="34" rx="8" fill="#f5b5a6"/></g>`,
 );
+
+// ---- The payout page (payout.ts) -----------------------------------------------------------------
+
+/** One glass per number of years: the whole tax in it, a line where one year ends and the next begins. */
+export const TUMBLER = { bottom: 214, full: 176, width: 150 } as const;
+/** Heights in the glasses, for amounts in francs; the script sets the same ones (site/calc/payout.ts). */
+export function poured(taxes: readonly number[]): number[] {
+  const most = Math.max(...taxes, 1);
+  return taxes.map((t) => Math.round((t / most) * TUMBLER.full));
+}
+/** The lines between the years, for a glass of so many years filled so high. */
+export const between = (years: number, height: number) =>
+  Array.from(
+    { length: years - 1 },
+    (_, i) => `M0 ${TUMBLER.bottom - Math.round((height * (i + 1)) / years)}H${TUMBLER.width}`,
+  ).join('');
+export const tumbler = (years: number, height: number) =>
+  `<svg class="y-glass" viewBox="0 0 150 232" aria-hidden="true" focusable="false"><clipPath id="y-in-${years}"><path d="M13 14h124l-11 200H24z"/></clipPath><path d="M2 4h146l-13 212q-1 12-13 12H28q-12 0-13-12z" fill="#fbf6ee"/><g clip-path="url(#y-in-${years})"><rect y="14" width="150" height="200" fill="#eadccb"/><rect class="y-tax" y="${TUMBLER.bottom - height}" width="150" height="${height}"/><path class="y-between" d="${between(years, height)}"/></g></svg>`;
+
+/** Too much at once: the glass runs over. */
+export const SPILL = svg(
+  'p-art y-spill',
+  '0 0 600 480',
+  `<path d="M36 440q-6-34 54-34 20-26 84-20 40-22 108-12 70-18 130 8 74-10 92 26 66 0 62 34 0 24-60 24H92q-56 0-56-26z" fill="#5a3422"/><path d="M110 424h70" stroke="#a9713c" stroke-width="12" stroke-linecap="round"/>
+<path d="M156 96h290l-34 330H190z" fill="#fbf6ee"/><path d="M172 112h258l-31 300H203z" fill="#5a3422"/><path d="M130 100q8-34 60-34 26-30 84-20 50-26 96 4 60-6 76 26 32 6 26 34-8 24-42 18-4 60-22 60t-18-58H232q-2 96-26 96t-22-96q-60 8-54-30z" fill="#8a5536"/><path d="M190 88q30-18 74-12" fill="none" stroke="#d7a86e" stroke-width="12" stroke-linecap="round"/><circle cx="92" cy="330" r="13" fill="#5a3422"/><circle cx="506" cy="286" r="17" fill="#5a3422"/><circle cx="538" cy="352" r="9" fill="#5a3422"/>`,
+);
+
+/** Three jars of savings, one a year: the first is open. */
+const jar = (x: number, coins: number, open: boolean, color: string) =>
+  `<g transform="translate(${x} 0)">${open ? `<g transform="rotate(-18 60 96)"><rect x="6" y="76" width="152" height="40" rx="12" fill="${color}"/></g>` : `<rect x="8" y="150" width="152" height="42" rx="12" fill="${color}"/>`}<path d="M16 200h136q16 12 16 36v170q0 30-30 30H30q-30 0-30-30V236q0-24 16-36z" fill="#fbf6ee"/>${Array.from({ length: coins }, (_, i) => `<g transform="translate(${i % 2 ? 108 : 60} ${402 - Math.floor(i / 2) * 34 - (i % 2) * 12})"><ellipse cy="8" rx="38" ry="15" fill="#b98549"/><ellipse rx="38" ry="15" fill="#f8c640"/></g>`).join('')}</g>`;
+export const JARS = svg(
+  'p-art y-jars',
+  '0 0 620 460',
+  `<ellipse class="p-shade" cx="310" cy="440" rx="290" ry="18"/>${jar(20, 6, true, '#ef5a3e')}${jar(226, 8, false, '#2a170e')}${jar(432, 8, false, '#2a170e')}<g transform="translate(142 44) rotate(16)"><circle r="36" fill="#b98549"/><circle cx="-5" cy="-5" r="36" fill="#f8c640"/></g>`,
+);
+
+/** An hourglass with coffee in it: what is taken out runs through. */
+export const HOURGLASS = svg(
+  'p-art y-hour',
+  '0 0 420 500',
+  `<ellipse class="p-shade" cx="210" cy="480" rx="170" ry="16"/><path d="M96 66h228v52q0 70-88 132 88 62 88 132v52H96v-52q0-70 88-132-88-62-88-132z" fill="#fbf6ee"/><path d="M130 156h160q-18 40-80 84-62-44-80-84z" fill="#5a3422"/><path d="M112 418q0-34 98-70 98 36 98 70v16H112z" fill="#5a3422"/><path d="M210 240v112" stroke="#5a3422" stroke-width="10" stroke-dasharray="3 15" stroke-linecap="round"/><g fill="#2a170e"><rect x="66" y="34" width="288" height="42" rx="14"/><rect x="66" y="428" width="288" height="42" rx="14"/></g>`,
+);

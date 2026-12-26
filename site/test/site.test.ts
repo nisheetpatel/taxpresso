@@ -86,6 +86,8 @@ import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
 import { ASK, ASK_LINKS, ASK_SHORT, askPath } from '../src/ask.ts';
 import { renderAsk } from '../src/render-ask.ts';
 import { renderCommunes } from '../src/render-communes.ts';
+import { PAYOUT_COPY, PAYOUT_LINKS, PAYOUT_SHORT, payoutPath } from '../src/payout.ts';
+import { renderPayout } from '../src/render-payout.ts';
 import { renderMarried } from '../src/render-married.ts';
 import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
 
@@ -110,19 +112,20 @@ const strings = (v: unknown): string[] =>
         : [];
 
 /** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
- * pillar 3a page, of the couples page, of the communes page and of the page for people taxed at
- * source, each on its page, and the demo's
- * conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only,
+ * pillar 3a page, of the couples page, of the communes page, of the payout page and of the page for
+ * people taxed at source, each on its page, and the demo's conversation, on its page: nothing else
+ * may run. JSON-LD data blocks are scripts by name only,
  * browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
 const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
 const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
 const COUPLES = /<script type="module" src="\/married\.js(?:\?v=\w+)?"><\/script>/;
 const BEANS = /<script type="module" src="\/communes\.js(?:\?v=\w+)?"><\/script>/;
+const PAID = /<script type="module" src="\/payout\.js(?:\?v=\w+)?"><\/script>/;
 const ASKED = /<script type="module" src="\/source-tax\.js(?:\?v=\w+)?"><\/script>/;
 const TALK = /<script type="module" src="\/demo\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|communes|source-tax|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|communes|payout|source-tax|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -1014,6 +1017,7 @@ describe('search', () => {
       expect(COUPLES.test(html), p).toBe(LANGS.some((l) => marriedPath(l.path) === p));
       // Only the communes page has its beans.
       expect(BEANS.test(html), p).toBe(LANGS.some((l) => communesPath(l.path) === p));
+      expect(PAID.test(html), p).toBe(LANGS.some((l) => payoutPath(l.path) === p));
       expect(ASKED.test(html), p).toBe(LANGS.some((l) => askPath(l.path) === p));
       // Only the demo page has its conversation, and may show a frame: the site's own.
       const demo = LANGS.some((l) => demoPath(l.path) === p);
@@ -1294,6 +1298,52 @@ describe('site: the page for people taxed at source', () => {
   });
 });
 
+describe('site: the payout page', () => {
+  it('says the same in every language, without the amount in what it shares', () => {
+    const shape = (v: unknown): unknown =>
+      Array.isArray(v) ? v.map(shape) : typeof v === 'object' ? Object.keys(v!).sort() : typeof v;
+    const links = (v: unknown) =>
+      strings(v)
+        .flatMap((s) => [...s.matchAll(/\]\((\w+)\)/g)].map((m) => m[1]))
+        .sort();
+    for (const { lang } of LANGS) {
+      const t = PAYOUT_COPY[lang];
+      expect(shape(t), lang).toEqual(shape(PAYOUT_COPY.fr));
+      expect(links(t), lang).toEqual(links(PAYOUT_COPY.fr));
+      for (const s of strings(t)) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      for (const word of ['{years}', '{tax}', '{less}']) expect(t.over, lang).toContain(word);
+      expect(t.shareLess, lang).toMatch(/\{years\}.*\{percent\}/);
+      expect(t.shareTry, lang).not.toMatch(/\{|\d/);
+    }
+  });
+
+  it('shows an answer without its script, and links the law', () => {
+    for (const { lang } of LANGS) {
+      const html = renderPayout(lang);
+      expect(html, lang).toContain('<strong id="y-amount">CHF\u00a037’051</strong>');
+      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('name="y-years"'), lang).toHaveLength(6);
+      expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
+      for (const href of Object.values(PAYOUT_LINKS(lang)))
+        expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
+    }
+  });
+
+  it('is linked from the cantons and every footer, and has a short address', async () => {
+    for (const { lang, path: p } of LANGS)
+      expect(render(lang).split(`href="${payoutPath(p)}"`), lang).toHaveLength(3);
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as { redirects: { source: string; destination: string }[] };
+    expect(PAYOUT_SHORT).toBe(`${BASE_URL}/payout`);
+    const rules = vercel.redirects.filter((r) => r.source === '/payout{/}?');
+    expect(rules.map((r) => r.destination).sort()).toEqual(
+      LANGS.map((l) => payoutPath(l.path)).sort(),
+    );
+    expect(rules.at(-1)!.destination).toBe('/en/payout/');
+  });
+});
+
 describe('site: an address without a language', () => {
   it('opens in the reader’s own language, and in English for every other', async () => {
     const vercel = JSON.parse(
@@ -1313,6 +1363,7 @@ describe('site: an address without a language', () => {
       ['/3a{/}?', threeAPath],
       ['/married{/}?', marriedPath],
       ['/communes{/}?', communesPath],
+      ['/payout{/}?', payoutPath],
       ['/source-tax{/}?', askPath],
       ['/demo{/}?', demoPath],
     ] as const) {
@@ -1356,6 +1407,7 @@ describe('site: the pictures shared links show', () => {
         ['3a', threeAPath(p)],
         ['married', marriedPath(p)],
         ['communes', communesPath(p)],
+        ['payout', payoutPath(p)],
         ['source-tax', askPath(p)],
         ['demo', demoPath(p)],
       ] as const)

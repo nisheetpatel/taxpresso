@@ -41,7 +41,7 @@ pnpm test:offline:chatgpt     # after build:chatgpt: the offline test against th
 pnpm check:bundle             # after build: C2 dependency allowlist and shipped-files check
 pnpm test:offline             # after build: end to end over stdio, network guard in the server process
 pnpm test:offline:sandbox     # same, inside a macOS sandbox with no network
-pnpm build:site               # website into site/dist (/en/ default, /fr/, /de/, /it/, /es/, /pt/, each with start/ and guides/); copy in site/src/content.ts. The sums of the pillar 3a, couples, communes and tax-at-source pages are the app's engine bundled for the browser (site/calc); `node site/calc/example.mjs` prints their examples again when rates change. The demo page (/demo) shows the real dashboard on a recorded return of an invented person (site/demo, ui/src/demo)
+pnpm build:site               # website into site/dist (/en/ default, /fr/, /de/, /it/, /es/, /pt/, each with start/ and guides/); copy in site/src/content.ts. The sums of the pillar 3a, couples, communes, payout and tax-at-source pages are the app's engine bundled for the browser (site/calc); `node site/calc/example.mjs` prints their examples again when rates change. The demo page (/demo) shows the real dashboard on a recorded return of an invented person (site/demo, ui/src/demo)
 pnpm build && node site/demo/record.mjs   # records that return again, after a release that changes the dashboard or its figures; then look at /en/demo/
 node site/scripts/indexnow.mjs   # after a deploy that adds or changes pages: tells Bing (which ChatGPT's search reads) and others their addresses
 pnpm deploy:site             # manual website deploy; normally every push to main deploys it (Vercel Git integration, vercel.json)
@@ -50,6 +50,7 @@ node scripts/record-upgrade.mjs <unzipped mcpb> <version>   # before a release: 
 node scripts/estv-golden.mjs     # dev tool, needs network: records the federal calculator's figures for made-up Geneva cases into test/golden/estv (--check: what changed)
 node scripts/ge-afc-golden.mjs   # dev tool, needs network: the same from the Geneva AFC's estimator into test/golden/afc (stops before its instalments step)
 node scripts/estv-cantons-golden.mjs   # dev tool, needs network: the federal calculator's commune multipliers and cases for the eleven other cantons into test/golden/estv
+node scripts/estv-capital-golden.mjs   # dev tool, needs network: the federal calculator's tax on lump sums from pension funds and pillar 3a, into test/golden/estv
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of the above and the offline test inside `docker --network none` against the unzipped `.mcpb`, on Node 22 and 24, plus macOS (sandbox) and Windows (guard only).

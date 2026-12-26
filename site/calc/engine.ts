@@ -71,7 +71,7 @@ const PEOPLE = ['p1', 'p2'] as const;
  * full time all year, young children at home with both parents or with the only one, nobody retired,
  * and no rent, church or other deduction counted.
  */
-function ownAnswers(canton: SupportedCanton, ask: Ask, slug: string): object | undefined {
+export function ownAnswers(canton: SupportedCanton, ask: Ask, slug: string): object | undefined {
   const each = <T>(v: T) => Array.from({ length: ask.children }, () => v);
   const both = <T>(v: T) => Object.fromEntries(ask.salaries.map((_, i) => [PEOPLE[i]!, v]));
   const alone = ask.salaries.length === 1;

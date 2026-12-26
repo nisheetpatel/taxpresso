@@ -46,3 +46,23 @@ const pay = { canton: 'GE', salaries: [90_000] };
 console.log(`  need: ${asked(pay).need},\n  after: ${difference(pay, 7258)},`);
 for (const r of askedEverywhere(pay))
   console.log(`    { canton: '${r.canton}', need: ${r.need} },`);
+
+// The payout page (src/payout-example.ts).
+const paying = Buffer.from(await bundle('payout-engine.ts')).toString('base64');
+const payout = await import(`data:text/javascript;base64,${paying}`);
+const out = { canton: 'GE', amount: 500_000, married: false };
+console.log(`  years: [${payout.YEARS.map((n) => payout.spread(out, n).tax).join(', ')}],`);
+const paid = payout.CODES.flatMap((canton) =>
+  payout.communes(canton).map(({ slug, name }) => ({
+    canton,
+    name,
+    tax: payout.payoutTax({ ...out, canton, commune: slug }).tax,
+  })),
+).sort((a, b) => a.tax - b.tax);
+for (const [key, p] of [
+  ['low', paid[0]],
+  ['high', paid.at(-1)],
+])
+  console.log(`  ${key}: { canton: '${p.canton}', name: '${p.name}', tax: ${p.tax} },`);
+for (const r of payout.payoutEverywhere(out))
+  console.log(`    { canton: '${r.canton}', tax: ${r.tax} },`);

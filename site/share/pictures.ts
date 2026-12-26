@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import opentype, { type Font } from 'opentype.js';
 import sharp from 'sharp';
-import { HERO_CUP, ONE_WAY, RINGS, SOPHIE } from '../src/posters.ts';
+import { HERO_CUP, JARS, ONE_WAY, RINGS, SOPHIE } from '../src/posters.ts';
 import { SHARE, SHARE_SIZE, type SharePage } from '../src/share.ts';
 import type { Lang } from '../src/content.ts';
 
@@ -103,6 +103,8 @@ function look(page: SharePage, taxes: readonly number[]): Look {
       return { ground: '#f5b5a6', ink: INK, room: half, art: drawing(RINGS, 600, 110, 640) };
     case 'communes':
       return { ground: INK, ink: PAPER, room: wide, art: beans(taxes) };
+    case 'payout':
+      return { ground: '#bcd59a', ink: INK, room: half, art: drawing(JARS, 680, 236, 480) };
     case 'source-tax':
       return { ground: PAPER, ink: INK, room: half, art: drawing(ONE_WAY, 650, 218, 550) };
     case 'demo':

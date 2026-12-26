@@ -9,6 +9,7 @@
     "main.ts",
     "married.ts",
     "communes.ts",
+    "payout.ts",
     "ask.ts",
     "../../packages/questionnaire/src/yaml.d.ts"
   ]
