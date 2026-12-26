@@ -329,7 +329,7 @@ canvas.addEventListener('pointerleave', () => {
   draw();
 });
 canvas.addEventListener('click', (e) => {
-  const b = pointed(e as PointerEvent);
+  const b = pointed(e);
   if (!b) return;
   over = undefined;
   where.value = label(b);

@@ -138,7 +138,7 @@ export function household(ask: Ask): HouseholdInput {
       ? {
           other: {
             plan: entry.plan,
-            commune: entry.communeOf?.(slug.split(':')[0]!, CALC_YEAR) ?? entry.plan.defaultCommune,
+            commune: entry.communeOf?.(slug.split(':')[0], CALC_YEAR) ?? entry.plan.defaultCommune,
             ...(own ? { known: { cantonal: own } } : {}),
           },
         }
