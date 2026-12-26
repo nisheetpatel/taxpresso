@@ -252,7 +252,7 @@ describe('Thurgau questionnaire 2026', () => {
     expect(asks('widowed', ['pension'])).toBe(false);
   });
 
-  it('covers a move inside Thurgau or from another canton, and refuses one abroad for now', () => {
+  it('covers every move: inside Thurgau, from another canton, from abroad and to it', () => {
     const e = engine();
     const ledger = new Ledger(2026, KEYS);
     walk(e, ledger, { canton: 'TG', civil_status: 'single', children: 0, commune: 'Arbon' });
@@ -262,10 +262,13 @@ describe('Thurgau questionnaire 2026', () => {
       e.answer(ledger, 'moved', moved, USER);
       expect(refused(), moved).toEqual([]);
     }
-    for (const moved of ['from_abroad', 'leaving_switzerland']) {
-      e.answer(ledger, 'moved', moved, USER);
-      expect(refused(), moved).toEqual(['moved']);
-    }
+    // Part of a year (StG § 55 Abs. 3): the day is asked, the year's rate worked out.
+    e.answer(ledger, 'moved', 'from_abroad', USER);
+    expect(refused()).toEqual([]);
+    expect(slotIds(e, ledger)).toContain('arrival_date:p1');
+    e.answer(ledger, 'moved', 'leaving_switzerland', USER);
+    expect(refused()).toEqual([]);
+    expect(slotIds(e, ledger)).toContain('departure_date:p1');
     expect(() => e.answer(ledger, 'moved', 'within_sg', USER)).toThrow(QuestionnaireError);
   });
 });

@@ -475,7 +475,7 @@ questions:
 
   # The commune and the canton of 31 December tax the whole year, after a move within Thurgau or
   # from another canton (StP 55 Nr. 2 ch. 1.1 to 1.3); from abroad or to it, only the time here (ch.
-  # 2).
+  # 2; packages/rules-tg, part-year.ts).
   - id: moved
     key: profile.moved
     group: special
@@ -527,22 +527,41 @@ questions:
           fr: 'Oui, je suis arrivé(e) de l’étranger'
           de: 'Ja, ich bin aus dem Ausland zugezogen'
           it: 'Sì, sono arrivato o arrivata dall’estero'
-        notSupported:
-          en: 'Arriving from abroad during the year (you were taxed here for part of it only)'
-          fr: 'Une arrivée de l’étranger en cours d’année (vous n’étiez imposé ici qu’une partie de l’année)'
-          de: 'Ein Zuzug aus dem Ausland während des Jahres (du warst nur einen Teil des Jahres hier steuerpflichtig)'
-          it: 'Un arrivo dall’estero nel corso dell’anno (qui hai pagato le imposte solo per una parte dell’anno)'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
       - value: leaving_switzerland
         label:
           en: 'I left, or I’m leaving, Switzerland'
           fr: 'J’ai quitté ou je quitte la Suisse'
           de: 'Ich habe die Schweiz verlassen oder verlasse sie'
           it: 'Ho lasciato o sto per lasciare la Svizzera'
-        notSupported:
-          en: 'Leaving Switzerland during the year (you were taxed here for part of it only)'
-          fr: 'Un départ de Suisse en cours d’année (vous n’étiez imposé ici qu’une partie de l’année)'
-          de: 'Ein Wegzug aus der Schweiz während des Jahres (du warst nur einen Teil des Jahres hier steuerpflichtig)'
-          it: 'Una partenza dalla Svizzera nel corso dell’anno (qui hai pagato le imposte solo per una parte dell’anno)'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day (StP 11 Nr. 4): the taxes of the time in Thurgau (StG § 55 Abs. 3, p. 26).
+  - use: arrival_date
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international'
+      label:
+        en: 'Thurgau tax practice, StP 11 Nr. 4: moving to or from another country'
+        fr: 'Pratique fiscale thurgovienne, StP 11 Nr. 4 : arrivée de l’étranger ou départ'
+        de: 'Thurgauer Steuerpraxis, StP 11 Nr. 4: Wohnsitzwechsel international'
+        it: 'Prassi fiscale turgoviese, StP 11 Nr. 4: arrivo dall’estero o partenza'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international'
+      label:
+        en: 'Thurgau tax practice, StP 11 Nr. 4: moving to or from another country'
+        fr: 'Pratique fiscale thurgovienne, StP 11 Nr. 4 : arrivée de l’étranger ou départ'
+        de: 'Thurgauer Steuerpraxis, StP 11 Nr. 4: Wohnsitzwechsel international'
+        it: 'Prassi fiscale turgoviese, StP 11 Nr. 4: arrivo dall’estero o partenza'
 
   # The church tax (Kirchensteuer): the Evangelical and the Roman Catholic parishes levy a
   # multiplier on their members’ simple tax (StG § 6, p. 2; § 222, p. 80); in a mixed marriage half

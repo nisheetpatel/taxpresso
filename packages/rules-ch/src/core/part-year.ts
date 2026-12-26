@@ -84,6 +84,12 @@ export interface PartYearLaw<Cantonal = unknown> {
   /** Debt interest is a periodic cost, converted to a year (its page). Absent: as it is. */
   debtInterest?: string;
   /**
+   * Costs that a document of the canton counts as they are for the rate, although they may be paid
+   * by the month (its page): childcare, professional costs with their receipts, the interest of
+   * loans (not a mortgage: a home isn't computed for part of a year).
+   */
+  asPaid?: string;
+  /**
    * The flat work costs follow the days worked rather than the days of tax liability (its page): the
    * day the job started isn't asked, so it is said.
    */
@@ -146,6 +152,9 @@ const HOUSEHOLD_MONTHLY = [
   'childSupportReceived',
 ] as const;
 
+/** What a canton may count as paid once (PartYearLaw.asPaid). */
+const AS_PAID: ReadonlySet<string> = new Set(['otherProfessionalCosts', 'childcare']);
+
 /** The given fields converted to a year, the others as they are. */
 function convert<T extends object>(o: T, keys: readonly (keyof T)[], py: PartYear): T {
   const out = { ...o };
@@ -165,13 +174,15 @@ function convert<T extends object>(o: T, keys: readonly (keyof T)[], py: PartYea
 export function yearHousehold<C>(
   input: HouseholdInput<C>,
   py: PartYear,
-  law: Pick<PartYearLaw<C>, 'debtInterest' | 'yearCantonal'>,
+  law: Pick<PartYearLaw<C>, 'asPaid' | 'debtInterest' | 'yearCantonal'>,
 ): HouseholdInput<C> {
   const days = (n: number) => Math.round((n * 360) / py.days);
+  const monthly = <K extends string>(keys: readonly K[]) =>
+    law.asPaid ? keys.filter((k) => !AS_PAID.has(k)) : keys;
   const out: HouseholdInput<C> = {
     ...input,
     people: input.people.map((p) => ({
-      ...convert(p, PERSON_MONTHLY, py),
+      ...convert(p, monthly(PERSON_MONTHLY), py),
       ...(p.employments ? { employments: p.employments.map((e) => yearEmployment(e, py)) } : {}),
       ...(p.commuteMode?.days !== undefined
         ? { commuteMode: { ...p.commuteMode, days: days(p.commuteMode.days) } }
@@ -181,7 +192,7 @@ export function yearHousehold<C>(
     ...(input.children
       ? {
           children: input.children.map((c) =>
-            c.childcare ? { ...c, childcare: yearly(c.childcare, py) } : c,
+            c.childcare && !law.asPaid ? { ...c, childcare: yearly(c.childcare, py) } : c,
           ),
         }
       : {}),
@@ -189,7 +200,10 @@ export function yearHousehold<C>(
       ? {
           household: convert(
             input.household,
-            [...HOUSEHOLD_MONTHLY, ...(law.debtInterest ? (['debtInterest'] as const) : [])],
+            [
+              ...monthly(HOUSEHOLD_MONTHLY),
+              ...(law.debtInterest ? (['debtInterest'] as const) : []),
+            ],
             py,
           ),
         }
@@ -549,12 +563,19 @@ export function partYearSaid<C>(
           `Du hast die Schweiz am ${day.de} verlassen: ${lower(n.de)} besteuert dein Einkommen vom 1. Januar bis zu diesem Tag (${d} von 360 Tagen) zum Satz eines ganzen Jahreseinkommens und dein Vermögen am Tag des Wegzugs für diese Tage. Gib deine Konten und Schulden an diesem Tag an, nicht am 31. Dezember.`,
           `Hai lasciato la Svizzera il ${day.it}: ${lower(n.it)} tassa il tuo reddito dal 1° gennaio a quel giorno (${d} giorni su 360) all’aliquota di un reddito annuo, e la tua sostanza al giorno della partenza per quei giorni. Indica i tuoi conti e debiti a quel giorno, non al 31 dicembre.`,
         ),
-    w(
-      `For the rate (${law.rateTerm}), what is earned or paid by the month counts for a full year: salary with its contributions and work costs, pensions, benefits, alimony, premiums, childcare. What is paid once (a bonus, pillar 3a, a pension fund buy-in, medical costs, donations) and the income of your savings count as they are.`,
-      `Pour le taux (${law.rateTerm}), ce qui est gagné ou payé chaque mois compte pour une année entière${NB}: le salaire avec ses cotisations et ses frais professionnels, les rentes, les indemnités, les pensions alimentaires, les primes, les frais de garde. Ce qui est versé une seule fois (bonus, 3e pilier A, rachat de prévoyance, frais médicaux, dons) et le rendement de votre épargne comptent tels quels.`,
-      `Für den Satz (${law.rateTerm}) zählt für ein ganzes Jahr, was jeden Monat verdient oder bezahlt wird: Lohn mit Beiträgen und Berufskosten, Renten, Taggelder, Alimente, Prämien, Kinderbetreuung. Was einmal bezahlt wird (Bonus, Säule 3a, Einkauf in die Pensionskasse, Krankheitskosten, Spenden) und der Ertrag deiner Ersparnisse zählen, wie sie sind.`,
-      `Per l’aliquota (${law.rateTerm}), ciò che è guadagnato o pagato ogni mese conta per un anno intero: salario con i suoi contributi e le spese professionali, rendite, indennità, alimenti, premi, cura dei figli. Ciò che è versato una sola volta (bonus, pilastro 3a, riscatto della cassa pensione, spese mediche, doni) e il reddito dei tuoi risparmi contano così come sono.`,
-    ),
+    law.asPaid
+      ? w(
+          `For the rate (${law.rateTerm}), what is earned or paid by the month counts for a full year: salary with its contributions and flat work costs, pensions, benefits, alimony, premiums. What is paid once (a bonus, pillar 3a, a pension fund buy-in, medical costs, donations), work costs with receipts, childcare, the interest of loans and the income of your savings count as they are.`,
+          `Pour le taux (${law.rateTerm}), ce qui est gagné ou payé chaque mois compte pour une année entière${NB}: le salaire avec ses cotisations et ses frais professionnels forfaitaires, les rentes, les indemnités, les pensions alimentaires, les primes. Ce qui est versé une seule fois (bonus, 3e pilier A, rachat de prévoyance, frais médicaux, dons), les frais professionnels effectifs, les frais de garde, les intérêts de prêts et le rendement de votre épargne comptent tels quels.`,
+          `Für den Satz (${law.rateTerm}) zählt für ein ganzes Jahr, was jeden Monat verdient oder bezahlt wird: Lohn mit Beiträgen und pauschalen Berufskosten, Renten, Taggelder, Alimente, Prämien. Was einmal bezahlt wird (Bonus, Säule 3a, Einkauf in die Pensionskasse, Krankheitskosten, Spenden), Berufskosten mit Belegen, Kinderbetreuung, Zinsen von Krediten und der Ertrag deiner Ersparnisse zählen, wie sie sind.`,
+          `Per l’aliquota (${law.rateTerm}), ciò che è guadagnato o pagato ogni mese conta per un anno intero: salario con i suoi contributi e le spese professionali forfettarie, rendite, indennità, alimenti, premi. Ciò che è versato una sola volta (bonus, pilastro 3a, riscatto della cassa pensione, spese mediche, doni), le spese professionali con le ricevute, la cura dei figli, gli interessi di prestiti e il reddito dei tuoi risparmi contano così come sono.`,
+        )
+      : w(
+          `For the rate (${law.rateTerm}), what is earned or paid by the month counts for a full year: salary with its contributions and work costs, pensions, benefits, alimony, premiums, childcare. What is paid once (a bonus, pillar 3a, a pension fund buy-in, medical costs, donations) and the income of your savings count as they are.`,
+          `Pour le taux (${law.rateTerm}), ce qui est gagné ou payé chaque mois compte pour une année entière${NB}: le salaire avec ses cotisations et ses frais professionnels, les rentes, les indemnités, les pensions alimentaires, les primes, les frais de garde. Ce qui est versé une seule fois (bonus, 3e pilier A, rachat de prévoyance, frais médicaux, dons) et le rendement de votre épargne comptent tels quels.`,
+          `Für den Satz (${law.rateTerm}) zählt für ein ganzes Jahr, was jeden Monat verdient oder bezahlt wird: Lohn mit Beiträgen und Berufskosten, Renten, Taggelder, Alimente, Prämien, Kinderbetreuung. Was einmal bezahlt wird (Bonus, Säule 3a, Einkauf in die Pensionskasse, Krankheitskosten, Spenden) und der Ertrag deiner Ersparnisse zählen, wie sie sind.`,
+          `Per l’aliquota (${law.rateTerm}), ciò che è guadagnato o pagato ogni mese conta per un anno intero: salario con i suoi contributi e le spese professionali, rendite, indennità, alimenti, premi, cura dei figli. Ciò che è versato una sola volta (bonus, pilastro 3a, riscatto della cassa pensione, spese mediche, doni) e il reddito dei tuoi risparmi contano così come sono.`,
+        ),
     w(
       `Yearly flat deductions, their maximums and the deductions for children and couples are reduced to ${d} of 360 days; for the rate they count in full. The pillar 3a maximum stays the whole year’s.`,
       `Les forfaits annuels, leurs maximums et les déductions pour enfants et pour couple sont réduits à ${d} jours sur 360${NB}; pour le taux, ils comptent en entier. Le maximum du 3e pilier A reste celui de l’année entière.`,
@@ -604,7 +625,7 @@ export function partYearSaid<C>(
       ),
     );
   }
-  if (input.household?.debtInterest && !law.debtInterest) {
+  if (input.household?.debtInterest && !law.debtInterest && !law.asPaid) {
     unverified.push(
       w(
         'Debt interest counts as it is for the rate; interest due every month or quarter would be converted to a year.',

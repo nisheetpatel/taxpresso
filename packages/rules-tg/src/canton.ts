@@ -16,12 +16,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { TgInputError } from './assess.js';
 import { communesFor, slugOf, type Confession } from './communes.js';
 import { computeReturn } from './compute.js';
 import { tgKeys } from './keys.js';
 import { TG_TAX_YEARS, tgParamsFor, type TgTaxYear } from './params.js';
+import { TG_PART_YEAR } from './part-year.js';
 import type {
   ChildBand,
   ChildInput,
@@ -84,7 +86,6 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Thurgau's engine input for a household; throws for what it cannot compute faithfully. */
 export function thurgauInput(input: HouseholdInput<ThurgauCantonal>): TgEngineInput {
   tgParamsFor(input.taxYear); // throws for a year without official values
-  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'number') {
     throw new TgInputError(
       `Thurgau communes are given by their federal number, not ${input.commune}.`,
@@ -171,7 +172,9 @@ export const rules: CantonRules<ThurgauCantonal, TgTaxResult> = {
   canton: 'TG',
   taxYears: TG_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(thurgauInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, TG_PART_YEAR, (h, run) => computeReturn(thurgauInput(h), run)),
+  partYear: TG_PART_YEAR,
   keys: (taxYear) => {
     tgParamsFor(taxYear);
     return tgKeys(taxYear);

@@ -39,6 +39,7 @@ export const TG_PART_YEAR: PartYearLaw<ThurgauCantonal> = {
   limitsSpelledOut: true,
   daysSpelledOut: true,
   benefits: `${RATE} (2.2: Sozial- und andere Versicherungen)`,
+  asPaid: `${RATE} (2.5: unregelmässig abfliessende Aufwände)`,
 };
 
 /** The constants of the period: the yearly amounts cut to the days, the rest as for a year. */
