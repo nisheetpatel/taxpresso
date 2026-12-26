@@ -189,4 +189,14 @@ export const LU_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://steuern.lu.ch/publikationen/nav_einheiten_tarife/b_berechnungstabellen_steuertarife',
     pdf: false,
   },
+  'lu-2026-other-schatzungsanzeige-broschuere': {
+    title: 'Informationen zur Schatzungsanzeige, Informationsbroschüre (V4 01/2026)',
+    url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf',
+    pdf: true,
+  },
+  'lu-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons Luzern, Datei für Lohnprogramme (tar26lu)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip',
+    pdf: false,
+  },
 };

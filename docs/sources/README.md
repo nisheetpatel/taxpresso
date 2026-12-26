@@ -39,21 +39,21 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | Folder | Entries | Core | PDFs | Tax year 2026 items |
 |---|---|---|---|---|
 | ge | 51 | 39 | 18 | 8 |
-| vd | 42 | 24 | 35 | 13 |
+| vd | 49 | 29 | 40 | 16 |
 | vs | 13 | 11 | 5 | 3 |
-| fr | 54 | 39 | 36 | 15 |
+| fr | 62 | 45 | 43 | 18 |
 | ne | 17 | 11 | 10 | 2 |
 | ju | 21 | 14 | 9 | 5 |
-| be | 39 | 23 | 22 | 7 |
-| ti | 43 | 33 | 28 | 9 |
-| bs | 29 | 16 | 25 | 5 |
-| bl | 51 | 25 | 41 | 9 |
-| zh | 70 | 42 | 55 | 24 |
-| lu | 36 | 18 | 28 | 13 |
-| ag | 33 | 16 | 23 | 12 |
-| sg | 36 | 21 | 32 | 7 |
-| zg | 35 | 17 | 22 | 16 |
-| ch | 28 | 22 | 23 | 7 |
+| be | 47 | 30 | 23 | 8 |
+| ti | 46 | 36 | 30 | 11 |
+| bs | 33 | 20 | 28 | 9 |
+| bl | 55 | 27 | 44 | 11 |
+| zh | 87 | 52 | 71 | 29 |
+| lu | 38 | 19 | 29 | 15 |
+| ag | 35 | 17 | 24 | 14 |
+| sg | 39 | 22 | 34 | 9 |
+| zg | 43 | 21 | 23 | 17 |
+| ch | 36 | 26 | 31 | 8 |
 | standards | 14 | 9 | 8 | 0 |
 
 "html" entries are official pages, either because the document only exists as a page or because the PDF behind it couldn't be fetched by the collecting tool. The fetch script saves a snapshot of each page; the first person to run it should open these and add the direct PDF links they lead to.
@@ -74,7 +74,7 @@ The script checks that each file really is what the manifest says (a PDF starts 
 - Shared custody, IFD: ESTV circular 30 (ch-na-circulaire-30-epoux-famille, added 2026-10-14) gives the parental scale to the parent who receives child support or, without it, earns more. Its amounts date from 2010; its half childcare maximum per parent in shared custody has no current figure in any document (see `ch/NOTES.md`).
 - Travel costs, ICC: the Geneva guide caps them at 534 whatever the means of transport but prices them only for the IFD; Taxpresso uses the federal pricing and flags it (see `ge/NOTES.md`).
 - Pension capital (prestations en capital, 98.12): the federal instructions name the "barème de base et barème parental" (Form. 2a 2026 p. 9), while the law applies the married scale to couples and the parental scale without the reduction per child (LIFD art. 38 al. 2): Taxpresso follows the law. Not spelled out: whether the CHF 25 federal minimum applies (not computed under CHF 25), the rounding of the fifth and of each Geneva line, and the commune's share (the whole base to the commune of residence). The AFC's 2025 capital tariff for people abroad confirms the Geneva method on every row; its 2026 tariff follows the 2026 scale (ge-2026-rcepf art. 17) on 621 of its 622 rows, the other one a hundredth of a percent apart at a rounding edge (extension/test/capital-tariff.test.ts) (see `ge/NOTES.md`, `ch/NOTES.md`).
-- Federal law texts: the LIFD is in `ch` (ch-na-law-lifd, Fedlex filestore PDF, since 2026-11-29 the consolidation of 2 September 2026, which corrects the single scale's step at 76 200 francs to the circular's figure). The professional-expense ordinance is in too, in the edition for 2025 (ch-na-ordonnance-frais-professionnels, added 2026-10-14) and the one in force for 2026 (ch-2026-ordonnance-frais-professionnels, added 2026-11-29). The LHID and the source-tax ordinance are still missing: the fedlex.admin.ch pages only render in a browser, but their filestore PDFs download directly.
+- Federal law texts: the LIFD is in `ch` (ch-na-law-lifd, Fedlex filestore PDF, since 2026-11-29 the consolidation of 2 September 2026, which corrects the single scale's step at 76 200 francs to the circular's figure). The professional-expense ordinance is in too, in the edition for 2025 (ch-na-ordonnance-frais-professionnels, added 2026-10-14) and the one in force for 2026 (ch-2026-ordonnance-frais-professionnels, added 2026-11-29). The LHID (ch-na-law-lhid) and the source-tax ordinance (ch-na-ordonnance-impot-source) are in since 2026-12-26.
 - Pillar 3a 2025 maximum: the federal key-figures table extracted the same value for 2025 and 2026. Read it from the PDF before hard-coding anything.
 - Federal 2027 cold-progression circular is already published: never reuse 2026 amounts for 2027.
 - Geneva: the published approved-software list stops at tax year 2024 (Dr. Tax). Ask the AFC how approval works today.
@@ -89,6 +89,14 @@ The script checks that each file really is what the manifest says (a PDF starts 
 - Basel-Stadt: the 2025 and 2026 tables of deductions print different yield factors for securities for 2025 (193 provisional, then 345); the guide's worked example is not consistent between its main form and forms K and W; the law and the guide differ on the reduction for a low income (§ 51), the deduction when both spouses work (replacement income) and the deduction for single retirees (StV § 43); the method of the reduction for wealth with a low yield (§ 52) is in no document. See `bs/NOTES.md`, "Open points for the rules" and "Wiring Basel-Stadt in the app".
 - Fribourg: the 2026 communal coefficients come from the Service des communes' report (fr-2026-communal-coefficients-scom, settled 2026-11-29): the canton builds its Excel export anew on every request and serves it only to a browser session, so it is saved by hand and checked by a fingerprint of its content instead of its sha256 (lock.json, content_sha256); the detailed income tariff rounds 19 exact halves down and 37 up; for alternating custody the law splits the child deduction in proportion (LICD art. 36 al. 3) while the SCC's source-tax documents give the child to one parent; how the cantonal, communal and church taxes are rounded is not stated. The tariff and the commune and parish tables are read by scripts/fr-tariff.mjs and scripts/fr-communes.mjs (unpdf for the PDFs). The guide's list of federal differences prints one federal amount otherwise than the federal circular (the circular's is used). See `fr/NOTES.md`, "Open points for the rules" and "Wiring Fribourg in the app".
 - Ticino: OPEN since 2026-11-25: the canton's table has no 2025 multiplier for Lema (merged on 6 April 2025), so no 2025 tax there (a document of the commune itself gives its 2025 multiplier, found on 2026-11-29, see `ti/NOTES.md`; not used, the canton's table is unchanged); the federal calculator reads the income tariff CHF 2.60 to 14.65 lower than the law's own amounts and the canton's 2025 table, and has CHF 20 of personal tax where the law has 40 for each spouse (the engine keeps the law). The income tariff's rates (three decimals) and the tax it prints at each category's top don't always agree (LT art. 35), and the canton's 2025 table (Istruzioni p. 51) follows neither exactly: packages/rules-ti keeps the law's amounts and draws straight lines between them, within 10 centimes of the table below CHF 380,600 and 50 above, and the table prints 34,080.25 where the law prints 34,080.35 (family tariff at 303,900). The 2026 instructions are not published (no 220-day limit for driving in 2026); the multipliers table lists today's communes only (LEMA from 2026, the communes it replaced not named); Modulo 1 exists only as a German translation (ti-2025-form-modulo-1-de). See `ti/NOTES.md`, "Open points for the rules" and "Wiring Ticino in the app".
+- Own home and tax at source in the eleven other cantons (added 2026-12-26, the sections "Own home, tax year 2026" and "Taxed at source, tax year 2026" of each NOTES.md; the rules common to all are in `ch/NOTES.md`). Conflicts and holes to settle before building:
+  - Flat rate for upkeep, federal tax: the ordinance gives 10 % to a building up to ten years old (ch-na-ordonnance-frais-immeubles art. 5); Zurich and St. Gallen give 20 % at any age and don't say what they do for the federal tax.
+  - Bern: the ordinance counts the building's age at the start of the year (be-na-law-vubv art. 5 al. 2), the guide on 31 December (be-2025-wegleitung-np-de p. 173).
+  - Aargau: the federal surcharge on the rental value is 12.9 % for 2025 (ag-2025-guide-wegleitung p. 42), not published for 2026; the ESTV's list of 2019 (ch-na-valeur-locative-cantons-differents) has an older rate. For Aargau and Basel-Stadt, never take the list's rates.
+  - Compulsory later assessment, "at least" or "more than" 120,000: some texts of the tax offices of Zurich, Vaud, Ticino and Basel-Stadt say "more than", the federal ordinance (ch-na-ordonnance-impot-source art. 9) and the cantons' laws "reaches or exceeds". The law wins; it matters at exactly 120,000.
+  - St. Gallen and Fribourg publish no amount from which other income or wealth opens the compulsory assessment.
+  - Basel-Landschaft: bl-2026-wegleitung answers 404 at its address since December 2026, probably because a newer edition replaced it. The canton's sites refuse scripted downloads: look in a browser.
+  - On 2026-12-26 the sites of the tax offices of Bern, Aargau and St. Gallen did not answer: whether their 2026 guides are out was last checked on 2026-11-29.
 - Several agents could read PDF text only through automated summaries. Never copy a number from a NOTES.md file; read it in the document.
 
 ## Legal

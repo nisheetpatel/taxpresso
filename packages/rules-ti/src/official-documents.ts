@@ -165,6 +165,17 @@ export const TI_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-TRIBUTARIA/2026/BU_028.pdf',
     pdf: true,
   },
+  'ti-2026-law-lt-640-100': {
+    title: 'Legge tributaria del 21 giugno 1994 (LT), 640.100, stato 1° gennaio 2026',
+    url: 'https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885',
+    pdf: true,
+  },
+  'ti-2026-source-tariff-ascii': {
+    title:
+      "Tabelle dell'imposta alla fonte 2026 del Cantone Ticino, file per programmi salariali (tar26ti)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip',
+    pdf: false,
+  },
   'ti-2026-source-tax-directive': {
     title: 'Direttiva cantonale in ambito imposte alla fonte (vers. 1.0 del 01.01.2026)',
     url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IF/Direttive/Direttiva_UIF__vers._1.0_del_01.01.2026_.pdf',
@@ -205,6 +216,11 @@ export const TI_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: "Calcolatori d'imposta",
     url: 'https://www4.ti.ch/dfe/dc/sportello/calcolatori-dimposta/',
     pdf: false,
+  },
+  'ti-na-deductions-circolare-7-2024-immobili': {
+    title: 'Circolare n. 7/2024, Deduzione sui proventi della sostanza immobiliare privata',
+    url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf',
+    pdf: true,
   },
   'ti-na-efiling-rpeaf': {
     title: 'Regolamento sulle procedure elettroniche in ambito fiscale (RPEAF)',

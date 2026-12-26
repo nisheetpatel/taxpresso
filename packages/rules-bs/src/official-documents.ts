@@ -122,11 +122,31 @@ export const BS_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.bs.ch/bettingen/gemeinde/steuern-und-finanzen',
     pdf: false,
   },
+  'bs-2026-form-l-liegenschaftenverzeichnis': {
+    title: 'Liegenschaftenverzeichnis 2026 (Formular L), Ansichtsexemplar',
+    url: 'https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf',
+    pdf: true,
+  },
+  'bs-2026-form-s-schuldenverzeichnis': {
+    title: 'Schuldenverzeichnis 2026 (Formular S), Ansichtsexemplar',
+    url: 'https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf',
+    pdf: true,
+  },
   'bs-2026-guide-wegleitung-b': {
     title:
       'Wegleitung zur Steuererklärung 2026 für natürliche Personen (B, Beendigung der Steuerpflicht 2026)',
     url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf',
     pdf: true,
+  },
+  'bs-2026-nov-antrag': {
+    title: 'Antrag auf nachträgliche ordentliche Veranlagung (NOV) für das Steuerjahr 2026',
+    url: 'https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf',
+    pdf: true,
+  },
+  'bs-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons Basel-Stadt, Datei für Lohnprogramme (tar26bs)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip',
+    pdf: false,
   },
   'bs-2026-source-tax-wegleitung': {
     title: 'Wegleitung und Tarife zur Quellenbesteuerung, Ausgabe 2026 (19000.a.02.26)',

@@ -1829,7 +1829,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/e-tax-bl-1",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:13.832Z"
+    "tried_at": "2026-12-26T06:13:52.630Z"
   },
   "bl-2025-berufsauslagen": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendig-erwerbende-2025/berufsauslagen-2025_int_459_2025jn_240816.pdf",
@@ -1845,7 +1845,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/faq/e-tax-bl",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:13.880Z"
+    "tried_at": "2026-12-26T06:13:52.621Z"
   },
   "bl-2025-wertschriften-guthaben": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendig-erwerbende-2025/wertschriften-und-guthabenverzeichnis-2025_int_13_2025_240816.pdf",
@@ -1911,19 +1911,19 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/aktuelles-aus-der-steuerverwaltung/informationen-zur-steuererklaerung-2025-neu",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.295Z"
+    "tried_at": "2026-12-26T06:13:52.733Z"
   },
   "bl-na-fristen-termine": {
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/fristen-und-termine",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.363Z"
+    "tried_at": "2026-12-26T06:13:52.738Z"
   },
   "bl-na-fristverlaengerung": {
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/fristen-und-termine/fristverlaengerung-fuer-privatpersonen",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:14.455Z"
+    "tried_at": "2026-12-26T06:13:52.827Z"
   },
   "bl-na-quellensteuer-entscheidungsraster": {
     "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/entscheidungsraster_tarif_bl.pdf",
@@ -2009,7 +2009,7 @@
     "url": "https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuerzahlungen/allgemeine-informationen",
     "status": "failed",
     "error": "HTTP 403",
-    "tried_at": "2026-10-13T22:01:15.920Z"
+    "tried_at": "2026-12-26T06:13:53.190Z"
   },
   "zh-na-communal-rates-aktuell": {
     "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuerstatistiken/aktuelle-gemeinde-steuerfuesse.html",
@@ -5811,7 +5811,7 @@
     "bytes": 140767,
     "sha256": "1ef63e1dd380ad2bc3acd6cc5eb7fad9b084ac28f661f680c0123f9c7a1ac80e",
     "content_type": "application/pdf",
-    "retrieved_at": "2026-10-14T03:31:45.972Z",
+    "retrieved_at": "2026-12-26T06:13:54.336Z",
     "status": "ok"
   },
   "ch-2025-ifd-instructions-personnes-physiques": {
@@ -6071,7 +6071,7 @@
     "bytes": 251813,
     "sha256": "b4e22310b1c6dd08cc5f6b9b5c786c7adc55d9a9f66e9572280706a4b2af06f3",
     "content_type": "application/pdf",
-    "retrieved_at": "2026-11-29T00:00:00.000Z",
+    "retrieved_at": "2026-12-26T05:35:05.504Z",
     "status": "ok"
   },
   "lu-2026-guide-wegleitung": {
@@ -6092,6 +6092,746 @@
     "sha256": "ebb356f906923bf7f84b105914131824d6bcad63e2321890be0e9323d19f6e57",
     "content_type": "application/pdf",
     "retrieved_at": "2026-11-30T20:52:46.422Z",
+    "status": "ok"
+  },
+  "ch-na-ordonnance-frais-immeubles": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-fr-pdf-a-2.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-fr-pdf-a-2.pdf",
+    "file": "ch/files/ch-na-ordonnance-frais-immeubles.pdf",
+    "bytes": 203829,
+    "sha256": "5c1107c7cb3986d5e8fe115c8aa14abc72d2eeb17cc6036b3b66ac8505cbb1ed",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.196Z",
+    "status": "ok"
+  },
+  "ch-na-ordonnance-impot-source": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/274/20250110/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-274-20250110-fr-pdf-a.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/274/20250110/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-274-20250110-fr-pdf-a.pdf",
+    "file": "ch/files/ch-na-ordonnance-impot-source.pdf",
+    "bytes": 267456,
+    "sha256": "e30949e41f697d9ade691fac439538e646f21557e7beec5c4cb717a438c48d4b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.256Z",
+    "status": "ok"
+  },
+  "ch-na-valeur-locative-cantons-differents": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/hTrAo53H1PeZ/dbst-rs-2-172-d-2019-anhang-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/hTrAo53H1PeZ/dbst-rs-2-172-d-2019-anhang-fr.pdf",
+    "file": "ch/files/ch-na-valeur-locative-cantons-differents.pdf",
+    "bytes": 227536,
+    "sha256": "f66168b94eee1bdf3693d8374c48e33fff9bf091371977b71f37fcb997b84369",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.279Z",
+    "status": "ok"
+  },
+  "ch-na-law-lhid": {
+    "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1256_1256_1256/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1256_1256_1256-20250101-fr-pdf-a-5.pdf",
+    "final_url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1256_1256_1256/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1256_1256_1256-20250101-fr-pdf-a-5.pdf",
+    "file": "ch/files/ch-na-law-lhid.pdf",
+    "bytes": 770831,
+    "sha256": "a5030ad428009af04e206c3c86bc79d1576ae268eead91173260a7077fbaea23",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:05.525Z",
+    "status": "ok"
+  },
+  "ch-2026-is-organisation-cantons": {
+    "url": "https://www.estv.admin.ch/dam/de/sd-web/ZwDPTBymScFi/kant-org-qst-2026.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/de/sd-web/ZwDPTBymScFi/kant-org-qst-2026.pdf",
+    "file": "ch/files/ch-2026-is-organisation-cantons.pdf",
+    "bytes": 226925,
+    "sha256": "b1597f3c35dc9e8135a644005d318bf351e7a362a6b722fdf02595fb6614a33d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.012Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45-annexe-3-modeles": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/GZkIZ1vnmJmI/dbst-ks-2019-1-045-d-anhang3-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/GZkIZ1vnmJmI/dbst-ks-2019-1-045-d-anhang3-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45-annexe-3-modeles.pdf",
+    "bytes": 80795,
+    "sha256": "387161f9a7754f3c85ac59b050cf05ea140d52966861ee40e00cc00eea646989",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.186Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45-annexe-2-tou": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/4JMYjJ9kp0rL/dbst-ks-2019-1-045-d-anhang2-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/4JMYjJ9kp0rL/dbst-ks-2019-1-045-d-anhang2-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45-annexe-2-tou.pdf",
+    "bytes": 216167,
+    "sha256": "fb92db30573572064353b9b5c6c0ff20f2dac58e3acd0835bed94de354170fc9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:06.365Z",
+    "status": "ok"
+  },
+  "ch-na-is-circulaire-45": {
+    "url": "https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf",
+    "final_url": "https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf",
+    "file": "ch/files/ch-na-is-circulaire-45.pdf",
+    "bytes": 1029930,
+    "sha256": "5eb5611b8e0062ee3163cafbceaffcdb91f2a90e64fea953ccecb3588d6618b1",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:35:07.113Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-unterhaltspauschale-zstb-30-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-2.pdf",
+    "file": "zh/files/zh-na-deductions-unterhaltspauschale-zstb-30-2.pdf",
+    "bytes": 65699,
+    "sha256": "e58736dda861a1b8e3e1ef835d47a623bd3011389a91de95012d114132fe5adc",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.023Z",
+    "status": "ok"
+  },
+  "zh-2025-form-liegenschaftenverzeichnis-350": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+    "file": "zh/files/zh-2025-form-liegenschaftenverzeichnis-350.pdf",
+    "bytes": 71322,
+    "sha256": "15310365b1733d10116e695201a071ce7ced1c47362eb11c8b7b798b7e95a27f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.213Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-unternutzung-eigenmietwert-zstb-21-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-2.pdf",
+    "file": "zh/files/zh-na-deductions-unternutzung-eigenmietwert-zstb-21-2.pdf",
+    "bytes": 272214,
+    "sha256": "4f57359dc535d48d4de35a55b46c54ccf06c37971976bbc2ae9844bab1662103",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.269Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf",
+    "file": "zh/files/zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3.pdf",
+    "bytes": 218977,
+    "sha256": "87f0adb619b449a83684473cda638bac1c7ef92e9341eedd74b0d67ed3ff9360",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.274Z",
+    "status": "ok"
+  },
+  "zh-na-form-schuldenverzeichnis-355": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/355_schulden_zh_2020_def.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/355_schulden_zh_2020_def.pdf",
+    "file": "zh/files/zh-na-form-schuldenverzeichnis-355.pdf",
+    "bytes": 54514,
+    "sha256": "8de09c14f6b3a91bd93bd3e425cc48e1cdf60e0438b346f3fccc827d14b0e383",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.410Z",
+    "status": "ok"
+  },
+  "zh-2026-law-uebergangsregelung-eigenmietwert-631-321": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf",
+    "file": "zh/files/zh-2026-law-uebergangsregelung-eigenmietwert-631-321.pdf",
+    "bytes": 31138,
+    "sha256": "78a40af0798e1fe44a47c4b57e545a8d4be64a178758fb5e05d2df06235ce4e4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.830Z",
+    "status": "ok"
+  },
+  "zh-2026-law-haertefalleinschlag-631-322": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A3BA8721A0E88759C1258DC4002AAE3A/$File/631.322_25.2.26_132.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A3BA8721A0E88759C1258DC4002AAE3A/$File/631.322_25.2.26_132.pdf",
+    "file": "zh/files/zh-2026-law-haertefalleinschlag-631-322.pdf",
+    "bytes": 58986,
+    "sha256": "5294b5b505e7d1e76b7ec5f391ea263380c6b21070eb0efbf270faf193fac04f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:45.924Z",
+    "status": "ok"
+  },
+  "zh-na-law-quellensteuerverordnung-631-41": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/9EDC05C94963A7B0C1258645002A79AE/$File/631.41_2.2.94_111.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/9EDC05C94963A7B0C1258645002A79AE/$File/631.41_2.2.94_111.pdf",
+    "file": "zh/files/zh-na-law-quellensteuerverordnung-631-41.pdf",
+    "bytes": 171189,
+    "sha256": "52da09b9ae6b539f130a8223f75c60387bfe4e61a29b4eb9192d923939490bc9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.456Z",
+    "status": "ok"
+  },
+  "zh-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zh.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zh.zip",
+    "file": "zh/files/zh-2026-source-tariff-ascii.zip",
+    "bytes": 108414,
+    "sha256": "7dc961a15e614d87be189a0991a8aa43d93b2f2ed27865d0741918d5b258fcb1",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:37:46.585Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-merkblatt-energiesparen-zstb-30-4": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-4/zstb-nr-30-4.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-4/zstb-nr-30-4.pdf",
+    "file": "zh/files/zh-na-deductions-merkblatt-energiesparen-zstb-30-4.pdf",
+    "bytes": 108203,
+    "sha256": "97abf516caa096f7cf1e9a733fe146ad80e5c31385aa168f7c675025c59669a0",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.617Z",
+    "status": "ok"
+  },
+  "zh-na-deductions-miteigentum-schuldzinsen-zstb-31-2": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-2.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-2.pdf",
+    "file": "zh/files/zh-na-deductions-miteigentum-schuldzinsen-zstb-31-2.pdf",
+    "bytes": 58969,
+    "sha256": "734c486ba11ca0495c42c0859072422ed26bb569817afefab516bc2755f27529",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.756Z",
+    "status": "ok"
+  },
+  "zh-2026-law-weisung-liegenschaftenbewertung-631-32": {
+    "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/D27604B617D80D23C1258D64004DEC5F/$File/631.32_28.8.24_131.pdf",
+    "final_url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/D27604B617D80D23C1258D64004DEC5F/$File/631.32_28.8.24_131.pdf",
+    "file": "zh/files/zh-2026-law-weisung-liegenschaftenbewertung-631-32.pdf",
+    "bytes": 315023,
+    "sha256": "7b42eb99854b049b976345b29332577d4869d7d34af0f6e74334d58efa70d334",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.792Z",
+    "status": "ok"
+  },
+  "zh-na-form-liegenschaften-beiblatt-352": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/352%20Liegensch_Beiblatt%20ZH%202024%20DEF.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/352%20Liegensch_Beiblatt%20ZH%202024%20DEF.pdf",
+    "file": "zh/files/zh-na-form-liegenschaften-beiblatt-352.pdf",
+    "bytes": 55770,
+    "sha256": "17071fe74435869d718454500d98a51e66d52f5018c90f0bced647e0946cef83",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.930Z",
+    "status": "ok"
+  },
+  "zh-na-eigenmietwert-beginn-zstb-21-5": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-5.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-5.pdf",
+    "file": "zh/files/zh-na-eigenmietwert-beginn-zstb-21-5.pdf",
+    "bytes": 40928,
+    "sha256": "2c749be6facf518f87455084092ff084881966d743da5576c11c1f4d2f97eb5a",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.939Z",
+    "status": "ok"
+  },
+  "zh-2026-form-steuererklaerung-unterjaehrig": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare-uj/300%20STE%20ZH%202026.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare-uj/300%20STE%20ZH%202026.pdf",
+    "file": "zh/files/zh-2026-form-steuererklaerung-unterjaehrig.pdf",
+    "bytes": 94565,
+    "sha256": "fe7a0d160bb4070e988c065d2b1601586ece2479e4d714c23ce1ccb1617ceaea",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:46.955Z",
+    "status": "ok"
+  },
+  "zh-na-source-tax-ersatzeinkuenfte-zstb-88-1": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-88-1/zstb-nr-88-1.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-88-1/zstb-nr-88-1.pdf",
+    "file": "zh/files/zh-na-source-tax-ersatzeinkuenfte-zstb-88-1.pdf",
+    "bytes": 263355,
+    "sha256": "b959d6d82e7f6c77ae3492b1120650b959121bc2dae0fa7587c6584efc5f5292",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:47.280Z",
+    "status": "ok"
+  },
+  "zh-na-law-weisung-2009-liegenschaftenbewertung": {
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-1/zstb-nr-21-1_g%C3%BCltig-bis-31_12_2025%202.pdf",
+    "final_url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-1/zstb-nr-21-1_g%C3%BCltig-bis-31_12_2025%202.pdf",
+    "file": "zh/files/zh-na-law-weisung-2009-liegenschaftenbewertung.pdf",
+    "bytes": 518225,
+    "sha256": "0b2568f0531c07f13ac1a722d4898b23a4bddd27d7b21e35506126a14a2b2448",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:37:47.330Z",
+    "status": "ok"
+  },
+  "vd-2026-vaudtax-aide": {
+    "url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+    "final_url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+    "file": "vd/files/vd-2026-vaudtax-aide.html",
+    "bytes": 207398,
+    "sha256": "93ad0e1196d210da6c79050f7e6bef776fdbc8390640bf5efc326583ca3468ca",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:45:47.204Z",
+    "status": "ok"
+  },
+  "vd-na-law-rdfip": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-na-law-rdfip.pdf",
+    "bytes": 28078,
+    "sha256": "5a4022d4e1cb6db10facb2a6c25c6055a325daccb126bd752784b4984393214f",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:47.901Z",
+    "status": "ok"
+  },
+  "vd-2026-law-rvloc": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-2026-law-rvloc.pdf",
+    "bytes": 186535,
+    "sha256": "fe3c1de838d1d68292c0a9812477be9f474de84d2df302e46717df88c189ceb6",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:47.901Z",
+    "status": "ok"
+  },
+  "vd-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+    "file": "vd/files/vd-2026-source-tariff-ascii.zip",
+    "bytes": 113878,
+    "sha256": "6227ffe82efe835e66beb91a330d1dc49fe07a55946d5d4dc4cff3d815aa1ead",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:45:48.660Z",
+    "status": "ok"
+  },
+  "vd-na-report-excedent-frais-energie": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+    "file": "vd/files/vd-na-report-excedent-frais-energie.pdf",
+    "bytes": 357238,
+    "sha256": "f02e983b7283b136e78e6d8112230d9503efd4c64ba22d585ceb199298ca7859",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:45:49.013Z",
+    "status": "ok"
+  },
+  "vd-na-law-lefi": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-na-law-lefi.pdf",
+    "bytes": 43525,
+    "sha256": "511f6bf33bee682b98e5b4b26a5ac95a6c64d86b71e7d1bc5321a408a3f4d91a",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:49.364Z",
+    "status": "ok"
+  },
+  "vd-2025-guide-propriete-immobiliere": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+    "file": "vd/files/vd-2025-guide-propriete-immobiliere.pdf",
+    "bytes": 2945731,
+    "sha256": "15eb3a9cff57cab78912b16ac0ba711e19e20500d460df29b9c3a8b9495cde13",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:45:51.295Z",
+    "status": "ok"
+  },
+  "be-na-law-vubv": {
+    "url": "https://www.lexfind.ch/tolv/253446/de",
+    "final_url": "https://www.lexfind.ch/tolv/253446/de",
+    "file": "be/files/be-na-law-vubv.pdf",
+    "bytes": 399700,
+    "sha256": "b3c1b2a792c2c59f56b6b55983270ba4f4fa747d724be883e467fdb92a7a926d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:57:29.231Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-unternutzungsabzug": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0",
+    "file": "be/files/be-na-deductions-taxinfo-unternutzungsabzug.html",
+    "bytes": 162163,
+    "sha256": "2c45eb271352802ea6ed6f75c446005cc817b5e3609afba37bab18ce8fce96fd",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:29.728Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-grundstueckskosten": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c",
+    "file": "be/files/be-na-deductions-taxinfo-grundstueckskosten.html",
+    "bytes": 172809,
+    "sha256": "fbf65dc66ba92ebe02afd418c262c2234caf5fcf785555b6da1496b9af6357bc",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:29.878Z",
+    "status": "ok"
+  },
+  "be-na-other-taxinfo-liegenschaftssteuer": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc",
+    "file": "be/files/be-na-other-taxinfo-liegenschaftssteuer.html",
+    "bytes": 142699,
+    "sha256": "451ad2bd10bde23c9a0ee7d7adb7c4c7a7001a0d57e128139dfb4a9a9ec4637f",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.093Z",
+    "status": "ok"
+  },
+  "be-na-source-tax-taxinfo-nov-quasi-ansaessig": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b",
+    "file": "be/files/be-na-source-tax-taxinfo-nov-quasi-ansaessig.html",
+    "bytes": 140082,
+    "sha256": "cd3ea27e304b374375d05270387b3d378b595e4821fbc9f791ca8de5d81e3715",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.268Z",
+    "status": "ok"
+  },
+  "be-na-source-tax-taxinfo-nov-verfahren": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603",
+    "file": "be/files/be-na-source-tax-taxinfo-nov-verfahren.html",
+    "bytes": 131157,
+    "sha256": "0008bffb4470e800d38491ebe9c5d69e263d71ee13e2857e837e1e2af134534c",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.435Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2",
+    "file": "be/files/be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten.html",
+    "bytes": 245855,
+    "sha256": "9fa6b7ff11e39baaf8c3258cb7f5d9336c497e7743828f57661e1c90fc2a24c1",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.457Z",
+    "status": "ok"
+  },
+  "be-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip",
+    "file": "be/files/be-2026-source-tariff-ascii.zip",
+    "bytes": 533985,
+    "sha256": "e016476ee0798c485b3e74a0066336363e6b6fbc2009ac6f614e78a0580f9af6",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:57:31.209Z",
+    "status": "ok"
+  },
+  "ag-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+    "file": "ag/files/ag-2026-source-tariff-ascii.zip",
+    "bytes": 81140,
+    "sha256": "27592a8ffaab6f97962878990ed2a254b8b7523d67a17a1cfbb16f6343c63789",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:58:43.939Z",
+    "status": "ok"
+  },
+  "ag-2026-law-grundstueckbewertung-vbg": {
+    "url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+    "final_url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+    "file": "ag/files/ag-2026-law-grundstueckbewertung-vbg.pdf",
+    "bytes": 170533,
+    "sha256": "67f86e897c71a5f3ccf9e3b28d82d258aaffb68a2853025a6d535cbe68ec71cb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:58:43.993Z",
+    "status": "ok"
+  },
+  "sg-2026-law-grundstueckschaetzung-vgs": {
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+    "final_url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+    "file": "sg/files/sg-2026-law-grundstueckschaetzung-vgs.pdf",
+    "bytes": 353492,
+    "sha256": "5162c82524350e3754138df816c105f26ce1d2d32772de8d3f67eba67e2680eb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:00:50.668Z",
+    "status": "ok"
+  },
+  "sg-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+    "file": "sg/files/sg-2026-source-tariff-ascii.zip",
+    "bytes": 266465,
+    "sha256": "2e6ab24c730780912542a01f09c6ff9449a96fb311ba723bd1c73055aeafe99d",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:00:50.698Z",
+    "status": "ok"
+  },
+  "sg-na-law-grundstueckschaetzung-ggs": {
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+    "final_url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+    "file": "sg/files/sg-na-law-grundstueckschaetzung-ggs.pdf",
+    "bytes": 234492,
+    "sha256": "89d8df1e4845ca70a7d02cf919929033b724e2ce669789eaeafc8f72a81a91fe",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:00:50.707Z",
+    "status": "ok"
+  },
+  "lu-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+    "file": "lu/files/lu-2026-source-tariff-ascii.zip",
+    "bytes": 314018,
+    "sha256": "ba3c9173941e14f769b12611592921ecc44ad7b52c2072338e1875afccf9b2e9",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:03:35.199Z",
+    "status": "ok"
+  },
+  "lu-2026-other-schatzungsanzeige-broschuere": {
+    "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+    "final_url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+    "file": "lu/files/lu-2026-other-schatzungsanzeige-broschuere.pdf",
+    "bytes": 300381,
+    "sha256": "73a9e8d7ed3a3189f183141352697f40928dd64d87de850b78e5bd6d7f8bf609",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:03:35.262Z",
+    "status": "ok"
+  },
+  "ti-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+    "file": "ti/files/ti-2026-source-tariff-ascii.zip",
+    "bytes": 424986,
+    "sha256": "57da4b90c6b67d39d4b22a83f4fac1bf0abf554b50dd91f7638ea0a3ed774b36",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:05:39.096Z",
+    "status": "ok"
+  },
+  "ti-2026-law-lt-640-100": {
+    "url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+    "final_url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+    "file": "ti/files/ti-2026-law-lt-640-100.pdf",
+    "bytes": 714503,
+    "sha256": "02ca3a675a9a51f122031ebb57b7f8011c8563e10562f0163747a60b24c72a77",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:05:41.278Z",
+    "status": "ok"
+  },
+  "ti-na-deductions-circolare-7-2024-immobili": {
+    "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+    "final_url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+    "file": "ti/files/ti-na-deductions-circolare-7-2024-immobili.pdf",
+    "bytes": 1278377,
+    "sha256": "e7779643cca6c82511bc104e646522ebe40464b1f726ceacb986c8970c0cc10d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:05:41.284Z",
+    "status": "ok"
+  },
+  "fr-na-deductions-ordonnance-immeubles-631-421": {
+    "url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+    "final_url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+    "file": "fr/files/fr-na-deductions-ordonnance-immeubles-631-421.pdf",
+    "bytes": 181625,
+    "sha256": "a27f2c1743869327e9ce621f5cf8c42379353660f5086cad17611a8ade70e3c3",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.886Z",
+    "status": "ok"
+  },
+  "fr-na-guide-estimation-immeubles": {
+    "url": "https://www.fr.ch/document/115171",
+    "final_url": "https://www.fr.ch/sites/default/files/2023-06/instructions-pour-l-estimation-des-valeurs-locatives-et-fiscales.pdf?v=1686563977",
+    "file": "fr/files/fr-na-guide-estimation-immeubles.pdf",
+    "bytes": 727133,
+    "sha256": "a8938a604487845009d2a171457d928b3fec635e532a2238a41a6599b7992dec",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.888Z",
+    "status": "ok"
+  },
+  "fr-na-law-arrete-immeubles-631-33": {
+    "url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+    "final_url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+    "file": "fr/files/fr-na-law-arrete-immeubles-631-33.pdf",
+    "bytes": 294813,
+    "sha256": "09d07d79583ce053bab9c54584c3f6e182851fe50c76a839f879573002045c55",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.983Z",
+    "status": "ok"
+  },
+  "fr-2026-tou-demande-resident": {
+    "url": "https://www.fr.ch/document/610386",
+    "final_url": "https://www.fr.ch/sites/default/files/2026-12/demande-de-taxation-ordinaire-ulterieure-pour-resident-suisse_0.pdf?v=1796298648",
+    "file": "fr/files/fr-2026-tou-demande-resident.pdf",
+    "bytes": 73152,
+    "sha256": "6927add40cd9d048c7fb0d7db899bbd9b7c11bdd015e0be99541c8eba9a9200d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:02.576Z",
+    "status": "ok"
+  },
+  "fr-2026-tou-demande-non-resident": {
+    "url": "https://www.fr.ch/document/610391",
+    "final_url": "https://www.fr.ch/sites/default/files/2026-12/demande-de-taxation-ordinaire-ulterieure-pour-nonresident-suisse.pdf?v=1796298613",
+    "file": "fr/files/fr-2026-tou-demande-non-resident.pdf",
+    "bytes": 127818,
+    "sha256": "90c6122cbad661c3c7474b768a2b557d14c7cbd51a4df146eed0a51861d745b8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:02.894Z",
+    "status": "ok"
+  },
+  "fr-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+    "file": "fr/files/fr-2026-source-tariff-ascii.zip",
+    "bytes": 1065374,
+    "sha256": "727168f78d8bcbcaf48fbd5df8f0b19afa39e3ad338b3ec5d559bc0db3d6ea21",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:08:03.191Z",
+    "status": "ok"
+  },
+  "fr-na-deductions-notice-frais-immeubles": {
+    "url": "https://www.fr.ch/document/115151",
+    "final_url": "https://www.fr.ch/sites/default/files/2023-06/frais-effectifs-immeubles-prives-des-2023.pdf?v=1700206386",
+    "file": "fr/files/fr-na-deductions-notice-frais-immeubles.pdf",
+    "bytes": 1162305,
+    "sha256": "967c74b3b55bd298a9ffe7e91afc91faccdf6526bb69c88f9e0b4309df86d5d0",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:03.278Z",
+    "status": "ok"
+  },
+  "fr-na-form-questionnaire-valeur-locative": {
+    "url": "https://www.fr.ch/document/381941",
+    "final_url": "https://www.fr.ch/sites/default/files/2019-05/questionnaire-valeur-locative_0.pdf?v=1611589262",
+    "file": "fr/files/fr-na-form-questionnaire-valeur-locative.pdf",
+    "bytes": 340793,
+    "sha256": "c9a08557bdddfb267f65998713ddd1d5105f483325e54c550cb7e3dd9aab79f2",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:03.455Z",
+    "status": "ok"
+  },
+  "bs-2026-form-s-schuldenverzeichnis": {
+    "url": "https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf",
+    "final_url": "https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf",
+    "file": "bs/files/bs-2026-form-s-schuldenverzeichnis.pdf",
+    "bytes": 72744,
+    "sha256": "948d41f0575ad534f7b13f7a8825f05d39ed8297574adea8aecf94c36801e375",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.090Z",
+    "status": "ok"
+  },
+  "bs-2026-form-l-liegenschaftenverzeichnis": {
+    "url": "https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf",
+    "final_url": "https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf",
+    "file": "bs/files/bs-2026-form-l-liegenschaftenverzeichnis.pdf",
+    "bytes": 103808,
+    "sha256": "4776cc5db838a1289cda7103912849a700aa1ea8163fde8c65c359c906e59756",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.109Z",
+    "status": "ok"
+  },
+  "bs-2026-nov-antrag": {
+    "url": "https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf",
+    "final_url": "https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf",
+    "file": "bs/files/bs-2026-nov-antrag.pdf",
+    "bytes": 224156,
+    "sha256": "75147aa97e8ab7fbca6972060cab9d40c9f69cf110a9f8d8e7ee2f858a2e97ba",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:10:26.126Z",
+    "status": "ok"
+  },
+  "bs-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip",
+    "file": "bs/files/bs-2026-source-tariff-ascii.zip",
+    "bytes": 347552,
+    "sha256": "3a8a3daf5846048fdd7ab458fbb34a189632a849d7162932ff3f625453df2817",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:10:27.140Z",
+    "status": "ok"
+  },
+  "bl-na-nov-antrag-nichtansaessige": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+    "file": "bl/files/bl-na-nov-antrag-nichtansaessige.pdf",
+    "bytes": 62075,
+    "sha256": "e115e042d0182e7f5b54622eb03019a93d5a8ba8f3cfa4121a954e5839be9a94",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:52.934Z",
+    "status": "ok"
+  },
+  "bl-na-deductions-merkblatt-liegenschaftsunterhalt": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+    "file": "bl/files/bl-na-deductions-merkblatt-liegenschaftsunterhalt.pdf",
+    "bytes": 626031,
+    "sha256": "958095ea15440d6799aa6213fed51fc1064fca0d0f32901bf4d7fb94d8d253fd",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:53.040Z",
+    "status": "ok"
+  },
+  "bl-2026-form-muster-steuererklaerung": {
+    "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+    "final_url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+    "file": "bl/files/bl-2026-form-muster-steuererklaerung.pdf",
+    "bytes": 294131,
+    "sha256": "0ac1a8497f35f050b3eca19820432b89b4ec6201daf24fdd76242063fbe14a49",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:13:53.086Z",
+    "status": "ok"
+  },
+  "bl-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+    "file": "bl/files/bl-2026-source-tariff-ascii.zip",
+    "bytes": 237565,
+    "sha256": "84fa768823982dfe80e25d9778b94f2543977880c00137f0a2d46b34ce99d0ca",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:13:53.640Z",
+    "status": "ok"
+  },
+  "zg-na-other-berechnungshilfe-efh": {
+    "url": "https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx",
+    "file": "zg/files/zg-na-other-berechnungshilfe-efh.xlsx",
+    "bytes": 23674,
+    "sha256": "42bd17cd7f6c0adbc2f8023fa6128bfdd0e5e87a8bfa9f7cfa4086c834fdfa65",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.889Z",
+    "status": "ok"
+  },
+  "zg-na-other-berechnungshilfe-stwe": {
+    "url": "https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx",
+    "file": "zg/files/zg-na-other-berechnungshilfe-stwe.xlsx",
+    "bytes": 22935,
+    "sha256": "ad8f0563f5b60d2f8febb98d15f260504f3d84d96009cfc17b1b3f5551fadb86",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.891Z",
+    "status": "ok"
+  },
+  "zg-na-guide-immobilienbesteuerung": {
+    "url": "https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf",
+    "final_url": "https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf",
+    "file": "zg/files/zg-na-guide-immobilienbesteuerung.pdf",
+    "bytes": 148577,
+    "sha256": "91590de9d6506be359ea3f894c0f319605fce5173df3de7ce6eea660bed3b157",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.934Z",
+    "status": "ok"
+  },
+  "zg-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip",
+    "file": "zg/files/zg-2026-source-tariff-ascii.zip",
+    "bytes": 903909,
+    "sha256": "2fa45429d7335b15d5a86ad0e0b321aebf3fcf22ded73905eef95ddaeacea89d",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:16:04.010Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-schuldzinsen": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges",
+    "file": "zg/files/zg-na-deductions-steuerbuch-schuldzinsen.html",
+    "bytes": 352430,
+    "sha256": "73d6a9a69404cdcf14d1740195a56eb89618b32d5237210fe2cb6a7472e23ca4",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.273Z",
+    "status": "ok"
+  },
+  "zg-na-source-tax-quasi-berechnung": {
+    "url": "https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx",
+    "file": "zg/files/zg-na-source-tax-quasi-berechnung.xlsx",
+    "bytes": 22436,
+    "sha256": "bb4bc8eee75bd0d145905898acf1f57863df46eb993a8edb5d4f7593bb996fbe",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.325Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten",
+    "file": "zg/files/zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft.html",
+    "bytes": 346779,
+    "sha256": "a60bdbe9f01b382171213b3d80b98372396dc3de952e4e72f60a2f3ba49748f2",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.570Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-unternutzung": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug",
+    "file": "zg/files/zg-na-deductions-steuerbuch-unternutzung.html",
+    "bytes": 346838,
+    "sha256": "3e3058a4695e7f1414d5f5652ee4928e880ef9f8fc765c2b2cb8b5c42fcd8331",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:05.358Z",
     "status": "ok"
   }
 }

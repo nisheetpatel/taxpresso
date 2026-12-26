@@ -139,6 +139,11 @@ export const BL_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/berufsauslagen-2026_int_459_2026jn_260316.pdf',
     pdf: true,
   },
+  'bl-2026-form-muster-steuererklaerung': {
+    title: 'Muster-Steuererklärung 2026',
+    url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf',
+    pdf: true,
+  },
   'bl-2026-guide-informationen-neuerungen': {
     title: 'Informationen und Neuerungen 2026',
     url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/informationen-und-neuerungen-2026_int_456_2026_260316.pdf',
@@ -148,6 +153,12 @@ export const BL_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: 'Verordnung zum Steuergesetz, SGS 331.11 (Stand 1. Januar 2026)',
     url: 'https://bl.clex.ch/api/de/versions/4372/pdf_file',
     pdf: true,
+  },
+  'bl-2026-source-tariff-ascii': {
+    title:
+      'Quellensteuertarife 2026 des Kantons Basel-Landschaft, Datei für Lohnprogramme (tar26bl)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip',
+    pdf: false,
   },
   'bl-2026-source-tax-wegleitung-tarife': {
     title:
@@ -173,6 +184,12 @@ export const BL_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'bl-2026-wegleitung': {
     title: 'Wegleitung zur Steuererklärung 2026 für natürliche Personen',
     url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf',
+    pdf: true,
+  },
+  'bl-na-deductions-merkblatt-liegenschaftsunterhalt': {
+    title:
+      'Merkblatt zu Liegenschaftsunterhalt, Energiesparmassnahmen, Umwelt- und Lärmschutzmassnahmen, Denkmalpflege, Stand 1. Januar 2026',
+    url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf',
     pdf: true,
   },
   'bl-na-dekret-331-1': {
@@ -224,6 +241,11 @@ export const BL_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'bl-na-nov-antrag': {
     title: 'Antrag auf nachträgliche ordentliche Veranlagung (NOV) für Ansässige',
     url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_ansaessige_2024.pdf',
+    pdf: true,
+  },
+  'bl-na-nov-antrag-nichtansaessige': {
+    title: 'Antrag auf nachträgliche ordentliche Veranlagung (NOV) für Nichtansässige',
+    url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf',
     pdf: true,
   },
   'bl-na-other-steuerbuch-band2': {

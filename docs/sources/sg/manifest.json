@@ -574,5 +574,53 @@
     "priority": "useful",
     "why_needed": "Official announcement of E-Tax SG for tax period 2025 and of the legal changes: higher commuting cap from 2025, higher federal car mileage rate from 2026, lower Ausgleichszins from 2026, retroactive pillar 3a purchases from tax period 2026.",
     "notes": "Published 14.01.2026 09:30. Mentions support hours of the E-Gov support and live chat during the filing season."
+  },
+  {
+    "id": "sg-na-law-grundstueckschaetzung-ggs",
+    "canton": "SG",
+    "doc_type": "law",
+    "title": "Gesetz über die Durchführung der Grundstückschätzung (GGS, sGS 814.1)",
+    "tax_year": null,
+    "language": "de",
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+    "format": "pdf",
+    "publisher": "Kanton St.Gallen (Gesetzessammlung)",
+    "published": "2000-11-09",
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "Who values a home, how often (as a rule every ten years) and who sends the owner the notice with the tax values.",
+    "notes": "In force since 1 January 2001, current version on 26 December 2026, 6 pages."
+  },
+  {
+    "id": "sg-2026-law-grundstueckschaetzung-vgs",
+    "canton": "SG",
+    "doc_type": "law",
+    "title": "Verordnung über die Durchführung der Grundstückschätzung (VGS, sGS 814.11)",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+    "format": "pdf",
+    "publisher": "Kanton St.Gallen (Gesetzessammlung)",
+    "published": "2017-01-17",
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "What the valuation notice contains: the market value and the market rent, and the method behind them.",
+    "notes": "Version in force from 1 January 2017 to 31 December 2026, 9 pages. A new version applies from 1 January 2027."
+  },
+  {
+    "id": "sg-2026-source-tariff-ascii",
+    "canton": "SG",
+    "doc_type": "source_tax",
+    "title": "Quellensteuertarife 2026 des Kantons St. Gallen, Datei für Lohnprogramme (tar26sg)",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+    "format": "zip",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2025-12-11",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+    "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model, with a minimum tax."
   }
 ]

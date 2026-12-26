@@ -91,6 +91,11 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/qst_quellensteuertabelle_2026_de-fr.xlsx',
     pdf: false,
   },
+  'be-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons Bern, Datei für Lohnprogramme (tar26be)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip',
+    pdf: false,
+  },
   'be-2026-steueranlagen-gemeinden-de': {
     title:
       'Steueranlagen der Gemeinden und Steuersätze der Kirchgemeinden für 2026 (Dokument 556.6)',
@@ -133,6 +138,11 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/1613b2e2-276f-4293-ad05-3995d29b40cb',
     pdf: false,
   },
+  'be-na-deductions-taxinfo-grundstueckskosten': {
+    title: 'Grundstückskosten',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c',
+    pdf: false,
+  },
   'be-na-deductions-taxinfo-homeoffice': {
     title: 'Homeoffice bei unselbständiger Erwerbstätigkeit',
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/233e0b49-8907-4294-8057-0fa76116a4b2',
@@ -151,6 +161,16 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'be-na-deductions-taxinfo-saeule-3a': {
     title: 'Beiträge an die Säule 3a (gebundene Vorsorge)',
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/a2830da2-1a00-4928-b58b-74da5d48a598',
+    pdf: false,
+  },
+  'be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten': {
+    title: 'Übertragbarkeit von Grundstückskosten auf nachfolgende Steuerjahre',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2',
+    pdf: false,
+  },
+  'be-na-deductions-taxinfo-unternutzungsabzug': {
+    title: 'Unternutzungsabzug',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0',
     pdf: false,
   },
   'be-na-deductions-taxinfo-versicherungsabzug': {
@@ -183,6 +203,12 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.belex.sites.be.ch/api/de/versions/2017/pdf_file',
     pdf: true,
   },
+  'be-na-law-vubv': {
+    title:
+      'Verordnung über die Unterhalts-, Betriebs- und Verwaltungskosten von Grundstücken (VUBV, BSG 661.312.51)',
+    url: 'https://www.lexfind.ch/tolv/253446/de',
+    pdf: true,
+  },
   'be-na-nov-antrag-nichtansaessig-de': {
     title: 'Antrag nachträgliche ordentliche Veranlagung (NOV) für Nichtansässige',
     url: 'https://www.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/formulare/quellensteuer/aktuelles_steuerjahr/form_qst_antrag-nov-nichtansaessig_de.pdf',
@@ -193,6 +219,11 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/44dcc198-4a11-4ab4-aabc-051e94ae01f2',
     pdf: false,
   },
+  'be-na-other-taxinfo-liegenschaftssteuer': {
+    title: 'Liegenschaftssteuer',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc',
+    pdf: false,
+  },
   'be-na-source-tax-taxinfo-nov-auf-antrag': {
     title: 'Nachträgliche ordentliche Veranlagung auf Antrag',
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/0f9796b7-81dc-4504-95cc-8a31400e94f4',
@@ -201,6 +232,16 @@ export const BE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'be-na-source-tax-taxinfo-nov-obligatorisch': {
     title: 'Obligatorische nachträgliche ordentliche Veranlagung',
     url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/1ddebd20-de30-4181-9913-0cb49aeea127',
+    pdf: false,
+  },
+  'be-na-source-tax-taxinfo-nov-quasi-ansaessig': {
+    title: 'Nachträgliche ordentliche Veranlagung bei Quasi-Ansässigkeit',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b',
+    pdf: false,
+  },
+  'be-na-source-tax-taxinfo-nov-verfahren': {
+    title: 'Verfahren bei der nachträglichen ordentlichen Veranlagung',
+    url: 'https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603',
     pdf: false,
   },
   'be-na-tariff-taxinfo-tarif-einkommenssteuer': {

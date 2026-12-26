@@ -191,6 +191,38 @@ One research agent per group of cantons opened the official pages again, and `no
 - Still not published: the 2026 Wegleitung and the 2026 forms (the forms page links the 2025 guide only). The Steuerfüsse 2026 are unchanged.
 - Read by the agent: the Steuerbuch pages on professional costs give no limit on the days driven for 2026, so that point stays as recorded under "2026 professional costs".
 
+## Re-check of 26 December 2026
+
+- Every document of the folder was downloaded again and compared: 28 of 35 have the same text, the seven others are web pages whose menus changed.
+- Still not published: the 2026 Wegleitung and the 2026 forms. The forms page links the 2025 guide only.
+- The page for people taxed at source now has the 2027 editions (2 December 2026) of the NOV request (form 250) and of the NOV overview: word for word the text of zg-na-source-tax-nov-antrag and zg-2026-source-tax-nov-uebersicht, so they were not added.
+
+## Own home, tax year 2026 (added 2026-12-26)
+
+One home in the canton, lived in all year.
+
+- Two values, both worked out by the owner from the "steuerlicher Verkehrswert". No document of the library speaks of a valuation notice sent to owners. The values declared or assessed the year before can be taken over when nothing that adds value was done to the home in the year (zg-2025-guide-wegleitung p. 29 and 43). So ask for last year's Eigenmietwert and Steuerwert first, and compute only for a home bought or improved in the year.
+- Steuerlicher Verkehrswert, home bought in 1988 or later: the purchase price with garage and parking places, or the land and the building costs, plus the investments that add value (zg-na-guide-immobilienbesteuerung p. 6). Bought before 1988: the canton's land value plan and the insured building value, which the user cannot give in one figure (p. 3 to 5). On leased land (Baurecht): without the land (p. 5 and 8). Land beyond 600 m² for a house counts for less (p. 7).
+- Wealth value (Vermögenssteuerwert, Steuerwert): 75 % of it (zg-na-guide-immobilienbesteuerung p. 6; guide p. 43 and 44), rounded down to 1,000 in the canton's own spreadsheets (zg-na-other-berechnungshilfe-efh and zg-na-other-berechnungshilfe-stwe, row 35). The law only says market value with the income value taken into account (zg-2026-law-steuergesetz § 42, p. 30).
+- Rental value (Eigenmietwert): a rate on the steuerlicher Verkehrswert up to a limit that differs for a house and a flat, a lower rate above it, a higher first rate on leased land, then a cut of 40 % (guide p. 29; zg-na-guide-immobilienbesteuerung p. 6 to 8). The spreadsheets round the result down to 100 (row 43). The base is the steuerlicher Verkehrswert, not the Steuerwert (guide p. 29, note 2). The ordinance sets the floor, 60 % of the market rent, and lets the value be adapted to comparable homes or to a recent official valuation (zg-na-law-verordnung-steuergesetz § 6, p. 3). One value for the canton and the federal tax: form LV has one column for it (zg-2025-form-liegenschaftenverzeichnis-lvz p. 2).
+- Rooms no longer used (Unternutzung): at least five rooms, rooms not used at all, a need that has become smaller; as a rule nothing when the property account is negative (ordinance § 7, p. 3; guide p. 31; zg-na-deductions-steuerbuch-unternutzung). The three texts describe how rooms are counted and give no formula. They cite the cantonal ordinance only; no Zug document says whether the federal tax follows. No hardship cut was found.
+- Upkeep, chosen each year and for each property: actual costs, or a flat rate on the rental value: 10 % when the building is up to ten years old on the first day of the tax year, 20 % when older (zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft; guide p. 30). The guide prints the years of construction for 2025: move them by one for 2026. After an Unternutzung cut the flat rate is on the reduced value. What counts: guide p. 30, ordinance § 13 p. 4. Energy and demolition costs: carried over two tax years (guide p. 31).
+- Debt interest: up to the gross taxable income from assets, the rental value included, plus 50,000, canton and federal tax (zg-2026-law-steuergesetz § 30 Abs. 1 Bst. a, p. 22; zg-na-deductions-steuerbuch-schuldzinsen). The guide does not mention the limit (p. 34). Repayments and the ground rent (Baurechtszins) of one's own home do not count (p. 34).
+- Property tax: no document of the library names one for Zug.
+- Form and codes: Formular LV, one per property, then the summary LVZ. Steuerwert to Code 610, net income to Code 181, with a Kanton and a Bund column (zg-2025-form-liegenschaftenverzeichnis-lvz p. 1 and 2). Interest: Schuldenverzeichnis (SV), Code 205; the mortgage itself: Code 640 (guide p. 34 and 45). These are the 2025 codes: the 2026 forms are not out.
+
+## Taxed at source, tax year 2026 (added 2026-12-26)
+
+The rules common to all cantons are in ch/NOTES.md. Zug's own:
+
+- Compulsory later ordinary assessment (nachträgliche ordentliche Veranlagung, NOV): gross salary of at least 120,000, the salaries of spouses not added together, or other income from 2,000 or taxable wealth from 100,000 not taxed at source (zg-2026-source-tax-nov-uebersicht p. 1 and its footnote; law: zg-2026-law-steuergesetz § 86, p. 52 and 53). In the second case the person asks for the tax return by 31 March 2027 (§ 86 Abs. 3, p. 53). It goes on until the end of the source tax, for spouses also after a separation.
+- On request, for people living in Switzerland: form 250 (zg-na-source-tax-nov-antrag; the tax year is a field), by 31 March 2027, or by the day of departure from Switzerland (law § 87 Abs. 3, p. 53). Both spouses sign, once only, then every year until the end of the source tax (form p. 1). The form prints no address: the page for people taxed at source gives Steuerverwaltung, Gruppe Quellensteuer, Bahnhofstrasse 26, 6300 Zug (https://zg.ch/de/steuern-finanzen/steuern/quellensteuer/quellensteuerpflichtige-person).
+- Living abroad (quasi-residents): allowed, 90 % of the income taxable in Switzerland, every year again by 31 March, with an address in Switzerland (overview p. 1; form p. 1; law p. 56). The calculation: zg-na-source-tax-quasi-berechnung.
+- By the canton itself, in unfair cases: law § 93c, p. 56.
+- Pillar 3a, debt interest and other own deductions: only through the NOV; without it no further deduction is given (law § 87 Abs. 4, p. 53). The recalculation (Neuberechnung) has its own form, zg-na-source-tax-neuberechnung-antrag.
+- Afterwards: an ordinary return every year; the tax withheld is counted without interest (law § 86 Abs. 5, p. 53). The real federal, cantonal and communal rates apply, and the result can be lower or higher (form p. 1).
+- 2026 tariffs: zg-2026-source-tariff-ascii (monthly model, church tax Y and N).
+
 ## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
 
 - The rule: the tax on the income of the period at the rate of an income converted to twelve months for what comes regularly, one-off income not converted (zg-2026-law-steuergesetz § 46 Abs. 3, p. 31), the deductions likewise (Abs. 4); the social deductions in proportion and in full for the rate, the maximum for own care too (§ 33 Abs. 4, p. 25); wealth on the last day and its tax for that time (§ 48 Abs. 1 and 3, p. 32). The guide: only the income of securities falling due in the period, and their price on the last day when leaving (zg-2025-guide-wegleitung p. 24); leaving for abroad, the figures up to that day (p. 9); the flat professional costs in proportion (p. 32). Code: packages/rules-zg, part-year.ts.

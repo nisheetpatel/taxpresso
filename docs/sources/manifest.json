@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-30",
+  "generated": "2026-12-26",
   "note": "Merged from the per-canton manifest.json files. Edit those, then run scripts/merge-manifests.mjs.",
   "entries": [
     {
@@ -995,6 +995,22 @@
       "notes": "Edition V2 07.25 (form code 0210_B 21010). No formal title printed on the form; the title here is descriptive. Both spouses or partners living together must sign."
     },
     {
+      "id": "vd-2026-vaudtax-aide",
+      "canton": "VD",
+      "doc_type": "guide",
+      "title": "Aide prestation VaudTax 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+      "format": "html",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The only 2026 text on filling in the return that is published so far: every field of the online return, the property fields included.",
+      "notes": "Long page. Its childcare amounts per child differ from the 2025 guide and the tables, see NOTES.md, Re-check of 29 November 2026."
+    },
+    {
       "id": "vd-2025-guide",
       "canton": "VD",
       "doc_type": "guide",
@@ -1009,6 +1025,22 @@
       "priority": "core",
       "why_needed": "Official filing instructions for the 2025 return: deadlines, filing channels, source-tax and TOU rules.",
       "notes": "Form 21001, edition code 03.26 printed on the document. States ordinary deadline 15 March 2026 and tolerance to 30 June 2026."
+    },
+    {
+      "id": "vd-2025-guide-propriete-immobiliere",
+      "canton": "VD",
+      "doc_type": "guide",
+      "title": "Instructions complémentaires concernant la propriété immobilière 2025 (21004)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+      "format": "pdf",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": "2026-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The guide for home owners: how the valeur locative is worked out step by step with its three tables and nine examples, the federal value, the flat or actual upkeep, the interest, and what differs for the federal tax (p. 23).",
+      "notes": "24 pages, print code 21004 / 01.26. The 2026 edition is not published yet; the 2026 adaptation rate is in vd-2026-law-rvloc."
     },
     {
       "id": "vd-2026-law-impot-annuel",
@@ -1041,6 +1073,22 @@
       "priority": "core",
       "why_needed": "Sets the percentage reduction of the cantonal base income tax for 2026; the reduction does not apply to the communal tax.",
       "notes": "2-page BLV PDF, version in force 1 January to 31 December 2026. A version from 1 January 2027 is already listed in the BLV"
+    },
+    {
+      "id": "vd-2026-law-rvloc",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Règlement sur la détermination de la valeur locative (RVLoc, BLV 642.11.9.1)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "2025-11-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The valeur locative as law: the elements, the 10 % cuts, the yearly adaptation rate including 2026, and the tables of rent by surface, by age and by commune.",
+      "notes": "Version in force from 1 January to 31 December 2026, 11 pages. A version for 2027 is on the same page of the BLV."
     },
     {
       "id": "vd-2025-law-impot-annuel",
@@ -1091,6 +1139,22 @@
       "notes": "BLV PDF, version in force from 1 January 2022 (current at verification, so in force for tax years 2025 and 2026). Version list: https://prestations.vd.ch/pub/blv-publication/api/actes/CONSOLIDE?id=66dcd6f6-b573-4422-a30f-b0d0845151cf&cote=650.11"
     },
     {
+      "id": "vd-na-law-rdfip",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Règlement sur la déduction des frais relatifs aux immeubles privés (RDFIP, BLV 642.11.2)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "2019-12-04",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The canton's flat-rate upkeep deduction by the building's age (art. 8), the energy and demolition costs and how they carry over (art. 3 to 7).",
+      "notes": "In force since 1 January 2020, the version in force on 26 December 2026; 5 pages."
+    },
+    {
       "id": "vd-na-law-rifam",
       "canton": "VD",
       "doc_type": "law",
@@ -1121,6 +1185,22 @@
       "priority": "core",
       "why_needed": "Authoritative deadlines and extension rules for the 2025 return.",
       "notes": "Document titled Délais pour le dépôt de la déclaration d'impôt 2025. Ordinary deadline 15 March 2026; extension requests up to 30 June 2026; postal force-majeure requests until 30 September 2026 for a final extension to 31 October 2026."
+    },
+    {
+      "id": "vd-2026-source-tariff-ascii",
+      "canton": "VD",
+      "doc_type": "source_tax",
+      "title": "Barèmes 2026 de l'impôt à la source du canton de Vaud, fichier pour logiciels de salaires (tar26vd)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+      "format": "zip",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": "2025-12-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, codes A, B, C and H with 0 to 9 children: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires; no church tax codes. Vaud works the tax out over the year (vd-2026-source-tax)."
     },
     {
       "id": "vd-2026-source-tax",
@@ -1235,6 +1315,22 @@
       "notes": "10 pages, undated beyond its scope (from tax period 2005); listed on the forms page"
     },
     {
+      "id": "vd-na-report-excedent-frais-energie",
+      "canton": "VD",
+      "doc_type": "deductions",
+      "title": "Report de l'excédent des frais destinés à économiser l'énergie et à ménager l'environnement et de démolition, illustrations",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+      "format": "pdf",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Worked examples of energy and demolition costs carried over to the next two years.",
+      "notes": "8 pages."
+    },
+    {
       "id": "vd-na-law-rdve",
       "canton": "VD",
       "doc_type": "efiling_rules",
@@ -1313,6 +1409,21 @@
       "priority": "useful",
       "why_needed": "Consolidated cantonal tax law as in force for tax period 2025: deductions, base tariff articles, procedure.",
       "notes": "108-page BLV PDF, version in force 1 January to 31 December 2025 (generated 12 May 2026). Replaces the html shell listed as a gap in the first pass"
+    },
+    {
+      "id": "vd-na-law-lefi",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Loi sur l'estimation fiscale des immeubles (LEFI, BLV 642.21)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "1935-11-18",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What the estimation fiscale (the property's wealth value) is and when it is revised."
     },
     {
       "id": "vd-2025-frontaliers",
@@ -1828,6 +1939,22 @@
       "notes": "6-page BDLF PDF, version in force since 1 January 2023 and current at verification, so it applies to 2025 and 2026"
     },
     {
+      "id": "fr-na-deductions-ordonnance-immeubles-631-421",
+      "canton": "FR",
+      "doc_type": "deductions",
+      "title": "Ordonnance DFIN du 11 décembre 2019 sur la déduction des frais relatifs aux immeubles privés (RSF 631.421)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+      "format": "pdf",
+      "publisher": "Direction des finances du canton de Fribourg (BDLF)",
+      "published": "2019-12-11",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What a home owner deducts for upkeep, the flat rate and its age limit, the costs carried over.",
+      "notes": "Version in force since 1 January 2020, current on 26 December 2026, 8 pages."
+    },
+    {
       "id": "fr-na-deductions-primes-assurance",
       "canton": "FR",
       "doc_type": "deductions",
@@ -1940,6 +2067,22 @@
       "notes": "Cover title: Déclaration d'impôt 2025 pour les personnes physiques. Also served at https://www.fr.ch/media/57721"
     },
     {
+      "id": "fr-na-guide-estimation-immeubles",
+      "canton": "FR",
+      "doc_type": "guide",
+      "title": "Instructions spéciales sur la manière de remplir le questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles, édition 2023",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/115171",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2023-06",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The calculation of the rental value and of the tax value step by step, with a filled example and the quotient of every commune (state 1 January 2023).",
+      "notes": "23 PDF pages; the printed page number is one lower. Linked from https://www.fr.ch/impots/personnes-physiques/estimation-des-immeubles."
+    },
+    {
       "id": "fr-2026-law-coefficient-annuel",
       "canton": "FR",
       "doc_type": "law",
@@ -1986,6 +2129,22 @@
       "priority": "core",
       "why_needed": "Consolidated cantonal tax law: income tariff (art. 37), wealth tariff (art. 62), deductions (including arts 27, 34 and 36), procedure.",
       "notes": "131-page BDLF PDF. The BDLF lists no later version as of 2026-10-13, so this text also governs tax year 2026. Use it instead of the undated original text in fr-na-licd (version 4221)"
+    },
+    {
+      "id": "fr-na-law-arrete-immeubles-631-33",
+      "canton": "FR",
+      "doc_type": "law",
+      "title": "Arrêté du 9 avril 1992 concernant l'imposition des immeubles non agricoles (RSF 631.33)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+      "format": "pdf",
+      "publisher": "Conseil d'Etat du canton de Fribourg (BDLF)",
+      "published": "2023-01-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How the rental value of an owner-occupied home and the tax value (valeur fiscale) are worked out: room units, points, amounts per unit, reductions, communal quotient, capitalisation rates.",
+      "notes": "Version in force since 1 January 2023, current on 26 December 2026, 9 pages (the last one blank). The communal quotients are in its annex 1, a separate document; fr-na-guide-estimation-immeubles prints them."
     },
     {
       "id": "fr-na-licd",
@@ -2116,6 +2275,22 @@
       "notes": "Overview of bases and parameters, not the tariff tables"
     },
     {
+      "id": "fr-2026-source-tariff-ascii",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Barèmes de l'impôt à la source 2026 du canton de Fribourg, fichier pour programmes de salaires (tar26fr)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-11-18",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Yearly model."
+    },
+    {
       "id": "fr-2026-source-tax-ordonnance",
       "canton": "FR",
       "doc_type": "source_tax",
@@ -2130,6 +2305,38 @@
       "priority": "core",
       "why_needed": "Source-tax rules in force for 2026: tariff bases, mandatory and requested TOU, deadlines.",
       "notes": "12-page BDLF PDF, version in force from 1 January 2026, adopted 18 November 2025 (current at verification)"
+    },
+    {
+      "id": "fr-2026-tou-demande-non-resident",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Demande de taxation ordinaire ultérieure pour non-résident suisse, année fiscale 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/610391",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2026-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The form of the quasi-resident, with the calculation of the 90 % of the worldwide income.",
+      "notes": "2 pages and a blank one. The 2026 edition of fr-2025-tou-demande-non-resident."
+    },
+    {
+      "id": "fr-2026-tou-demande-resident",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Demande de taxation ordinaire ultérieure pour résident suisse, année fiscale 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/610386",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2026-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The form a resident sends to be assessed afterwards with an ordinary return, or to announce other income or wealth; address and deadline.",
+      "notes": "1 page and a blank one."
     },
     {
       "id": "fr-2025-bareme-impot-source-a",
@@ -2388,6 +2595,22 @@
       "notes": "XLSX listed as 'Calculette déductions sociales 2025' on https://www.fr.ch/impots/personnes-physiques/calculer-ses-impots; the parameters sheet holds the income limit and reduction steps"
     },
     {
+      "id": "fr-na-deductions-notice-frais-immeubles",
+      "canton": "FR",
+      "doc_type": "deductions",
+      "title": "Notice spéciale pour la déduction des frais effectifs relatifs aux immeubles privés et des investissements destinés à économiser l'énergie et à ménager l'environnement (dès 2023)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/115151",
+      "format": "pdf",
+      "publisher": "Direction des finances du canton de Fribourg",
+      "published": "2023-01",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which costs count as upkeep, item by item, for the owner who takes the actual costs.",
+      "notes": "30 pages, dated January 2023. The 2025 general instructions first linked it as document 58176, now as 115151."
+    },
+    {
       "id": "fr-2025-fritax-actualite",
       "canton": "FR",
       "doc_type": "efiling_rules",
@@ -2402,6 +2625,22 @@
       "priority": "useful",
       "why_needed": "SCC news on FriTax 2025: free use, supporting documents, deadline 31 March 2026",
       "notes": "Page shows first publication 8 January 2024 and last change 6 January 2026"
+    },
+    {
+      "id": "fr-na-form-questionnaire-valeur-locative",
+      "canton": "FR",
+      "doc_type": "form",
+      "title": "Questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/381941",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2019-05",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The form a new owner sends in; its lines are the inputs of the calculation.",
+      "notes": "5 pages. Same page as fr-na-guide-estimation-immeubles."
     },
     {
       "id": "fr-na-law-lico",
@@ -3252,6 +3491,22 @@
       "notes": "Fassung vom 23 Dec 2025. Amounts shown are for tax year 2025; other years are in the deductions table be-na-deductions-abzuege-freigrenzen. Cites a 2025 federal court decision on the time-saving test."
     },
     {
+      "id": "be-na-deductions-taxinfo-grundstueckskosten",
+      "canton": "BE",
+      "doc_type": "deductions",
+      "title": "Grundstückskosten",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2025-08-19",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Overview of the costs of a home: what is deductible, the choice between actual costs and the flat rate, and the property tax outside the flat rate for the canton and inside it for the federal tax.",
+      "notes": "Fassung vom 19 Aug 2025. Points to Merkblatt 5 and to the table for declaring actual costs."
+    },
+    {
       "id": "be-na-deductions-taxinfo-kinderdrittbetreuung",
       "canton": "BE",
       "doc_type": "deductions",
@@ -3266,6 +3521,22 @@
       "priority": "core",
       "why_needed": "Conditions for deducting third-party childcare costs (age limit, causal link to work or training, what counts) cantonally and federally.",
       "notes": "Fassung vom 10 Jul 2025. Caps per year are in the deductions table."
+    },
+    {
+      "id": "be-na-deductions-taxinfo-unternutzungsabzug",
+      "canton": "BE",
+      "doc_type": "deductions",
+      "title": "Unternutzungsabzug",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2025-06-16",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The deduction for rooms no longer used: federal tax only in Bern, its conditions, the yearly request and the table of shares by number of rooms.",
+      "notes": "Fassung vom 16 Jun 2025."
     },
     {
       "id": "be-na-deductions-taxinfo-versicherungsabzug",
@@ -3412,6 +3683,38 @@
       "notes": "Consolidated version Stand 01.01.2025. The fetched text reached only Art. 54, so source tax and procedure articles were not checked. A later Stand may exist."
     },
     {
+      "id": "be-na-law-vubv",
+      "canton": "BE",
+      "doc_type": "law",
+      "title": "Verordnung über die Unterhalts-, Betriebs- und Verwaltungskosten von Grundstücken (VUBV, BSG 661.312.51)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.lexfind.ch/tolv/253446/de",
+      "format": "pdf",
+      "publisher": "Kanton Bern (Bernische Systematische Gesetzessammlung, copy served by LexFind, the law portal of the cantons)",
+      "published": "2024-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What counts as upkeep, running and management costs of a home, the flat rate and its age limit (art. 5), and how energy and demolition costs carry over (art. 1c).",
+      "notes": "Version in force since 1 January 2024, 12 pages. Original address https://www.belex.sites.be.ch/data/661.312.51/de, not reachable on 26 December 2026."
+    },
+    {
+      "id": "be-na-other-taxinfo-liegenschaftssteuer",
+      "canton": "BE",
+      "doc_type": "other",
+      "title": "Liegenschaftssteuer",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2026-01-29",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The communal property tax: optional for the commune, its ceiling, the value and the date it is worked out on, and who owes it.",
+      "notes": "Fassung vom 29 Jan 2026. The rate of each commune is in be-2026-steueranlagen-gemeinden-de."
+    },
+    {
       "id": "be-2026-quellensteuer-tabellen-de",
       "canton": "BE",
       "doc_type": "source_tax",
@@ -3426,6 +3729,22 @@
       "priority": "core",
       "why_needed": "2026 source tax tables for withholding on wages",
       "notes": "One PDF in German and French. Covers tariff groups A and H, B, C and G, with and without church tax. No validity start date stated."
+    },
+    {
+      "id": "be-2026-source-tariff-ascii",
+      "canton": "BE",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Bern, Datei für Lohnprogramme (tar26be)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-16",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
     },
     {
       "id": "be-2025-nov-info-de",
@@ -3474,6 +3793,38 @@
       "priority": "core",
       "why_needed": "Request form for NOV by Swiss residents",
       "notes": "Form version 7.2025. Tax year field is blank, and a blank year means the previous year. Irrevocable once filed on time. Due 31 March of the following year. Send by email to nov.sv@be.ch or by post to Steuerverwaltung des Kantons Bern, Quellensteuer / NOV, Postfach, 3001 Bern."
+    },
+    {
+      "id": "be-na-source-tax-taxinfo-nov-quasi-ansaessig",
+      "canton": "BE",
+      "doc_type": "source_tax",
+      "title": "Nachträgliche ordentliche Veranlagung bei Quasi-Ansässigkeit",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2026-03-23",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The later ordinary assessment for people who live abroad: the 90 percent condition, the request to make each year, the deadline and the Swiss address.",
+      "notes": "Fassung vom 23 Mar 2026."
+    },
+    {
+      "id": "be-na-source-tax-taxinfo-nov-verfahren",
+      "canton": "BE",
+      "doc_type": "source_tax",
+      "title": "Verfahren bei der nachträglichen ordentlichen Veranlagung",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2021-01-29",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What happens after: the entitled commune's own multiplier applies and the tax withheld is counted without interest.",
+      "notes": "Fassung vom 29.01.2021."
     },
     {
       "id": "be-2026-tariff-einkommen-alleinstehende",
@@ -3602,6 +3953,22 @@
       "priority": "useful",
       "why_needed": "Pillar 3a deduction rules, the yearly maxima for 2025 and 2026, and the new 3a buy-in (Nachzahlung) possible from tax year 2026.",
       "notes": "Fassung vom 5 Jun 2026. Refers to ESTV circular 18a of 22 December 2025. Says buy-ins for gaps from 2025 are first possible in tax year 2026."
+    },
+    {
+      "id": "be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten",
+      "canton": "BE",
+      "doc_type": "deductions",
+      "title": "Übertragbarkeit von Grundstückskosten auf nachfolgende Steuerjahre",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Bern (TaxInfo)",
+      "published": "2026-01-13",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "When energy-saving and demolition costs carry over to the next two years, with worked examples.",
+      "notes": "Fassung vom 13 Jan 2026."
     },
     {
       "id": "be-na-deductions-taxinfo-weiterbildung",
@@ -3860,6 +4227,22 @@
       "notes": "Columns headed 2025. Cites art. 79a LPP for pillar 2 contributions. Only 2025 is published; no 2026 table found."
     },
     {
+      "id": "ti-na-deductions-circolare-7-2024-immobili",
+      "canton": "TI",
+      "doc_type": "deductions",
+      "title": "Circolare n. 7/2024, Deduzione sui proventi della sostanza immobiliare privata",
+      "tax_year": null,
+      "language": "it",
+      "url": "https://www4.ti.ch/fileadmin/DFE/DC/DOC-PRASSI/2024-04_Deduzione_proventi_sostanza_immobiliare_privata_21.05.2024.pdf",
+      "format": "pdf",
+      "publisher": "Divisione delle contribuzioni, Repubblica e Cantone Ticino",
+      "published": "2024-07-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What a home owner deducts for upkeep, item by item, the flat rate for the canton and for the federal tax, and the costs carried over.",
+      "notes": "25 pages, dated 1 July 2024 on every page, replaces Circolare n. 7/2023. The list of the circulars in force: https://www4.ti.ch/dfe/dc/basi-legali/circolari/circolari-attuale."
+    },
+    {
       "id": "ti-2025-efiling-etax-pf",
       "canton": "TI",
       "doc_type": "efiling_rules",
@@ -4036,6 +4419,22 @@
       "notes": "56 pages, about 43.7 MB (large, under the fetch limit). Contents: deductions from p. 22, deduction comparison p. 50, cantonal income tax table 2025 p. 51, wealth tax table p. 52, federal table p. 53; explains the cantonal coefficient reintroduced from 2024. Failed in the first pass; downloads now with the fetch user agent"
     },
     {
+      "id": "ti-2026-law-lt-640-100",
+      "canton": "TI",
+      "doc_type": "law",
+      "title": "Legge tributaria del 21 giugno 1994 (LT), 640.100, stato 1° gennaio 2026",
+      "tax_year": 2026,
+      "language": "it",
+      "url": "https://www3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/12885",
+      "format": "pdf",
+      "publisher": "Repubblica e Cantone Ticino, Raccolta delle leggi (CAN)",
+      "published": "2026-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The cantonal tax law with page numbers: rental value (art. 20), upkeep (art. 31), debt interest (art. 32), tax value of property (art. 42), tax at source (art. 104 to 122), communal property tax (art. 291 to 296).",
+      "notes": "91 pages. Same law as the html entry ti-na-law-lt-640-100, which always shows the latest state."
+    },
+    {
       "id": "ti-na-law-lt-640-100",
       "canton": "TI",
       "doc_type": "law",
@@ -4082,6 +4481,22 @@
       "priority": "core",
       "why_needed": "Lists the 2025 legal changes that affect individuals",
       "notes": "Covers electronic first extension request, life annuities, cross-border telework at source. No deduction changes reported."
+    },
+    {
+      "id": "ti-2026-source-tariff-ascii",
+      "canton": "TI",
+      "doc_type": "source_tax",
+      "title": "Tabelle dell'imposta alla fonte 2026 del Cantone Ticino, file per programmi salariali (tar26ti)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ti.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-02",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Yearly model, no church tax (N only). Also has the codes R, S, T, U, V of the agreement with Italy."
     },
     {
       "id": "ti-2026-source-tax-directive",
@@ -4564,6 +4979,38 @@
       "notes": "Login button reads BalTax Online 2025; one-time ePortal registration; AGOV since June 2024; BalTax hotline +41 61 267 67 67; baltax@bs.ch."
     },
     {
+      "id": "bs-2026-form-l-liegenschaftenverzeichnis",
+      "canton": "BS",
+      "doc_type": "form",
+      "title": "Liegenschaftenverzeichnis 2026 (Formular L), Ansichtsexemplar",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Stadt",
+      "published": "2025-12-03",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Lines and codes of an owned home for 2026: tax value, rental value for the canton and for the federal tax, costs.",
+      "notes": "2 pages, form 15010.a.01.26. Published with the 2026 B set, for people whose liability ends in 2026."
+    },
+    {
+      "id": "bs-2026-form-s-schuldenverzeichnis",
+      "canton": "BS",
+      "doc_type": "form",
+      "title": "Schuldenverzeichnis 2026 (Formular S), Ansichtsexemplar",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://media.bs.ch/original_file/64f4e2fab0e1658c2b34c42c6484301f690272f3/15015-fw-np-ste-26-01-schuldenverzeichnis-ansichtsexemplar.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Stadt",
+      "published": "2025-07-28",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Where the mortgage and its interest go for 2026.",
+      "notes": "1 page. Published with the 2026 B set."
+    },
+    {
       "id": "bs-2025-form-b-berufskosten",
       "canton": "BS",
       "doc_type": "form",
@@ -4674,6 +5121,38 @@
       "priority": "core",
       "why_needed": "Tax treatment of crypto for 2025: wealth, gains, mining and staking income, crypto salary.",
       "notes": "Merkblatt 18023.a.01.26, dated 7 January 2026, applies to the 2025 tax year."
+    },
+    {
+      "id": "bs-2026-nov-antrag",
+      "canton": "BS",
+      "doc_type": "source_tax",
+      "title": "Antrag auf nachträgliche ordentliche Veranlagung (NOV) für das Steuerjahr 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://media.bs.ch/original_file/425e4a19f529852ef8d12dd9faeaaf67a355172f/19016-fw-qst-a-27-antrag-auf-nov.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Stadt",
+      "published": "2026-07-30",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The request for an ordinary assessment for tax year 2026: who must, who may, limits, deadline, address, and the 90 % sheet for people living abroad.",
+      "notes": "2 pages, form 330-19016.a.01.27 (the edition 27 is the one for tax year 2026). From https://www.bs.ch/themen/arbeit-und-steuern/quellensteuer/antraege-und-bescheinigungen-fuer-quellensteuerpflichtige-personen, under \"Ausgabe 2026\"."
+    },
+    {
+      "id": "bs-2026-source-tariff-ascii",
+      "canton": "BS",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Basel-Stadt, Datei für Lohnprogramme (tar26bs)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bs.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-08",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
     },
     {
       "id": "bs-2026-source-tax-wegleitung",
@@ -5188,6 +5667,22 @@
       "notes": "Page does not state which tax years it covers. Online form is at e-fristenprod.bl.ch (not fetched)."
     },
     {
+      "id": "bl-2026-source-tariff-ascii",
+      "canton": "BL",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Basel-Landschaft, Datei für Lohnprogramme (tar26bl)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26bl.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-11-25",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
+    },
+    {
       "id": "bl-2026-source-tax-wegleitung-tarife",
       "canton": "BL",
       "doc_type": "source_tax",
@@ -5234,6 +5729,22 @@
       "priority": "core",
       "why_needed": "Form to request NOV for source-tax taxpayers resident in BL.",
       "notes": "Fixed 2026-10-13: the old baselland.ch URL returned HTTP 404; this is the file linked from the source-tax Formulare und Merkblätter page (file name says 2024, PDF modified 3 March 2026). 2 pages, tax year field blank. Deadline 31 March of the following year, not extendable (Verwirkungsfrist). A timely request cannot be withdrawn; residents then stay in NOV until source taxation ends."
+    },
+    {
+      "id": "bl-na-nov-antrag-nichtansaessige",
+      "canton": "BL",
+      "doc_type": "source_tax",
+      "title": "Antrag auf nachträgliche ordentliche Veranlagung (NOV) für Nichtansässige",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/antragsformular_nov_nichtansaessige_2024.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2023-10-06",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The request of the quasi-resident (person living abroad).",
+      "notes": "2 pages; the tax year is a field to fill in. Same series as bl-na-nov-antrag."
     },
     {
       "id": "bl-na-quellensteuer-entscheidungsraster",
@@ -5380,6 +5891,22 @@
       "notes": "Fixed 2026-10-13: direct PDF instead of the blocked listing page. 2 pages. Year-neutral form (print 2021, field: bitte Jahr eintragen), listed in the 2025 section."
     },
     {
+      "id": "bl-na-deductions-merkblatt-liegenschaftsunterhalt",
+      "canton": "BL",
+      "doc_type": "deductions",
+      "title": "Merkblatt zu Liegenschaftsunterhalt, Energiesparmassnahmen, Umwelt- und Lärmschutzmassnahmen, Denkmalpflege, Stand 1. Januar 2026",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/merkblaetter-allgemein-1/merkblatt-liegenschaftsunterhalt-stand-1-januar-2026.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2026-02-04",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which costs count as upkeep, item by item, for the owner who takes the actual costs; costs carried over.",
+      "notes": "22 PDF pages, state of 1 January 2026."
+    },
+    {
       "id": "bl-na-steuerbuch",
       "canton": "BL",
       "doc_type": "deductions",
@@ -5410,6 +5937,22 @@
       "priority": "useful",
       "why_needed": "Terms of use of the e-Tax BL portal: user duties, access blocking, liability.",
       "notes": "4 pages, based on § 8 of SGS 331.21. Says access can be blocked for misuse; no approval rules for third-party software."
+    },
+    {
+      "id": "bl-2026-form-muster-steuererklaerung",
+      "canton": "BL",
+      "doc_type": "form",
+      "title": "Muster-Steuererklärung 2026",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/muster-steuererklaerung-2026_int_dekl_2026jn_260320.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Basel-Landschaft",
+      "published": "2026-03-20",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "A filled 2026 return of the canton with an owned home: which figures go to which line, canton and federal side by side.",
+      "notes": "PDF of 8 pages with made-up people, print code dekl_2026jn 260320."
     },
     {
       "id": "bl-2026-steuererklaerung-form",
@@ -5844,6 +6387,22 @@
       "notes": "Form code StA Form. 365 (2024) 12.25, 1 page. Linked from the Steuererklärung Privatpersonen page. Legal basis is StG section 31 paragraph 1 lit. g."
     },
     {
+      "id": "zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Merkblatt des kantonalen Steueramtes über die steuerliche Abzugsfähigkeit von Kosten für den Unterhalt und die Verwaltung von Liegenschaften (ZStB Nr. 30.3)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2021-03-26",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What counts as upkeep and what adds value, item by item, the choice between flat rate and actual costs, the flat rate with an under-use or hardship cut, and the energy and demolition costs carried over.",
+      "notes": "17 pages; the list of works starts on p. 10."
+    },
+    {
       "id": "zh-na-deductions-merkblatt-sozialabzuege-familien",
       "canton": "ZH",
       "doc_type": "deductions",
@@ -5858,6 +6417,38 @@
       "priority": "core",
       "why_needed": "Which parent gets the child deduction, the support deduction and the married tariff, for married, separated and unmarried parents (cantonal and federal).",
       "notes": "Merkblatt of 20 April 2021, Stand 1 January 2021, applicable from tax period 2019, 15 pages. Still the current version on the Steuerbuch page. Read with the 2026 Weisung ZStB 34.1."
+    },
+    {
+      "id": "zh-na-deductions-unterhaltspauschale-zstb-30-2",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Verfügung der Finanzdirektion über die Pauschalierung der Kosten für den Unterhalt und die Verwaltung von Liegenschaften des Privatvermögens (ZStB Nr. 30.2)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-2.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2002-09-07",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The canton's flat-rate upkeep deduction, one rate for every private property.",
+      "notes": "A scan without text: read the pages as images (2 pages)."
+    },
+    {
+      "id": "zh-na-deductions-unternutzung-eigenmietwert-zstb-21-2",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Weisung der Finanzdirektion betreffend Festsetzung des Eigenmietwertes bei tatsächlicher Unternutzung (ZStB Nr. 21.2)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-2.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "1999-06-21",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The under-use cut on the rental value: when a room counts as unused, the formula by rooms with two worked examples, and the flat upkeep on the reduced value.",
+      "notes": "A scan without text: read the pages as images (4 pages)."
     },
     {
       "id": "zh-2026-efiling-merkblatt-elektronische-hilfsmittel-2027",
@@ -5988,6 +6579,22 @@
       "notes": "Form code StA Form. 360 (2024) 12.25. Two columns for Person 1 and Person 2. Amounts are in the form; not copied here."
     },
     {
+      "id": "zh-2025-form-liegenschaftenverzeichnis-350",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Liegenschaftenverzeichnis 2025 (Formular 350)",
+      "tax_year": 2025,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2025-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The property schedule: wealth value, rental value, flat or actual upkeep and the lines carried to the return, with the codes. The 2026 edition is shown with the same codes in zh-2026-guide-unterjaehrig p. 30.",
+      "notes": "Not linked on the return page; same folder as the other forms."
+    },
+    {
       "id": "zh-2025-form-steuererklaerung",
       "canton": "ZH",
       "doc_type": "form",
@@ -6036,6 +6643,22 @@
       "notes": "Form code StA Form. 340 (2023) 12.25. Splits holdings into groups with and without 35% withholding tax; crypto holdings are declared here."
     },
     {
+      "id": "zh-na-form-schuldenverzeichnis-355",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Schuldenverzeichnis (Formular 355)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/355_schulden_zh_2020_def.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2020-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The list of private debts and interest, mortgages included: codes 3200 and 3201, carried to return lines 34 (470) and 12 (250).",
+      "notes": "Edition 12.20, still the one served."
+    },
+    {
       "id": "zh-2025-guide-natuerliche-personen",
       "canton": "ZH",
       "doc_type": "guide",
@@ -6052,6 +6675,22 @@
       "notes": "States the 31 March 2026 deadline and www.zh.ch/steuererklaerung as online channel. No print date; form codes suggest December 2025."
     },
     {
+      "id": "zh-2026-law-haertefalleinschlag-631-322",
+      "canton": "ZH",
+      "doc_type": "law",
+      "title": "Weisung der Finanzdirektion zur Bemessung des Härtefalleinschlags auf den Eigenmietwert (LS 631.322)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/A3BA8721A0E88759C1258DC4002AAE3A/$File/631.322_25.2.26_132.pdf",
+      "format": "pdf",
+      "publisher": "Kanton Zürich (ZH-Lex)",
+      "published": "2026-02-25",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The hardship cut on the rental value (StG § 21 Abs. 3): who may ask, the conditions and the formula with an example, and the flat upkeep then. Cantonal and communal tax only.",
+      "notes": "In force since 1 January 2026, 4 pages."
+    },
+    {
       "id": "zh-2026-law-steuergesetz-631-1-stand-2026",
       "canton": "ZH",
       "doc_type": "law",
@@ -6066,6 +6705,38 @@
       "priority": "core",
       "why_needed": "Current law text for tax year 2026: income tariff in section 35, wealth tariff in section 47, deductions in sections 26, 31 and 34.",
       "notes": "PDF version of the ZH-Lex entry zh-na-law-steuergesetz-631-1 (102 pages, footer 1. 4. 26 - 132, marked aktuell). Tariff footnote cites the cold progression ordinance from 1 January 2026. Nachtrag 131 (Stand 1.1.2026) has the same tariffs. Direct WebView file URL, see the 2025 entry."
+    },
+    {
+      "id": "zh-2026-law-uebergangsregelung-eigenmietwert-631-321",
+      "canton": "ZH",
+      "doc_type": "law",
+      "title": "Übergangsregelung zur Weisung über die Bewertung von Liegenschaften und die Festsetzung der Eigenmietwerte ab Steuerperiode 2026 (LS 631.321)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/111007D4DE65B4B6C1258D64004E84FD/$File/631.321_12.11.25_131.pdf",
+      "format": "pdf",
+      "publisher": "Kanton Zürich (ZH-Lex)",
+      "published": "2025-11-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Says which rental value counts from 2026 until the rental value ends: homes built before keep the one of the 2009 instruction, new homes take the 2026 rates less a flat cut.",
+      "notes": "One page."
+    },
+    {
+      "id": "zh-2026-law-weisung-liegenschaftenbewertung-631-32",
+      "canton": "ZH",
+      "doc_type": "law",
+      "title": "Weisung des Regierungsrates über die Bewertung von Liegenschaften und die Festsetzung der Eigenmietwerte ab Steuerperiode 2026 (Weisung 2026, LS 631.32)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/D27604B617D80D23C1258D64004DEC5F/$File/631.32_28.8.24_131.pdf",
+      "format": "pdf",
+      "publisher": "Kanton Zürich (ZH-Lex)",
+      "published": "2024-08-28",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How every property in the canton is valued again for 2026: the wealth value (land value and depreciated building value), the individual estimate, and the rental-value rates of each commune for homes built from 2026.",
+      "notes": "In force since 1 January 2026, 39 pages; land values and rates per commune in the annex. For older homes the rental value follows zh-na-law-weisung-2009-liegenschaftenbewertung, see zh-2026-law-uebergangsregelung-eigenmietwert-631-321."
     },
     {
       "id": "zh-2025-law-steuergesetz-631-1-stand-2025",
@@ -6114,6 +6785,22 @@
       "priority": "core",
       "why_needed": "How income, deductions, debts and debt interest are split between Switzerland and abroad for a person living in Switzerland with real estate abroad, for the federal tax (DBG art. 6 al. 3, art. 7 al. 1, art. 35 al. 3) and the cantonal tax, with the Federal Supreme Court decisions: property income and costs by object, debts and debt interest in proportion to where all gross assets lie, general deductions by their link to an income or else by net income, social deductions by net income, losses abroad only for the rate, the rate of the whole worldwide income.",
       "notes": "8 pages, dated 5 March 2026 (PDF created 23 March 2026). Section 1.1 (Grundstück im Ausland, natürliche Personen) p. 1 and 2; 1.2 (Geschäftsbetrieb im Ausland) p. 3 and 4; 2 (no residence in Switzerland) p. 5 to 8. Page https://www.zh.ch/de/steuern-finanzen/steuern/treuhaender/steuerbuch/steuerbuch-definition/zstb-nr-5-3.html. Cited for the federal rules, which every canton applies; the Geneva documents don't spell them out (ge/NOTES.md, Property abroad). Added 14 October 2026 by the property abroad agent."
+    },
+    {
+      "id": "zh-2026-source-tariff-ascii",
+      "canton": "ZH",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Zürich, Datei für Lohnbuchhaltungssysteme (tar26zh)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zh.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-09",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 monthly source-tax tariff of the canton, codes A, B, C and H with 0 to 9 children, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Created 8 December 2025; the rate goes down between some rows, see ch/NOTES.md."
     },
     {
       "id": "zh-2026-source-tax-grundlagen-parameter",
@@ -6290,6 +6977,22 @@
       "priority": "core",
       "why_needed": "Monthly source-tax table for single parents (tariff H) for 2025.",
       "notes": "Gültig ab 1.1.2025, 8 pages."
+    },
+    {
+      "id": "zh-na-law-quellensteuerverordnung-631-41",
+      "canton": "ZH",
+      "doc_type": "source_tax",
+      "title": "Quellensteuerverordnung I (LS 631.41)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.notes.zh.ch/appl/zhlex_r.nsf/WebView/9EDC05C94963A7B0C1258645002A79AE/$File/631.41_2.2.94_111.pdf",
+      "format": "pdf",
+      "publisher": "Kanton Zürich (ZH-Lex)",
+      "published": "1994-02-02",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The canton's rules on the later ordinary assessment: the limits (§ 8), the request and its form (§ 9), quasi-residents (§ 9 a), leaving the canton or Switzerland, and the average commune multiplier inside the tariffs (§ 3).",
+      "notes": "Consolidated text, 12 pages (ZH-Lex supplement 111)."
     },
     {
       "id": "zh-na-source-tax-nov-antrag",
@@ -6532,6 +7235,21 @@
       "notes": "Form code StA Form. 367 (2024) 12.25, 1 page. Cap is in StG section 31 paragraph 1 lit. k."
     },
     {
+      "id": "zh-na-deductions-merkblatt-energiesparen-zstb-30-4",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Merkblatt des kantonalen Steueramtes zur steuerlichen Behandlung von Investitionen, die dem Energiesparen und dem Umweltschutz dienen (ZStB Nr. 30.4)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-4/zstb-nr-30-4.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2021-03-26",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which energy-saving works on a home are deductible as upkeep."
+    },
+    {
       "id": "zh-na-deductions-merkblatt-krankheitskosten",
       "canton": "ZH",
       "doc_type": "deductions",
@@ -6562,6 +7280,38 @@
       "priority": "useful",
       "why_needed": "Pillar 3a maximum deductions per year, with and without a pension fund.",
       "notes": "Two pages, Merkblatt of 19 October 2026 (ZStB Nr. 31.1); it replaces the edition of 11 September 2024 at the same address. The table on p. 1 now has one row for 2025/2026 (the same amounts as the former row \"ab 2025\") and a new row \"ab 2027\". Older versions are kept on the ZStB 31.1 page."
+    },
+    {
+      "id": "zh-na-deductions-miteigentum-schuldzinsen-zstb-31-2",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Abzug von Schuldzinsen, Schulden und Unterhaltskosten bei Solidarschuldnerschaft bzw. Miteigentum (ZStB Nr. 31.2, Praxishinweis)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-31-2.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2012-12-05",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "How two unmarried owners share the interest, the debt and the upkeep of one home.",
+      "notes": "1 page of text."
+    },
+    {
+      "id": "zh-na-eigenmietwert-beginn-zstb-21-5",
+      "canton": "ZH",
+      "doc_type": "deductions",
+      "title": "Eigenmietwert, Beginn der Eigenmietwertbesteuerung bei zeitlicher Differenz zwischen Handänderung und Bezug (ZStB Nr. 21.5, Praxishinweis)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-5.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2012-07-19",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "From when the rental value counts in the year a home is bought.",
+      "notes": "1 page of text."
     },
     {
       "id": "zh-2026-efiling-aufforderung-steuererklaerung-2027",
@@ -6596,6 +7346,22 @@
       "notes": "4 pages, old number 31/203. Private programs may be used; the canton does not certify (homologieren) them but checks printouts for scanning if sent by 30 November. File name says valid until 31.12.2026."
     },
     {
+      "id": "zh-2026-form-steuererklaerung-unterjaehrig",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Steuererklärung 2026, unterjährig (Formular 300)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-formulare-uj/300%20STE%20ZH%202026.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2026",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The 2026 main form for part-year liability: the only 2026 edition published, it shows the property lines and the notice about the new valuation (p. 4, line 31).",
+      "notes": "Print code 12.26. The full-year 2026 form is not published yet."
+    },
+    {
       "id": "zh-2025-form-ausserkantonal",
       "canton": "ZH",
       "doc_type": "form",
@@ -6610,6 +7376,22 @@
       "priority": "useful",
       "why_needed": "Only for people living outside Zurich who hold property or business premises in the canton.",
       "notes": "Form code StA Form. 303 (2024) UJ 12.24. Page 1 reads Steuererklärung 2025; the non-resident scope is in the subtitle."
+    },
+    {
+      "id": "zh-na-form-liegenschaften-beiblatt-352",
+      "canton": "ZH",
+      "doc_type": "form",
+      "title": "Beiblatt zum Liegenschaftenverzeichnis (Formular 352)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/352%20Liegensch_Beiblatt%20ZH%202024%20DEF.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2024-12",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Second sheet of the property schedule for blocks of flats and business buildings, with the list of tenants.",
+      "notes": "Edition 12.24."
     },
     {
       "id": "zh-2026-guide-unterjaehrig",
@@ -6674,6 +7456,22 @@
       "priority": "useful",
       "why_needed": "Only English guide found; explains paper filing.",
       "notes": "Paper filing only, no ZHprivateTax mention. Refers to 2025 forms (form codes 12.25); embedded Wegleitung cover is marked 2023. Not a full English Wegleitung."
+    },
+    {
+      "id": "zh-na-law-weisung-2009-liegenschaftenbewertung",
+      "canton": "ZH",
+      "doc_type": "law",
+      "title": "Weisung des Regierungsrates über die Bewertung von Liegenschaften und die Festsetzung der Eigenmietwerte ab Steuerperiode 2009 (Weisung 2009)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-21-1/zstb-nr-21-1_g%C3%BCltig-bis-31_12_2025%202.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2009-08-12",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The rental values printed on the notices of homes built before 2026 follow this instruction, and stay in force for 2026 (LS 631.321).",
+      "notes": "The Steuerbuch keeps it as \"gültig bis 31.12.2025\"; 44 pages."
     },
     {
       "id": "zh-2026-changes-steuerbuch-overview",
@@ -6866,6 +7664,21 @@
       "priority": "useful",
       "why_needed": "Monthly source-tax table for single parents who pay church tax (tariff H) for 2025.",
       "notes": "Gültig ab 1.1.2025, 8 pages."
+    },
+    {
+      "id": "zh-na-source-tax-ersatzeinkuenfte-zstb-88-1",
+      "canton": "ZH",
+      "doc_type": "source_tax",
+      "title": "Merkblatt des kantonalen Steueramtes zur Quellenbesteuerung von Ersatzeinkünften (ZStB Nr. 88.1)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-88-1/zstb-nr-88-1.pdf",
+      "format": "pdf",
+      "publisher": "Kantonales Steueramt Zürich",
+      "published": "2026-01-30",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "How unemployment benefits and daily allowances are taxed at source."
     },
     {
       "id": "zh-na-source-tax-merkblatt-arbeitnehmende",
@@ -7092,6 +7905,22 @@
       "notes": "123 pages. Version id 4405. Version 4359 covered 1 January to 31 May 2025. Still has the old flat rule for life annuities, see NOTES."
     },
     {
+      "id": "lu-2026-source-tariff-ascii",
+      "canton": "LU",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Luzern, Datei für Lohnprogramme (tar26lu)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model, with a minimum tax."
+    },
+    {
       "id": "lu-2026-source-tax-tarif-a-b-mit-kirche",
       "canton": "LU",
       "doc_type": "source_tax",
@@ -7314,6 +8143,22 @@
       "priority": "useful",
       "why_needed": "Cantonal source tax ordinance: who must file a return, NOV conditions, rectification.",
       "notes": "12 pages. Version id 3670, current as of 2026-10-13."
+    },
+    {
+      "id": "lu-2026-other-schatzungsanzeige-broschuere",
+      "canton": "LU",
+      "doc_type": "other",
+      "title": "Informationen zur Schatzungsanzeige, Informationsbroschüre (V4 01/2026)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+      "format": "pdf",
+      "publisher": "Dienststelle Steuern des Kantons Luzern, Abteilung Immobilienbewertung",
+      "published": "2026-01",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What a home owner reads on the valuation notice (Schatzungsanzeige): the Katasterwert and the Mietwert on its first page, and that the notice's values go into the Liegenschaftenverzeichnis.",
+      "notes": "4 pages (the last one blank). For notices made with the method in force since 1 January 2022. Linked from https://steuern.lu.ch/schatzungswesen."
     },
     {
       "id": "lu-2026-other-steuerbuch-band2",
@@ -7604,6 +8449,22 @@
       "notes": "133 pages, Stand 1 January 2025 (decision of 3 December 2024); the law collection lists no later or future version as of 2026-10-13, so it also governs 2026. The PDF is generated on request (creation date 9 Oct 2026), so the hash may change. A revision for 2027 goes to a vote on 29 November 2026."
     },
     {
+      "id": "ag-2026-source-tariff-ascii",
+      "canton": "AG",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Aargau, Datei für Lohnprogramme (tar26ag)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2026-03-04",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model; the tariffs include the Feuerwehrsteuer and a minimum tax."
+    },
+    {
       "id": "ag-2026-source-tax-tarif-mit-kirchensteuer",
       "canton": "AG",
       "doc_type": "source_tax",
@@ -7842,6 +8703,22 @@
       "priority": "useful",
       "why_needed": "Step-by-step rules for submitting in eTAX AARGAU: online-only submission, the 24-hour change window, receipts upload, eSteuerauszug import, EasyTax .a24 import, export and import.",
       "notes": "Page published 28.07.26. Recommends Edge or Chrome on Windows 10 or 11. The receipt (Übermittlungsquittung) and a provisional tax calculation are downloadable after submission."
+    },
+    {
+      "id": "ag-2026-law-grundstueckbewertung-vbg",
+      "canton": "AG",
+      "doc_type": "law",
+      "title": "Verordnung über die Bewertung der Grundstücke (VBG, SAR 651.217)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file",
+      "format": "pdf",
+      "publisher": "Kanton Aargau (Systematische Sammlung des Aargauischen Rechts)",
+      "published": "2024-10-23",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "How the market value and the market rent behind the Steuerwert and the Eigenmietwert of the owner's notice are set since the general revaluation of 1 January 2025.",
+      "notes": "In force since 1 January 2025, current version on 26 December 2026, 8 pages."
     },
     {
       "id": "ag-2026-law-quellensteuerverordnung",
@@ -8196,6 +9073,22 @@
       "notes": "131 pages, version id 3711, listed in the API as Fassung in Vollzug von 01.01.2025 bis 31.12.2025 (Erlassdatum 24.11.2024). Earlier 2025 versions 3689 and 3596 were informal corrections."
     },
     {
+      "id": "sg-2026-source-tariff-ascii",
+      "canton": "SG",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons St. Gallen, Datei für Lohnprogramme (tar26sg)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-11",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model, with a minimum tax."
+    },
+    {
       "id": "sg-2026-source-tax-tarif-a",
       "canton": "SG",
       "doc_type": "source_tax",
@@ -8500,6 +9393,38 @@
       "notes": "2 pages. PDF created 25 Mar 2026, so it was re-issued during the filing season. Use the federal (ch) sources for the federal tariff itself."
     },
     {
+      "id": "sg-2026-law-grundstueckschaetzung-vgs",
+      "canton": "SG",
+      "doc_type": "law",
+      "title": "Verordnung über die Durchführung der Grundstückschätzung (VGS, sGS 814.11)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+      "format": "pdf",
+      "publisher": "Kanton St.Gallen (Gesetzessammlung)",
+      "published": "2017-01-17",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What the valuation notice contains: the market value and the market rent, and the method behind them.",
+      "notes": "Version in force from 1 January 2017 to 31 December 2026, 9 pages. A new version applies from 1 January 2027."
+    },
+    {
+      "id": "sg-na-law-grundstueckschaetzung-ggs",
+      "canton": "SG",
+      "doc_type": "law",
+      "title": "Gesetz über die Durchführung der Grundstückschätzung (GGS, sGS 814.1)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+      "format": "pdf",
+      "publisher": "Kanton St.Gallen (Gesetzessammlung)",
+      "published": "2000-11-09",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Who values a home, how often (as a rule every ten years) and who sends the owner the notice with the tax values.",
+      "notes": "In force since 1 January 2001, current version on 26 December 2026, 6 pages."
+    },
+    {
       "id": "sg-na-law-steuerverordnung",
       "canton": "SG",
       "doc_type": "law",
@@ -8724,6 +9649,22 @@
       "notes": "48 pages, file dated 19 Nov 2025. States the 30 April 2026 deadline (p. 9), extension rules and fee, eTax.zug with AGOV login, signed Barcodeblatt for printed eTax returns, a Mustersteuererklärung (sample form K), a list of the main changes per 1 January 2025, and federal tariff notes (p. 47). Linked from zg.ch/de/steuern-finanzen/steuern/etax/formulare-np."
     },
     {
+      "id": "zg-na-guide-immobilienbesteuerung",
+      "canton": "ZG",
+      "doc_type": "guide",
+      "title": "Wegleitung Immobilienbesteuerung: Festsetzung der Vermögenssteuer und Eigenmietwerte, Stand Oktober 2013",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf",
+      "format": "pdf",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2013-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How the tax value and the rental value of a home are worked out, also for a home bought before 1988, on leased land, a house for two families and a home with improvements.",
+      "notes": "11 pages. Old but still the document that the Steuerbuch (13.2 and 25.2) and the page https://zg.ch/de/steuern-finanzen/steuern/natuerliche-personen/liegenschaft point to on 26 December 2026."
+    },
+    {
       "id": "zg-2026-law-steuergesetz",
       "canton": "ZG",
       "doc_type": "law",
@@ -8754,6 +9695,54 @@
       "priority": "core",
       "why_needed": "Version of the tax law that governs tax year 2025.",
       "notes": "132 pages. BGS version id 2510, in force 01.01.2024 to 31.12.2025 (decided 06.07.2023). This is the version linked from zg.ch/de/steuern-finanzen/steuern/steuerrecht-und-steuergesetz/steuergesetz."
+    },
+    {
+      "id": "zg-na-other-berechnungshilfe-efh",
+      "canton": "ZG",
+      "doc_type": "other",
+      "title": "Berechnungshilfe Einfamilienhaus (EFH), Erwerb 1988 und später",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx",
+      "format": "xlsx",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2023-02-22",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The canton's own spreadsheet from the purchase price to the tax value and the rental value of a house, with its rounding.",
+      "notes": "One sheet with formulas. Date from the file."
+    },
+    {
+      "id": "zg-na-other-berechnungshilfe-stwe",
+      "canton": "ZG",
+      "doc_type": "other",
+      "title": "Berechnungshilfe Stockwerkeigentum (StwE), Erwerb 1988 und später",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx",
+      "format": "xlsx",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2023-02-22",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The same for a flat owned in a condominium.",
+      "notes": "One sheet with formulas. Date from the file."
+    },
+    {
+      "id": "zg-2026-source-tariff-ascii",
+      "canton": "ZG",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Zug, Datei für Lohnprogramme (tar26zg)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-04",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
     },
     {
       "id": "zg-2026-source-tax-tarif-an",
@@ -8914,6 +9903,54 @@
       "priority": "useful",
       "why_needed": "Table of contents of the Zug Steuerbuch, the administration's practice notes ordered by StG paragraph.",
       "notes": "Book last modified 6 Jan 2026. The page lists chapter titles but its links are built by JavaScript; chapter and section URLs follow wissen.zg.ch/steuerbuch/<chapter>/<section>. The PDF export is generated on demand and has no stable URL."
+    },
+    {
+      "id": "zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft",
+      "canton": "ZG",
+      "doc_type": "deductions",
+      "title": "19.2.4 Pauschalabzug Gebäudeunterhaltskosten (Steuerbuch)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The flat rate for upkeep and the day on which the age of the building is counted.",
+      "notes": "One section of the Steuerbuch."
+    },
+    {
+      "id": "zg-na-deductions-steuerbuch-schuldzinsen",
+      "canton": "ZG",
+      "doc_type": "deductions",
+      "title": "20.1.5 Beschränkung des privaten Schuldzinsabzuges (Steuerbuch)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The limit of the debt interest and which gross income it is measured on, canton and federal tax.",
+      "notes": "One section of the Steuerbuch."
+    },
+    {
+      "id": "zg-na-deductions-steuerbuch-unternutzung",
+      "canton": "ZG",
+      "doc_type": "deductions",
+      "title": "19.2.11 Unternutzungsabzug (Steuerbuch)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug",
+      "format": "html",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The cut of the rental value for rooms no longer used.",
+      "notes": "One section of the Steuerbuch."
     },
     {
       "id": "zg-2025-efiling-news-etax-online",
@@ -9108,6 +10145,22 @@
       "notes": "1 page, form 255. The 2025 file (jcr:a374a5df) is byte-identical. Lists required attachments."
     },
     {
+      "id": "zg-na-source-tax-quasi-berechnung",
+      "canton": "ZG",
+      "doc_type": "source_tax",
+      "title": "NOV Berechnungstabelle für Quasi-Ansässige (Ausgabe 2027)",
+      "tax_year": null,
+      "language": "de",
+      "url": "https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx",
+      "format": "xlsx",
+      "publisher": "Steuerverwaltung des Kantons Zug",
+      "published": "2026-12-02",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The 90 % calculation a person living abroad joins to the request.",
+      "notes": "One sheet; the tax year is a field to fill in. Edition of 2 December 2026, the one online for requests made in early 2027."
+    },
+    {
       "id": "zg-na-tariff-steuern-berechnen",
       "canton": "ZG",
       "doc_type": "tariff",
@@ -9154,6 +10207,22 @@
       "priority": "core",
       "why_needed": "2025 flat-rate professional expenses, 2025 tariffs and 2025 deduction table",
       "notes": "Lettre circulaire ref 2-210-D-2024-f. Cites the DFF ordinance of 10 Feb 1993 on professional expenses. Other flat-rate amounts are referred to, not listed."
+    },
+    {
+      "id": "ch-na-valeur-locative-cantons-differents",
+      "canton": "CH",
+      "doc_type": "deductions",
+      "title": "Liste des cantons dont la détermination de la valeur locative est différente pour l'impôt cantonal et l'impôt fédéral direct à partir de la période fiscale 2018 (annexe à la lettre-circulaire 2-172-D-2019)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.estv.admin.ch/dam/fr/sd-web/hTrAo53H1PeZ/dbst-rs-2-172-d-2019-anhang-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": "2019-07-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Says, canton by canton, how the rental value for the federal tax differs from the cantonal one (Aargau, Bern, Basel-Landschaft, Basel-Stadt, Vaud, Geneva and others); a canton not listed has one value for both.",
+      "notes": "The latest list on the ESTV's page of circular letters on 26 December 2026, but it dates from July 2019 and describes tax period 2018 on: a canton's own 2025 or 2026 document wins where it says otherwise (see the canton's NOTES.md, Own home). German text for the German-speaking cantons, French for the others; 3 pages."
     },
     {
       "id": "ch-2026-afc-guide-futur-contribuable",
@@ -9316,6 +10385,22 @@
       "notes": "Consolidated text, état le 1er janvier 2024, the latest consolidation on Fedlex on 13 October 2026. 12 pages. The list of treaty states and rates is in the DFF ordinance (ch-2025-oiis-dff-annexe). Added by the securities agent."
     },
     {
+      "id": "ch-na-ordonnance-frais-immeubles",
+      "canton": "CH",
+      "doc_type": "law",
+      "title": "Ordonnance sur la déduction des frais relatifs aux immeubles privés dans le cadre de l'impôt fédéral direct (RS 642.116)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/212/20200101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-212-20200101-fr-pdf-a-2.pdf",
+      "format": "pdf",
+      "publisher": "Conseil fédéral suisse (Fedlex)",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The federal rules on the upkeep of a private property: the flat-rate deduction by the building's age (art. 5), what it replaces, the yearly choice per property, and the energy and demolition costs that carry over (art. 1 to 4). Needed for the federal tax of a home owner in every canton.",
+      "notes": "Consolidated text, état le 1er janvier 2020, the latest consolidation on Fedlex on 26 December 2026; 4 pages."
+    },
+    {
       "id": "ch-na-ordonnance-frais-professionnels",
       "canton": "CH",
       "doc_type": "law",
@@ -9330,6 +10415,22 @@
       "priority": "core",
       "why_needed": "Federal professional costs: the flat deduction for other professional costs is reduced appropriately for a salaried activity of part of the year or part time (art. 7 al. 2, p. 3), without saying how; travel (art. 5) and meals (art. 6).",
       "notes": "Consolidated text, état le 1er janvier 2023, 6 pages, the Fedlex filestore PDF. Added by the arrival and departure agent on 14 October 2026."
+    },
+    {
+      "id": "ch-na-ordonnance-impot-source",
+      "canton": "CH",
+      "doc_type": "law",
+      "title": "Ordonnance du DFF sur l'imposition à la source dans le cadre de l'impôt fédéral direct (OIS, RS 642.118.2)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2018/274/20250110/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2018-274-20250110-fr-pdf-a.pdf",
+      "format": "pdf",
+      "publisher": "Département fédéral des finances (Fedlex)",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Tariff codes (art. 1), the compulsory later ordinary assessment and its income limit (art. 9), the one on request (art. 10), changes of status during the year (art. 12 and 13), quasi-residents (art. 14) and the one the office orders itself (art. 15).",
+      "notes": "Consolidated text, état le 10 janvier 2025, in force for tax year 2026; the next consolidation is that of 1 January 2027."
     },
     {
       "id": "ch-na-ifd-chiffres-reperes-3a",
@@ -9410,6 +10511,22 @@
       "priority": "core",
       "why_needed": "Annual calculation parameters behind the federal source-tax schedules",
       "notes": "Date taken from the ESTV listing page; the PDF itself shows no date. Covers schedules A, B, C, H and frontier schedules L to U."
+    },
+    {
+      "id": "ch-na-is-circulaire-45",
+      "canton": "CH",
+      "doc_type": "source_tax",
+      "title": "Circulaire no 45: Imposition à la source du revenu de l'activité lucrative des travailleurs",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": "2019-06-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The rules of the tax at source common to all cantons: who is taxed, the tariff codes, the monthly and the annual model, and the later ordinary assessment (ch. 11, p. 64 to 67): compulsory, on request, quasi-residents, what happens afterwards.",
+      "notes": "Edition 1-045-D-2019-f, 69 pages, applies from 1 January 2021. Its questions and answers are ch-na-is-faq-circulaire-45, its annexes II and III are listed apart."
     },
     {
       "id": "ch-na-is-faq-circulaire-45",
@@ -9508,6 +10625,22 @@
       "notes": "Consolidated text, état le 1er janvier 2026, 6 pages, the Fedlex filestore PDF. Against the edition of 1 January 2023 (ch-na-ordonnance-frais-professionnels, kept for tax year 2025) only the annex changes: the rate for cars (ch. I of the DFF ordinance of 10 September 2025, RO 2025 578). Added on 2026-11-29."
     },
     {
+      "id": "ch-na-law-lhid",
+      "canton": "CH",
+      "doc_type": "law",
+      "title": "Loi fédérale sur l'harmonisation des impôts directs des cantons et des communes (LHID, RS 642.14)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1256_1256_1256/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1256_1256_1256-20250101-fr-pdf-a-5.pdf",
+      "format": "pdf",
+      "publisher": "Confédération suisse (Fedlex)",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What federal law makes every canton do: the later ordinary assessment, compulsory (art. 33a), on request (art. 33b) and for quasi-residents (art. 35a), and the upkeep of a private property (art. 9).",
+      "notes": "Consolidated text, état le 1er janvier 2025, the one in force for 2026 (the next consolidations are those of 2028, 2029 and 2032)."
+    },
+    {
       "id": "ch-na-cryptoactifs-document-de-travail",
       "canton": "CH",
       "doc_type": "other",
@@ -9570,6 +10703,53 @@
       "priority": "useful",
       "why_needed": "Official federal tax calculator for developer cross-checks",
       "notes": "Calculator at swisstaxcalculator.estv.admin.ch, linked from this page and not fetched. Supported tax years are not stated on the page."
+    },
+    {
+      "id": "ch-2026-is-organisation-cantons",
+      "canton": "CH",
+      "doc_type": "source_tax",
+      "title": "Quellensteuer 2026, Organisationsübersicht / Impôt à la source, aperçu concernant l'organisation",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv.admin.ch/dam/de/sd-web/ZwDPTBymScFi/kant-org-qst-2026.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": "2026-02-05",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The address, telephone and mailbox of each canton's source-tax office, to print next to its request form.",
+      "notes": "State on 1 February 2026, three languages, 8 pages. It names officials: use the office lines only."
+    },
+    {
+      "id": "ch-na-is-circulaire-45-annexe-2-tou",
+      "canton": "CH",
+      "doc_type": "source_tax",
+      "title": "Circulaire no 45, annexe II: Aperçu de la taxation ordinaire ultérieure (TOU)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.estv.admin.ch/dam/fr/sd-web/4JMYjJ9kp0rL/dbst-ks-2019-1-045-d-anhang2-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "One page: each kind of later ordinary assessment with its legal basis, conditions, request, consequences and competent canton."
+    },
+    {
+      "id": "ch-na-is-circulaire-45-annexe-3-modeles",
+      "canton": "CH",
+      "doc_type": "source_tax",
+      "title": "Circulaire no 45, annexe III: Aperçu des cantons avec modèle mensuel et modèle annuel",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.estv.admin.ch/dam/fr/sd-web/GZkIZ1vnmJmI/dbst-ks-2019-1-045-d-anhang3-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which cantons work the tax at source out month by month and which over the year (Fribourg, Geneva, Ticino, Valais and Vaud): it decides how an estimate from the tariff tables is made.",
+      "notes": "State on 1 January 2019. The text is an image-like table: read it on the page."
     },
     {
       "id": "std-eCH-0119-e-tax-filing-v4-0-0",
