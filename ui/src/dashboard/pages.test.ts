@@ -1301,6 +1301,27 @@ describe('only what applies', () => {
     );
   });
 
+  it('Pay less, from 1 January, says what was paid and what a payment made now counts for', () => {
+    const over = household({
+      yearOver: {
+        year: 2026,
+        plansIn: 2027,
+        plansPrepared: false,
+        paid: [{ person: 'p1', centimes: 300_000, fromDocuments: false }],
+        paidInYear: 'x',
+      },
+      plan: null,
+      planning: null,
+    });
+    const text = plain(textOf(expand(PayLess(props(over)))));
+    expect(text).toContain(
+      '2026 is over. What you pay now into pillar 3a or a pension fund counts for 2027.',
+    );
+    expect(text).toContain("Paid into pillar 3a in 2026: CHF 3'000.");
+    // Taxpresso doesn't prepare 2027 yet: nothing to open, and no saving to get anymore.
+    expect(text).not.toMatch(/Open 2027|save about|before 31 December/i);
+  });
+
   it('Pay less, for a year that is over, opens the next year and remembers where you came from', () => {
     const over = household({
       taxYear: 2025,

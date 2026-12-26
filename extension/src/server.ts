@@ -580,20 +580,23 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       await planningReady(ws);
       // A year that is over: nothing can be paid into it anymore (./planning.ts).
       const over = yearOverView(ws);
+      const view = planningView(ws);
       if (over) {
         return {
-          content: [{ type: 'text', text: yearOverText(over, ws.canton().canton).join('\n') }],
+          content: [
+            { type: 'text', text: yearOverText(over, ws.canton().canton, view).join('\n') },
+          ],
           structuredContent: {
             pillar3a: {},
             lppBuyIn: {},
             pillar3aCatchUp: {},
-            tou: over.tou ? { ...over.tou } : {},
+            tou: { ...over.tou, ...(view?.tou.applies ? view.tou : {}) },
             yearOver: { ...over },
           },
         };
       }
       const plan = ws.plan();
-      const planning = planningView(ws);
+      const planning = view!;
       const canton = ws.canton().canton;
       // What was paid: this year's 3a attestations where there are some, else what the user said.
       const attested = ws.planHousehold().paidFromDocuments;

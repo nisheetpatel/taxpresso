@@ -124,6 +124,8 @@ export function reviewOf(ws: Workspace, today = ws.today()): ReviewView {
     assessments,
     today,
   });
+  // Once the year is over a 3a catch-up can't be paid in it anymore: none is offered.
+  if (ws.yearOver()) delete review.catchUp;
   return {
     ...review,
     filename: doc.filename,
@@ -331,6 +333,10 @@ export function reviewText(v: ReviewView, detail: boolean): string {
         `- 3a catch-up (rachat 3a), ${WHO[p.person]}: up to ${chfText(p.catchUpCentimes)} can still be paid in ${cu.year} to make up ${cu.gapYear}${p.status === 'pay_this_year_first' ? `, after paying this year's 3a in full` : ''}. For its saving and rules, use the 3a catch-up plan (list_optimizations; in the dashboard “Make up for 2025 in your 3a”).${hint} [${cu.sources.join('; ')}]`,
       );
     }
+  } else if (year >= 2025 && v.missed3a.some((m) => m.options.some((o) => o.gap > 0))) {
+    out.push(
+      `- The 3a gap of ${year} can still be made up (3a catch-up, rachat 3a), under conditions: it counts in the year it is paid (${PILLAR3A_CATCHUP_FACTS.gapYearConditions}).`,
+    );
   } else if (year < 2025) {
     out.push(
       `- A 3a gap from before 2025 can never be made up (${PILLAR3A_CATCHUP_FACTS.onlyGapsFrom2025}).`,

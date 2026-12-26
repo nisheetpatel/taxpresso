@@ -254,6 +254,29 @@ function PlanCard({
   );
 }
 
+/** The ordinary assessment asked for afterwards (TOU), when it is a real choice. */
+function TouPlan({
+  p,
+  state,
+}: {
+  p: PageProps;
+  state: Parameters<typeof TouCard>[0]['state'];
+}): JSX.Element {
+  const { lang, act } = p;
+  return (
+    <PlanCard
+      p={p}
+      id="tou"
+      title={tp(lang, 'touTitle')}
+      lead={pg(lang, 'tou.lead', { date: day(state.planning.tou.deadline, lang) })}
+      saving={undefined}
+      counted={false}
+    >
+      <TouCard state={state} lang={lang} act={act} />
+    </PlanCard>
+  );
+}
+
 /** The cards that apply, biggest saving first, those without a figure after. */
 export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Element }[] {
   const { state, lang, act } = p;
@@ -310,18 +333,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
     cards.push({
       id: 'tou',
       saving: Math.max(0, planning.tou.differenceCentimes ?? 0),
-      el: (
-        <PlanCard
-          p={p}
-          id="tou"
-          title={tp(lang, 'touTitle')}
-          lead={pg(lang, 'tou.lead', { date: day(planning.tou.deadline, lang) })}
-          saving={undefined}
-          counted={false}
-        >
-          <TouCard state={state} lang={lang} act={act} />
-        </PlanCard>
-      ),
+      el: <TouPlan p={p} state={state} />,
     });
   }
   return cards.sort((a, b) => b.saving - a.saving);
@@ -507,13 +519,31 @@ export function PayLess(p: PageProps): JSX.Element {
   const { state, pages, lang, act } = p;
   const year = state.taxYear;
   if (state.yearOver || !isPlanned(state)) {
-    const plans = state.yearOver?.plansIn ?? year + 1;
+    const over = state.yearOver;
+    const plans = over?.plansIn ?? year + 1;
+    // The year running may not be prepared yet: then only what a payment made now counts for.
     const canOpen = state.years.some((y) => y.year === plans);
+    const couple = state.people.length > 1;
+    // TOU is still open after the year's end, until 31 March: a choice to make, not a saving.
+    const planning = state.planning;
     return (
       <>
         <TaxStrip state={state} pages={pages} lang={lang} />
         <section class="card plain-card">
-          <p>{pg(lang, 'save.over', { year: plans })}</p>
+          <p>
+            {over?.plansPrepared === false
+              ? ty(lang, 'paidNow', { year, plans })
+              : pg(lang, 'save.over', { year: plans })}
+          </p>
+          {(over?.paid ?? []).map((r) => (
+            <p class="muted" key={r.person}>
+              {ty(lang, couple ? 'paidOf' : 'paid', {
+                year,
+                who: pg(lang, r.person === 'p2' ? 'partner' : 'you'),
+                amount: francs(r.centimes, lang),
+              })}
+            </p>
+          ))}
           {canOpen ? (
             <button
               type="button"
@@ -529,6 +559,9 @@ export function PayLess(p: PageProps): JSX.Element {
             </button>
           ) : null}
         </section>
+        {planning && (state.journey.touChoice || planning.tou.decision) ? (
+          <TouPlan p={p} state={{ ...state, planning }} />
+        ) : null}
         <Costs {...p} />
       </>
     );

@@ -49,10 +49,16 @@ import {
   type Text,
 } from '@taxpresso/rules-ch';
 import type { SecuritiesSummary } from '@taxpresso/intake';
-import type { CantonEntry, CantonRegistry, CantonState, LedgerContext } from './cantons.js';
-import { CURRENT_TAX_YEAR, displayPath, type Config } from './config.js';
+import {
+  CANTONS,
+  type CantonEntry,
+  type CantonRegistry,
+  type CantonState,
+  type LedgerContext,
+} from './cantons.js';
+import { displayPath, type Config } from './config.js';
 import { movedKind } from './moved.js';
-import { isoToday, isYearOver } from './year-over.js';
+import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
 import {
   applyReports,
@@ -126,8 +132,18 @@ interface Prefs {
 export class WorkspaceError extends Error {}
 
 /** Why planning figures are refused for a year that is over (./planning.ts, yearOverView). */
-export const yearOverPlans = (year: number) =>
-  `${year} is over: what is paid now into 3a or a pension fund counts for ${CURRENT_TAX_YEAR}, not ${year}, so the plans are ${CURRENT_TAX_YEAR}'s. Offer to open ${CURRENT_TAX_YEAR} (open_tax_year) and save the figure there. The ${year} return takes what was paid in ${year}, from the attestations.`;
+export const yearOverPlans = (year: number, today: string) => {
+  const now = payingYear(today);
+  return `${year} is over: what is paid now into 3a or a pension fund counts for ${now}, not ${year}, so the plans are ${now}'s. ${
+    isPrepared(now)
+      ? `Offer to open ${now} (open_tax_year) and save the figure there.`
+      : `This version of Taxpresso doesn't prepare ${now} yet.`
+  } The ${year} return takes what was paid in ${year}, from the attestations.`;
+};
+
+/** A year this release prepares, for at least one canton. */
+export const isPrepared = (year: number): boolean =>
+  Object.values(CANTONS).some((c) => c.years.includes(year));
 
 /** Ticks the user set on the document cards ("Entered"): local, in the vault, never in the ledger. */
 interface Entered {
@@ -221,6 +237,13 @@ const RETURN_ESTIMATES: readonly string[] = [
   'plan.mortgage_interest',
 ];
 
+/** Plans that can only be carried out before 31 December: a buy-in, a 3a catch-up. */
+const BEFORE_YEAR_END: readonly string[] = [
+  'plan.lpp_buyin_capacity',
+  'plan.lpp_buyin_amount',
+  'plan.pillar3a_paid_2025',
+];
+
 /**
  * A self-employed person's profit after their own AVS contributions, from the year's accounts when
  * they are read (Geneva, annexe B): what the 3a room without a pension fund is a share of.
@@ -281,9 +304,14 @@ export class Workspace {
     return this.config.today?.() ?? isoToday();
   }
 
-  /** A year that is over (before the default year): its plans before 31 December are gone. */
+  /** Its 31 December has passed: its plans before that day are gone (./year-over.ts). */
   yearOver(): boolean {
-    return isYearOver(this.taxYear);
+    return isYearOver(this.taxYear, this.today());
+  }
+
+  /** A rough income is taken for this year: the year this release prepares, until its documents are in. */
+  takesRoughIncome(): boolean {
+    return !isEarlierYear(this.taxYear);
   }
 
   /**
@@ -903,9 +931,13 @@ export class Workspace {
     return this.#write(async () => {
       this.#usable();
       if (!PLAN_KEYS.includes(key)) throw new WorkspaceError(`Not a planning value: ${key}`);
-      // The plans before 31 December and TOU can't be acted on for a year that is over.
-      if (this.yearOver() && !RETURN_ESTIMATES.includes(key)) {
-        throw new WorkspaceError(yearOverPlans(this.taxYear));
+      // A plan before 31 December can't be acted on once the year is over; an earlier year takes its
+      // documents' figures, nothing rough.
+      if (
+        (this.yearOver() && BEFORE_YEAR_END.includes(key)) ||
+        (!this.takesRoughIncome() && !RETURN_ESTIMATES.includes(key))
+      ) {
+        throw new WorkspaceError(yearOverPlans(this.taxYear, this.today()));
       }
       const def = this.keys[key];
       // TOU, taxation at source and a business's profit are Geneva's: another canton's keys don't

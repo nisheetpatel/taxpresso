@@ -162,7 +162,12 @@ export function touReasonText(tou: PlanningState['tou'], id: string, lang: Langu
  * The TOU choice, inside its card of "Pay less" (three-pages.md, A5) when it is a real choice: the
  * comparison, the deadline, that it can't be undone, and an explicit decision.
  */
-export function TouCard({ state, lang, act }: Props): JSX.Element | null {
+/** TOU outlives its year (open until 31 March of the next one): a year that is over shows it too. */
+export function TouCard({
+  state,
+  lang,
+  act,
+}: Omit<Props, 'state'> & { state: TouState }): JSX.Element | null {
   const planning: PlanningState = state.planning;
   const tou = planning.tou;
   const [understood, setUnderstood] = useState(false);

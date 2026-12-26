@@ -3,7 +3,6 @@ import * as z from 'zod/v4';
 import { CANTONS, cantonNames } from './cantons.js';
 import {
   ASSISTANT,
-  CURRENT_TAX_YEAR,
   DISTRIBUTION,
   DISTRIBUTION_NOTE,
   UI_LANGUAGES,
@@ -13,7 +12,8 @@ import { holdings, holdingsStatusText } from './holdings.js';
 import { priorStatusText } from './prior.js';
 import { securitiesStatusText } from './securities.js';
 import { BARCODE_PENDING, isBarcodeDocument } from './barcode.js';
-import type { Workspace } from './workspace.js';
+import { isPrepared, type Workspace } from './workspace.js';
+import { payingYear } from './year-over.js';
 import { DEFAULT_TAX_YEAR, TaxYears } from './years.js';
 import { journey, journeyText, nextText, STAGES } from './journey.js';
 
@@ -33,6 +33,11 @@ export const StatusSchema = z.object({
     .describe(
       'Every tax year Taxpresso prepares, with its cantons; open_tax_year switches. over: 31 December of that year has passed.',
     ),
+  paidNowCountsFor: z
+    .number()
+    .int()
+    .optional()
+    .describe('The open year is over: the year a payment made now (3a, a buy-in) counts for.'),
   canton: z
     .enum(SUPPORTED_CANTONS)
     .nullable()
@@ -214,6 +219,7 @@ export function buildStatus(
       over: y.over,
       cantons: y.cantons,
     })),
+    ...(ws.yearOver() ? { paidNowCountsFor: payingYear(ws.today()) } : {}),
     ...(years.dropped !== undefined
       ? { yearNote: yearDroppedText(years.dropped, ws.taxYear) }
       : {}),
@@ -319,7 +325,7 @@ function yearsLine(s: Status): string {
     s.taxYear === DEFAULT_TAX_YEAR
       ? ''
       : ` Replies that start with "Tax year ${s.taxYear}:" are about it.`;
-  return `Tax year ${s.taxYear} is open${over ? ` (it is over: the plans before 31 December are ${CURRENT_TAX_YEAR}'s)` : ''}${others.length ? `; also ${others.join(' and ')}: when the user asks for another year, call open_tax_year with it, then get_status` : ''}.${prefix}`;
+  return `Tax year ${s.taxYear} is open${over ? ` (it is over: ${s.paidNowCountsFor && isPrepared(s.paidNowCountsFor) ? `the plans before 31 December are ${s.paidNowCountsFor}'s` : `what is paid into 3a or a pension fund now counts for ${s.paidNowCountsFor}, which this version doesn't prepare yet`})` : ''}${others.length ? `; also ${others.join(' and ')}: when the user asks for another year, call open_tax_year with it, then get_status` : ''}.${prefix}`;
 }
 
 /** Short text for Claude (C6: frugal by default). The full object travels as structuredContent. */
@@ -362,7 +368,7 @@ export function statusText(s: Status): string {
     `Folder: ${s.vault.path}${s.vault.exists ? '' : ' (created with the first answer or document)'}`,
     `Dashboard: ${s.dashboard.running ? 'running' : 'not running'}`,
     over
-      ? `The tax so far: compute_tax. ${s.taxYear} is over: for 3a or a buy-in, list_optimizations says which year's plans apply and how to switch.`
+      ? `The tax so far: compute_tax. ${s.taxYear} is over: for 3a or a buy-in, list_optimizations says what was paid and which year a payment made now counts for.`
       : 'The tax so far: compute_tax. Pay less (list_optimizations): offer it once there is a tax, as one question.',
   );
   if (s.runtime) {

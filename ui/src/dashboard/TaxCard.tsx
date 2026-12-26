@@ -140,7 +140,8 @@ export function TaxCard(p: PageProps): JSX.Element {
   const c = pages.confidence;
   const figure = taxFigure(state, c, lang);
   const est = state.estimate;
-  const over = state.yearOver !== null;
+  // An earlier year takes its documents' figures: no rough income is asked there.
+  const over = !pages.rough.open;
   const capital = state.journey.stages.find((s) => s.id === 'tax')?.vars.capital;
   // How far the documents moved it from what the rough numbers said (the extension notes that).
   const moved = pages.rough.moved ?? 0;

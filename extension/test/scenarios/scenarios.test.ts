@@ -363,8 +363,7 @@ describe('in January, once the year is over', () => {
     expect(w.next.id).toBe('documents');
   });
 
-  // isYearOver compares with the release's year, not with today (extension/src/year-over.ts).
-  it.fails('list_optimizations no longer says to pay in before 31 December 2026', async () => {
+  it('list_optimizations no longer says to pay in before 31 December 2026', async () => {
     const w = await january('ge-family-two-salaries');
     expect(w.optimizations).not.toMatch(/^Before 31 December 2026|paid in by 31 December/m);
   });

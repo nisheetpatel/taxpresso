@@ -198,7 +198,7 @@ export function MakeItExact(p: PageProps): JSX.Element | null {
   // Offered while nobody has typed one: right after typing it, the question would be odd.
   const typed = p.pages.rough.people.some((r) => r.amount !== null);
   const roughLink =
-    !state.yearOver && !typed && missing.some((rows) => INCOME_DOCS.has(rows[0]!.group));
+    p.pages.rough.open && !typed && missing.some((rows) => INCOME_DOCS.has(rows[0]!.group));
   if (!docs.length && !missing.length && !checks.length && !securities) return null;
   const missingRows = (list: RequirementView[][]) =>
     list.map((rows) => <MissingRow key={rows[0]!.group} p={p} rows={rows} />);

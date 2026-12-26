@@ -27,9 +27,8 @@ import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { movedKind } from './moved.js';
 import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
-import { PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
-import { isYearOver } from './year-over.js';
-import { CURRENT_TAX_YEAR } from './config.js';
+import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
+import { payingYear } from './year-over.js';
 
 type Who = 'p1' | 'p2';
 const WORK = ['salary', 'replacement_income', 'self_employment'];
@@ -256,9 +255,10 @@ function touViewOf(ws: Workspace, today: string): TouView {
     if (p.paidCentimes > 0) {
       deductions.push({ person: p.person, kind: 'pillar3a', centimes: p.paidCentimes });
     }
+    // Once the year is over, only what a document shows as paid: a planned buy-in is too late.
     const buyIn =
       ws.documentMoney('lpp.buyin', p.person)?.centimes ??
-      planMoney(ws, 'plan.lpp_buyin_amount', p.person);
+      (ws.yearOver() ? undefined : planMoney(ws, 'plan.lpp_buyin_amount', p.person));
     if (buyIn) deductions.push({ person: p.person, kind: 'lpp_buyin', centimes: buyIn });
     const tou = answer('profile.tou', p.person);
     const w = s?.withheld;
@@ -336,6 +336,19 @@ function atSourceElsewhere(ws: Workspace): boolean {
 /** The last day to ask for the ordinary assessment: 31 March of the next year, by federal law. */
 const ASSESSMENT_DEADLINE = 'ch-na-law-lifd p. 51 (art. 89 al. 4, art. 89a al. 3)';
 
+/** For someone taxed at source in another canton: its ordinary assessment, by its own name. */
+function ordinaryAssessment(
+  ws: Workspace,
+): { term: string; deadline: string; source: string } | undefined {
+  const terms = ws.canton().canton?.terms;
+  if (!terms || !atSourceElsewhere(ws)) return undefined;
+  return {
+    term: terms.sourceTaxAssessment,
+    deadline: `${ws.taxYear + 1}-03-31`,
+    source: ASSESSMENT_DEADLINE,
+  };
+}
+
 /** Planning fields the dashboard sends, and the key each one is. */
 export const PLANNING_FIELDS = {
   lppCapacity: 'plan.lpp_buyin_capacity',
@@ -376,7 +389,8 @@ export async function decide(
     await planningReady(ws);
     const problem = ws.vault.problem();
     if (problem) throw new WorkspaceError(problem);
-    if (isYearOver(ws.taxYear)) {
+    // The request stays open after the year's end, until 31 March: only then is it too late.
+    if (today > touDeadline(ws.taxYear)) {
       throw new WorkspaceError(
         `${ws.taxYear} is over: a TOU request for ${ws.taxYear} had to reach the tax office by ${touDeadline(ws.taxYear)} (${TOU_FACTS.deadline}). There is nothing to decide now.`,
       );
@@ -440,9 +454,27 @@ export async function decide(
   return run;
 }
 
-/** Everything the dashboard shows for the plans and the TOU card. */
-export function planningView(ws: Workspace) {
-  return ws.memo('plan.view', decisionsKey(ws), () => planningViewOf(ws));
+/**
+ * Everything the dashboard shows for the plans and the TOU card. Null once the year is over, except
+ * while the TOU choice or its announcement is still open (31 March of the next year): then the TOU
+ * part counts, and the plans before 31 December show no saving.
+ */
+export function planningView(ws: Workspace): PlanningView | null {
+  return ws.memo('plan.view', `${decisionsKey(ws)}|${ws.today()}`, () => {
+    if (!ws.yearOver()) return planningViewOf(ws);
+    const tou = touView(ws);
+    const open = tou.applies || atSourceElsewhere(ws);
+    if (!open || ws.today() > tou.deadline) return null;
+    const view = planningViewOf(ws);
+    return { ...view, lpp: notAnymore(view.lpp), catchUp: notAnymore(view.catchUp) };
+  });
+}
+
+/** A plan whose last day has passed: what it says without the saving nobody can get anymore. */
+function notAnymore<T extends { saving?: unknown }>(plan: T): Omit<T, 'saving'> {
+  const rest = { ...plan };
+  delete rest.saving;
+  return rest;
 }
 
 function planningViewOf(ws: Workspace) {
@@ -453,6 +485,7 @@ function planningViewOf(ws: Workspace) {
   // TOU is Geneva's: another canton's taxation at source is not supported yet.
   const genevaOnly = canton !== undefined && !canton.tou;
   const elsewhere = atSourceElsewhere(ws);
+  const assessment = ordinaryAssessment(ws);
   const moved = movedKind(snap.answers.get('profile.moved|household'));
   const inputs = snap.people.map((person) => {
     const p = person as Who;
@@ -483,15 +516,7 @@ function planningViewOf(ws: Workspace) {
         tou.mode !== 'compulsory' &&
         tou.decision?.choice !== 'request'),
     /** Another canton's ordinary assessment, by its own name, and the last day to ask for it. */
-    ...(elsewhere && canton?.terms
-      ? {
-          assessment: {
-            term: canton.terms.sourceTaxAssessment,
-            deadline: `${ws.taxYear + 1}-03-31`,
-            source: ASSESSMENT_DEADLINE,
-          },
-        }
-      : {}),
+    ...(assessment ? { assessment } : {}),
     /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
     ...(genevaOnly ? { touGenevaOnly: true as const } : {}),
     /** Who is taxed at source, the barème and the tax withheld (./source-tax.ts): Geneva, when someone is. */
@@ -501,26 +526,33 @@ function planningViewOf(ws: Workspace) {
   };
 }
 
-export type PlanningView = ReturnType<typeof planningView>;
+export type PlanningView = ReturnType<typeof planningViewOf>;
 
 /**
- * For a tax year that is over (docs/design/tax-years.md): what replaces the plans before 31 December
- * and the TOU card. Nothing can be paid into the year anymore: the plans are the default year's,
- * one step away (open_tax_year, or the card's button). Only facts with their sources.
+ * For a tax year that is over (docs/design/tax-years.md): what replaces the plans before 31
+ * December. Nothing can be paid into the year anymore: what is paid now counts for the year running,
+ * whose plans are one step away when Taxpresso prepares it (open_tax_year, or the card's button).
+ * Only facts with their sources.
  */
 export interface YearOverView {
   year: number;
-  /** The year whose plans apply now (pillar 3a, buy-in, 3a catch-up): the default year. */
+  /** The year what is paid today counts for: its plans apply now (pillar 3a, buy-in, catch-up). */
   plansIn: number;
+  /** Taxpresso prepares that year: it can be opened. */
+  plansPrepared: boolean;
+  /** What was paid into 3a in the year, in centimes, per person who paid. */
+  paid: { person: Who; centimes: number; fromDocuments: boolean }[];
   /** 3a and buy-ins count in the year they are paid: what was paid is on the attestations. */
   paidInYear: string;
   /** A 3a gap of this year can be made up in the plans' year (rachat 3a), under conditions. */
   catchUp?: { sources: string[] };
   /**
-   * People taxed at source in Geneva: the day a TOU request had to reach the tax office, by law,
+   * People taxed at source in Geneva: the day a TOU request must reach the tax office, by law,
    * whether it has passed, and the decision recorded, if any.
    */
   tou?: { deadline: string; passed: boolean; source: string; decision?: StoredDecision };
+  /** Taxed at source in another canton: its ordinary assessment, asked for by the same day. */
+  assessment?: { term: string; deadline: string; passed: boolean; source: string };
 }
 
 export function yearOverView(ws: Workspace): YearOverView | undefined {
@@ -533,9 +565,20 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
   );
   const deadline = touDeadline(year);
   const decision = currentDecision(ws, 'tou');
+  const plansIn = payingYear(ws.today());
+  const { h, paidFromDocuments } = household(ws);
+  const assessment = ordinaryAssessment(ws);
   return {
     year,
-    plansIn: CURRENT_TAX_YEAR,
+    plansIn,
+    plansPrepared: isPrepared(plansIn),
+    paid: h.people
+      .filter((p) => p.paidCentimes > 0)
+      .map((p) => ({
+        person: p.person,
+        centimes: p.paidCentimes,
+        fromDocuments: paidFromDocuments.includes(p.person),
+      })),
     // Payments "effectués en 2025" (ge-2025-guide-declaration-pp p. 18), the buy-in's own rule.
     paidInYear: LPP_BUYIN_FACTS.paidInYear,
     // The 3a catch-up makes up gaps from 2025 on (OPP 3 art. 7a, its transitional provision).
@@ -560,27 +603,48 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
           },
         }
       : {}),
+    ...(assessment
+      ? { assessment: { ...assessment, passed: ws.today() > assessment.deadline } }
+      : {}),
   };
 }
 
-/** The chat's words for a year that is over (list_optimizations). */
-export function yearOverText(v: YearOverView, canton?: CantonEntry): string[] {
+/** The chat's words for a year that is over (list_optimizations); `view`: TOU, while it is open. */
+export function yearOverText(
+  v: YearOverView,
+  canton?: CantonEntry,
+  view?: PlanningView | null,
+): string[] {
+  const tou = view?.tou.applies ? view.tou : undefined;
   const pillar3a = canton?.terms?.pillar3a ?? '3e pilier A';
   const buyIn = canton?.terms?.pensionBuyIn ?? 'rachat 2e pilier';
   const lines = [
-    `Tax year ${v.year} is open, and it is over. The plans before 31 December, pillar 3a (${pillar3a}), a pension fund buy-in (${buyIn}) and the 3a catch-up, are ${v.plansIn}'s: payments count in the year they are paid, so nothing paid now lowers the ${v.year} tax, whose return takes what was paid in ${v.year}, from the attestations (${v.paidInYear}).`,
-    `When the user asks about 3a or a buy-in, say these plans apply to ${v.plansIn}, and offer to switch to ${v.plansIn} in one step: open_tax_year with year ${v.plansIn}, then list_optimizations (the dashboard has the same button). ${v.year} stays as it is.`,
+    `Tax year ${v.year} is open, and it is over. Nothing paid now into pillar 3a (${pillar3a}), as a pension fund buy-in (${buyIn}) or as a 3a catch-up lowers the ${v.year} tax: payments count in the year they are paid, so what is paid now counts for ${v.plansIn}. The ${v.year} return takes what was paid in ${v.year}, from the attestations (${v.paidInYear}).`,
+    v.paid.length
+      ? `Paid into 3a in ${v.year}: ${v.paid.map((p) => `${WHO[p.person]} ${chf(p.centimes)}${p.fromDocuments ? ' (from the attestations)' : ' (what the user said: the attestation decides)'}`).join('; ')}.`
+      : `No payment into 3a in ${v.year} known. If there was one, its attestation gives the amount.`,
+    v.plansPrepared
+      ? `When the user asks about 3a or a buy-in, say these plans apply to ${v.plansIn}, and offer to switch to ${v.plansIn} in one step: open_tax_year with year ${v.plansIn}, then list_optimizations (the dashboard has the same button). ${v.year} stays as it is.`
+      : `When the user asks about 3a or a buy-in, say it counts for their ${v.plansIn} taxes, which this version of Taxpresso doesn't prepare yet: give no limit and no saving for ${v.plansIn}. The estimate of ${v.year} goes on working (compute_tax).`,
   ];
   if (v.catchUp) {
     lines.push(
-      `If less than the maximum went into 3a in ${v.year}, the gap can be made up in ${v.plansIn} (3a catch-up, rachat 3a), under conditions (${v.catchUp.sources.join('; ')}): the ${v.plansIn} plans show it.`,
+      `If less than the maximum went into 3a in ${v.year}, the gap can be made up in ${v.plansIn} (3a catch-up, rachat 3a), under conditions (${v.catchUp.sources.join('; ')})${v.plansPrepared ? `: the ${v.plansIn} plans show it` : ''}.`,
     );
   }
-  if (v.tou) {
+  // Until the deadline the TOU part itself says where it stands (touText).
+  if (v.tou && !tou) {
+    const d = v.tou.decision;
     lines.push(
-      `TOU (taxation ordinaire ultérieure) for ${v.year}: a request had to reach the tax office by ${v.tou.deadline} (${v.tou.source})${v.tou.passed ? ', which has passed' : ''}.${v.tou.decision ? ` Recorded: ${v.tou.decision.choice === 'request' ? 'the user asked for TOU' : 'no TOU'}.` : ''} If the user asked for it in time, their ${v.year} return is an ordinary one: Taxpresso prepares it.`,
+      `TOU (taxation ordinaire ultérieure) for ${v.year}: a request had to reach the tax office by ${v.tou.deadline} (${v.tou.source})${v.tou.passed ? ', which has passed' : ''}.${d ? ` Recorded: ${d.choice === 'request' ? 'the user asked for TOU' : 'no TOU'}.` : ''} If the user asked for it in time, their ${v.year} return is an ordinary one: Taxpresso prepares it.`,
     );
   }
+  if (v.assessment) {
+    lines.push(
+      `The ordinary assessment for ${v.year} (${v.assessment.term}): ${v.assessment.passed ? `the last day to ask the tax office for it, ${v.assessment.deadline}, has passed` : `the user can still ask the tax office for it by ${v.assessment.deadline}, and what was paid in ${v.year} counts only with it`} (${v.assessment.source}).`,
+    );
+  }
+  if (tou) lines.push(...touText(tou, view?.sourceTax));
   return lines;
 }
 

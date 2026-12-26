@@ -276,7 +276,7 @@ export function roughOf(
       ? total - noted
       : null;
   return {
-    open: !ws.yearOver(),
+    open: ws.takesRoughIncome(),
     kinds: kinds.map(({ kind, key, field }) => ({ kind, key, field })),
     people,
     moved,

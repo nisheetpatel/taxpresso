@@ -521,10 +521,10 @@ describe('rough income', () => {
         req('POST', '/plan', { person: 'p1', field, value: 1 }, 'en'),
       );
       expect(res.status).toBe(400);
-      expect((res.body as { error: string }).error).toBe(yearOverPlans(2025));
+      expect((res.body as { error: string }).error).toBe(yearOverPlans(2025, '2026-10-14'));
     }
     await expect(over.setPlan('p1', 'plan.replacement_income', 1, 'chat')).rejects.toThrow(
-      yearOverPlans(2025),
+      yearOverPlans(2025, '2026-10-14'),
     );
     expect(PLAN_FIELD).toMatchObject({
       benefits: 'plan.replacement_income',

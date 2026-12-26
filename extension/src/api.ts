@@ -218,7 +218,7 @@ export function dashboardState(
       documentsIn: j.documentsIn,
       ...(j.atSource ? { atSource: j.atSource } : {}),
       // Before 31 December of the year, its documents mostly don't exist yet.
-      yearEnded: ws.today() > `${ws.taxYear}-12-31`,
+      yearEnded: ws.yearOver(),
     },
     // The three pages (docs/design/three-pages.md, section 4): the page the next step belongs to,
     // how sure the tax is, the questions by where they are asked, and the rough income per person.
@@ -345,7 +345,8 @@ export function dashboardState(
           result: ws.plan(),
         },
     // Pension fund buy-in, 3a catch-up and TOU (SPEC.md section 8, groups B and C): ./planning.ts.
-    planning: ws.yearOver() ? null : planningView(ws),
+    // After 31 December only while TOU is still open, without a saving nobody can get anymore.
+    planning: planningView(ws),
     notSupported: ws.engine.notSupported(snap).map((n) => say(n.what, lang)),
     securities: ws.securities(content) ?? null,
     // The tax from the rules engine (./estimate.ts).

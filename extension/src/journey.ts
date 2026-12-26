@@ -15,6 +15,7 @@ import { hasFigures } from './estimate.js';
 import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
 import type { Workspace } from './workspace.js';
+import { lastDayOf } from './year-over.js';
 
 export const STAGES = ['about', 'documents', 'tax', 'save', 'file'] as const;
 export type StageId = (typeof STAGES)[number];
@@ -242,7 +243,7 @@ const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleStri
 const about = (centimes: number) => chf(Math.round(centimes / 1000) * 1000);
 
 /** The last day of the tax year: what is paid in by then counts for it. */
-const yearEnd = (ws: Workspace) => `${ws.taxYear}-12-31`;
+const yearEnd = (ws: Workspace) => lastDayOf(ws.taxYear);
 
 /** Documents that give an income: a check on one holds the tax back (journey, tax stage "check"). */
 const INCOME_KINDS: ReadonlySet<string> = new Set([
@@ -398,13 +399,14 @@ export function journey(ws: Workspace): Journey {
       .map((d) => d.id),
   );
   const assessment = ws.assessments().find((a) => thisYear.has(a.docId) && a.deadlines.length);
-  const yearEnded = ws.today() > yearEnd(ws);
+  const yearEnded = ws.yearOver();
   const lastYearIn =
     ws.lastYear('en') !== undefined ||
     documents.some((d) => d.kind === 'prior_declaration' || d.kind === 'tax_assessment');
   const figures = hasFigures(ws);
-  const planning = ws.yearOver() ? null : planningView(ws);
-  const savings = planning && !yearEnded ? (savingsTotal(ws) ?? null) : null;
+  // Once the year is over: TOU while it is still open, and no saving (./planning.ts).
+  const planning = planningView(ws);
+  const savings = savingsTotal(ws) ?? null;
   const tou = planning?.tou;
   const touChoice = Boolean(
     planning &&
@@ -504,12 +506,12 @@ export function journey(ws: Workspace): Journey {
             },
           }
         : { id: 'tax', status: 'waiting', vars: {} };
-  const saveStage: StageView = ws.yearOver()
-    ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
-    : savings
-      ? { id: 'save', status: 'total', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } }
-      : touChoice && tou
-        ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
+  const saveStage: StageView = savings
+    ? { id: 'save', status: 'total', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } }
+    : touChoice && tou
+      ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
+      : yearEnded
+        ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
         : { id: 'save', status: 'ask', vars: {} };
   const fileStage: StageView = documentsIn
     ? { id: 'file', status: 'open', vars: {} }
@@ -607,8 +609,8 @@ function capitalHint(ws: Workspace): string {
  * used until the attestation is in (the rough salary's way).
  */
 function roughOtherIncome(ws: Workspace): string {
-  // A year that is over takes its documents' figures: rough income is refused there.
-  if (ws.yearOver()) return '';
+  // An earlier year takes its documents' figures: rough income is refused there.
+  if (!ws.takesRoughIncome()) return '';
   const answers = ws.snapshot().answers;
   const has = (source: string) =>
     (['p1', 'p2'] as const).some((p) => {
@@ -680,7 +682,9 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
       const what = c.savings
         ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? ', only with TOU' : ''}, an estimate.`
         : 'A TOU choice is open (taxation ordinaire ultérieure).';
-      return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before 31 December?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
+      // Without a saving it is TOU, open until its own day, also after the year's end.
+      const when = c.savings ? '31 December' : (vars.date ?? 'its deadline');
+      return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before ${when}?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
     }
     case 'later':
       return `Nothing to do now: the ${ws.taxYear} documents still missing (${n}) come after 31 December. Tell the user to add them when they arrive (dashboard or Taxpresso folder, then ingest_vault). Meanwhile, compute_tax gives the tax so far.${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)}`;

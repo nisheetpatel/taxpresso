@@ -97,8 +97,11 @@ export interface Activity {
 /** A tax year that is over (extension/src/planning.ts, yearOverView). */
 export interface YearOverView {
   year: number;
-  /** The year whose plans apply now (3a, buy-in, 3a catch-up): one step away. */
+  /** The year what is paid today counts for: its plans apply now, one step away once prepared. */
   plansIn: number;
+  plansPrepared?: boolean;
+  /** What was paid into 3a in the year, per person who paid, in centimes. */
+  paid?: { person: 'p1' | 'p2'; centimes: number; fromDocuments: boolean }[];
   paidInYear: string;
   catchUp?: { sources: string[] };
   tou?: {
@@ -243,7 +246,10 @@ export interface State extends DocumentsState, PagesFields {
       sources: string[];
     };
   } | null;
-  /** Pension fund buy-in, 3a catch-up and TOU: ./types-planning.ts. Null for a year that is over. */
+  /**
+   * Pension fund buy-in, 3a catch-up and TOU: ./types-planning.ts. For a year that is over, only
+   * while TOU is still open (31 March of the next year), without any saving; else null.
+   */
   planning: PlanningState | null;
   notSupported: string[];
   /** The values to type into the official declaration, in the form's order (SPEC.md 10.5). */

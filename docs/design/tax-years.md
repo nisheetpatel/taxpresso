@@ -38,9 +38,11 @@ Everything else stays derived, never stored (CLAUDE.md): which years exist (the 
 
 ## 5. A year that is over
 
-A year before the default year is over (`isYearOver`). The default year's estimate and plans work all year, as before.
+A year is over once its 31 December has passed, from today's date (`isYearOver`, `extension/src/year-over.ts`; tests give the day). That holds for the default year too, from 1 January.
 
-- The plans before 31 December (pillar 3a, a pension fund buy-in, the 3a catch-up) are the default year's: payments count in the year they are paid (ge-2025-guide-declaration-pp p. 18). For 2025, `list_optimizations` and the dashboard say these plans apply to 2026 and offer one step back to it (`open_tax_year 2026`; the card's button). Planning figures and TOU decisions for 2025 are refused with the same words.
+- Its plans before 31 December (pillar 3a, a pension fund buy-in, the 3a catch-up) are gone, with every saving: payments count in the year they are paid (ge-2025-guide-declaration-pp p. 18). `list_optimizations` and the dashboard say what was paid into 3a in the year, and which year a payment made now counts for. When Taxpresso prepares that year, they offer one step to it (`open_tax_year 2026`; the card's button); when it doesn't yet, they say so and give no limit and no saving for it.
+- The estimate of the default year goes on working after its 31 December, rough incomes included, until its documents are in. An earlier year takes its documents' figures only: rough figures for 2025 are refused.
+- Someone taxed at source can still ask for the ordinary assessment until 31 March of the next year: the TOU card and its decision stay until then, without counting a buy-in that was only planned.
 - TOU for 2025: only its deadline, from the law (31 March of the next year, `touDeadline`, ge-na-law-risp art. 8 al. 1), and that it has passed. The compulsory cases and their amounts are the 2026 directives' and are not shown for 2025.
 - Last year's declaration of a 2025 return is the one of the year before. The reader of Geneva declarations reads the page codes GeTax prints (GAPP25-1, GAPP24-1...) and the rubric codes, so it reads it (`test/fixtures/dupont-declaration-2024.pdf`, synthetic). The library has no specimen of that year's form: its rubric codes are taken to be 2025's, and any the reader doesn't know come back as warnings. Reviewing that declaration (`review_last_year`) needs that year's rules, which Taxpresso doesn't have: it says so.
 - 2025's figures come from 2025's published values only: no estimate flag. The engine's notes cite 2025's documents (the 2025 guide for travel costs, `ICC_COMMUTE_PRICING`, and the bike flat amount).
