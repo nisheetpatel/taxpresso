@@ -6513,5 +6513,35 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T05:58:43.993Z",
     "status": "ok"
+  },
+  "sg-2026-law-grundstueckschaetzung-vgs": {
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+    "final_url": "https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file",
+    "file": "sg/files/sg-2026-law-grundstueckschaetzung-vgs.pdf",
+    "bytes": 353492,
+    "sha256": "5162c82524350e3754138df816c105f26ce1d2d32772de8d3f67eba67e2680eb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:00:50.668Z",
+    "status": "ok"
+  },
+  "sg-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip",
+    "file": "sg/files/sg-2026-source-tariff-ascii.zip",
+    "bytes": 266465,
+    "sha256": "2e6ab24c730780912542a01f09c6ff9449a96fb311ba723bd1c73055aeafe99d",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:00:50.698Z",
+    "status": "ok"
+  },
+  "sg-na-law-grundstueckschaetzung-ggs": {
+    "url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+    "final_url": "https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file",
+    "file": "sg/files/sg-na-law-grundstueckschaetzung-ggs.pdf",
+    "bytes": 234492,
+    "sha256": "89d8df1e4845ca70a7d02cf919929033b724e2ce669789eaeafc8f72a81a91fe",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:00:50.707Z",
+    "status": "ok"
   }
 }
