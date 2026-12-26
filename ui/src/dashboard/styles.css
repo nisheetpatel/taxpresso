@@ -10,7 +10,8 @@
   --hero-word: #f6e2c4;
   --meter-on: #d7a86e;
   --meter-off: #7d5a46;
-  --edge: #cdbba6;
+  /* Fields, buttons and the open tab: 3:1 or more against what is around them (WCAG 1.4.11). */
+  --edge: #948170;
   --tabs: #ece2d6;
   --tab-on: #ffffff;
   --tint: #fbf8f4;
@@ -19,7 +20,7 @@
   --col: 760px;
 }
 
-/* Dark: the coffee theme at night (SPEC.md 11b). Status chips and banners keep their colors. */
+/* Dark: the coffee theme at night (SPEC.md 11b). Status colors: ../shared/tokens.css. */
 [data-theme='dark'] {
   color-scheme: dark;
   --ground: #17110d;
@@ -38,7 +39,7 @@
   --hero-soft: #dccbb7;
   --hero-word: #e2b98a;
   --meter-off: #5e4433;
-  --edge: #4a3a2e;
+  --edge: #86705f;
   --tabs: #221913;
   --tab-on: #3a2d24;
   --tint: #1d1611;
@@ -407,7 +408,7 @@ h2 {
   justify-content: space-between;
 }
 
-/* Banners: status in words, on their own colors in both themes */
+/* Banners: status in words, on their own colors */
 
 .banner {
   margin: 0;
@@ -422,13 +423,13 @@ h2 {
 }
 
 .banner-fix {
-  color: #a3271b;
-  background: #fbe5e1;
+  color: var(--fix-ink);
+  background: var(--fix);
 }
 
 .banner-estimate {
-  color: #7a4a00;
-  background: #fcebcb;
+  color: var(--rough-ink);
+  background: var(--rough);
 }
 
 .banner .ghost {
@@ -449,8 +450,8 @@ h2 {
   gap: 8px 12px;
   padding: 12px 16px;
   border-radius: 14px;
-  color: #2d4f8c;
-  background: #e7ecf7;
+  color: var(--ask-ink);
+  background: var(--ask);
 }
 
 .note-card p {
@@ -459,9 +460,14 @@ h2 {
 }
 
 .note-card .ghost {
-  color: #2d4f8c;
-  border-color: #2d4f8c;
-  background: #ffffff;
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
+}
+
+.note-good {
+  color: var(--ok-ink);
+  background: var(--ok);
 }
 
 /* Tabs */
@@ -493,7 +499,7 @@ h2 {
   background: var(--tab-on);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(30, 22, 18, 0.08);
+  box-shadow: 0 0 0 1px var(--edge);
 }
 
 /* The number */
@@ -641,21 +647,40 @@ h2 {
   border-top: 1px solid var(--line-soft);
 }
 
-.disclosure > summary,
-.more-rows > summary,
-.row-more summary {
+/* One sign for "more inside", everywhere: an arrow after the words, turned when it is open. */
+summary {
   list-style: none;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.disclosure > summary::-webkit-details-marker,
-.more-rows > summary::-webkit-details-marker,
-.row-more summary::-webkit-details-marker,
-.more > summary::-webkit-details-marker,
-.why > summary::-webkit-details-marker,
-.menu-more > summary::-webkit-details-marker,
-.change > summary::-webkit-details-marker {
+summary::-webkit-details-marker {
   display: none;
+}
+
+summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -3px 3px 0 1px;
+  border: solid var(--link);
+  border-width: 0 1.75px 1.75px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  summary::after {
+    transition: none;
+  }
 }
 
 .disclosure > summary {
@@ -666,19 +691,6 @@ h2 {
   justify-content: space-between;
   gap: 12px;
   font-weight: 500;
-}
-
-.disclosure > summary::after,
-.menu-more > summary::after {
-  content: '+';
-  color: var(--link);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.disclosure[open] > summary::after,
-.menu-more[open] > summary::after {
-  content: '−';
 }
 
 .disclosure-body {
@@ -914,6 +926,14 @@ h2 {
 
 .value-ask {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A link inside a sentence keeps the line's height; its clickable area is padding. */
+.value-line .link,
+.hint .link {
+  min-height: 0;
+  padding-block: 8px;
 }
 
 .value-intro {
@@ -962,11 +982,7 @@ h2 {
 
 .problem {
   margin: 0;
-  color: #a3271b;
-}
-
-[data-theme='dark'] .problem {
-  color: #f0a59a;
+  color: var(--fix-ink);
 }
 
 .check-item {
@@ -1005,23 +1021,6 @@ h2 {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
-}
-
-.tags {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tag {
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 14px;
 }
 
 .inline-ask {
@@ -1229,8 +1228,6 @@ input.date {
   color: var(--link);
   font-size: 14px;
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* Two disclosures one after the other ("Change the figures", "How it works"): one block. */
@@ -1299,12 +1296,8 @@ input.date {
 }
 
 .ask-suggested {
-  color: #2d4f8c;
+  color: var(--ask-ink);
   font-weight: 600;
-}
-
-[data-theme='dark'] .ask-suggested {
-  color: #a9c1ee;
 }
 
 .options {
@@ -1443,6 +1436,62 @@ input.date {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* A list to read, not to press. */
+.helps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+
+.helps-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.helps-list svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* Said for a few seconds: something happened outside the page (the folder opened). */
+.toast {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.amount-bad {
+  margin: 6px 0 0;
+  color: var(--fix-ink);
+}
+
+.amount-box:has([aria-invalid='true']) {
+  border-color: var(--fix-ink);
+}
+
+.row-file {
+  overflow-wrap: anywhere;
 }
 
 /* Opened from a year that is over: that year stays as it is, and the way back. */

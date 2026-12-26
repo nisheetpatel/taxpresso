@@ -3,6 +3,8 @@
 // is a real choice), and the costs you can deduct, one tap each. Rules and assumptions stay behind
 // "How it works". Every figure comes from the extension (extension/src/planning.ts).
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { api } from './api';
 import { AskOne } from './Ask';
 import { ck, isMessageKey, type MessageKey, t } from './i18n';
@@ -132,6 +134,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
                   <AmountInput
                     key={`${input.person}:${input.paid}`}
                     id={`p3a-paid-${input.person}`}
+                    lang={lang}
                     label={
                       couple
                         ? pg(lang, 'p3a.paidOf', { year, who: who(input.person) })
@@ -188,9 +191,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
               ))}
             </ul>
           ) : null}
-          <p class="small-text muted">
-            {t(lang, 'planSources')}: <span class="tnum">{result.sources.join(' · ')}</span>
-          </p>
+          <p>{t(lang, 'planSources')}</p>
+          <SourceList sources={documentsOf(result.sources)} />
         </div>
       </details>
     </section>

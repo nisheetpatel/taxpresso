@@ -182,7 +182,7 @@ function LineRow({
   const sub = [
     line.kindLabel,
     line.quantity ? th(lang, 'held', { quantity: decimal(line.quantity, lang) }) : undefined,
-    line.civilite ? th(lang, 'civilite', { c: line.civilite }) : undefined,
+    line.ownerLabel,
   ].filter(Boolean);
   return (
     <li class={`hold-row${line.complete ? '' : ' hold-row-missing'}`}>

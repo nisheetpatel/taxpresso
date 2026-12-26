@@ -47,7 +47,7 @@ export function wealthItems(ws: Workspace): WealthItem[] {
 }
 
 const OWNER_TEXT = {
-  joint: { en: 'Both of you', fr: 'Vous deux' },
+  joint: { en: 'Both of you', fr: 'Vous deux', de: 'Euch beiden', it: 'Di tutti e due' },
   children: { en: 'Your children', fr: 'Vos enfants' },
 } as const;
 

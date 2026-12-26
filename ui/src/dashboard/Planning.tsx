@@ -5,6 +5,8 @@
 import './planning.css';
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { api } from './api';
 import { t, type Language } from './i18n';
 import { tj } from './i18n-journey';
@@ -127,9 +129,8 @@ function How({
           ))}
         </ul>
       ) : null}
-      <p>
-        {tp(lang, 'sources')}: <span class="tnum">{[...new Set(sources)].join(' · ')}</span>
-      </p>
+      <p>{tp(lang, 'sources')}</p>
+      <SourceList sources={documentsOf(sources)} />
     </details>
   );
 }

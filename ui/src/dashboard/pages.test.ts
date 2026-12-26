@@ -37,7 +37,7 @@ import type { State } from './types';
 import type { FinalCheckState } from './types-final-check';
 import { all, expander, ofType, textOf, type El, type Tree } from './test-tree';
 import { AmountInput, AskClaude } from './ui';
-import { chipsOf, MakeItExact, Special } from './YourTax';
+import { chipsOf, MakeItExact, Special, YourTax } from './YourTax';
 
 /** Kept as they are, with their props: they hold their own state, or are covered elsewhere. */
 const OPAQUE = new Set<unknown>([
@@ -397,8 +397,12 @@ describe('Start', () => {
     const tree = expand(
       Start({ ...props(household()), onFiles: () => undefined, onChoose: () => undefined }),
     );
-    const tags = all(tree, (e) => e.props.class === 'tag').map(textOf);
-    expect(tags).toEqual(['Salary certificate', 'Health insurance premiums', 'Last year’s return']);
+    const list = all(tree, (e) => e.props.class === 'helps-list');
+    expect(ofType(list, 'li').map(textOf)).toEqual([
+      'Salary certificate',
+      'Health insurance premiums',
+      'Last year’s return',
+    ]);
   });
 
   it('opened from a year that is over, keeps that year in view: what stays, and the way back', () => {
@@ -649,6 +653,21 @@ describe('tabs and the page opened', () => {
     expect(followPage('tax', 'tax', 'save')).toBe('save');
     expect(followPage('file', 'tax', 'save')).toBe('file');
   });
+
+  it('stays where you clicked: only the chat turns the page', () => {
+    expect(followPage('tax', 'tax', 'file', true)).toBe('tax');
+    expect(followPage(null, 'start', 'tax', true)).toBe('tax');
+  });
+
+  it('offers the next page once everything on Your tax is checked', () => {
+    const at = (current: 'tax' | 'file') => {
+      const p = props(household());
+      const pages = { ...p.pages, page: { ...p.pages.page, current } };
+      return textOf(expand(YourTax({ ...p, pages })));
+    };
+    expect(at('file')).toContain('Everything is checked.Go to File');
+    expect(at('tax')).not.toContain('Everything is checked.');
+  });
 });
 
 describe('the number', () => {
@@ -809,7 +828,7 @@ describe('the number', () => {
 
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
-    expect(told).toMatch(/From what you told us: about CHF 95.000 in salary, just you, Carouge\./);
+    expect(told).toMatch(/From what you said: about CHF 95.000 in salary, just you, Carouge\./);
     const tree = expand(
       TaxCard(
         props(
@@ -836,7 +855,7 @@ describe('the number', () => {
       ),
     );
     const said = plain(textOf(tree));
-    expect(said).toContain('From your documents and what you told us.');
+    expect(said).toContain('From your documents and what you said.');
     expect(said).toMatch(/CHF 660 less than your rough numbers said\./);
   });
 });
@@ -864,11 +883,20 @@ describe('only what applies', () => {
       req('banks', 'waived'),
       ...['a', 'b', 'c', 'd', 'e'].map((g) => req(g, 'missing', { optional: true })),
     ];
-    const tree = expand(MakeItExact(props(household({ requirements }))));
+    const state = household({ requirements });
+    const page = (amount: number | null) => {
+      const p = props(state);
+      const typed = rough([{ person: 'p1', amount, kind: 'salary' }]);
+      return expand(MakeItExact({ ...p, pages: { ...p.pages, rough: typed } }));
+    };
+    const tree = page(null);
     const shown = all(tree, (e) => e.props.class === 'row-title').map(textOf);
     expect(shown).toEqual(['salary_certificate', 'health_premiums', 'a', 'b', 'c', 'd', 'e']);
     expect(textOf(ofType(tree, 'summary'))).toBe('Show 2 more');
-    expect(textOf(tree)).toContain('No document yet? Type a rough amount instead.');
+    const offer = 'No document yet? Type a rough amount instead.';
+    expect(textOf(tree)).toContain(offer);
+    // Not right after typing one.
+    expect(textOf(page(9_500_000))).not.toContain(offer);
   });
 
   it('says what each file turned out to be', () => {

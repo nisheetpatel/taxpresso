@@ -297,7 +297,12 @@ export function BasicsCard({
                     <AmountInput
                       key={`${p}:${rough?.amount ?? ''}`}
                       id={`b-amount-${p}`}
-                      label={pg(lang, 'basics.incomeOf', { who })}
+                      label={
+                        couple
+                          ? pg(lang, 'basics.incomeOf', { who })
+                          : pg(lang, 'basics.incomeYours')
+                      }
+                      lang={lang}
                       hideLabel
                       centimes={rough?.amount ?? null}
                       describedBy="b-income-hint"
@@ -309,7 +314,7 @@ export function BasicsCard({
                     />
                   )}
                   <span class="sr-only" id={`b-kind-${p}`}>
-                    {pg(lang, 'basics.fromOf', { who })}
+                    {couple ? pg(lang, 'basics.fromOf', { who }) : pg(lang, 'basics.fromYours')}
                   </span>
                   <Segmented
                     labelledBy={`b-kind-${p}`}
@@ -394,7 +399,16 @@ export function BasicsCard({
         ))}
       </div>
 
-      <button type="button" class="primary big" onClick={actions.close}>
+      <button
+        type="button"
+        class="primary big"
+        onClick={() => {
+          // An amount it couldn't read keeps the card open, on that field.
+          const bad = document.querySelector<HTMLElement>('.basics [aria-invalid="true"]');
+          if (bad) bad.focus();
+          else actions.close();
+        }}
+      >
         {pg(lang, 'basics.see')}
       </button>
     </section>

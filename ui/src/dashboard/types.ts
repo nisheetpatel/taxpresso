@@ -204,6 +204,8 @@ export interface State extends DocumentsState, PagesFields {
   } | null;
   lang: Language;
   csrf: string;
+  /** The official documents behind each citation the page shows (./cited.ts). */
+  cited?: Record<string, OfficialSource[]>;
   vault: { path: string; exists: boolean; problem?: string };
   people: { id: string; label: string }[];
   progress: { answered: number; total: number };

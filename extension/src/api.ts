@@ -33,7 +33,7 @@ import { finalCheckView } from './final-check.js';
 import { WorkspaceError, type PlanKey, type Workspace } from './workspace.js';
 import { CANTONS } from './cantons.js';
 import { TaxYears } from './years.js';
-import { journey, pageOf } from './journey.js';
+import { citations, journey, pageOf } from './journey.js';
 import { documentStatus, pagesState, ROUGH_INCOME } from './pages.js';
 import { type FolderOpener, VIEWABLE } from './open-folder.js';
 
@@ -204,7 +204,7 @@ export function dashboardState(
       .filter((d) => d.taxYear !== undefined && d.taxYear !== ws.taxYear)
       .map((d) => d.id),
   );
-  return {
+  const page = {
     journey: {
       next: j.next,
       stage: j.stage,
@@ -372,6 +372,9 @@ export function dashboardState(
       return a;
     }),
   };
+  // What the plans, the review and the assessment cite, by title: ui/src/dashboard/Sources.tsx.
+  const { plan, planning, review, assessments } = page;
+  return { ...page, cited: citations(ws, { plan, planning, review, assessments }) };
 }
 
 export type DashboardState = ReturnType<typeof dashboardState>;

@@ -141,6 +141,7 @@ export function ValueRow({
             <button
               type="button"
               class="primary"
+              aria-label={`${pg(lang, 'yes')}: ${v.label} ${shown}`}
               onClick={() => void act(() => api.confirmFact(v.factId, lang))}
             >
               {pg(lang, 'yes')}
@@ -150,7 +151,7 @@ export function ValueRow({
             <button
               type="button"
               class={single ? 'ghost' : 'link'}
-              aria-label={single ? undefined : `${pg(lang, 'fix')}: ${v.label}`}
+              aria-label={`${pg(lang, 'fix')}: ${v.label}`}
               onClick={() => {
                 setDraft(v.copy ?? '');
                 setProblem('');

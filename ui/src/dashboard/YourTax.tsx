@@ -62,12 +62,16 @@ function DocRow({ p, d }: { p: PageProps; d: DocumentView }): JSX.Element {
   const owner =
     couple && (d.person === 'p1' || d.person === 'p2') ? short(lang, d.person) : undefined;
   const title = d.kind ? `${d.kindLabel ?? d.filename}${owner ? ` · ${owner}` : ''}` : d.filename;
+  // Two alike (two pension certificates of one person): the file's name tells them apart.
+  const alike =
+    d.kind && state.documents.some((o) => o !== d && o.kind === d.kind && o.person === d.person);
   const done = status === 'barcode' || status === 'done';
   return (
     <li class={`row${status === 'confirm' ? ' row-ask' : ''}`}>
       <Mark done={done} />
       <div class="row-main">
         <span class="row-title">{title}</span>
+        {alike ? <span class="row-hint row-file">{d.filename}</span> : null}
         {status === 'barcode' ? <span class="row-hint">{pg(lang, 'doc.barcode')}</span> : null}
         {status === 'done' ? <span class="row-hint">{pg(lang, 'doc.done')}</span> : null}
         {status === 'unknown' ? (
@@ -191,7 +195,10 @@ export function MakeItExact(p: PageProps): JSX.Element | null {
   const missing = missingGroups(state);
   const checks = state.checks.filter((c) => !c.resolved);
   const securities = state.holdings || state.securities?.warnings.length;
-  const roughLink = !state.yearOver && missing.some((rows) => INCOME_DOCS.has(rows[0]!.group));
+  // Offered while nobody has typed one: right after typing it, the question would be odd.
+  const typed = p.pages.rough.people.some((r) => r.amount !== null);
+  const roughLink =
+    !state.yearOver && !typed && missing.some((rows) => INCOME_DOCS.has(rows[0]!.group));
   if (!docs.length && !missing.length && !checks.length && !securities) return null;
   const missingRows = (list: RequirementView[][]) =>
     list.map((rows) => <MissingRow key={rows[0]!.group} p={p} rows={rows} />);
@@ -232,7 +239,7 @@ export function MakeItExact(p: PageProps): JSX.Element | null {
           ))}
           {securities ? (
             <li class="row">
-              <Mark done />
+              <Mark done={!state.holdings?.estimate} />
               <details class="row-main more-rows">
                 <summary class="row-title">{pg(lang, 'exact.securities')}</summary>
                 <Holdings state={state} lang={lang} act={act} />
@@ -532,6 +539,14 @@ export function YourTax(p: PageProps): JSX.Element {
   return (
     <>
       <TaxCard {...p} />
+      {p.pages.page.current === 'file' ? (
+        <div class="note-card note-good" role="status">
+          <p>{pg(lang, 'tax.allChecked')}</p>
+          <button type="button" class="ghost" onClick={() => p.go('file')}>
+            {pg(lang, 'tax.goFile')}
+          </button>
+        </div>
+      ) : null}
       {state.notSupported.length ? (
         <section class="banner banner-fix" aria-labelledby="ns-title">
           <strong id="ns-title">{t(lang, 'notSupportedTitle')}</strong>

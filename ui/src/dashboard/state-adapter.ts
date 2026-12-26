@@ -66,10 +66,16 @@ export const shownPage = (page: PageView, tab: PageId | null): PageId =>
 
 /**
  * The tab to show when the next step's page changes from `before` to `now`: the new page while you
- * were on the old one (or on none yet), else the tab you chose; the panel never jumps away.
+ * were on the old one (or on none yet), else the tab you chose; the panel never jumps away. Your
+ * own click never moves you either: after the last "Yes", Your tax offers the next page instead
+ * (YourTax.tsx); only the chat turns the page.
  */
-export const followPage = (shown: PageId | null, before: PageId | null, now: PageId): PageId =>
-  shown === null || shown === before ? now : shown;
+export const followPage = (
+  shown: PageId | null,
+  before: PageId | null,
+  now: PageId,
+  ownClick = false,
+): PageId => (shown === null || (shown === before && !ownClick) ? now : shown);
 
 /**
  * The commune question with its options, when they are known. Another commune question (the

@@ -3,6 +3,8 @@
 // (extension/src/last-year-review.ts). Amounts arrive as integer centimes from the rules engine and
 // are formatted from exact decimal strings; nothing is computed here. Nothing here is filed.
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { day } from './i18n-planning';
 import { tr, trId } from './i18n-review';
 import type { Language } from './i18n';
@@ -85,7 +87,7 @@ function who(person: Person | 'household', couple: boolean, lang: Language): str
 }
 
 function Sources({ list }: { list: string[] }) {
-  return <span class="muted small-text rv-sources">{list.join(' · ')}</span>;
+  return <SourceList sources={documentsOf(list)} />;
 }
 
 function TaxBlock({ v, lang }: { v: ReviewView; lang: Language }) {
@@ -235,7 +237,7 @@ function SavedBlock({ v, lang }: { v: ReviewView; lang: Language }) {
             {v.questions.map((q) => {
               const name = who(q.person, v.couple, lang);
               return (
-                <li key={`${q.id}-${q.person}`} class="rv-question" title={q.sources.join(' · ')}>
+                <li key={`${q.id}-${q.person}`} class="rv-question">
                   <span>
                     {name && q.person !== 'household' ? (
                       <strong class="rv-who">{name} · </strong>
@@ -384,13 +386,7 @@ export function Review({
             {sources.length ? (
               <>
                 <strong class="small-text">{tr(lang, 'sources')}</strong>
-                <ul>
-                  {sources.map((s) => (
-                    <li key={s} class="tnum">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+                <SourceList sources={documentsOf(sources)} />
               </>
             ) : null}
           </details>

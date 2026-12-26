@@ -2,6 +2,8 @@
 // by item, and the deadline to object (réclamation) with the law that sets it. Taxpresso never
 // files the objection.
 import './documents.css';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import type { Language } from './i18n';
 import { showOfficial, td } from './i18n-docs';
 import { chfColumn } from './money';
@@ -26,9 +28,8 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
             <div class="dc-deadline" key={d.tax}>
               <span class="small-text">{td(lang, 'objectFor', { tax: d.tax })}</span>
               <strong>{td(lang, 'objectBy', { date: d.date })}</strong>
-              <span class="muted small-text tnum">
-                {td(lang, 'deadlineLaw', { law: d.law })} · {d.sources.join(' · ')}
-              </span>
+              <span class="muted small-text">{td(lang, 'deadlineLaw', { law: d.law })}</span>
+              <SourceList sources={documentsOf(d.sources)} />
             </div>
           ))}
           <p class="small-text">{a.text.counting}</p>

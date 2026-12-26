@@ -140,3 +140,24 @@ describe('dashboard API', () => {
     ).toMatchObject({ status: 400 });
   });
 });
+
+describe('sources', () => {
+  it('names every official document a page cites, with its link: never a bare id', async () => {
+    const ws = await makeWorkspace();
+    const api = createApi(ws);
+    const state = (await api(req('GET', '/state'))).body as DashboardState;
+    const cited = [
+      ...(state.plan?.result.sources ?? []),
+      ...(state.planning?.tou.sources ?? []),
+      ...(state.planning?.lpp.sources ?? []),
+      ...(state.planning?.catchUp.sources ?? []),
+    ];
+    expect(cited.length).toBeGreaterThan(5);
+    for (const source of cited) {
+      const links = state.cited[source];
+      expect(links, source).toBeDefined();
+      for (const l of links!)
+        expect(l, source).toMatchObject({ title: expect.any(String) as string });
+    }
+  });
+});

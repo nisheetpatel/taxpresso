@@ -93,7 +93,7 @@ export function Stepper({
   );
 }
 
-/** A CHF amount, saved on blur or Enter; emptying it saves nothing. */
+/** A CHF amount, saved on blur or Enter; emptying it saves nothing, and words are refused aloud. */
 export function AmountInput({
   id,
   label,
@@ -101,6 +101,7 @@ export function AmountInput({
   centimes,
   onSave,
   describedBy,
+  lang,
 }: {
   id: string;
   label: string;
@@ -108,11 +109,14 @@ export function AmountInput({
   centimes: number | null;
   onSave: (francs: number) => void;
   describedBy?: string | undefined;
+  lang: Language;
 }): JSX.Element {
   const shown = centimes === null ? '' : String(Math.round(centimes / 100));
   const [text, setText] = useState(shown);
+  const [bad, setBad] = useState(false);
   const save = () => {
     const value = parseFrancs(text);
+    setBad(value === undefined);
     if (value === null || value === undefined) return;
     if (centimes === null || value * 100 !== centimes) onSave(value);
   };
@@ -131,12 +135,21 @@ export function AmountInput({
           inputMode="numeric"
           autoComplete="off"
           value={text}
-          aria-describedby={describedBy}
-          onInput={(e) => setText((e.target as HTMLInputElement).value)}
+          aria-describedby={bad ? `${id}-bad` : describedBy}
+          aria-invalid={bad}
+          onInput={(e) => {
+            setText((e.target as HTMLInputElement).value);
+            setBad(false);
+          }}
           onBlur={save}
           onKeyDown={(e) => e.key === 'Enter' && save()}
         />
       </div>
+      {bad ? (
+        <p class="amount-bad small-text" id={`${id}-bad`} role="alert">
+          {pg(lang, 'amountBad')}
+        </p>
+      ) : null}
     </div>
   );
 }

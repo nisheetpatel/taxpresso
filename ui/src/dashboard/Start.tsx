@@ -144,9 +144,10 @@ export function Start(
           <h2 id="helps-title" class="sub-head">
             {pg(lang, 'start.helps')}
           </h2>
-          <ul class="tags">
+          <ul class="helps-list">
             {helps.map((k) => (
-              <li key={k.value} class="tag">
+              <li key={k.value}>
+                <Icon.doc />
                 {k.value === 'prior_declaration' ? pg(lang, 'start.prior') : k.label}
               </li>
             ))}

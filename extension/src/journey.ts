@@ -329,22 +329,34 @@ function sourceTaxFacts(ws: Workspace): Fact[] {
   }));
 }
 
+/** The official documents a citation names ("id p. 5; other-id art. 3"), with title and link. */
+export function citedIn(ws: Workspace, source: string): FactSource[] {
+  return officialLinks(source, ws.canton().canton?.terms?.documents).map((l) => ({
+    id: l.id,
+    where: l.where,
+    ...(l.title ? { title: l.title } : {}),
+    ...(l.url ? { url: l.url } : {}),
+  }));
+}
+
 /** Each fact's sources, one official document each, with its title and link (as the final check). */
-function withSources(ws: Workspace, facts: Fact[]): Fact[] {
-  const documents = ws.canton().canton?.terms?.documents;
-  return facts.map((f) =>
-    f.source
-      ? {
-          ...f,
-          sources: officialLinks(f.source, documents).map((l) => ({
-            id: l.id,
-            where: l.where,
-            ...(l.title ? { title: l.title } : {}),
-            ...(l.url ? { url: l.url } : {}),
-          })),
-        }
-      : f,
-  );
+const withSources = (ws: Workspace, facts: Fact[]): Fact[] =>
+  facts.map((f) => (f.source ? { ...f, sources: citedIn(ws, f.source) } : f));
+
+/** Every citation in the `sources` lists of a page's data, each with the documents it names. */
+export function citations(ws: Workspace, data: unknown): Record<string, FactSource[]> {
+  const found: Record<string, FactSource[]> = {};
+  const walk = (value: unknown, key?: string): void => {
+    if (typeof value === 'string') {
+      if (key === 'sources') found[value] ??= citedIn(ws, value);
+    } else if (Array.isArray(value)) {
+      for (const v of value) walk(v, key);
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) walk(v, k);
+    }
+  };
+  walk(data);
+  return found;
 }
 
 /**

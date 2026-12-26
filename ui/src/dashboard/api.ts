@@ -1,6 +1,7 @@
 // Every request of the dashboard, whatever carries it: HTTP on 127.0.0.1 in the browser, or the
 // host's tool calls when the dashboard runs inside the conversation (./transport.ts).
 import { type Language, languageOf } from './i18n';
+import { rememberCited } from './cited';
 import { ApiError, type ApiRequest, type Transport } from './transport';
 import type { Question, State, Value } from './types';
 import type { PlanningField } from './types-planning';
@@ -58,6 +59,7 @@ async function post(path: string, lang: Language, body: Record<string, unknown>)
 function remember(state: State): State {
   csrf = state.csrf;
   shownYear = state.taxYear;
+  rememberCited(state.cited);
   return state;
 }
 
