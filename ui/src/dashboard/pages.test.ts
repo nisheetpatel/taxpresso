@@ -944,6 +944,10 @@ describe('the breakdown', () => {
     expect(said('exact', 0)).not.toContain('need your OK');
     expect(said('exact', 0)).toContain('CHF 8’903.55');
   });
+
+  it('never calls an exact tax an estimate', () => {
+    expect(said('exact', 0)).not.toMatch(/estimate/i);
+  });
 });
 
 describe('only what applies', () => {

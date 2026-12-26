@@ -1,4 +1,4 @@
-// "Your estimate": the tax from Taxpresso's rules engine (SPEC.md section 7), with the cantonal
+// "Your tax", worked out: the tax from Taxpresso's rules engine (SPEC.md section 7), with the cantonal
 // and communal tax (ICC), the federal tax (IFD), the main items and every estimated value flagged
 // (section 9: estimates are flagged everywhere, here with "about"). Amounts arrive as integer centimes from the
 // extension (extension/src/estimate.ts, estimateView); nothing is computed here.
@@ -66,7 +66,7 @@ const NB = String.fromCharCode(0xa0);
 
 export const text = {
   en: {
-    title: 'Your estimate',
+    title: 'Your tax',
     official: 'impôts {year}',
     total: 'Total',
     missing: 'To compute your tax, Taxpresso first needs {what}.',
@@ -141,7 +141,7 @@ export const text = {
       'Taxable income (reddito imponibile): cantonal {icc}, federal {ifd}. Taxable wealth (sostanza imponibile): {wealth}.',
   },
   fr: {
-    title: 'Votre estimation',
+    title: 'Votre impôt',
     official: 'impôts {year}',
     total: 'Total',
     missing: `Pour calculer votre impôt, Taxpresso a d’abord besoin de${NB}: {what}.`,
@@ -202,7 +202,7 @@ export const text = {
     taxableTi: `Revenu imposable (reddito imponibile)${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable (sostanza imponibile)${NB}: {wealth}.`,
   },
   de: {
-    title: 'Deine Schätzung',
+    title: 'Deine Steuer',
     official: 'impôts {year}',
     total: 'Total',
     missing: 'Um deine Steuern zu berechnen, braucht Taxpresso zuerst: {what}.',
@@ -270,7 +270,7 @@ export const text = {
       'Steuerbares Einkommen (reddito imponibile): Kanton {icc}, Bund {ifd}. Steuerbares Vermögen (sostanza imponibile): {wealth}.',
   },
   it: {
-    title: 'La tua stima',
+    title: 'La tua imposta',
     official: 'impôts {year}',
     total: 'Totale',
     missing: 'Per calcolare le tue imposte, Taxpresso deve prima conoscere {what}.',
