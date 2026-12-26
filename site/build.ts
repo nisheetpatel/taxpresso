@@ -18,6 +18,7 @@ import { BASE_URL, LANGS } from './src/content.ts';
 // hook finds the ".ts" file instead (resolve-ts.mjs). Registered before the pages are loaded.
 register('./resolve-ts.mjs', import.meta.url);
 const { builtPages, PAGES, robots, sitemap } = await import('./src/pages.ts');
+const { INDEXNOW_KEY } = await import('./src/indexnow.ts');
 const { llms } = await import('./src/llms.ts');
 const { demoAppHtml } = await import('./src/render-demo.ts');
 const { DEMO_APP } = await import('./src/demo.ts');
@@ -122,6 +123,7 @@ for (const page of SHARE_PAGES)
 const map = sitemap();
 await writeFile(path.join(dist, 'sitemap.xml'), map);
 await writeFile(path.join(dist, 'robots.txt'), robots());
+await writeFile(path.join(dist, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 await writeFile(path.join(dist, 'llms.txt'), llms());
 
 // Every page written is in the sitemap, except the unlisted ones (the download page), and the

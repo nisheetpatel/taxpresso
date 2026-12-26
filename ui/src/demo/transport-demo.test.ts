@@ -17,7 +17,7 @@ const open = () => {
 };
 
 describe('the demo on the website', () => {
-  it.each(['en', 'fr'])('has every step in %s, and nobody’s folder', (lang) => {
+  it.each(['en', 'fr', 'de', 'it'])('has every step in %s, and nobody’s folder', (lang) => {
     const r = recording(lang);
     for (const step of STEPS) {
       expect(r[step].lang).toBe(lang);
@@ -47,8 +47,9 @@ describe('the demo on the website', () => {
     expect(await send('GET', '/state')).toMatchObject({ lang: 'en', page: { current: 'start' } });
     d.step = 'read';
     expect(await send('GET', '/state')).toMatchObject({ page: { current: 'tax' } });
-    expect(await send('GET', '/state', { lang: 'fr' })).toMatchObject({ lang: 'fr' });
-    expect(load).toHaveBeenCalledTimes(2);
+    for (const lang of ['fr', 'de', 'it'])
+      expect(await send('GET', '/state', { lang })).toMatchObject({ lang });
+    expect(load).toHaveBeenCalledTimes(4);
   });
 
   it('goes on when the values are confirmed, and only then', async () => {

@@ -37,7 +37,7 @@ export function llms(): string {
 ${t.lead} ${t.addOn} ${t.available}
 
 - Cantons that work: ${names('complete')}, ${names('preview')}
-- Every canton: employees, retirees and families. Only in ${names('complete')} for now: people who own their home, the self-employed, and the options of people taxed at source
+- Every canton, tax year 2026: employees, the self-employed (one simple business), retirees and families, whether they rent or own their home, and whether a tax return pays for people taxed at source. Only in ${names('complete')} for now: tax year 2025, a pension or pillar 3a paid out as a lump sum, and a property abroad
 - Languages of the site: ${LANGS.map((l) => `${l.name} (${absoluteUrl(l.path)})`).join(', ')}
 
 ## Get it

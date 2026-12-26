@@ -75,7 +75,7 @@ const en: CantonPagesCopy = {
   title: '{canton} tax figures',
   lead: 'The figures that matter for your tax return, each with its official source: what each commune levies, and the main deductions.',
   preview:
-    '{canton} works in Taxpresso for employees, retirees and families. Not yet: people who own their home, the self-employed, and the options of people taxed at source.',
+    '{canton} works in Taxpresso for employees, the self-employed, retirees and families, whether you rent or own your home. Not yet: a pension paid out as a lump sum and a property abroad.',
   onThisPage: 'On this page:',
   basis:
     'Every figure on this page comes from Taxpresso’s own code, where it cites the official document shown next to it.',
@@ -215,7 +215,7 @@ const fr: CantonPagesCopy = frenchSpacing({
   title: '{canton} : repères fiscaux',
   lead: 'Les chiffres qui comptent pour votre déclaration, chacun avec sa source officielle : ce que prélève chaque commune, et les principales déductions.',
   preview:
-    '{canton}, dans Taxpresso : c’est prêt pour les personnes salariées ou retraitées et les familles. Pas encore pour les propriétaires de leur logement, les indépendants et les options des personnes imposées à la source.',
+    '{canton}, dans Taxpresso : c’est prêt pour les personnes salariées, indépendantes ou retraitées et les familles, locataires ou propriétaires. Pas encore pour un capital de prévoyance touché dans l’année ni un bien à l’étranger.',
   onThisPage: 'Sur cette page :',
   basis:
     'Chaque chiffre de cette page vient du code de Taxpresso, où il cite le document officiel indiqué à côté.',
@@ -355,7 +355,7 @@ const de: CantonPagesCopy = {
   title: 'Kanton {canton}: Steuerzahlen',
   lead: 'Die Zahlen, die für deine Steuererklärung zählen, jede mit ihrer offiziellen Quelle: was jede Gemeinde erhebt, und die wichtigsten Abzüge.',
   preview:
-    '{canton} funktioniert in Taxpresso für Angestellte, Pensionierte und Familien. Noch nicht: wer im eigenen Zuhause wohnt, Selbständige und die Möglichkeiten für Quellenbesteuerte.',
+    '{canton} funktioniert in Taxpresso für Angestellte, Selbständige, Pensionierte und Familien, zur Miete oder im eigenen Zuhause. Noch nicht: ein Kapitalbezug aus der Vorsorge und eine Immobilie im Ausland.',
   onThisPage: 'Auf dieser Seite:',
   basis:
     'Jede Zahl auf dieser Seite stammt aus dem Code von Taxpresso, wo sie das offizielle Dokument nennt, das daneben steht.',
@@ -494,7 +494,7 @@ const it: CantonPagesCopy = {
   title: '{canton}: cifre fiscali',
   lead: 'Le cifre che contano per la tua dichiarazione, ognuna con la sua fonte ufficiale: quanto preleva ogni comune, e le principali deduzioni.',
   preview:
-    '{canton} funziona in Taxpresso per dipendenti, pensionati e famiglie. Non ancora: chi è proprietario della casa in cui vive, chi lavora in proprio e le possibilità di chi è tassato alla fonte.',
+    '{canton} funziona in Taxpresso per dipendenti, indipendenti, pensionati e famiglie, in affitto o in casa propria. Non ancora: un capitale di previdenza riscosso nell’anno e un immobile all’estero.',
   onThisPage: 'In questa pagina:',
   basis:
     'Ogni cifra di questa pagina viene dal codice di Taxpresso, dove cita il documento ufficiale indicato accanto.',
@@ -635,7 +635,7 @@ const es: CantonPagesCopy = {
   title: '{canton}: cifras fiscales',
   lead: 'Las cifras que cuentan para tu declaración, cada una con su fuente oficial: lo que cobra cada municipio, y las principales deducciones.',
   preview:
-    '{canton} funciona en Taxpresso para asalariados, jubilados y familias. Todavía no: quienes son propietarios de su vivienda, los autónomos y las opciones de quienes pagan el impuesto en la fuente.',
+    '{canton} funciona en Taxpresso para asalariados, autónomos, jubilados y familias, de alquiler o en casa propia. Todavía no: un capital de previsión cobrado en el año y un inmueble en el extranjero.',
   onThisPage: 'En esta página:',
   basis:
     'Cada cifra de esta página viene del código de Taxpresso, donde cita el documento oficial que aparece al lado.',
@@ -775,7 +775,7 @@ const pt: CantonPagesCopy = {
   title: '{canton}: números fiscais',
   lead: 'Os números que contam para a tua declaração, cada um com a sua fonte oficial: o que cada comuna cobra, e as principais deduções.',
   preview:
-    '{canton} funciona no Taxpresso para trabalhadores por conta de outrem, reformados e famílias. Ainda não: quem é dono da casa onde vive, os independentes e as opções de quem é tributado na fonte.',
+    '{canton} funciona no Taxpresso para trabalhadores por conta de outrem, independentes, reformados e famílias, em casa arrendada ou própria. Ainda não: um capital de previdência recebido no ano e um imóvel no estrangeiro.',
   onThisPage: 'Nesta página:',
   basis:
     'Cada número desta página vem do código do Taxpresso, onde cita o documento oficial indicado ao lado.',

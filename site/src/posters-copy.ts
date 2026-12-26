@@ -34,7 +34,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} cantons on the menu.',
-      'For employees, retirees and families. If you own your home, work for yourself or are taxed at source: Geneva does more for now.',
+      'Rent or own, on a salary or your own boss, taxed at source or retired.',
     ],
     legend: ['Works today', 'Not yet: vote for it'],
     tips: 'It’s free. Tips are welcome.',
@@ -55,7 +55,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} cantons à la carte.',
-      `Pour les personnes salariées ou retraitées et les familles. Propriétaire de votre logement, à votre compte ou imposé à la source${NB}: Genève en fait plus, pour l’instant.`,
+      'Locataire ou propriétaire, avec un salaire ou à votre compte, à la source ou à la retraite.',
     ],
     legend: ['Disponible', `Pas encore${NB}: votez`],
     tips: 'C’est gratuit. Pourboire bienvenu.',
@@ -76,7 +76,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} Kantone auf der Karte.',
-      'Für Angestellte, Pensionierte und Familien. Eigenes Zuhause, selbständig oder an der Quelle besteuert: Genf kann vorerst mehr.',
+      'Zur Miete oder im eigenen Zuhause, angestellt oder selbständig, an der Quelle besteuert oder pensioniert.',
     ],
     legend: ['Läuft heute', 'Noch nicht: stimm ab'],
     tips: 'Es ist gratis. Trinkgeld ist willkommen.',
@@ -97,7 +97,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} cantoni nel menu.',
-      'Per dipendenti, pensionati e famiglie. Se la casa è tua, lavori in proprio o sei tassato alla fonte: per ora Ginevra fa di più.',
+      'In affitto o in casa propria, con uno stipendio o in proprio, tassati alla fonte o in pensione.',
     ],
     legend: ['Funziona oggi', 'Non ancora: vota'],
     tips: 'È gratis. Le mance sono benvenute.',
@@ -118,7 +118,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} cantones en la carta.',
-      'Para asalariados, jubilados y familias. Si la vivienda es tuya, trabajas por cuenta propia o pagas el impuesto en la fuente: por ahora, Ginebra hace más.',
+      'De alquiler o en casa propia, con sueldo o por tu cuenta, con impuesto en la fuente o en la jubilación.',
     ],
     legend: ['Funciona hoy', 'Todavía no: vota'],
     tips: 'Es gratis. Las propinas son bienvenidas.',
@@ -139,7 +139,7 @@ export const POSTERS_COPY: Record<Lang, PostersCopy> = {
     ],
     cantons: [
       '{n} cantões na ementa.',
-      'Para trabalhadores por conta de outrem, reformados e famílias. Se a casa é tua, trabalhas por conta própria ou és tributado na fonte: por agora, Genebra faz mais.',
+      'Em casa arrendada ou própria, com salário ou por conta própria, com imposto na fonte ou na reforma.',
     ],
     legend: ['Funciona hoje', 'Ainda não: vota'],
     tips: 'É grátis. As gorjetas são bem-vindas.',
