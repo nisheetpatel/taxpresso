@@ -295,8 +295,11 @@ export interface JuTaxResult {
   icc: JuIccResult | null;
   /** The federal tax the tax office derives from the return (./ifd.ts), or null. */
   ifd: JuIfdResult | null;
-  /** The lines of the return (the values to type), when the taxes are computed; else null. */
-  form: JuReturnLines | null;
+  /**
+   * The lines of the return (the values to type), when the taxes are computed; else null. `details`:
+   * the parts of 525 and 580 the return asks for one by one (5250 to 5259, 570 and 575).
+   */
+  form: (JuReturnLines & { details: Item[] }) | null;
   /** The cantonal, communal (and church, when asked for) tax and the federal tax, when both are. */
   total: number | null;
   estimates: { id: string; what: Text }[];

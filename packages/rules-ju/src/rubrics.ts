@@ -118,6 +118,29 @@ export const RUBRICS = {
   '680': r('680', 'Couples mariés', 'Married couple deduction', '38'),
 } as const satisfies Record<string, Rubric>;
 
+/** The parts of 525 and 580 the return asks for one by one: typed, never added up again. */
+export const DETAIL_RUBRICS = {
+  '5250': r(
+    '5250',
+    'Primes pour assurances-maladie et accidents',
+    'Health and accident insurance premiums, before any subsidy',
+    '30',
+  ),
+  '5252': r('5252', 'Réduction des primes', 'Premium subsidy received', '30'),
+  '5254': r(
+    '5254',
+    'Primes pour assurances sur la vie et de rente',
+    'Life and annuity insurance premiums',
+    '31',
+  ),
+  '5256': r('5256', 'Intérêts de capitaux d’épargne', 'Interest on savings', '31'),
+  '5259': r('5259', 'Total des primes et intérêts', 'Premiums and interest, total', '31'),
+  '570': r('570', 'Frais de maladie payés', 'Medical costs paid', '33'),
+  '575': r('575', '5 % du revenu net I', '5 % of the net income I', '33'),
+} as const satisfies Record<string, Rubric>;
+
+export type DetailCode = keyof typeof DETAIL_RUBRICS;
+
 /** Wealth (fortune) lines: assets and debts on 31 December, then the deductions on wealth. */
 export const WEALTH_RUBRICS = {
   '700': r('700', 'Biens fonciers, valeur officielle', 'Your home’s value', '39'),

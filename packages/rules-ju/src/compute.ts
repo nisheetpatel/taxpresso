@@ -49,7 +49,14 @@ import {
   sharedCustody,
 } from './law.js';
 import { juParamsFor, type JuYearParams } from './params.js';
-import { RUBRICS, WEALTH_RUBRICS, type RubricCode, type WealthCode } from './rubrics.js';
+import {
+  DETAIL_RUBRICS,
+  RUBRICS,
+  WEALTH_RUBRICS,
+  type DetailCode,
+  type RubricCode,
+  type WealthCode,
+} from './rubrics.js';
 import {
   carCost,
   carKm,
@@ -138,6 +145,13 @@ function wealthItem(code: WealthCode, tr: Trace, amount: number, how: Text): Ite
   const r = WEALTH_RUBRICS[code];
   tr.src(r.source);
   return { code, person: 'household', ...tr.line(amount, r.label, how) };
+}
+
+/** A part of a line of the return, typed on its own (5250 to 5259, 570 and 575). */
+function detail(code: DetailCode, tr: Trace, amount: number): Item {
+  const r = DETAIL_RUBRICS[code];
+  const line = new Trace().with(tr).src(r.source);
+  return { code, person: 'household', ...line.line(amount, r.label, given(Math.abs(amount))) };
 }
 
 /** Sum of amounts read into a trace, to the franc (the return takes whole francs). */
@@ -808,6 +822,8 @@ export function computeReturn(input: JuEngineInput, run?: PartYearRun<JuTaxResul
   if (notes.unsupported.length) return early();
 
   const items: Item[] = [];
+  /** The parts of 525 and 580 that are typed on their own. */
+  const details: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
   const children = fam.counted;
   const halves = children.filter((c) => c.half).length;
@@ -913,6 +929,12 @@ export function computeReturn(input: JuEngineInput, run?: PartYearRun<JuTaxResul
     const paid = Math.max(0, premiums - subsidy) + life + interest;
     insured = { premiums, subsidy, other: life + interest, trace: new Trace().with(tr) };
     if (paid > 0) {
+      const off = Math.min(premiums, subsidy);
+      if (premiums) details.push(detail('5250', tr, premiums));
+      if (off) details.push(detail('5252', tr, -off));
+      if (life) details.push(detail('5254', tr, life));
+      if (interest) details.push(detail('5256', tr, interest));
+      details.push(detail('5259', tr, paid));
       const p = tr.p(A.insurance);
       if (halves) tr.src(sharedCustody().source);
       const count = (young: boolean) =>
@@ -1114,6 +1136,7 @@ export function computeReturn(input: JuEngineInput, run?: PartYearRun<JuTaxResul
       );
     }
     if (m.deduction > 0) {
+      details.push(detail('570', tr, costs), detail('575', tr, -m.threshold));
       items.push(
         item(
           '580',
@@ -1399,6 +1422,7 @@ export function computeReturn(input: JuEngineInput, run?: PartYearRun<JuTaxResul
       incomeAfterCosts: icc.incomeAfterCosts,
       taxableIncome: icc.taxableIncome,
       wealth: icc.wealth,
+      details,
     },
     total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
     unverifiedRules: [NOTE.rounding, ...notes.unverified, ...federal.notes.unverified],

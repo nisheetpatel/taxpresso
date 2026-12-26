@@ -3,6 +3,7 @@
 // term is never here: it stays as printed, beside the gloss (./labels.ts).
 
 export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>> = {
+  '5 % of the net income I': ['5 % des Nettoeinkommens I', '5 % del reddito netto I'],
   '75 % of it, as you live there': [
     '75 % davon, da du dort wohnst',
     '75 % di questo importo, perché ci abiti',
@@ -14,6 +15,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'A break from work, not working': [
     'Erwerbsunterbruch, nicht erwerbstätig',
     'Interruzione dell’attività, senza attività lucrativa',
+  ],
+  'A child in training who lives away from home': [
+    'Kind in Ausbildung, das auswärts wohnt',
+    'Figlio in formazione che vive fuori casa',
   ],
   'A child’s own income: salary, pension, grants': [
     'Eigenes Einkommen des Kindes: Lohn, Rente, Stipendien',
@@ -76,6 +81,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Quota di una successione indivisa',
   ],
   'A taxpayer in training': ['Steuerpflichtige Person in Ausbildung', 'Contribuente in formazione'],
+  'Accounts and securities, value on 31 December': [
+    'Konten und Wertschriften, Wert am 31. Dezember',
+    'Conti e titoli, valore al 31 dicembre',
+  ],
   'AHV contributions and accident premiums not on a salary certificate': [
     'AHV-Beiträge und Unfallprämien, nicht auf einem Lohnausweis',
     'Contributi AVS e premi infortuni non presenti su un certificato di salario',
@@ -132,6 +141,12 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'AHV/IV/EO-Beiträge der Selbständigerwerbenden',
     'Contributi AVS/AI/IPG degli indipendenti',
   ],
+  'AI daily allowances': ['IV-Taggelder', 'Indennità giornaliere dell’AI'],
+  'AI pension and its supplements': [
+    'IV-Rente und ihre Zusätze',
+    'Rendita AI e i suoi complementi',
+  ],
+  Assets: ['Vermögenswerte', 'Attivi'],
   'AVS and AI pensioners': ['AHV- und IV-Rentner', 'Beneficiari di rendite AVS e AI'],
   'AVS and AI pensions': ['AHV- und IV-Renten', 'Rendite AVS e AI'],
   'AVS and AI pensions (old age and disability); accident (LAA) pensions go under 270': [
@@ -154,6 +169,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'AVS contributions paid while not working': [
     'AHV-Beiträge, die du als Nichterwerbstätige bezahlt hast',
     'Contributi AVS pagati senza attività lucrativa',
+  ],
+  'AVS pension, the children’s included (Taxpresso puts an AI pension here too: move it to 210)': [
+    'AHV-Rente, mit den Kinderrenten (Taxpresso setzt auch eine IV-Rente hier ein: übertrag sie auf 210)',
+    'Rendita AVS, con quelle dei figli (Taxpresso mette qui anche una rendita AI: riportala al 210)',
   ],
   'AVS provision made for the business year': [
     'Für das Geschäftsjahr gebildete AHV-Rückstellung',
@@ -424,6 +443,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Gehaltsnebenleistungen (Ziffer 2: Verpflegung und Unterkunft, Geschäftswagen, Übriges)',
     'Prestazioni accessorie (cifra 2: vitto e alloggio, auto aziendale, altro)',
   ],
+  'Benefits in kind not on the salary certificate': [
+    'Naturalleistungen, die nicht im Lohnausweis stehen',
+    'Prestazioni in natura non indicate nel certificato di salario',
+  ],
   'Benefits paid to you directly: unemployment, sickness, accident, military service': [
     'Direkt an dich bezahlte Leistungen: Arbeitslosigkeit, Krankheit, Unfall, Militärdienst',
     'Indennità versate direttamente a te: disoccupazione, malattia, infortunio, servizio militare',
@@ -668,6 +691,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   ],
   'Care deduction': ['Betreuungsabzug', 'Deduzione per le cure'],
   'Carried to both columns': ['In beide Spalten übertragen', 'Riportato in entrambe le colonne'],
+  'Cars and other vehicles': ['Autos und andere Fahrzeuge', 'Auto e altri veicoli'],
   'Cars, boats and the like': ['Autos, Boote und Ähnliches', 'Automobili, barche e simili'],
   'Cash winnings with withholding tax deducted': [
     'Bargewinne mit abgezogener Verrechnungssteuer',
@@ -688,6 +712,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Cash, gold and precious metals': [
     'Bargeld, Gold und Edelmetalle',
     'Contanti, oro e metalli preziosi',
+  ],
+  'Cash, gold, collections and other assets': [
+    'Bargeld, Gold, Sammlungen und übrige Vermögenswerte',
+    'Contanti, oro, collezioni e altri beni',
   ],
   'Cash, gold, other precious metals and crypto-assets on 31 December': [
     'Bargeld, Gold, andere Edelmetalle und Kryptowerte am 31. Dezember',
@@ -1203,6 +1231,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Abzug auf Pensionskassenrenten (aus C4)',
     'Deduzione sulle rendite della cassa pensione (da C4)',
   ],
+  'Deduction on wealth per child': [
+    'Abzug vom Vermögen pro Kind',
+    'Deduzione sulla sostanza per figlio',
+  ],
   'Deduction when both spouses earn': [
     'Zweiverdienerabzug',
     'Deduzione per doppia attività dei coniugi',
@@ -1347,6 +1379,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Spenden, höchstens 20 % des Nettoeinkommens (Rubrik C der letzten Seite)',
     'Donazioni, al massimo 20 % del reddito netto (rubrica C dell’ultima pagina)',
   ],
+  'Donations, at most the limit': [
+    'Spenden, höchstens bis zur Grenze',
+    'Donazioni, al massimo il limite',
+  ],
   'Donations, carried from form Z': [
     'Spenden, übertragen aus Formular Z',
     'Donazioni, riportate dal modulo Z',
@@ -1399,6 +1435,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Energiespar- und Rückbaukosten',
     'Spese di risparmio energetico e demolizione',
   ],
+  'Equipment of the business: Taxpresso puts all its assets on 735': [
+    'Betriebsmaterial: Taxpresso setzt alle Geschäftsaktiven bei 735 ein',
+    'Materiale dell’azienda: Taxpresso mette tutti i suoi attivi al 735',
+  ],
   'Equity in a partnership': [
     'Eigenkapital in einer Personengesellschaft',
     'Capitale proprio in una società di persone',
@@ -1416,6 +1456,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Spese e deduzioni generali',
   ],
   'Family allowances': ['Familienzulagen', 'Assegni familiari'],
+  'Family allowances of the self-employed': [
+    'Familienzulagen der Selbständigen',
+    'Assegni familiari degli indipendenti',
+  ],
   'Family allowances paid directly by a compensation fund': [
     'Familienzulagen, direkt von einer Ausgleichskasse bezahlt',
     'Assegni familiari versati direttamente da una cassa di compensazione',
@@ -1535,7 +1579,15 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Contributi supplementari secondo le decisioni definitive per anni precedenti',
   ],
   'Further deductions': ['Weitere Abzüge', 'Ulteriori deduzioni'],
+  'Gain from closing the business, in the accounts': [
+    'Liquidationsgewinn, der in der Buchhaltung steht',
+    'Utile di liquidazione compreso nei conti',
+  ],
   'General deduction': ['Allgemeiner Abzug', 'Deduzione generale'],
+  'General deduction on wealth': [
+    'Allgemeiner Abzug vom Vermögen',
+    'Deduzione generale sulla sostanza',
+  ],
   'General deduction, for each taxpayer': [
     'Allgemeiner Abzug, pro steuerpflichtige Person',
     'Deduzione generale, per contribuente',
@@ -1605,6 +1657,14 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Gross wealth, all of the above': [
     'Bruttovermögen, alles oben',
     'Sostanza lorda, tutto quanto precede',
+  ],
+  'Half of your own pension fund contributions, if the accounts have all of them': [
+    'Die Hälfte deiner persönlichen Beiträge an die 2. Säule, falls sie in der Buchhaltung ganz verbucht sind',
+    'La metà dei tuoi contributi personali al 2° pilastro, se i conti li comprendono per intero',
+  ],
+  'Health and accident insurance premiums, before any subsidy': [
+    'Prämien der Kranken- und Unfallversicherung, vor der Prämienverbilligung',
+    'Premi dell’assicurazione malattie e infortuni, prima di ogni riduzione',
   ],
   'HLM property': ['HLM-Liegenschaften', 'Immobili HLM'],
   'Health and accident insurance': [
@@ -1838,6 +1898,14 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Ertrag aus Wertschriften und Konten: TaxMe druckt ihn auf zwei Zeilen, mit Verrechnungssteuer (VST unterliegend) oder ohne (VST nicht unterliegend); dies sind beide zusammen',
       'Reddito di titoli e conti: TaxMe lo stampa su due righe, soggetto a imposta preventiva (VST unterliegend) o no (VST nicht unterliegend); qui entrambi insieme',
     ],
+  'Income from securities in the accounts': [
+    'Erträge von Wertschriften, die in der Buchhaltung stehen',
+    'Reddito di titoli compreso nei conti',
+  ],
+  'Income from securities of the business': [
+    'Erträge der Wertschriften des Geschäfts',
+    'Reddito dei titoli dell’azienda',
+  ],
   'Income from undivided inheritances': [
     'Ertrag aus unverteilten Erbschaften',
     'Reddito di successioni indivise',
@@ -1893,6 +1961,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Al posto del forfait: le tue spese professionali effettive, elencate, persona 2',
   ],
   Insurance: ['Versicherungen', 'Assicurazioni'],
+  'Insurance and pension savings': ['Versicherungen und Vorsorge', 'Assicurazioni e previdenza'],
   'Insurance and savings interest': [
     'Versicherungen und Sparzinsen',
     'Assicurazioni e interessi da risparmi',
@@ -2019,6 +2088,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Zinsen auf Geschäftsschulden',
     'Interessi sui debiti commerciali',
   ],
+  'Interest on business debts: already in your accounts': [
+    'Zinsen der Geschäftsschulden: schon in deiner Buchhaltung',
+    'Interessi dei debiti dell’attività: già nei tuoi conti',
+  ],
   'Interest on other private debts (receipts)': [
     'Zinsen auf anderen Privatschulden (Belege)',
     'Interessi su altri debiti privati (giustificativi)',
@@ -2090,6 +2163,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Zwischeneinkommen, Krankheitskosten, Spenden, Familie',
     'Reddito intermedio, spese mediche, donazioni, famiglia',
   ],
+  'Investment in new, innovative companies': [
+    'Investition in neue, innovative Unternehmen',
+    'Investimento in nuove imprese innovative',
+  ],
   'Its costs': ['Seine Kosten', 'Le sue spese'],
   'Its income': ['Sein Ertrag', 'Il suo reddito'],
   'Its rental value': ['Sein Mietwert', 'Il suo valore locativo'],
@@ -2102,6 +2179,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Last day of the business year': [
     'Letzter Tag des Geschäftsjahres',
     'Ultimo giorno dell’esercizio',
+  ],
+  'Less 5 % of the net income I': [
+    'Minus 5 % des Nettoeinkommens I',
+    'Meno 5 % del reddito netto I',
   ],
   'Less one twentieth (5 %) of code 700': [
     'Abzüglich eines Zwanzigstels (5 %) von code 700',
@@ -2181,6 +2262,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Lebens- und andere Versicherungsprämien',
     'Premi delle assicurazioni sulla vita e altri premi',
   ],
+  'Life annuities': ['Leibrenten', 'Rendite vitalizie'],
   'Life annuities (their taxable part) and other pensions, spouse': [
     'Leibrenten (ihr steuerbarer Teil) und übrige Renten, Ehegatte',
     'Rendite vitalizie (la quota imponibile) e altre rendite, coniuge',
@@ -2287,6 +2369,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Erwerbsausfallentschädigungen, nicht auf einem Lohnausweis (Krankheit, Unfall, IV, Militärdienst), Person 2',
       'Indennità per perdita di guadagno non presenti su un certificato di salario (malattia, infortunio, AI, servizio militare), persona 2',
     ],
+  'Losses of earlier years not deducted yet': [
+    'Noch nicht abgezogene Verluste früherer Jahre',
+    'Perdite di anni precedenti non ancora dedotte',
+  ],
   'Losses of the seven previous years not deducted yet': [
     'Noch nicht abgezogene Verluste der sieben Vorjahre',
     'Perdite dei sette anni precedenti non ancora dedotte',
@@ -2594,6 +2680,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Selbst zu tragende Krankheitskosten, voll (Beilage 05): der Selbstbehalt wird weiter unten wieder aufgerechnet',
     'Spese mediche a tuo carico, per intero (allegato 05): la franchigia è riaggiunta più sotto',
   ],
+  'Medical costs paid': ['Bezahlte Krankheitskosten', 'Spese di malattia pagate'],
   'Medical costs threshold, added back: intermediate income II x 5/95, at most the medical costs deducted under 710':
     [
       'Selbstbehalt der Krankheitskosten, wieder aufgerechnet: Zwischeneinkommen II x 5/95, höchstens die unter 710 abgezogenen Krankheitskosten',
@@ -2674,9 +2761,17 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   ],
   'Net income': ['Nettoeinkommen', 'Reddito netto'],
   'Net income I: 17 less 18': ['Nettoeinkommen I: 17 abzüglich 18', 'Reddito netto I: 17 meno 18'],
+  'Net income I: the total income less these deductions': [
+    'Nettoeinkommen I: das Total der Einkünfte minus diese Abzüge',
+    'Reddito netto I: il totale dei redditi meno queste deduzioni',
+  ],
   'Net income II: 19 less 20': [
     'Nettoeinkommen II: 19 abzüglich 20',
     'Reddito netto II: 19 meno 20',
+  ],
+  'Net income II: less the medical costs and donations': [
+    'Nettoeinkommen II: minus Krankheitskosten und Spenden',
+    'Reddito netto II: meno le spese di malattia e le donazioni',
   ],
   'Net income III: 21 less 22.1': [
     'Nettoeinkommen III: 21 abzüglich 22.1',
@@ -2741,6 +2836,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Reddito netto, riportato da pagina 3 (709)',
   ],
   'Net income, federal tax': ['Nettoeinkommen, Bundessteuer', 'Reddito netto, imposta federale'],
+  'Net income, medical costs and donations': [
+    'Nettoeinkommen, Krankheitskosten und Spenden',
+    'Reddito netto, spese di malattia e donazioni',
+  ],
   'Net income, the other deductions, taxable income and wealth (codes 4.910 to 7.910)': [
     'Nettoeinkommen, übrige Abzüge, steuerbares Einkommen und Vermögen (Codes 4.910 bis 7.910)',
     'Reddito netto, altre deduzioni, reddito e sostanza imponibili (codici da 4.910 a 7.910)',
@@ -2785,6 +2884,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Reingewinn, nach PG2 12.00',
     'Utile netto, da riportare in PG2 12.00',
   ],
+  'Net salary with the family allowances, before the pension fund buy-ins of box 10.2': [
+    'Nettolohn mit den Familienzulagen, vor den Einkäufen in die Pensionskasse von Ziffer 10.2',
+    'Salario netto con gli assegni familiari, prima dei riscatti di cassa pensione della cifra 10.2',
+  ],
   'Net wealth': ['Nettovermögen', 'Sostanza netta'],
   'Net wealth: 32 less the debts': [
     'Nettovermögen: 32 abzüglich Schulden',
@@ -2795,6 +2898,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Sostanza netta: 33 meno i debiti 34',
   ],
   'Net wealth: 630 less 650': ['Nettovermögen: 630 abzüglich 650', 'Sostanza netta: 630 meno 650'],
+  'Net wealth: the assets less the debts': [
+    'Reinvermögen: die Aktiven minus die Schulden',
+    'Sostanza netta: gli attivi meno i debiti',
+  ],
   'O (opened) or F (closed), then day and month: opened on 23 January = O2301': [
     'O (eröffnet) oder F (geschlossen), dann Tag und Monat: eröffnet am 23. Januar = O2301',
     'O (aperto) o F (chiuso), poi giorno e mese: aperto il 23 gennaio = O2301',
@@ -2964,6 +3071,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Other pensions (for a life annuity, its taxable share)': [
     'Übrige Renten (bei einer Leibrente ihr steuerbarer Anteil)',
     'Altre rendite (per una rendita vitalizia, la quota imponibile)',
+  ],
+  'Other pensions and daily allowances': [
+    'Übrige Renten und Taggelder',
+    'Altre rendite e indennità giornaliere',
   ],
   'Other pensions and maintenance received': [
     'Übrige Renten und erhaltene Unterhaltsbeiträge',
@@ -3143,6 +3254,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Own care of children under 15 (cantonal tax)': [
     'Eigenbetreuung von Kindern unter 15 Jahren (Kantonssteuer)',
     'Cura dei figli sotto i 15 anni da parte dei genitori (imposta cantonale)',
+  ],
+  'Own household, children who visit': [
+    'Eigener Haushalt, Kinder zu Besuch',
+    'Economia domestica propria, figli in visita',
   ],
   'Page 2: income, a column per taxpayer': [
     'Seite 2: Einkünfte, eine Spalte pro steuerpflichtige Person',
@@ -3361,6 +3476,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Pensionskasseneinkäufe, Person 2',
     'Riscatti nella cassa pensione, persona 2',
   ],
+  'Pension fund buy-ins, those of box 10.2 included': [
+    'Einkäufe in die Pensionskasse, mit denen von Ziffer 10.2',
+    'Riscatti di cassa pensione, compresi quelli della cifra 10.2',
+  ],
   'Pension fund contributions': ['Pensionskassenbeiträge', 'Contributi alla cassa pensione'],
   'Pension fund contributions (box 10.1)': [
     'Pensionskassenbeiträge (Ziffer 10.1)',
@@ -3459,6 +3578,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Persönlicher Abzug, Ehepaare und Eltern, die mit ihren Kindern leben (Kantonssteuer)',
     'Deduzione personale, coniugi e genitori che vivono con i figli (imposta cantonale)',
   ],
+  'Personal deductions and taxable income': [
+    'Persönliche Abzüge und steuerbares Einkommen',
+    'Deduzioni personali e reddito imponibile',
+  ],
   'Personal wealth allowance': [
     'Persönlicher Vermögensfreibetrag',
     'Deduzione personale dalla sostanza',
@@ -3494,6 +3617,8 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Politische Parteien, höchstens die Grenze des Bundes',
     'Partiti politici, al massimo il limite federale',
   ],
+  'Premium subsidy received': ['Erhaltene Prämienverbilligung', 'Riduzione dei premi ricevuta'],
+  'Premiums and interest, total': ['Prämien und Zinsen, Total', 'Premi e interessi, totale'],
   'Private accident and loss of earnings insurance premiums': [
     'Prämien privater Unfall- und Erwerbsausfallversicherungen',
     'Premi di assicurazioni private infortuni e perdita di guadagno',
@@ -3695,6 +3820,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Berufskosten, steuerpflichtige Person: das Total des Modulo 4 (438)',
     'Spese professionali, contribuente: il totale del Modulo 4 (438)',
   ],
+  'Professional costs, the total of form 7: the flat amount or the actual costs': [
+    'Berufskosten, das Total von Formular 7: Pauschale oder tatsächliche Kosten',
+    'Spese professionali, il totale del modulo 7: importo forfettario o spese effettive',
+  ],
   'Professional costs, total (to page 3), person 1': [
     'Berufskosten, Total (auf Seite 3), Person 1',
     'Spese professionali, totale (a pagina 3), persona 1',
@@ -3794,6 +3923,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Immobili (da D), compreso un immobile all’estero',
   ],
   'Property (not supported)': ['Liegenschaften (nicht unterstützt)', 'Immobili (non supportati)'],
+  'Property abroad': ['Liegenschaften im Ausland', 'Immobili all’estero'],
   'Property and business assets': [
     'Liegenschaften und Geschäftsvermögen',
     'Immobili e sostanza commerciale',
@@ -3819,6 +3949,11 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Property in Basel-Landschaft: land value': [
     'Liegenschaften in Basel-Landschaft: Landwert',
     'Immobili a Basilea Campagna: valore del terreno',
+  ],
+  'Property in other cantons': ['Liegenschaften in anderen Kantonen', 'Immobili in altri Cantoni'],
+  'Property in other communes of the canton': [
+    'Liegenschaften in anderen Gemeinden des Kantons',
+    'Immobili in altri comuni del Cantone',
   ],
   'Property list (form L): the home you own and live in': [
     'Liegenschaftenverzeichnis (Formular L): das Eigenheim, in dem du wohnst',
@@ -4032,6 +4167,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Wertschriftenverzeichnis: seine Totale',
     'Elenco dei titoli: i suoi totali',
   ],
+  'Securities of the business': ['Wertschriften des Geschäfts', 'Titoli dell’azienda'],
   'Securities: shares, bonds, funds, employee shares and options: one line per security': [
     'Wertschriften: Aktien, Obligationen, Fonds, Mitarbeiteraktien und -optionen: eine Zeile pro Titel',
     'Titoli: azioni, obbligazioni, fondi, azioni e opzioni di collaboratore: una riga per titolo',
@@ -4586,13 +4722,29 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Die 30 % Abzug für das Eigenheim, in dem du das ganze Jahr wohnst',
     'Il 30 % in meno per l’abitazione in cui vivi tutto l’anno',
   ],
+  'The assets of your business, from its balance sheet': [
+    'Die Aktiven deines Geschäfts, aus der Bilanz',
+    'Gli attivi della tua attività, secondo il bilancio',
+  ],
+  'The income of each column added up': [
+    'Die Einkünfte jeder Spalte zusammengezählt',
+    'I redditi di ogni colonna sommati',
+  ],
   'The Katasterwert of your valuation notice': [
     'Der Katasterwert deiner Schätzungsanzeige',
     'Il Katasterwert della tua decisione di stima',
   ],
+  'The medical costs that count': [
+    'Die Krankheitskosten, die zählen',
+    'Le spese di malattia che contano',
+  ],
   'The Mietwert of your valuation notice': [
     'Der Mietwert deiner Schätzungsanzeige',
     'Il Mietwert della tua decisione di stima',
+  ],
+  'The net result of a business beside a job; a loss is below zero': [
+    'Der Reingewinn einer selbständigen Nebentätigkeit; ein Verlust ist unter null',
+    'Il risultato netto di un’attività indipendente accessoria; una perdita è sotto zero',
   ],
   'The Swiss withholding tax to be credited or refunded': [
     'Die anzurechnende oder zurückzuerstattende Verrechnungssteuer',
@@ -5579,6 +5731,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Wochenaufenthalt: Verpflegung, steuerpflichtige Person',
     'Soggiorno settimanale: pasti, contribuente',
   ],
+  'What counts of 5259, at most your household’s maximum': [
+    'Was von 5259 zählt, höchstens der Höchstbetrag deines Haushalts',
+    'Quanto conta del 5259, al massimo il limite della tua economia domestica',
+  ],
   'What is left': ['Was übrig bleibt', 'Quello che resta'],
   'What you inherited in the year (information)': [
     'Was du im Jahr geerbt hast (Angabe)',
@@ -5610,6 +5766,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Zurückzuerstattende Verrechnungssteuer',
     'Imposta preventiva da recuperare',
   ],
+  'Working single parent': [
+    'Erwerbstätiger alleinstehender Elternteil',
+    'Genitore solo con attività lucrativa',
+  ],
   'Works that improve a home and are not in its value yet': [
     'Wertvermehrende Arbeiten, die im Wert noch nicht enthalten sind',
     'Lavori che aumentano il valore e non sono ancora compresi nella stima',
@@ -5623,6 +5783,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Du führst allein einen eigenen Haushalt (oder nur mit deinen Kindern oder einer unterstützten Person): ja ankreuzen; TaxMe berechnet den Abzug',
       'Tieni da solo una tua economia domestica (o solo con i figli o una persona a carico): barra ja; TaxMe calcola la deduzione',
     ],
+  'Your business’s net result, from its accounts; a loss is below zero': [
+    'Der Reingewinn deiner Tätigkeit, aus der Buchhaltung; ein Verlust ist unter null',
+    'Il risultato netto della tua attività, secondo i conti; una perdita è sotto zero',
+  ],
   'Your commune’s property tax for the year, one more line on the back: check it against its bill':
     [
       'Die Liegenschaftssteuer deiner Gemeinde für das Jahr, eine weitere Zeile auf der Rückseite: vergleiche sie mit der Rechnung',
@@ -5668,8 +5832,16 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'La tua abitazione, valore ufficiale',
   ],
   'Your home, rental value': ['Dein Eigenheim, Mietwert', 'La tua abitazione, valore locativo'],
+  'Your home, rental value less upkeep': [
+    'Dein Zuhause: Eigenmietwert minus Unterhalt',
+    'La tua abitazione: valore locativo meno la manutenzione',
+  ],
   'Your home, the building': ['Dein Eigenheim, das Gebäude', 'La tua abitazione, l’edificio'],
   'Your home, the land': ['Dein Eigenheim, das Land', 'La tua abitazione, il terreno'],
+  'Your home, upkeep above the rental value': [
+    'Dein Zuhause: Unterhalt über dem Eigenmietwert',
+    'La tua abitazione: manutenzione oltre il valore locativo',
+  ],
   'Your home: its rental value (Revenu) and its estimation fiscale (Fortune), from annex 07': [
     'Dein Eigenheim: sein Mietwert (Revenu) und seine estimation fiscale (Fortune), aus dem Anhang 07',
     'La tua abitazione: il suo valore locativo (Revenu) e la sua estimation fiscale (Fortune), dall’allegato 07',
@@ -5685,6 +5857,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Your home: the Steuerwert of your valuation notice': [
     'Dein Eigenheim: der Steuerwert deiner Schätzungsanzeige',
     'La tua abitazione: lo Steuerwert della tua decisione di stima',
+  ],
+  'Your home’s official value': [
+    'Der amtliche Wert deines Zuhauses',
+    'Il valore ufficiale della tua abitazione',
   ],
   'Your home’s rental value, carried to 500': [
     'Der Mietwert deines Eigenheims, übertragen auf 500',
@@ -5721,9 +5897,17 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Deine minderjährigen Kinder: AHV-Nummer, Name, Geburtsdatum, Tätigkeit und ob sie bei dir leben (A) oder nicht (B)',
       'I tuoi figli minorenni: numero AVS, nome, data di nascita, attività e se vivono in comunione domestica con te (A) o no (B)',
     ],
+  'Your own AVS/AI/APG contributions': [
+    'Deine persönlichen AHV/IV/EO-Beiträge',
+    'I tuoi contributi personali AVS/AI/IPG',
+  ],
   'Your own AVS/AI/APG contributions for the business year': [
     'Deine eigenen AHV/IV/EO-Beiträge für das Geschäftsjahr',
     'I tuoi contributi AVS/AI/IPG per l’esercizio',
+  ],
+  'Your own AVS/AI/APG contributions, if they aren’t in the accounts': [
+    'Deine persönlichen AHV/IV/EO-Beiträge, falls sie nicht in der Buchhaltung stehen',
+    'I tuoi contributi personali AVS/AI/IPG, se non sono nei conti',
   ],
   'Your own pension fund buy-ins': [
     'Deine eigenen Pensionskasseneinkäufe',
