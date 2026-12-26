@@ -1,0 +1,105 @@
+/* The receipt on File (Receipt.tsx): paper on the page's ground, the same in both themes. */
+.receipt-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+  padding: 18px;
+}
+
+.receipt-card h2 {
+  margin: 0;
+}
+
+.receipt-card > div:first-child {
+  flex: 1 1 260px;
+}
+
+.receipt {
+  flex: 0 1 280px;
+  margin: 4px auto 10px;
+  padding: 22px 22px 30px;
+  background: #fffdf8;
+  color: #2a170e;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 8px),
+    95% 100%,
+    90% calc(100% - 8px),
+    85% 100%,
+    80% calc(100% - 8px),
+    75% 100%,
+    70% calc(100% - 8px),
+    65% 100%,
+    60% calc(100% - 8px),
+    55% 100%,
+    50% calc(100% - 8px),
+    45% 100%,
+    40% calc(100% - 8px),
+    35% 100%,
+    30% calc(100% - 8px),
+    25% 100%,
+    20% calc(100% - 8px),
+    15% 100%,
+    10% calc(100% - 8px),
+    5% 100%,
+    0 calc(100% - 8px)
+  );
+  font: 500 13px/1.6 var(--font-mono);
+  text-align: center;
+  text-wrap: balance;
+  transform: rotate(-1.6deg);
+}
+
+:root:not([data-theme='dark']) .receipt {
+  background: #f6ead9;
+}
+
+.receipt p {
+  margin: 0;
+}
+
+.receipt .receipt-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  font: 800 28px/1 var(--font-ui);
+  letter-spacing: -0.06em;
+}
+
+.receipt-word .tp-cup {
+  display: block;
+  width: 27px;
+  margin-left: 1px;
+}
+
+.receipt dl {
+  margin: 12px 0;
+  padding: 10px 0 0;
+  border-top: 2px dashed currentcolor;
+}
+
+.receipt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt dt {
+  text-align: left;
+}
+
+.receipt dd {
+  margin: 0;
+  text-align: right;
+}
+
+.receipt dl .receipt-fee {
+  margin-top: 10px;
+  padding: 8px 0;
+  border-block: 2px dashed currentcolor;
+  font-size: 17px;
+  font-weight: 700;
+}
