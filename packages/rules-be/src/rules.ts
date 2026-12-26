@@ -47,10 +47,11 @@ export function insuranceDeduction(
   p: { married: number; other: number; marriedNone: number; otherNone: number; perChild: number },
   a: { couple: boolean; contributing: boolean; childWeight: number; paid: number },
 ) {
-  const children = Math.round(p.perChild * a.childWeight);
-  const fixed = (a.couple ? p.married : p.other) + children;
+  // Whole francs already for a full year; for part of one, the sum is rounded.
+  const children = p.perChild * a.childWeight;
+  const fixed = roundFranc((a.couple ? p.married : p.other) + children);
   if (a.contributing) return { fixed, cap: fixed, deduction: fixed, floorApplied: false };
-  const cap = (a.couple ? p.marriedNone : p.otherNone) + children;
+  const cap = roundFranc((a.couple ? p.marriedNone : p.otherNone) + children);
   const deduction = Math.max(fixed, Math.min(a.paid, cap));
   return { fixed, cap, deduction, floorApplied: a.paid < fixed };
 }

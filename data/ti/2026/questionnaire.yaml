@@ -283,8 +283,8 @@ questions:
 
   # Who files in Ticino: arriving from another canton, Ticino taxes the whole year; arriving from
   # abroad or leaving for abroad means a return for part of the year (ti-2025-guide-istruzioni-pf-pdf
-  # p. 10, Inizio di assoggettamento in Ticino; p. 11): not covered by rules-ti. A move within the
-  # canton: the commune of 31 December (LT art. 277 cpv. 1).
+  # p. 10, Inizio di assoggettamento in Ticino; p. 11): packages/rules-ti, part-year.ts. A move within
+  # the canton: the commune of 31 December (LT art. 277 cpv. 1).
   - id: moved
     key: profile.moved
     group: special
@@ -346,12 +346,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (arrivo dall’estero)',
-            fr: 'Une arrivée de l’étranger en cours d’année (arrivo dall’estero)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres (arrivo dall’estero)',
-            it: 'Un arrivo dall’estero nel corso dell’anno',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -361,13 +361,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato o sto lasciando la Svizzera',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (partenza per l’estero)',
-            fr: 'Un départ de Suisse (partenza per l’estero)',
-            de: 'Ein Wegzug ins Ausland (partenza per l’estero)',
-            it: 'Una partenza per l’estero',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: ti-2025-guide-istruzioni-pf-pdf p. 10 (arrival), ti-2025-guide-assoggettamento-inferiore p. 1 (departure).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=10'
+      label:
+        en: 'Ticino tax instructions 2025, p. 10: arriving from abroad, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 10 : arrivée de l’étranger, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 10: Zuzug aus dem Ausland, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 10: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_ass_inferiore_anno.pdf#page=2'
+      label:
+        en: 'Ticino note 2025 on part of a year, p. 2: leaving for abroad, in Italian'
+        fr: 'Note tessinoise 2025 sur une partie d’année, p. 2 : départ à l’étranger, en italien'
+        de: 'Tessiner Erläuterung 2025 zum Teil eines Jahres, S. 2: Wegzug ins Ausland, auf Italienisch'
+        it: 'Nota di accompagnamento 2025, assoggettamento inferiore all’anno, p. 2: partenza per l’estero'
 
   - use: income_sources
 
@@ -433,18 +452,23 @@ questions:
   # Modulo 4, 1. Durata dell'attività professionale: annuale, or inferiore all'anno with its dates
   # (ti-2025-form-modulo-4 p. 1): for part of the year the flat amounts are in proportion, and halved
   # under 6 months (ti-2025-guide-istruzioni-pf-pdf p. 23), a combination the documents don't spell
-  # out: packages/rules-ti does not compute part of a year (NOTE.partYear).
+  # out: packages/rules-ti does not compute part of a year of work (NOTE.partYear). Not asked after an
+  # arrival from abroad or a departure: the amounts count for the days in Ticino, and the result says so
+  # (part-year.ts).
   - id: full_year
     key: ti.full_year
     group: detail
     type: yesno
     perPerson: true
-    when: { key: profile.income_sources, includes: salary }
+    when:
+      all:
+        - { key: profile.income_sources, includes: salary }
+        - { key: profile.moved, in: ['no', within_ti, from_other_canton] }
     explain:
-      en: 'The flat amounts for professional costs are for a whole year of work; for part of the year they are smaller (durata dell’attività professionale, Modulo 4, 1.). Taxpresso doesn’t compute part of a year yet.'
-      fr: 'Les forfaits des frais professionnels valent pour une année entière de travail ; pour une partie de l’année, ils sont plus petits (durata dell’attività professionale, Modulo 4, 1.). Taxpresso ne calcule pas encore une partie d’année.'
-      de: 'Die Pauschalen für Berufskosten gelten für ein ganzes Arbeitsjahr; für einen Teil des Jahres sind sie kleiner (durata dell’attività professionale, Modulo 4, 1.). Taxpresso berechnet einen Teil des Jahres noch nicht.'
-      it: 'Gli importi forfettari delle spese professionali valgono per un anno intero di lavoro; per una parte dell’anno sono più bassi (durata dell’attività professionale, Modulo 4, 1.). Taxpresso non calcola ancora una parte dell’anno.'
+      en: 'The flat amounts for professional costs are for a whole year of work; for part of the year they are smaller (durata dell’attività professionale, Modulo 4, 1.). Taxpresso doesn’t compute part of a year of work yet.'
+      fr: 'Les forfaits des frais professionnels valent pour une année entière de travail ; pour une partie de l’année, ils sont plus petits (durata dell’attività professionale, Modulo 4, 1.). Taxpresso ne calcule pas encore une partie d’année de travail.'
+      de: 'Die Pauschalen für Berufskosten gelten für ein ganzes Arbeitsjahr; für einen Teil des Jahres sind sie kleiner (durata dell’attività professionale, Modulo 4, 1.). Taxpresso berechnet einen Teil eines Arbeitsjahres noch nicht.'
+      it: 'Gli importi forfettari delle spese professionali valgono per un anno intero di lavoro; per una parte dell’anno sono più bassi (durata dell’attività professionale, Modulo 4, 1.). Taxpresso non calcola ancora una parte dell’anno di lavoro.'
     learnMore:
       url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=23'
       label:

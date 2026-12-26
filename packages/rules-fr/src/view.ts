@@ -101,7 +101,7 @@ export const view: ResultView<FrTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Fribourg, commune ${r.commune.name} (BFS ${r.commune.bfs}; communal coefficient ${pc(r.commune.rate, 'en')} of the cantonal base tax)`,
-  previewNote: "Fribourg is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Fribourg’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     const church =

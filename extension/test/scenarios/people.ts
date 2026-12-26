@@ -609,6 +609,7 @@ export const PEOPLE: Person[] = [
       children: 0,
       commune: 'Zürich',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-04-01',
       'income_sources:p1': ['salary'],
       'residence:p1': 'permit_other',
     },

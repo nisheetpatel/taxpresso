@@ -85,6 +85,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Zug behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, zugInput, type ZugCantonal } from './canton.js';
+export { ZG_PART_YEAR, zgPeriodParams } from './part-year.js';
 // The federal tax on form K (its Bund column).
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Zug's household input, its keys and the communes its questionnaire offers.

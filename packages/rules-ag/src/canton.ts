@@ -18,12 +18,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { AgInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { agKeys } from './keys.js';
 import { AG_TAX_YEARS, agParamsFor, type AgTaxYear } from './params.js';
+import { AG_PART_YEAR } from './part-year.js';
 import type {
   AgEngineInput,
   AgTaxResult,
@@ -59,7 +61,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -70,6 +76,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Aargau's engine input for a household; throws for what Aargau cannot compute faithfully. */
 export function aargauInput(input: HouseholdInput<AargauCantonal>): AgEngineInput {
   agParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new AgInputError(
       `Aargau communes are given by their name (the canton's list carries no BFS number), not ${input.commune}.`,
@@ -154,7 +162,9 @@ export const rules: CantonRules<AargauCantonal, AgTaxResult> = {
   canton: 'AG',
   taxYears: AG_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(aargauInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, AG_PART_YEAR, (h, run) => computeReturn(aargauInput(h), run)),
+  partYear: AG_PART_YEAR,
   keys: (taxYear) => {
     agParamsFor(taxYear);
     return agKeys(taxYear);

@@ -121,7 +121,7 @@ export interface CantonPlanInput {
   commune?: number | string;
   known?: Pick<
     SharedHousehold,
-    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal'
+    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal' | 'period'
   >;
 }
 
@@ -159,9 +159,9 @@ export interface HouseholdInput {
 
 /** Why no tax can be worked out for a household, whatever its canton's rules. */
 export type HouseholdNoTax =
-  /** Another canton than Geneva: its rules for a year of arrival or departure aren't there yet. */
+  /** The canton's rules for a year of arrival or departure aren't there yet. */
   | 'part_year_no_tax'
-  /** Geneva: a year of arrival or departure whose day isn't known yet. */
+  /** A year of arrival or departure whose day isn't known yet. */
   | 'day_unknown_no_tax'
   /** The canton isn't known yet: each has its own tax. */
   | 'canton_unknown_no_tax'
@@ -489,6 +489,8 @@ function cantonInput(
       : {}),
     ...(movable?.length ? { movable } : {}),
     ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
+    // A year of arrival or departure: the savings at the real rate, a full year's income.
+    ...(known?.period ? { period: known.period } : {}),
   };
 }
 

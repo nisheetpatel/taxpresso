@@ -95,7 +95,7 @@ export const view: ResultView<BeTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Bern, commune ${r.commune.name} (BFS ${r.commune.bfs}, Steueranlage ${anlage(r.commune.rate)})`,
-  previewNote: "Bern is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Bern’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

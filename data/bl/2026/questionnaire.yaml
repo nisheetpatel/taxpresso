@@ -286,7 +286,7 @@ questions:
   # Who files in Basel-Landschaft: everyone living in the canton on 31 December; arriving from
   # another canton, the whole year is declared here (bl-2026-wegleitung p. 3 and 4). Arriving from
   # abroad or leaving Switzerland means a return for part of the year (p. 4 and 5, unterjährige
-  # Steuerpflicht): not covered by rules-bl.
+  # Steuerpflicht): packages/rules-bl, part-year.ts.
   - id: moved
     key: profile.moved
     group: special
@@ -348,12 +348,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'Un arrivo dall’estero durante l’anno (Zuzug aus dem Ausland)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -363,13 +363,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato la Svizzera, o la sto lasciando',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (Wegzug ins Ausland)',
-            fr: 'Un départ de Suisse (Wegzug ins Ausland)',
-            de: 'Ein Wegzug ins Ausland',
-            it: 'Una partenza dalla Svizzera (Wegzug ins Ausland)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: bl-2026-wegleitung p. 4 (Zuzug aus dem Ausland) and p. 5 (Wegzug ins Ausland).
+  - use: arrival_date
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=4'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 4: arriving from abroad'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 4 : arrivée de l’étranger'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 4: Zuzug aus dem Ausland'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 4: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=5'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 5: leaving for abroad'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 5 : départ à l’étranger'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 5: Wegzug ins Ausland'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 5: partenza per l’estero'
 
   # Church tax (Kirchensteuer): the canton's table gives the parishes' rates for 2026, the Roman
   # Catholic church in percent of the state tax, the Evangelical Reformed and the Christ Catholic

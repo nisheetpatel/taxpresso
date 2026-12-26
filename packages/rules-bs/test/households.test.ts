@@ -367,7 +367,7 @@ describe('H5: shared custody without child support, Basel, 2026', () => {
   // 800: market 25,000; yield value 25 x 345 = 8,625; mean 16,812.50, cut to 16,812, lower.
   // 890: 150,000. 892 is not settled (whole or half for a shared child), but 899 is 0 either way:
   // the line is left out. No wealth tax. Total 2,667.00.
-  const r = computeReturn({
+  const input: BsEngineInput = {
     taxYear: 2026,
     commune: 'Basel',
     civilStatus: 'divorced',
@@ -390,7 +390,8 @@ describe('H5: shared custody without child support, Basel, 2026', () => {
     ],
     children: [{ custody: 'shared', under14: true, childcare: amt(9_000) }],
     movable: [{ owner: 'p1', value: amt(25_000), income: amt(25) }],
-  });
+  };
+  const r = computeReturn(input);
 
   it('lines of the return', () => {
     expect(r.unsupported).toEqual([]);
@@ -404,6 +405,20 @@ describe('H5: shared custody without child support, Basel, 2026', () => {
     expect(wealth(r, '800')).toBe(chf(16_812));
     expect(wealth(r, '892')).toBe(0);
     expect(r.icc?.wealth.taxableWealth.amount).toBe(0);
+  });
+
+  it('taxes no wealth when every reading of the allowance leaves none', () => {
+    // Another child, in full custody. Cash 160,000 less 150,000 (890): 10,000. Certain: that child's
+    // 15,000 and half of it for the shared one, 22,500; the shared one's other half changes nothing.
+    const two = computeReturn({
+      ...input,
+      children: [{ custody: 'full', under14: true }, ...input.children!],
+      movable: [],
+      household: { cash: amt(160_000) },
+    });
+    expect(two.unsupported).toEqual([]);
+    expect(wealth(two, '892')).toBe(chf(-22_500));
+    expect(two.icc?.wealth.taxableWealth.amount).toBe(0);
   });
 
   it('taxes', () => {

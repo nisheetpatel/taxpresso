@@ -99,6 +99,8 @@ describe('Zug questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
+      'arrival_date',
+      'departure_date',
       'rent',
       'church',
       'citizen_of',
@@ -336,6 +338,7 @@ describe('Zug questionnaire 2026', () => {
       children: 0,
       commune: 'Cham',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-05-01',
       rent: 18_000,
       'church:p1': 'none',
       'citizen_of:p1': 'none',
@@ -344,7 +347,6 @@ describe('Zug questionnaire 2026', () => {
       'residence:p1': 'permit_other',
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Ein Zuzug aus dem Ausland während des Jahres',
       'Die selbständige Erwerbstätigkeit (115 und 116)',
       'Die Quellensteuer im Kanton Zug und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);

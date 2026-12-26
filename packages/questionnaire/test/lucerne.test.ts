@@ -97,6 +97,8 @@ describe('Lucerne questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
+      'arrival_date',
+      'departure_date',
       'church',
       'child_church',
       'income_sources',
@@ -352,13 +354,13 @@ describe('Lucerne questionnaire 2026', () => {
       children: 0,
       commune: 'Emmen',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-05-01',
       'church:p1': 'none',
       'income_sources:p1': ['salary', 'self_employment'],
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Ein Zuzug aus dem Ausland während des Jahres',
       'Die selbständige Erwerbstätigkeit (Ziffer 110 bis 119)',
       'Die Quellensteuer im Kanton Luzern und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);

@@ -170,6 +170,12 @@ export const NOTE = {
     fr: `Vous n’avez travaillé qu’une partie de l’année${NB}: les forfaits des frais professionnels sont alors au prorata, et réduits de moitié sous 6 mois, et les documents ne disent pas comment combiner les deux. L’impôt n’est pas calculé.`,
     it: 'Hai lavorato solo una parte dell’anno: gli importi forfettari delle spese professionali sono allora in proporzione, e dimezzati sotto i 6 mesi, e i documenti non dicono come combinare le due regole. L’imposta non è calcolata.',
   },
+  halfYear: {
+    en: 'You lived here for less than 6 months: the flat amount for other professional costs (altre spese professionali) is halved for a job of under 6 months in the year and reduced to the time worked, and the documents don’t say how the two combine, or whether months worked abroad count. The tax is not computed.',
+    fr: `Vous avez vécu ici moins de 6 mois${NB}: le forfait des autres frais professionnels (altre spese professionali) est réduit de moitié pour un emploi de moins de 6 mois dans l’année et ramené à la durée du travail, et les documents ne disent pas comment combiner les deux, ni si les mois travaillés à l’étranger comptent. L’impôt n’est pas calculé.`,
+    de: 'Du hast weniger als 6 Monate hier gelebt: Die Pauschale für übrige Berufskosten (altre spese professionali) wird bei einer Tätigkeit von unter 6 Monaten im Jahr halbiert und auf die gearbeitete Zeit gekürzt. Die Dokumente sagen nicht, wie die beiden Regeln zusammenspielen und ob Arbeitsmonate im Ausland zählen. Die Steuer wird nicht berechnet.',
+    it: 'Hai vissuto qui meno di 6 mesi: l’importo forfettario per le altre spese professionali è dimezzato per un’attività di meno di 6 mesi nell’anno e ridotto al tempo lavorato, e i documenti non dicono come combinare le due regole, né se contano i mesi lavorati all’estero. L’imposta non è calcolata.',
+  },
   costsAboveSalary: {
     en: 'Your professional costs are higher than your salary, and the documents don’t say whether they can be deducted beyond it. The tax is not computed.',
     fr: `Vos frais professionnels dépassent votre salaire, et les documents ne disent pas s’ils sont déductibles au-delà. L’impôt n’est pas calculé.`,
@@ -216,9 +222,9 @@ export const NOTE = {
     it: 'Indica se nell’anno hai divorziato, ti sei separato o separata, o sei rimasto o rimasta vedovo o vedova: per quell’anno si applica la tariffa per famiglie (LT art. 35 cpv. 5).',
   },
   widowedThisYear: {
-    en: 'Your spouse died during the year: you are taxed together up to that day and separately after it, each for part of the year (LT art. 53 cpv. 3). Taxpresso does not support part of a year yet: the tax is not computed.',
-    fr: `Votre conjoint est décédé pendant l’année${NB}: vous êtes imposés ensemble jusqu’à ce jour et séparément ensuite, chacun pour une partie de l’année (LT art. 53 cpv. 3). Taxpresso ne prend pas encore en charge une partie d’année${NB}: l’impôt n’est pas calculé.`,
-    it: 'Il tuo coniuge è deceduto nell’anno: siete tassati insieme fino a quel giorno e separatamente dopo, ciascuno per una parte dell’anno (LT art. 53 cpv. 3). Taxpresso non supporta ancora una parte dell’anno: l’imposta non è calcolata.',
+    en: 'Your spouse died during the year: you are taxed together up to that day and separately after it, each for part of the year (LT art. 53 cpv. 3). Taxpresso does not support this yet: the tax is not computed.',
+    fr: `Votre conjoint est décédé pendant l’année${NB}: vous êtes imposés ensemble jusqu’à ce jour et séparément ensuite, chacun pour une partie de l’année (LT art. 53 cpv. 3). Taxpresso ne prend pas encore ce cas en charge${NB}: l’impôt n’est pas calculé.`,
+    it: 'Il tuo coniuge è deceduto nell’anno: siete tassati insieme fino a quel giorno e separatamente dopo, ciascuno per una parte dell’anno (LT art. 53 cpv. 3). Taxpresso non supporta ancora questo caso: l’imposta non è calcolata.',
   },
   drivingDays2026: {
     en: 'Driving to work in 2026: the 2026 instructions are not published, and with them the most working days a year that count (220 in 2025). The tax is not computed.',

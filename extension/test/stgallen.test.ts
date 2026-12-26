@@ -265,7 +265,7 @@ describe('a St. Gallen return', () => {
     );
     expect(text).toMatch(/Kantons-, Gemeinde- und Kirchensteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
-    expect(text).toMatch(/St\. Gallen is a preview/);
+    expect(text).toMatch(/The rules St\. Gallen’s documents don’t spell out/);
 
     // With detail, every item with its source, for both taxes.
     const detail = await call('compute_tax', { detail: true });
@@ -487,7 +487,7 @@ describe('a St. Gallen return', () => {
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Säule 2 \(BVG\) inkl\. Einkaufsbeiträge/);
     expect(text).toMatch(/For St\. Gallen, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/St\. Gallen is a preview/);
+    expect(text).toMatch(/The rules St\. Gallen’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',

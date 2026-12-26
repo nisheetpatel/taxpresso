@@ -53,6 +53,7 @@ import {
   type CantonRules,
   type CantonTerms,
   type HouseholdInput,
+  type PartYearLaw,
   type ResultView,
   type SupportedCanton,
   type TaxResult,
@@ -228,7 +229,15 @@ export interface CantonEntry {
   /** The canton's free official tax software, for "not supported" answers. */
   software: string;
   /** The canton's tax rules behind the canton interface (packages/rules-ch, canton.ts). */
-  rules: { canton: CantonCode; taxYears: readonly number[] };
+  rules: {
+    canton: CantonCode;
+    taxYears: readonly number[];
+    /**
+     * What its documents say about a year of arrival from abroad or of departure abroad, when its
+     * rules compute one. Geneva's has its own (./part-year.ts); absent elsewhere: no tax then.
+     */
+    partYear?: Pick<PartYearLaw, 'name' | 'rateTerm' | 'sources'>;
+  };
   /**
    * The tax years Taxpresso prepares for the canton (docs/design/tax-years.md): only years its
    * rules, its form map and its questions all cover, with that year's documents cited (a test
@@ -294,7 +303,7 @@ export function sharedLedger<Cantonal extends object>(
       ctx.taxYear,
       ctx.facts,
       ctx.documents,
-      reading,
+      { ...reading, partYear: rules.partYear !== undefined },
       movableWealth(ctx.taxYear, ctx.people, ctx.facts, ctx.documents, valuables),
     );
   return {
@@ -304,7 +313,11 @@ export function sharedLedger<Cantonal extends object>(
       const { input, missing, notes, leftOut } = household(ctx);
       const result = input ? withLeftOut(rules.computeReturn(input), leftOut) : null;
       return {
-        result: result && partYearRefused(capitalRefused(result, ctx), ctx),
+        result:
+          result &&
+          (rules.partYear
+            ? capitalRefused(result, ctx)
+            : partYearRefused(capitalRefused(result, ctx), ctx)),
         missing,
         notes,
       };
@@ -313,8 +326,9 @@ export function sharedLedger<Cantonal extends object>(
 }
 
 /**
- * A year of arrival from abroad or of departure abroad: the engine computes a whole year's tax, so
- * none is shown, and why (./moved.ts). Its questionnaire already says it is not supported.
+ * A year of arrival from abroad or of departure abroad in a canton without rules for it
+ * (CantonRules.partYear): the engine computes a whole year's tax, so none is shown, and why
+ * (./moved.ts). Its questionnaire already says it is not supported.
  */
 function partYearRefused(result: TaxResult, ctx: LedgerContext): TaxResult {
   const kind = movedKind(

@@ -72,15 +72,23 @@ export function rateIncome(scale: IncomeScale, taxable: number, family: boolean)
  */
 export function incomeBaseTax(scale: IncomeScale, taxable: number, family: boolean): number {
   const chf = hundreds(taxable);
-  const rate = incomeRate(scale, taxable, family);
-  if (!rate) return 0;
-  // CHF x rate / 10^4 % = chf x 100 centimes x rate / 10^6 = chf x rate / 10^4 centimes.
-  if (!Number.isSafeInteger(2 * chf * rate)) throw new RangeError('Income too large.');
-  const tax = roundTo(chf * rate, 10_000, 5);
+  const tax = taxAtRate(incomeRate(scale, taxable, family), taxable);
+  if (!tax) return 0;
   const column = family ? 'family' : 'single';
   const down =
     chf <= scale.lastRow && scale.roundedDown.some(([c, k]) => c === chf && k === column);
   return down ? tax - 5 : tax;
+}
+
+/**
+ * The base tax in centimes of a taxable income, in whole CHF 100, at a rate (ten-thousandths of a
+ * percent), to the nearest 5 centimes.
+ */
+export function taxAtRate(rate: number, taxable: number): number {
+  // CHF x rate / 10^4 % = chf x 100 centimes x rate / 10^6 = chf x rate / 10^4 centimes.
+  const n = hundreds(taxable) * rate;
+  if (!Number.isSafeInteger(2 * n)) throw new RangeError('Income too large.');
+  return roundTo(n, 10_000, 5);
 }
 
 /** The base tax on wealth (100 %), in centimes, on the taxable wealth in whole CHF 1,000. */

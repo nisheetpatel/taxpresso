@@ -65,11 +65,20 @@ export function request(
 }
 
 /** A workspace on a fresh temporary vault (inside the OS temp folder, never in a repo). */
-export async function makeWorkspace(uiDir?: string): Promise<Workspace> {
+/**
+ * The day the tests run on: a year that is over takes no more payments, so what they expect would
+ * change by itself on 1 January.
+ */
+export const TEST_DAY = '2026-11-16';
+
+export async function makeWorkspace(uiDir?: string, today = () => TEST_DAY): Promise<Workspace> {
   const root = await mkdtemp(path.join(os.tmpdir(), 'taxpresso-ws-'));
-  const config = readConfig({
-    TAXPRESSO_VAULT_PATH: path.join(root, 'Taxpresso'),
-    ...(uiDir ? { TAXPRESSO_UI_DIR: uiDir } : {}),
-  });
+  const config = {
+    ...readConfig({
+      TAXPRESSO_VAULT_PATH: path.join(root, 'Taxpresso'),
+      ...(uiDir ? { TAXPRESSO_UI_DIR: uiDir } : {}),
+    }),
+    today,
+  };
   return new Workspace(config, new CantonRegistry(config.taxYear));
 }

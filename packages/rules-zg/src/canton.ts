@@ -17,12 +17,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { ZgInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { zgKeys } from './keys.js';
 import { ZG_TAX_YEARS, zgParamsFor, type ZgTaxYear } from './params.js';
+import { ZG_PART_YEAR } from './part-year.js';
 import type {
   ChildInput,
   Confession,
@@ -69,7 +71,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -80,6 +86,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Zug's engine input for a household; throws for what it cannot compute faithfully. */
 export function zugInput(input: HouseholdInput<ZugCantonal>): ZgEngineInput {
   zgParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new ZgInputError(
       `Zug communes are given by their name (the documents carry no BFS number), not ${input.commune}.`,
@@ -167,7 +175,9 @@ export const rules: CantonRules<ZugCantonal, ZgTaxResult> = {
   canton: 'ZG',
   taxYears: ZG_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(zugInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, ZG_PART_YEAR, (h, run) => computeReturn(zugInput(h), run)),
+  partYear: ZG_PART_YEAR,
   keys: (taxYear) => {
     zgParamsFor(taxYear);
     return zgKeys(taxYear);

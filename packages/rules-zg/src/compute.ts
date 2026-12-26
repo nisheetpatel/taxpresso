@@ -15,6 +15,9 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -74,6 +77,7 @@ import type {
   ZgEngineInput,
   ZgTaxResult,
 } from './types.js';
+import { zgPeriodParams, ZG_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -171,6 +175,7 @@ function travel(
   main: readonly EmploymentInput[],
   tr: Trace,
   notes: Notes,
+  part: boolean,
 ): { cost: number; how: Text } {
   const mode = p.commuteMode;
   if (mode) tr.with(answered(mode.facts, mode.status));
@@ -212,12 +217,12 @@ function travel(
   }
   if (mode?.by === 'bike') {
     const year = tr.p(v).bikePerYear;
-    notes.add(notes.assumptions, NOTE.bikeFlat);
+    if (!part) notes.add(notes.assumptions, NOTE.bikeFlat);
     return {
       cost: year,
       how: t(
-        `travel ${chf(year)} (bike, moped or yellow-plate motorbike, the flat amount a year)`,
-        `transport ${chf(year)} (vélo, cyclomoteur ou motocycle à plaque jaune, le forfait annuel)`,
+        `travel ${chf(year)} (bike, moped or yellow-plate motorbike, the flat amount${part ? '' : ' a year'})`,
+        `transport ${chf(year)} (vélo, cyclomoteur ou motocycle à plaque jaune, le forfait${part ? '' : ' annuel'})`,
       ),
     };
   }
@@ -262,7 +267,15 @@ interface PersonFigures {
   alimony: { amount: number; tr: Trace } | null;
 }
 
-function personItems(P: ZgYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
+function personItems(
+  P: ZgYearParams,
+  p: PersonInput,
+  items: Item[],
+  notes: Notes,
+  /** Part of a year: the yearly amounts are those of its days (./part-year.ts). */
+  part: boolean,
+): PersonFigures {
+  const aYear = part ? t('', '') : t(' a year', ' par an');
   const A = P.amounts;
   const id = p.id;
   const all = p.employments ?? [];
@@ -294,7 +307,7 @@ function personItems(P: ZgYearParams, p: PersonInput, items: Item[], notes: Note
   if (main.length) {
     const tr = new Trace().with(mainSalary.tr);
     const parts: Text[] = [];
-    const tv = travel(P, p, main, tr, notes);
+    const tv = travel(P, p, main, tr, notes, part);
     if (tv.cost > 0) {
       const max = tr.p(A.travel).max;
       const v = Math.min(tv.cost, max);
@@ -303,8 +316,8 @@ function personItems(P: ZgYearParams, p: PersonInput, items: Item[], notes: Note
       parts.push(
         v < tv.cost
           ? t(
-              `${tv.how.en}, at most ${chf(max)} a year: ${chf(v)}`,
-              `${tv.how.fr}, au plus ${chf(max)} par an${NB}: ${chf(v)}`,
+              `${tv.how.en}, at most ${chf(max)}${aYear.en}: ${chf(v)}`,
+              `${tv.how.fr}, au plus ${chf(max)}${aYear.fr}${NB}: ${chf(v)}`,
             )
           : tv.how,
       );
@@ -330,8 +343,8 @@ function personItems(P: ZgYearParams, p: PersonInput, items: Item[], notes: Note
       professional += meals;
       parts.push(
         t(
-          `meals ${chf(meals)} (${days} days x ${chf(perDay)}${canteen ? ', half: canteen or meal vouchers, box G' : ''}, at most ${chf(perYear)} a year)`,
-          `repas ${chf(meals)} (${days} jours x ${chf(perDay)}${canteen ? `, moitié${NB}: cantine ou bons de repas, case G` : ''}, au plus ${chf(perYear)} par an)`,
+          `meals ${chf(meals)} (${days} days x ${chf(perDay)}${canteen ? ', half: canteen or meal vouchers, box G' : ''}, at most ${chf(perYear)}${aYear.en})`,
+          `repas ${chf(meals)} (${days} jours x ${chf(perDay)}${canteen ? `, moitié${NB}: cantine ou bons de repas, case G` : ''}, au plus ${chf(perYear)}${aYear.fr})`,
         ),
       );
     }
@@ -350,7 +363,7 @@ function personItems(P: ZgYearParams, p: PersonInput, items: Item[], notes: Note
         'choice',
       );
     }
-    notes.add(notes.assumptions, NOTE.fullYear);
+    if (!part) notes.add(notes.assumptions, NOTE.fullYear);
     if (actual > flat) {
       professional += actual;
       parts.push(
@@ -706,8 +719,12 @@ function citizensOf(
   return { who: B.name, rate: B.citizens, shareBp: half ? 5_000 : 10_000 };
 }
 
-export function computeReturn(input: ZgEngineInput): ZgTaxResult {
-  const P = zgParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResult>): ZgTaxResult {
+  const P = run ? zgPeriodParams(zgParamsFor(input.taxYear), run.py) : zgParamsFor(input.taxYear);
   const A = P.amounts;
   const y: ZgTaxYear = P.taxYear;
   const ref = communeRef(y, input.commune); // throws for an unknown commune
@@ -723,7 +740,7 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
   }
   const hh = input.household ?? {};
   if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
-  notes.add(notes.assumptions, NOTE.wholeYear);
+  if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
   notes.add(notes.notCounted, NOTE.dependents);
 
@@ -756,7 +773,7 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
   if (notes.unsupported.length) return result([]);
 
   const items: Item[] = [];
-  const figures = people.map((p) => personItems(P, p, items, notes));
+  const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
   const counted = fam.children.filter((c) => c.counts);
 
   // Income of the household: securities and accounts (160), alimony (170), child support (171),
@@ -860,7 +877,7 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
       const halves = fam.children.reduce((s, c) => s + c.insuranceHalves, 0);
       const shared = fam.children.some((c) => c.insuranceHalves === 1);
       if (shared) tr.src(sharedCustody().source);
-      const forChildren = (halves * ins.perChild) / 2;
+      const forChildren = roundFranc(halves * ins.perChild, 2);
       const cap = base + forChildren;
       const ded = Math.min(paid, cap);
       notes.limit('insurance', A.insurance, '230', 'household', paid, cap, ded);
@@ -1069,8 +1086,8 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the securities and accounts: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des titres et avoirs${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the securities and accounts: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des titres et avoirs${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -1144,15 +1161,16 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
   if (counted.length) {
     const tr = new Trace().src(childRule(y).source, ...fam.sources);
     const cd = tr.p(A.child);
+    const all = roundFranc(counted.length * cd.base);
     items.push(
       item(
         '403',
         'household',
         tr,
-        -counted.length * cd.base,
+        -all,
         t(
-          `${counted.length} child${counted.length === 1 ? '' : 'ren'} x ${chf(cd.base)}: ${chf(counted.length * cd.base)}.`,
-          `${counted.length} enfant${counted.length === 1 ? '' : 's'} x ${chf(cd.base)}${NB}: ${chf(counted.length * cd.base)}.`,
+          `${counted.length} child${counted.length === 1 ? '' : 'ren'} x ${chf(cd.base)}: ${chf(all)}.`,
+          `${counted.length} enfant${counted.length === 1 ? '' : 's'} x ${chf(cd.base)}${NB}: ${chf(all)}.`,
         ),
       ),
     );
@@ -1160,15 +1178,16 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
     if (older) {
       const tro = new Trace().src(childRule(y).source, ...fam.sources);
       const extra = tro.p(A.child).from15;
+      const more = roundFranc(older * extra);
       items.push(
         item(
           '403a',
           'household',
           tro,
-          -older * extra,
+          -more,
           t(
-            `${older} child${older === 1 ? '' : 'ren'} aged 15 or more on 31 December x ${chf(extra)}: ${chf(older * extra)}.`,
-            `${older} enfant${older === 1 ? '' : 's'} de 15 ans ou plus au 31 décembre x ${chf(extra)}${NB}: ${chf(older * extra)}.`,
+            `${older} child${older === 1 ? '' : 'ren'} aged 15 or more on 31 December x ${chf(extra)}: ${chf(more)}.`,
+            `${older} enfant${older === 1 ? '' : 's'} de 15 ans ou plus au 31 décembre x ${chf(extra)}${NB}: ${chf(more)}.`,
           ),
         ),
       );
@@ -1177,23 +1196,32 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
   if (ownCareCount) {
     const tr = new Trace().src(ownCareRule(y).source, ...fam.sources);
     const per = tr.p(A.ownCare);
+    const own = roundFranc(ownCareCount * per);
     items.push(
       item(
         '404',
         'household',
         tr,
-        -ownCareCount * per,
+        -own,
         t(
-          `${ownCareCount} child${ownCareCount === 1 ? '' : 'ren'} under 15 on 31 December, without a higher childcare deduction, x ${chf(per)}: ${chf(ownCareCount * per)}.`,
-          `${ownCareCount} enfant${ownCareCount === 1 ? '' : 's'} de moins de 15 ans au 31 décembre, sans déduction plus élevée pour frais de garde, x ${chf(per)}${NB}: ${chf(ownCareCount * per)}.`,
+          `${ownCareCount} child${ownCareCount === 1 ? '' : 'ren'} under 15 on 31 December, without a higher childcare deduction, x ${chf(per)}: ${chf(own)}.`,
+          `${ownCareCount} enfant${ownCareCount === 1 ? '' : 's'} de moins de 15 ans au 31 décembre, sans déduction plus élevée pour frais de garde, x ${chf(per)}${NB}: ${chf(own)}.`,
         ),
       ),
     );
   }
 
   // AHV/IV pensioners (406): by the net income 299 and the net wealth 660.
+  // It depends on the income: for part of a year, the full year's for the days.
   const pensioners = figures.filter((f) => f.pensioner);
-  if (pensioners.length) {
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '406');
+    const s = yearShare(full, run.py, ZG_PART_YEAR.sources.social);
+    if (s) items.push(item('406', 'household', s.trace, s.amount, s.how));
+    for (const n of [NOTE.pensionerWealth, NOTE.pensionerIncome]) {
+      if (run.year.notCounted.includes(n)) notes.add(notes.notCounted, n);
+    }
+  } else if (pensioners.length) {
     const tr = new Trace()
       .src(pensionerRule(y).source, ...fam.sources)
       .from(...items.filter((i) => !i.code.startsWith('4')), ...wealthItems);
@@ -1258,6 +1286,7 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
     citizens: citizens ?? null,
     incomeItems: items,
     wealthItems,
+    ...(run ? { run } : {}),
   });
 
   // The federal tax, the Bund column (./ifd.ts): the same income lines, the federal deductions.
@@ -1301,6 +1330,7 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
   const federal = federalReturn(
     {
       input,
+      ...(run ? { run } : {}),
       couple,
       incomeItems: items.filter((i) => INCOME.has(i.code)),
       inFull: items.filter((i) => IN_FULL.has(i.code)),

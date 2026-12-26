@@ -257,7 +257,7 @@ describe('an Aargau return', () => {
     expect(text).toMatch(/Kirchensteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
     expect(text).toMatch(/the Aargau return has no federal column/);
-    expect(text).toMatch(/Aargau is a preview/);
+    expect(text).toMatch(/The rules Aargau’s documents don’t spell out/);
 
     // With detail, every item with its source, the federal ones on the same lines.
     const detail = await call('compute_tax', { detail: true });
@@ -423,7 +423,7 @@ describe('an Aargau return', () => {
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkäufe Säule 2/);
     expect(text).toMatch(/For Aargau, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Aargau is a preview/);
+    expect(text).toMatch(/The rules Aargau’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',

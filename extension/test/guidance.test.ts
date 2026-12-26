@@ -292,8 +292,8 @@ interface Row {
 const ROWS: Row[] = [
   // --- get_status
   {
-    guidance: 'get_status: a preview canton is said once, with the language of its terms',
-    pattern: /Zurich \(a preview: say so once; official terms in German\)/,
+    guidance: 'get_status: another canton is said with the language of its terms',
+    pattern: /Zurich \(official terms in German\)/,
     when: async () => {
       const h = await household();
       await h.answer([['canton', 'ZH']]);
@@ -306,7 +306,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    guidance: 'get_status: Geneva’s official terms are French, and it is no preview',
+    guidance: 'get_status: Geneva’s official terms are French',
     pattern: /Geneva \(official terms in French\)/,
     when: async () => {
       const h = await household();
@@ -317,8 +317,7 @@ const ROWS: Row[] = [
   },
   {
     guidance: 'get_status: Bern’s bilingual form',
-    pattern:
-      /Bern \(a preview: say so once; official terms in German; for a French-speaking user, the French term too/,
+    pattern: /Bern \(official terms in German; for a French-speaking user, the French term too/,
     when: async () => {
       const h = await household();
       await h.answer([['canton', 'BE']]);
@@ -645,8 +644,8 @@ const ROWS: Row[] = [
   },
   // --- compute_tax
   {
-    guidance: 'compute_tax: a preview canton is said once, with its rules not spelled out',
-    pattern: /is a preview: the rules the documents don't spell out are listed below\. Say so once/,
+    guidance: 'compute_tax: the rules a canton’s documents don’t spell out are said once',
+    pattern: /documents don’t spell out are listed below\. Say so once/,
     when: async () => {
       const h = await household();
       await h.answer([['canton', 'ZH']]);

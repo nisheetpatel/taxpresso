@@ -12,7 +12,15 @@
 // the taxable income, at the rate of half of it for married couples and single parents, and on the
 // taxable wealth; the canton levies its coefficient on each base tax, the commune its coefficient,
 // and the parish, when asked for, its coefficients on income and on wealth.
-import { chf, round5, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  round5,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByRef, type FrCommune, type FrParish } from './communes.js';
 import { amountSteps, coefficientRule, communalTax, familyRate } from './law.js';
 import { frParamsFor, type FrTaxYear } from './params.js';
@@ -28,8 +36,15 @@ import {
   WEALTH_SOCIAL,
   wealthRubric,
 } from './rubrics.js';
-import { incomeBaseTax, incomeRate, rateIncome as rateIncomeOf, wealthBaseTax } from './tariff.js';
+import {
+  incomeBaseTax,
+  incomeRate,
+  rateIncome as rateIncomeOf,
+  taxAtRate,
+  wealthBaseTax,
+} from './tariff.js';
 import type {
+  FrTaxResult,
   CommuneRef,
   FrIccResult,
   FrReturnLines,
@@ -38,6 +53,7 @@ import type {
   Line,
   Text,
 } from './types.js';
+import { FR_PART_YEAR } from './part-year.js';
 
 export class FrInputError extends Error {}
 
@@ -84,6 +100,8 @@ export interface FrAssessInput {
   parish?: FrParish | null;
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<FrTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -279,29 +297,36 @@ export function assess(input: FrAssessInput): FrIccResult {
 
   // The rate.
   const scale = P.incomeScale;
-  const trRate = new Trace().from(taxableIncome).src(...(input.familySources ?? []));
+  // For part of a year, the rate of the full year's income (LICD art. 63 al. 3).
+  const run = input.run;
+  const rated = run ? run.year.icc!.taxableIncome : taxableIncome;
+  const trRate = new Trace().from(rated).src(...(input.familySources ?? []));
+  if (run) trRate.src(FR_PART_YEAR.sources.income);
   trRate.p(scale);
   if (input.family) trRate.p(familyRate());
-  const rateAt = rateIncomeOf(scale.value, taxable, input.family);
-  const rate = incomeRate(scale.value, taxable, input.family);
+  const rateAt = rateIncomeOf(scale.value, rated.amount, input.family);
+  const rate = incomeRate(scale.value, rated.amount, input.family);
+  const ofYear = run ? t(' of a full year', ' d’une année entière') : t('', '');
   const rateIncome = trRate.line(
     rateAt,
     t('Income that sets the rate', 'Revenu déterminant le taux'),
     input.family
       ? t(
-          `Married couple or single parent: the rate of half the taxable income, ${chf(rateAt)} (splitting); at least ${rateText(scale.value.minimumRate, 'en')}: ${rateText(rate, 'en')}.`,
-          `Couple marié ou famille monoparentale${NB}: le taux de la moitié du revenu imposable, ${chf(rateAt)} (splitting)${NB}; au moins ${rateText(scale.value.minimumRate, 'fr')}${NB}: ${rateText(rate, 'fr')}.`,
+          `Married couple or single parent: the rate of half the taxable income${ofYear.en}, ${chf(rateAt)} (splitting); at least ${rateText(scale.value.minimumRate, 'en')}: ${rateText(rate, 'en')}.`,
+          `Couple marié ou famille monoparentale${NB}: le taux de la moitié du revenu imposable${ofYear.fr}, ${chf(rateAt)} (splitting)${NB}; au moins ${rateText(scale.value.minimumRate, 'fr')}${NB}: ${rateText(rate, 'fr')}.`,
         )
       : t(
-          `The taxable income itself, ${chf(rateAt)}: ${rateText(rate, 'en')}.`,
-          `Le revenu imposable lui-même, ${chf(rateAt)}${NB}: ${rateText(rate, 'fr')}.`,
+          `The taxable income${run ? ofYear.en : ' itself'}, ${chf(rateAt)}: ${rateText(rate, 'en')}.`,
+          `Le revenu imposable${run ? ofYear.fr : ' lui-même'}, ${chf(rateAt)}${NB}: ${rateText(rate, 'fr')}.`,
         ),
   );
 
   // The cantonal base tax on income.
   const trBase = new Trace().from(rateIncome, taxableIncome);
   trBase.p(scale);
-  const incomeBaseAmount = incomeBaseTax(scale.value, taxable, input.family);
+  const incomeBaseAmount = run
+    ? taxAtRate(rate, taxable)
+    : incomeBaseTax(scale.value, taxable, input.family);
   const incomeBase = trBase.line(
     incomeBaseAmount,
     t(
@@ -310,8 +335,8 @@ export function assess(input: FrAssessInput): FrIccResult {
     ),
     incomeBaseAmount
       ? t(
-          `${chf(taxable)} at ${rateText(rate, 'en')}, to 5 centimes, as the canton’s detailed tariff prints it (LICD art. 37): ${chf(incomeBaseAmount)}.`,
-          `${chf(taxable)} à ${rateText(rate, 'fr')}, à 5 centimes près, comme le barème détaillé du canton l’indique (LICD art. 37)${NB}: ${chf(incomeBaseAmount)}.`,
+          `${chf(taxable)} at ${rateText(rate, 'en')}, to 5 centimes${run ? '' : ', as the canton’s detailed tariff prints it'} (LICD art. 37): ${chf(incomeBaseAmount)}.`,
+          `${chf(taxable)} à ${rateText(rate, 'fr')}, à 5 centimes près${run ? '' : ', comme le barème détaillé du canton l’indique'} (LICD art. 37)${NB}: ${chf(incomeBaseAmount)}.`,
         )
       : t(
           `Taxable income under CHF ${thousands(scale.value.threshold)}: no income tax.`,
@@ -355,7 +380,10 @@ export function assess(input: FrAssessInput): FrIccResult {
 
   // Wealth tax.
   const trWb = new Trace().from(taxableWealth);
-  const wealthBaseAmount = wealthBaseTax(trWb.p(P.wealthScale), taxableWealthAmount);
+  const wealthYear = wealthBaseTax(trWb.p(P.wealthScale), taxableWealthAmount);
+  const wealthBaseAmount = run ? forDaysTax(wealthYear, 1, run.py, 5, 'near') : wealthYear;
+  if (run) trWb.src(FR_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const wealthBase = trWb.line(
     wealthBaseAmount,
     t(
@@ -363,8 +391,8 @@ export function assess(input: FrAssessInput): FrIccResult {
       'Impôt cantonal de base sur la fortune (100 %)',
     ),
     t(
-      `The wealth scale (LICD art. 62, by brackets in per mille) at ${chf(taxableWealthAmount)}: ${chf(wealthBaseAmount)}.`,
-      `Le barème de la fortune (LICD art. 62, par tranches en pour mille) à ${chf(taxableWealthAmount)}${NB}: ${chf(wealthBaseAmount)}.`,
+      `The wealth scale (LICD art. 62, by brackets in per mille) at ${chf(taxableWealthAmount)}${days.en}: ${chf(wealthBaseAmount)}.`,
+      `Le barème de la fortune (LICD art. 62, par tranches en pour mille) à ${chf(taxableWealthAmount)}${days.fr}${NB}: ${chf(wealthBaseAmount)}.`,
     ),
   );
   const trCw = new Trace().from(wealthBase);

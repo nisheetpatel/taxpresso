@@ -7,10 +7,14 @@ import {
   answered,
   chf,
   pillar3a as federalPillar3a,
+  PART_YEAR_MAXIMUM_DAYS,
   roundFranc,
   Trace,
+  yearShare,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, BeInputError, BeUnsupported, communeOf, communeRef } from './assess.js';
 import type { Confession } from './communes.js';
@@ -39,6 +43,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { BE_PART_YEAR, bePeriodParams } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -463,8 +468,12 @@ function householdConfession(
   return [...churches][0]!;
 }
 
-export function computeReturn(input: BeEngineInput): BeTaxResult {
-  const P = beParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResult>): BeTaxResult {
+  const P = run ? bePeriodParams(beParamsFor(input.taxYear), run.py) : beParamsFor(input.taxYear);
   const A = P.amounts;
   const commune = communeOf(input.taxYear, input.commune);
   const notes = new Notes();
@@ -737,7 +746,7 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
           tr.src('be-na-deductions-taxinfo-kinderdrittbetreuung (3.2)');
         }
         const paid = total(tr, [ch.childcare]);
-        const cap = max * ch.weight;
+        const cap = roundFranc(max * ch.weight);
         paidAll += paid;
         capAll += cap;
         ded += Math.min(paid, cap);
@@ -893,7 +902,7 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
       tr.src(sharedChildren(input.taxYear).source);
       notes.add(notes.assumptions, NOTE.singleParentFull);
     }
-    const ded = s.base + s.perChild * kids;
+    const ded = roundFranc(s.base + s.perChild * kids);
     items.push(
       item(
         'alleinstehend',
@@ -910,7 +919,7 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
   if (counted.length) {
     const tr = new Trace().src(...childSources);
     const per = tr.p(A.child);
-    const ded = Math.round(per * childWeight);
+    const ded = roundFranc(per * childWeight);
     items.push(
       item(
         '2.1-kinder',
@@ -930,7 +939,7 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
     const max = tr.p(A.education);
     let ded = 0;
     for (const ch of withEducation) {
-      ded += Math.min(total(tr, [ch.education]), Math.round(max * ch.weight));
+      ded += Math.min(total(tr, [ch.education]), roundFranc(max * ch.weight));
     }
     if (ded > 0) {
       items.push(
@@ -958,8 +967,8 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -1020,8 +1029,12 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
   );
 
   // Modest incomes (Art. 40 Abs. 6 and 7): on the taxable income without it plus 10 % of the
-  // taxable wealth.
-  {
+  // taxable wealth. For part of a year, the full year's in proportion to the days (Art. 71 Abs. 1).
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === 'bescheiden');
+    const s = yearShare(full, run.py, BE_PART_YEAR.sources.social);
+    if (s) items.push(item('bescheiden', 'household', s.trace, s.amount, s.how));
+  } else {
     const before = Math.max(
       0,
       items.reduce((s, i) => s + i.amount, 0),
@@ -1121,10 +1134,12 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
       ),
       incomeItems: items,
       wealthItems,
+      ...(run ? { run } : {}),
     });
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.wealthCap) {
       unverified.push(NOTE.wealthCapRounding);
+      if (run) unverified.push(PART_YEAR_MAXIMUM_DAYS);
       if (icc.taxes.church) notes.add(notes.assumptions, NOTE.wealthCapChurch);
     }
     if (
@@ -1149,6 +1164,7 @@ export function computeReturn(input: BeEngineInput): BeTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: items.filter((i) => INCOME.has(i.code)),
         inFull: items.filter((i) => IN_FULL.has(i.code)),

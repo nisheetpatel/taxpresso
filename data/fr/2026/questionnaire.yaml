@@ -344,7 +344,7 @@ questions:
   # p. 4) and the commune of arrival collects the communal tax for it (fr-na-law-lico art. 9 al. 3,
   # p. 3). A move between Fribourg communes splits the communal tax by the time in each (art. 9 al. 2):
   # not covered by packages/rules-fr (NOTE.wholeYear). Arriving from abroad or leaving Switzerland
-  # means part of the year only (p. 4): not covered either.
+  # means part of the year only (p. 4): packages/rules-fr, part-year.ts.
   - id: moved
     key: profile.moved
     group: special
@@ -406,12 +406,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year',
-            fr: 'Une arrivée de l’étranger en cours d’année',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'L’arrivo dall’estero nel corso dell’anno',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -421,13 +421,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato o sto per lasciare la Svizzera',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland',
-            fr: 'Un départ de Suisse',
-            de: 'Ein Wegzug ins Ausland',
-            it: 'La partenza dalla Svizzera',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: fr-2025-guide-instructions-generales p. 4 (déplacement de domicile).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=4'
+      label:
+        en: 'Fribourg tax guide 2025, p. 4: arriving from abroad'
+        fr: 'Instructions générales 2025, p. 4 : arrivée de l’étranger'
+        de: 'Wegleitung Freiburg 2025, S. 4: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 4: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=4'
+      label:
+        en: 'Fribourg tax guide 2025, p. 4: leaving for abroad'
+        fr: 'Instructions générales 2025, p. 4 : départ à l’étranger'
+        de: 'Wegleitung Freiburg 2025, S. 4: Wegzug ins Ausland, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 4: partenza per l’estero'
 
   # Church tax (impôt ecclésiastique): the parish's coefficients on income and wealth, in percent of
   # the cantonal base tax (fr-2025-guide-instructions-generales p. 46; the canton's parish tables).

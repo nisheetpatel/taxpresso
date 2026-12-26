@@ -390,7 +390,7 @@ questions:
   # arriving from another canton, from 1 January to 31 December, the whole year (p. 6); arriving from
   # abroad, from the day of arrival, part of the year (p. 6 and 7); leaving for abroad, until the day
   # of departure (p. 8). A move within the canton: the commune of 31 December for the whole year
-  # (p. 60; vd-na-law-licom art. 15 al. 1, p. 7). Part-year liability is not covered by rules-vd.
+  # (p. 60; vd-na-law-licom art. 15 al. 1, p. 7). Part of a year: packages/rules-vd, part-year.ts.
   - id: moved
     key: profile.moved
     group: special
@@ -452,12 +452,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (arrivée de l’étranger)',
-            fr: 'Une arrivée de l’étranger en cours d’année',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres (arrivée de l’étranger)',
-            it: 'L’arrivo dall’estero nel corso dell’anno (arrivée de l’étranger)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -467,13 +467,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato o sto per lasciare la Svizzera',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (départ à l’étranger)',
-            fr: 'Un départ à l’étranger',
-            de: 'Ein Wegzug ins Ausland (départ à l’étranger)',
-            it: 'La partenza dalla Svizzera (départ à l’étranger)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: vd-2025-guide p. 6 and 7 (arrivée de l'étranger), p. 8 (départ à l'étranger).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf#page=6'
+      label:
+        en: 'Vaud tax guide 2025, p. 6: arriving from abroad'
+        fr: 'Instructions générales 2025, p. 6 : arrivée de l’étranger'
+        de: 'Wegleitung Waadt 2025, S. 6: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale di Vaud 2025, p. 6: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf#page=8'
+      label:
+        en: 'Vaud tax guide 2025, p. 8: leaving Switzerland'
+        fr: 'Instructions générales 2025, p. 8 : départ de Suisse'
+        de: 'Wegleitung Waadt 2025, S. 8: Wegzug aus der Schweiz, auf Französisch'
+        it: 'Guida fiscale di Vaud 2025, p. 8: partenza dalla Svizzera'
 
   # Form 21010 page 2: salaries (codes 100 and 105), benefits (200 to 220), pensions (240 to 270),
   # alimony received (280); self-employment is codes 180 to 190, not covered by rules-vd

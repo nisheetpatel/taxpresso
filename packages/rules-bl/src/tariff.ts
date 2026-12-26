@@ -78,6 +78,11 @@ export function incomeTariffTax(
   let rate = xs < f.min ? 0 : formulaTax(f, xs) / xs;
   const atMinimumRate = splitting && rate < f.minRate / M;
   if (atMinimumRate) rate = f.minRate / M;
+  return { tax: taxAtRate(rate, x), rateIncome: xs, rate, atMinimumRate };
+}
+
+/** The tax in centimes at a rate (a fraction, unrounded) on whole francs, to the nearest 5 centimes. */
+export function taxAtRate(rate: number, x: number): number {
   if (!Number.isSafeInteger(x * 20)) throw new RangeError('Income too large.');
-  return { tax: Math.round(rate * x * 20) * 5, rateIncome: xs, rate, atMinimumRate };
+  return Math.round(rate * x * 20) * 5;
 }

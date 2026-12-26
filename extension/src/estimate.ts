@@ -251,8 +251,8 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
       `Property in Geneva (annexe D): its tax value and ${property.use === 'let' ? 'its rents' : 'rental value'} are the AFC’s or the user’s documents’ for the year (the user’s rough figures count as estimates); Taxpresso applies the abattement, the flat or actual upkeep for each tax (the higher one) and checks the taux d’effort.${property.iic ? ` The impôt immobilier complémentaire (IIC), ${chf(property.iic.amount)}, is a tax of its own, not in the total.` : ''} Give these figures as they are; never state a tax value, a rental value or a rate from your own knowledge.`,
     );
   }
-  // A year of arrival from abroad or of departure abroad (Geneva): the period, at a full year's rate.
-  const partYear = partYearGuide(r as Parameters<typeof partYearGuide>[0]);
+  // A year of arrival from abroad or of departure abroad: the period, at a full year's rate.
+  const partYear = partYearGuide(r, ws.canton().canton?.rules.partYear?.rateTerm);
   if (partYear) say.push(partYear);
   const items = icc ? mainItems(icc.items, 8) : [];
   if (items.length) {

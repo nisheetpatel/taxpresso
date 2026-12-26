@@ -20,12 +20,14 @@ import {
   type EnginePerson,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { BlInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { blKeys } from './keys.js';
 import { BL_TAX_YEARS, blParamsFor, type BlTaxYear } from './params.js';
+import { BL_PART_YEAR } from './part-year.js';
 import type {
   BlEngineInput,
   BlTaxResult,
@@ -74,7 +76,11 @@ function person(p: HouseholdPerson, c: BaselLandCantonal): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
     ...(pensionKind ? { pensionKind } : {}),
   };
@@ -86,6 +92,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Basel-Landschaft's engine input for a household; throws for what it cannot compute faithfully. */
 export function baselLandInput(input: HouseholdInput<BaselLandCantonal>): BlEngineInput {
   blParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new BlInputError(
       `Basel-Landschaft communes are given by their name (the documents carry no BFS number), not ${input.commune}.`,
@@ -171,7 +179,9 @@ export const rules: CantonRules<BaselLandCantonal, BlTaxResult> = {
   canton: 'BL',
   taxYears: BL_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(baselLandInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, BL_PART_YEAR, (h, run) => computeReturn(baselLandInput(h), run)),
+  partYear: BL_PART_YEAR,
   keys: (taxYear) => {
     blParamsFor(taxYear);
     return blKeys(taxYear);

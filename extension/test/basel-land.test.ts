@@ -245,7 +245,7 @@ describe('a Basel-Landschaft return', () => {
     expect(text).toMatch(/Staats-, Gemeinde- und Kirchensteuer/);
     expect(text).toMatch(/Kirchensteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
-    expect(text).toMatch(/Basel-Landschaft is a preview/);
+    expect(text).toMatch(/The rules Basel-Landschaft’s documents don’t spell out/);
 
     // With detail, every item with its source, in both columns.
     const detail = await call('compute_tax', { detail: true });
@@ -381,7 +381,7 @@ describe('a Basel-Landschaft return', () => {
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkäufe 2\. Säule \(Pensionskasse\)/);
     expect(text).toMatch(/For Basel-Landschaft, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Basel-Landschaft is a preview/);
+    expect(text).toMatch(/The rules Basel-Landschaft’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',

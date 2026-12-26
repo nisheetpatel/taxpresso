@@ -25,8 +25,8 @@ import {
   federalScale,
   francTotal,
   IFD_NOTE,
-  ifdParamsFor,
-  ifdTax,
+  ifdParamsOf,
+  ifdTaxOf,
   insurancePremiums,
   marriedCouple,
   medicalCosts,
@@ -39,6 +39,7 @@ import {
   type IfdParams,
   type LimitApplied,
   type RuleResult,
+  type PartYearRun,
 } from '@taxpresso/rules-ch';
 import { DEDUCTIONS, FEDERAL_RUBRICS, INCOME, RUBRICS, type RubricCode } from './rubrics.js';
 import type {
@@ -103,6 +104,8 @@ export interface FederalChild {
 }
 
 export interface FederalInput {
+  /** The period of a part year (./part-year.ts). */
+  run?: PartYearRun;
   input: FrEngineInput;
   couple: boolean;
   /** The return's lines, computed: the federal column starts from them. */
@@ -220,7 +223,7 @@ const BASE_NAME = t(
 export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes: FederalNotes } {
   const notes = none();
   const { input, couple, form } = f;
-  const F: IfdParams = ifdParamsFor(input.taxYear);
+  const F: IfdParams = ifdParamsOf(input.taxYear, f.run);
   if (f.children.some((c) => !c.livesWithYou)) add(notes.unsupported, FEDERAL_NOTE.elsewhere);
   const full = f.children.length;
   const scale = federalScale({ couple, full, shared: 0 });
@@ -496,7 +499,15 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
     : full
       ? [`${GUIDE} p. 49`]
       : [];
-  const tax = ifdTax(F, taxableIncome, scale.scale, scale.childReductions, scaleSources);
+  const tax = ifdTaxOf(
+    F,
+    taxableIncome,
+    scale.scale,
+    scale.childReductions,
+    scaleSources,
+    input.taxYear,
+    f.run,
+  );
   return {
     ifd: {
       items: [...items, ...after, ...social],

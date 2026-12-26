@@ -361,8 +361,8 @@ questions:
       it: 'Basilea (Basel), Riehen o Bettingen.'
 
   # bs-2025-guide-wegleitung p. 8 (Wohnsitzwechsel): from another canton, Basel-Stadt taxes the whole
-  # year; from abroad, or leaving Switzerland, a return for part of the year (not covered by
-  # rules-bs: docs/sources/bs/NOTES.md, Open points for the rules).
+  # year; from abroad, or leaving Switzerland, a return for part of the year
+  # (packages/rules-bs, part-year.ts).
   - id: moved
     key: profile.moved
     group: special
@@ -424,12 +424,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'Un arrivo dall’estero durante l’anno (Zuzug aus dem Ausland)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -439,13 +439,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato la Svizzera, o la sto lasciando',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (Wegzug ins Ausland)',
-            fr: 'Un départ de Suisse (Wegzug ins Ausland)',
-            de: 'Ein Wegzug ins Ausland',
-            it: 'Una partenza dalla Svizzera (Wegzug ins Ausland)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: bs-2026-guide-wegleitung-b p. 8 (Zuzug aus dem Ausland, Wegzug ins Ausland).
+  - use: arrival_date
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=8'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 8: arriving from abroad, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 8 : arrivée de l’étranger, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 8: Zuzug aus dem Ausland'
+        it: 'Guida fiscale di Basilea Città 2026, p. 8: arrivo dall’estero, in tedesco'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=8'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 8: leaving for abroad, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 8 : départ à l’étranger, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 8: Wegzug ins Ausland'
+        it: 'Guida fiscale di Basilea Città 2026, p. 8: partenza per l’estero, in tedesco'
 
   # Church tax (Kirchensteuer): the recognised churches and religious communities levy it on their
   # members (bs-na-law-stg § 2a, p. 1). Its rates are in no document of the library: Taxpresso says

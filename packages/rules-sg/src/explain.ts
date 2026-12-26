@@ -93,8 +93,8 @@ export const NOTE = {
     fr: `La commune où vous habitiez au 31 décembre impose toute l’année${NB}; un déménagement à l’intérieur de Saint-Gall ne partage pas l’impôt communal.`,
   },
   fullYear: {
-    en: 'You were taxable in St. Gallen for the whole year (arriving from or leaving for abroad during the year is not supported).',
-    fr: `Vous étiez imposable à Saint-Gall toute l’année (une arrivée de l’étranger ou un départ à l’étranger en cours d’année n’est pas pris en charge).`,
+    en: 'You were taxable in St. Gallen for the whole year. If you arrived from abroad or left Switzerland during it, say when: the tax is then worked out for your time here.',
+    fr: `Vous étiez imposable à Saint-Gall toute l’année. Si vous êtes arrivé de l’étranger ou avez quitté la Suisse en cours d’année, dites quand${NB}: l’impôt est alors calculé pour votre période ici.`,
   },
   pensions: {
     en: 'Pensions (Renten und Pensionen, 3.2) are counted as given, at their taxable amount: a pension fund pension that began before 2002, from a pension relationship that existed before 1985, is taxable at 80 percent only.',

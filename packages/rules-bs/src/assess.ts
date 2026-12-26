@@ -13,7 +13,15 @@
 // income (§ 51); in Basel the canton levies all of it, in Riehen and Bettingen the canton its share
 // and the commune its multiplier of it (§ 2, § 228). The reduction for wealth with a low yield
 // (§ 52) is checked, and the tax is not computed when it could apply.
-import { chf, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByName, type BsCommune } from './communes.js';
 import { NOTE } from './explain.js';
 import { amountSteps, communalTax, lowYieldRule, tariffRule } from './law.js';
@@ -30,7 +38,8 @@ import {
   wealthRubric,
 } from './rubrics.js';
 import { lowIncomeReductionBp, shareOfTax, tariffTax } from './rules.js';
-import type { BsIccResult, CommuneRef, Item, ItemAmount, Text } from './types.js';
+import type { BsTaxResult, BsIccResult, CommuneRef, Item, ItemAmount, Text } from './types.js';
+import { BS_PART_YEAR } from './part-year.js';
 
 export class BsInputError extends Error {}
 
@@ -66,6 +75,8 @@ export interface BsAssessInput {
   familySources?: readonly string[];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<BsTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -262,24 +273,46 @@ export function assess(input: BsAssessInput): BsIccResult {
       ),
     );
 
-  // The income tax by the tariff.
+  // The income tax by the tariff; for part of a year, at the rate of the full year's income (StG § 40
+  // Abs. 3), in percent with the 4 decimals the canton's printed tariff gives it.
+  const run = input.run;
   const trIncome = new Trace().from(taxableIncome).src(...(input.familySources ?? []));
   trIncome.p(tariffRule(input.taxYear));
   const incomeStep = trIncome.p(steps).income;
   const incomeScale = trIncome.p(P.income[input.incomeTariff]);
   const incomeRounded = Math.floor(taxableAmount / incomeStep) * incomeStep;
-  const incomeTax = tariffTax(incomeScale, taxableAmount, incomeStep);
-  const incomeTariffTax = trIncome.line(
-    incomeTax,
-    t(
-      `Income tax by tariff ${input.incomeTariff} (einfache Steuer, 100 %)`,
-      `Impôt sur le revenu selon le barème ${input.incomeTariff} (einfache Steuer, 100 %)`,
-    ),
-    t(
-      `Tariff ${input.incomeTariff} (StG § 36, ${input.taxYear}) at ${chf(incomeRounded)}, the taxable income in whole CHF 100: ${chf(incomeTax)}.`,
-      `Barème ${input.incomeTariff} (StG § 36, ${input.taxYear}) à ${chf(incomeRounded)}, le revenu imposable par CHF 100 entiers${NB}: ${chf(incomeTax)}.`,
-    ),
+  const incomeLabel = t(
+    `Income tax by tariff ${input.incomeTariff} (einfache Steuer, 100 %)`,
+    `Impôt sur le revenu selon le barème ${input.incomeTariff} (einfache Steuer, 100 %)`,
   );
+  const incomeOf = (c: number) => tariffTax(incomeScale, c, incomeStep);
+  const incomeTariffTax = run
+    ? yearRateLine({
+        base: taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: incomeStep,
+        tariff: (c) => [incomeOf(c), 1],
+        tariffName: t(`tariff ${input.incomeTariff}`, `barème ${input.incomeTariff}`),
+        decimals: 4,
+        step: 5,
+        round: 'near',
+        label: incomeLabel,
+        sources: [
+          ...(input.familySources ?? []),
+          BS_PART_YEAR.sources.income,
+          P.income[input.incomeTariff].source,
+          'bs-2025-tariff-einkommens-vermoegenssteuer p. 3 to 8 (Steuersatz)',
+        ],
+      })
+    : trIncome.line(
+        incomeOf(taxableAmount),
+        incomeLabel,
+        t(
+          `Tariff ${input.incomeTariff} (StG § 36, ${input.taxYear}) at ${chf(incomeRounded)}, the taxable income in whole CHF 100: ${chf(incomeOf(taxableAmount))}.`,
+          `Barème ${input.incomeTariff} (StG § 36, ${input.taxYear}) à ${chf(incomeRounded)}, le revenu imposable par CHF 100 entiers${NB}: ${chf(incomeOf(taxableAmount))}.`,
+        ),
+      );
+  const incomeTax = incomeTariffTax.amount;
 
   // The wealth tax by the tariff, the reduction for a low income, the check of § 52.
   const trWealth = new Trace().from(taxableWealth).src(...(input.familySources ?? []));
@@ -287,12 +320,16 @@ export function assess(input: BsAssessInput): BsIccResult {
   const wealthStep = trWealth.p(steps).wealth;
   const wealthScale = trWealth.p(P.wealth[input.wealthTariff]);
   const wealthRounded = Math.floor(taxableWealthAmount / wealthStep) * wealthStep;
-  const wealthTax = tariffTax(wealthScale, taxableWealthAmount, wealthStep);
+  const wealthYear = tariffTax(wealthScale, taxableWealthAmount, wealthStep);
   // StG § 52 can only lower a wealth tax above 5 per mille of the taxable wealth.
   const lowYield = trWealth.p(lowYieldRule(input.taxYear));
-  if (wealthTax * 10_000 > wealthRounded * lowYield.floorBp) {
+  if (wealthYear * 10_000 > wealthRounded * lowYield.floorBp) {
     throw new BsUnsupported(NOTE.lowYield);
   }
+  // For part of a year, the tax for its days only (StG § 53 Abs. 3).
+  const wealthTax = run ? forDaysTax(wealthYear, 1, run.py, 5, 'near') : wealthYear;
+  if (run) trWealth.src(BS_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const wealthTariffTax = trWealth.line(
     wealthTax,
     t(
@@ -300,23 +337,19 @@ export function assess(input: BsAssessInput): BsIccResult {
       `Impôt sur la fortune selon le barème ${input.wealthTariff} (Vermögenssteuer, 100 %)`,
     ),
     t(
-      `Tariff ${input.wealthTariff} (StG § 50) at ${chf(wealthRounded)}, the taxable wealth in whole CHF 1,000: ${chf(wealthTax)}.`,
-      `Barème ${input.wealthTariff} (StG § 50) à ${chf(wealthRounded)}, la fortune imposable par CHF 1’000 entiers${NB}: ${chf(wealthTax)}.`,
+      `Tariff ${input.wealthTariff} (StG § 50) at ${chf(wealthRounded)}, the taxable wealth in whole CHF 1,000${days.en}: ${chf(wealthTax)}.`,
+      `Barème ${input.wealthTariff} (StG § 50) à ${chf(wealthRounded)}, la fortune imposable par CHF 1’000 entiers${days.fr}${NB}: ${chf(wealthTax)}.`,
     ),
   );
   const trRed = new Trace().from(wealthTariffTax, taxableIncome, netWealth);
   const limits = trRed.p(A.lowIncome);
-  const redBp =
-    wealthTax > 0
-      ? lowIncomeBp(
-          limits,
-          input.lowIncomeFamily,
-          taxableAmount,
-          incomeStep,
-          netAmount,
-          taxableWealthAmount,
-        )
-      : 0;
+  const reductionAt = (income: number) =>
+    lowIncomeBp(limits, input.lowIncomeFamily, income, incomeStep, netAmount, taxableWealthAmount);
+  const redBp = wealthTax > 0 ? reductionAt(taxableAmount) : 0;
+  // The law doesn't say whether the limit takes the income of the period or the full year's.
+  if (run && wealthTax > 0 && reductionAt(run.year.icc!.taxableIncome.amount) !== redBp) {
+    throw new BsUnsupported(NOTE.partYearLowIncome);
+  }
   const reduction = shareOfTax(wealthTax, redBp);
   const wealthReduction = trRed.line(
     reduction ? -reduction : 0,

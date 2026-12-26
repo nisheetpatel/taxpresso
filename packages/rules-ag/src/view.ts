@@ -96,7 +96,7 @@ export const view: ResultView<AgTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Aargau, commune ${r.commune.name} (Steuerfuss ${r.commune.rate} % of the simple tax)`,
-  previewNote: "Aargau is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Aargau’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

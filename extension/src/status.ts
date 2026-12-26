@@ -309,10 +309,10 @@ const FORM_TERMS: Record<SupportedCanton, string> = {
   AG: 'German',
 };
 
-/** "Zurich (a preview: say so once; official terms in German)": the canton, for Claude. */
+/** "Zurich (official terms in German)": the canton, for Claude. */
 function cantonWords(code: SupportedCanton): string {
   const c = CANTONS[code];
-  return `${c.name.en} (${c.view.preview ? 'a preview: say so once; ' : ''}official terms in ${FORM_TERMS[code]})`;
+  return `${c.name.en} (official terms in ${FORM_TERMS[code]})`;
 }
 
 /** "Tax year 2026 is open; also 2025 (Geneva only): switch with open_tax_year when the user asks." */

@@ -12,7 +12,15 @@
 // wealth, the income rounded down to CHF 100 and the wealth to CHF 1,000 first (Verordnung § 43);
 // the canton, the commune and, when asked for, the parish and the Bürgergemeinde each levy their
 // Steuerfuss of the two together.
-import { chf, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByName, type ZgCommune } from './communes.js';
 import {
   churchRule,
@@ -36,7 +44,16 @@ import {
   wealthRubric,
 } from './rubrics.js';
 import { simpleTax } from './tariff.js';
-import type { CommuneRef, Item, ItemAmount, Line, Text, ZgIccResult } from './types.js';
+import type {
+  ZgTaxResult,
+  CommuneRef,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+  ZgIccResult,
+} from './types.js';
+import { ZG_PART_YEAR } from './part-year.js';
 
 export class ZgInputError extends Error {}
 
@@ -82,6 +99,8 @@ export interface ZgAssessInput {
   citizens?: LevyPart | null;
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<ZgTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -278,30 +297,58 @@ export function assess(input: ZgAssessInput): ZgIccResult {
   trInc.p(tariffRule(y));
   const steps = trInc.p(tariffRounding());
   const tariffIncome = Math.floor(taxable / steps.income) * steps.income;
-  const simpleIncomeAmount = simpleTax(scale, tariffIncome);
   const tariffName =
     input.tariff === 'married'
       ? t(
-          'the Mehrpersonentarif (married couples, single parents)',
-          'le Mehrpersonentarif (couples mariés, familles monoparentales)',
+          'Mehrpersonentarif (married couples, single parents)',
+          'Mehrpersonentarif (couples mariés, familles monoparentales)',
         )
-      : t('the Grundtarif (single)', 'le Grundtarif (personnes seules)');
-  const simpleIncome = trInc.line(
-    simpleIncomeAmount,
-    {
-      ...t('Simple tax on income (100 %)', 'Impôt simple sur le revenu (100 %)'),
-      de: 'Einfache Steuer vom Einkommen',
-    },
-    t(
-      `${chf(tariffIncome)}, the taxable income in whole CHF 100, by ${tariffName.en}, bracket by bracket, to the centime: ${chf(simpleIncomeAmount)}.`,
-      `${chf(tariffIncome)}, le revenu imposable par CHF 100 entiers, selon ${tariffName.fr}, tranche par tranche, au centime${NB}: ${chf(simpleIncomeAmount)}.`,
-    ),
-  );
+      : t('Grundtarif (single)', 'Grundtarif (personnes seules)');
+  const incomeLabel = {
+    ...t('Simple tax on income (100 %)', 'Impôt simple sur le revenu (100 %)'),
+    de: 'Einfache Steuer vom Einkommen',
+  };
+  const ofTariff = simpleTax(scale, tariffIncome);
+  // For part of a year, at the rate of the full year's income (StG § 46 Abs. 3), in percent with the
+  // 4 decimals the tariff sheets give it ("Einfache Steuer in %").
+  const run = input.run;
+  const simpleIncome = run
+    ? yearRateLine({
+        base: taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: steps.income,
+        tariff: (c) => [simpleTax(scale, c), 1],
+        tariffName,
+        decimals: 4,
+        step: 1,
+        round: 'near',
+        label: incomeLabel,
+        sources: [
+          ...(input.familySources ?? []),
+          ZG_PART_YEAR.sources.income,
+          P.income.source,
+          tariffRule(y).source,
+          tariffRounding().source,
+        ],
+      })
+    : trInc.line(
+        ofTariff,
+        incomeLabel,
+        t(
+          `${chf(tariffIncome)}, the taxable income in whole CHF 100, by the ${tariffName.en}, bracket by bracket, to the centime: ${chf(ofTariff)}.`,
+          `${chf(tariffIncome)}, le revenu imposable par CHF 100 entiers, selon le ${tariffName.fr}, tranche par tranche, au centime${NB}: ${chf(ofTariff)}.`,
+        ),
+      );
+  const simpleIncomeAmount = simpleIncome.amount;
   const trW = new Trace().from(taxableWealth);
   const wealthScale = trW.p(P.wealth);
   const wealthStep = trW.p(tariffRounding()).wealth;
   const tariffWealth = Math.floor(taxableWealthAmount / wealthStep) * wealthStep;
-  const simpleWealthAmount = simpleTax(wealthScale, tariffWealth);
+  const wealthYear = simpleTax(wealthScale, tariffWealth);
+  // For part of a year, the tax for its days only (StG § 48 Abs. 3).
+  const simpleWealthAmount = run ? forDaysTax(wealthYear, 1, run.py, 1, 'near') : wealthYear;
+  if (run) trW.src(ZG_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const simpleWealth = trW.line(
     simpleWealthAmount,
     {
@@ -309,8 +356,8 @@ export function assess(input: ZgAssessInput): ZgIccResult {
       de: 'Einfache Steuer vom Vermögen',
     },
     t(
-      `${chf(tariffWealth)}, the taxable wealth in whole CHF 1,000, by the wealth tariff, bracket by bracket, to the centime: ${chf(simpleWealthAmount)}.`,
-      `${chf(tariffWealth)}, la fortune imposable par CHF 1’000 entiers, selon le barème de la fortune, tranche par tranche, au centime${NB}: ${chf(simpleWealthAmount)}.`,
+      `${chf(tariffWealth)}, the taxable wealth in whole CHF 1,000, by the wealth tariff, bracket by bracket${days.en}, to the centime: ${chf(simpleWealthAmount)}.`,
+      `${chf(tariffWealth)}, la fortune imposable par CHF 1’000 entiers, selon le barème de la fortune, tranche par tranche${days.fr}, au centime${NB}: ${chf(simpleWealthAmount)}.`,
     ),
   );
   const simpleAmount = simpleIncomeAmount + simpleWealthAmount;

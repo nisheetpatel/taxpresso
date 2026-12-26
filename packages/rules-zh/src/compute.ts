@@ -9,6 +9,7 @@ import { pick } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { tariffRule } from './law.js';
 import { zhParamsFor, type ZhYearParams } from './params.js';
+import { zhPeriodParams } from './part-year.js';
 import {
   annexCode,
   FORM_ORDER,
@@ -29,7 +30,13 @@ import {
   pillar3aCap,
   twoEarner,
 } from './rules.js';
-import { ifdParamsFor, type FederalConcept, type LimitApplied } from '@taxpresso/rules-ch';
+import {
+  ifdParamsOf,
+  type FederalConcept,
+  type LimitApplied,
+  type PartYearRun,
+  wealthDay,
+} from '@taxpresso/rules-ch';
 import { federalReturn, type FederalChild } from './ifd.js';
 import type {
   Amount,
@@ -274,7 +281,8 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
           ),
         );
       }
-      const flat = flatShare(mainSalary.flatBase, tr.p(A.professionalFlat));
+      const range = tr.p(A.professionalFlat);
+      const flat = flatShare(mainSalary.flatBase, range);
       let other = flat;
       if (p.otherProfessionalCosts) {
         const actual = total(tr, [p.otherProfessionalCosts]);
@@ -296,8 +304,8 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
       parts.push(
         other === flat
           ? t(
-              `other costs ${chf(flat)} (3 % of ${chf(mainSalary.flatBase)}, between CHF 2’000 and 4’000)`,
-              `autres frais ${chf(flat)} (3${NB}% de ${chf(mainSalary.flatBase)}, entre CHF 2’000 et 4’000)`,
+              `other costs ${chf(flat)} (3 % of ${chf(mainSalary.flatBase)}, between ${chf(range.min)} and ${chf(range.max)})`,
+              `autres frais ${chf(flat)} (3${NB}% de ${chf(mainSalary.flatBase)}, entre ${chf(range.min)} et ${chf(range.max)})`,
             )
           : t(`other costs ${chf(other)} (actual)`, `autres frais ${chf(other)} (effectifs)`),
       );
@@ -306,11 +314,12 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
     }
     if (side.length) {
       tr.with(sideSalary.tr);
-      const sideFlat = flatShare(sideSalary.net, tr.p(A.sideJobFlat));
+      const range = tr.p(A.sideJobFlat);
+      const sideFlat = flatShare(sideSalary.net, range);
       parts.push(
         t(
-          `side job ${chf(sideFlat)} (20 % of ${chf(sideSalary.net)}, between CHF 800 and 2’400)`,
-          `activité accessoire ${chf(sideFlat)} (20${NB}% de ${chf(sideSalary.net)}, entre CHF 800 et 2’400)`,
+          `side job ${chf(sideFlat)} (20 % of ${chf(sideSalary.net)}, between ${chf(range.min)} and ${chf(range.max)})`,
+          `activité accessoire ${chf(sideFlat)} (20${NB}% de ${chf(sideSalary.net)}, entre ${chf(range.min)} et ${chf(range.max)})`,
         ),
       );
       annex.push({ code: annexCode('sideFlat', p.id), amount: sideFlat });
@@ -447,8 +456,12 @@ interface CountedChild {
   childcare?: Amount;
 }
 
-export function computeReturn(input: ZhEngineInput): ZhTaxResult {
-  const P = zhParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResult>): ZhTaxResult {
+  const P = run ? zhPeriodParams(zhParamsFor(input.taxYear), run.py) : zhParamsFor(input.taxYear);
   const A = P.amounts;
   const notes = new Notes();
   const unverified: Text[] = input.taxYear === 2026 ? [NOTE.cantonalRate2026] : [];
@@ -590,7 +603,8 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
     const contributing = figures.some((f) => f.hasPensionFund || f.paysPillar3a);
     const full = counted.filter((ch) => ch.weight === 1).length;
     const half = counted.filter((ch) => ch.weight === 0.5).length;
-    const cap = insuranceCap(tr.p(A.insurance), couple, contributing, full, half);
+    // Whole francs already for a full year; for part of one, the sum is rounded.
+    const cap = roundFranc(insuranceCap(tr.p(A.insurance), couple, contributing, full, half));
     const ded = Math.min(paid, cap);
     notes.limit('insurance', A.insurance, 'cap', '270', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -667,14 +681,14 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
           notes.add(notes.assumptions, NOTE.under14);
         const smallest = Math.min(
           ...young.map((ch) => (ch.weight === 1 ? max : max / 2)),
-          ifdParamsFor(input.taxYear).childcareMax.value,
+          ifdParamsOf(input.taxYear, run).childcareMax.value,
         );
         if (young.length > 1 && paid > smallest) {
           notes.add(notes.unsupported, NOTE.childcareSplit);
         } else {
           limit = young.reduce((s, ch) => s + (ch.weight === 1 ? max : max / 2), 0);
           given = paid;
-          ded = Math.min(paid, limit);
+          ded = roundFranc(Math.min(paid, limit));
           if (young.length) parts.push(`${chf(ded)} (${young.length} x ${chf(max)} at most)`);
         }
       } else {
@@ -685,8 +699,9 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
           const cap = ch.weight === 1 ? max : max / 2;
           given += paid;
           limit += cap;
-          ded += Math.min(paid, cap);
-          parts.push(`${chf(Math.min(paid, cap))}`);
+          const counts = roundFranc(Math.min(paid, cap));
+          ded += counts;
+          parts.push(chf(counts));
         }
       }
       if (given > 0)
@@ -808,7 +823,7 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
     const tr = new Trace();
     const per = tr.p(A.child);
     const weight = these.reduce((s, ch) => s + ch.weight, 0);
-    const ded = per * weight;
+    const ded = roundFranc(per * weight);
     items.push(
       item(
         code,
@@ -833,8 +848,8 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
         valueTr,
         movableValue,
         t(
-          `Taxable value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Taxable value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -914,6 +929,7 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
       : {}),
     incomeItems: items,
     wealthItems,
+    ...(run ? { run } : {}),
   });
 
   // The federal tax, the Bundessteuer column (./ifd.ts): the same income lines, the federal
@@ -946,6 +962,7 @@ export function computeReturn(input: ZhEngineInput): ZhTaxResult {
       input: p,
       salary: items.find((i) => i.person === p.id && i.code === personCode('salary', p.id)),
     })),
+    run,
   );
   const ifd = federal.ifd;
   const fedLines: Line[] = ifd

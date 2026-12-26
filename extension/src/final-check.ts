@@ -197,6 +197,7 @@ export function cantonCheckWords(canton: CantonEntry, terms: CantonTerms): Final
       it: ' Questo limite è una stima finché il suo importo per l’anno non è pubblicato.',
     },
     documents: terms.documents,
+    ...(canton.rules.partYear ? { partYear: canton.rules.partYear } : {}),
   };
 }
 
