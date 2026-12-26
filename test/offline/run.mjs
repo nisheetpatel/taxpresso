@@ -3075,6 +3075,95 @@ describe('offline end to end', { timeout: 240_000 }, () => {
     }
   });
 
+  test('a Jura return: its questions, its tax and the values to type, offline', async () => {
+    // Another household in its own folder, in its own server process with the same guard: Luc
+    // Exemple, single, in Delémont, with the synthetic salary certificate read from its barcode.
+    const juVault = path.join(work, 'Jura');
+    const juTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: juVault,
+        TAXPRESSO_UI_LANGUAGE: 'fr',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    juTransport.stderr?.on('data', (d) => (stderr += d));
+    const ju = new Client({ name: 'taxpresso-offline-test-ju', version: '0.0.0' });
+    await ju.connect(juTransport);
+    try {
+      const answers = [
+        ['canton', 'JU'],
+        ['civil_status', 'single'],
+        ['children', 0],
+        ['commune', 'Delémont'],
+        ['moved', 'no'],
+        ['church:p1', 'none'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['work_rate:p1', 100],
+        ['residence:p1', 'swiss'],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 1200],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await ju.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await ju.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'JU');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(juVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await ju.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await ju.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'JU');
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      assert.equal(tax.structuredContent.commune.bfs, 6711);
+      assert.equal(tax.structuredContent.commune.name, 'Delémont');
+      assert.ok(tax.structuredContent.icc.total > 0, tax.content[0].text);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(
+        tax.structuredContent.total,
+        tax.structuredContent.icc.total + tax.structuredContent.ifd.tax,
+      );
+      assert.match(tax.content[0].text, /impôts d’Etat et communal/);
+
+      const sections = await ju.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['P2', 'P3'],
+      );
+      assert.equal(sections.structuredContent.provisional, true);
+      const deductions = await ju.callTool({
+        name: 'get_form_values',
+        arguments: { section: 'P3' },
+      });
+      assert.match(deductions.content[0].text, /- 500 Frais d’obtention du revenu salarié/);
+
+      const check = await ju.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      const pdf = await ju.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await ju.close();
+    }
+  });
+
   test('a filing kit, the Thônex retirees (2025), to the centime, offline', async () => {
     // test/fixtures/households/fictif-thonex: invented documents (two Swissdec barcodes, an
     // eCH-0196 statement, letters Claude reads), the household's answers, and the tax worked out

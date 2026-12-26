@@ -983,6 +983,7 @@ const ROWS: Row[] = [
     [
       ['FR', /FriTax is not a web page: you can’t fill it with the browser/],
       ['TI', /eTax PF[^.]*not a web page: you can’t fill it with the browser/],
+      ['JU', /Jura: type them in JuraTax Online/],
       ['AG', /The main form isn’t published[\s\S]*check each against the form or eTAX AARGAU/],
     ] as const
   ).map(([canton, pattern]): Row => ({
