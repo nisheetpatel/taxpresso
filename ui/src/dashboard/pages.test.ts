@@ -1318,6 +1318,14 @@ describe('only what applies', () => {
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
   });
 
+  it('Pay less offers no buy-in when nobody has a pension fund at work', () => {
+    const base = household();
+    const own = household({
+      planning: { ...base.planning, lpp: { ...base.planning!.lpp, noFund: true } },
+    });
+    expect(saveCards(props(own) as never).map((c) => c.id)).toEqual(['pillar3a']);
+  });
+
   it('Pay less offers nothing to pay in once they have left Switzerland, and says why', () => {
     const base = household();
     const { people, roomCentimes, sources } = base.plan!.result;

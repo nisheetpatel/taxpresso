@@ -131,6 +131,25 @@ function lppViewOf(ws: Workspace): LppBuyInResult {
 }
 
 /**
+ * Nobody in the household has a salary, so nobody has a pension fund at work to buy into (the rule
+ * of its question, data/ch/2026/questions.yaml), and nobody said what a fund of their own allows.
+ */
+function withoutFund(ws: Workspace): boolean {
+  const { people, answers } = ws.snapshot();
+  return people.every((person) => {
+    const sources = answers.get(`profile.income_sources|${person}`);
+    const p = person as Who;
+    return (
+      Array.isArray(sources) &&
+      !sources.includes('salary') &&
+      planMoney(ws, 'plan.lpp_buyin_capacity', p) === undefined &&
+      planMoney(ws, 'plan.lpp_buyin_amount', p) === undefined &&
+      ws.documentMoney('lpp.buyin', p) === undefined
+    );
+  });
+}
+
+/**
  * This year's 3a room per person, which a catch-up comes after: the 2026 limits from the 3a plan,
  * against what was paid (the attestation when there is one). Also used by ./last-year-review.ts.
  */
@@ -739,7 +758,7 @@ function planningViewOf(ws: Workspace) {
     otherIncome: planFlag(ws, 'plan.tou_other_income') ?? null,
     taxableWealth: planFlag(ws, 'plan.tou_taxable_wealth') ?? null,
     tariffs: law ? tariffCodes(law) : sourceTaxTariffs(ws.engine.taxYear),
-    lpp: offered(ws, lppView(ws)),
+    lpp: { ...offered(ws, lppView(ws)), ...(withoutFund(ws) ? { noFund: true as const } : {}) },
     catchUp: offered(ws, catchUpView(ws)),
     tou,
     /** While something is open: why it may be compulsory, by case, and what settles the figures. */
@@ -1235,7 +1254,7 @@ export function planningText(
   return [
     ...(view.needsTou ? [touNeededText(view)] : []),
     ...partYearText(view, other === undefined || other.rules.partYear !== undefined),
-    ...lppText(view.lpp, by, other),
+    ...('noFund' in view.lpp && view.lpp.noFund ? [] : lppText(view.lpp, by, other)),
     ...catchUpText(view.catchUp, year, other),
     ...(view.tou.applies ? assessedText(view.tou, view.sourceTax, canton, year) : []),
   ];

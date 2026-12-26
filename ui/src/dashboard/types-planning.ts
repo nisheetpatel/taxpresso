@@ -10,6 +10,8 @@ export interface Estimate {
 export interface LppPlan {
   /** A saving that isn't offered: TOU, which it needs, costs more, or the tax isn't worked out. */
   held?: 'tou_costs_more' | 'tou_open' | 'tax_not_computed' | 'left';
+  /** Nobody has a salary, so nobody has a pension fund at work to buy into: not offered. */
+  noFund?: true;
   people: {
     person: 'p1' | 'p2';
     capacityCentimes?: number;
