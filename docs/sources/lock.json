@@ -6413,5 +6413,85 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T05:45:51.295Z",
     "status": "ok"
+  },
+  "be-na-law-vubv": {
+    "url": "https://www.lexfind.ch/tolv/253446/de",
+    "final_url": "https://www.lexfind.ch/tolv/253446/de",
+    "file": "be/files/be-na-law-vubv.pdf",
+    "bytes": 399700,
+    "sha256": "b3c1b2a792c2c59f56b6b55983270ba4f4fa747d724be883e467fdb92a7a926d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:57:29.231Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-unternutzungsabzug": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/be67c3c9-47c7-444a-be65-3cfbd449a1a0",
+    "file": "be/files/be-na-deductions-taxinfo-unternutzungsabzug.html",
+    "bytes": 162163,
+    "sha256": "2c45eb271352802ea6ed6f75c446005cc817b5e3609afba37bab18ce8fce96fd",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:29.728Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-grundstueckskosten": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/f0bc4546-7955-4f99-ac86-88de938de00c",
+    "file": "be/files/be-na-deductions-taxinfo-grundstueckskosten.html",
+    "bytes": 172809,
+    "sha256": "fbf65dc66ba92ebe02afd418c262c2234caf5fcf785555b6da1496b9af6357bc",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:29.878Z",
+    "status": "ok"
+  },
+  "be-na-other-taxinfo-liegenschaftssteuer": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/1fc337e3-8c3d-4760-8697-feec6dc355fc",
+    "file": "be/files/be-na-other-taxinfo-liegenschaftssteuer.html",
+    "bytes": 142699,
+    "sha256": "451ad2bd10bde23c9a0ee7d7adb7c4c7a7001a0d57e128139dfb4a9a9ec4637f",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.093Z",
+    "status": "ok"
+  },
+  "be-na-source-tax-taxinfo-nov-quasi-ansaessig": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/a6fffd01-4cd1-4268-9ca8-dd94356a819b",
+    "file": "be/files/be-na-source-tax-taxinfo-nov-quasi-ansaessig.html",
+    "bytes": 140082,
+    "sha256": "cd3ea27e304b374375d05270387b3d378b595e4821fbc9f791ca8de5d81e3715",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.268Z",
+    "status": "ok"
+  },
+  "be-na-source-tax-taxinfo-nov-verfahren": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/17b153fb-98d7-40ee-b9f4-288dd5138603",
+    "file": "be/files/be-na-source-tax-taxinfo-nov-verfahren.html",
+    "bytes": 131157,
+    "sha256": "0008bffb4470e800d38491ebe9c5d69e263d71ee13e2857e837e1e2af134534c",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.435Z",
+    "status": "ok"
+  },
+  "be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten": {
+    "url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2",
+    "final_url": "https://www.taxinfo.sv.fin.be.ch/taxinfo/b8379f6e-ef44-4dbd-b86e-6d38fa579fd2",
+    "file": "be/files/be-na-deductions-taxinfo-uebertragbarkeit-grundstueckskosten.html",
+    "bytes": 245855,
+    "sha256": "9fa6b7ff11e39baaf8c3258cb7f5d9336c497e7743828f57661e1c90fc2a24c1",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:57:30.457Z",
+    "status": "ok"
+  },
+  "be-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26be.zip",
+    "file": "be/files/be-2026-source-tariff-ascii.zip",
+    "bytes": 533985,
+    "sha256": "e016476ee0798c485b3e74a0066336363e6b6fbc2009ac6f614e78a0580f9af6",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:57:31.209Z",
+    "status": "ok"
   }
 }
