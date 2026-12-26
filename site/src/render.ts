@@ -355,6 +355,16 @@ ${words}
     .map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${rich(a)}</p></details>`)
     .join('\n');
 
+  // The name search engines show above the address. The root address sends each visitor to their
+  // language, so every language's first page says it.
+  const website = {
+    '@type': 'WebSite',
+    name: 'Taxpresso',
+    alternateName: 'taxpresso.ch',
+    url: absoluteUrl('/'),
+    inLanguage: lang,
+    publisher: ORGANIZATION,
+  };
   const app = {
     '@type': 'SoftwareApplication',
     name: 'Taxpresso',
@@ -363,7 +373,7 @@ ${words}
     inLanguage: lang,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Linux, macOS, Windows',
-    softwareRequirements: 'Claude Desktop',
+    softwareRequirements: 'Claude Desktop, or the ChatGPT desktop app on a Mac',
     downloadUrl: absoluteUrl(DOWNLOAD_URL),
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
     isAccessibleForFree: true,
@@ -386,7 +396,7 @@ ${words}
       title: t.htmlTitle,
       description: t.metaDescription,
       at: (p) => p,
-      data: [app, faqData],
+      data: [app, faqData, website],
       film: true,
     },
     cssVersion,
@@ -1123,6 +1133,7 @@ const cantonVars = (lang: Lang, page: CantonPage) => ({
   canton: page.canton.name[lang],
   year: String(TAX_YEAR),
   term: page.figures.term,
+  Rate: headingCase(page.figures.lang === lang ? page.figures.term : cantonPages[lang].rate),
   base: page.figures.base,
   tax: page.figures.tax,
 });
