@@ -79,33 +79,33 @@ function cantonsAnswer(lang: Lang): string {
   const vote = (text: string) => `[${text}](${ISSUE_URL.canton}).`;
   const sentences: Record<Lang, string[]> = {
     en: [
-      `${all}, for employees, retirees and families.`,
-      `If you own your home, work for yourself or want to compare your options as someone taxed at source, that’s ${complete} only for now.`,
+      `${all}, for employees, the self-employed, retirees and families, whether you rent or own your home.`,
+      `${complete} only for now: tax year 2025, a pension paid out as a lump sum and a property abroad.`,
       vote('Vote for your canton'),
     ],
     fr: [
-      `${all}, pour les personnes salariées ou retraitées et les familles.`,
-      `Si vous êtes propriétaire de votre logement, si vous travaillez à votre compte ou si, imposé à la source, vous voulez comparer vos options, c’est ${complete} seulement pour l’instant.`,
+      `${all}, pour les personnes salariées, indépendantes ou retraitées et les familles, locataires ou propriétaires.`,
+      `${complete} seulement pour l’instant${NB}: l’année fiscale 2025, un capital de prévoyance touché dans l’année et un bien à l’étranger.`,
       vote('Votez pour votre canton'),
     ],
     de: [
-      `${all}, für Angestellte, Pensionierte und Familien.`,
-      `Wenn dir dein Zuhause gehört, du selbständig bist oder an der Quelle besteuert wirst und deine Möglichkeiten vergleichen willst, geht das vorerst nur in ${complete}.`,
+      `${all}, für Angestellte, Selbständige, Pensionierte und Familien, zur Miete oder im eigenen Zuhause.`,
+      `Vorerst nur in ${complete}: das Steuerjahr 2025, ein Kapitalbezug aus der Vorsorge und eine Immobilie im Ausland.`,
       vote('Stimm für deinen Kanton ab'),
     ],
     it: [
-      `${all}, per dipendenti, pensionati e famiglie.`,
-      `Se la casa in cui vivi è tua, se lavori in proprio o se, tassato alla fonte, vuoi confrontare le tue possibilità, per ora solo ${complete}.`,
+      `${all}, per dipendenti, indipendenti, pensionati e famiglie, in affitto o in casa propria.`,
+      `Per ora solo ${complete}: l’anno fiscale 2025, un capitale di previdenza riscosso nell’anno e un immobile all’estero.`,
       vote('Vota il tuo cantone'),
     ],
     es: [
-      `${all}, para asalariados, jubilados y familias.`,
-      `Si eres propietario de tu vivienda, trabajas por cuenta propia o, si pagas el impuesto en la fuente, quieres comparar tus opciones, por ahora solo ${complete}.`,
+      `${all}, para asalariados, autónomos, jubilados y familias, de alquiler o en casa propia.`,
+      `Por ahora, solo ${complete}: el año fiscal 2025, un capital de previsión cobrado en el año y un inmueble en el extranjero.`,
       vote('Vota por tu cantón'),
     ],
     pt: [
-      `${all}, para trabalhadores por conta de outrem, reformados e famílias.`,
-      `Se a casa onde vives é tua, se trabalhas por conta própria ou se, tributado na fonte, queres comparar as tuas opções, por agora só ${complete}.`,
+      `${all}, para trabalhadores por conta de outrem, independentes, reformados e famílias, em casa arrendada ou própria.`,
+      `Por agora, só ${complete}: o ano fiscal 2025, um capital de previdência recebido no ano e um imóvel no estrangeiro.`,
       vote('Vota no teu cantão'),
     ],
   };
