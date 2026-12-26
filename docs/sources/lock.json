@@ -7013,5 +7013,65 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T12:52:26.063Z",
     "status": "ok"
+  },
+  "ju-na-ordonnance-calcul-dans-le-temps": {
+    "url": "https://www.lexfind.ch/tolv/46146/fr",
+    "final_url": "https://www.lexfind.ch/tolv/46146/fr",
+    "file": "ju/files/ju-na-ordonnance-calcul-dans-le-temps.pdf",
+    "bytes": 19436,
+    "sha256": "930f6f17ceaa5b654018e2c1efcee24c0d425610460379e2cdf4b47c22b0301b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.594Z",
+    "status": "ok"
+  },
+  "ju-na-decret-taxation": {
+    "url": "https://www.lexfind.ch/tolv/45964/fr",
+    "final_url": "https://www.lexfind.ch/tolv/45964/fr",
+    "file": "ju/files/ju-na-decret-taxation.pdf",
+    "bytes": 121271,
+    "sha256": "fe9a46f45b2e23419e00a7f4d197c4745005aac622683d6cc6573271fd7bbf8e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.689Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-entretien-immeubles": {
+    "url": "https://www.lexfind.ch/tolv/234664/fr",
+    "final_url": "https://www.lexfind.ch/tolv/234664/fr",
+    "file": "ju/files/ju-na-ordonnance-entretien-immeubles.pdf",
+    "bytes": 158098,
+    "sha256": "75b84bf71f1ec2d54064c4488eda045cef68fb6573dad9c1aa88ff4046060ddb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.852Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-impot-source": {
+    "url": "https://www.lexfind.ch/tolv/193822/fr",
+    "final_url": "https://www.lexfind.ch/tolv/193822/fr",
+    "file": "ju/files/ju-na-ordonnance-impot-source.pdf",
+    "bytes": 317593,
+    "sha256": "5fc804ac64d0a628a893343b20c98e0d834e69b1131955886635694c8e8776ab",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.965Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-prevoyance": {
+    "url": "https://www.lexfind.ch/tolv/206399/fr",
+    "final_url": "https://www.lexfind.ch/tolv/206399/fr",
+    "file": "ju/files/ju-na-ordonnance-prevoyance.pdf",
+    "bytes": 144564,
+    "sha256": "39502946da926502eaf3079d5dbe2cd5e4093d6c7dace62a035f0997e1989fb7",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:04.003Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-frais-professionnels": {
+    "url": "https://www.lexfind.ch/tolv/213211/fr",
+    "final_url": "https://www.lexfind.ch/tolv/213211/fr",
+    "file": "ju/files/ju-na-ordonnance-frais-professionnels.pdf",
+    "bytes": 159412,
+    "sha256": "64027ea46e7ce5bc546be83a17eb803724d0b57288e4769cef2698071d168514",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:04.038Z",
+    "status": "ok"
   }
 }
