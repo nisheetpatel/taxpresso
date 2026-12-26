@@ -78,12 +78,17 @@ describe('the downloads page', () => {
   });
 
   it('reads Vercel’s answers: one row a value, and refuses a shape it doesn’t know', () => {
-    const row = (eventData: string, count: number) => ({ eventData, count, visitors: 1 });
+    // As the live service answered on 26 December 2026: the column is named after the property.
+    const row = (name: string, count: number, property = 'canton') => ({
+      [`eventData/${property}`]: name,
+      count,
+      visitors: 1,
+    });
     expect(
       websiteOf({
         claude: [row('Vaud', 1), row('Geneva', 7)],
         chatgpt: [row('Geneva', 2), row('Uri', 1)],
-        from: [row('GitHub', 2), row('Website', 9)],
+        from: [row('GitHub', 2, 'from'), row('Website', 9, 'from')],
         days: [{ timestamp: '2026-12-27T00:00:00.000Z', count: 11, visitors: 8 }],
       }),
     ).toEqual({
