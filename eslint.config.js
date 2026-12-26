@@ -85,6 +85,20 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    // The computer's Swiss number format changes with its version ("130’000", "130'000"): amounts
+    // are grouped by our own code.
+    files: ['extension/src/**/*.ts', 'packages/*/src/**/*.ts', 'ui/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.name='Intl'][property.name='NumberFormat']",
+          message: 'Group digits ourselves: Intl’s Swiss formats differ between computers.',
+        },
+      ],
+    },
+  },
+  {
     files: ['extension/src/**/*.ts', 'packages/*/src/**/*.ts'],
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', { paths: RESTRICTED_IMPORTS }],

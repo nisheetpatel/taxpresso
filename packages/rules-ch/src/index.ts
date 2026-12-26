@@ -332,7 +332,7 @@ export {
   type CantonTariffWhy,
   normalizeCantonTariff,
 } from './source-tax/tariff.js';
-export { sourceTaxReasons, type SourceTaxReason } from './source-tax/words.js';
+export { francsText, sourceTaxReasons, type SourceTaxReason } from './source-tax/words.js';
 export { EXTRA_PAY, type ExtraPay, KEYS_SOURCE_TAX_2026 } from './keys/source-tax.js';
 // Ledger keys for the documents that are the same in every canton.
 export {

@@ -15,6 +15,7 @@ import {
   type CantonTariffAssumption,
   type CantonTariffOpen,
   type ExtraPay,
+  francsText,
   partYear as liability,
   type PartYear,
   type SourceTaxLaw,
@@ -968,10 +969,6 @@ function withheldWhy(st: SourceTax, held: Withheld, pay: PayPattern, lang: UiLan
   return `${from}${as ? say(as, lang) : ''}`;
 }
 
-const chf = (centimes: number, lang: UiLang) =>
-  `CHF ${new Intl.NumberFormat({ en: 'en-US', fr: 'fr-CH', de: 'de-CH', it: 'it-CH' }[lang], {
-    maximumFractionDigits: 0,
-  }).format(Math.round(centimes / 100))}`;
 const colon = (lang: UiLang) => (lang === 'fr' ? ' : ' : ': ');
 
 /** One fact in plain words, with where it comes from; an estimate is flagged. */
@@ -1058,7 +1055,7 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
       if (p.creditedCentimes !== undefined) {
         lines.push({
           person: p.person,
-          text: `${w(W.credited).replace('{year}', String(st.taxYear))}${colon(lang)}${chf(p.creditedCentimes, lang)}. ${w(W.creditedWhy)}`,
+          text: `${w(W.credited).replace('{year}', String(st.taxYear))}${colon(lang)}${francsText(p.creditedCentimes, lang)}. ${w(W.creditedWhy)}`,
           ...(subject ? { source: subject.toOrdinary } : {}),
         });
       }
@@ -1091,7 +1088,7 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
       const from = withheldWhy(st, held, p.pay, lang);
       lines.push({
         person: p.person,
-        text: `${taken}${colon(lang)}${held.estimate ? `${w(W.about)} ` : ''}${chf(held.centimes, lang)}, ${from}.`,
+        text: `${taken}${colon(lang)}${held.estimate ? `${w(W.about)} ` : ''}${francsText(held.centimes, lang)}, ${from}.`,
         ...(held.sources.length ? { source: held.sources.join('; ') } : {}),
         ...(held.estimate ? { estimate: true as const } : {}),
       });
@@ -1281,7 +1278,7 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
           person,
           key: person,
           text: (_, lang) =>
-            `${say(CREDITED[person], lang).replace('{year}', year)}${colon(lang)}${chf(credited, lang)}.`,
+            `${say(CREDITED[person], lang).replace('{year}', year)}${colon(lang)}${francsText(credited, lang)}.`,
           why: (lang) => `${say(W.creditedWhy, lang)} ${say(BOX_12, lang)}`,
           ...(subject ? { source: subject.toOrdinary } : {}),
         });
@@ -1332,7 +1329,7 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
         person,
         key: person,
         text: (_, lang) =>
-          `${taken(lang)}${colon(lang)}${held.estimate ? `${say(W.about, lang)} ` : ''}${chf(held.centimes, lang)}.`,
+          `${taken(lang)}${colon(lang)}${held.estimate ? `${say(W.about, lang)} ` : ''}${francsText(held.centimes, lang)}.`,
         why: (lang) => `${capital(withheldWhy(st, held, p.pay, lang))}.`,
         ...(held.sources.length ? { source: held.sources.join('; ') } : {}),
         ...(held.estimate ? { estimate: true as const } : {}),

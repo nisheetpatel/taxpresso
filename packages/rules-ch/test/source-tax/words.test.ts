@@ -77,7 +77,7 @@ describe('the compulsory cases in words', () => {
       place,
     ).taxable_wealth;
     expect(r.en).toBe('Wealth of more than CHF 200,000 on 31 December');
-    expect(r.fr).toMatch(/^Une fortune au 31 décembre, plus de CHF\s200\s000$/);
+    expect(r.fr).toBe('Une fortune au 31 décembre, plus de CHF 200’000');
     expect(r.de).toBe('Vermögen am 31. Dezember von mehr als CHF 200’000');
     expect(r.it).toBe('Sostanza al 31 dicembre, più di CHF 200’000');
   });

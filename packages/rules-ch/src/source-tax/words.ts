@@ -11,17 +11,20 @@ type Lang = 'en' | 'fr' | 'de' | 'it';
 type Words = Required<Text>;
 
 const LANGS: readonly Lang[] = ['en', 'fr', 'de', 'it'];
-const LOCALE = { en: 'en-US', fr: 'fr-CH', de: 'de-CH', it: 'it-CH' } as const;
 
-const chf = (centimes: number, lang: Lang) =>
-  `CHF ${new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 0 }).format(centimes / 100)}`;
+/**
+ * Whole francs in a sentence: "CHF 3,000" in English, "CHF 3’000" in the others. Grouped here, never
+ * by the computer's own Swiss format: that one changes with its version ("130’000", "130'000").
+ */
+export const francsText = (centimes: number, lang: Lang): string =>
+  `CHF ${String(Math.round(centimes / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '’')}`;
 
 const each = (f: (lang: Lang) => string): Words =>
   Object.fromEntries(LANGS.map((l) => [l, f(l)])) as Words;
 
 /** "CHF 3,000 or more", "more than CHF 3,000". */
 const amount = (kind: 'at_least' | 'above', centimes: number, lang: Lang): string => {
-  const c = chf(centimes, lang);
+  const c = francsText(centimes, lang);
   if (kind === 'at_least') {
     return { en: `${c} or more`, fr: `${c} ou plus`, de: `${c} oder mehr`, it: `${c} o più` }[lang];
   }
