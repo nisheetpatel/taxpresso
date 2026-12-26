@@ -1,4 +1,4 @@
-// Tax at source in the eleven cantons other than Geneva, tax year 2026: what a canton's file
+// Tax at source in the cantons other than Geneva, tax year 2026: what a canton's file
 // (./cantons/<c>.ts) says, and the federal rules it stands on. A person without a settlement permit
 // (C) is taxed at source on their pay; an ordinary assessment follows when the law makes it
 // compulsory, or when they ask for it (nachträgliche ordentliche Veranlagung, NOV; taxation
@@ -183,7 +183,7 @@ export const TARIFF_CHILDREN = 6;
 
 const COUNTS = Array.from({ length: TARIFF_CHILDREN + 1 }, (_, n) => n);
 
-/** The tariff codes Taxpresso has for the eleven cantons, without (N) and with (Y) church tax. */
+/** The tariff codes Taxpresso has for the cantons other than Geneva, without (N) and with (Y) church tax. */
 export const SOURCE_TAX_CODES: readonly string[] = ['N', 'Y'].flatMap((letter) => [
   ...['A', 'B', 'C'].flatMap((t) => COUNTS.map((n) => `${t}${n}${letter}`)),
   ...COUNTS.slice(1).map((n) => `H${n}${letter}`),

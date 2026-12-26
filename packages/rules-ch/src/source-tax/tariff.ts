@@ -1,4 +1,4 @@
-// The tariff code an employer takes source tax at in the eleven cantons other than Geneva, worked
+// The tariff code an employer takes source tax at in the cantons other than Geneva, worked
 // out from the household instead of asked: a letter, the number of children it counts and the
 // church letter ("C1N"). The letters are federal (ch-na-ordonnance-impot-source art. 1), and the
 // federal tax administration's circular 45 says when each applies:
