@@ -9,6 +9,7 @@ const CANTONS = {
   GE: 'fr',
   VD: 'fr',
   FR: 'fr',
+  NE: 'fr',
   ZH: 'de',
   BE: 'de',
   AG: 'de',

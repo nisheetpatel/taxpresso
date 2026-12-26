@@ -16,6 +16,7 @@ import {
   GE_QUESTIONNAIRE_YEARS,
   juQuestionnaire2026,
   luQuestionnaire2026,
+  neQuestionnaire2026,
   QUESTION_GROUPS,
   resolveShared,
   parseQuestionnaire,
@@ -66,6 +67,7 @@ const RESOLVED: Record<string, QuestionnaireFile> = {
   FR: frQuestionnaire2026(),
   TI: tiQuestionnaire2026(),
   AG: agQuestionnaire2026(),
+  NE: neQuestionnaire2026(),
 };
 
 /** The design note's table: each example question and its group. */

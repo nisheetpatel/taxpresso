@@ -64,8 +64,9 @@ questions:
   # steuerpflichtig), fr-2025-guide-instructions-generales p. 4 (arriving from another canton:
   # taxable for the whole year), ti-2025-guide-istruzioni-pf-pdf p. 10 (Arrivo in Ticino di
   # contribuenti provenienti da altri cantoni: assoggettato per l'intero anno),
-  # ag-2025-guide-wegleitung p. 7 and 8 (Wer füllt eine Steuererklärung aus?; Wohnsitzverlegung) and
-  # ju-2025-guide-general p. 50 (Départ dans un autre canton, Arrivée d'un autre canton).
+  # ag-2025-guide-wegleitung p. 7 and 8 (Wer füllt eine Steuererklärung aus?; Wohnsitzverlegung),
+  # ju-2025-guide-general p. 50 (Départ dans un autre canton, Arrivée d'un autre canton) and
+  # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile).
   - id: canton
     key: profile.canton
     group: basics
@@ -203,6 +204,15 @@ questions:
         label:
           { en: 'Canton of Jura', fr: 'Canton du Jura', de: 'Kanton Jura', it: 'Cantone del Giura' }
         chip: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura' }
+      - value: NE
+        label:
+          {
+            en: 'Canton of Neuchâtel',
+            fr: 'Canton de Neuchâtel',
+            de: 'Kanton Neuenburg',
+            it: 'Cantone di Neuchâtel',
+          }
+        chip: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' }
       # The cantons Taxpresso covers are named from the options above ({cantonsOr}, {cantons}:
       # packages/questionnaire, schema.ts), so adding a canton adds its option only.
       - value: other

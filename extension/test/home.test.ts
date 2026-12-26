@@ -177,6 +177,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
     ],
     tax: [/The home they own and live in/, /The yearly property tax, CHF 1.494/],
   },
+  NE: {
+    commune: 'La Chaux-de-Fonds',
+    answers: {},
+    // The rental value follows from the estimation cadastrale, as the guide's example has it (p. 28):
+    // 600,000 gives 20,800; 20 % of it is 4,160; the invoices, 6,000, count instead: 14,800 net.
+    letter: { 'property.tax_value': "600'000", 'property.rental_value': "20'800" },
+    form: [
+      ['5', '20800'],
+      ['5', '6000'],
+      ['4.1', '14800'],
+      ['4.1', '600000'],
+    ],
+    tax: [/The home they own and live in/],
+  },
   TI: {
     commune: 'LUGANO',
     answers: {},

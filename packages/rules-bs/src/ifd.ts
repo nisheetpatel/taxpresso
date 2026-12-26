@@ -505,7 +505,7 @@ export function federalTotals(items: readonly Item[]) {
 
 /** The base of the illness costs and donations shares: line 709 of the Bund column (form K). */
 const LINE_709 = t(
-  'of the net income (line 709)',
+  'the net income (line 709)',
   'du revenu net (ligne 709)',
   'des Nettoeinkommens (Ziffer 709)',
   'del reddito netto (riga 709)',

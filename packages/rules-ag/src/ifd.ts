@@ -485,7 +485,7 @@ export function federalTotals(items: readonly Item[]) {
 
 /** The base of the medical costs and donations shares: the net income of chiffre 20. */
 const NET_INCOME = t(
-  'of the net income before medical costs and donations',
+  'the net income before medical costs and donations',
   'du revenu net avant frais médicaux et dons',
   'des Nettoeinkommens vor Krankheitskosten und Spenden',
   'del reddito netto prima delle spese per malattia e delle donazioni',

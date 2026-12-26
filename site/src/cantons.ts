@@ -127,6 +127,18 @@ export const CANTONS: readonly (Canton & { status: CantonStatus })[] = [
     status: 'preview',
     name: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura', es: 'Jura', pt: 'Jura' },
   },
+  {
+    code: 'NE',
+    status: 'preview',
+    name: {
+      en: 'Neuchâtel',
+      fr: 'Neuchâtel',
+      de: 'Neuenburg',
+      it: 'Neuchâtel',
+      es: 'Neuchâtel',
+      pt: 'Neuchâtel',
+    },
+  },
 ];
 
 /** When a canton that doesn't work yet should come: the next ones, then the ones after. */

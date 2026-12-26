@@ -78,6 +78,13 @@ function leansOnEnglish(text: ts.Expression): boolean {
   return found;
 }
 
+/** A word said twice in a row, a German or Italian "of" too many, or an English word left in. */
+const stumbles = (lang: string, text: string) =>
+  /(?<!\p{L})(?!(?:die|der|das|vous|nous) )(\p{L}{2,}) \1(?!\p{L})/iu.test(text) ||
+  (lang === 'de' && /\bvon des\b/.test(text)) ||
+  (lang === 'it' && /\bdi del(?:la|lo|l’)?(?!\p{L})/u.test(text)) ||
+  ((lang === 'de' || lang === 'it') && /\b(?:the|of|counted|your|with|paid)\b/.test(text));
+
 /** What a result says in German or Italian that is English, or a hole where words should be. */
 function said(x: unknown, out = new Set<string>()): Set<string> {
   if (Array.isArray(x)) for (const y of x) said(y, out);
@@ -88,6 +95,7 @@ function said(x: unknown, out = new Set<string>()): Set<string> {
         const own = o[lang];
         if (typeof own !== 'string') out.add(`${lang} missing: ${o.en}`);
         else if (/undefined|NaN|\[object|\$\{/.test(own)) out.add(`${lang}: ${own}`);
+        else if (stumbles(lang, own)) out.add(`${lang}: ${own}`);
         else if (
           (lang === 'de' || lang === 'it') &&
           own === o.en &&
@@ -123,9 +131,10 @@ describe('the texts in German and Italian', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('name every line of the twelve forms', () => {
-    for (const { filing } of Object.values(CANTONS))
-      for (const year of [2025, 2026]) filing.formMap(year);
+  it('name every line of the forms', () => {
+    // The newest cantons have a form for 2026 only.
+    for (const { filing, rules } of Object.values(CANTONS))
+      for (const year of rules.taxYears) filing.formMap(year);
     expect([...UNLISTED].sort()).toEqual([]);
   });
 
@@ -139,7 +148,21 @@ describe('the texts in German and Italian', () => {
         home: { ...home(h), upkeep: amt(9_000) },
         household: { ...h.household, debts: amt(400_000), debtInterest: amt(8_000) },
       });
-      for (const h of [single, family, owing(single), owing(family)])
+      // Costs above their limits, childcare past the limit for one child and under it for another.
+      const spending = (h: HouseholdInput): HouseholdInput => ({
+        ...h,
+        ...(h.children
+          ? {
+              children: h.children.map((x, i) => ({
+                ...x,
+                childcare: amt(i ? 3_000 : 40_000),
+              })),
+            }
+          : {}),
+        household: { ...h.household, medicalCosts: amt(12_000), donations: amt(60_000) },
+      });
+      const homes = [single, family, spending(single), spending(family), owing(single)];
+      for (const h of [...homes, owing(family)])
         expect([...said(c.plan!.computeReturn(h))]).toEqual([]);
     });
   }

@@ -19,5 +19,6 @@ export const EXAMPLE = {
     { canton: 'BE', tax: 15899, saving: 2085 },
     { canton: 'BL', tax: 16171, saving: 2343 },
     { canton: 'VD', tax: 16217, saving: 2229 },
+    { canton: 'NE', tax: 17540, saving: 2299 },
   ],
 } as const;

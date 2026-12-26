@@ -94,6 +94,12 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     wealth:
       /^Taxable wealth of CHF 80,000 or more on 31 December \(CHF 160,000 or more for a couple\)/,
   },
+  NE: {
+    commune: 'Neuchâtel',
+    otherIncome: /of any amount.*owning a property makes it compulsory too/,
+    wealth:
+      /^Wealth of more than CHF 50,000 on 31 December \(more than CHF 100,000 for a couple\)\. .*movable wealth/,
+  },
   VD: {
     commune: 'Lausanne',
     otherIncome: /not taxed at source in the year, of any amount/,

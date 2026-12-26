@@ -27,6 +27,7 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
       children: each({ age: 'child', under14: true }),
       workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },
     },
+    NE: { children: each({ band: 'under4' }) },
     BS: {
       childrenMinor: each(true),
       workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },

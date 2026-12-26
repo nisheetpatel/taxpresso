@@ -45,7 +45,10 @@ export interface RuleResult<C extends string = string> {
 /** The base a share is taken of, as the canton's form names it (Geneva: the subtotal 92.20). */
 export interface FormBase {
   line: Line;
-  /** With its article: { en: 'the subtotal 92.20', fr: 'du sous-total 92.20' }. */
+  /**
+   * What the share is taken of: 'the subtotal 92.20' in English, and with its "of" in the others,
+   * 'du sous-total 92.20', 'des Zwischentotals 92.20', 'del totale parziale 92.20'.
+   */
   name: Text;
 }
 
@@ -129,8 +132,8 @@ export function medicalCosts(
         how: t(
           `Costs ${chf(costs)} less ${rate / 100} % of ${base.name.en} (${chf(base.line.amount)}), that is ${chf(floor)}: ${chf(v)}.`,
           `Frais ${chf(costs)} moins ${String(rate / 100).replace('.', ',')}${NB}% ${base.name.fr} (${chf(base.line.amount)}), soit ${chf(floor)}${NB}: ${chf(v)}.`,
-          `Kosten ${chf(costs)} abzüglich ${rate / 100} % von ${base.name.de} (${chf(base.line.amount)}), das sind ${chf(floor)}: ${chf(v)}.`,
-          `Spese ${chf(costs)} meno ${rate / 100} % di ${base.name.it} (${chf(base.line.amount)}), cioè ${chf(floor)}: ${chf(v)}.`,
+          `Kosten ${chf(costs)} abzüglich ${rate / 100} % ${base.name.de} (${chf(base.line.amount)}), das sind ${chf(floor)}: ${chf(v)}.`,
+          `Spese ${chf(costs)} meno ${rate / 100} % ${base.name.it} (${chf(base.line.amount)}), cioè ${chf(floor)}: ${chf(v)}.`,
         ),
       },
       limits,

@@ -65,7 +65,7 @@ export const figures: CantonFigures = {
     ],
   }),
   deductions: [
-    deduction('professional', 'Frais professionnels (formule 7)', [
+    deduction('professional', 'Frais professionnels', [
       limit(
         'flatOrShare',
         {

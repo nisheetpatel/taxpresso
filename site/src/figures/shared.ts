@@ -37,6 +37,7 @@ export type DeductionId = (typeof DEDUCTION_IDS)[number];
 /** The sentences a limit is written with; each language has them all (../canton-pages.ts). */
 export const LIMIT_TEXTS = [
   'shareMinMax',
+  'shareLowSalary',
   'baseShareMax',
   'flat',
   'flatOrShare',
@@ -61,6 +62,7 @@ export const LIMIT_TEXTS = [
   'debtInterest',
   'twoEarnerMax',
   'twoEarnerShare',
+  'twoEarnerShareMax',
   'twoEarnerBoth',
   'twoEarnerFixed',
   'donations',
@@ -73,6 +75,7 @@ export const LIMIT_TEXTS = [
   'childOlder',
   'childThird',
   'childFromThree',
+  'childBands',
   'taxReduction',
 ] as const;
 export type LimitText = (typeof LIMIT_TEXTS)[number];

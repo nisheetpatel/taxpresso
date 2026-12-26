@@ -86,6 +86,10 @@ export const messages = {
       'Type each value into JuraTax, online or the canton’s free program on your computer, or on the paper return, code by code in the return’s order: page 2 the income, page 3 the deductions, page 4 the wealth. JuraTax works some lines out from its own pages (professional costs, securities, debts, property): check those against the values here. Amounts are whole francs, without separators. Tick each value once it is in.',
     coupleJu:
       'On the Jura return, the taxpayer (contribuable) is {a} and the spouse (conjoint) is {b}, whose codes end in C. If your return has them the other way round, swap the values.',
+    leadNe:
+      'Type each value into Clic&Tax, the canton’s free program on your computer, or on the paper return, line by line in this order: annex 1 (the securities list), annex 2 (professional costs, pension savings, debts) and the other annexes first, their totals carry to page 2. Amounts are whole francs, rounded down, without separators. Clic&Tax works some lines out itself (the flat amounts, the totals): only check those. There is no federal part: the tax office works out the federal tax. Tick each value once it is in.',
+    coupleNe:
+      'On the Neuchâtel return, column A (contribuable colonne A) is {a} and column B (colonne B) is {b}. If your return’s address names them the other way round, swap the values.',
   },
   fr: {
     lead: 'Recopiez chaque valeur dans la déclaration officielle (e-démarches ou GeTax), page par page dans l’ordre du formulaire. Les montants sont en francs entiers, sans centimes ni séparateurs, comme le demande le formulaire. Cochez chaque valeur une fois saisie.',
@@ -144,6 +148,9 @@ export const messages = {
     leadJu: `Recopiez chaque valeur dans JuraTax, en ligne ou avec le programme gratuit du canton sur votre ordinateur, ou sur la déclaration papier, code par code dans l’ordre de la déclaration${NB}: la page 2 les revenus, la page 3 les déductions, la page 4 la fortune. JuraTax calcule certaines lignes à partir de ses propres pages (frais professionnels, titres, dettes, immeubles)${NB}: comparez-les avec les valeurs d’ici. Les montants sont en francs entiers, sans séparateurs. Cochez chaque valeur une fois saisie.`,
     coupleJu:
       'Sur la déclaration jurassienne, le contribuable est {a} et le conjoint est {b}, dont les codes finissent par C. Si votre déclaration les inverse, inversez les valeurs.',
+    leadNe: `Recopiez chaque valeur dans Clic&Tax, le programme gratuit du canton sur votre ordinateur, ou sur la déclaration papier, chiffre par chiffre dans cet ordre${NB}: d’abord l’annexe 1 (état des titres), l’annexe 2 (dépenses professionnelles, prévoyance, dettes) et les autres annexes, dont les totaux sont reportés en page 2. Les montants sont en francs entiers, arrondis vers le bas, sans séparateurs. Clic&Tax calcule lui-même certaines lignes (les forfaits, les totaux)${NB}: vérifiez-les seulement. Il n’y a pas de partie fédérale${NB}: l’administration calcule l’impôt fédéral. Cochez chaque valeur une fois saisie.`,
+    coupleNe:
+      'Sur la déclaration neuchâteloise, le contribuable colonne A est {a} et la colonne B est {b}. Si l’adresse de votre déclaration les nomme dans l’autre ordre, inversez les valeurs.',
   },
   de: {
     lead: 'Tippe jeden Wert in die offizielle Steuererklärung (e-démarches oder GeTax), Seite für Seite in der Reihenfolge des Formulars. Beträge in ganzen Franken, ohne Rappen und ohne Trennzeichen, wie das Formular es verlangt. Hake jeden Wert ab, sobald er drin ist.',
@@ -225,6 +232,10 @@ export const messages = {
       'Tippe jeden Wert in JuraTax, online oder im kostenlosen Programm des Kantons auf deinem Computer, oder in die Papiersteuererklärung, Code für Code in der Reihenfolge der Steuererklärung: Seite 2 die Einkünfte, Seite 3 die Abzüge, Seite 4 das Vermögen. Manche Zeilen berechnet JuraTax aus seinen eigenen Seiten (Berufskosten, Wertschriften, Schulden, Liegenschaften): Vergleiche sie mit den Werten hier. Beträge in ganzen Franken, ohne Trennzeichen. Hake jeden Wert ab, sobald er drin ist.',
     coupleJu:
       'Auf der jurassischen Steuererklärung ist die steuerpflichtige Person (contribuable) {a} und der Ehegatte (conjoint) {b}, dessen Codes auf C enden. Wenn deine sie umgekehrt hat, tausche die Werte.',
+    leadNe:
+      'Tippe jeden Wert in Clic&Tax, das kostenlose Programm des Kantons auf deinem Computer, oder in die Papiersteuererklärung, Ziffer für Ziffer in dieser Reihenfolge: zuerst die Beilage 1 (état des titres, Wertschriftenverzeichnis), die Beilage 2 (Berufskosten, Vorsorge, Schulden) und die anderen Beilagen, deren Totale auf die Seite 2 übertragen werden. Beträge in ganzen Franken, abgerundet, ohne Trennzeichen. Manche Zeilen berechnet Clic&Tax selbst (die Pauschalen, die Totale): Prüf sie nur. Einen Teil für die Bundessteuer gibt es nicht: Das Steueramt berechnet sie. Hake jeden Wert ab, sobald er drin ist.',
+    coupleNe:
+      'Auf der Neuenburger Steuererklärung ist die Spalte A (contribuable colonne A) {a} und die Spalte B (colonne B) {b}. Nennt die Adresse deiner Steuererklärung euch umgekehrt, tausche die Werte.',
   },
   it: {
     lead: 'Inserisci ogni valore nella dichiarazione ufficiale (e-démarches o GeTax), pagina per pagina nell’ordine del modulo. Gli importi sono in franchi interi, senza centesimi né separatori, come chiede il modulo. Spunta ogni valore una volta inserito.',
@@ -306,6 +317,10 @@ export const messages = {
       'Inserisci ogni valore in JuraTax, online o nel programma gratuito del Cantone sul tuo computer, o sulla dichiarazione cartacea, codice per codice nell’ordine della dichiarazione: pagina 2 i redditi, pagina 3 le deduzioni, pagina 4 la sostanza. Alcune righe JuraTax le calcola dalle proprie pagine (spese professionali, titoli, debiti, immobili): confrontale con i valori qui. Gli importi sono in franchi interi, senza separatori. Spunta ogni valore una volta inserito.',
     coupleJu:
       'Sulla dichiarazione giurassiana, il contribuente (contribuable) è {a} e il coniuge (conjoint) è {b}, i cui codici finiscono con C. Se la tua dichiarazione li ha al contrario, scambia i valori.',
+    leadNe:
+      'Inserisci ogni valore in Clic&Tax, il programma gratuito del Cantone sul tuo computer, o sulla dichiarazione cartacea, cifra per cifra in quest’ordine: prima l’allegato 1 (état des titres, l’elenco dei titoli), l’allegato 2 (spese professionali, previdenza, debiti) e gli altri allegati, i cui totali vanno alla pagina 2. Gli importi sono in franchi interi, arrotondati per difetto, senza separatori. Alcune righe Clic&Tax le calcola da sé (gli importi forfettari, i totali): controllale soltanto. Non c’è una parte federale: l’imposta federale la calcola l’ufficio delle imposte. Spunta ogni valore una volta inserito.',
+    coupleNe:
+      'Sulla dichiarazione di Neuchâtel, la colonna A (contribuable colonne A) è {a} e la colonna B (colonne B) è {b}. Se l’indirizzo della tua dichiarazione li indica al contrario, scambia i valori.',
   },
 } as const;
 

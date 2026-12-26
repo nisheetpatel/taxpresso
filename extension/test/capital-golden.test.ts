@@ -1,5 +1,5 @@
 // The tax on lump sums from the 2nd pillar and pillar 3a against the Federal Tax Administration's
-// own calculator (SPEC.md section 13, item 2), in the twelve cantons other than Geneva:
+// own calculator (SPEC.md section 13, item 2), in the cantons other than Geneva:
 // test/golden/estv/capital-<canton>-2026.json holds what swisstaxcalculator.estv.admin.ch answers
 // on "capital benefits from pension provision", recorded by scripts/estv-capital-golden.mjs, a dev
 // tool. Nothing here uses the network. The people are made up.
@@ -52,7 +52,7 @@ const HOUSEHOLDS: Record<string, { couple?: true; children?: number; church?: [C
 
 /** What a canton's household input needs besides, and where it parts from the calculator. */
 interface Canton {
-  code: 'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG' | 'JU';
+  code: 'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG' | 'JU' | 'NE';
   /** The canton's own answers, by church, commune number and children. */
   cantonal?(church: [Church, Church?] | undefined, bfs: number, children: number): object;
   /** What the engine should give where it isn't the calculator's figure, in francs. */
@@ -243,6 +243,20 @@ const CANTONS: Canton[] = [
         : {}),
     }),
     expected: (c) => (MIXED.has(c.household) ? { church: 0 } : {}),
+  },
+  {
+    code: 'NE',
+    cantonal: (_, __, children) => ({
+      children: Array.from({ length: children }, () => ({ band: 'under14' })),
+    }),
+    // The churches' contribution is voluntary, not a tax: the calculator shows what they ask for
+    // (ne-2026-tariff-afc-feuille-cantonale p. 25).
+    // CHF 123,456 of a couple is taxed at the least rate, 2.5 %: the calculator takes it on the
+    // franc, the law on whole CHF 100 like any income (LCdir art. 40bquater al. 4): CHF 1.74 less.
+    expected: (c) => ({
+      church: 0,
+      ...(c.household === 'married' && c.amount === 123_456 ? { within: 2 } : {}),
+    }),
   },
 ];
 

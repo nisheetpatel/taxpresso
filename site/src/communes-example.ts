@@ -9,12 +9,12 @@ export const townOf = (name: string) => name.split(',')[0]!;
 export const PLACES = {
   salary: 100_000,
   /** The communes of the cantons that work, each once. */
-  count: 1559,
+  count: 1583,
   /** Where the page starts, and how many communes ask less and more than there. */
   you: {
-    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 706, more: 853 },
-    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1371 },
-    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 591, more: 965 },
+    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 706, more: 877 },
+    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1395 },
+    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 591, more: 989 },
   },
   /** Every canton's lowest and highest commune, the lowest first. */
   rows: [
@@ -46,6 +46,11 @@ export const PLACES = {
       canton: 'BL',
       low: { name: 'Pfeffingen', tax: 14404 },
       high: { name: 'Waldenburg', tax: 16789 },
+    },
+    {
+      canton: 'NE',
+      low: { name: 'Milvignes', tax: 17371 },
+      high: { name: 'Les Verrières', tax: 18721 },
     },
   ],
 } as const;

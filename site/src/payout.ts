@@ -2,7 +2,7 @@
 // one year or over several, in every commune of the cantons that work, worked out in the browser by the
 // app's own engine (site/calc). The rules rest on the laws named in PAYOUT_LINKS.
 import { chf, grouped } from '../calc/francs.ts';
-import { CANTONS, HOW_MANY } from './cantons.ts';
+import { CANTONS, HOW_MANY, HOW_MANY_MISSING as MISSING } from './cantons.ts';
 import type { Lang } from './content.ts';
 import { PAYOUT } from './payout-example.ts';
 
@@ -135,7 +135,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Where is it taxed least?',
-        `On ${AMOUNT} in one year, single, of these ${COUNT} communes: ${low.name} (${low.canton}), with ${LEAST}. Most: ${high.name} (${high.canton}), with ${MOST}. The other fourteen cantons aren’t here yet.`,
+        `On ${AMOUNT} in one year, single, of these ${COUNT} communes: ${low.name} (${low.canton}), with ${LEAST}. Most: ${high.name} (${high.canton}), with ${MOST}. The other ${MISSING.en} cantons aren’t here yet.`,
       ],
       [
         'We’re married. Does it count together?',
@@ -211,7 +211,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         `Où l’impôt est-il le plus bas${NB}?`,
-        `Sur ${AMOUNT} en une année, pour une personne seule, dans ces ${COUNT} communes${NB}: ${low.name} (${low.canton}), avec ${LEAST}. Le plus haut${NB}: ${high.name} (${high.canton}), avec ${MOST}. Les quatorze autres cantons ne sont pas encore là.`,
+        `Sur ${AMOUNT} en une année, pour une personne seule, dans ces ${COUNT} communes${NB}: ${low.name} (${low.canton}), avec ${LEAST}. Le plus haut${NB}: ${high.name} (${high.canton}), avec ${MOST}. Les ${MISSING.fr} autres cantons ne sont pas encore là.`,
       ],
       [
         `Nous sommes mariés. Est-ce compté ensemble${NB}?`,
@@ -288,7 +288,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Wo ist die Steuer am tiefsten?',
-        `Auf ${AMOUNT} in einem Jahr, allein, in diesen ${COUNT} Gemeinden: ${low.name} (${low.canton}) mit ${LEAST}. Am höchsten: ${high.name} (${high.canton}) mit ${MOST}. Die anderen vierzehn Kantone fehlen hier noch.`,
+        `Auf ${AMOUNT} in einem Jahr, allein, in diesen ${COUNT} Gemeinden: ${low.name} (${low.canton}) mit ${LEAST}. Am höchsten: ${high.name} (${high.canton}) mit ${MOST}. Die anderen ${MISSING.de} Kantone fehlen hier noch.`,
       ],
       [
         'Wir sind verheiratet. Zählt es zusammen?',
@@ -365,7 +365,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Dove l’imposta è più bassa?',
-        `Su ${AMOUNT} in un anno, per una persona sola, in questi ${COUNT} comuni: ${low.name} (${low.canton}), con ${LEAST}. La più alta: ${high.name} (${high.canton}), con ${MOST}. Gli altri quattordici cantoni non ci sono ancora.`,
+        `Su ${AMOUNT} in un anno, per una persona sola, in questi ${COUNT} comuni: ${low.name} (${low.canton}), con ${LEAST}. La più alta: ${high.name} (${high.canton}), con ${MOST}. Gli altri ${MISSING.it} cantoni non ci sono ancora.`,
       ],
       [
         'Siamo sposati. Si conta insieme?',
@@ -441,7 +441,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         '¿Dónde se paga menos?',
-        `Por ${AMOUNT} en un año, una persona sola, en estos ${COUNT} municipios: ${low.name} (${low.canton}), con ${LEAST}. Donde más: ${high.name} (${high.canton}), con ${MOST}. Los otros catorce cantones aún no están.`,
+        `Por ${AMOUNT} en un año, una persona sola, en estos ${COUNT} municipios: ${low.name} (${low.canton}), con ${LEAST}. Donde más: ${high.name} (${high.canton}), con ${MOST}. Los otros ${MISSING.es} cantones aún no están.`,
       ],
       [
         'Estamos casados. ¿Se cuenta junto?',
@@ -517,7 +517,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Onde se paga menos?',
-        `Por ${AMOUNT} num ano, uma pessoa sozinha, nestas ${COUNT} comunas: ${low.name} (${low.canton}), com ${LEAST}. Onde mais: ${high.name} (${high.canton}), com ${MOST}. Os outros catorze cantões ainda não estão aqui.`,
+        `Por ${AMOUNT} num ano, uma pessoa sozinha, nestas ${COUNT} comunas: ${low.name} (${low.canton}), com ${LEAST}. Onde mais: ${high.name} (${high.canton}), com ${MOST}. Os outros ${MISSING.pt} cantões ainda não estão aqui.`,
       ],
       [
         'Somos casados. Conta em conjunto?',

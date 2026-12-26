@@ -47,7 +47,7 @@ const EXPECTED = [
 ];
 
 /** The other cantons (2026): A0 to A6, B0 to B6, C0 to C6, H1 to H6. */
-const CANTONS = ['ag', 'be', 'bl', 'bs', 'fr', 'ju', 'lu', 'sg', 'ti', 'vd', 'zg', 'zh'];
+const CANTONS = ['ag', 'be', 'bl', 'bs', 'fr', 'ju', 'lu', 'ne', 'sg', 'ti', 'vd', 'zg', 'zh'];
 const CANTON_YEAR = 2026;
 const CANTON_CODES = [
   ...['A', 'B', 'C'].flatMap((t) => [0, 1, 2, 3, 4, 5, 6].map((n) => `${t}${n}`)),

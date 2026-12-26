@@ -7,6 +7,7 @@ import { BS } from './bs.js';
 import { FR } from './fr.js';
 import { JU } from './ju.js';
 import { LU } from './lu.js';
+import { NE } from './ne.js';
 import { SG } from './sg.js';
 import { TI } from './ti.js';
 import { VD } from './vd.js';
@@ -21,6 +22,7 @@ export const SOURCE_TAX_LAWS: Record<SourceTaxCanton, SourceTaxLaw> = {
   FR,
   JU,
   LU,
+  NE,
   SG,
   TI,
   VD,

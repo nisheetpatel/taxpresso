@@ -223,7 +223,7 @@ const EARNING_COSTS = new Set(['2.110', '2.120', '2.130', '2.140', '4.130', '4.1
 
 /** The base of the medical costs and the donations: the federal 4.910. */
 const BASE_NAME = t(
-  'of the net income for the federal tax (code 4.910)',
+  'the net income for the federal tax (code 4.910)',
   'du revenu net pour l’impôt fédéral (code 4.910)',
   'des Nettoeinkommens für die Bundessteuer (Code 4.910)',
   'del reddito netto per l’imposta federale (codice 4.910)',

@@ -34,10 +34,11 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   LU: 'Fristerstreckung',
   TI: 'proroga',
   JU: 'prolongation de délai',
+  NE: 'prolongation de délai',
 };
 
 /** The French word is a noun to ask for: "demandez une prolongation". */
-const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU']);
+const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU', 'NE']);
 
 /** What a canton gives by itself, from the document that gives its day. */
 const GIVEN: Partial<Record<SupportedCanton, Four>> = {

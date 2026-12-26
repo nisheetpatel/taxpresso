@@ -36,6 +36,7 @@ import {
 } from '../src/content.ts';
 import { FILM_SECONDS, filmCss, SCENES, screenPath, SCREENS_DIR, STEP_IDS } from '../src/film.ts';
 import { FILM_COPY } from '../src/film-copy.ts';
+import { ASK_EXAMPLE } from '../src/ask-example.ts';
 import { CANTON_MAP } from '../src/posters.ts';
 import { POSTERS_COPY } from '../src/posters-copy.ts';
 import { GENEVA_IDS, geneva, genevaPath } from '../src/geneva.ts';
@@ -451,8 +452,11 @@ describe('cantons', () => {
       ),
     );
     for (const lang of langs) expect(HOW_MANY[lang]).toBe(inWords(lang, CANTONS.length));
+    // The repository's front page too.
+    const readme = await readFile(path.join(here, '..', '..', 'README.md'), 'utf8');
+    expect(readme).toContain(`in ${HOW_MANY.en} cantons.`);
     // A number followed by "cantons" in a text of the site: the next canton would make it untrue.
-    const numbers = langs.flatMap((l) => Array.from({ length: 25 }, (_, i) => inWords(l, i + 2)));
+    const numbers = langs.flatMap((l) => Array.from({ length: 24 }, (_, i) => inWords(l, i + 3)));
     const byHand = new RegExp(
       `(?<![\\p{L}])(?:${numbers.join('|')}|[12][0-9]) (?:\\p{L}+ )?(?:cantons|cantones|cantões|cantoni|Kantonen?)(?![\\p{L}])`,
       'iu',
@@ -1087,11 +1091,11 @@ describe('site: the pillar 3a page', () => {
     }
   });
 
-  it('shows an answer without its script, in the cup and for the twelve cantons', () => {
+  it('shows an answer without its script, in the cup and for every canton', () => {
     for (const { lang } of LANGS) {
       const html = renderThreeA(lang);
       expect(html, lang).toContain('<strong id="c-saving">CHF\u00a02\u2019195</strong>');
-      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('<tr data-canton='), lang).toHaveLength(CANTONS.length + 1);
       expect(html.split('class="is-you"'), lang).toHaveLength(2);
     }
   });
@@ -1209,7 +1213,7 @@ describe('site: the couples page', () => {
     for (const { lang } of LANGS) {
       const html = renderMarried(lang);
       expect(html, lang).toContain('<strong id="m-amount">CHF\u00a01\u2019087</strong>');
-      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('<tr data-canton='), lang).toHaveLength(CANTONS.length + 1);
       for (const href of Object.values(COUPLE_LINKS(lang)))
         expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
       expect(html, lang).toContain(`<p class="t-ours">${MARRIED[lang].opinion}</p>`);
@@ -1257,7 +1261,7 @@ describe('site: the communes page', () => {
       const html = renderCommunes(lang);
       const start = startsIn(lang);
       expect(html, lang).toContain(`value="${start.name} (${start.canton})"`);
-      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('<tr data-canton='), lang).toHaveLength(CANTONS.length + 1);
       expect(html, lang).toContain('Baar');
       expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
       for (const href of Object.values(PLACE_LINKS(lang)))
@@ -1298,8 +1302,9 @@ describe('site: the page for people taxed at source', () => {
     for (const { lang } of LANGS) {
       const html = renderAsk(lang);
       expect(html, lang).toContain('<strong id="a-amount">CHF\u00a0661</strong>');
-      expect(html.split('<tr data-canton='), lang).toHaveLength(12);
-      // No table, no answer: Ticino can't be chosen.
+      expect(html.split('<tr data-canton='), lang).toHaveLength(ASK_EXAMPLE.rows.length + 1);
+      // No table to compare with: Ticino and Jura can't be chosen.
+      expect(html, lang).not.toContain('<option value="JU"');
       expect(html, lang).not.toContain('<option value="TI"');
       expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
       for (const href of Object.values(ASK_LINKS(lang)))
@@ -1345,7 +1350,7 @@ describe('site: the payout page', () => {
     for (const { lang } of LANGS) {
       const html = renderPayout(lang);
       expect(html, lang).toContain('<strong id="y-amount">CHF\u00a037’051</strong>');
-      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html.split('<tr data-canton='), lang).toHaveLength(CANTONS.length + 1);
       expect(html.split('name="y-years"'), lang).toHaveLength(6);
       expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
       for (const href of Object.values(PAYOUT_LINKS(lang)))

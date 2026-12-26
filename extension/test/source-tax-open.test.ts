@@ -67,7 +67,7 @@ const HOME_VALUES: [string, unknown][] = [
 ];
 
 describe('someone taxed at source who owns their home', () => {
-  it.each(['BE', 'BS', 'AG', 'BL', 'ZH', 'LU', 'VD'] as const)(
+  it.each(['BE', 'BS', 'AG', 'BL', 'ZH', 'LU', 'VD', 'NE'] as const)(
     '%s: the rental value makes it compulsory, whatever they answered, and the tax is computed',
     async (canton) => {
       await household(canton, HOME, [salary(84_000), ...NO, ...HOME_VALUES], async (t) => {
@@ -220,6 +220,7 @@ describe('how the pay came', () => {
     ['VD', 521_220],
     ['BS', 504_000],
     ['FR', 562_800],
+    ['NE', 598_080], // 14.24 % of 7,000 (A0N, the federal file of the canton's tariffs), six times
     ['BL', 482_160],
     ['LU', 431_760],
     ['AG', 382_200],

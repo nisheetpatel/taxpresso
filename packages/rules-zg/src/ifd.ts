@@ -492,7 +492,7 @@ export function federalTotals(items: readonly Item[]) {
 
 /** The base of the illness costs and donations shares: 287 of the Bund column. */
 const LINE_287 = t(
-  'of the subtotal 287 (Bund)',
+  'the subtotal 287 (Bund)',
   'du sous-total 287 (Bund)',
   'des Zwischentotals 287 (Bund)',
   'del totale parziale 287 (Bund)',

@@ -92,6 +92,26 @@ describe('the rental value and its upkeep', () => {
     expect(f.assumptions).toEqual([HOME_NOTE.choice]);
   });
 
+  it('cuts the canton’s flat rate to its maximum, and says so only when it cuts (Neuchâtel)', () => {
+    // 20 % of 20,000 = 4,000, at most 3,000 for a building over ten years old; the federal flat
+    // rate has no maximum. Costs of 3,500 are then more than the canton's flat rate.
+    const law: OwnHomeLaw = {
+      ...LAW,
+      flat: { ...LAW.flat, value: { ...LAW.flat.value, max: { young: 2_000_00, old: 3_000_00 } } },
+    };
+    const f = ownHome(law, HOME, 2026, 1);
+    expect(f.icc.upkeep?.amount).toBe(-3_000_00);
+    expect(f.icc.upkeep?.how.en).toContain('at most CHF 3’000.00');
+    expect(f.ifd.upkeep?.amount).toBe(-4_000_00);
+    const costs = ownHome(law, { ...HOME, upkeep: fr(3_500) }, 2026, 1);
+    expect([costs.icc.upkeep?.amount, costs.icc.used]).toEqual([-3_500_00, 'actual']);
+    expect([costs.ifd.upkeep?.amount, costs.ifd.used]).toEqual([-4_000_00, 'flat']);
+    // A young building: 10 % = 2,000, within its maximum, so nothing is said of it.
+    const young = ownHome(law, { ...HOME, built: 2020 }, 2026, 1);
+    expect(young.icc.upkeep?.amount).toBe(-2_000_00);
+    expect(young.icc.upkeep?.how.en).not.toContain('at most CHF');
+  });
+
   it('takes the canton’s federal rental value where it gives one', () => {
     const law = { ...LAW, federalValue: true };
     const f = ownHome(law, { ...HOME, rentalValueFederal: fr(24_000) }, 2026, 1);

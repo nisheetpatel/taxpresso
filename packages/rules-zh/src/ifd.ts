@@ -450,7 +450,7 @@ function federalTotals(items: readonly Item[]) {
 
 /** The base of the medical costs and donations shares: line 310 of the Bundessteuer column. */
 const LINE_310 = t(
-  'of the net income (line 310)',
+  'the net income (line 310)',
   'du revenu net (ligne 310)',
   'des Nettoeinkommens (Zeile 310)',
   'del reddito netto (riga 310)',

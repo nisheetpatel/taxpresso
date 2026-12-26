@@ -95,10 +95,10 @@ const said = (a: unknown): string =>
 const outsideGeneva = (p: Person) => p.canton !== 'GE';
 
 describe('the catalogue', () => {
-  it('has made-up people in all twelve cantons, and outside them', () => {
+  it('has made-up people in all thirteen cantons, and outside them', () => {
     expect(new Set(PEOPLE.map((p) => p.id)).size).toBe(PEOPLE.length);
     expect(PEOPLE.length).toBeGreaterThanOrEqual(60);
-    expect(new Set(PEOPLE.map((p) => p.canton)).size).toBe(13);
+    expect(new Set(PEOPLE.map((p) => p.canton)).size).toBe(14);
   });
 });
 

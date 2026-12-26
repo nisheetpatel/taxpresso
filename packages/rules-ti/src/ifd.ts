@@ -738,7 +738,7 @@ export function federalReturn(
   // Illness costs (22.1): above 5 % of 21 with the federal amounts (Modulo 6: "Franchigia fiscale:
   // 5% del reddito netto intermedio II").
   const LINE_21 = t(
-    'of the net income II (21, federal tax)',
+    'the net income II (21, federal tax)',
     'du revenu net II (reddito netto intermedio II, 21, impôt fédéral)',
     'des Nettoeinkommens II (21, Bundessteuer)',
     'del reddito netto II (21, imposta federale)',
@@ -761,7 +761,7 @@ export function federalReturn(
   // Donations (24): at most 20 % of 23 with the federal amounts (Modulo 5, Avvertenza: "sia per
   // l’imposta cantonale che federale diretta ... 20% del reddito netto intermedio III").
   const LINE_23 = t(
-    'of the net income III (23, federal tax)',
+    'the net income III (23, federal tax)',
     'du revenu net III (reddito netto intermedio III, 23, impôt fédéral)',
     'des Nettoeinkommens III (23, Bundessteuer)',
     'del reddito netto III (23, imposta federale)',

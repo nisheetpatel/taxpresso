@@ -83,7 +83,7 @@ const { asked, askedEverywhere, difference } = await import(
 );
 const pay = { canton: 'GE', salaries: [90_000] };
 await write('ask', [
-  [/\bneed: \d+,\n  \/\*\*/, `need: ${asked(pay).need},\n  /**`],
+  [/\bneed: \d+,\n {2}\/\*\*/, `need: ${asked(pay).need},\n  /**`],
   [/after: -?\d+/, `after: ${difference(pay, 7258)}`],
   [ROWS, list(askedEverywhere(pay).map((r) => `{ canton: '${r.canton}', need: ${r.need} },`))],
 ]);

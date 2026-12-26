@@ -17,6 +17,7 @@ function own(c: CantonEntry, kids: number): Pick<HouseholdInput, 'cantonal'> {
       children: each({ age: 'child', under14: true }),
       workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },
     },
+    NE: { children: each({ band: 'under4' }) },
     BS: {
       childrenMinor: each(true),
       workRate: kids ? { p1: 100, p2: 60 } : { p1: 100 },

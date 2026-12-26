@@ -2963,6 +2963,54 @@
       "notes": "RSN 631.0, act of 21 March 2000, consolidated as of 1 January 2026. Only part of the text was readable; the source-tax and rectification articles were not in the excerpt reviewed."
     },
     {
+      "id": "ne-na-law-reglement-is",
+      "canton": "NE",
+      "doc_type": "law",
+      "title": "Règlement concernant l'imposition à la source (RSN 631.31)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/262848/fr",
+      "format": "pdf",
+      "publisher": "État de Neuchâtel (Recueil systématique de la législation neuchâteloise, copy served by LexFind, the law portal of the cantons)",
+      "published": "2024-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Which source-tax tariffs the canton uses, when a return is compulsory (art. 6) and how to ask for one (art. 7).",
+      "notes": "Version in force since 1 January 2024, 7 pages."
+    },
+    {
+      "id": "ne-na-law-relcdir",
+      "canton": "NE",
+      "doc_type": "law",
+      "title": "Règlement général d'application de la loi sur les contributions directes (RELCdir, RSN 631.01)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/254368/fr",
+      "format": "pdf",
+      "publisher": "État de Neuchâtel (Recueil systématique de la législation neuchâteloise, copy served by LexFind, the law portal of the cantons)",
+      "published": "2025-05-27",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Travel, meals and other work costs (art. 25 to 32), the rental value and the upkeep of a home (art. 12 to 19), shared custody (art. 4), what a reminder and an extension cost (art. 37 and 38).",
+      "notes": "Version in force since 27 May 2025, 19 pages. Original address https://rsn.ne.ch/DATA/program/books/rsne/pdf/631.01.pdf, not reachable on 26 December 2026."
+    },
+    {
+      "id": "ne-2026-source-tariff-ascii",
+      "canton": "NE",
+      "doc_type": "source_tax",
+      "title": "Barèmes de l'impôt à la source 2026 du canton de Neuchâtel, fichier pour programmes de salaires (tar26ne)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model (ne-na-law-reglement-is art. 3)."
+    },
+    {
       "id": "ne-na-source-tou-form",
       "canton": "NE",
       "doc_type": "source_tax",
@@ -2993,6 +3041,22 @@
       "priority": "core",
       "why_needed": "Official TOU rules: who may request it, deadline (31 March of the following year), irrevocability, compulsory cases.",
       "notes": "Gives no rectification rules or deadline. Compulsory TOU applies automatically the following year."
+    },
+    {
+      "id": "ne-2026-tariff-afc-feuille-cantonale",
+      "canton": "NE",
+      "doc_type": "tariff",
+      "title": "Feuille cantonale Neuchâtel, état en février 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.estv2.admin.ch/stp/kb/ne-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC)",
+      "published": "2026-02-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The federal administration's own sheet on the canton: deductions, scales, lump sums, and that the church contribution is voluntary (p. 25).",
+      "notes": "26 pages. p. 11 gives the childcare reference prices, p. 13 the income scale, p. 17 lump sums."
     },
     {
       "id": "ne-2025-tariff-fortune-pp",
@@ -3039,8 +3103,24 @@
       "published": null,
       "verified_on": "2026-10-13",
       "priority": "core",
-      "why_needed": "Index of the current cantonal income and wealth tables and federal IFD tables; check here for 2026 updates.",
-      "notes": "Links income tables for 2024 to 2026 and wealth tables from 2021, plus IFD tables per year. No source-tax tariff and no commune-by-commune coefficient table linked."
+      "why_needed": "Index of the current cantonal income and wealth tables and federal IFD tables; check here for 2026 updates. The 2026 coefficient of every commune.",
+      "notes": "Lists the coefficient of the canton and of every commune for 2021 to 2026, under the years. Links income tables for 2024 to 2026 and wealth tables from 2021, plus IFD tables per year. No source-tax tariff."
+    },
+    {
+      "id": "ne-2026-tariff-afc-taux-coefficients",
+      "canton": "NE",
+      "doc_type": "communal_rates",
+      "title": "Taux et coefficients d'impôts, état de la législation au 1er janvier 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf",
+      "format": "pdf",
+      "publisher": "Administration fédérale des contributions (AFC)",
+      "published": "2026-01-01",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Cross-check of the 2026 multipliers of the canton (124 %) and of the capital (65 %).",
+      "notes": "19 pages, chapter 3.4.1. Capitals only."
     },
     {
       "id": "ne-2026-deductions-is-overview",
@@ -3073,6 +3153,22 @@
       "priority": "useful",
       "why_needed": "Only for an intermediate return on departure abroad or death, not the ordinary return.",
       "notes": "Cover marks Impôt fédéral direct 2026, edition SCCOI759V16. Cannot be made in Clic&Tax or sent through the Guichet unique; signed paper only."
+    },
+    {
+      "id": "ne-na-law-perception",
+      "canton": "NE",
+      "doc_type": "law",
+      "title": "Règlement concernant la perception de l'impôt cantonal direct, de l'impôt communal direct et de leurs contributions annexes (RSN 631.03)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/254393/fr",
+      "format": "pdf",
+      "publisher": "État de Neuchâtel (Recueil systématique de la législation neuchâteloise, copy served by LexFind, the law portal of the cantons)",
+      "published": "2025-05-27",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "When the tax falls due and how it is asked for: 31 March of the next year, ten instalments.",
+      "notes": "Version in force since 27 May 2025, 6 pages. Nothing under 20 francs is collected (art. 3)."
     },
     {
       "id": "ne-na-other-documents-liens-utiles",

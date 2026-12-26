@@ -21,7 +21,7 @@ The other cantons have a file a year each too (`zh-2026.json`, `be-2026.json`, .
 number, and 174 cases in its capital (four households, a range of incomes and of wealth, the three
 churches). Each canton's engine is compared with its file in `packages/rules-<canton>/test`.
 
-`capital-<canton>-2026.json`, for the eleven cantons other than Geneva: what the calculator's
+`capital-<canton>-2026.json`, for every canton other than Geneva: what the calculator's
 "capital benefits from pension provision" answers on a lump sum from the 2nd pillar or pillar 3a, in
 three communes of each canton: 23 amounts from CHF 3,000 to CHF 5,000,000 for a person alone and for
 a married couple, and a few of them for a parent alone and for the churches. In Ticino, whose rate

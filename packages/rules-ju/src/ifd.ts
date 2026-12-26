@@ -247,7 +247,7 @@ const EARNING_COSTS = new Set(['500', '515', '520']);
 
 /** The base of the medical costs and the donations: the federal 560. */
 const BASE_NAME = t(
-  'of the net income for the federal tax (code 560)',
+  'the net income for the federal tax (code 560)',
   'du revenu net pour l’impôt fédéral (code 560)',
   'des Nettoeinkommens für die Bundessteuer (Code 560)',
   'del reddito netto per l’imposta federale (codice 560)',

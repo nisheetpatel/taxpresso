@@ -119,6 +119,8 @@ export function ownAnswers(canton: SupportedCanton, ask: Ask, slug: string): obj
       return { childBands: each('under14'), ...(parent ? { mainUpkeep: true } : {}) };
     case 'BL':
       return { childrenOwnIncome: each(false), ...(parent ? { mainUpkeep: true } : {}) };
+    case 'NE':
+      return { children: each({ band: 'under14' }) };
     case 'JU':
       return {
         workRate: both(100),

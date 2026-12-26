@@ -13,6 +13,7 @@ import {
   pairEverywhere,
   taxIn,
 } from '../calc/engine.ts';
+import { CANTONS } from '../src/cantons.ts';
 import { PLACES, townOf } from '../src/communes-example.ts';
 import { COUPLE } from '../src/married-example.ts';
 import { PAYOUT } from '../src/payout-example.ts';
@@ -20,8 +21,8 @@ import { bundle } from '../calc/build.mjs';
 import { GLASS, levels } from '../src/posters.ts';
 
 describe('the pillar 3a page: sums', () => {
-  it('offers the twelve cantons, each with its main town among its communes', () => {
-    expect(CODES).toHaveLength(12);
+  it('offers every canton that works, each with its main town among its communes', () => {
+    expect(CODES).toHaveLength(CANTONS.length);
     for (const c of CODES)
       expect(
         communes(c).map((x) => x.slug),
@@ -58,7 +59,7 @@ describe('the pillar 3a page: sums', () => {
 
   it('compares the cantons, least tax first, and keeps the chosen commune', () => {
     const rows = everywhere({ canton: 'ZG', salaries: [100_000], children: 0 });
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(CODES.length);
     expect(rows.map((r) => r.tax)).toEqual(rows.map((r) => r.tax).toSorted((a, b) => a - b));
     expect(rows[0]!.canton).toBe('ZG');
   });
@@ -68,7 +69,7 @@ describe('the pillar 3a page: sums', () => {
     expect(answer({ canton: 'AG', salaries: [35_000], children: 0 })).toBeUndefined();
     const rows = everywhere({ canton: 'GE', salaries: [500_000], children: 0 });
     expect(rows.map((r) => r.canton)).not.toContain('VD');
-    expect(rows).toHaveLength(11);
+    expect(rows).toHaveLength(CODES.length - 1);
   });
 
   it('never asks more tax for less salary, nor saves more than is paid in', () => {
@@ -158,7 +159,7 @@ describe('the couples page: sums', () => {
   });
 });
 
-describe('every commune of the twelve cantons', () => {
+describe('every commune of the cantons that work', () => {
   it('gives the figures the communes page starts from', () => {
     const all = CODES.flatMap((canton) =>
       communes(canton).map((c) => ({ canton, name: c.name, tax: taxIn(canton, c.slug, 100_000)! })),
@@ -247,9 +248,9 @@ describe('the payout page: sums', () => {
 describe('what the browser loads', () => {
   // What a phone loads for one page, before compression.
   const most = {
-    'engine.ts': 1_900_000,
-    'payout-engine.ts': 2_000_000,
-    'ask-engine.ts': 2_800_000,
+    'engine.ts': 1_450_000,
+    'payout-engine.ts': 1_500_000,
+    'ask-engine.ts': 2_550_000,
   };
   const load = async (entry: keyof typeof most) => {
     const code = await bundle(entry);

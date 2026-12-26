@@ -7083,5 +7083,65 @@
     "content_type": "application/zip",
     "retrieved_at": "2026-12-26T13:46:51.675Z",
     "status": "ok"
+  },
+  "ne-na-law-reglement-is": {
+    "url": "https://www.lexfind.ch/tolv/262848/fr",
+    "final_url": "https://www.lexfind.ch/tolv/262848/fr",
+    "file": "ne/files/ne-na-law-reglement-is.pdf",
+    "bytes": 183520,
+    "sha256": "476890524d52fa8135314dc0aaa4a383c40daa6c2694cd9c72773fb222d47ce4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.279Z",
+    "status": "ok"
+  },
+  "ne-na-law-relcdir": {
+    "url": "https://www.lexfind.ch/tolv/254368/fr",
+    "final_url": "https://www.lexfind.ch/tolv/254368/fr",
+    "file": "ne/files/ne-na-law-relcdir.pdf",
+    "bytes": 398827,
+    "sha256": "3d525514f62bd3e19bfb043eaca95502f3a685bc1943f5d2cfb78fbcd9827205",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.315Z",
+    "status": "ok"
+  },
+  "ne-2026-tariff-afc-feuille-cantonale": {
+    "url": "https://www.estv2.admin.ch/stp/kb/ne-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/kb/ne-fr.pdf",
+    "file": "ne/files/ne-2026-tariff-afc-feuille-cantonale.pdf",
+    "bytes": 364720,
+    "sha256": "51a84d30ed63ce080351ace045c16fec5cb3a2e02b579a0c7e3cf5e08c9106d2",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.397Z",
+    "status": "ok"
+  },
+  "ne-na-law-perception": {
+    "url": "https://www.lexfind.ch/tolv/254393/fr",
+    "final_url": "https://www.lexfind.ch/tolv/254393/fr",
+    "file": "ne/files/ne-na-law-perception.pdf",
+    "bytes": 187361,
+    "sha256": "ed6000acc628fb52b6d3968793085926d5f82c7e78451d78ac28d2fa124e70a8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.588Z",
+    "status": "ok"
+  },
+  "ne-2026-tariff-afc-taux-coefficients": {
+    "url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf",
+    "file": "ne/files/ne-2026-tariff-afc-taux-coefficients.pdf",
+    "bytes": 859020,
+    "sha256": "d02c5544c38a6d92ecd6fa3f1d587b582fe67a4009057fa9ef190ddf73b52d8f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:24.348Z",
+    "status": "ok"
+  },
+  "ne-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip",
+    "file": "ne/files/ne-2026-source-tariff-ascii.zip",
+    "bytes": 448264,
+    "sha256": "12f04fe2e2f8a58bfb3282df52a48f8db2c1cf73184f51c11105991ce2cd07fe",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T13:39:31.698Z",
+    "status": "ok"
   }
 }

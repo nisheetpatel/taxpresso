@@ -20,9 +20,10 @@ describe('the language of the official words', () => {
         'SG',
         'AG',
         'JU',
+        'NE',
         undefined,
       ].filter((c) => formLang(c) === l);
-    expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'JU', undefined]);
+    expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'JU', 'NE', undefined]);
     expect(by('it')).toEqual(['TI']);
     expect(by('de')).toEqual(['ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG']);
   });
@@ -32,6 +33,7 @@ describe('the language of the official words', () => {
     expect(documentLang('ch-na-law-lifd')).toBe('fr');
     expect(documentLang('zh-2025-guide-wegleitung')).toBe('de');
     expect(documentLang('be-2025-guide-instructions-fr')).toBe('fr');
+    expect(documentLang('ne-2025-guide-instructions-generales-pp')).toBe('fr');
     expect(documentLang('ti-2025-guide-istruzioni-pf-pdf')).toBe('it');
   });
 });
