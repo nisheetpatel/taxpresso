@@ -1036,7 +1036,9 @@ describe('site: the pillar 3a page', () => {
   it('is one click from the home page, the 3a guide and every footer, and has a short address', async () => {
     for (const { lang, path: p } of LANGS) {
       const link = `href="${threeAPath(p)}"`;
-      expect(render(lang).split(link), lang).toHaveLength(3);
+      // The strip, the cantons and the footer.
+      expect(render(lang).split(link), lang).toHaveLength(4);
+      expect(render(lang), lang).toContain(`data-after="${THREE_A[lang].stripAfter}"`);
       expect(renderGuide(lang, 'pillar-3a').split(link), lang).toHaveLength(3);
       expect(renderStart(lang).split(link), lang).toHaveLength(2);
     }
@@ -1154,7 +1156,8 @@ describe('site: the couples page', () => {
 
   it('is in every footer and has a short address', async () => {
     for (const { lang, path: p } of LANGS)
-      expect(render(lang), lang).toContain(`href="${marriedPath(p)}"`);
+      // The cantons and the footer.
+      expect(render(lang).split(`href="${marriedPath(p)}"`), lang).toHaveLength(3);
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { redirects: { source: string; destination: string }[] };

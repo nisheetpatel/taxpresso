@@ -383,7 +383,7 @@ ${words}
 ${header(lang, undefined, false)}
 
 <main id="main" class="posters">
-<a class="p-strip" href="${threeAPath(here.path)}">${esc(THREE_A[lang].strip)}</a>
+<a class="p-strip" href="${threeAPath(here.path)}" data-after="${esc(THREE_A[lang].stripAfter)}">${esc(THREE_A[lang].strip)}</a>
 <section class="p-hero">
 <h1>${esc(t.tagline)}</h1>
 <div class="p-go">
@@ -418,6 +418,7 @@ ${UNPLUGGED}
 <li>${cantonCup(true)}${esc(p.legend[0])}</li>
 <li>${cantonCup(false)}${esc(p.legend[1])}</li>
 </ul>
+<p class="p-try"><a class="p-more" href="${threeAPath(here.path)}">${esc(THREE_A[lang].title)}</a><a class="p-more" href="${marriedPath(here.path)}">${esc(MARRIED[lang].title)}</a></p>
 </div>
 <ul class="p-map">
 ${map}
