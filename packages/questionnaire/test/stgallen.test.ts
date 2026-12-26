@@ -98,6 +98,8 @@ describe('St. Gallen questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
+      'arrival_date',
+      'departure_date',
       'church',
       'church_area',
       'income_sources',
@@ -132,10 +134,7 @@ describe('St. Gallen questionnaire 2026', () => {
       'church_area',
     ]);
     // Every shared question and document is taken (in the return's order, not the shared file's).
-    expect(ids.filter((id) => shared.has(id)).sort()).toEqual(
-      // The day of an arrival or a departure: asked where the canton's rules compute part of a year.
-      [...shared].filter((id) => id !== 'arrival_date' && id !== 'departure_date').sort(),
-    );
+    expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
     expect(file.requirements.map((r) => r.id)).toEqual(
       sharedQuestionnaire2026().requirements.map((r) => r.id),
     );
@@ -469,13 +468,13 @@ describe('St. Gallen questionnaire 2026', () => {
       children: 0,
       commune: 'Wil',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-05-01',
       'church:p1': 'jewish',
       'income_sources:p1': ['salary', 'self_employment'],
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Ein Zuzug aus dem Ausland während des Jahres',
       'Die Steuer der Jüdischen Gemeinde',
       'Die selbständige Erwerbstätigkeit (2.1 und 2.2)',
       'Die Quellensteuer im Kanton St. Gallen und die nachträgliche ordentliche Veranlagung (NOV)',

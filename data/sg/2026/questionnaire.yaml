@@ -447,7 +447,7 @@ questions:
   # Who files in St. Gallen: everyone living in the canton on 31 December (sg-2025-guide-wegleitung
   # p. 5); arriving from another canton, St. Gallen taxes the whole year (p. 11, Zuzug aus einem
   # anderen Kanton); arriving from abroad or leaving for abroad means a return for part of the year
-  # (p. 11, Zuzug aus dem Ausland, Wegzug ins Ausland): not covered by rules-sg. A move within the
+  # (p. 11, Zuzug aus dem Ausland, Wegzug ins Ausland): packages/rules-sg, part-year.ts. A move within the
   # canton: the commune of 31 December (sg-2026-law-steuergesetz Art. 233 Abs. 1, p. 90).
   - id: moved
     key: profile.moved
@@ -510,12 +510,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'L’arrivo dall’estero nel corso dell’anno (Zuzug aus dem Ausland)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -525,13 +525,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato o sto lasciando la Svizzera',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (Wegzug ins Ausland)',
-            fr: 'Un départ de Suisse (Wegzug ins Ausland)',
-            de: 'Ein Wegzug ins Ausland',
-            it: 'La partenza dalla Svizzera (Wegzug ins Ausland)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 1; sg-2026-guide-merkblatt-unterjaehrig p. 2.
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/steuerbuch/art-53-69-stg/066_2.pdf#page=1'
+      label:
+        en: 'St. Gallen tax manual, StB 66 no. 2: tax for part of a year'
+        fr: 'Manuel fiscal de Saint-Gall, StB 66 n° 2 : l’impôt pour une partie de l’année'
+        de: 'Steuerbuch, StB 66 Nr. 2: Bemessung bei unterjähriger Steuerpflicht'
+        it: 'Manuale fiscale di San Gallo, StB 66 n. 2: l’imposta per una parte dell’anno'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2026-uj/Formular_8_NP_2026_UJ.pdf#page=2'
+      label:
+        en: 'St. Gallen leaflet 8 (2026): leaving Switzerland during the year'
+        fr: 'Notice 8 de Saint-Gall (2026) : quitter la Suisse en cours d’année'
+        de: 'Merkblatt 8 (2026): Unterjährige Steuerpflicht zufolge Wegzugs ins Ausland'
+        it: 'Promemoria 8 di San Gallo (2026): lasciare la Svizzera nel corso dell’anno'
 
   # Church tax (Kirchensteuer): members pay it to their Kirchgemeinde or the Jewish community
   # (sg-na-law-steuerverordnung Art. 1 Abs. 1, p. 1; sg-2026-law-steuergesetz Art. 3, p. 2); in a

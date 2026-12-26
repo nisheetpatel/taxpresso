@@ -9,7 +9,7 @@ import {
   answered,
   chf,
   donationDeduction,
-  ifdParamsFor,
+  ifdParamsOf,
   medicalDeduction,
   mealsDeduction,
   pillar3a as federalPillar3a,
@@ -17,6 +17,7 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, SgInputError, subtotals } from './assess.js';
 import { areaByName, churchRate, type Confession, type SgCommune } from './communes.js';
@@ -61,6 +62,7 @@ import type {
   SgTaxResult,
   Text,
 } from './types.js';
+import { sgPeriodParams } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = '\u00a0';
@@ -687,8 +689,12 @@ function churchOf(
   return shares;
 }
 
-export function computeReturn(input: SgEngineInput): SgTaxResult {
-  const P = sgParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResult>): SgTaxResult {
+  const P = run ? sgPeriodParams(sgParamsFor(input.taxYear), run.py) : sgParamsFor(input.taxYear);
   const A = P.amounts;
   const y: SgTaxYear = P.taxYear;
   const ref = communeRef(y, input.commune); // throws for an unknown commune
@@ -705,11 +711,13 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
   }
   const hh = input.household ?? {};
   if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
-  notes.add(notes.assumptions, NOTE.wholeYear);
-  notes.add(notes.assumptions, NOTE.fullYear);
+  if (!run) {
+    notes.add(notes.assumptions, NOTE.wholeYear);
+    notes.add(notes.assumptions, NOTE.fullYear);
+  }
   notes.add(notes.notCounted, NOTE.fireLevy);
 
-  const kids = withHouseholdChildcare(input, couple, P, notes);
+  const kids = withHouseholdChildcare(input, couple, P, notes, run);
   const fam = familyOf(input, kids, couple, notes);
   const church = churchOf(input, couple, commune, notes);
   const base = { canton: 'SG' as const, taxYear: y, commune: ref, ifd: null };
@@ -825,7 +833,7 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
     const net = Math.max(0, paid - subsidy);
     const noPension = figures.every((f) => !f.pension);
     const ins = tr.p(A.insurance);
-    const cap = insuranceCap(ins, couple, noPension, counted.length);
+    const cap = roundFranc(insuranceCap(ins, couple, noPension, counted.length));
     if (counted.length) tr.src(...fam.sources);
     if (noPension) {
       tr.p(insuranceExtraRule(y));
@@ -1075,15 +1083,16 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
       const tr = new Trace().src(...fam.sources);
       const cd = tr.p(A.child);
       const per = stage === 'preschool' ? cd.preschool : cd.school;
+      const ded = roundFranc(n * per);
       items.push(
         item(
           code,
           'household',
           tr,
-          -n * per,
+          -ded,
           t(
-            `${n} child${n === 1 ? '' : 'ren'} ${stage === 'preschool' ? 'not yet of school age' : 'in school or training'} x ${chf(per)}: ${chf(n * per)}.`,
-            `${n} enfant${n === 1 ? '' : 's'} ${stage === 'preschool' ? 'pas encore en âge scolaire' : 'à l’école ou en formation'} x ${chf(per)}${NB}: ${chf(n * per)}.`,
+            `${n} child${n === 1 ? '' : 'ren'} ${stage === 'preschool' ? 'not yet of school age' : 'in school or training'} x ${chf(per)}: ${chf(ded)}.`,
+            `${n} enfant${n === 1 ? '' : 's'} ${stage === 'preschool' ? 'pas encore en âge scolaire' : 'à l’école ou en formation'} x ${chf(per)}${NB}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -1204,6 +1213,7 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
     medical,
     incomeItems: items,
     wealthItems,
+    ...(run ? { run } : {}),
   });
 
   // The federal tax the tax office derives from the same return (./ifd.ts): the same income lines,
@@ -1242,6 +1252,7 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
   const federal = federalReturn(
     {
       input,
+      ...(run ? { run } : {}),
       couple,
       incomeItems: items.filter((i) => INCOME.has(i.code)),
       inFull: items.filter((i) => IN_FULL.has(i.code)),
@@ -1313,6 +1324,7 @@ function withHouseholdChildcare(
   couple: boolean,
   P: SgYearParams,
   notes: Notes,
+  run: PartYearRun | undefined,
 ): readonly ChildInput[] {
   const children = input.children ?? [];
   const care = input.household?.childcare;
@@ -1331,7 +1343,10 @@ function withHouseholdChildcare(
     .map((ch, i) => ({ ch, i }))
     .filter(({ ch }) => countsHere(ch) && (ch.livesWithYou ?? true) && ch.under14 !== false);
   const paid = total(new Trace(), [care]);
-  const within = Math.min(P.amounts.childcare.value, ifdParamsFor(P.taxYear).childcareMax.value);
+  const within = Math.min(
+    P.amounts.childcare.value,
+    ifdParamsOf(P.taxYear, run).childcareMax.value,
+  );
   if (eligible.length === 1 || (eligible.length > 1 && paid <= within)) {
     const at = eligible[0]!.i;
     return children.map((ch, i) => (i === at ? { ...ch, childcare: care } : ch));
