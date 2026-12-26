@@ -8,7 +8,7 @@
 // render.ts. Canton names come from cantons.ts, never typed here: Geneva is named only where a
 // sentence is about Geneva (the example receipt, Geneva's PDF check, where Taxpresso is built).
 
-import { CANTONS, cantonNames, listOf } from './cantons.ts';
+import { CANTONS, HOW_MANY, cantonNames, listOf } from './cantons.ts';
 
 const NB = String.fromCharCode(0xa0); // French spacing before : ? ! ; and inside « »
 
@@ -114,9 +114,8 @@ function cantonsAnswer(lang: Lang): string {
 }
 
 const fr = {
-  htmlTitle: `Taxpresso${NB}: vos impôts, le temps d’un espresso`,
-  metaDescription:
-    'Taxpresso prépare votre déclaration d’impôt suisse avec Claude, sur votre ordinateur. Gratuit et open source.',
+  htmlTitle: `Taxpresso${NB}: votre déclaration d’impôt suisse avec Claude ou ChatGPT`,
+  metaDescription: `Répondez à quelques questions dans Claude ou ChatGPT${NB}: Taxpresso calcule votre impôt et prépare votre déclaration d’impôt suisse, sur votre ordinateur, dans ${HOW_MANY.fr} cantons. Gratuit et open source.`,
   skip: 'Aller au contenu',
   navLabel: 'Sections',
   langLabel: 'Langue',
@@ -131,7 +130,7 @@ const fr = {
 
   tagline: 'Vos impôts, le temps d’un espresso.',
   lead: 'Répondez à quelques questions dans Claude ou ChatGPT. Taxpresso s’occupe du reste.',
-  addOn: 'Une extension gratuite pour Claude et ChatGPT.',
+  addOn: 'Une aide gratuite pour votre déclaration d’impôt suisse, dans Claude ou ChatGPT.',
   available: 'Disponible pour les déclarations 2026.',
   getStarted: 'Commencer',
   seeHow: 'Voir comment ça marche',
@@ -262,7 +261,7 @@ const fr = {
     items: [
       [
         `Faut-il Claude${NB}?`,
-        `Il vous faut Claude ou ChatGPT. Taxpresso s’installe dans [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) et fonctionne avec votre propre compte Claude. Il fonctionne aussi dans l’application ChatGPT pour Mac${NB}: [voyez comment](/fr/start/#chatgpt).`,
+        `Il vous faut Claude ou ChatGPT. Taxpresso s’installe dans [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) et fonctionne avec votre propre compte Claude. Il fonctionne aussi dans l’application ChatGPT pour Mac${NB}: [voyez comment](/fr/start/#chatgpt). [Ce qu’une IA sait faire de vos impôts, et ce qu’elle ne sait pas](/fr/guides/chatgpt-claude/).`,
       ],
       [`Quels cantons sont disponibles${NB}?`, cantonsAnswer('fr')],
       [
@@ -294,7 +293,7 @@ const fr = {
   },
 
   start: {
-    htmlTitle: 'Commencer avec Taxpresso',
+    htmlTitle: `Commencer avec Taxpresso${NB}: votre déclaration d’impôt suisse, pas à pas`,
     metaDescription:
       'Installez Taxpresso dans Claude Desktop et préparez votre déclaration d’impôt suisse, pas à pas.',
     title: 'Commencer',
@@ -389,9 +388,8 @@ const fr = {
 export type Copy = typeof fr;
 
 const en: Copy = {
-  htmlTitle: 'Taxpresso: your taxes, done over an espresso',
-  metaDescription:
-    'Taxpresso prepares your Swiss tax return with Claude, on your own computer. Free and open source.',
+  htmlTitle: 'Taxpresso: your Swiss tax return with Claude or ChatGPT',
+  metaDescription: `Answer a few questions in Claude or ChatGPT: Taxpresso works out your tax and prepares your Swiss tax return, on your own computer, in ${HOW_MANY.en} cantons. Free and open source.`,
   skip: 'Skip to content',
   navLabel: 'Sections',
   langLabel: 'Language',
@@ -406,7 +404,7 @@ const en: Copy = {
 
   tagline: 'Your taxes, done over an espresso.',
   lead: 'Answer a few questions in Claude or ChatGPT. Taxpresso does the rest.',
-  addOn: 'A free add-on for Claude and ChatGPT.',
+  addOn: 'Free help with your Swiss tax return, in Claude or ChatGPT.',
   available: 'Available for 2026 tax returns.',
   getStarted: 'Get started',
   seeHow: 'See how it works',
@@ -517,7 +515,7 @@ const en: Copy = {
     items: [
       [
         'Do I need Claude?',
-        'You need Claude or ChatGPT. Taxpresso installs in [Claude Desktop](https://claude.com/download) (Linux, macOS or Windows) and works with your own Claude account. It also runs in the ChatGPT desktop app on a Mac: [see how](/en/start/#chatgpt).',
+        'You need Claude or ChatGPT. Taxpresso installs in [Claude Desktop](https://claude.com/download) (Linux, macOS or Windows) and works with your own Claude account. It also runs in the ChatGPT desktop app on a Mac: [see how](/en/start/#chatgpt). [What an AI can do with your taxes, and what it can’t](/en/guides/chatgpt-claude/).',
       ],
       ['Which cantons work?', cantonsAnswer('en')],
       [
@@ -549,7 +547,7 @@ const en: Copy = {
   },
 
   start: {
-    htmlTitle: 'Get started with Taxpresso',
+    htmlTitle: 'Get started with Taxpresso: your Swiss tax return, step by step',
     metaDescription:
       'Install Taxpresso in Claude Desktop and prepare your Swiss tax return, step by step.',
     title: 'Get started',
@@ -641,9 +639,8 @@ const en: Copy = {
 };
 
 const de: Copy = {
-  htmlTitle: 'Taxpresso: deine Steuern, erledigt bei einem Espresso',
-  metaDescription:
-    'Taxpresso erstellt deine Schweizer Steuererklärung mit Claude, auf deinem eigenen Computer. Kostenlos und Open Source.',
+  htmlTitle: 'Taxpresso: deine Schweizer Steuererklärung mit Claude oder ChatGPT',
+  metaDescription: `Beantworte ein paar Fragen in Claude oder ChatGPT: Taxpresso berechnet deine Steuern und bereitet deine Schweizer Steuererklärung vor, auf deinem Computer, in ${HOW_MANY.de} Kantonen. Kostenlos und Open Source.`,
   skip: 'Zum Inhalt',
   navLabel: 'Abschnitte',
   langLabel: 'Sprache',
@@ -658,7 +655,7 @@ const de: Copy = {
 
   tagline: 'Deine Steuern, erledigt bei einem Espresso.',
   lead: 'Beantworte ein paar Fragen in Claude oder ChatGPT. Taxpresso macht den Rest.',
-  addOn: 'Eine kostenlose Erweiterung für Claude und ChatGPT.',
+  addOn: 'Kostenlose Hilfe für deine Schweizer Steuererklärung, in Claude oder ChatGPT.',
   available: 'Verfügbar für die Steuererklärung 2026.',
   getStarted: 'Loslegen',
   seeHow: 'So funktioniert’s',
@@ -785,7 +782,7 @@ const de: Copy = {
     items: [
       [
         'Brauche ich Claude?',
-        'Du brauchst Claude oder ChatGPT. Taxpresso wird in [Claude Desktop](https://claude.com/download) (Linux, macOS oder Windows) installiert und läuft mit deinem eigenen Claude-Konto. Es läuft auch in der ChatGPT-App für den Mac: [so geht es](/de/start/#chatgpt).',
+        'Du brauchst Claude oder ChatGPT. Taxpresso wird in [Claude Desktop](https://claude.com/download) (Linux, macOS oder Windows) installiert und läuft mit deinem eigenen Claude-Konto. Es läuft auch in der ChatGPT-App für den Mac: [so geht es](/de/start/#chatgpt). [Was eine KI mit deinen Steuern kann, und was nicht](/de/guides/chatgpt-claude/).',
       ],
       ['Welche Kantone funktionieren?', cantonsAnswer('de')],
       [
@@ -817,7 +814,7 @@ const de: Copy = {
   },
 
   start: {
-    htmlTitle: 'Loslegen mit Taxpresso',
+    htmlTitle: 'Loslegen mit Taxpresso: deine Schweizer Steuererklärung, Schritt für Schritt',
     metaDescription:
       'Installiere Taxpresso in Claude Desktop und erstelle deine Schweizer Steuererklärung, Schritt für Schritt.',
     title: 'Loslegen',
@@ -909,9 +906,8 @@ const de: Copy = {
 };
 
 const it: Copy = {
-  htmlTitle: 'Taxpresso: le tue tasse, il tempo di un espresso',
-  metaDescription:
-    'Taxpresso prepara la tua dichiarazione d’imposta svizzera con Claude, sul tuo computer. Gratuito e open source.',
+  htmlTitle: 'Taxpresso: la tua dichiarazione d’imposta svizzera con Claude o ChatGPT',
+  metaDescription: `Rispondi a qualche domanda in Claude o ChatGPT: Taxpresso calcola le tue imposte e prepara la tua dichiarazione d’imposta svizzera, sul tuo computer, in ${HOW_MANY.it} cantoni. Gratuito e open source.`,
   skip: 'Vai al contenuto',
   navLabel: 'Sezioni',
   langLabel: 'Lingua',
@@ -926,7 +922,7 @@ const it: Copy = {
 
   tagline: 'Le tue tasse, il tempo di un espresso.',
   lead: 'Rispondi a qualche domanda in Claude o ChatGPT. Al resto ci pensa Taxpresso.',
-  addOn: 'Un’estensione gratuita per Claude e ChatGPT.',
+  addOn: 'Un aiuto gratuito per la tua dichiarazione d’imposta svizzera, in Claude o ChatGPT.',
   available: 'Disponibile per le dichiarazioni 2026.',
   getStarted: 'Inizia',
   seeHow: 'Scopri come funziona',
@@ -1045,7 +1041,7 @@ const it: Copy = {
     items: [
       [
         'Mi serve Claude?',
-        'Ti serve Claude o ChatGPT. Taxpresso si installa in [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) e funziona con il tuo account Claude. Funziona anche nell’app ChatGPT per Mac: [ecco come](/it/start/#chatgpt).',
+        'Ti serve Claude o ChatGPT. Taxpresso si installa in [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) e funziona con il tuo account Claude. Funziona anche nell’app ChatGPT per Mac: [ecco come](/it/start/#chatgpt). [Cosa può fare un’IA con le tue imposte, e cosa no](/it/guides/chatgpt-claude/).',
       ],
       ['Quali cantoni funzionano?', cantonsAnswer('it')],
       [
@@ -1077,7 +1073,7 @@ const it: Copy = {
   },
 
   start: {
-    htmlTitle: 'Inizia con Taxpresso',
+    htmlTitle: 'Inizia con Taxpresso: la tua dichiarazione d’imposta svizzera, passo dopo passo',
     metaDescription:
       'Installa Taxpresso in Claude Desktop e prepara la tua dichiarazione d’imposta svizzera, passo dopo passo.',
     title: 'Inizia',
@@ -1168,9 +1164,8 @@ const it: Copy = {
 };
 
 const es: Copy = {
-  htmlTitle: 'Taxpresso: tus impuestos, mientras te tomas un espresso',
-  metaDescription:
-    'Taxpresso prepara tu declaración de impuestos suiza con Claude, en tu propio ordenador. Gratis y de código abierto.',
+  htmlTitle: 'Taxpresso: tu declaración de impuestos suiza con Claude o ChatGPT',
+  metaDescription: `Responde a unas preguntas en Claude o ChatGPT: Taxpresso calcula tus impuestos y prepara tu declaración de impuestos suiza, en tu ordenador, en ${HOW_MANY.es} cantones. Gratis y de código abierto.`,
   skip: 'Ir al contenido',
   navLabel: 'Secciones',
   langLabel: 'Idioma',
@@ -1185,7 +1180,7 @@ const es: Copy = {
 
   tagline: 'Tus impuestos, mientras te tomas un espresso.',
   lead: 'Responde unas preguntas en Claude o ChatGPT. Taxpresso se encarga del resto.',
-  addOn: 'Una extensión gratuita para Claude y ChatGPT.',
+  addOn: 'Ayuda gratuita con tu declaración de impuestos suiza, en Claude o ChatGPT.',
   available: 'Disponible para las declaraciones de 2026.',
   getStarted: 'Empieza',
   seeHow: 'Mira cómo funciona',
@@ -1300,7 +1295,7 @@ const es: Copy = {
     items: [
       [
         '¿Necesito Claude?',
-        'Necesitas Claude o ChatGPT. Taxpresso se instala en [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) y funciona con tu propia cuenta de Claude. También funciona en la app de ChatGPT para Mac: [mira cómo](/es/start/#chatgpt).',
+        'Necesitas Claude o ChatGPT. Taxpresso se instala en [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) y funciona con tu propia cuenta de Claude. También funciona en la app de ChatGPT para Mac: [mira cómo](/es/start/#chatgpt). [Lo que una IA puede hacer con tus impuestos, y lo que no](/es/guides/chatgpt-claude/).',
       ],
       ['¿Qué cantones funcionan?', cantonsAnswer('es')],
       [
@@ -1332,7 +1327,7 @@ const es: Copy = {
   },
 
   start: {
-    htmlTitle: 'Empieza con Taxpresso',
+    htmlTitle: 'Empieza con Taxpresso: tu declaración de impuestos suiza, paso a paso',
     metaDescription:
       'Instala Taxpresso en Claude Desktop y prepara tu declaración de impuestos suiza, paso a paso.',
     title: 'Empieza',
@@ -1424,9 +1419,8 @@ const es: Copy = {
 };
 
 const pt: Copy = {
-  htmlTitle: 'Taxpresso: os teus impostos, no tempo de um expresso',
-  metaDescription:
-    'O Taxpresso prepara a tua declaração de impostos suíça com o Claude, no teu próprio computador. Gratuito e de código aberto.',
+  htmlTitle: 'Taxpresso: a tua declaração de impostos suíça com o Claude ou o ChatGPT',
+  metaDescription: `Responde a algumas perguntas no Claude ou no ChatGPT: o Taxpresso calcula os teus impostos e prepara a tua declaração de impostos suíça, no teu computador, em ${HOW_MANY.pt} cantões. Gratuito e de código aberto.`,
   skip: 'Saltar para o conteúdo',
   navLabel: 'Secções',
   langLabel: 'Idioma',
@@ -1441,7 +1435,7 @@ const pt: Copy = {
 
   tagline: 'Os teus impostos, no tempo de um expresso.',
   lead: 'Responde a algumas perguntas no Claude ou no ChatGPT. O Taxpresso trata do resto.',
-  addOn: 'Uma extensão gratuita para o Claude e o ChatGPT.',
+  addOn: 'Ajuda gratuita com a tua declaração de impostos suíça, no Claude ou no ChatGPT.',
   available: 'Disponível para as declarações de 2026.',
   getStarted: 'Começa',
   seeHow: 'Vê como funciona',
@@ -1564,7 +1558,7 @@ const pt: Copy = {
     items: [
       [
         'Preciso do Claude?',
-        'Precisas do Claude ou do ChatGPT. O Taxpresso instala-se no [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) e funciona com a tua própria conta Claude. Também funciona na app do ChatGPT para Mac: [vê como](/pt/start/#chatgpt).',
+        'Precisas do Claude ou do ChatGPT. O Taxpresso instala-se no [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) e funciona com a tua própria conta Claude. Também funciona na app do ChatGPT para Mac: [vê como](/pt/start/#chatgpt). [O que uma IA consegue fazer com os teus impostos, e o que não](/pt/guides/chatgpt-claude/).',
       ],
       ['Que cantões funcionam?', cantonsAnswer('pt')],
       [
@@ -1596,7 +1590,7 @@ const pt: Copy = {
   },
 
   start: {
-    htmlTitle: 'Começa com o Taxpresso',
+    htmlTitle: 'Começa com o Taxpresso: a tua declaração de impostos suíça, passo a passo',
     metaDescription:
       'Instala o Taxpresso no Claude Desktop e prepara a tua declaração de impostos suíça, passo a passo.',
     title: 'Começa',

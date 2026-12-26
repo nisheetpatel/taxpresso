@@ -24,6 +24,9 @@ export interface CantonPagesCopy {
     /** Geneva's card, which links to its own pages. */
     geneva: string;
   };
+  /** What people type for a commune's rate, where the canton's own {term} isn't in this language. */
+  rate: string;
+  /** "{Rate}" is the canton's own term in its own language, else `rate`; with a capital letter. */
   htmlTitle: string;
   metaDescription: string;
   title: string;
@@ -61,7 +64,7 @@ export interface CantonPagesCopy {
 
 const en: CantonPagesCopy = {
   index: {
-    htmlTitle: 'Swiss tax figures by canton {year}: communal rates and deductions · Taxpresso',
+    htmlTitle: 'Swiss tax rates {year} by canton and commune, and deductions · Taxpresso',
     metaDescription:
       'Tax figures for {year}, canton by canton, each with its official source: the communal tax rate of every commune and the main deductions with their limits.',
     link: 'Tax figures by canton',
@@ -71,7 +74,8 @@ const en: CantonPagesCopy = {
     summary: 'The communal multiplier ({term}) of every commune and the main deductions.',
     geneva: 'Centimes additionnels, pillar 3a limits, deadlines and deductions.',
   },
-  htmlTitle: '{canton} tax figures {year}: communal rates and deductions · Taxpresso',
+  rate: 'communal tax rate',
+  htmlTitle: '{canton} tax rates {year} by commune ({term}), and deductions · Taxpresso',
   metaDescription:
     '{canton} tax figures for {year}, each with its official source: the communal multiplier ({term}) of every commune and the main deductions with their limits.',
   title: '{canton} tax figures',
@@ -219,7 +223,7 @@ const en: CantonPagesCopy = {
 // French: plain spaces before ? ! : ; here, frenchSpacing makes them non-breaking.
 const fr: CantonPagesCopy = frenchSpacing({
   index: {
-    htmlTitle: 'Repères fiscaux par canton {year} : taux communaux et déductions · Taxpresso',
+    htmlTitle: 'Taux d’impôt communaux {year} par canton, et les déductions · Taxpresso',
     metaDescription:
       'Les chiffres fiscaux {year}, canton par canton, chacun avec sa source officielle : le taux communal de chaque commune et les principales déductions avec leurs plafonds.',
     link: 'Repères fiscaux par canton',
@@ -229,7 +233,8 @@ const fr: CantonPagesCopy = frenchSpacing({
     summary: 'Le taux communal ({term}) de chaque commune et les principales déductions.',
     geneva: 'Centimes additionnels, plafonds du 3e pilier A, délais et déductions.',
   },
-  htmlTitle: '{canton} : repères fiscaux {year}, taux communaux et déductions · Taxpresso',
+  rate: 'taux communal',
+  htmlTitle: '{Rate} {year}, {canton} : toutes les communes, et les déductions · Taxpresso',
   metaDescription:
     '{canton} : les chiffres fiscaux {year}, chacun avec sa source officielle : le taux communal ({term}) de chaque commune et les principales déductions avec leurs plafonds.',
   title: '{canton} : repères fiscaux',
@@ -376,7 +381,7 @@ const fr: CantonPagesCopy = frenchSpacing({
 
 const de: CantonPagesCopy = {
   index: {
-    htmlTitle: 'Steuerzahlen nach Kanton {year}: Gemeindesteuern und Abzüge · Taxpresso',
+    htmlTitle: 'Steuerfuss {year} nach Kanton und Gemeinde, und die Abzüge · Taxpresso',
     metaDescription:
       'Die Steuerzahlen {year}, Kanton für Kanton, jede mit ihrer offiziellen Quelle: der Steuersatz jeder Gemeinde und die wichtigsten Abzüge mit ihren Obergrenzen.',
     link: 'Steuerzahlen nach Kanton',
@@ -387,7 +392,8 @@ const de: CantonPagesCopy = {
     geneva:
       'Gemeindezuschläge (centimes additionnels), Obergrenzen der Säule 3a, Fristen und Abzüge.',
   },
-  htmlTitle: 'Kanton {canton}: Steuerzahlen {year}, Gemeindesteuern und Abzüge · Taxpresso',
+  rate: 'Steuerfuss',
+  htmlTitle: '{Rate} {year} im Kanton {canton}: alle Gemeinden, und die Abzüge · Taxpresso',
   metaDescription:
     'Die Steuerzahlen {year} für den Kanton {canton}, jede mit ihrer offiziellen Quelle: der Gemeindesteuersatz ({term}) jeder Gemeinde und die wichtigsten Abzüge mit ihren Obergrenzen.',
   title: 'Kanton {canton}: Steuerzahlen',
@@ -534,7 +540,7 @@ const de: CantonPagesCopy = {
 
 const it: CantonPagesCopy = {
   index: {
-    htmlTitle: 'Cifre fiscali per cantone {year}: aliquote comunali e deduzioni · Taxpresso',
+    htmlTitle: 'Moltiplicatori comunali {year} per cantone, e le deduzioni · Taxpresso',
     metaDescription:
       'Le cifre fiscali {year}, cantone per cantone, ognuna con la sua fonte ufficiale: l’aliquota comunale di ogni comune e le principali deduzioni con i loro limiti.',
     link: 'Cifre fiscali per cantone',
@@ -544,7 +550,8 @@ const it: CantonPagesCopy = {
     summary: 'L’aliquota comunale ({term}) di ogni comune e le principali deduzioni.',
     geneva: 'Centesimi addizionali, limiti del pilastro 3a, scadenze e deduzioni.',
   },
-  htmlTitle: '{canton}: cifre fiscali {year}, aliquote comunali e deduzioni · Taxpresso',
+  rate: 'moltiplicatore comunale',
+  htmlTitle: '{Rate} {year}, {canton}: tutti i comuni, e le deduzioni · Taxpresso',
   metaDescription:
     '{canton}: le cifre fiscali {year}, ognuna con la sua fonte ufficiale: l’aliquota comunale ({term}) di ogni comune e le principali deduzioni con i loro limiti.',
   title: '{canton}: cifre fiscali',
@@ -692,7 +699,7 @@ const it: CantonPagesCopy = {
 
 const es: CantonPagesCopy = {
   index: {
-    htmlTitle: 'Cifras fiscales por cantón {year}: tipos municipales y deducciones · Taxpresso',
+    htmlTitle: 'Tipos municipales {year} por cantón, y las deducciones · Taxpresso',
     metaDescription:
       'Las cifras fiscales de {year}, cantón por cantón, cada una con su fuente oficial: el tipo municipal de cada municipio y las principales deducciones con sus límites.',
     link: 'Cifras fiscales por cantón',
@@ -703,7 +710,8 @@ const es: CantonPagesCopy = {
     geneva:
       'Recargos municipales (centimes additionnels), límites del pilar 3a, plazos y deducciones.',
   },
-  htmlTitle: '{canton}: cifras fiscales {year}, tipos municipales y deducciones · Taxpresso',
+  rate: 'tipo municipal',
+  htmlTitle: '{Rate} {year}, {canton}: todos los municipios, y las deducciones · Taxpresso',
   metaDescription:
     '{canton}: las cifras fiscales de {year}, cada una con su fuente oficial: el tipo municipal ({term}) de cada municipio y las principales deducciones con sus límites.',
   title: '{canton}: cifras fiscales',
@@ -851,7 +859,7 @@ const es: CantonPagesCopy = {
 
 const pt: CantonPagesCopy = {
   index: {
-    htmlTitle: 'Números fiscais por cantão {year}: taxas comunais e deduções · Taxpresso',
+    htmlTitle: 'Taxas comunais {year} por cantão, e as deduções · Taxpresso',
     metaDescription:
       'Os números fiscais de {year}, cantão a cantão, cada um com a sua fonte oficial: a taxa comunal de cada comuna e as principais deduções com os seus limites.',
     link: 'Números fiscais por cantão',
@@ -861,7 +869,8 @@ const pt: CantonPagesCopy = {
     summary: 'A taxa comunal ({term}) de cada comuna e as principais deduções.',
     geneva: 'Adicionais comunais (centimes additionnels), limites do pilar 3a, prazos e deduções.',
   },
-  htmlTitle: '{canton}: números fiscais {year}, taxas comunais e deduções · Taxpresso',
+  rate: 'taxa comunal',
+  htmlTitle: '{Rate} {year}, {canton}: todas as comunas, e as deduções · Taxpresso',
   metaDescription:
     '{canton}: os números fiscais de {year}, cada um com a sua fonte oficial: a taxa comunal ({term}) de cada comuna e as principais deduções com os seus limites.',
   title: '{canton}: números fiscais',

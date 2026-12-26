@@ -981,10 +981,51 @@ describe('search', () => {
     expect(text).not.toMatch(/[{}]/);
   });
 
+  it('says on the first page what people search for: a Swiss tax return, with Claude or ChatGPT', () => {
+    const words: Record<Lang, RegExp> = {
+      en: /Swiss tax return/,
+      fr: /déclaration d’impôt suisse/,
+      de: /Schweizer Steuererklärung/,
+      it: /dichiarazione d’imposta svizzera/,
+      es: /declaración de impuestos suiza/,
+      pt: /declaração de impostos suíça/,
+    };
+    for (const { lang } of LANGS) {
+      const html = render(lang);
+      const title = /<title>([^<]+)<\/title>/.exec(html)![1]!;
+      const description = /<meta name="description" content="([^"]+)"/.exec(html)![1]!;
+      // The name first, for those who look for it by name.
+      expect(title, lang).toMatch(/^Taxpresso/);
+      for (const text of [title, description, html.slice(html.indexOf('<main'))]) {
+        expect(text, lang).toMatch(words[lang]);
+        expect(text, lang).toMatch(/Claude/);
+        expect(text, lang).toMatch(/ChatGPT/);
+      }
+    }
+  });
+
+  it('names each canton’s communal rate in its title, by the word people there use', () => {
+    const title = (lang: Lang, slug: string) =>
+      /<title>([^<]+)<\/title>/.exec(
+        renderCanton(
+          lang,
+          CANTON_PAGES.find((p) => p.slug === slug)!,
+        ),
+      )![1]!;
+    expect(title('de', 'zurich')).toMatch(/^Steuerfuss \d{4} im Kanton Zürich: /);
+    expect(title('de', 'bern')).toMatch(/^Steueranlage \d{4} im Kanton Bern: /);
+    // The canton's own term is French: a German reader looks for the German word.
+    expect(title('de', 'vaud')).toMatch(/^Steuerfuss \d{4} im Kanton Waadt: /);
+    expect(title('fr', 'valais')).toMatch(/^Coefficient communal \d{4}, Valais/);
+    expect(title('fr', 'zurich')).toMatch(/^Taux communal \d{4}, Zurich/);
+    expect(title('it', 'ticino')).toMatch(/^Moltiplicatore d’imposta comunale \d{4}, Ticino: /);
+    expect(title('en', 'zurich')).toMatch(/^Zurich tax rates \d{4} by commune \(Steuerfuss\)/);
+  });
+
   it('describes the app, the questions, the steps and each guide as structured data', () => {
     for (const { lang, path: p } of LANGS) {
       const home = structured(render(lang)).map((d) => d['@type']);
-      expect(home, lang).toEqual(['SoftwareApplication', 'FAQPage']);
+      expect(home, lang).toEqual(['SoftwareApplication', 'FAQPage', 'WebSite']);
       const faq = structured(render(lang))[1] as { mainEntity: unknown[] };
       expect(faq.mainEntity).toHaveLength(copy[lang].faq.items.length);
       expect(structured(renderStart(lang)).map((d) => d['@type'])).toEqual(['HowTo']);
