@@ -133,6 +133,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody and no child support, Lucerne gives the family tariff (Familientarif), a lower rate, to one parent only: the one who cares for the children longer or, at equal time, earns more; when the children live with the other parent, the one who bears more of their costs.'
       fr: 'En garde partagée sans contribution d’entretien, Lucerne n’accorde le barème des familles (Familientarif), un taux plus bas, qu’à un seul parent : celui qui s’occupe le plus longtemps des enfants ou, à temps égal, gagne le plus ; quand les enfants vivent chez l’autre parent, celui qui assume la plus grande part de leurs frais.'
@@ -163,6 +170,15 @@ questions:
         it: 'Tariffa per famiglie',
       }
 
+  - use: child_age
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=34'
+      label:
+        en: 'Lucerne tax guide 2026, p. 34: own care and childcare'
+        fr: 'Guide fiscal de Lucerne 2026, p. 34 : Garde par les parents et par des tiers'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Eigenbetreuung und Fremdbetreuungskosten'
+        it: 'Guida fiscale di Lucerna 2026, p. 34: custodia da parte dei genitori e di terzi'
+
   # Page 1 of the return asks for each child "In Ihrem Haushalt?" (lu-2026-guide-wegleitung p. 20,
   # Ziffer 3): the family tariff of a single parent, own care (353) and childcare (360) go with the
   # children who live with you (StG § 42 Abs. 1 lit. b and § 57 Abs. 2, lu-2026-law-steuergesetz
@@ -172,6 +188,13 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    assume:
+      value: true
+      say:
+        en: 'The children are counted as living with you.'
+        fr: 'Les enfants comptent comme vivant avec vous.'
+        de: 'Die Kinder zählen als bei dir wohnhaft.'
+        it: 'I figli contano come conviventi con te.'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -207,6 +230,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 13 }
+        value: false
+        because:
+          en: '14 or older on 31 December, by the age you gave.'
+          fr: '14 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 oder älter, nach dem angegebenen Alter.'
+          it: '14 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'lu-2026-guide-wegleitung p. 34 (353)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 14 on 31 December, by the age you gave.'
+          fr: 'Moins de 14 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 14, nach dem angegebenen Alter.'
+          it: 'Meno di 14 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'lu-2026-guide-wegleitung p. 34 (353)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -332,6 +373,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: luzern
+      say:
+        en: 'No commune yet: the rate of the city of Lucerne is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Lucerne est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Luzern.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Lucerna.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year, and so does its parish. Each commune sets how many units (Einheiten) of the tax per unit (Steuer je Einheit) it levies, as the state does.'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année, de même que sa paroisse. Chaque commune fixe le nombre d’unités (Einheiten) de l’impôt par unité (Steuer je Einheit) qu’elle prélève, comme l’État.'

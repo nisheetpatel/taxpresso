@@ -325,10 +325,10 @@ describe('an Aargau return', () => {
     expect(ws.next()?.id).toBe('main_upkeep');
     await answer([['main_upkeep', true]]);
     const ids = ws.snapshot().slots.map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['child_band:child1', 'child_band:child2']));
+    expect(ids).toEqual(expect.arrayContaining(['child_age:child1', 'child_age:child2']));
     await answer([
-      ['child_band:child1', 'under14'],
-      ['child_band:child2', 'adult'],
+      ['child_age:child1', 12],
+      ['child_age:child2', 19],
       ['childcare', 'none'],
       ['commune', 'Aarau'],
       ['moved', 'no'],
@@ -342,7 +342,7 @@ describe('an Aargau return', () => {
     await answer([['parish', 'aarau:ref. Kirche Rohr']]);
     expect(ws.ledger.get('ag.parish')?.value).toBe('aarau:ref. Kirche Rohr');
     expect(ws.ledger.get('ag.main_upkeep')?.value).toBe(true);
-    expect(ws.ledger.get('ag.child_band', 'child2')?.value).toBe('adult');
+    expect(ws.snapshot().answers.get('ag.child_band|child2')).toBe('adult');
   });
 
   it('leaves the church tax out for spouses of different churches: the tax is a floor', async () => {

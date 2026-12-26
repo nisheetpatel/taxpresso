@@ -5,15 +5,20 @@
 // PDF text comes from PDF.js (Apache-2.0) through unpdf's build for servers (MIT): no worker, no
 // canvas, no native module. We only ever pass bytes, never a URL, and give it no font, character
 // map or WebAssembly location, so it reads the file and nothing else.
-import { getResolvedPDFJS } from 'unpdf';
-import { downscale, encodePng, toGray, type RawImage } from './png.js';
+import { encodeJpeg } from './jpeg.js';
+import { largestImage, openPdf } from './pdf.js';
+import { photoAsIs, readPhoto } from './photo.js';
+import { downscale, toGray, type RawImage } from './png.js';
 
 /** Most text returned in one call, in characters (C6: frugal results). */
 export const MAX_TEXT_CHARS = 16_000;
 /** Most pages returned in one call. */
 export const MAX_PAGES_PER_CALL = 10;
-/** Largest image sent to Claude, in bytes (before base64). */
-export const MAX_IMAGE_BYTES = 3_500_000;
+/**
+ * Largest image given to the assistant, in bytes (before base64). Claude Desktop is reported to
+ * refuse a result over about 1 MB: two of these, as text, stay under it.
+ */
+export const MAX_IMAGE_BYTES = 350_000;
 /** Most page images returned in one call. */
 export const MAX_IMAGES_PER_CALL = 2;
 /** Longest side of a scanned page sent as an image, in pixels. */
@@ -40,7 +45,7 @@ export interface ReviewPage {
 }
 
 export type ReviewProblem =
-  'encrypted' | 'unreadable' | 'too_large' | 'unsupported' | 'heic' | 'out_of_range' | 'empty';
+  'encrypted' | 'unreadable' | 'unsupported' | 'heic' | 'out_of_range' | 'empty';
 
 export interface ReviewResult {
   format: ReviewFormat;
@@ -116,100 +121,27 @@ export function layoutText(items: readonly TextItem[]): string {
     .join('\n');
 }
 
-type PdfJs = Awaited<ReturnType<typeof getResolvedPDFJS>>;
-type PdfPage = Awaited<ReturnType<Awaited<ReturnType<PdfJs['getDocument']>['promise']>['getPage']>>;
-
-interface PdfImageObject {
-  width: number;
-  height: number;
-  kind?: number;
-  data?: Uint8Array | Uint8ClampedArray;
-}
-
-/** The largest image drawn on a page, as 8-bit gray or RGB pixels. */
-async function largestImage(pdfjs: PdfJs, page: PdfPage): Promise<RawImage | undefined> {
-  const ops = await page.getOperatorList();
-  let best: PdfImageObject | undefined;
-  for (let i = 0; i < ops.fnArray.length; i++) {
-    const fn = ops.fnArray[i];
-    const args = ops.argsArray[i] as unknown[] | null;
-    let obj: PdfImageObject | undefined;
-    if (fn === pdfjs.OPS.paintImageXObject && typeof args?.[0] === 'string') {
-      const key = args[0];
-      const store = key.startsWith('g_') ? page.commonObjs : page.objs;
-      obj = await Promise.race([
-        new Promise<PdfImageObject | undefined>((resolve) => {
-          store.get(key, (o: unknown) => resolve(o as PdfImageObject));
-        }),
-        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 5000).unref()),
-      ]);
-    } else if (fn === pdfjs.OPS.paintInlineImageXObject) {
-      obj = args?.[0] as PdfImageObject | undefined;
-    }
-    if (obj?.data && obj.width > 0 && obj.height > 0) {
-      if (!best || obj.width * obj.height > best.width * best.height) best = obj;
-    }
-  }
-  if (!best?.data) return undefined;
-  const { width, height, data } = best;
-  const n = width * height;
-  // PDF.js image kinds: 1 = 1 bit gray (rows padded to bytes), 2 = RGB, 3 = RGBA.
-  if (best.kind === 1 || data.length === Math.ceil(width / 8) * height) {
-    const out = new Uint8Array(n);
-    const rowBytes = Math.ceil(width / 8);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const bit = (data[y * rowBytes + (x >> 3)]! >> (7 - (x & 7))) & 1;
-        out[y * width + x] = bit ? 255 : 0;
-      }
-    }
-    return { width, height, channels: 1, data: out };
-  }
-  if (data.length === n * 3) return { width, height, channels: 3, data: Uint8Array.from(data) };
-  if (data.length === n * 4) {
-    const out = new Uint8Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      out[i * 3] = data[i * 4]!;
-      out[i * 3 + 1] = data[i * 4 + 1]!;
-      out[i * 3 + 2] = data[i * 4 + 2]!;
-    }
-    return { width, height, channels: 3, data: out };
-  }
-  if (data.length === n) return { width, height, channels: 1, data: Uint8Array.from(data) };
-  return undefined;
-}
-
-/** A PNG of the image small enough to send, trying color, then gray, then smaller. */
+/**
+ * The image small enough for every app that shows Taxpresso's results, still legible: color first,
+ * then gray, then smaller.
+ */
 export function imageForClaude(img: RawImage): ReviewImage | undefined {
-  for (const [edge, gray] of [
-    [SCAN_MAX_EDGE, false],
-    [SCAN_MAX_EDGE, true],
-    [1200, true],
-    [900, true],
+  for (const [edge, gray, quality] of [
+    [SCAN_MAX_EDGE, false, 82],
+    [SCAN_MAX_EDGE, true, 75],
+    [SCAN_MAX_EDGE, true, 55],
+    [1300, true, 55],
+    [1000, true, 45],
   ] as const) {
-    let candidate = downscale(img, edge);
-    if (gray) candidate = toGray(candidate);
-    const png = encodePng(candidate);
-    if (png.length <= MAX_IMAGE_BYTES) return { mimeType: 'image/png', data: png };
+    const small = downscale(img, edge);
+    const data = encodeJpeg(gray ? toGray(small) : small, quality);
+    if (data.length <= MAX_IMAGE_BYTES) return { mimeType: 'image/jpeg', data };
   }
   return undefined;
 }
 
 async function reviewPdf(bytes: Uint8Array, fromPage: number): Promise<ReviewResult> {
-  const pdfjs = await getResolvedPDFJS();
-  const task = pdfjs.getDocument({
-    // A copy: PDF.js may take ownership of the buffer it is given.
-    data: new Uint8Array(bytes),
-    // Read this file and nothing else: no URLs, no font, character map or WebAssembly downloads.
-    useWasm: false,
-    useSystemFonts: false,
-    isOffscreenCanvasSupported: false,
-    isImageDecoderSupported: false,
-    enableXfa: false,
-    disableFontFace: true,
-    stopAtErrors: false,
-    verbosity: 0,
-  });
+  const { pdfjs, task } = await openPdf(bytes);
   try {
     const doc = await task.promise;
     const pages = doc.numPages;
@@ -276,6 +208,18 @@ function reviewText(bytes: Uint8Array, fromPage: number): ReviewResult {
   };
 }
 
+/** A photo or a screenshot, upright and small enough. The file as it is when it already is both. */
+async function photoForClaude(
+  bytes: Uint8Array,
+  format: 'jpeg' | 'png',
+): Promise<ReviewImage | undefined> {
+  if (bytes.length <= MAX_IMAGE_BYTES && photoAsIs(bytes)) {
+    return { mimeType: format === 'png' ? 'image/png' : 'image/jpeg', data: Buffer.from(bytes) };
+  }
+  const image = await readPhoto(bytes);
+  return image && imageForClaude(image);
+}
+
 /**
  * The document's content for Claude, from `fromPage` on, within the per-call limits.
  * Never throws for a bad document: it says what the problem is.
@@ -293,15 +237,9 @@ export async function readForReview(
     case 'jpeg':
     case 'png': {
       if (fromPage > 1) return { format, pages: 1, items: [], problem: 'out_of_range' };
-      if (bytes.length > MAX_IMAGE_BYTES) {
-        return { format, pages: 1, items: [], problem: 'too_large' };
-      }
-      const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
-      return {
-        format,
-        pages: 1,
-        items: [{ page: 1, text: '', image: { mimeType, data: Buffer.from(bytes) } }],
-      };
+      const image = await photoForClaude(bytes, format);
+      if (image === undefined) return { format, pages: 1, items: [], problem: 'unreadable' };
+      return { format, pages: 1, items: [{ page: 1, text: '', image }] };
     }
     case 'text':
       return reviewText(bytes, fromPage);

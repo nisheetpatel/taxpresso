@@ -240,10 +240,10 @@ function selfEmployment(
       notes.push(
         whose(
           t(
-            'No business accounts yet: your rough profit is used as an estimate, after your own AVS contributions and without earlier losses or business wealth.',
-            `Pas encore de comptes commerciaux${NB}: votre bénéfice approximatif est utilisé comme estimation, après vos cotisations AVS et sans pertes antérieures ni fortune commerciale.`,
-            'Noch keine Geschäftsbuchhaltung: dein ungefährer Gewinn wird als Schätzung verwendet, nach deinen eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
-            'Non ci sono ancora conti aziendali: il tuo utile approssimativo è usato come stima, dopo i tuoi contributi AVS e senza perdite precedenti né sostanza aziendale.',
+            'No business accounts yet: the rough profit is used as an estimate, after the owner’s own AVS contributions and without earlier losses or business wealth.',
+            `Pas encore de comptes commerciaux${NB}: le bénéfice approximatif est utilisé comme estimation, après les cotisations AVS de la personne indépendante et sans pertes antérieures ni fortune commerciale.`,
+            'Noch kein Geschäftsabschluss: Der ungefähre Gewinn zählt als Schätzung, nach den eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
+            'Ancora nessun conto dell’attività: l’utile approssimativo è usato come stima, dopo i contributi AVS personali e senza perdite precedenti né sostanza commerciale.',
           ),
         ),
       );

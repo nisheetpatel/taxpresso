@@ -23,6 +23,8 @@ export type EstimateView =
       stopped?: string[];
       /** No tax yet, for want of an answer: what to say, in the engine's words. */
       asks?: string[];
+      /** What the figure counts that nobody said yet, a sentence each. */
+      taken?: string[];
       estimate: boolean;
       rows: Row[];
       parts: Row[];

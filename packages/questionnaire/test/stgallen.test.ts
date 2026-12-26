@@ -99,6 +99,7 @@ describe('St. Gallen questionnaire 2026', () => {
       'children_custody',
       'child_support',
       'main_upkeep',
+      'child_age',
       'child_stage',
       'child_minor',
       'child_education',
@@ -314,15 +315,19 @@ describe('St. Gallen questionnaire 2026', () => {
       children_custody: 'with_household',
     });
     let snap = e.snapshot(ledger);
-    expect(e.next(snap)?.id).toBe('child_stage:child1');
-    expect(snap.slots.filter((s) => s.question.id === 'child_stage').map((s) => s.id)).toEqual([
-      'child_stage:child1',
-      'child_stage:child2',
+    expect(e.next(snap)?.id).toBe('child_age:child1');
+    expect(snap.slots.filter((s) => s.question.id === 'child_age').map((s) => s.id)).toEqual([
+      'child_age:child1',
+      'child_age:child2',
     ]);
-    // Nothing more per child before the stage is known.
+    // Nothing more per child before the age is known.
     expect(
-      slotIds(e, ledger).filter((id) => /^child_(minor|education|scholarships)/.test(id)),
+      slotIds(e, ledger).filter((id) => /^child_(stage|minor|education|scholarships)/.test(id)),
     ).toEqual([]);
+    // At 4, school may or may not have started: only then the stage is asked.
+    e.answer(ledger, 'child_age:child1', 4, USER);
+    e.answer(ledger, 'child_age:child2', 4, USER);
+    snap = e.snapshot(ledger);
     const second = snap.slots.find((s) => s.id === 'child_stage:child2')!;
     expect(e.render(second, snap, 'en').text).toBe(
       'On 31 December 2026, was child 2 in school or training, or not yet of school age?',
@@ -334,18 +339,19 @@ describe('St. Gallen questionnaire 2026', () => {
       expect(r.options!.map((o) => o.value)).toEqual(['preschool', 'school']);
     }
     // Child 1 is not yet of school age, child 2 is in school.
-    walk(e, ledger, { 'child_stage:child1': 'preschool', 'child_stage:child2': 'school' });
+    e.answer(ledger, 'child_stage:child1', 'preschool', USER);
+    e.answer(ledger, 'child_age:child2', 16, USER);
     expect(ledger.get('sg.child_stage', 'child1')?.value).toBe('preschool');
-    expect(ledger.get('sg.child_stage', 'child2')?.value).toBe('school');
+    expect(e.snapshot(ledger).answers.get('sg.child_stage|child2')).toBe('school');
+    expect(e.snapshot(ledger).answers.get('sg.child_minor|child2')).toBe(true);
     // A preschool child is a minor with no education costs: only child 2 is asked.
     const perChild = () =>
       slotIds(e, ledger).filter((id) => /^child_(minor|education|scholarships)/.test(id));
-    expect(perChild()).toEqual(['child_minor:child2', 'child_education:child2']);
-    expect(e.next(e.snapshot(ledger))?.id).toBe('child_minor:child2');
-    e.answer(ledger, 'child_minor:child2', true, USER);
+    expect(perChild()).toEqual(['child_education:child2']);
+    expect(e.next(e.snapshot(ledger))?.id).toBe('child_education:child2');
     // No education costs: no scholarships asked.
     e.answer(ledger, 'child_education:child2', 0, USER);
-    expect(perChild()).toEqual(['child_minor:child2', 'child_education:child2']);
+    expect(perChild()).toEqual(['child_education:child2']);
     // Education costs: then the scholarships for that child.
     e.answer(ledger, 'child_education:child2', "4'800", USER);
     expect(ledger.get('sg.child_education', 'child2')?.value).toBe(480_000);
@@ -367,15 +373,15 @@ describe('St. Gallen questionnaire 2026', () => {
     ]);
     e.answer(ledger, 'child_care:child1', "18'000", USER);
     expect(ledger.get('sg.child_care', 'child1')?.value).toBe(1_800_000);
-    // Child 2 back to preschool: its minor, education and scholarships questions go.
-    e.answer(ledger, 'child_stage:child2', 'preschool', USER);
+    // Child 2 is 3 after all: its education and scholarships questions go.
+    e.answer(ledger, 'child_age:child2', 3, USER);
     expect(perChild()).toEqual([]);
     // One child: the invoices' total is that child's, not asked.
     e.answer(ledger, 'children', 1, USER);
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_care'))).toEqual([]);
     // Children mostly with the other parent: no stage asked.
     e.answer(ledger, 'children_custody', 'elsewhere', USER);
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_stage'))).toEqual([]);
+    expect(slotIds(e, ledger).filter((id) => /^child_(age|stage)/.test(id))).toEqual([]);
   });
 
   it('offers each commune’s own church areas, from the table, only where the rate differs', () => {

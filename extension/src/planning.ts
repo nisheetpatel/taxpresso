@@ -3,7 +3,6 @@
 // documents, the same for the MCP tools and the dashboard. Also the user's decisions
 // (decisions.json, SPEC.md sections 3 and 4): append-only, the latest per optimization counts.
 // A decision only records what the user chose: Taxpresso never sends a request to the AFC.
-import type { Decision } from '@taxpresso/ledger';
 import {
   type CatchUpResult,
   type Deduction,
@@ -37,6 +36,7 @@ import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { dayText } from '@taxpresso/questionnaire';
 import { departureDay, movedKind } from './moved.js';
+import { ownSources } from './own-sources.js';
 import { ownedProperty } from './property.js';
 import { hasOfficialStatus } from './official-status.js';
 import { backToSource, type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
@@ -52,7 +52,14 @@ import {
   whatSettles,
   whyOpen,
 } from './tou-open.js';
-import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
+import {
+  isPrepared,
+  PLAN_KEYS,
+  WorkspaceError,
+  type StoredDecision,
+  type Via,
+  type Workspace,
+} from './workspace.js';
 import { lastDayOf, payingYear } from './year-over.js';
 
 type Who = 'p1' | 'p2';
@@ -62,38 +69,12 @@ const OWN_INCOME = ['salary', 'replacement_income', 'pension', 'self_employment'
 /** Income the comparison's ordinary tax doesn't count yet: no comparison rather than a wrong one. */
 const UNCOUNTED = ['pension', 'self_employment'];
 
-export interface StoredDecision extends Decision {
-  via: Via;
-}
-interface DecisionsFile {
-  version: 1;
-  decisions: StoredDecision[];
-}
-
-const loaded = new WeakMap<Workspace, DecisionsFile>();
-const locks = new WeakMap<Workspace, Promise<unknown>>();
-
-/** Loads decisions.json once (a missing folder is no decision). Call before reading the views. */
-export async function planningReady(ws: Workspace): Promise<void> {
-  if (loaded.has(ws)) return;
-  const file = await ws.vault.readState<DecisionsFile>('decisions.json', {
-    version: 1,
-    decisions: [],
-  });
-  if (!loaded.has(ws)) {
-    loaded.set(ws, { version: 1, decisions: Array.isArray(file.decisions) ? file.decisions : [] });
-  }
-}
-
 /** What the plans read besides the workspace's state: the decisions recorded (Workspace.memo). */
-const decisionsKey = (ws: Workspace) => String(loaded.get(ws)?.decisions.length ?? -1);
+const decisionsKey = (ws: Workspace) => String(ws.decisions.length);
 
 /** The decision that counts for each optimization: the latest one. */
 export function currentDecision(ws: Workspace, id: string): StoredDecision | undefined {
-  return loaded
-    .get(ws)
-    ?.decisions.filter((d) => d.optimizationId === id)
-    .at(-1);
+  return ws.decisions.filter((d) => d.optimizationId === id).at(-1);
 }
 
 /** A planning figure; 0 means "cleared", except where 0 is a real answer (paid nothing). */
@@ -595,11 +576,7 @@ export async function decide(
   via: Via,
   today = ws.today(),
 ): Promise<StoredDecision> {
-  const run = (locks.get(ws) ?? Promise.resolve()).then(async () => {
-    await ws.ready();
-    await planningReady(ws);
-    const problem = ws.vault.problem();
-    if (problem) throw new WorkspaceError(problem);
+  return ws.decide(() => {
     // The request stays open after the year's end, until 31 March: only then is it too late.
     if (today > touDeadline(ws.taxYear)) {
       const l = sourceTaxLawOf(ws);
@@ -649,25 +626,14 @@ export async function decide(
         `A ${name} request can’t be withdrawn once sent: the user must confirm they understand that.`,
       );
     }
-    const decision: StoredDecision = {
+    return {
       optimizationId: 'tou',
       choice: input.choice,
       decidedAt: new Date().toISOString(),
       deltaCentimes: delta,
       via,
     };
-    const file = loaded.get(ws)!;
-    const next: DecisionsFile = { version: 1, decisions: [...file.decisions, decision] };
-    await ws.vault.writeState('decisions.json', next);
-    loaded.set(ws, next);
-    ws.record(via === 'chat' ? 'claude' : 'you', 'decide');
-    return decision;
-  });
-  locks.set(
-    ws,
-    run.catch(() => undefined),
-  );
-  return run;
+  }, via);
 }
 
 /** The cases that may make it compulsory, each with what is open about it, in the chat's words. */
@@ -712,11 +678,12 @@ export function decidedText(ws: Workspace, choice: string): string {
  */
 export function planningView(ws: Workspace): PlanningView | null {
   return ws.memo('plan.view', `${decisionsKey(ws)}|${ws.today()}`, () => {
-    if (!ws.yearOver()) return planningViewOf(ws);
+    const canton = ws.canton().canton?.code ?? 'GE';
+    if (!ws.yearOver()) return ownSources(planningViewOf(ws), canton);
     const tou = touView(ws);
     const open = tou.applies || atSourceElsewhere(ws);
     if (!open || ws.today() > tou.deadline) return null;
-    const view = planningViewOf(ws);
+    const view = ownSources(planningViewOf(ws), canton);
     return { ...view, lpp: notAnymore(view.lpp), catchUp: notAnymore(view.catchUp) };
   });
 }
@@ -1087,12 +1054,6 @@ function catchUpText(cu: CatchUpResult, year: number, canton: CantonEntry | unde
             ? `no catch-up this year, for the same reason as the payment itself, above (${PILLAR3A_WHO.earnedIncome}; art. 7a al. 1)`
             : `can make up ${p.isMaximum ? 'up to ' : ''}${chf(p.catchUpCentimes)} of the 2025 gap${p.status === 'pay_this_year_first' ? `, after paying the full ${year} 3a first` : ''}`;
     lines.push(`- ${WHO[p.person]}: ${what}`);
-  }
-  const unknownRule = canton?.plan?.catchUp.unknownRule;
-  if (canton && unknownRule && cu.assumptions.includes(unknownRule)) {
-    lines.push(
-      `No saving shown for ${canton.name.en}: no ${canton.name.en} document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules below hold.`,
-    );
   }
   const stopped = noSavingText(cu.assumptions, undefined, canton);
   if (stopped) lines.push(stopped);

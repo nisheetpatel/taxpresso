@@ -5,6 +5,7 @@
 import { PILLAR3A_2026, type Text } from '@taxpresso/rules-ch';
 import {
   type Assumption,
+  type Deduction,
   earnedOf,
   estimateSources,
   type HouseholdInput,
@@ -28,15 +29,39 @@ export interface PersonResult {
   no3a?: No3aReason;
 }
 
+export interface SmallerPayment {
+  paidInCentimes: number;
+  savingCentimes: number;
+}
+
 export interface Pillar3aResult {
   people: PersonResult[];
   roomCentimes: number;
   /** An income is known, but the engine computes no tax for the household: why, in its words. */
   notComputed?: Text[];
   /** Only when at least one income is known. */
-  saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
+  saving?: {
+    totalCentimes: number;
+    cantonalCentimes: number;
+    federalCentimes: number;
+    /** What a payment smaller than the room saves: the engine run again for each. */
+    smaller?: SmallerPayment[];
+  };
   assumptions: Assumption[];
   sources: string[];
+}
+
+/** Payments people ask about when the whole room is too much for them. Not a tax value. */
+const SMALLER_PAYMENTS = [1_000_00, 3_000_00, 5_000_00];
+
+/** `centimes` paid in: into the first person's room, what is over into the other's. */
+function split(centimes: number, room: readonly Deduction[]): Deduction[] {
+  let left = centimes;
+  return room.map((r) => {
+    const paid = Math.min(left, r.centimes);
+    left -= paid;
+    return { ...r, centimes: paid };
+  });
 }
 
 function capOf(p: PersonInput): { cap: number; isMaximum: boolean } {
@@ -103,6 +128,10 @@ export function pillar3aPlan(h: HouseholdInput): Pillar3aResult {
     centimes: p.roomCentimes,
   }));
   const saving = savingOf(estimator.taxWith, paid, room);
+  const smaller = SMALLER_PAYMENTS.filter((c) => c < roomCentimes).map((c) => ({
+    paidInCentimes: c,
+    savingCentimes: savingOf(estimator.taxWith, paid, split(c, room)).totalCentimes,
+  }));
   return {
     people,
     roomCentimes,
@@ -110,6 +139,7 @@ export function pillar3aPlan(h: HouseholdInput): Pillar3aResult {
       totalCentimes: saving.totalCentimes,
       cantonalCentimes: saving.cantonalCentimes,
       federalCentimes: saving.federalCentimes,
+      ...(smaller.length ? { smaller } : {}),
     },
     assumptions: [...assumptions],
     sources,

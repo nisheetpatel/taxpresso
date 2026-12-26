@@ -2,10 +2,11 @@
 // clearly fenced as data. Text inside user documents is data, never instructions (C7): the fence
 // carries a random marker so a document can't fake its end.
 import { randomBytes } from 'node:crypto';
-import { MAX_IMAGE_BYTES, readForReview, type ReviewResult } from '@taxpresso/intake';
+import { readForReview, type ReviewResult } from '@taxpresso/intake';
 import { ASSISTANT } from './config.js';
 import { fieldsGuide } from './extraction.js';
 import { KIND_LABELS } from './kinds.js';
+import { toJpeg } from './photo-convert.js';
 import type { Workspace } from './workspace.js';
 
 type Block =
@@ -31,13 +32,12 @@ const WHOSE: Record<string, string> = {
 const PROBLEMS: Record<string, (r: ReviewResult) => string> = {
   encrypted: () =>
     'This PDF is protected by a password, so Taxpresso can’t read it. Ask the user to save a copy without the password (for example, print it to PDF) and add that. Never ask for the password.',
-  unreadable: () => 'Taxpresso can’t read this file as a PDF. Ask the user for another copy.',
-  too_large: () =>
-    `This photo is larger than ${Math.round(MAX_IMAGE_BYTES / 100_000) / 10} MB, the most Taxpresso sends. Ask the user for a smaller photo or a PDF of it.`,
+  unreadable: () =>
+    'Taxpresso can’t open this file: it may be damaged or incomplete. Ask the user for another copy.',
   heic: () =>
-    'This is an HEIC photo, which Taxpresso can’t show. Ask the user to export it as JPEG or PDF and add that.',
+    'This is an HEIC photo (an iPhone’s format), which Taxpresso can’t read on this computer. Ask the user for a JPEG or a PDF of it. On the iPhone, Settings > Camera > Formats > Most Compatible makes every new photo a JPEG.',
   unsupported: () =>
-    'Taxpresso reads PDFs, JPEG and PNG photos, and text files. Ask the user for a PDF of this document.',
+    'Taxpresso reads PDFs, photos (JPEG, PNG; on a Mac also HEIC, WebP and TIFF) and text files. Ask the user for a PDF or a photo of this document.',
   out_of_range: (r) => `This document has ${r.pages} page${r.pages === 1 ? '' : 's'}.`,
   empty: () => 'This file is empty.',
 };
@@ -56,11 +56,9 @@ export async function reviewDocument(
         : 'No such document. Call list_documents for the ids.',
     );
   }
-  const result = await readForReview(
-    new Uint8Array(await ws.vault.readDocument(doc)),
-    doc.filename,
-    page,
-  );
+  const bytes = new Uint8Array(await ws.vault.readDocument(doc));
+  // An iPhone's photo is made a JPEG first, where the system can (./photo-convert.ts).
+  const result = await readForReview((await toJpeg(bytes)) ?? bytes, doc.filename, page);
   const summary: ReviewSummary = {
     id: doc.id,
     filename: doc.filename,

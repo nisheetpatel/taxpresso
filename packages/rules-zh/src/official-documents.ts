@@ -75,6 +75,11 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-34-1/zstb-nr-34-1_gueltig-bis-31_12_2025.pdf',
     pdf: true,
   },
+  'zh-na-efiling-zstb-132-1': {
+    title: 'Weisung der Finanzdirektion über das Steuererklärungsverfahren',
+    url: 'https://www.zh.ch/de/steuern-finanzen/steuern/treuhaender/steuerbuch/steuerbuch-definition/zstb-132-1.html',
+    pdf: false,
+  },
   'zh-2026-deductions-berufsauslagen-631-33': {
     title:
       'Verfügung der Finanzdirektion über die Pauschalierung von Berufsauslagen Unselbstständigerwerbender bei der Steuereinschätzung (ab Steuerperiode 2026), LS 631.33',

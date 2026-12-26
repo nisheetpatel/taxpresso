@@ -132,6 +132,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody and no child support, Aargau gives the child deduction (Kinderabzug) to the parent who mainly bears the children’s upkeep, and with it the lower rate of married couples (Tarif B) and the tax-free amount per child on wealth. The tax office checks that only one parent gets it.'
       fr: 'En garde partagée sans contribution d’entretien, Argovie donne la déduction pour enfants (Kinderabzug) au parent qui assume l’essentiel de l’entretien des enfants, et avec elle le taux plus bas des couples mariés (Tarif B) et le montant exonéré par enfant sur la fortune. L’administration vérifie qu’un seul parent l’obtient.'
@@ -162,6 +169,15 @@ questions:
         it: 'Provvede al mantenimento',
       }
 
+  - use: child_age
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=32'
+      label:
+        en: 'Aargau tax guide 2025, p. 32: child deduction by age'
+        fr: 'Guide fiscal argovien 2025, p. 32 : Déduction pour enfants selon l’âge'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 32: Kinderabzug nach Alter'
+        it: 'Guida fiscale di Argovia 2025, p. 32: deduzione per figli secondo l’età'
+
   # The child deduction depends on the child's age at the end of the year: up to 14, up to 18, of
   # age and in education with its upkeep mainly yours (ag-na-law-steuergesetz § 42 Abs. 1 lit. a,
   # p. 27; ag-2025-guide-wegleitung p. 31 and 32, 19.1; the situation on 31 December decides, p. 31,
@@ -171,6 +187,32 @@ questions:
     group: detail
     type: choice
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: adult
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'ag-2025-guide-wegleitung p. 31 and 32 (19.1)'
+      - when: { key: profile.child_age, gt: 13 }
+        value: under18
+        because:
+          en: '14 to 17 on 31 December, by the age you gave.'
+          fr: 'De 14 à 17 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 bis 17, nach dem angegebenen Alter.'
+          it: 'Da 14 a 17 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ag-2025-guide-wegleitung p. 31 and 32 (19.1)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under14
+        because:
+          en: 'Under 14 on 31 December, by the age you gave.'
+          fr: 'Moins de 14 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 14, nach dem angegebenen Alter.'
+          it: 'Meno di 14 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ag-2025-guide-wegleitung p. 31 and 32 (19.1)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -292,6 +334,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: aarau
+      say:
+        en: 'No commune yet: the rate of the town of Aarau is counted.'
+        fr: 'Pas encore de commune : le taux de la ville d’Aarau est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Aarau.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Aarau.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each commune sets its own Steuerfuss, a percentage of the simple tax (einfache Steuer), as the canton does.'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune fixe son propre coefficient (Steuerfuss), un pourcentage de l’impôt simple (einfache Steuer), comme le canton.'

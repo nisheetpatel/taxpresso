@@ -31,7 +31,7 @@ const plan: CantonPlan = {
   defaultCommune: 261,
   sources: () => ['made-up tariff'],
   assumptions: { preview: 'zh_preview', communeDefault: 'zh_commune_default' },
-  catchUp: { field: 'pillar3a' },
+  catchUpRule: 'made-up law',
 };
 const household = (person: Partial<HouseholdInput['people'][number]>): HouseholdInput => ({
   canton: 'ZH',

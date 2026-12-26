@@ -57,6 +57,33 @@ describe('pillar 3a before 31 December', () => {
     expect([...plan.assumptions].sort()).toEqual(['flat_deductions_only', 'home_commune_rate']);
   });
 
+  it('says what a smaller payment saves: the engine run again for each amount', () => {
+    const h = (paid: number) => ({
+      couple: false,
+      children: 0,
+      commune: 'meyrin' as const,
+      people: [
+        {
+          person: 'p1' as const,
+          hasPensionFund: true,
+          paidCentimes: CHF(paid),
+          netCentimes: CHF(85_000),
+        },
+      ],
+    });
+    const { saving } = pillar3aPlan(h(0));
+    expect(saving!.smaller!.map((s) => s.paidInCentimes)).toEqual([1_000, 3_000, 5_000].map(CHF));
+    for (const { paidInCentimes, savingCentimes } of saving!.smaller!) {
+      const rest = pillar3aPlan(h(paidInCentimes / 100)).saving!.totalCentimes;
+      expect(savingCentimes).toBe(saving!.totalCentimes - rest);
+    }
+    // Only what is less than the room left.
+    expect(pillar3aPlan(h(4_000)).saving!.smaller!.map((s) => s.paidInCentimes)).toEqual(
+      [1_000, 3_000].map(CHF),
+    );
+    expect(pillar3aPlan(h(6_500)).saving!.smaller).toBeUndefined();
+  });
+
   it('never saves more than it costs, and more income never saves less (monotonic)', () => {
     let previous = 0;
     for (const net of [40_000, 60_000, 80_000, 100_000, 140_000, 200_000]) {

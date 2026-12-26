@@ -90,7 +90,7 @@ function questionFlow(result: unknown): unknown {
   }
   for (const c of (r.content as { text?: string }[] | undefined) ?? []) {
     if (typeof c.text === 'string') {
-      c.text = c.text.replace(/\nQuestions: \d+ answered, \d+ to go/, '\nQuestions: <n>');
+      c.text = c.text.replace(/\nQuestions: \d+ answered, \d+ to go.*/, '\nQuestions: <n>');
     }
   }
   const body = r.body as Record<string, unknown> | undefined;

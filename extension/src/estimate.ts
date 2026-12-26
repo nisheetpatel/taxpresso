@@ -17,11 +17,23 @@ import {
   type ViewLine,
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
+import type { Slot } from '@taxpresso/questionnaire';
 import { INCOME_KEYS } from './income-known.js';
 import { say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
+import { isRough } from './pages.js';
 import { partYearGuide } from './part-year.js';
 import { homeHint } from './property.js';
+
+/** An amount no one should read as exact: "CHF 9’728". */
+const wholeFrancs = (centimes: number) =>
+  chf(Math.round(centimes / 100) * 100).replace(/\.00$/, '');
+
+/** A question by its id and what it takes: "children_custody (with_household | shared)". */
+const takes = ({ id, question: q }: Slot): string =>
+  q.options?.length
+    ? `${id} (${q.options.map((o) => o.value).join(' | ')})`
+    : `${id}${q.type === 'number' ? ' (a number)' : q.type === 'yesno' ? ' (true | false)' : ''}`;
 
 const WHO: Record<string, Text> = {
   p1: { en: 'you', fr: 'vous', de: 'du', it: 'tu' },
@@ -179,7 +191,7 @@ export function boundOf(
 /** compute_tax: text for Claude and the structured result. */
 export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const { e, view, result: r } = current(ws);
-  const { missing, notes } = e;
+  const { missing, notes, taken } = e;
   const tag = view?.preview ? { canton: view.canton } : {};
   const notSupported = ws.notSupported().map((n) => n.what.en);
   if (!r || !view) {
@@ -209,8 +221,9 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const ifd = r.ifd;
   const say: string[] = [];
   const estimated = r.estimates.length > 0;
+  const rough = ws.countedFacts().some((f) => isRough(f.key));
   say.push(
-    `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} Say so once, with those rules.` : ''}`,
+    `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} ${rough ? 'It is a first figure: say them only if they ask how it is worked out.' : 'Say so once, with those rules.'}` : ''}`,
   );
   if (ws.incomeKnown().none && !hasFigures(ws)) {
     const next = ws.yearOver()
@@ -233,7 +246,20 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const bound = boundOf(r);
   if (r.total !== null) {
     const limit = bound === 'most' ? 'at most ' : bound && r.floor?.length ? 'at least ' : '';
-    say.push(`Total: ${limit}${chf(r.total)}.`);
+    say.push(
+      estimated
+        ? `Total: ${limit || 'about '}${wholeFrancs(r.total)} (an estimate: say it as ${limit ? `"${limit.trim()}"` : '"about"'}, in whole francs).`
+        : `Total: ${limit}${chf(r.total)}.`,
+    );
+  }
+  if (taken.length && r.total !== null) {
+    say.push(
+      `Counted for now, until they say: ${en(taken).join(' ')} Tell them this with the tax, in one short sentence, and that the figure moves as they answer.`,
+    );
+    // What they say next is saved at once, whatever question comes first on the list.
+    const open = ws.openForNow().filter((s) => s.question.group !== 'special');
+    if (open.length)
+      say.push(`answer_question takes these already, in any order: ${open.map(takes).join('; ')}.`);
   }
   const capital = view.capital?.(r);
   if (capital && r.capital) say.push(capitalText(capital, r.capital), capitalGuide(ws));
@@ -322,6 +348,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
     icc: icc && view.structured(icc),
     ifd: ifd && { tax: ifd.tax.amount, taxableIncome: ifd.taxableIncome.amount, scale: ifd.scale },
     estimates: r.estimates.map((x) => x.what.en),
+    countedForNow: en(taken),
     needsOk: r.needsOk,
     notCounted: en(r.notCounted),
     assumptions: [...en(r.assumptions), ...en(notes)],
@@ -460,6 +487,8 @@ export function estimateView(ws: Workspace, lang: UiLang) {
     needsOk: r.needsOk,
     notes: [...r.unsupported, ...r.incomplete, ...r.notCounted].map((n) => say(n, l)),
     complete: r.complete,
+    /** What it counts that nobody said yet: the tax card lists it, in every canton. */
+    taken: e.taken.map((n) => say(n, l)),
     /** At most, or at least, this tax (boundOf), and what makes it so (the tax card says it). */
     ...(boundOf(r) ? { bound: boundOf(r) } : {}),
     ...(r.total !== null && (r.floor?.length || r.ceiling?.length)

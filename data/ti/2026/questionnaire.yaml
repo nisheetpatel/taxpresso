@@ -73,6 +73,13 @@ questions:
     group: detail
     type: yesno
     when: { key: profile.civil_status, in: [separated, divorced, widowed] }
+    assume:
+      value: false
+      say:
+        en: 'Counted as divorced, separated or widowed before this year.'
+        fr: 'Compte comme divorcé(e), séparé(e) ou veuf/veuve depuis une année précédente.'
+        de: 'Gerechnet wird, dass Scheidung, Trennung oder Todesfall in einem früheren Jahr war.'
+        it: 'Conta come divorzio, separazione o vedovanza di un anno precedente.'
     explain:
       en: 'In the year of a divorce or separation, Ticino still taxes you at the rate for married couples and families (aliquota per coniugati). In the year a spouse dies, the couple is taxed together up to that day and the survivor apart after it, each for part of the year.'
       fr: 'L’année d’un divorce ou d’une séparation, le Tessin vous impose encore au taux des couples mariés et des familles (aliquota per coniugati). L’année du décès d’un conjoint, le couple est imposé ensemble jusqu’à ce jour et le survivant séparément ensuite, chacun pour une partie de l’année.'
@@ -159,6 +166,15 @@ questions:
       de: 'Unterhaltsbeiträge (alimenti per i figli) sind ein regelmässiger Betrag für die Kinder, festgelegt durch ein Urteil oder eine Vereinbarung. Mehr verdienen heisst ein höheres Nettoeinkommen.'
       it: 'Gli alimenti per i figli sono un importo regolare per i figli, fissato da una sentenza o da una convenzione. Guadagnare di più significa avere un reddito netto più alto.'
 
+  - use: child_age
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=36'
+      label:
+        en: 'Ticino tax instructions 2025, p. 36: social deductions on wealth, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 36 : Déductions sociales sur la fortune, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 36: Sozialabzüge beim Vermögen, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 36: deduzioni sociali sulla sostanza'
+
   # The wealth deduction for each minor child (35.2; LT art. 48 lett. b; ti-2025-guide-istruzioni-pf-pdf
   # p. 36): under 18 on 31 December. packages/rules-ti asks rather than guess (NOTE.wealthChild).
   - id: child_minor
@@ -166,6 +182,24 @@ questions:
     group: detail
     type: yesno
     perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: false
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'ti-2025-guide-istruzioni-pf-pdf p. 36 (35.2)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: true
+        because:
+          en: 'Under 18 on 31 December, by the age you gave.'
+          fr: 'Moins de 18 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 18, nach dem angegebenen Alter.'
+          it: 'Meno di 18 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ti-2025-guide-istruzioni-pf-pdf p. 36 (35.2)'
     when:
       all:
         - { key: profile.children_count, gt: 0 }
@@ -258,6 +292,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: lugano
+      say:
+        en: 'No commune yet: the rate of the town of Lugano is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Lugano est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Lugano.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Lugano.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each commune sets its own multiplier (moltiplicatore d’imposta comunale), a percentage of the cantonal base tax (imposta cantonale base).'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune fixe son propre coefficient (moltiplicatore d’imposta comunale), un pourcentage de l’impôt cantonal de base (imposta cantonale base).'
@@ -415,6 +456,13 @@ questions:
     perPerson: true
     min: 1
     max: 100
+    assume:
+      value: 100
+      say:
+        en: 'No work rate yet: full-time work is counted.'
+        fr: 'Pas encore de taux d’activité : un plein temps est compté.'
+        de: 'Noch kein Arbeitspensum: Gerechnet wird mit 100 Prozent.'
+        it: 'Ancora nessun grado di occupazione: è contato un tempo pieno.'
     when: { key: profile.income_sources, includes: salary }
     explain:
       en: 'Ticino deducts a flat amount for your other professional costs (altre spese professionali, forfait), halved when you work less than half of full time. Modulo 4 asks for your work rate (grado di occupazione).'

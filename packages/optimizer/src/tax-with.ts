@@ -92,11 +92,8 @@ export interface CantonPlan {
   sources(taxYear: number): string[];
   /** The canton's assumptions: a preview, and the commune assumed. */
   assumptions: { preview: Assumption; communeDefault: Assumption };
-  /**
-   * A 3a catch-up: the field of the household input it goes on, and, when no document of the canton
-   * gives its cantonal rule, the assumption that says so (no saving is shown: fail closed).
-   */
-  catchUp: { field: 'pillar3a' | 'pillar3aCatchUp'; unknownRule?: Assumption };
+  /** Where the canton's own documents deduct a 3a catch-up (from 2026), next to the federal rule. */
+  catchUpRule: string;
   /**
    * The years whose tax the canton's engine can't compute for anyone (say, a year whose communal
    * rates are not published), and the assumption that says why: no saving is shown (fail closed),
@@ -186,8 +183,6 @@ export type Assumption =
   | `${CantonPrefix}_commune_default`
   /** A preview canton: the rules its documents don't spell out, as in the estimate. */
   | `${CantonPrefix}_preview`
-  /** No document of the canton gives the cantonal rule of a 3a catch-up yet: no saving. */
-  | `${CantonPrefix}_catchup_rule`
   /** The canton's tax can't be computed for the year (its rates are not published): no saving. */
   | `${CantonPrefix}_no_tax`;
 
@@ -502,11 +497,7 @@ function cantonInput(
 }
 
 /** The input with the plans' deductions added: 3a, the 3a catch-up and a buy-in. */
-function cantonWith(
-  base: SharedHousehold,
-  deductions: readonly Deduction[],
-  catchUp: CantonPlan['catchUp']['field'],
-): SharedHousehold {
+function cantonWith(base: SharedHousehold, deductions: readonly Deduction[]): SharedHousehold {
   return {
     ...base,
     people: base.people.map((p) => {
@@ -517,7 +508,7 @@ function cantonWith(
           d.kind === 'lpp_buyin'
             ? 'pensionBuyIn'
             : d.kind === 'pillar3a_catchup'
-              ? catchUp
+              ? 'pillar3aCatchUp'
               : 'pillar3a';
         q = { ...q, [field]: { value: (q[field]?.value ?? 0) + d.centimes, status: 'estimate' } };
       }
@@ -544,7 +535,7 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
   return {
     assumptions,
     sources: plan.sources(h.taxYear ?? 2026),
-    taxWith: (deductions) => run(cantonWith(base, deductions, plan.catchUp.field)) ?? first,
+    taxWith: (deductions) => run(cantonWith(base, deductions)) ?? first,
   };
 }
 

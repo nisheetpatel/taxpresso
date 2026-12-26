@@ -1,58 +1,160 @@
-// When the return of a year that is over is due, said in "About you" and to the assistant: only for
-// the years whose official guide gives the day. Before it, the day; after it, that it has passed.
+// When the return is due: what everybody asks first. Said on "File" and to the assistant from the
+// moment the canton is known, and among the facts of "About you" once the year is over. Only what
+// the canton's documents say (rules-ch, filing-deadline.ts): the day, last year's day where this
+// year's isn't out, or that it is printed on the return.
 import { dayText } from '@taxpresso/questionnaire';
-import type { Text } from '@taxpresso/rules-ch';
+import { filingDeadline, type SupportedCanton, type Text } from '@taxpresso/rules-ch';
 import { movedKind } from './moved.js';
 import type { Workspace } from './workspace.js';
 
-/** The day each canton's guide gives, by canton and tax year, YYYY-MM-DD, with its source. */
-const DUE: Record<string, Record<number, { day: string; source: string }>> = {
-  GE: { 2025: { day: '2026-03-31', source: 'ge-2025-guide-declaration-pp p. 4 and 12' } },
-};
+type Four = Required<Text>;
 
 export interface ReturnDueFact {
   id: 'return_due';
-  text: Required<Text>;
-  why: Required<Text>;
+  text: Four;
+  why?: Four;
   source: string;
 }
 
 const NB = '\u00a0';
 
-/** Once the year is over: when its return is, or was, due. Nothing where no document says it. */
-export function returnDueFacts(ws: Workspace): ReturnDueFact[] {
-  if (!ws.yearOver()) return [];
-  // Leaving Switzerland, it was due before they left (./part-year.ts says so).
-  if (movedKind(ws.snapshot().answers.get('profile.moved|household')) === 'departure') return [];
-  const due = DUE[ws.canton().canton?.code ?? '']?.[ws.taxYear];
-  if (!due) return [];
-  const [en, fr, de, it] = (['en', 'fr', 'de', 'it'] as const).map((l) => dayText(due.day, l));
+/** The canton's own word for more time, as its documents write it. */
+const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
+  GE: 'prolongation du délai',
+  VD: 'demande de délai',
+  FR: 'prolongation de délai',
+  ZH: 'Fristerstreckung',
+  BE: 'Fristverlängerung',
+  AG: 'Fristverlängerung',
+  ZG: 'Fristerstreckung',
+  BS: 'Fristerstreckung',
+  BL: 'Fristerstreckung',
+  SG: 'Fristverlängerung',
+  LU: 'Fristerstreckung',
+  TI: 'proroga',
+};
+
+/** What a canton gives by itself, from the document that gives its day. */
+const GIVEN: Partial<Record<SupportedCanton, Four>> = {
+  VD: {
+    en: 'For 2025, Vaud took returns until 30 June without a request for more time.',
+    fr: 'Pour 2025, le canton de Vaud acceptait les déclarations jusqu’au 30 juin sans demande de délai.',
+    de: 'Für 2025 nahm die Waadt Steuererklärungen ohne Gesuch bis am 30. Juni an.',
+    it: 'Per il 2025 il Canton Vaud accettava le dichiarazioni fino al 30 giugno senza richiesta di proroga.',
+  },
+  BL: {
+    en: 'Basel-Landschaft then gives two more months by itself, for free.',
+    fr: 'Bâle-Campagne accorde ensuite deux mois de plus, sans demande et sans frais.',
+    de: 'Baselland gewährt danach automatisch und kostenlos zwei weitere Monate.',
+    it: 'Basilea Campagna concede poi altri due mesi, senza richiesta e gratis.',
+  },
+};
+
+const GENEVA_WHY: Four = {
+  en: 'It is the general date in the Geneva guide; the letter that came with your declaration gives yours. More time is asked for on ge.ch or by phone, for a fee.',
+  fr: `C’est la date générale du guide genevois${NB}; celle qui vous concerne est sur la lettre reçue avec votre déclaration. La prolongation se demande sur ge.ch ou par téléphone, contre un émolument.`,
+  de: 'Das ist das allgemeine Datum im Genfer Leitfaden; deines steht im Brief, den du zur Steuererklärung bekommen hast. Mehr Zeit verlangst du auf ge.ch oder telefonisch, gegen eine Gebühr.',
+  it: 'È la data generale della guida ginevrina; la tua è sulla lettera ricevuta con la dichiarazione. Più tempo si chiede su ge.ch o per telefono, a pagamento.',
+};
+
+/** When this return is, or was, due. Nothing without a canton. */
+export function returnDue(ws: Workspace): ReturnDueFact | undefined {
+  const canton = ws.canton().canton?.code;
+  if (!canton) return undefined;
+  const { answers } = ws.snapshot();
+  const moved = movedKind(answers.get('profile.moved|household'));
+  // Leaving Switzerland, it is due before they leave (./part-year.ts says so).
+  if (moved === 'departure') return undefined;
   const y = ws.taxYear;
-  const text: Required<Text> =
-    ws.today() > due.day
-      ? {
-          en: `Your ${y} return was due by ${en}, unless you asked for more time (prolongation du délai). If you haven’t sent it, send it as soon as it is ready.`,
-          fr: `Votre déclaration ${y} était à rendre jusqu’au ${fr}, sauf si vous avez demandé une prolongation du délai. Si elle n’est pas partie, envoyez-la dès qu’elle est prête.`,
-          de: `Deine Steuererklärung ${y} war bis am ${de} fällig, ausser du hast mehr Zeit verlangt (prolongation du délai). Falls du sie noch nicht eingereicht hast, reich sie ein, sobald sie fertig ist.`,
-          it: `La tua dichiarazione ${y} andava consegnata entro il ${it}, a meno che tu abbia chiesto più tempo (prolongation du délai). Se non l’hai ancora inviata, inviala appena è pronta.`,
-        }
-      : {
-          en: `Your ${y} return is due by ${en}. If you need longer, ask for more time before then (prolongation du délai).`,
-          fr: `Votre déclaration ${y} est à rendre jusqu’au ${fr}. S’il vous faut plus de temps, demandez une prolongation du délai avant cette date.`,
-          de: `Deine Steuererklärung ${y} ist bis am ${de} fällig. Brauchst du länger, verlang vorher mehr Zeit (prolongation du délai).`,
-          it: `La tua dichiarazione ${y} va consegnata entro il ${it}. Se ti serve più tempo, chiedilo prima di quella data (prolongation du délai).`,
-        };
-  return [
-    {
-      id: 'return_due',
-      text,
-      why: {
-        en: 'It is the general date in the Geneva guide; the letter that came with your declaration gives yours. More time is asked for on ge.ch or by phone, for a fee.',
-        fr: `C’est la date générale du guide genevois${NB}; celle qui vous concerne est sur la lettre reçue avec votre déclaration. La prolongation se demande sur ge.ch ou par téléphone, contre un émolument.`,
-        de: 'Das ist das allgemeine Datum im Genfer Leitfaden; deines steht im Brief, den du zur Steuererklärung bekommen hast. Mehr Zeit verlangst du auf ge.ch oder telefonisch, gegen eine Gebühr.',
-        it: 'È la data generale della guida ginevrina; la tua è sulla lettera ricevuta con la dichiarazione. Più tempo si chiede su ge.ch o per telefono, a pagamento.',
+  const due = filingDeadline(canton, y, {
+    arrival: moved === 'arrival',
+    selfEmployed: ['p1', 'p2'].some((p) => {
+      const from = answers.get(`profile.income_sources|${p}`);
+      return Array.isArray(from) && from.includes('self_employment');
+    }),
+  });
+  const term = MORE_TIME[canton];
+  const longer: Four = {
+    en: `If you need longer, ask for more time before then (${term}).`,
+    fr:
+      canton === 'GE' || canton === 'FR'
+        ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
+        : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
+    de: `Brauchst du länger, verlang vorher mehr Zeit (${term}).`,
+    it: `Se ti serve più tempo, chiedilo prima di quella data (${term}).`,
+  };
+  const days = due.date
+    ? {
+        en: dayText(due.date, 'en'),
+        fr: dayText(due.date, 'fr'),
+        de: dayText(due.date, 'de'),
+        it: dayText(due.date, 'it'),
+      }
+    : undefined;
+  let text: Four;
+  if (!days) {
+    text = join(
+      moved === 'arrival'
+        ? {
+            en: `The day your ${y} return is due is in the letter that asks you for it.`,
+            fr: `Le délai de votre déclaration ${y} est dans la lettre qui vous la demande.`,
+            de: `Die Frist für deine Steuererklärung ${y} steht im Brief, der dich dazu auffordert.`,
+            it: `Il termine della tua dichiarazione ${y} è nella lettera che te la chiede.`,
+          }
+        : {
+            en: `The day your ${y} return is due is printed on it.`,
+            fr: `Le délai de votre déclaration ${y} est imprimé dessus.`,
+            de: `Die Frist für deine Steuererklärung ${y} ist darauf gedruckt.`,
+            it: `Il termine della tua dichiarazione ${y} è stampato sul modulo.`,
+          },
+      GIVEN[canton] ?? longer,
+    );
+  } else if (ws.today() > due.date!) {
+    const about = due.kind === 'last_known';
+    text = {
+      en: `Your ${y} return was due ${about ? 'around' : 'by'} ${days.en}, unless you asked for more time (${term}). If you haven’t sent it, send it as soon as it is ready.`,
+      fr: `Votre déclaration ${y} était à rendre ${about ? 'vers le' : 'jusqu’au'} ${days.fr}, sauf si vous avez demandé plus de temps (${term}). Si elle n’est pas partie, envoyez-la dès qu’elle est prête.`,
+      de: `Deine Steuererklärung ${y} war ${about ? 'um den' : 'bis am'} ${days.de} fällig, ausser du hast mehr Zeit verlangt (${term}). Falls du sie noch nicht eingereicht hast, reich sie ein, sobald sie fertig ist.`,
+      it: `La tua dichiarazione ${y} andava consegnata ${about ? 'intorno al' : 'entro il'} ${days.it}, a meno che tu abbia chiesto più tempo (${term}). Se non l’hai ancora inviata, inviala appena è pronta.`,
+    };
+  } else if (due.kind === 'last_known') {
+    text = join(
+      {
+        en: `Your ${y} return is due around ${days.en}: that was the day for ${due.of}. If your return shows another date, that one counts.`,
+        fr: `Votre déclaration ${y} est à rendre vers le ${days.fr}${NB}: c’était le délai pour ${due.of}. Si votre déclaration indique une autre date, c’est elle qui compte.`,
+        de: `Deine Steuererklärung ${y} ist um den ${days.de} fällig: So war es für ${due.of}. Steht auf deiner Steuererklärung ein anderes Datum, gilt dieses.`,
+        it: `La tua dichiarazione ${y} va consegnata intorno al ${days.it}: era il termine per il ${due.of}. Se sulla tua dichiarazione c’è un’altra data, vale quella.`,
       },
-      source: due.source,
-    },
-  ];
+      GIVEN[canton] ?? longer,
+    );
+  } else {
+    text = join(
+      {
+        en: `Your ${y} return is due by ${days.en}.`,
+        fr: `Votre déclaration ${y} est à rendre jusqu’au ${days.fr}.`,
+        de: `Deine Steuererklärung ${y} ist bis am ${days.de} fällig.`,
+        it: `La tua dichiarazione ${y} va consegnata entro il ${days.it}.`,
+      },
+      longer,
+    );
+  }
+  return {
+    id: 'return_due',
+    text,
+    ...(canton === 'GE' ? { why: GENEVA_WHY } : {}),
+    source: due.source,
+  };
 }
+
+/** Among the facts of "About you", once the year is over. */
+export function returnDueFacts(ws: Workspace): ReturnDueFact[] {
+  const due = ws.yearOver() ? returnDue(ws) : undefined;
+  return due ? [due] : [];
+}
+
+const join = (a: Four, b: Four): Four => ({
+  en: `${a.en} ${b.en}`,
+  fr: `${a.fr} ${b.fr}`,
+  de: `${a.de} ${b.de}`,
+  it: `${a.it} ${b.it}`,
+});

@@ -403,6 +403,8 @@ export {
 } from './keys/attestations.js';
 // The household's answers and planning figures every canton asks for.
 export { KEYS_HOUSEHOLD_2026, type HouseholdKey } from './keys/household.js';
+// When the return is due, canton by canton.
+export { FILING_DEADLINES, filingDeadline, type FilingDeadline } from './filing-deadline.js';
 // The canton of the tax year: the first question (docs/design/cantons.md, section 3).
 export {
   CANTON_ANSWERS,

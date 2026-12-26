@@ -37,7 +37,7 @@ async function household(canton: 'GE' | 'ZH', answers: Record<string, unknown> =
 const notes = (ws: Workspace) =>
   ws
     .estimate()
-    .notes.map((n) => n.en)
+    .taken.map((n) => n.en)
     .join('\n');
 const facts = (ws: Workspace) => JSON.stringify(ws.estimate().result);
 
@@ -61,7 +61,7 @@ describe('health premiums nobody gave yet', () => {
       expect(
         ws
           .knownEstimate()
-          .notes.map((n) => n.en)
+          .taken.map((n) => n.en)
           .join(),
       ).not.toMatch(/health premiums/);
       expect(JSON.stringify([copyPanelView(ws, 'en'), engineItems(ws)])).not.toContain(

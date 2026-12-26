@@ -22,6 +22,7 @@ import {
   type Vault,
   type VaultDocument,
 } from '@taxpresso/ledger';
+import { toJpeg } from './photo-convert.js';
 
 /**
  * Each TxAB element and the key it fills. The box of every key (KeyDef.box, cited to
@@ -69,8 +70,9 @@ export const isBarcodeDocument = (doc: VaultDocument): boolean =>
   doc.parse.method === BARCODE_READ || doc.parse.method === BARCODE_PENDING;
 
 /**
- * Reads a document's barcodes: PDFs, JPEG and PNG photos, told apart by their content (anything
- * else comes back as "none"). Undefined when the file can't be read.
+ * Reads a document's barcodes: PDFs, JPEG and PNG photos, told apart by their content, and on a Mac
+ * an iPhone's HEIC (./photo-convert.ts); anything else comes back as "none". Undefined when the file
+ * can't be read.
  */
 export async function readDocumentBarcodes(
   vault: Vault,
@@ -82,7 +84,8 @@ export async function readDocumentBarcodes(
   } catch {
     return undefined;
   }
-  const result = await readBarcodes(new Uint8Array(bytes), doc.filename);
+  const file = new Uint8Array(bytes);
+  const result = await readBarcodes((await toJpeg(file)) ?? file, doc.filename);
   if (process.env.TAXPRESSO_BARCODE_DEBUG === '1') {
     // Diagnostics only (no values): which symbols were found and how the payload was read.
     console.error('[taxpresso barcode]', doc.id, result.found, JSON.stringify(result.diagnostics));

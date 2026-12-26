@@ -750,6 +750,16 @@ describe('the number', () => {
     expect(plain(textOf(card('exact')))).not.toContain(line);
   });
 
+  it('lists what it counts until you answer, and nothing once you have', () => {
+    const taken = ['No commune yet: the rate of the city of Geneva is counted.'];
+    const text = (estimate: Record<string, unknown>) =>
+      plain(textOf(card('rough', { estimate: { ...household().estimate, ...estimate } })));
+    expect(text({ taken })).toContain('Counted until you answer (1)No commune yet');
+    expect(text({ taken: [] })).not.toContain('Counted until you answer');
+    // No figure, nothing counted.
+    expect(text({ taken, total: null })).not.toContain('Counted until you answer');
+  });
+
   it('says when the balance leaves out church tax (not Geneva)', () => {
     const card = (atSource: Record<string, unknown>, law?: { short: string; name: string }) => {
       const base = household();
@@ -1365,6 +1375,32 @@ describe('only what applies', () => {
       'You have left Switzerland: this year’s return stops at the day you left',
     );
     expect(page).not.toMatch(/You can still pay in|You’d save/);
+  });
+
+  it('Pay less says what a smaller 3a payment saves, unless the saving needs TOU', () => {
+    const base = household();
+    const withSmaller = (needsTou: boolean) =>
+      household({
+        planning: { ...base.planning!, needsTou },
+        plan: {
+          ...base.plan!,
+          result: {
+            ...base.plan!.result,
+            saving: {
+              ...base.plan!.result.saving!,
+              smaller: [
+                { paidInCentimes: 100_000, savingCentimes: 28_740 },
+                { paidInCentimes: 300_000, savingCentimes: 86_210 },
+              ],
+            },
+          },
+        },
+      });
+    const page = (needsTou: boolean) => textOf(expand(PayLess(props(withSmaller(needsTou)))));
+    expect(page(false)).toMatch(
+      /Paying in less counts too: CHF.1’000 saves about CHF.290, CHF.3’000 saves about CHF.860\./,
+    );
+    expect(page(true)).not.toContain('Paying in less');
   });
 
   it('Pay less says why there is no 3a saving, once, and what a saving needs at source', () => {

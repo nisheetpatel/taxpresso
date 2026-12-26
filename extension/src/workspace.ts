@@ -13,6 +13,7 @@ import {
   type Requirement,
   Vault,
   type VaultDocument,
+  type Decision,
 } from '@taxpresso/ledger';
 import {
   pillar3aPlan,
@@ -29,7 +30,7 @@ import type {
   Snapshot,
 } from '@taxpresso/questionnaire';
 import type { UiLang } from './lang.js';
-import { replacedByDocument, roughBasis } from './pages.js';
+import { replacedByDocument, ROUGH_INCOME, roughBasis } from './pages.js';
 import { sourceTaxLawOf } from './source-tax-rules.js';
 import {
   assessmentViews,
@@ -100,6 +101,11 @@ import {
 
 export type Via = 'chat' | 'dashboard';
 
+/** A choice about a plan, as kept in decisions.json (SPEC.md sections 3 and 4). */
+export interface StoredDecision extends Decision {
+  via: Via;
+}
+
 /** How the estimate counts health premiums nobody gave yet (Workspace.assumedFacts). */
 const PREMIUMS_NOTE: Text = {
   en: 'No health premiums yet: Taxpresso counts CHF 380 a month for each adult and CHF 100 for each child, as the federal tax calculator does. Your insurer’s certificate gives the real figure.',
@@ -116,8 +122,17 @@ export type CantonEstimate =
       result: SharedTaxResult | null;
       missing: Text[];
       notes: Text[];
+      /** What it counts that nobody said yet, a sentence each (Workspace.assumedFacts). */
+      taken: Text[];
     }
-  | { canton: undefined; entry?: undefined; result: null; missing: Text[]; notes: Text[] };
+  | {
+      canton: undefined;
+      entry?: undefined;
+      result: null;
+      missing: Text[];
+      notes: Text[];
+      taken: Text[];
+    };
 
 export interface ActivityEntry {
   at: string;
@@ -137,7 +152,9 @@ export interface ActivityEntry {
     | 'replace'
     | 'decide'
     /** The user opened this tax year (./years.ts); detail: the year. */
-    | 'year';
+    | 'year'
+    /** A damaged file of the folder was put back from its copy (Vault); detail: its name. */
+    | 'restored';
   /** Language-neutral: a question slot id, a document kind, a file name or a count. */
   detail?: string;
 }
@@ -183,6 +200,10 @@ interface RoughNote {
   /** Centimes. */
   tax?: number;
 }
+
+const NO_PREFS: Prefs = { version: 1, skipped: [], waived: [] };
+const NOTHING_ENTERED: Entered = { version: 1, entered: {} };
+const NO_ROUGH: RoughNote = { version: 1 };
 
 export interface ExtractionResult {
   saved: number;
@@ -304,10 +325,19 @@ export class Workspace {
   readonly vault: Vault;
   #ledger: Ledger | undefined;
   #documents: VaultDocument[] = [];
-  #prefs: Prefs = { version: 1, skipped: [], waived: [] };
-  #entered: Entered = { version: 1, entered: {} };
-  #rough: RoughNote = { version: 1 };
-  #loading: Promise<void> | undefined;
+  #prefs: Prefs = structuredClone(NO_PREFS);
+  #entered: Entered = structuredClone(NOTHING_ENTERED);
+  #rough: RoughNote = NO_ROUGH;
+  /** A look at the folder under way: everyone who asks meanwhile gets the same one. */
+  #refreshing: Promise<void> | undefined;
+  /** This app holds the folder and is changing it: what is in memory is what counts. */
+  #writing = false;
+  /** A change failed halfway: what is in memory may not be what was saved. */
+  #stale = false;
+  /** The choices recorded about the plans, as saved (./planning.ts). */
+  #decisions: readonly StoredDecision[] = [];
+  /** Damaged files put back that were already said (Vault.restored). */
+  #restored = 0;
   #lock: Promise<unknown> = Promise.resolve();
   readonly #activity: ActivityEntry[] = [];
   /** The securities list read from broker exports (SPEC.md 5.7), and exports that can't be read. */
@@ -371,23 +401,73 @@ export class Workspace {
     return this.cantons.keys(this.canton().canton);
   }
 
-  /** Loads what is already in the folder, once. A missing folder is an empty return. */
+  /**
+   * Loads what is in the folder, and loads it again when another app changed it (two apps
+   * open at once: each has its own copy of Taxpresso). A missing folder is an empty return. Call
+   * it before reading anything here.
+   */
   ready(): Promise<void> {
-    this.#loading ??= (async () => {
-      this.#ledger = await this.vault.loadLedger(this.cantons.ledgerKeys);
-      this.#documents = await this.vault.loadDocuments();
-      this.#prefs = {
-        ...this.#prefs,
-        ...(await this.vault.readState('questionnaire.json', this.#prefs)),
-      };
-      await this.#readSecurities();
-      this.#entered = await this.vault.readState('entered.json', this.#entered);
-      this.#rough = await this.vault.readState('rough.json', this.#rough);
-    })().catch((err: unknown) => {
-      this.#loading = undefined;
-      throw err;
+    if (this.#writing && this.#ledger) return Promise.resolve();
+    return this.#refresh();
+  }
+
+  #refresh(): Promise<void> {
+    this.#refreshing ??= this.#load().finally(() => {
+      this.#refreshing = undefined;
     });
-    return this.#loading;
+    return this.#refreshing;
+  }
+
+  /** Reads every file of the folder, then takes all of it over at once. */
+  async #load(): Promise<void> {
+    if (this.#ledger && !this.#stale && !(await this.vault.changedElsewhere())) return;
+    const ledger = await this.vault.loadLedger(this.cantons.ledgerKeys);
+    const documents = await this.vault.loadDocuments();
+    const prefs = {
+      ...NO_PREFS,
+      ...(await this.vault.readState<Partial<Prefs>>('questionnaire.json', {})),
+    };
+    const entered = await this.vault.readState('entered.json', NOTHING_ENTERED);
+    const rough = await this.vault.readState('rough.json', NO_ROUGH);
+    const { decisions } = await this.vault.readState<{ decisions?: StoredDecision[] }>(
+      'decisions.json',
+      {},
+    );
+    const securities = await this.#securitiesOf(documents);
+    this.#ledger = ledger;
+    this.#documents = documents;
+    this.#prefs = structuredClone(prefs);
+    this.#entered = structuredClone(entered);
+    this.#rough = structuredClone(rough);
+    this.#decisions = Array.isArray(decisions) ? decisions : [];
+    this.#securities = securities && {
+      summary: securities.summary,
+      unreadable: securities.unreadable.map((d) => d.filename),
+    };
+    this.#memo.clear();
+    this.#stale = false;
+    for (const name of this.vault.restored.slice(this.#restored)) {
+      this.record('you', 'restored', name);
+    }
+    this.#restored = this.vault.restored.length;
+  }
+
+  /** The choices recorded about the plans, oldest first (decisions.json). */
+  get decisions(): readonly StoredDecision[] {
+    return this.#decisions;
+  }
+
+  /** Records a choice once `make` has checked it against the state on disk (./planning.ts). */
+  async decide(make: () => StoredDecision, via: Via): Promise<StoredDecision> {
+    return this.#write(async () => {
+      this.#usable();
+      const decision = make();
+      const decisions = [...this.#decisions, decision];
+      await this.vault.writeState('decisions.json', { version: 1, decisions });
+      this.#decisions = decisions;
+      this.record(via === 'chat' ? 'claude' : 'you', 'decide');
+      return decision;
+    });
   }
 
   get ledger(): Ledger {
@@ -423,11 +503,15 @@ export class Workspace {
   }
 
   snapshot() {
+    return this.engine.snapshot(this.ledger, this.#taken());
+  }
+
+  /** A canton taken from earlier answers counts as the answer until the user gives one. */
+  #taken(): Record<string, FactValue> {
     const state = this.canton();
-    // A canton taken from earlier answers counts as the answer until the user gives one.
-    const assumed: Record<string, string> =
-      state.from === 'earlier_answers' && state.answer ? { 'profile.canton': state.answer } : {};
-    return this.engine.snapshot(this.ledger, assumed);
+    return state.from === 'earlier_answers' && state.answer
+      ? { 'profile.canton': state.answer }
+      : {};
   }
 
   /**
@@ -551,13 +635,13 @@ export class Workspace {
    * The tax of the canton of the year (SPEC.md section 7), from the values that count, on every
    * read; never stored: the canton's registry entry reads the ledger and runs its engine
    * (./cantons.ts), with the federal tax; nothing without the canton. It counts what everyone
-   * pays and nobody gave yet (assumedFacts) and says so; knownEstimate doesn't.
+   * pays and nobody gave yet, takes the ordinary case for what is still open (assumedFacts), and
+   * says so; knownEstimate doesn't.
    */
   estimate(): CantonEstimate {
     return this.memo('estimate', '', () => {
-      const assumed = this.assumedFacts();
-      const e = this.#estimate(this.ledgerContext(assumed));
-      return assumed.length && e.result ? { ...e, notes: [...e.notes, PREMIUMS_NOTE] } : e;
+      const e = this.#estimate(this.ledgerContext(this.assumedFacts()));
+      return e.result ? { ...e, taken: this.#assumed().say } : e;
     });
   }
 
@@ -569,11 +653,73 @@ export class Workspace {
   }
 
   /**
-   * Health premiums nobody gave yet, as the federal tax calculator counts them (rules-ch,
-   * assumedPremiums): for the estimate and the plans' savings, never written to the ledger. None
-   * for a year someone came or left, which has premiums for part of it only.
+   * What nobody gave yet, for the estimate and the plans' savings, never written to the ledger: the
+   * ordinary case of the questions still open that a first figure needs (the questionnaire's
+   * `assume`; docs/design/simple.md, "The first figure") and the health premiums.
    */
   assumedFacts(): Fact[] {
+    return this.#assumed().facts;
+  }
+
+  /** The questions an estimate stands in for (`assumedFacts`): each takes an answer already. */
+  openForNow(): Slot[] {
+    return this.#assumed().open;
+  }
+
+  /**
+   * The same for the plans, which show a saving before the civil status is known: one person alone,
+   * which they say (`householdAssumed`).
+   */
+  #planFacts(): Fact[] {
+    const key = 'profile.civil_status';
+    if (this.snapshot().answers.has(`${key}|household`)) return this.assumedFacts();
+    const alone = this.#assumed({ [`${key}|household`]: 'single' });
+    return [...alone.facts, this.#assumedFact(key, 'household', 'single')];
+  }
+
+  #assumedFact(key: string, person: Owner, value: FactValue): Fact {
+    return {
+      id: `assumed:${key}:${person}`,
+      key,
+      person,
+      taxYear: this.engine.taxYear,
+      value,
+      status: 'estimate',
+      source: { method: 'user' },
+      createdAt: this.today(),
+    };
+  }
+
+  #assumed(also: Record<string, FactValue> = {}): { facts: Fact[]; say: Text[]; open: Slot[] } {
+    return this.memo(`assumed${Object.keys(also).join()}`, '', () => {
+      const premiums = this.#assumedPremiums();
+      const say = premiums.length ? [PREMIUMS_NOTE] : [];
+      if (!this.canton().canton) return { facts: premiums, say, open: [] };
+      // Someone who gave a pay, a pension or a profit has that kind of income.
+      const from: Record<string, FactValue> = { ...this.#taken(), ...also };
+      for (const f of this.countedFacts()) {
+        const kind = ROUGH_INCOME.find((r) => r.key === f.key)?.kind;
+        if (!kind || typeof f.value !== 'number' || f.value <= 0) continue;
+        const key = `profile.income_sources|${f.person}`;
+        from[key] = [...new Set([...((from[key] as string[] | undefined) ?? []), kind])];
+      }
+      const open = this.engine.assumptions(this.ledger, from);
+      return {
+        facts: [
+          ...premiums,
+          ...open.values.map((v) => this.#assumedFact(v.key, v.person, v.value)),
+        ],
+        say: [...open.say, ...say],
+        open: open.open,
+      };
+    });
+  }
+
+  /**
+   * Health premiums nobody gave yet, as the federal tax calculator counts them (rules-ch,
+   * assumedPremiums). None for a year someone came or left, which has premiums for part of it only.
+   */
+  #assumedPremiums(): Fact[] {
     if (this.countedFacts().some((f) => f.key === 'health.premiums')) return [];
     const { answers, people } = this.snapshot();
     if (movedKind(answers.get('profile.moved|household'))) return [];
@@ -626,6 +772,7 @@ export class Workspace {
       return {
         canton: canton.code,
         entry: canton,
+        taken: [],
         ...e,
         ...(e.result
           ? {
@@ -651,10 +798,11 @@ export class Workspace {
           },
         ],
         notes: [],
+        taken: [],
       };
     }
     // Another canton, answered: nothing is missing, it isn't prepared (outsideCantons).
-    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [] };
+    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [], taken: [] };
     return {
       canton: undefined,
       result: null,
@@ -667,14 +815,33 @@ export class Workspace {
         },
       ],
       notes: [],
+      taken: [],
     };
   }
 
   /** What a canton's tax is computed from: the values that count, for the year's household. */
   ledgerContext(assumed: readonly Fact[] = []): LedgerContext {
+    // What a child's age settles (Question.settledBy) stands where its own answer would.
+    const settled = this.snapshot()
+      .derived.filter((s) => s.question.settledBy)
+      .map((s): Fact => ({
+        id: `settled:${s.id}`,
+        key: s.question.key,
+        person: s.person,
+        taxYear: this.engine.taxYear,
+        value: s.value!,
+        status: 'stated',
+        source: { method: 'user' },
+        createdAt: this.today(),
+      }));
+    const known = settled.length
+      ? this.countedFacts().filter(
+          (f) => !settled.some((s) => s.key === f.key && s.person === f.person),
+        )
+      : this.countedFacts();
     return {
       taxYear: this.engine.taxYear,
-      facts: [...this.countedFacts(), ...assumed],
+      facts: [...known, ...settled, ...assumed],
       documents: this.activeDocuments(),
       people: this.snapshot().people.filter((p): p is 'p1' | 'p2' => p === 'p1' || p === 'p2'),
       ...(homeAtSourceOpen(this) ? { homeAtSourceOpen: true } : {}),
@@ -941,7 +1108,7 @@ export class Workspace {
   #cantonPlanInput(canton: CantonEntry, plan: CantonPlan): HouseholdInput {
     const snap = this.snapshot();
     const answer = (key: string) => snap.answers.get(`${key}|household`);
-    const ctx = this.ledgerContext(this.assumedFacts());
+    const ctx = this.ledgerContext(this.#planFacts());
     const taxYear = ctx.taxYear;
     const commune = canton.communeOf?.(answer('profile.commune'), taxYear);
     const known = canton.household?.(ctx).input;
@@ -1618,17 +1785,19 @@ export class Workspace {
 
   /** Reads the broker exports in the vault into the securities list; writes nothing. */
   async #readSecurities() {
+    const read = await this.#securitiesOf(this.#documents);
+    this.#securities = read && {
+      summary: read.summary,
+      unreadable: read.unreadable.map((d) => d.filename),
+    };
+    return read;
+  }
+
+  async #securitiesOf(documents: VaultDocument[]) {
     try {
-      const { summary, unreadable } = await readSecurities(
-        this.vault,
-        this.#documents,
-        this.engine.taxYear,
-      );
-      this.#securities = { summary, unreadable: unreadable.map((d) => d.filename) };
-      return { summary, unreadable };
+      return await readSecurities(this.vault, documents, this.taxYear);
     } catch {
       // A broken export never stops the rest of the return from loading.
-      this.#securities = undefined;
       return undefined;
     }
   }
@@ -1770,18 +1939,35 @@ export class Workspace {
     await this.vault.writeState('questionnaire.json', this.#prefs);
   }
 
+  /**
+   * Every change goes through here, one at a time: in this app (the queue) and across apps (the
+   * folder's lock). Under the lock, what another app saved is read first, so a change is made on
+   * top of it and never instead of it.
+   */
   #write<T>(fn: () => Promise<T>): Promise<T> {
     const run = this.#lock.then(async () => {
-      await this.ready();
-      // While the tax rests on a rough income figure, what it is: noted once, when a document
-      // first replaces one of those figures in this change (./pages.ts).
-      const rough = this.#rough.tax === undefined ? roughBasis(this) : undefined;
-      const result = await fn();
-      if (rough && replacedByDocument(this, rough)) {
-        this.#rough = { version: 1, tax: rough.total };
-        await this.vault.writeState('rough.json', this.#rough);
+      const release = await this.vault.lock();
+      try {
+        // A look that began before the lock was ours may have seen the folder too early.
+        await this.#refreshing?.catch(() => undefined);
+        await this.#refresh();
+        this.#writing = true;
+        // While the tax rests on a rough income figure, what it is: noted once, when a document
+        // first replaces one of those figures in this change (./pages.ts).
+        const rough = this.#rough.tax === undefined ? roughBasis(this) : undefined;
+        const result = await fn();
+        if (rough && replacedByDocument(this, rough)) {
+          this.#rough = { version: 1, tax: rough.total };
+          await this.vault.writeState('rough.json', this.#rough);
+        }
+        return result;
+      } catch (err) {
+        this.#stale = true;
+        throw err;
+      } finally {
+        this.#writing = false;
+        await release();
       }
-      return result;
     });
     this.#lock = run.catch(() => undefined);
     return run;

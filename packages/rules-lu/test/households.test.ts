@@ -466,8 +466,8 @@ describe('fail closed', () => {
     );
   });
 
-  it('a 3a catch-up', () => {
-    unsupported({ ...base, people: [{ id: 'p1', pillar3aCatchUp: amt(2_000) }] }, NOTE.catchUp);
+  it('a 3a catch-up in 2025: possible from 2026 only (Steuerbuch § 40 Nr. 5, p. 169)', () => {
+    unsupported({ ...base, people: [{ id: 'p1', pillar3aCatchUp: amt(2_000) }] }, NOTE.catchUp2025);
   });
 
   it('shared custody without the child support answer, or without the family tariff answer', () => {

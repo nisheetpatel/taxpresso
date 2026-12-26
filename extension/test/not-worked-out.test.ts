@@ -30,7 +30,7 @@ describe('a tax that can’t be worked out although the income is given', () => 
 });
 
 describe('a tax that only waits for an answer', () => {
-  it('says so, in Ticino without the work rate: the question goes on, nothing is unsupported', async () => {
+  it('shows at once in Ticino without the work rate, with full time counted, and the question goes on', async () => {
     const ws = await makeWorkspace(await makeUiDir());
     for (const [id, value] of Object.entries({
       canton: 'TI',
@@ -59,14 +59,16 @@ describe('a tax that only waits for an answer', () => {
     await ws.confirmDocument(document.id, 'dashboard');
     const e = estimateView(ws, 'en');
     expect(e).not.toHaveProperty('stopped');
-    expect(e).toMatchObject({ asks: [expect.stringMatching(/^Say how much you work/)] });
+    expect(e).not.toHaveProperty('asks');
+    expect(e.computed && e.taken).toContain('No work rate yet: full-time work is counted.');
+    expect(e.computed && e.total).toBeGreaterThan(0);
     const j = journey(ws);
     expect(j.next.id).toBe('questions');
-    expect(j.stages.find((s) => s.id === 'tax')?.status).toBe('asks');
+    expect(j.stages.find((s) => s.id === 'tax')?.status).toBe('estimate');
     await ws.answer('work_rate:p1', 100, 'dashboard');
     const done = estimateView(ws, 'en');
-    expect(done).not.toHaveProperty('asks');
-    expect(done.computed && done.total).toBeGreaterThan(0);
+    expect(done.computed && done.taken.join()).not.toMatch(/work rate/);
+    expect(done.computed && done.total).toBe(e.computed && e.total);
   });
 
   it('is told from its reasons: each one starts with "Say" or "Give"', () => {

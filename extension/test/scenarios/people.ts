@@ -64,14 +64,7 @@ const benefits = (value: number, person: Who = 'p1') => ({
 
 /** Nothing about a job is asked of someone who has none. */
 const NO_JOB = ['employers', 'commute', 'meal_days', 'work_commune', 'lpp_buyin', 'work_rate'];
-const NO_CHILD = [
-  'children_custody',
-  'child_support',
-  'childcare',
-  'child_care',
-  'child_age',
-  'child_minor',
-];
+const NO_CHILD = ['children_custody', 'child_support', 'childcare', 'child_care', 'child_age'];
 
 export const PEOPLE: Person[] = [
   // --- Geneva, 2026 -------------------------------------------------------------------------------
@@ -1042,7 +1035,7 @@ export const PEOPLE: Person[] = [
       children_custody: 'with_household',
       childcare: 'creche_or_daycare',
       cohabiting: true,
-      'child_minor:child1': true,
+      'child_age:child1': 10,
       commune: 'Basel',
       'church:p1': false,
       'income_sources:p1': ['salary'],
@@ -1121,8 +1114,8 @@ export const PEOPLE: Person[] = [
       civil_status: 'married',
       children: 2,
       children_custody: 'with_household',
-      'child_age:child1': 'minor',
-      'child_age:child2': 'under14',
+      'child_age:child1': 15,
+      'child_age:child2': 9,
       childcare: 'none',
       commune: 'Düdingen',
       'income_sources:p1': ['salary'],
@@ -1259,9 +1252,9 @@ export const PEOPLE: Person[] = [
       civil_status: 'married',
       children: 3,
       children_custody: 'with_household',
-      'child_band:child1': 'under18',
-      'child_band:child2': 'under14',
-      'child_band:child3': 'under14',
+      'child_age:child1': 15,
+      'child_age:child2': 11,
+      'child_age:child3': 8,
       childcare: 'none',
       commune: 'Aarau',
       'income_sources:p1': ['salary'],
@@ -1309,10 +1302,8 @@ export const PEOPLE: Person[] = [
       civil_status: 'married',
       children: 2,
       children_custody: 'with_household',
-      'child_stage:child1': 'school',
-      'child_stage:child2': 'school',
-      'child_minor:child1': false,
-      'child_minor:child2': true,
+      'child_age:child1': 19,
+      'child_age:child2': 16,
       'child_education:child1': 7_500,
       'child_education:child2': 0,
       'child_scholarships:child1': 0,
@@ -1371,7 +1362,7 @@ export const PEOPLE: Person[] = [
       civil_status: 'married',
       children: 1,
       children_custody: 'with_household',
-      'child_under15:child1': true,
+      'child_age:child1': 10,
       childcare: 'none',
       commune: 'Baar',
       rent: 30_000,

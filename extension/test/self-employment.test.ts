@@ -499,7 +499,7 @@ describe('self-employment in Geneva, end to end', () => {
     const out = tax.structuredContent as TaxOut & { estimates?: unknown[] };
     expect(out.computed).toBe(true);
     expect(out.icc.total).toBeGreaterThan(0);
-    expect(texts(tax)).toMatch(/your rough profit is used as an estimate/);
+    expect(texts(tax)).toMatch(/the rough profit is used as an estimate/);
     status = (await call('get_status')).structuredContent as typeof status;
     expect(status.next.id).not.toBe('income');
     expect(status.stages.find((x) => x.id === 'tax')?.status).toBe('estimate');

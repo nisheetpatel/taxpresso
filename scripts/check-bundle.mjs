@@ -4,7 +4,7 @@
 // `--chatgpt` on the ChatGPT plugin (build/chatgpt-plugin/taxpresso), run after `pnpm build:chatgpt`:
 //  1. every npm package bundled into the server is in extension/allowed-dependencies.json;
 //  2. every Node built-in it imports, or loads at run time (process.getBuiltinModule, require), is
-//     allowlisted, and none of the network ones ever is; node:child_process is imported by the one
+//     allowlisted, and none of the network ones ever is; node:child_process is imported by the two
 //     file that opens the folder in the file manager, and never loaded at run time;
 //  3. every server file carries the build's refusing fetch and XMLHttpRequest stubs (the banner);
 //  4. the shipped UI loads nothing from outside (no remote src, href, url() or @import, no Google Fonts);
@@ -56,9 +56,10 @@ const NEVER = [
 
 /**
  * Process built-ins allowed in one file only, imported statically, never loaded at run time:
- * node:child_process opens the folder in the file manager ("Open my Taxpresso folder").
+ * node:child_process opens the folder in the file manager ("Open my Taxpresso folder"), and runs
+ * macOS's own picture converter on an iPhone's photo.
  */
-const ONLY_FROM = { 'node:child_process': ['src/open-folder.ts'] };
+const ONLY_FROM = { 'node:child_process': ['src/open-folder.ts', 'src/photo-convert.ts'] };
 
 const errors = [];
 let meta;

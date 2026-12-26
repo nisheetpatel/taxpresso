@@ -95,9 +95,9 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
       /^Taxable wealth of CHF 60,000 or more on 31 December \(CHF 120,000 or more for a couple\)\. Debts/,
   },
 };
-export async function connect() {
+export async function connect({ today }: { today?: () => string } = {}) {
   const uiDir = await makeUiDir();
-  const ws = await makeWorkspace(uiDir);
+  const ws = await makeWorkspace(uiDir, today);
   const api = createApi(ws);
   const dashboard = new Dashboard({ dir: path.join(uiDir, 'dashboard'), api });
   const server = createTaxpressoServer({ workspace: ws, dashboard });
@@ -195,12 +195,7 @@ export const ribeiro = (canton: SourceTaxCanton, church?: 'yes' | 'no') => ({
 const CHILDREN = Object.fromEntries(
   ['child1', 'child2'].flatMap((c) =>
     Object.entries({
-      child_minor: true,
-      child_band: 'under14',
-      child_age: 'under14',
-      child_under14: true,
-      child_under15: true,
-      child_stage: 'school',
+      child_age: 9,
       child_away: 'no',
       child_lives_with_you: true,
       child_income: false,

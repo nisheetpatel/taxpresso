@@ -117,9 +117,10 @@ export default defineConfig(
     },
   },
   {
-    // "Open my Taxpresso folder": the one file that runs the system's file manager, with execFile
-    // only (extension/test/open-folder.test.ts pins its one call site).
-    files: ['extension/src/open-folder.ts'],
+    // The two files that run a program of the system, with execFile only: its file manager ("Open my
+    // Taxpresso folder") and, on a Mac, its picture converter for an iPhone's photo. A test pins
+    // each one's single call (extension/test/open-folder.test.ts, photo-convert.test.ts).
+    files: ['extension/src/open-folder.ts', 'extension/src/photo-convert.ts'],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
@@ -131,7 +132,7 @@ export default defineConfig(
             ...['child_process', 'node:child_process'].map((name) => ({
               name,
               allowImportNames: ['execFile'],
-              message: 'Only execFile, to open the folder in the file manager.',
+              message: 'Only execFile: the file manager, or macOS’s picture converter.',
             })),
           ],
         },

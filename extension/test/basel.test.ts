@@ -340,7 +340,7 @@ describe('a Basel-Stadt return', () => {
     expect(ws.next()?.id).toBe('main_upkeep');
     await answer([['main_upkeep', true]]);
     const ids = ws.snapshot().slots.map((s) => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['child_minor:child1', 'child_minor:child2']));
+    expect(ids).toEqual(expect.arrayContaining(['child_age:child1', 'child_age:child2']));
     const q = await call('next_questions');
     expect(texts(q)).not.toMatch(/\{n\}/);
     // The commune: Basel, Riehen or Bettingen only.
@@ -395,8 +395,8 @@ describe('a Basel-Stadt return', () => {
     expect(out.pillar3a.assumptions).not.toContain('bs_commune_default');
     expect(out.pillar3a.sources.join(' ')).toMatch(/bs-2026-/);
     expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
-    // Basel-Stadt gives its rule for a 3a catch-up from 2026: a saving, unlike Zurich.
-    expect(out.pillar3aCatchUp.assumptions).not.toContain('bs_catchup_rule');
+    // Basel-Stadt gives its rule for a 3a catch-up from 2026: a saving.
+    expect(out.pillar3aCatchUp.saving?.totalCentimes).toBeGreaterThan(0);
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/Einkauf in die berufliche Vorsorge \(Pensionskasse\)/);
@@ -411,7 +411,7 @@ describe('a Basel-Stadt return', () => {
     expect(texts(decided)).toMatch(/No one in this household is taxed at source/);
   });
 
-  it('shows no saving until the work rate and the commune are known (fail closed)', async () => {
+  it('takes full-time work and the city’s rate for the saving until they are known, and says so', async () => {
     await answer([
       ['canton', 'BS'],
       ['civil_status', 'single'],
@@ -422,12 +422,17 @@ describe('a Basel-Stadt return', () => {
     ]);
     await ws.setPlan('p1', 'plan.gross_salary', 90_000, 'chat');
     type Plans = { pillar3a: { saving?: { totalCentimes: number }; assumptions: string[] } };
-    // The canton's flat professional costs depend on the work rate, which Taxpresso reads with
-    // the commune: without them, no saving is shown rather than a guess.
+    // The canton's flat professional costs depend on the work rate (docs/design/simple.md, "The
+    // first figure").
     const plans = async () => (await call('list_optimizations')).structuredContent as Plans;
-    expect((await plans()).pillar3a.saving).toBeUndefined();
+    const first = (await plans()).pillar3a;
+    expect(first.saving?.totalCentimes).toBeGreaterThan(0);
+    expect(first.assumptions).toContain('bs_commune_default');
+    expect(ws.estimate().taken.map((n) => n.en)).toContain(
+      'No work rate yet: full-time work is counted.',
+    );
     await answer([['work_rate:p1', 100]]);
-    expect((await plans()).pillar3a.saving).toBeUndefined();
+    expect((await plans()).pillar3a.saving).toEqual(first.saving);
     await answer([['commune', 'Bettingen']]);
     const after = await plans();
     expect(after.pillar3a.saving?.totalCentimes).toBeGreaterThan(0);

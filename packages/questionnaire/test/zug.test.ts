@@ -102,6 +102,7 @@ describe('Zug questionnaire 2026', () => {
       'children_custody',
       'child_support',
       'main_care',
+      'child_age',
       'child_under15',
       'child_minor',
       'childcare',
@@ -289,24 +290,24 @@ describe('Zug questionnaire 2026', () => {
       children_custody: 'with_household',
     });
     let snap = e.snapshot(ledger);
-    expect(snap.slots.filter((s) => s.question.id === 'child_under15').map((s) => s.id)).toEqual([
-      'child_under15:child1',
-      'child_under15:child2',
+    expect(snap.slots.filter((s) => s.question.id === 'child_age').map((s) => s.id)).toEqual([
+      'child_age:child1',
+      'child_age:child2',
     ]);
-    const second = snap.slots.find((s) => s.id === 'child_under15:child2')!;
-    expect(e.render(second, snap, 'en').text).toBe('Was child 2 under 15 on 31 December 2026?');
+    const second = snap.slots.find((s) => s.id === 'child_age:child2')!;
+    expect(e.render(second, snap, 'en').text).toBe('How old was child 2 on 31 December 2026?');
     for (const lang of ['en', 'fr', 'de'] as const) {
       const r = e.render(second, snap, lang);
       expect(JSON.stringify([r.text, r.help, r.explain, r.who])).not.toMatch(/\{n\}/);
     }
-    e.answer(ledger, 'child_under15:child1', false, USER);
-    e.answer(ledger, 'child_under15:child2', true, USER);
-    // Only the child aged 15 or more: is it a minor?
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_minor'))).toEqual([
-      'child_minor:child1',
-    ]);
-    e.answer(ledger, 'child_minor:child1', true, USER);
-    expect(ledger.get('zg.child_minor', 'child1')?.value).toBe(true);
+    e.answer(ledger, 'child_age:child1', 16, USER);
+    e.answer(ledger, 'child_age:child2', 9, USER);
+    // The age settles both of Zug's own: under 15, and from 15 on whether a minor.
+    const { answers } = e.snapshot(ledger);
+    expect(answers.get('zg.child_under15|child1')).toBe(false);
+    expect(answers.get('zg.child_minor|child1')).toBe(true);
+    expect(answers.get('zg.child_under15|child2')).toBe(true);
+    expect(slotIds(e, ledger).filter((id) => /^child_(under15|minor)/.test(id))).toEqual([]);
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     snap = e.snapshot(ledger);
     expect(snap.slots.filter((s) => s.question.id === 'child_care').map((s) => s.id)).toEqual([
@@ -320,7 +321,7 @@ describe('Zug questionnaire 2026', () => {
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_care'))).toEqual([]);
     // Children mostly with the other parent: no age asked.
     e.answer(ledger, 'children_custody', 'elsewhere', USER);
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_under15'))).toEqual([]);
+    expect(slotIds(e, ledger).filter((id) => /^child_(age|under15)/.test(id))).toEqual([]);
   });
 
   it('asks the parish and the Bürgergemeinde of each adult', () => {

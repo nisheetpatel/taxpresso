@@ -75,6 +75,20 @@ export const Derivation = z
   .strict();
 export type Derivation = z.infer<typeof Derivation>;
 
+/**
+ * What an estimate takes while the question is open: the ordinary case, or the one that can only
+ * make the tax look too high, so that the first message is enough for a first figure
+ * (docs/design/simple.md, "The first figure"). Never saved, never part of the return, and gone once
+ * the question is answered. `say` tells the user, in one sentence.
+ */
+export const Assumption = z
+  .object({
+    value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
+    say: Text,
+  })
+  .strict();
+export type Assumption = z.infer<typeof Assumption>;
+
 /** Government sites whose pages are listed in docs/sources/<canton>/manifest.json (each opened and checked). */
 export const OFFICIAL_HOSTS = [
   'ge.ch',
@@ -181,6 +195,13 @@ export const Question = z
     when: Condition.optional(),
     /** Answers taken from the other answers where the law settles them (see Derivation). */
     derive: z.array(Derivation).optional(),
+    /**
+     * The key of an earlier question, per child as this one, whose answer settles this one or makes
+     * it worth asking (a child's age, and "under 15?"): this one waits for it. Answered already, in
+     * a folder of an older version, it stands and the earlier question isn't asked.
+     */
+    settledBy: z.string().optional(),
+    assume: Assumption.optional(),
     text: z.union([Text, PerPersonText]),
     help: Text.optional(),
     /** Plain-language "what is this?", shown on hover and given to the assistant. */

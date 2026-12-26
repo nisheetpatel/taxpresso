@@ -30,7 +30,7 @@ export const ROUGH_INCOME = [
 export type RoughKind = (typeof ROUGH_INCOME)[number]['kind'];
 /** The keys a rough income is saved under: a net salary has no field, the chat saves it. */
 const ROUGH_KEYS = [...ROUGH_INCOME.map((r) => r.key), 'plan.net_salary'] as const;
-const isRough = (key: string) => (ROUGH_KEYS as readonly string[]).includes(key);
+export const isRough = (key: string) => (ROUGH_KEYS as readonly string[]).includes(key);
 
 /** How sure the tax is, in words on the "how sure" bar: Rough estimate, Getting close, Exact. */
 export type Confidence = 'rough' | 'close' | 'exact';

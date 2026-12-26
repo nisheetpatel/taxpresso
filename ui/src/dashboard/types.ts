@@ -209,6 +209,8 @@ export interface State extends DocumentsState, PagesFields {
   }[];
   /** A year that is over: what replaces the plans before 31 December, or null. */
   yearOver: YearOverView | null;
+  /** When the return is due, from the canton's documents; none until the canton is known. */
+  filingDeadline?: string;
   /** The canton of the return, once the user said where they lived on 31 December. */
   canton: {
     code: 'GE' | 'ZH' | 'BE' | 'BL' | 'VD' | 'BS' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG';
@@ -254,7 +256,13 @@ export interface State extends DocumentsState, PagesFields {
         no3a?: 'no_earned_income' | 'benefits_unclear' | 'status_unclear';
       }[];
       roomCentimes: number;
-      saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
+      saving?: {
+        totalCentimes: number;
+        cantonalCentimes: number;
+        federalCentimes: number;
+        /** What a payment smaller than the room saves. */
+        smaller?: { paidInCentimes: number; savingCentimes: number }[];
+      };
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
       /** Why a saving isn't offered (./types-planning.ts, LppPlan). */

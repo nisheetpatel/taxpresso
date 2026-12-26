@@ -134,6 +134,13 @@ questions:
         - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
         - { key: profile.children_custody, in: [shared] }
         - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep or care, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien ou de la garde des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts oder der Betreuung der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento o della cura dei figli, la tua imposta è più bassa: non è ancora contato.'
     explain:
       en: 'With shared custody and no child support, Basel-Landschaft counts the children for the parent who mainly bears their upkeep (Unterhalt zur Hauptsache): that parent gets the child reduction (Kinderabzug), the lower rate of Vollsplitting and the higher tax-free wealth. In practice, it is the parent with the higher income.'
       fr: 'En garde partagée sans contribution d’entretien, Bâle-Campagne compte les enfants pour le parent qui assume l’essentiel de leur entretien (Unterhalt zur Hauptsache) : ce parent a la réduction pour enfant (Kinderabzug), le taux plus bas du Vollsplitting et la fortune exonérée plus élevée. En pratique, c’est le parent au revenu le plus élevé.'
@@ -260,6 +267,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: liestal
+      say:
+        en: 'No commune yet: the rate of the town of Liestal is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Liestal est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Liestal.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Liestal.'
     explain:
       en: 'The commune you lived in on 31 December taxes your whole year. Each commune sets its own Steuerfuss, a percentage of the state tax (Staatssteuer).'
       fr: 'La commune où vous habitiez au 31 décembre vous impose pour toute l’année. Chaque commune fixe son propre coefficient (Steuerfuss), un pourcentage de l’impôt cantonal (Staatssteuer).'

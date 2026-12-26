@@ -43,6 +43,19 @@ export const KEYS_HOUSEHOLD_2026 = {
       it: 'Dove vivono i figli',
     },
   },
+  /** Its age at the end of the year, per child: the rules of several cantons turn on it. */
+  'profile.child_age': {
+    type: 'integer',
+    min: 0,
+    max: 40,
+    perPerson: true,
+    label: {
+      en: 'Age on 31 December',
+      fr: 'Âge au 31 décembre',
+      de: 'Alter am 31. Dezember',
+      it: 'Età al 31 dicembre',
+    },
+  },
   'profile.income_sources': {
     type: 'enum_list',
     values: ['salary', 'replacement_income', 'pension', 'alimony', 'self_employment'],

@@ -7,6 +7,7 @@ import {
   layoutText,
   MAX_IMAGE_BYTES,
   readForReview,
+  readPhoto,
   sniff,
   toGray,
 } from '../src/index.js';
@@ -63,21 +64,22 @@ describe('reading a document for review', () => {
     const res = await readForReview(fixture('dupont-scan-3a-2026.pdf'), 'scan.pdf');
     expect(res.pages).toBe(1);
     const image = res.items[0]!.image!;
-    expect(image.mimeType).toBe('image/png');
-    const png = decodePng(image.data);
-    expect([png.width, png.height, png.channels]).toEqual([64, 48, 3]);
+    expect(image.mimeType).toBe('image/jpeg');
+    const seen = (await readPhoto(image.data))!;
+    expect([seen.width, seen.height]).toEqual([64, 48]);
     // The dark bar drawn at row 12, column 10 survives the round trip.
-    expect(png.pixels[(12 * 64 + 10) * 3]).toBe(0x22);
-    expect(png.pixels[0]).toBe(0xf4);
+    expect(seen.data[(12 * 64 + 10) * seen.channels]).toBeLessThan(0x50);
+    expect(seen.data[0]).toBeGreaterThan(0xe0);
   });
 
   it('returns photos as they are, below the size limit', async () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46]);
     const res = await readForReview(jpeg, 'photo.jpg');
     expect(res.items[0]!.image).toMatchObject({ mimeType: 'image/jpeg' });
+    // Larger, it is made smaller (photo.test.ts); with no picture in it, it can't be.
     const big = new Uint8Array(MAX_IMAGE_BYTES + 1);
     big.set(jpeg);
-    expect(await readForReview(big, 'photo.jpg')).toMatchObject({ problem: 'too_large' });
+    expect(await readForReview(big, 'photo.jpg')).toMatchObject({ problem: 'unreadable' });
   });
 
   it('says plainly what it cannot read', async () => {

@@ -94,7 +94,7 @@ const USUAL: Record<string, Answer> = {
   life_insurance: 0,
   citizen_of: 'none',
   child_income: false,
-  child_minor: true,
+  child_age: 10,
   own_household: true,
   lives_with_other_parent: false,
   reference_age: false,

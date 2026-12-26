@@ -85,6 +85,7 @@ describe('Ticino questionnaire 2026', () => {
       'children',
       'children_custody',
       'child_support',
+      'child_age',
       'child_minor',
       'childcare',
       'child_care',
@@ -226,11 +227,11 @@ describe('Ticino questionnaire 2026', () => {
     walk(e, ledger, { canton: 'TI', civil_status: 'married', children: 2 });
     let ids = slotIds(e, ledger);
     expect(ids).not.toContain('status_change');
-    expect(ids).not.toContain('child_minor:child1');
+    expect(ids).not.toContain('child_age:child1');
     e.answer(ledger, 'children_custody', 'with_household', USER);
     ids = slotIds(e, ledger);
-    expect(ids).toContain('child_minor:child1');
-    expect(ids).toContain('child_minor:child2');
+    expect(ids).toContain('child_age:child1');
+    expect(ids).toContain('child_age:child2');
     expect(ids).not.toContain('child_care:child1');
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     ids = slotIds(e, ledger);

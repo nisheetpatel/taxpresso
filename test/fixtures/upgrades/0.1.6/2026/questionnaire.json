@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "skipped": ["employers:p1", "commute_transit_cost:p1", "meal_days:p1", "banks"],
+  "waived": []
+}

@@ -369,8 +369,8 @@ describe('a Bern return', () => {
     expect(out.pillar3a.assumptions).toContain('be_preview');
     expect(out.pillar3a.sources.join(' ')).toMatch(/be-2026-/);
     expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
-    // Bern gives its rule for a 3a catch-up (TaxInfo): a saving, unlike Zurich.
-    expect(out.pillar3aCatchUp.assumptions).not.toContain('be_catchup_rule');
+    // Bern gives its rule for a 3a catch-up (TaxInfo): a saving.
+    expect(out.pillar3aCatchUp.saving?.totalCentimes).toBeGreaterThan(0);
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);

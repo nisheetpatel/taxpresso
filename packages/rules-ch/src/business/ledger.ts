@@ -303,10 +303,10 @@ export const BUSINESS_MISSING = w(
 
 /** The rough profit stands in for the accounts. */
 export const BUSINESS_ROUGH = w(
-  'No business accounts yet: your rough profit is used as an estimate, after your own AVS contributions and without earlier losses or business wealth.',
-  `Pas encore de comptes commerciaux${NB}: votre bénéfice approximatif est utilisé comme estimation, après vos propres cotisations AVS et sans pertes antérieures ni fortune commerciale.`,
-  'Noch kein Geschäftsabschluss: Dein ungefährer Gewinn zählt als Schätzung, nach deinen eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
-  'Ancora nessun conto dell’attività: il tuo utile approssimativo è usato come stima, dopo i tuoi contributi AVS e senza perdite precedenti né sostanza commerciale.',
+  'No business accounts yet: the rough profit is used as an estimate, after the owner’s own AVS contributions and without earlier losses or business wealth.',
+  `Pas encore de comptes commerciaux${NB}: le bénéfice approximatif est utilisé comme estimation, après les cotisations AVS de la personne indépendante et sans pertes antérieures ni fortune commerciale.`,
+  'Noch kein Geschäftsabschluss: Der ungefähre Gewinn zählt als Schätzung, nach den eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
+  'Ancora nessun conto dell’attività: l’utile approssimativo è usato come stima, dopo i contributi AVS personali e senza perdite precedenti né sostanza commerciale.',
 );
 
 export interface BusinessReading<P> {

@@ -91,6 +91,7 @@ describe('Aargau questionnaire 2026', () => {
       'children_custody',
       'child_support',
       'main_upkeep',
+      'child_age',
       'child_band',
       'childcare',
       'child_care',
@@ -308,19 +309,20 @@ describe('Aargau questionnaire 2026', () => {
       children_custody: 'with_household',
     });
     let snap = e.snapshot(ledger);
-    expect(snap.slots.filter((s) => s.question.id === 'child_band').map((s) => s.id)).toEqual([
-      'child_band:child1',
-      'child_band:child2',
+    expect(snap.slots.filter((s) => s.question.id === 'child_age').map((s) => s.id)).toEqual([
+      'child_age:child1',
+      'child_age:child2',
     ]);
-    const second = snap.slots.find((s) => s.id === 'child_band:child2')!;
+    const second = snap.slots.find((s) => s.id === 'child_age:child2')!;
     expect(e.render(second, snap, 'en').text).toBe('How old was child 2 on 31 December 2026?');
     for (const lang of ['en', 'fr', 'de'] as const) {
       const r = e.render(second, snap, lang);
       expect(JSON.stringify([r.text, r.help, r.explain, r.who])).not.toMatch(/\{n\}/);
     }
-    e.answer(ledger, 'child_band:child1', 'under14', USER);
-    e.answer(ledger, 'child_band:child2', 'adult', USER);
-    expect(ledger.get('ag.child_band', 'child2')?.value).toBe('adult');
+    e.answer(ledger, 'child_age:child1', 12, USER);
+    e.answer(ledger, 'child_age:child2', 19, USER);
+    expect(e.snapshot(ledger).answers.get('ag.child_band|child1')).toBe('under14');
+    expect(e.snapshot(ledger).answers.get('ag.child_band|child2')).toBe('adult');
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     snap = e.snapshot(ledger);
     expect(snap.slots.filter((s) => s.question.id === 'child_care').map((s) => s.id)).toEqual([
@@ -334,7 +336,7 @@ describe('Aargau questionnaire 2026', () => {
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_care'))).toEqual([]);
     // Children mostly with the other parent: not asked at all.
     e.answer(ledger, 'children_custody', 'elsewhere', USER);
-    expect(slotIds(e, ledger).filter((id) => id.startsWith('child_band'))).toEqual([]);
+    expect(slotIds(e, ledger).filter((id) => /^child_(age|band)/.test(id))).toEqual([]);
   });
 
   it('asks the church of each adult, and the parish only where the commune has one of that church', () => {

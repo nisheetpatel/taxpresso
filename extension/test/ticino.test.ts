@@ -344,9 +344,9 @@ describe('a Ticino return', () => {
       ['children_custody', 'shared'],
       ['child_support', 'none_i_earn_more'],
     ]);
-    expect(ws.next()?.id).toBe('child_minor:child1');
+    expect(ws.next()?.id).toBe('child_age:child1');
     await answer([
-      ['child_minor:child1', true],
+      ['child_age:child1', 10],
       ['childcare', 'none'],
       ['commune', 'Locarno'],
       ['moved', 'no'],

@@ -148,6 +148,13 @@ questions:
     key: profile.commune
     group: basics
     type: commune
+    assume:
+      value: geneve
+      say:
+        en: 'No commune yet: the rate of the city of Geneva is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Genève est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Genf.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Ginevra.'
     explain:
       en: 'The municipality where you lived on 31 December. Each commune adds its own share of tax (centimes additionnels).'
       fr: 'La commune où vous habitiez au 31 décembre. Chaque commune ajoute sa propre part d’impôt (centimes additionnels).'
@@ -768,6 +775,13 @@ questions:
     group: special
     type: choice
     perPerson: true
+    assume:
+      value: sole_proprietor
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'A sole proprietorship (raison individuelle) is a business you run in your own name, alone. A partnership (société simple, en nom collectif or en commandite) has two partners or more.'
@@ -824,6 +838,13 @@ questions:
     group: special
     type: choice
     perPerson: true
+    assume:
+      value: calendar
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'Your income from the business is the result of the accounts closed in {year} (exercice comptable). They can end on another date than 31 December.'
@@ -920,6 +941,13 @@ questions:
     group: special
     type: choice
     perPerson: true
+    assume:
+      value: home_commune
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'Where the business is decides which communes share your communal tax. Taxpresso prepares a business in your commune of residence.'
@@ -986,6 +1014,13 @@ questions:
     group: special
     type: choice
     perPerson: true
+    assume:
+      value: invoice
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'With the invoicing method, income and costs count when invoiced. With the cash method (encaissement-décaissement), when the money comes in or goes out; your own AVS contributions then count when paid. Over 500,000 francs of turnover, the invoicing method is required.'
@@ -1036,6 +1071,13 @@ questions:
     group: special
     type: multi
     perPerson: true
+    assume:
+      value: []
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'Taxpresso prepares the simple case: your result from your own accounts, as they are. Each of these needs rules it doesn’t have yet.'
@@ -1194,6 +1236,13 @@ questions:
     group: special
     type: yesno
     perPerson: true
+    assume:
+      value: false
+      say:
+        en: 'The business is counted in its simple form until its questions are answered: in your own name, in the commune where you live, accounts that close on 31 December, no losses from earlier years.'
+        fr: 'L’activité indépendante compte dans sa forme simple tant que ses questions sont ouvertes : en votre nom, dans la commune où vous habitez, des comptes clos au 31 décembre, sans pertes des années précédentes.'
+        de: 'Das Geschäft zählt in seiner einfachen Form, bis seine Fragen beantwortet sind: im eigenen Namen, in der Wohngemeinde, Abschluss am 31. Dezember, ohne Verluste aus Vorjahren.'
+        it: 'L’attività conta nella sua forma semplice finché le sue domande sono aperte: a tuo nome, nel Comune in cui abiti, conti chiusi il 31 dicembre, senza perdite degli anni precedenti.'
     when: { key: profile.income_sources, includes: self_employment }
     explain:
       en: 'A business loss you could not deduct in one of the seven years before {year} can still be deducted, oldest first. Your assessment (avis de taxation) shows what is left.'

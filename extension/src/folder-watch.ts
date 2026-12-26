@@ -9,7 +9,7 @@
 import { existsSync, watch as fsWatch } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import { OWN_FILES } from '@taxpresso/ledger';
+import { isOwnFile } from '@taxpresso/ledger';
 import type { TaxYears } from './years.js';
 
 /** What the watch needs of node:fs's watch (tests give their own). */
@@ -40,7 +40,7 @@ export function mayBeDocument(name: string): boolean {
   const parts = name.split(/[\\/]+/).filter(Boolean);
   if (parts.some((p) => p.startsWith('.') || p.includes('.tmp-'))) return false;
   if (parts[0] === 'filing') return false;
-  return !(parts.length === 1 && OWN_FILES.has(parts[0]!));
+  return !(parts.length === 1 && isOwnFile(parts[0]!));
 }
 
 export class FolderWatch {
@@ -169,7 +169,9 @@ export class FolderWatch {
       [...this.#changed].map(async (name) => {
         try {
           const info = await stat(path.join(dir, name));
-          return info.isFile() && Date.now() - info.mtimeMs < this.#debounceMs / 2;
+          // A date ahead of the clock (a camera, a network drive) says nothing about now.
+          const age = Date.now() - info.mtimeMs;
+          return info.isFile() && Math.abs(age) < this.#debounceMs / 2;
         } catch {
           return false; // gone meanwhile
         }
