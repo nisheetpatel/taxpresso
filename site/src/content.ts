@@ -166,7 +166,7 @@ const fr = {
       ],
       [
         'C’est vous qui transmettez',
-        'Claude remplit la déclaration en ligne pour vous. Vous vous connectez, vous relisez et vous la transmettez vous-même. Claude ne tape jamais vos mots de passe.',
+        'Taxpresso vous donne chaque montant dans l’ordre du formulaire de votre canton, prêt à copier. Vous vous connectez, vous relisez et vous transmettez vous-même. Claude ne tape jamais vos mots de passe.',
         'check',
       ],
       [
@@ -266,7 +266,7 @@ const fr = {
       [`Quels cantons sont disponibles${NB}?`, cantonsAnswer('fr')],
       [
         `Taxpresso transmet-il ma déclaration${NB}?`,
-        'Presque. Claude remplit pour vous la déclaration en ligne officielle de votre canton, dans Claude in Chrome ou dans son navigateur intégré. Vous vous connectez, vous la vérifiez et vous la transmettez vous-même. Claude ne tape jamais vos mots de passe.',
+        'Non, c’est vous qui la transmettez. Taxpresso vous donne chaque montant dans l’ordre du formulaire officiel de votre canton, prêt à copier. Vous vous connectez, vous vérifiez et vous transmettez vous-même. Claude ne tape jamais vos mots de passe.',
       ],
       [
         `Est-ce un service officiel${NB}?`,
@@ -339,7 +339,7 @@ const fr = {
       ],
       [
         'Transmettez',
-        'Claude remplit avec vous la déclaration officielle de votre canton, dans le navigateur. Vous vous connectez, vous vérifiez et vous transmettez vous-même.',
+        'Ouvrez la déclaration officielle de votre canton et copiez-y chaque montant, dans l’ordre du formulaire. Vous vérifiez et vous transmettez vous-même.',
       ],
     ] as [string, string][],
     prompt: 'Aide-moi à faire mes impôts avec Taxpresso.',
@@ -441,7 +441,7 @@ const en: Copy = {
       ],
       [
         'You file it yourself',
-        'Claude fills in the online declaration for you. You sign in, review it and submit it yourself. Claude never types your passwords.',
+        'Taxpresso gives you every amount in the order of your canton’s form, ready to copy. You sign in, review it and submit it yourself. Claude never types your passwords.',
         'check',
       ],
       [
@@ -521,7 +521,7 @@ const en: Copy = {
       ['Which cantons work?', cantonsAnswer('en')],
       [
         'Does Taxpresso file my return?',
-        'Almost. Claude fills in your canton’s official online declaration for you, in Claude in Chrome or its built-in browser. You sign in, check it and submit it yourself. Claude never types your passwords.',
+        'No, you do. Taxpresso gives you every amount in the order of your canton’s official form, ready to copy. You sign in, check it and submit it yourself. Claude never types your passwords.',
       ],
       [
         'Is this an official service?',
@@ -593,7 +593,7 @@ const en: Copy = {
       ],
       [
         'File',
-        'Claude fills in your canton’s official declaration with you, in the browser. You sign in, check it and submit it yourself.',
+        'Open your canton’s official declaration and copy in each amount, in the order of the form. You check it and submit it yourself.',
       ],
     ],
     prompt: 'Help me with my taxes using Taxpresso.',
@@ -693,7 +693,7 @@ const de: Copy = {
       ],
       [
         'Du übermittelst selbst',
-        'Claude füllt die Online-Erklärung für dich aus. Du meldest dich an, prüfst alles und reichst sie selbst ein. Claude tippt nie deine Passwörter ein.',
+        'Taxpresso gibt dir jeden Betrag in der Reihenfolge des Formulars deines Kantons, bereit zum Kopieren. Du meldest dich an, prüfst alles und reichst die Erklärung selbst ein. Claude tippt nie deine Passwörter ein.',
         'check',
       ],
       [
@@ -789,7 +789,7 @@ const de: Copy = {
       ['Welche Kantone funktionieren?', cantonsAnswer('de')],
       [
         'Übermittelt Taxpresso meine Erklärung?',
-        'Fast. Claude füllt die offizielle Online-Erklärung deines Kantons für dich aus, in Claude in Chrome oder im integrierten Browser. Du meldest dich an, prüfst sie und reichst sie selbst ein. Claude tippt nie deine Passwörter ein.',
+        'Nein, das machst du. Taxpresso gibt dir jeden Betrag in der Reihenfolge des offiziellen Formulars deines Kantons, bereit zum Kopieren. Du meldest dich an, prüfst alles und reichst die Erklärung selbst ein. Claude tippt nie deine Passwörter ein.',
       ],
       [
         'Ist das ein offizieller Dienst?',
@@ -861,7 +861,7 @@ const de: Copy = {
       ],
       [
         'Einreichen',
-        'Claude füllt die offizielle Erklärung deines Kantons mit dir im Browser aus. Du meldest dich an, prüfst alles und reichst sie selbst ein.',
+        'Öffne die offizielle Steuererklärung deines Kantons und kopiere jeden Betrag hinein, in der Reihenfolge des Formulars. Du prüfst alles und reichst sie selbst ein.',
       ],
     ],
     prompt: 'Hilf mir mit Taxpresso bei meinen Steuern.',
@@ -961,7 +961,7 @@ const it: Copy = {
       ],
       [
         'Sei tu a trasmettere',
-        'Claude compila per te la dichiarazione online. Tu accedi, la ricontrolli e la invii tu. Claude non digita mai le tue password.',
+        'Taxpresso ti dà ogni importo nell’ordine del modulo del tuo cantone, pronto da copiare. Tu accedi, ricontrolli e invii la dichiarazione. Claude non digita mai le tue password.',
         'check',
       ],
       [
@@ -1049,7 +1049,7 @@ const it: Copy = {
       ['Quali cantoni funzionano?', cantonsAnswer('it')],
       [
         'Taxpresso trasmette la mia dichiarazione?',
-        'Quasi. Claude compila per te la dichiarazione online ufficiale del tuo cantone, in Claude in Chrome o nel suo browser integrato. Tu accedi, la controlli e la invii tu. Claude non digita mai le tue password.',
+        'No, lo fai tu. Taxpresso ti dà ogni importo nell’ordine del modulo ufficiale del tuo cantone, pronto da copiare. Tu accedi, controlli e invii la dichiarazione. Claude non digita mai le tue password.',
       ],
       [
         'È un servizio ufficiale?',
@@ -1121,7 +1121,7 @@ const it: Copy = {
       ],
       [
         'Trasmetti',
-        'Claude compila con te la dichiarazione ufficiale del tuo cantone, nel browser. Tu accedi, controlli e la invii tu.',
+        'Apri la dichiarazione ufficiale del tuo cantone e copia ogni importo, nell’ordine del modulo. Tu controlli e la invii tu.',
       ],
     ],
     prompt: 'Aiutami con le mie tasse usando Taxpresso.',
@@ -1220,7 +1220,7 @@ const es: Copy = {
       ],
       [
         'El envío es cosa tuya',
-        'Claude rellena la declaración en línea por ti. Tú inicias sesión, la revisas y la envías tú. Claude nunca escribe tus contraseñas.',
+        'Taxpresso te da cada importe en el orden del formulario de tu cantón, listo para copiar. Tú inicias sesión, revisas la declaración y la envías. Claude nunca escribe tus contraseñas.',
         'check',
       ],
       [
@@ -1304,7 +1304,7 @@ const es: Copy = {
       ['¿Qué cantones funcionan?', cantonsAnswer('es')],
       [
         '¿Taxpresso presenta mi declaración?',
-        'Casi. Claude rellena por ti la declaración oficial en línea de tu cantón, en Claude in Chrome o en su navegador integrado. Tú inicias sesión, la revisas y la envías tú. Claude nunca escribe tus contraseñas.',
+        'No, la presentas tú. Taxpresso te da cada importe en el orden del formulario oficial de tu cantón, listo para copiar. Tú inicias sesión, revisas la declaración y la envías. Claude nunca escribe tus contraseñas.',
       ],
       [
         '¿Es un servicio oficial?',
@@ -1376,7 +1376,7 @@ const es: Copy = {
       ],
       [
         'Presenta',
-        'Claude rellena contigo la declaración oficial de tu cantón, en el navegador. Inicias sesión, la revisas y la envías tú.',
+        'Abre la declaración oficial de tu cantón y copia cada importe, en el orden del formulario. La revisas y la envías tú.',
       ],
     ],
     prompt: 'Ayúdame con mis impuestos usando Taxpresso.',
@@ -1476,7 +1476,7 @@ const pt: Copy = {
       ],
       [
         'Quem envia és tu',
-        'O Claude preenche a declaração online por ti. Tu inicias sessão, revês tudo e quem a envia és tu. O Claude nunca escreve as tuas palavras-passe.',
+        'O Taxpresso dá-te cada valor pela ordem do formulário do teu cantão, pronto a copiar. Tu inicias sessão, revês tudo e quem envia a declaração és tu. O Claude nunca escreve as tuas palavras-passe.',
         'check',
       ],
       [
@@ -1568,7 +1568,7 @@ const pt: Copy = {
       ['Que cantões funcionam?', cantonsAnswer('pt')],
       [
         'O Taxpresso envia a minha declaração?',
-        'Quase. O Claude preenche por ti a declaração online oficial do teu cantão, no Claude in Chrome ou no navegador integrado. Tu inicias sessão, verificas tudo e quem a envia és tu. O Claude nunca escreve as tuas palavras-passe.',
+        'Não, quem a envia és tu. O Taxpresso dá-te cada valor pela ordem do formulário oficial do teu cantão, pronto a copiar. Tu inicias sessão, verificas tudo e envias. O Claude nunca escreve as tuas palavras-passe.',
       ],
       [
         'É um serviço oficial?',
@@ -1640,7 +1640,7 @@ const pt: Copy = {
       ],
       [
         'Envia',
-        'O Claude preenche contigo a declaração oficial do teu cantão, no navegador. Inicias sessão, verificas tudo e quem a envia és tu.',
+        'Abre a declaração oficial do teu cantão e copia cada valor, pela ordem do formulário. Verificas tudo e quem a envia és tu.',
       ],
     ],
     prompt: 'Ajuda-me com os meus impostos usando o Taxpresso.',
