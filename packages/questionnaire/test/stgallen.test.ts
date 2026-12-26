@@ -373,7 +373,6 @@ describe('St. Gallen questionnaire 2026', () => {
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_care'))).toEqual([
       'child_care:child1',
-      'child_care:child2',
     ]);
     e.answer(ledger, 'child_care:child1', "18'000", USER);
     expect(ledger.get('sg.child_care', 'child1')?.value).toBe(1_800_000);

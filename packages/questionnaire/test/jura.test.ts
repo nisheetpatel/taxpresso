@@ -285,7 +285,6 @@ describe('Jura questionnaire 2026', () => {
     expect(e.snapshot(ledger).answers.get('ju.child_age|child2')).toBe('under14');
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     expect(slotIds(e, ledger).filter((id) => id.startsWith('child_care:'))).toEqual([
-      'child_care:child1',
       'child_care:child2',
     ]);
     e.answer(ledger, 'child_care:child2', "9'000", USER);

@@ -276,7 +276,6 @@ describe('Fribourg questionnaire 2026', () => {
     e.answer(ledger, 'childcare', 'creche_or_daycare', USER);
     snap = e.snapshot(ledger);
     expect(snap.slots.filter((s) => s.question.id === 'child_care').map((s) => s.id)).toEqual([
-      'child_care:child1',
       'child_care:child2',
     ]);
     e.answer(ledger, 'child_care:child2', "9'000", USER);

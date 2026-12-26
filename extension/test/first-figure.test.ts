@@ -273,6 +273,20 @@ describe('the age of each child, asked once', () => {
     },
   );
 
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU'] as const)(
+    'in %s, no childcare is asked for a child of 15: it counts until the 14th birthday',
+    async (canton) => {
+      const ws = await household(canton, 'married', 2, 'salary');
+      await ws.answer('children_custody', 'with_household', 'chat');
+      await ws.answer('child_age:child1', 15, 'chat');
+      await ws.answer('child_age:child2', 14, 'chat');
+      await ws.answer('childcare', 'creche_or_daycare', 'chat');
+      expect(open(ws)).not.toContain('child_care:child1');
+      // 14 during the year: what was paid before the birthday counts.
+      expect(open(ws)).toContain('child_care:child2');
+    },
+  );
+
   it('at 4 in St Gallen, school starts by birthday: asked', async () => {
     const { ws } = await settled('SG', 4);
     expect(open(ws)).toContain('child_stage:child1');
