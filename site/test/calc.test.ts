@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE } from '../src/three-a-example.ts';
 import { chf, grouped } from '../calc/francs.ts';
-import { answer, CODES, communes, everywhere, mainCommune } from '../calc/engine.ts';
+import {
+  answer,
+  CODES,
+  communes,
+  everywhere,
+  mainCommune,
+  pair,
+  pairEverywhere,
+} from '../calc/engine.ts';
+import { COUPLE } from '../src/married-example.ts';
+import { GLASS, levels } from '../src/posters.ts';
 
 describe('the pillar 3a page: sums', () => {
   it('offers the twelve cantons, each with its main town among its communes', () => {
@@ -85,5 +95,59 @@ describe('the pillar 3a page: sums', () => {
       '1\u2019234\u2019567',
     ]);
     expect(chf(2266)).toBe('CHF\u00a02\u2019266');
+  });
+});
+
+describe('the couples page: sums', () => {
+  it('matches the example written in the page', () => {
+    const rows = pairEverywhere({ canton: 'GE', salaries: COUPLE.salaries });
+    expect(rows.map(({ canton, more }) => ({ canton, more }))).toEqual(COUPLE.rows);
+    const geneva = pair({ canton: 'GE', salaries: COUPLE.salaries })!;
+    expect(geneva).toEqual({ apart: COUPLE.apart, married: COUPLE.married, more: 1131 });
+    expect(pair({ canton: 'GE', salaries: [100_000, 100_000] })!.more).toBe(COUPLE.equal);
+    expect(pair({ canton: 'GE', salaries: [100_000, 0] })!.more).toBe(COUPLE.one);
+  });
+
+  it('gives the same tax whichever salary comes first', () => {
+    for (const canton of CODES) {
+      const [a, b] = [
+        pair({ canton, salaries: [90_000, 60_000] })!,
+        pair({ canton, salaries: [60_000, 90_000] })!,
+      ];
+      expect([b.married, b.more], canton).toEqual([a.married, a.more]);
+      expect(b.apart, canton).toEqual([a.apart[1], a.apart[0]]);
+    }
+  });
+
+  it('takes tax off a single salary in every canton, and adds some to two good equal ones', () => {
+    for (const canton of CODES) {
+      expect(pair({ canton, salaries: [100_000, 0] })!.more, canton).toBeLessThan(0);
+      expect(pair({ canton, salaries: [100_000, 100_000] })!.more, canton).toBeGreaterThan(0);
+    }
+  });
+
+  it('counts no deduction for living alone for two people who share a home', () => {
+    // Bern: Abzug für Alleinstehende, only without a partner or flatmates in the household.
+    const alone = answer({ canton: 'BE', salaries: [100_000], children: 0 })!.tax;
+    expect(pair({ canton: 'BE', salaries: [100_000, 0] })!.apart[0]).toBeGreaterThan(alone);
+  });
+
+  it('gives no answer where the law leaves a point open for one of the three taxes', () => {
+    expect(pair({ canton: 'VD', salaries: [500_000, 0] })).toBeUndefined();
+    expect(
+      pairEverywhere({ canton: 'GE', salaries: [500_000, 0] }).map((r) => r.canton),
+    ).not.toContain('VD');
+  });
+
+  it('fills both glasses to one scale', () => {
+    const at = levels({ you: 16_197, partner: 11_153, married: 28_481 });
+    expect(at.both).toBe(GLASS.full);
+    expect(at.apart / at.both).toBeCloseTo(27_350 / 28_481, 2);
+    expect(levels({ you: 0, partner: 0, married: 0 })).toEqual({
+      you: 0,
+      partner: 0,
+      both: 0,
+      apart: 0,
+    });
   });
 });

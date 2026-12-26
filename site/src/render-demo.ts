@@ -2,7 +2,7 @@
 // conversation is in the page; its script (site/demo/chat.ts) plays it one line at a time and keeps
 // the dashboard in step.
 import { copy, type Lang, LANGS, startPath } from './content.ts';
-import { appLang, DEMO, DEMO_APP, demoPath, spoken, TURN_STEPS } from './demo.ts';
+import { appLang, DEMO, DEMO_APP, DEMO_SCRIPT, demoPath, spoken, TURN_STEPS } from './demo.ts';
 import { BAG, SOPHIE } from './posters.ts';
 import { esc, footer, head, header } from './render.ts';
 import { threeAPath, THREE_A } from './three-a.ts';
@@ -19,7 +19,13 @@ export function renderDemo(lang: Lang, cssVersion = ''): string {
     .join('\n');
   return `${head(
     lang,
-    { title: t.htmlTitle, description: t.metaDescription, at: demoPath, demo: true },
+    {
+      title: t.htmlTitle,
+      description: t.metaDescription,
+      at: demoPath,
+      script: DEMO_SCRIPT,
+      frame: true,
+    },
     cssVersion,
   )}
 <body>

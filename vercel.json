@@ -119,6 +119,71 @@
       "permanent": false
     },
     {
+      "source": "/married{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/married/",
+      "permanent": false
+    },
+    {
+      "source": "/married{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/married/",
+      "permanent": false
+    },
+    {
+      "source": "/married{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/married/",
+      "permanent": false
+    },
+    {
+      "source": "/married{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/married/",
+      "permanent": false
+    },
+    {
+      "source": "/married{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/married/",
+      "permanent": false
+    },
+    {
+      "source": "/married{/}?",
+      "destination": "/en/married/",
+      "permanent": false
+    },
+    {
       "source": "/demo{/}?",
       "has": [
         {

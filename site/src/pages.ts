@@ -18,6 +18,8 @@ import {
   renderStart,
 } from './render.ts';
 import { demoPath } from './demo.ts';
+import { marriedPath } from './married.ts';
+import { renderMarried } from './render-married.ts';
 import { renderDemo } from './render-demo.ts';
 import { renderThreeA } from './render-three-a.ts';
 import { absoluteUrl, alternates } from './seo.ts';
@@ -37,6 +39,7 @@ export const PAGES: readonly Page[] = [
   { at: downloadPath, render: renderDownload, unlisted: true },
   { at: demoPath, render: renderDemo },
   { at: threeAPath, render: renderThreeA },
+  { at: marriedPath, render: renderMarried },
   { at: guidesPath, render: renderGuides },
   ...GUIDE_IDS.map((id): Page => ({
     at: (p) => guidePath(p, id),

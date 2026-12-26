@@ -1,0 +1,98 @@
+/* The couples page: two glasses, and bars that go either way. The rest is the pillar 3a page's. */
+.posters .m-hero h1 {
+  max-width: 7em;
+}
+
+.m-hero .c-row-big {
+  padding-bottom: 12px;
+}
+
+.m-glasses {
+  display: block;
+  width: min(100%, 540px, calc((100vh - 430px) * 1.12));
+  min-width: 330px;
+  margin: 28px auto 24px 0;
+  overflow: visible;
+}
+
+.m-glasses text {
+  fill: var(--ink);
+  font-family: 'Geist Variable', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.m-glasses .m-in {
+  fill: var(--paper);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.m-under {
+  font-size: 27px;
+  font-weight: 650;
+}
+
+.m-sum {
+  font-size: 46px;
+  font-weight: 800;
+}
+
+.m-glasses rect,
+#m-line {
+  transition:
+    height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    y 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.c-cantons .m-more {
+  padding-left: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.m-up {
+  fill: var(--tomato);
+}
+
+.m-down {
+  fill: var(--pistachio);
+}
+
+.m-love {
+  background: var(--blush);
+}
+
+.m-stairs {
+  max-width: 560px;
+  padding-top: 40px;
+}
+
+.m-day {
+  max-width: 420px;
+  padding: 24px 0 32px;
+}
+
+.m-31 {
+  fill: var(--ink);
+  font:
+    800 250px 'Geist Variable',
+    sans-serif;
+  letter-spacing: -0.08em;
+}
+
+.m-ballot {
+  max-width: 460px;
+  padding: 32px 0;
+}
+
+.m-rings {
+  max-width: 560px;
+  padding: 32px 0 48px;
+}
+
+@media (max-width: 860px) {
+  .m-glasses {
+    margin-inline: auto;
+  }
+}
