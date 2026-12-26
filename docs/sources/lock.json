@@ -6593,5 +6593,85 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T06:05:41.284Z",
     "status": "ok"
+  },
+  "fr-na-deductions-ordonnance-immeubles-631-421": {
+    "url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+    "final_url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+    "file": "fr/files/fr-na-deductions-ordonnance-immeubles-631-421.pdf",
+    "bytes": 181625,
+    "sha256": "a27f2c1743869327e9ce621f5cf8c42379353660f5086cad17611a8ade70e3c3",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.886Z",
+    "status": "ok"
+  },
+  "fr-na-guide-estimation-immeubles": {
+    "url": "https://www.fr.ch/document/115171",
+    "final_url": "https://www.fr.ch/sites/default/files/2023-06/instructions-pour-l-estimation-des-valeurs-locatives-et-fiscales.pdf?v=1686563977",
+    "file": "fr/files/fr-na-guide-estimation-immeubles.pdf",
+    "bytes": 727133,
+    "sha256": "a8938a604487845009d2a171457d928b3fec635e532a2238a41a6599b7992dec",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.888Z",
+    "status": "ok"
+  },
+  "fr-na-law-arrete-immeubles-631-33": {
+    "url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+    "final_url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+    "file": "fr/files/fr-na-law-arrete-immeubles-631-33.pdf",
+    "bytes": 294813,
+    "sha256": "09d07d79583ce053bab9c54584c3f6e182851fe50c76a839f879573002045c55",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:01.983Z",
+    "status": "ok"
+  },
+  "fr-2026-tou-demande-resident": {
+    "url": "https://www.fr.ch/document/610386",
+    "final_url": "https://www.fr.ch/sites/default/files/2026-12/demande-de-taxation-ordinaire-ulterieure-pour-resident-suisse_0.pdf?v=1796298648",
+    "file": "fr/files/fr-2026-tou-demande-resident.pdf",
+    "bytes": 73152,
+    "sha256": "6927add40cd9d048c7fb0d7db899bbd9b7c11bdd015e0be99541c8eba9a9200d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:02.576Z",
+    "status": "ok"
+  },
+  "fr-2026-tou-demande-non-resident": {
+    "url": "https://www.fr.ch/document/610391",
+    "final_url": "https://www.fr.ch/sites/default/files/2026-12/demande-de-taxation-ordinaire-ulterieure-pour-nonresident-suisse.pdf?v=1796298613",
+    "file": "fr/files/fr-2026-tou-demande-non-resident.pdf",
+    "bytes": 127818,
+    "sha256": "90c6122cbad661c3c7474b768a2b557d14c7cbd51a4df146eed0a51861d745b8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:02.894Z",
+    "status": "ok"
+  },
+  "fr-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+    "file": "fr/files/fr-2026-source-tariff-ascii.zip",
+    "bytes": 1065374,
+    "sha256": "727168f78d8bcbcaf48fbd5df8f0b19afa39e3ad338b3ec5d559bc0db3d6ea21",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:08:03.191Z",
+    "status": "ok"
+  },
+  "fr-na-deductions-notice-frais-immeubles": {
+    "url": "https://www.fr.ch/document/115151",
+    "final_url": "https://www.fr.ch/sites/default/files/2023-06/frais-effectifs-immeubles-prives-des-2023.pdf?v=1700206386",
+    "file": "fr/files/fr-na-deductions-notice-frais-immeubles.pdf",
+    "bytes": 1162305,
+    "sha256": "967c74b3b55bd298a9ffe7e91afc91faccdf6526bb69c88f9e0b4309df86d5d0",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:03.278Z",
+    "status": "ok"
+  },
+  "fr-na-form-questionnaire-valeur-locative": {
+    "url": "https://www.fr.ch/document/381941",
+    "final_url": "https://www.fr.ch/sites/default/files/2019-05/questionnaire-valeur-locative_0.pdf?v=1611589262",
+    "file": "fr/files/fr-na-form-questionnaire-valeur-locative.pdf",
+    "bytes": 340793,
+    "sha256": "c9a08557bdddfb267f65998713ddd1d5105f483325e54c550cb7e3dd9aab79f2",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:08:03.455Z",
+    "status": "ok"
   }
 }

@@ -1939,6 +1939,22 @@
       "notes": "6-page BDLF PDF, version in force since 1 January 2023 and current at verification, so it applies to 2025 and 2026"
     },
     {
+      "id": "fr-na-deductions-ordonnance-immeubles-631-421",
+      "canton": "FR",
+      "doc_type": "deductions",
+      "title": "Ordonnance DFIN du 11 décembre 2019 sur la déduction des frais relatifs aux immeubles privés (RSF 631.421)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://bdlf.fr.ch/api/fr/versions/8652/pdf_file",
+      "format": "pdf",
+      "publisher": "Direction des finances du canton de Fribourg (BDLF)",
+      "published": "2019-12-11",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "What a home owner deducts for upkeep, the flat rate and its age limit, the costs carried over.",
+      "notes": "Version in force since 1 January 2020, current on 26 December 2026, 8 pages."
+    },
+    {
       "id": "fr-na-deductions-primes-assurance",
       "canton": "FR",
       "doc_type": "deductions",
@@ -2051,6 +2067,22 @@
       "notes": "Cover title: Déclaration d'impôt 2025 pour les personnes physiques. Also served at https://www.fr.ch/media/57721"
     },
     {
+      "id": "fr-na-guide-estimation-immeubles",
+      "canton": "FR",
+      "doc_type": "guide",
+      "title": "Instructions spéciales sur la manière de remplir le questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles, édition 2023",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/115171",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2023-06",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The calculation of the rental value and of the tax value step by step, with a filled example and the quotient of every commune (state 1 January 2023).",
+      "notes": "23 PDF pages; the printed page number is one lower. Linked from https://www.fr.ch/impots/personnes-physiques/estimation-des-immeubles."
+    },
+    {
       "id": "fr-2026-law-coefficient-annuel",
       "canton": "FR",
       "doc_type": "law",
@@ -2097,6 +2129,22 @@
       "priority": "core",
       "why_needed": "Consolidated cantonal tax law: income tariff (art. 37), wealth tariff (art. 62), deductions (including arts 27, 34 and 36), procedure.",
       "notes": "131-page BDLF PDF. The BDLF lists no later version as of 2026-10-13, so this text also governs tax year 2026. Use it instead of the undated original text in fr-na-licd (version 4221)"
+    },
+    {
+      "id": "fr-na-law-arrete-immeubles-631-33",
+      "canton": "FR",
+      "doc_type": "law",
+      "title": "Arrêté du 9 avril 1992 concernant l'imposition des immeubles non agricoles (RSF 631.33)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://bdlf.fr.ch/api/fr/versions/8434/pdf_file",
+      "format": "pdf",
+      "publisher": "Conseil d'Etat du canton de Fribourg (BDLF)",
+      "published": "2023-01-10",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "How the rental value of an owner-occupied home and the tax value (valeur fiscale) are worked out: room units, points, amounts per unit, reductions, communal quotient, capitalisation rates.",
+      "notes": "Version in force since 1 January 2023, current on 26 December 2026, 9 pages (the last one blank). The communal quotients are in its annex 1, a separate document; fr-na-guide-estimation-immeubles prints them."
     },
     {
       "id": "fr-na-licd",
@@ -2227,6 +2275,22 @@
       "notes": "Overview of bases and parameters, not the tariff tables"
     },
     {
+      "id": "fr-2026-source-tariff-ascii",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Barèmes de l'impôt à la source 2026 du canton de Fribourg, fichier pour programmes de salaires (tar26fr)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-11-18",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Yearly model."
+    },
+    {
       "id": "fr-2026-source-tax-ordonnance",
       "canton": "FR",
       "doc_type": "source_tax",
@@ -2241,6 +2305,38 @@
       "priority": "core",
       "why_needed": "Source-tax rules in force for 2026: tariff bases, mandatory and requested TOU, deadlines.",
       "notes": "12-page BDLF PDF, version in force from 1 January 2026, adopted 18 November 2025 (current at verification)"
+    },
+    {
+      "id": "fr-2026-tou-demande-non-resident",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Demande de taxation ordinaire ultérieure pour non-résident suisse, année fiscale 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/610391",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2026-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The form of the quasi-resident, with the calculation of the 90 % of the worldwide income.",
+      "notes": "2 pages and a blank one. The 2026 edition of fr-2025-tou-demande-non-resident."
+    },
+    {
+      "id": "fr-2026-tou-demande-resident",
+      "canton": "FR",
+      "doc_type": "source_tax",
+      "title": "Demande de taxation ordinaire ultérieure pour résident suisse, année fiscale 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/610386",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2026-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The form a resident sends to be assessed afterwards with an ordinary return, or to announce other income or wealth; address and deadline.",
+      "notes": "1 page and a blank one."
     },
     {
       "id": "fr-2025-bareme-impot-source-a",
@@ -2499,6 +2595,22 @@
       "notes": "XLSX listed as 'Calculette déductions sociales 2025' on https://www.fr.ch/impots/personnes-physiques/calculer-ses-impots; the parameters sheet holds the income limit and reduction steps"
     },
     {
+      "id": "fr-na-deductions-notice-frais-immeubles",
+      "canton": "FR",
+      "doc_type": "deductions",
+      "title": "Notice spéciale pour la déduction des frais effectifs relatifs aux immeubles privés et des investissements destinés à économiser l'énergie et à ménager l'environnement (dès 2023)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/115151",
+      "format": "pdf",
+      "publisher": "Direction des finances du canton de Fribourg",
+      "published": "2023-01",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Which costs count as upkeep, item by item, for the owner who takes the actual costs.",
+      "notes": "30 pages, dated January 2023. The 2025 general instructions first linked it as document 58176, now as 115151."
+    },
+    {
       "id": "fr-2025-fritax-actualite",
       "canton": "FR",
       "doc_type": "efiling_rules",
@@ -2513,6 +2625,22 @@
       "priority": "useful",
       "why_needed": "SCC news on FriTax 2025: free use, supporting documents, deadline 31 March 2026",
       "notes": "Page shows first publication 8 January 2024 and last change 6 January 2026"
+    },
+    {
+      "id": "fr-na-form-questionnaire-valeur-locative",
+      "canton": "FR",
+      "doc_type": "form",
+      "title": "Questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.fr.ch/document/381941",
+      "format": "pdf",
+      "publisher": "Service cantonal des contributions, Etat de Fribourg",
+      "published": "2019-05",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "The form a new owner sends in; its lines are the inputs of the calculation.",
+      "notes": "5 pages. Same page as fr-na-guide-estimation-immeubles."
     },
     {
       "id": "fr-na-law-lico",
