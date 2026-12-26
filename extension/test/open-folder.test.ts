@@ -1,6 +1,6 @@
 // "Open my Taxpresso folder" (docs/design/three-pages.md, section 4): POST /folder/open opens the
-// open year's folder in the system's file manager, the only use of node:child_process in the
-// extension. Tests never open a window: the opener is a stub, and the one call site is read as text.
+// open year's folder in the system's file manager, one of the two uses of node:child_process in
+// the extension. Tests never open a window: the opener is a stub, and the one call site is read as text.
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -181,7 +181,7 @@ describe('the system’s opener', () => {
     await expect(systemFolderOpener('aix')('/tmp')).rejects.toThrow(/No file manager known/);
   });
 
-  it('is the only use of node:child_process in the extension: one execFile call, no shell', async () => {
+  it('is one of the two uses of node:child_process in the extension: one execFile call, no shell', async () => {
     const files = (await readdir(SRC, { recursive: true }))
       .map((f) => String(f).replaceAll('\\', '/'))
       .filter((f) => f.endsWith('.ts'));
@@ -189,7 +189,8 @@ describe('the system’s opener', () => {
     for (const f of files) {
       if ((await readFile(path.join(SRC, f), 'utf8')).includes('child_process')) using.push(f);
     }
-    expect(using).toEqual(['open-folder.ts']);
+    // The other makes a JPEG of an iPhone's photo on a Mac (photo-convert.test.ts).
+    expect(using.sort()).toEqual(['open-folder.ts', 'photo-convert.ts']);
     const code = (await readFile(path.join(SRC, 'open-folder.ts'), 'utf8'))
       .split('\n')
       .filter((l) => !/^\s*(\/\/|\*)/.test(l))

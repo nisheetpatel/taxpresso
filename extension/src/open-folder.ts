@@ -1,6 +1,7 @@
 // "Open my Taxpresso folder" (docs/design/three-pages.md, section 4): the open year's folder in the
 // system's file manager, so the user can drop their documents there from the panel inside Claude
-// Desktop. The only use of node:child_process in the extension (a test pins this one call site):
+// Desktop. One of the two uses of node:child_process in the extension (./photo-convert.ts is the other; a
+// test pins each call site):
 // the file manager's own command, the folder as its only argument, no shell, nothing else run.
 // It opens no connection (C2).
 import { execFile } from 'node:child_process';

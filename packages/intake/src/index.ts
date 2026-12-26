@@ -5,6 +5,8 @@
 export * from './broker/index.js';
 export * from './barcode/index.js';
 export * from './prior/index.js';
+export { encodeJpeg, jpegOrientation } from './jpeg.js';
+export { readPhoto } from './photo.js';
 export { downscale, encodePng, toGray, type RawImage } from './png.js';
 export {
   imageForClaude,
