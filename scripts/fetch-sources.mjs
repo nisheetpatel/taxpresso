@@ -142,7 +142,9 @@ async function main() {
         console.log(`ok      ${e.id} (${Math.round(buf.length / 1024)} KB)`);
       } catch (err) {
         results.failed.push({ id: e.id, priority: e.priority, url: e.url, error: String(err.message ?? err) });
-        if (!checkOnly) lock[e.id] = { url: e.url, status: 'failed', error: String(err.message ?? err), tried_at: new Date().toISOString() };
+        // What was read there before stays on record: a site that refuses today doesn't undo it.
+        const known = lock[e.id]?.status === 'ok' && lock[e.id].url === e.url;
+        if (!checkOnly && !known) lock[e.id] = { url: e.url, status: 'failed', error: String(err.message ?? err), tried_at: new Date().toISOString() };
         console.log(`FAILED  ${e.id}: ${err.message ?? err}`);
       }
     }
