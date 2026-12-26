@@ -4,7 +4,6 @@
 // language menu is a <details> element.
 import { CUP_SVG, ICON_SVG, wordmark } from '../../ui/src/shared/logo.ts';
 import {
-  type Art,
   CHATGPT_DOWNLOAD_URL,
   CHATGPT_FEEDBACK,
   CHATGPT_INSTALL,
@@ -21,6 +20,8 @@ import {
   startPath,
 } from './content.ts';
 import { film, screenPath } from './film.ts';
+import { CANTON_MAP, cantonCup, GUIDE, HERO_CUP, JET, TAKEAWAY, UNPLUGGED } from './posters.ts';
+import { POSTERS_COPY } from './posters-copy.ts';
 import { TESTIMONIALS } from './testimonials.ts';
 import {
   frenchSpacing,
@@ -110,32 +111,6 @@ const HELP_ICON: Record<keyof typeof ISSUE_URL, string> = {
 };
 /** The Swiss cross: a white cross with arms one sixth longer than wide, on red. */
 const SWISS = `<svg class="ch" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#DA291C"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#FFFFFF"/></svg>`;
-
-/** Milk shapes on the crema, on a 96-unit grid centred on 0. The Swiss cross's arms are one sixth
- * longer than wide, as on the flag. */
-const ART: Record<Art | 'swiss', string> = {
-  swiss: '<path class="la" d="M-4-13.3h8v9.3h9.3v8H4v9.3h-8V4h-9.3v-8H-4z"/>',
-  heart:
-    '<path class="la" d="M0 12C-3 9-15 2-15-5C-15-11-9-14-5-12C-2-11 0-8 0-6C0-8 2-11 5-12C9-14 15-11 15-5C15 2 3 9 0 12Z"/>',
-  tulip:
-    '<path class="la" d="M-13 6C-13-1 13-1 13 6C13 12 6 14 0 14C-6 14-13 12-13 6Z"/><path class="la" d="M-10-4C-10-9 10-9 10-4C10-1 5 1 0 1C-5 1-10-1-10-4Z"/><circle class="la" cy="-12" r="4"/><path class="la-cut" d="M0-17V15"/>',
-  dot: '<circle class="la" cy="1" r="10"/><circle class="la-ring" cy="1" r="15"/>',
-  rosetta:
-    '<path class="la-line" d="M-13 10Q0 17 13 10M-12 5Q0 12 12 5M-10 0Q0 7 10 0M-8-5Q0 2 8-5M-5-10Q0-4 5-10"/><circle class="la" cy="-14" r="2.5"/><path class="la-cut" d="M0-16V15"/>',
-  check: '<path class="la-line la-thick" d="M-12 0C-12 4 -8 6.5 -4 9.5L13 -9"/>',
-  swirl:
-    '<path class="la-line" d="M0 0A3 3 0 0 0 6 0A6 6 0 0 0 -6 0A9 9 0 0 0 12 0A12 12 0 0 0 -12 0A15 15 0 0 0 18 0"/>',
-};
-
-/** A cup of latte art seen from above, on its saucer: one per principle (styles.css, "counter"). */
-const latte = (art: Art | 'swiss') =>
-  `<svg class="pc-cup" viewBox="0 0 96 96" aria-hidden="true"><g transform="translate(48 48)"><circle class="la-saucer" r="47"/><circle class="la-porcelain" r="37"/><circle class="tp-coffee" r="26"/><circle class="tp-crema" r="23"/><g class="la-art">${ART[art]}</g></g></svg>`;
-
-/**
- * Which step of "How it works" each line of the receipt belongs to, in the order of the copy: the
- * four documents come with the questions, the deductions with the savings, the declaration and its
- * transmission with checking and filing. The receipt fills in as the coffee line reaches each step.
- */
 
 const OG_LOCALE: Record<Lang, string> = {
   fr: 'fr_CH',
@@ -276,17 +251,18 @@ export function render(lang: Lang, cssVersion = ''): string {
   const t = copy[lang];
   const here = LANGS.find((l) => l.lang === lang)!;
 
-  // The first principle leads, with a big cup; the others and Swiss made follow in a grid.
-  const [lead, ...others] = t.principles.items;
-  if (!lead) throw new Error(`${lang}: no principles`);
-  const [leadTitle, leadText, leadArt] = lead;
-  const [swissTitle, swissText] = t.principles.swiss;
-  const cups = [
-    ...others.map(
-      ([title, text, art]) => `<li>${latte(art)}<h3>${esc(title)}</h3><p>${rich(text)}</p></li>`,
-    ),
-    `<li>${latte('swiss')}<h3>${esc(swissTitle)}</h3><p>${esc(swissText)}</p></li>`,
-  ].join('\n');
+  const p = POSTERS_COPY[lang];
+  // Switzerland in cups: full where Taxpresso works, linked to the canton's figures; the empty ones
+  // lead to the vote.
+  const map = Object.keys(CANTON_MAP)
+    .map((code) => {
+      const canton = CANTONS.find((c) => c.code === code);
+      const page = CANTON_PAGES.find((c) => c.canton.code === code);
+      const href = page ? cantonPath(here.path, page.slug) : genevaPath(here.path);
+      const state = canton ? p.legend[0] : p.legend[1];
+      return `<li class="p-at-${code.toLowerCase()}"><a ${canton ? `href="${href}"` : out(ISSUE_URL.canton)} title="${esc(canton?.name[lang] ?? code)}: ${esc(state)}">${cantonCup(canton !== undefined)}<span>${code}</span></a></li>`;
+    })
+    .join('\n');
 
   // The free item opens, when clicked, to the ways to leave a review (a <details>, no script): a
   // star on GitHub, or a few words in a text box. The box posts to api/review.mjs, which saves the
@@ -325,12 +301,10 @@ ${words}
     (v) =>
       `<figure class="voice"><blockquote lang="${v.lang}"><p>${esc(v.quote)}</p></blockquote>${v.name ? `<figcaption>${esc(v.name)}</figcaption>` : ''}</figure>`,
   ).join('\n');
-  const voicesMore = TESTIMONIALS.length ? t.support.voices.more : t.support.voices.first;
-
   const help = t.contribute.items
     .map(
-      ([title, text, kind]) =>
-        `<li><a class="help-card" ${kind === 'contact' ? `href="${ISSUE_URL[kind]}"` : out(ISSUE_URL[kind])}>${HELP_ICON[kind]}<h3>${esc(title)}</h3><p>${esc(text)}</p></a></li>`,
+      ([title, , kind]) =>
+        `<li><a ${kind === 'contact' ? `href="${ISSUE_URL[kind]}"` : out(ISSUE_URL[kind])}>${HELP_ICON[kind]}${esc(title)}</a></li>`,
     )
     .join('\n');
 
@@ -375,56 +349,74 @@ ${words}
     cssVersion,
   )}
 <body>
-<div class="brew-top">
+<div class="p-top">
 ${header(lang, undefined, false)}
 </div>
 
-<main id="main">
-<section class="hero">
-<div class="hero-in">
-<div class="hero-text">
+<main id="main" class="posters">
+<section class="p-hero">
 <h1>${esc(t.tagline)}</h1>
-<p class="lead">${esc(t.lead)}</p>
-<div class="cta">
-<a class="btn btn-crema" href="${startPath(here.path)}">${esc(t.getStarted)}</a>
-<a class="more" href="#how">${esc(t.seeHow)}</a>
+<div class="p-go">
+<a class="p-btn" href="${startPath(here.path)}">${esc(t.getStarted)}</a>
+<a class="p-more" href="#how">${esc(p.watch)}</a>
 </div>
-<p class="avail">${esc(t.addOn)}<br>${esc(t.available)}</p>
-<ul class="badges">
-<li class="badge">${SWISS}${esc(t.badges.swiss)}</li>
-<li class="badge">${CUP_SVG}${esc(t.badges.open)}</li>
-</ul>
-</div>
-<div class="saucer tp-play" aria-hidden="true">${CUP_SVG}</div>
-</div>
+<p class="p-small">${esc(t.addOn)}</p>
+${HERO_CUP}
+<p class="p-sticker">${SWISS}<span>${esc(t.badges.swiss)}</span></p>
 </section>
 
-<section id="how" class="band how" aria-labelledby="how-title">
-<h2 id="how-title">${esc(t.how.title)}</h2>
+<section id="how" class="p-how" aria-labelledby="how-title">
+<h2 id="how-title" class="sr-only">${esc(t.how.title)}</h2>
 ${film(lang, { tagline: t.tagline, prompt: t.start.prompt, word: wordmark(), screens: { tax: screenPath('tax', lang), less: screenPath('less', lang) } })}
 </section>
 
-<section id="principles" class="counter" aria-labelledby="principles-title">
-<div class="band">
-<h2 id="principles-title">${esc(t.principles.title)}</h2>
-<p class="band-lead">${esc(t.principles.lead)}</p>
-<div class="lead-cup">${latte(leadArt)}<div><h3>${esc(leadTitle)}</h3><p>${rich(leadText)}</p></div></div>
-<ul class="cups">
-${cups}
-</ul>
+<section id="principles" class="p-privacy" aria-labelledby="privacy-title">
+<div>
+<h2 id="privacy-title">${esc(p.privacy[0])}</h2>
+<p>${esc(p.privacy[1])}</p>
+<a class="p-more" href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a>
 </div>
+${UNPLUGGED}
 </section>
 
-<section id="free" class="band free" aria-labelledby="free-title">
-<div class="free-intro">
-<h2 id="free-title">${esc(t.support.title)}</h2>
-<p>${esc(t.support.text)}</p>
+<section id="cantons" class="p-cantons" aria-labelledby="cantons-title">
+<div>
+<h2 id="cantons-title">${esc(p.cantons[0].replace('{n}', String(CANTONS.length)))}</h2>
+<p>${esc(p.cantons[1])}</p>
+<ul class="p-legend">
+<li>${cantonCup(true)}${esc(p.legend[0])}</li>
+<li>${cantonCup(false)}${esc(p.legend[1])}</li>
+</ul>
 </div>
-<div class="free-grid">
-<div class="star-card voices-card">
-<h3>${esc(t.support.voices.title)}</h3>
+<ul class="p-map">
+${map}
+</ul>
+</section>
+
+<div class="p-pair">
+<section class="p-source" aria-labelledby="source-title">
+<h2 id="source-title">${esc(p.source[0])}</h2>
+<p>${esc(p.source[1])}</p>
+${GUIDE}
+</section>
+<section class="p-geneva" aria-labelledby="geneva-title">
+<h2 id="geneva-title">${esc(p.geneva[0])}</h2>
+<p>${esc(p.geneva[1])}</p>
+${JET}
+</section>
+</div>
+
+<section class="p-voices" aria-labelledby="voices-title">
+<h2 id="voices-title" class="sr-only">${esc(t.support.voices.title)}</h2>
 ${voices}
-<p class="voices-more">${esc(voicesMore)}</p>
+</section>
+
+<section id="free" class="p-tips" aria-labelledby="free-title">
+<div class="p-tips-words">
+<h2 id="free-title">${esc(p.tips)}</h2>
+<p>${rich(t.support.tip.note)}</p>
+<a class="p-btn" ${out(DONATE_URL)}>${esc(t.support.tip.button)}</a>
+<p class="p-ppb">${rich(t.support.ppb)}</p>
 </div>
 <div class="tip-card">
 <h3>${esc(t.support.tip.title)}</h3>
@@ -433,25 +425,12 @@ ${menu}
 </ul>
 <p id="review-thanks" class="review-msg" role="status">${esc(r.thanks)}</p>
 <p id="review-error" class="review-msg review-msg-error" role="status">${esc(r.error)}</p>
-<p class="tip-note">${esc(t.support.tip.note)}</p>
-<a class="btn btn-crema" ${out(DONATE_URL)}>${esc(t.support.tip.button)}</a>
 </div>
-</div>
-<p class="ppb">${rich(t.support.ppb)}</p>
+${TAKEAWAY}
 </section>
 
-<section id="help" class="help-band" aria-labelledby="help-title">
-<div class="band help">
-<h2 id="help-title">${esc(t.contribute.title)}</h2>
-<p class="band-lead">${esc(t.contribute.lead)}</p>
-<ul class="help-grid">
-${help}
-</ul>
-</div>
-</section>
-
-<section id="faq" class="band faq" aria-labelledby="faq-title">
-<div class="faq-head">
+<section id="faq" class="p-faq" aria-labelledby="faq-title">
+<div>
 <h2 id="faq-title">${esc(t.faq.title)}</h2>
 <p class="qa-more">${rich(t.faq.more)}</p>
 </div>
@@ -460,11 +439,16 @@ ${faq}
 </div>
 </section>
 
-<section class="band fine" aria-labelledby="fine-title">
-<div class="fine-box">
+<section id="help" class="p-help" aria-labelledby="help-title">
+<h2 id="help-title">${esc(t.contribute.title)}</h2>
+<ul>
+${help}
+</ul>
+</section>
+
+<section class="p-fine" aria-labelledby="fine-title">
 <h2 id="fine-title">${esc(t.finePrint.title)}</h2>
 <p>${esc(t.finePrint.text)}</p>
-</div>
 </section>
 </main>
 
