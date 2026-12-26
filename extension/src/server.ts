@@ -653,6 +653,19 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
               ? `Only with ${touName(planning)}, and net of what ${touName(planning)} costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
               : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
+        // Net of a TOU cost, a smaller payment can cost more than it saves: said for the whole only.
+        if (plan.saving.smaller && !(net && net.paidCentimes < 0)) {
+          const each = plan.saving.smaller.map(
+            (s, i) =>
+              `${chf(s.paidInCentimes)} ${i ? '' : 'saves '}about ${chf(Math.round(s.savingCentimes / 1000) * 1000)}`,
+          );
+          lines.push(
+            `A smaller payment counts too: ${each.join(', ')}. For another amount, say it lies between; never work it out.`,
+          );
+        }
+        lines.push(
+          'When the saving is no longer the one you told them, say so and which of their answers since then changed their tax.',
+        );
         if (ws.estimate().result?.ceiling?.length) {
           lines.push(
             'It rests on a tax that is itself a ceiling: compute_tax says what is not counted yet.',

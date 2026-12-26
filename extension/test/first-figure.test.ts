@@ -156,6 +156,27 @@ describe('what is assumed', () => {
   });
 });
 
+describe('a smaller 3a payment', () => {
+  it.each(CANTONS)(
+    'has its own saving, in %s, from a canton and a salary alone',
+    async (canton) => {
+      const t = await connect();
+      try {
+        await t.call('answer_question', { id: 'canton', value: canton });
+        await t.fact('plan.gross_salary', 92_000);
+        const { text } = await t.call('list_optimizations');
+        expect(text).toMatch(
+          /A smaller payment counts too: CHF 1,000 saves about CHF [\d,]+, CHF 3,000 about CHF [\d,]+, CHF 5,000 about CHF [\d,]+\./,
+        );
+        // The figure moves as they answer: the reason is there to give.
+        expect(text).toMatch(/When the saving is no longer the one you told them/);
+      } finally {
+        await t.close();
+      }
+    },
+  );
+});
+
 describe('how the first figure is told', () => {
   it.each(['ZH', 'GE', 'TI'])(
     'in %s: about so much, and what it counts for now',

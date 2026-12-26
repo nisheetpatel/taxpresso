@@ -3,7 +3,7 @@
 // after the last change; the dashboards' next look at the state shows them, and Claude hears of
 // them with its next ingest_vault. Temporary folders only (TAXPRESSO_VAULT_PATH), never the real one.
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, utimes, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
@@ -233,6 +233,32 @@ describe('the folder watch', () => {
     await folder.idle();
     expect(sorted).toEqual([1]);
     expect(ws.documents.map((d) => d.filename)).toEqual(['Relevé fiscal.pdf']);
+  });
+
+  it('doesn’t take a file dated ahead of the clock for one still being written', async () => {
+    // A camera, a USB stick or a network drive whose clock is ahead; the computer's own set back.
+    const { years } = await makeYears();
+    await years.current.ensureFolder();
+    const { calls, watch } = fakeWatch();
+    const sorted: number[] = [];
+    const folder = new FolderWatch(years, {
+      debounceMs: 200,
+      watch,
+      onScan: (n) => sorted.push(n),
+    });
+    cleanup.push(() => folder.close());
+    folder.start();
+    await until(() => sorted.length === 1);
+    const file = path.join(years.current.vault.dir, 'photo.pdf');
+    await writeFile(file, '%PDF-1.7 synthetic');
+    const ahead = new Date(Date.now() + 3_600_000);
+    await utimes(file, ahead, ahead);
+    const started = Date.now();
+    calls[0]!.emit('photo.pdf');
+    await until(() => sorted.length === 2);
+    expect(sorted[1]).toBe(1);
+    // One quiet time, not the ten more it waits for a file still being written.
+    expect(Date.now() - started).toBeLessThan(5 * 200);
   });
 
   it('waits for the folder to exist, then watches it', async () => {

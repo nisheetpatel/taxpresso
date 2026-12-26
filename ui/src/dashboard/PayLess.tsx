@@ -165,6 +165,20 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
           )}
         </p>
       )}
+      {result.saving?.smaller && !state.planning.needsTou && !heldByTou(state.planning) ? (
+        <p class="muted small-text">
+          {pg(lang, 'save.smaller', {
+            list: result.saving.smaller
+              .map((s) =>
+                pg(lang, 'save.smallerOne', {
+                  paid: francs(s.paidInCentimes),
+                  amount: aboutFrancs(s.savingCentimes),
+                }),
+              )
+              .join(', '),
+          })}
+        </p>
+      ) : null}
       {state.planning.needsTou ? (
         <p class="banner banner-estimate">{onlyWith(lang, state.planning)}</p>
       ) : null}

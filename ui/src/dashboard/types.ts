@@ -256,7 +256,13 @@ export interface State extends DocumentsState, PagesFields {
         no3a?: 'no_earned_income' | 'benefits_unclear' | 'status_unclear';
       }[];
       roomCentimes: number;
-      saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
+      saving?: {
+        totalCentimes: number;
+        cantonalCentimes: number;
+        federalCentimes: number;
+        /** What a payment smaller than the room saves. */
+        smaller?: { paidInCentimes: number; savingCentimes: number }[];
+      };
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
       /** Why a saving isn't offered (./types-planning.ts, LppPlan). */

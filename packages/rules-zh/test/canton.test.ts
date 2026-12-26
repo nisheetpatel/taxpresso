@@ -203,7 +203,6 @@ describe('Zurich through the canton interface', () => {
 
   it('refuses a fact Zurich does not read, and a commune given by name', () => {
     const h = household(HOUSEHOLDS[0]!);
-    const p1 = h.people[0]!;
     const refused: HouseholdInput<ZurichCantonal>[] = [
       { ...h, movable: [{ owner: 'child0', value: amt(1_000) }] },
       { ...h, commune: 'zurich' },

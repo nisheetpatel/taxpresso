@@ -169,7 +169,9 @@ export class FolderWatch {
       [...this.#changed].map(async (name) => {
         try {
           const info = await stat(path.join(dir, name));
-          return info.isFile() && Date.now() - info.mtimeMs < this.#debounceMs / 2;
+          // A date ahead of the clock (a camera, a network drive) says nothing about now.
+          const age = Date.now() - info.mtimeMs;
+          return info.isFile() && Math.abs(age) < this.#debounceMs / 2;
         } catch {
           return false; // gone meanwhile
         }

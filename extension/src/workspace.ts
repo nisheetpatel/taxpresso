@@ -666,13 +666,37 @@ export class Workspace {
     return this.#assumed().open;
   }
 
-  #assumed(): { facts: Fact[]; say: Text[]; open: Slot[] } {
-    return this.memo('assumed', '', () => {
+  /**
+   * The same for the plans, which show a saving before the civil status is known: one person alone,
+   * which they say (`householdAssumed`).
+   */
+  #planFacts(): Fact[] {
+    const key = 'profile.civil_status';
+    if (this.snapshot().answers.has(`${key}|household`)) return this.assumedFacts();
+    const alone = this.#assumed({ [`${key}|household`]: 'single' });
+    return [...alone.facts, this.#assumedFact(key, 'household', 'single')];
+  }
+
+  #assumedFact(key: string, person: Owner, value: FactValue): Fact {
+    return {
+      id: `assumed:${key}:${person}`,
+      key,
+      person,
+      taxYear: this.engine.taxYear,
+      value,
+      status: 'estimate',
+      source: { method: 'user' },
+      createdAt: this.today(),
+    };
+  }
+
+  #assumed(also: Record<string, FactValue> = {}): { facts: Fact[]; say: Text[]; open: Slot[] } {
+    return this.memo(`assumed${Object.keys(also).join()}`, '', () => {
       const premiums = this.#assumedPremiums();
       const say = premiums.length ? [PREMIUMS_NOTE] : [];
       if (!this.canton().canton) return { facts: premiums, say, open: [] };
       // Someone who gave a pay, a pension or a profit has that kind of income.
-      const from: Record<string, FactValue> = { ...this.#taken() };
+      const from: Record<string, FactValue> = { ...this.#taken(), ...also };
       for (const f of this.countedFacts()) {
         const kind = ROUGH_INCOME.find((r) => r.key === f.key)?.kind;
         if (!kind || typeof f.value !== 'number' || f.value <= 0) continue;
@@ -680,20 +704,10 @@ export class Workspace {
         from[key] = [...new Set([...((from[key] as string[] | undefined) ?? []), kind])];
       }
       const open = this.engine.assumptions(this.ledger, from);
-      const createdAt = this.today();
       return {
         facts: [
           ...premiums,
-          ...open.values.map(({ key, person, value }): Fact => ({
-            id: `assumed:${key}:${person}`,
-            key,
-            person,
-            taxYear: this.engine.taxYear,
-            value,
-            status: 'estimate',
-            source: { method: 'user' },
-            createdAt,
-          })),
+          ...open.values.map((v) => this.#assumedFact(v.key, v.person, v.value)),
         ],
         say: [...open.say, ...say],
         open: open.open,
@@ -1094,7 +1108,7 @@ export class Workspace {
   #cantonPlanInput(canton: CantonEntry, plan: CantonPlan): HouseholdInput {
     const snap = this.snapshot();
     const answer = (key: string) => snap.answers.get(`${key}|household`);
-    const ctx = this.ledgerContext(this.assumedFacts());
+    const ctx = this.ledgerContext(this.#planFacts());
     const taxYear = ctx.taxYear;
     const commune = canton.communeOf?.(answer('profile.commune'), taxYear);
     const known = canton.household?.(ctx).input;

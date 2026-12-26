@@ -168,7 +168,9 @@ after(() => {
   rmSync(work, { recursive: true, force: true });
 });
 
-describe('offline end to end', { timeout: 60_000 }, () => {
+// The time for all of them together, one after the other: a slow Windows runner takes just over a
+// minute. Each step that can hang has its own, shorter limit.
+describe('offline end to end', { timeout: 240_000 }, () => {
   test(
     'the sandbox has no network (CI only)',
     { skip: process.env.TAXPRESSO_EXPECT_NO_NETWORK !== '1' },
