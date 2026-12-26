@@ -109,3 +109,28 @@ it('benefits replacing a salary: no document says they are converted, so no tax'
   expect(r.total).toBeNull();
   expect(r.unsupported.length).toBe(1);
 });
+
+it('the guide’s worked example (p. 6), to the centime', () => {
+  // Divorced, in the town of Neuchâtel, leaving on 30 June: net salary 24,000, a home that leaves
+  // 3,500 - 500 - 700 = 2,300 in the period (an owned home in part of a year isn't computed, so it is
+  // counted here with the salary: the same figures in both columns), interest 200 from a bond,
+  // alimony 3,000, health insurance 1,320, net wealth 140,000.
+  const r = compute({
+    taxYear: 2026,
+    commune: NEUCHATEL,
+    civilStatus: 'single',
+    people: [{ id: 'p1', employments: [{ gross: amt(28_300), pensionFund: amt(2_000) }] }],
+    household: { alimonyPaid: amt(3_000), healthPremiums: amt(1_320) },
+    movable: [{ owner: 'p1', value: amt(140_000), income: amt(200) }],
+    period: { kind: 'departure', date: '2026-06-30' },
+  });
+  expect(r.unsupported).toEqual([]);
+  const amount = (code: string) => r.icc!.items.find((i) => i.code === code)?.amount;
+  expect(amount('6.8')).toBe(chf(-1_320));
+  expect(amount('7.1')).toBe(chf(-250));
+  expect(r.icc!.taxableIncome.amount).toBe(chf(19_900));
+  expect(r.partYear!.icc!.rateTotal.amount).toBe(chf(41_800));
+  const x = r.icc!.taxes;
+  expect(x.cantonalIncome.amount + x.communalIncome.amount).toBe(chf(2_817.3));
+  expect(x.cantonalWealth.amount + x.communalWealth.amount).toBe(chf(255.15));
+});

@@ -17,10 +17,13 @@ import {
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
   partYearReturn,
+  homeFields,
+  homeReturn,
 } from '@taxpresso/rules-ch';
 import { NeInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { NE_HOME } from './home.js';
 import { neKeys } from './keys.js';
 import { NE_TAX_YEARS, neParamsFor, type NeTaxYear } from './params.js';
 import { NE_PART_YEAR } from './part-year.js';
@@ -139,6 +142,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -151,8 +155,11 @@ export const rules: CantonRules<NeuchatelCantonal, NeTaxResult> = {
   taxYears: NE_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, NE_PART_YEAR, (h, run) => computeReturn(neuchatelInput(h), run)),
+    homeReturn(input, NE_HOME, (x) =>
+      partYearReturn(x, NE_PART_YEAR, (h, run) => computeReturn(neuchatelInput(h), run)),
+    ),
   partYear: NE_PART_YEAR,
+  home: NE_HOME,
   keys: (taxYear) => {
     neParamsFor(taxYear);
     return neKeys(taxYear);

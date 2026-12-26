@@ -693,7 +693,7 @@ questions:
         de: 'Wegleitung Neuenburg 2025, S. 45: Krankheitskosten, auf Französisch'
         it: 'Guida fiscale di Neuchâtel 2025, p. 45: spese di malattia'
 
-  # What Taxpresso can't prepare for Neuchâtel yet: property, pension capital, inheritances and
+  # What Taxpresso can't prepare for Neuchâtel yet: property but the home below, inheritances and
   # gifts, income from abroad. Clic&Tax is the canton's free program (ne-na-efiling-clictax-page).
   - use: special
     learnMore:
@@ -710,11 +710,6 @@ questions:
           fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger'
           de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland'
           it: 'Possiedo un immobile, in Svizzera o all’estero'
-        notSupported:
-          en: 'Property'
-          fr: 'Un bien immobilier'
-          de: 'Eine Liegenschaft'
-          it: 'Un immobile'
       - value: inheritance_or_gift
         label:
           en: 'I received an inheritance or a large gift'
@@ -761,6 +756,53 @@ questions:
           fr: 'Un retrait de capital de prévoyance'
           de: 'Ein Bezug von Vorsorgekapital'
           it: 'Un prelievo di capitale di previdenza'
+
+  # The home they own and live in (annex 5, line 4.1; guide p. 28 to 32): its cadastral value is on
+  # the canton's letter; its rental value follows from it (packages/rules-ne, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home'
+        fr: 'Instructions générales 2025, p. 28 : Immeubles neuchâtelois'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Liegenschaften, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: la tua abitazione'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home'
+        fr: 'Instructions générales 2025, p. 28 : Immeubles neuchâtelois'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Liegenschaften, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: la tua abitazione'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=29'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 29: the rental value'
+        fr: 'Instructions générales 2025, p. 29 : Valeur locative'
+        de: 'Wegleitung Neuenburg 2025, S. 29: Eigenmietwert, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 29: valore locativo'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 36: debts and their interest'
+        fr: 'Instructions générales 2025, p. 36 : Intérêts passifs et dettes'
+        de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
 
 # The documents, with the page of the Neuchâtel guide for 2025.
 requirements:
@@ -875,6 +917,61 @@ requirements:
     source: 'ne-2025-guide-instructions-generales-pp p. 46'
 
   - use: loan_interest
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 36: debts and their interest'
+        fr: 'Instructions générales 2025, p. 36 : Intérêts passifs et dettes'
+        de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
+    source: 'ne-2025-guide-instructions-generales-pp p. 36'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its cadastral value (estimation cadastrale)'
+      fr: 'Votre logement : son estimation cadastrale'
+      de: 'Dein Zuhause: sein Katasterwert (estimation cadastrale)'
+      it: 'La tua abitazione: il suo valore di stima catastale (estimation cadastrale)'
+    explain:
+      en: 'One figure is enough: the canton’s cadastral value (estimation cadastrale). It counts for the wealth tax, and Taxpresso works out the rental value (valeur locative) from it, as the canton does.'
+      fr: 'Un seul montant suffit : l’estimation cadastrale du canton. Elle compte pour l’impôt sur la fortune, et Taxpresso en tire la valeur locative, comme le canton.'
+      de: 'Eine Zahl genügt: der Katasterwert des Kantons (estimation cadastrale). Er zählt für die Vermögenssteuer, und Taxpresso rechnet daraus den Eigenmietwert (valeur locative) aus, wie der Kanton.'
+      it: 'Basta un importo: il valore di stima catastale del Cantone (estimation cadastrale). Conta per l’imposta sulla sostanza, e Taxpresso ne ricava il valore locativo (valeur locative), come fa il Cantone.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home’s values'
+        fr: 'Instructions générales 2025, p. 28 : Estimation cadastrale et valeur locative'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Katasterwert und Eigenmietwert, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: stima catastale e valore locativo'
+    reason:
+      en: 'From the canton (Service de la géomatique et du registre foncier), or your last tax return.'
+      fr: 'Du canton (service de la géomatique et du registre foncier), ou de votre dernière déclaration.'
+      de: 'Vom Kanton (Service de la géomatique et du registre foncier) oder aus deiner letzten Steuererklärung.'
+      it: 'Dal Cantone (Service de la géomatique et du registre foncier), o dalla tua ultima dichiarazione.'
+    source: 'ne-2025-guide-instructions-generales-pp p. 28, p. 29'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+    source: 'ne-2025-guide-instructions-generales-pp p. 30, p. 31, p. 32'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+    source: 'ne-2025-guide-instructions-generales-pp p. 30, p. 31, p. 32'
+
+  - use: property_mortgage
     learnMore:
       url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
       label:

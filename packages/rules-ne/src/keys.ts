@@ -17,6 +17,7 @@ import {
   KEYS_SECURITIES_2026,
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
+import { NE_HOME_KEYS } from './home.js';
 import { communesFor } from './communes.js';
 import { neParamsFor } from './params.js';
 import type { ChildBand } from './types.js';
@@ -165,6 +166,7 @@ export function neKeys(taxYear: number): KeyRegistry {
     ...KEYS_SOURCE_TAX_2026,
     ...neTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...NE_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };
