@@ -8,6 +8,7 @@ import {
   type CatchUpResult,
   type Deduction,
   type HouseholdInput,
+  type HouseholdNoTax,
   type LppBuyInResult,
   lppBuyInPlan,
   noTaxOf,
@@ -19,11 +20,12 @@ import {
   touPlan,
   type TouWithheld,
 } from '@taxpresso/optimizer';
+import type { Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_FACTS, sourceTaxTariffs, TOU_FACTS, touDeadline } from '@taxpresso/rules-ge';
 import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS } from '@taxpresso/rules-ch';
 import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
-import { partYearAnswers } from './part-year.js';
+import { movedKind } from './moved.js';
 import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
 import { PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
 import { isYearOver } from './year-over.js';
@@ -208,7 +210,9 @@ function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
   return {
     ...saving,
     parts: [...parts],
-    onlyWithTou: tou.applies && tou.compulsory !== 'yes' && tou.decision?.choice !== 'request',
+    onlyWithTou:
+      atSourceElsewhere(ws) ||
+      (tou.applies && tou.compulsory !== 'yes' && tou.decision?.choice !== 'request'),
     assumptions: estimator.assumptions,
     sources: estimator.sources,
   };
@@ -316,6 +320,21 @@ function touViewOf(ws: Workspace, today: string): TouView {
   const decision = currentDecision(ws, 'tou');
   return { ...result, ...(decision ? { decision } : {}) };
 }
+
+/**
+ * Someone taxed at source in a canton other than Geneva, whose own rules Taxpresso doesn't have
+ * yet. The federal law holds there too: without an ordinary assessment no further deduction counts
+ * (ch-na-law-lifd p. 51, art. 89a al. 4), so every saving says so.
+ */
+function atSourceElsewhere(ws: Workspace): boolean {
+  const canton = ws.canton().canton;
+  if (!canton || canton.tou) return false;
+  const snap = ws.snapshot();
+  return snap.people.some((p) => snap.answers.get(`profile.taxed_at_source|${p}`) === true);
+}
+
+/** The last day to ask for the ordinary assessment: 31 March of the next year, by federal law. */
+const ASSESSMENT_DEADLINE = 'ch-na-law-lifd p. 51 (art. 89 al. 4, art. 89a al. 3)';
 
 /** Planning fields the dashboard sends, and the key each one is. */
 export const PLANNING_FIELDS = {
@@ -433,6 +452,8 @@ function planningViewOf(ws: Workspace) {
   const canton = ws.canton().canton;
   // TOU is Geneva's: another canton's taxation at source is not supported yet.
   const genevaOnly = canton !== undefined && !canton.tou;
+  const elsewhere = atSourceElsewhere(ws);
+  const moved = movedKind(snap.answers.get('profile.moved|household'));
   const inputs = snap.people.map((person) => {
     const p = person as Who;
     const tariff = ws.ledger.get('plan.source_tax_tariff', p)?.value;
@@ -456,16 +477,27 @@ function planningViewOf(ws: Workspace) {
     tou,
     /** Taxed at source without a compulsory TOU: 3a and buy-ins lower the tax only with TOU. */
     needsTou:
-      tou.applies &&
-      tou.mode !== 'in_place' &&
-      tou.mode !== 'compulsory' &&
-      tou.decision?.choice !== 'request',
+      elsewhere ||
+      (tou.applies &&
+        tou.mode !== 'in_place' &&
+        tou.mode !== 'compulsory' &&
+        tou.decision?.choice !== 'request'),
+    /** Another canton's ordinary assessment, by its own name, and the last day to ask for it. */
+    ...(elsewhere && canton?.terms
+      ? {
+          assessment: {
+            term: canton.terms.sourceTaxAssessment,
+            deadline: `${ws.taxYear + 1}-03-31`,
+            source: ASSESSMENT_DEADLINE,
+          },
+        }
+      : {}),
     /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
     ...(genevaOnly ? { touGenevaOnly: true as const } : {}),
     /** Who is taxed at source, the barème and the tax withheld (./source-tax.ts): Geneva, when someone is. */
     ...(st?.any ? { sourceTax: st } : {}),
-    /** A year of arrival from abroad or of departure abroad (Geneva, ./part-year.ts). */
-    ...(partYearAnswers(ws) ? { partYear: partYearAnswers(ws)!.kind } : {}),
+    /** A year of arrival from abroad or of departure abroad, in any canton. */
+    ...(moved ? { partYear: moved } : {}),
   };
 }
 
@@ -582,6 +614,34 @@ const TOU_ASSUMPTION_TEXT: Record<string, string> = {
   no_income_for_some: 'No salary for one person: counted as zero.',
 };
 
+/** Why no saving is shown, when the household's own situation is what stops it. */
+const NO_TAX_TEXT: Record<HouseholdNoTax, string> = {
+  part_year_no_tax:
+    'only part of the year is taxed here (they arrived from abroad or leave Switzerland during the year), at the rate of a full year’s income, and Taxpresso doesn’t work that out for this canton yet. Never give a whole year’s saving instead, and never estimate one.',
+  day_unknown_no_tax:
+    'the day they arrived or leave is what is missing: ask it with next_questions. Only the income from (or until) that day is taxed here.',
+  canton_unknown_no_tax:
+    'the canton isn’t known yet, and each has its own tax: ask it first with next_questions.',
+};
+
+/** Why a plan shows no saving although it has the income; undefined when nothing stops it. */
+export function noSavingText(
+  assumptions: readonly string[],
+  notComputed: readonly Text[] | undefined,
+  canton: CantonEntry | undefined,
+): string | undefined {
+  const own = assumptions.find((a): a is HouseholdNoTax => a in NO_TAX_TEXT);
+  if (own) return `No saving shown: ${NO_TAX_TEXT[own]}`;
+  const noTax = canton?.plan?.noTax;
+  if (noTax && assumptions.includes(noTax.assumption)) {
+    return `No saving shown: ${canton.plan?.noTaxText?.en ?? noTax.assumption}`;
+  }
+  if (notComputed) {
+    return `No saving shown: Taxpresso can't compute this household's tax yet. ${notComputed.map((t) => t.en).join(' ')}`.trim();
+  }
+  return undefined;
+}
+
 /**
  * The assumptions of the plans on another canton's engine, in words ("zh_preview",
  * "zh_commune_default"), from the registry: the canton's name and the commune assumed.
@@ -635,8 +695,8 @@ function lppText(lpp: LppBuyInResult, year: number, canton: CantonEntry | undefi
   }
   if (lpp.problem === 'over_capacity') {
     lines.push('No saving shown: an amount is above what the fund allows.');
-  } else if (lpp.problem === 'no_tax') {
-    lines.push(`No saving shown: ${canton?.plan?.noTaxText?.en ?? lpp.assumptions.join(' ')}`);
+  } else if (lpp.problem === 'no_tax' || lpp.problem === 'not_computed') {
+    lines.push(noSavingText(lpp.assumptions, lpp.notComputed, canton) ?? 'No saving shown.');
   } else if (lpp.saving) {
     lines.push(
       `Estimated saving: about ${about(lpp.saving.totalCentimes)} (cantonal and communal ${chf(lpp.saving.cantonalCentimes)}, federal ${chf(lpp.saving.federalCentimes)}), on top of the 3a already paid. Say it is an estimate.`,
@@ -672,10 +732,8 @@ function catchUpText(cu: CatchUpResult, year: number, canton: CantonEntry | unde
       `No saving shown for ${canton.name.en}: no ${canton.name.en} document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules below hold.`,
     );
   }
-  const noTax = canton?.plan?.noTax;
-  if (canton && noTax && cu.assumptions.includes(noTax.assumption)) {
-    lines.push(`No saving shown: ${canton.plan?.noTaxText?.en ?? noTax.assumption}`);
-  }
+  const stopped = noSavingText(cu.assumptions, undefined, canton);
+  if (stopped) lines.push(stopped);
   if (cu.saving) {
     lines.push(
       `Estimated saving of the catch-up, on top of the full ${year} payment: about ${about(cu.saving.totalCentimes)}. Say it is an estimate.`,
@@ -773,23 +831,28 @@ function touText(tou: TouView, st: SourceTax | undefined): string[] {
  * canton of the return, for its official terms when it is not Geneva.
  */
 /** A year of arrival or departure: what changes for the plans, with the documents that say it. */
-function partYearText(view: PlanningView): string[] {
+function partYearText(view: PlanningView, prepared: boolean): string[] {
   if (!('partYear' in view) || !view.partYear) return [];
   const arrival = view.partYear === 'arrival';
   return [
-    `${arrival ? 'A year of arrival from abroad' : 'A year of departure abroad'}: the pillar 3a maximum is the whole year's, also for part of a year (ch-na-law-opp3 art. 7 al. 1; the federal instructions, p. 1, don't list it among the deductions reduced), and the savings shown are at the real rate, a full year's income (LIFD art. 40 al. 3).${arrival ? ' A pension fund buy-in: for someone arriving from abroad who was never in a Swiss pension fund, the law limits buy-ins in the first five years (ch-na-law-lpp art. 79b al. 2, the Federal Council sets how): the pension fund states what it accepts. Say so before the user decides.' : ' A lump sum paid because they leave (pension fund or 3a) is taxed at source: not prepared.'}`,
+    `${arrival ? 'A year of arrival from abroad' : 'A year of departure abroad'}: the pillar 3a maximum is the whole year's, also for part of a year (ch-na-law-opp3 art. 7 al. 1; the federal instructions, p. 1, don't list it among the deductions reduced)${prepared ? ", and the savings shown are at the real rate, a full year's income (LIFD art. 40 al. 3)" : ''}.${arrival ? ' A pension fund buy-in: for someone arriving from abroad who was never in a Swiss pension fund, the law limits buy-ins in the first five years (ch-na-law-lpp art. 79b al. 2, the Federal Council sets how): the pension fund states what it accepts. Say so before the user decides.' : ' A lump sum paid because they leave (pension fund or 3a) is taxed at source: not prepared.'}`,
   ];
 }
 
 export function planningText(view: PlanningView, year: number, canton?: CantonEntry): string[] {
   const other = 'touGenevaOnly' in view ? canton : undefined;
+  const assessment = 'assessment' in view ? view.assessment : undefined;
   return [
-    ...(view.needsTou
+    ...(assessment
       ? [
-          `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with TOU (${view.tou.facts.deductionsOnlyWithTou}). Say so with every saving.`,
+          `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with an ordinary assessment, the ${assessment.term}. In some cases it is compulsory (a gross income that reaches the limit set, or income not taxed at source); otherwise the user asks the tax office for it by 31 March ${year + 1}, and someone who leaves Switzerland asks when they give notice of departure. Asked for once, it stays every year while they are taxed at source, for the spouse too (${assessment.source}; art. 89a al. 2, 4 and 5). Say so with every saving, and before they decide to pay in.`,
         ]
-      : []),
-    ...partYearText(view),
+      : view.needsTou
+        ? [
+            `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with TOU (${view.tou.facts.deductionsOnlyWithTou}). Say so with every saving.`,
+          ]
+        : []),
+    ...partYearText(view, other === undefined),
     ...lppText(view.lpp, year, other),
     ...catchUpText(view.catchUp, year, other),
     ...(view.tou.applies ? touText(view.tou, view.sourceTax) : []),

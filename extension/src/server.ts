@@ -17,6 +17,7 @@ import { registerHoldingTools } from './holdings-tools.js';
 import { registerParityTools } from './parity-tools.js';
 import {
   cantonAssumptionText,
+  noSavingText,
   decide,
   DecisionInput,
   planningReady,
@@ -80,6 +81,8 @@ const ASSUMPTION_TEXT: Record<string, string> = {
   net_from_gross: 'Net salary assumed to be 88 % of the gross; the payslip gives the real figure.',
   commune_default: 'Commune unknown: City of Geneva assumed.',
   no_income_for_some: 'No salary given for one person: counted as zero.',
+  household_assumed:
+    'Whether they are married or have children is not answered yet: counted as single, without children. Ask it (next_questions) before relying on the figure.',
 };
 
 const QuestionOut = z.object({
@@ -557,7 +560,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
     {
       title: 'List tax savings',
       description:
-        'Ways to lower the tax, with their CHF value from the rules engine: before 31 December, pillar 3a, a pension fund buy-in and the 3a catch-up; for people taxed at source, TOU (tax withheld against ordinary tax, when compulsory, the deadline). Estimates, assumptions, facts with sources.',
+        'Use for any question about pillar 3a (3e pilier A, Säule 3a): how much can go in, by when, what it saves this user in CHF. Also a pension fund buy-in and the 3a catch-up before 31 December, and the ordinary assessment (TOU, NOV) when taxed at source. Estimates, facts with sources.',
       outputSchema: z.object({
         pillar3a: z.record(z.string(), z.unknown()),
         lppBuyIn: z.record(z.string(), z.unknown()),
@@ -604,7 +607,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           `- ${WHO[p.person]}: room left ${chf(p.roomCentimes)} (limit ${cap}, already paid ${chf(p.paidCentimes)}${attested.includes(p.person) ? ', from this year’s 3a attestations: never ask for it' : ''})`,
         );
       }
-      const noTax = canton?.plan?.noTax;
+      // The household's tax can't be computed for the year: no saving, and why (fail closed).
+      const stopped = noSavingText(plan.assumptions, plan.notComputed, canton);
       if (plan.roomCentimes === 0) {
         // Paid in full: there is no room, so no saving to estimate.
         lines.push(`Pillar 3a is full for ${ws.taxYear}: nothing is left to pay in this year.`);
@@ -612,9 +616,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         lines.push(
           `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
-      } else if (noTax && plan.assumptions.includes(noTax.assumption)) {
-        // The canton's tax can't be computed for the year: no saving, and why (fail closed).
-        lines.push(`No saving shown: ${canton.plan?.noTaxText?.en ?? noTax.assumption}`);
+      } else if (stopped) {
+        lines.push(stopped);
       } else {
         lines.push(
           'No salary yet: ask for a rough yearly salary and save it with set_fact (plan.gross_salary) to estimate the saving.',
@@ -631,9 +634,12 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           `Self-employed (${self.map((p) => WHO[p.person]).join(', ')}): without a pension fund the limit is 20 % of what every activity earns, the business's profit after the person's own AVS contributions included (${PILLAR3A_2026.source}). Once the year's accounts are read, Taxpresso takes the profit from them. Before that, ask in plain words roughly what profit (bénéfice net) the business will make this year, after their own AVS contributions, and save it with set_fact (plan.business_profit).`,
         );
       }
-      lines.push(
-        `Assumptions: ${plan.assumptions.map((a) => ASSUMPTION_TEXT[a] ?? cantonAssumptionText(a) ?? a).join(' ')}`,
-      );
+      // What the saving assumes: nothing to say when there is none.
+      if (plan.saving) {
+        lines.push(
+          `Assumptions: ${plan.assumptions.map((a) => ASSUMPTION_TEXT[a] ?? cantonAssumptionText(a) ?? a).join(' ')}`,
+        );
+      }
       lines.push(
         `Facts with sources: only payments made in ${ws.taxYear} count (${PILLAR3A_2026_FACTS.paidInYearOnly}); payouts are taxed (${PILLAR3A_2026_FACTS.payoutsTaxable}); missed years since 2025 can be made up from 2026, under conditions (${PILLAR3A_2026_FACTS.catchUpFrom2026}).`,
         "Don't recommend specific 3a providers or investments.",

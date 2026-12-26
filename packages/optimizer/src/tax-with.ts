@@ -13,6 +13,7 @@ import type {
   CantonCode,
   HouseholdInput as SharedHousehold,
   TaxResult as SharedResult,
+  Text,
 } from '@taxpresso/rules-ch';
 import {
   computeReturn,
@@ -90,8 +91,12 @@ export interface CantonPlan {
   noTax?: { years: readonly number[]; assumption: Assumption };
 }
 
-/** The canton's assumption when its tax can't be computed for the plans' year, if so. */
+/**
+ * Why no tax can be worked out for the household, so no plan shows a saving: its own situation
+ * (HouseholdInput.noTax), or a canton that can't compute the plans' year.
+ */
 export function noTaxOf(h: HouseholdInput): Assumption | undefined {
+  if (h.noTax) return h.noTax;
   const n = h.other?.plan.noTax;
   return n && n.years.includes(h.taxYear ?? 2026) ? n.assumption : undefined;
 }
@@ -119,15 +124,14 @@ export interface HouseholdInput {
   people: PersonInput[];
   /** The tax year the plans are for. Default 2026. */
   taxYear?: 2025 | 2026;
+  /** No tax can be worked out for the household as it is, and why: the plans show no saving. */
+  noTax?: HouseholdNoTax;
+  /** Whether they are married isn't answered yet: counted as single, without children. */
+  householdAssumed?: boolean;
   /**
    * What the ledger already knows besides the salaries and the plans' own deductions (health
    * premiums, childcare, donations, the état des titres...), so the plans run on the real tax.
    */
-  /**
-   * Geneva: the household arrived from abroad or leaves Switzerland this year, but the day isn't
-   * known yet: no tax can be worked out at its real rate, so the plans show no saving.
-   */
-  periodUnknown?: boolean;
   known?: Pick<
     EngineInput,
     | 'household'
@@ -140,7 +144,17 @@ export interface HouseholdInput {
   >;
 }
 
+/** Why no tax can be worked out for a household, whatever its canton's rules. */
+export type HouseholdNoTax =
+  /** Another canton than Geneva: its rules for a year of arrival or departure aren't there yet. */
+  | 'part_year_no_tax'
+  /** Geneva: a year of arrival or departure whose day isn't known yet. */
+  | 'day_unknown_no_tax'
+  /** The canton isn't known yet: each has its own tax. */
+  | 'canton_unknown_no_tax';
+
 export type Assumption =
+  | HouseholdNoTax
   | 'flat_deductions_only'
   | 'home_commune_rate'
   /** A salary earned in another commune: the communal part shared, by gross income (not spelled out). */
@@ -148,6 +162,8 @@ export type Assumption =
   | 'net_from_gross'
   | 'commune_default'
   | 'no_income_for_some'
+  /** Whether they are married isn't answered yet: single, without children. */
+  | 'household_assumed'
   /** Another canton: commune not answered, its default assumed ("zh_commune_default"). */
   | `${CantonPrefix}_commune_default`
   /** A preview canton: the rules its documents don't spell out, as in the estimate. */
@@ -328,12 +344,11 @@ function incomeTax(r: TaxResult): TaxEstimate | undefined {
  * guessed).
  */
 export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
+  if (h.noTax) return undefined;
   if (h.other) return cantonEstimator(h, h.other);
-  if (h.periodUnknown) return undefined;
   const nets = h.people.map(netOf);
-  const earned = h.people.map(earnedOf);
-  const noIncome = (i: number) => earned[i] === undefined && !h.people[i]!.replacementCentimes;
-  if (h.people.every((_, i) => noIncome(i))) return undefined;
+  const noIncome = (i: number) => withoutIncome(h.people[i]!);
+  if (!incomeKnown(h)) return undefined;
   const base = engineInput(h, nets);
   const first = incomeTax(computeReturn(base));
   if (!first) return undefined;
@@ -351,6 +366,7 @@ export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
     assumptions.push('net_from_gross');
   if (h.people.some((_, i) => noIncome(i))) assumptions.push('no_income_for_some');
   if (!h.commune) assumptions.push('commune_default');
+  if (h.householdAssumed) assumptions.push('household_assumed');
   return {
     assumptions,
     sources: genevaEstimateSources(h.taxYear ?? 2026),
@@ -358,6 +374,33 @@ export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
     // tax without them: no saving is shown rather than a guess.
     taxWith: (deductions) => incomeTax(computeReturn(withDeductions(base, deductions))) ?? first,
   };
+}
+
+/** No income of the person's is known: nothing earned, no benefits replacing pay (Geneva's). */
+const withoutIncome = (p: PersonInput) => earnedOf(p) === undefined && !p.replacementCentimes;
+
+/** An income the plans can run on is known for someone in the household. */
+function incomeKnown(h: HouseholdInput): boolean {
+  // Another canton's engine reads the salaries only (cantonInput).
+  return h.other
+    ? h.people.some((p) => netOf(p) !== undefined)
+    : h.people.some((p) => !withoutIncome(p));
+}
+
+/**
+ * Why the engine computes no tax for a household whose income is known, in its own words: what the
+ * plans say instead of asking again for a salary they already have. Undefined when the tax is
+ * computed, when no income is known, or when noTaxOf() says why.
+ */
+export function notComputedWhy(h: HouseholdInput): Text[] | undefined {
+  if (noTaxOf(h) || !incomeKnown(h)) return undefined;
+  const nets = h.people.map(netOf);
+  if (h.other) {
+    const r = h.other.plan.computeReturn(cantonInput(h, h.other, nets));
+    return h.other.plan.incomeTax(r) ? undefined : r.unsupported;
+  }
+  const r = computeReturn(engineInput(h, nets));
+  return incomeTax(r) ? undefined : r.unsupported;
 }
 
 /** What `extra` saves on top of `base`: the engine run with and without (SPEC.md section 8). */
@@ -459,7 +502,7 @@ function cantonWith(
 
 function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | undefined {
   const nets = h.people.map(netOf);
-  if (nets.every((n) => n === undefined)) return undefined;
+  if (!incomeKnown(h)) return undefined;
   const plan = c.plan;
   const base = cantonInput(h, c, nets);
   const run = (input: SharedHousehold) => plan.incomeTax(plan.computeReturn(input));
@@ -471,6 +514,7 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
     assumptions.push('net_from_gross');
   if (nets.some((n) => n === undefined)) assumptions.push('no_income_for_some');
   if (c.commune === undefined) assumptions.push(plan.assumptions.communeDefault);
+  if (h.householdAssumed) assumptions.push('household_assumed');
   return {
     assumptions,
     sources: plan.sources(h.taxYear ?? 2026),

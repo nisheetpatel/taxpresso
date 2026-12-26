@@ -8,7 +8,16 @@ import type { JSX } from 'preact';
 import { api } from './api';
 import { t, type Language } from './i18n';
 import { tj } from './i18n-journey';
-import { assumption, assumptionList, day, pck, type PlanningMessageKey, tp } from './i18n-planning';
+import {
+  assumption,
+  assumptionList,
+  day,
+  onlyWith,
+  pck,
+  type PlanningMessageKey,
+  tp,
+} from './i18n-planning';
+import { pg } from './i18n-pages';
 import type { PlannedState, State } from './types';
 import type { Estimate, PlanningField, PlanningState } from './types-planning';
 
@@ -469,13 +478,15 @@ export function LppCard({ state, lang, act }: Props) {
         <p class="pl-hint">
           {lpp.problem === 'no_tax'
             ? lpp.assumptions.map((a) => assumption(lang, a)).join(' ')
-            : tp(lang, lpp.problem === 'no_income' ? 'lppNoSalary' : 'lppNoAmount')}
+            : lpp.problem === 'not_computed'
+              ? pg(lang, 'save.notComputed')
+              : tp(lang, lpp.problem === 'no_income' ? 'lppNoSalary' : 'lppNoAmount')}
         </p>
       )}
       {lpp.capacityUnknown && !over ? (
         <p class="small-text">{tp(lang, 'lppCapacityUnknown')}</p>
       ) : null}
-      {needsTou ? <p class="banner banner-estimate">{tp(lang, 'onlyWithTou')}</p> : null}
+      {needsTou ? <p class="banner banner-estimate">{onlyWith(lang, state.planning)}</p> : null}
       <ul class="pl-facts">
         <li>
           <strong>{tp(lang, 'lppThreeYears')}</strong>
@@ -535,7 +546,7 @@ export function CatchUpCard({ state, lang, act }: Props) {
       </details>
       {catchUp.saving ? <Saving saving={catchUp.saving} lang={lang} canton={canton} /> : null}
       {needsTou && catchUp.catchUpCentimes > 0 ? (
-        <p class="banner banner-estimate">{tp(lang, 'onlyWithTou')}</p>
+        <p class="banner banner-estimate">{onlyWith(lang, state.planning)}</p>
       ) : null}
       <ul class="pl-facts">
         <li>{tp(lang, 'cuRuleGaps', { cap })}</li>

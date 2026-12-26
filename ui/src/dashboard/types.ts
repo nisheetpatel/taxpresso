@@ -235,6 +235,8 @@ export interface State extends DocumentsState, PagesFields {
       }[];
       roomCentimes: number;
       saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
+      /** An income is known, but no tax is computed for the household (the tax card says why). */
+      notComputed?: unknown[];
       assumptions: string[];
       sources: string[];
     };

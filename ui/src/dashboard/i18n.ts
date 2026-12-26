@@ -65,6 +65,14 @@ export const messages = {
       'We assume about 88 % of your gross salary is left after social insurance and your pension fund. Your payslip has the real figure.',
     'assume.commune_default': 'Commune not answered yet: City of Geneva assumed.',
     'assume.no_income_for_some': 'No salary given for one of you: counted as zero.',
+    'assume.household_assumed':
+      'Whether you’re married or have children isn’t answered yet: counted as single, without children.',
+    'assume.part_year_no_tax':
+      'No saving shown: only part of your year is taxed here, and Taxpresso doesn’t work that out for your canton yet. The limit is the whole year’s all the same.',
+    'assume.day_unknown_no_tax':
+      'No saving shown yet: the day you arrived or leave is missing. Only that part of the year is taxed here.',
+    'assume.canton_unknown_no_tax':
+      'No saving shown yet: each canton has its own tax. Say first which one you live in.',
     'assume.zh_commune_default': 'Commune not answered yet: City of Zurich assumed.',
     'assume.zh_preview':
       'Zurich is a preview: the rules its documents don’t spell out are applied as in your estimate.',
@@ -173,6 +181,10 @@ export const messages = {
       'Nous supposons qu’environ 88 % de votre salaire brut reste après les assurances sociales et la caisse de pension. Votre fiche de salaire indique le vrai chiffre.',
     'assume.commune_default': `Commune pas encore indiquée${NB}: Ville de Genève par défaut.`,
     'assume.no_income_for_some': `Pas de salaire indiqué pour l’un de vous${NB}: compté comme zéro.`,
+    'assume.household_assumed': `Votre état civil et vos enfants ne sont pas encore indiqués${NB}: calcul pour une personne seule, sans enfant.`,
+    'assume.part_year_no_tax': `Pas d’économie affichée${NB}: seule une partie de votre année est imposée ici, et Taxpresso ne sait pas encore le calculer pour votre canton. Le plafond reste celui de l’année entière.`,
+    'assume.day_unknown_no_tax': `Pas encore d’économie affichée${NB}: il manque le jour de votre arrivée ou de votre départ. Seule cette partie de l’année est imposée ici.`,
+    'assume.canton_unknown_no_tax': `Pas encore d’économie affichée${NB}: chaque canton a son propre impôt. Indiquez d’abord le vôtre.`,
     'assume.zh_commune_default': `Commune pas encore indiquée${NB}: Ville de Zurich par défaut.`,
     'assume.zh_preview': `Zurich est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainZh:
@@ -273,6 +285,14 @@ export const messages = {
       'Wir nehmen an, dass etwa 88 % deines Bruttolohns nach Sozialversicherungen und Pensionskasse bleiben. Deine Lohnabrechnung zeigt die genaue Zahl.',
     'assume.commune_default': 'Gemeinde noch nicht angegeben: Stadt Genf angenommen.',
     'assume.no_income_for_some': 'Für eine Person ist kein Lohn angegeben: als null gezählt.',
+    'assume.household_assumed':
+      'Zivilstand und Kinder sind noch nicht angegeben: gerechnet als alleinstehende Person ohne Kinder.',
+    'assume.part_year_no_tax':
+      'Keine Ersparnis angezeigt: Hier wird nur ein Teil deines Jahres besteuert, und das rechnet Taxpresso für deinen Kanton noch nicht aus. Der Höchstbetrag gilt trotzdem für das ganze Jahr.',
+    'assume.day_unknown_no_tax':
+      'Noch keine Ersparnis angezeigt: Es fehlt der Tag deines Zuzugs oder Wegzugs. Nur dieser Teil des Jahres wird hier besteuert.',
+    'assume.canton_unknown_no_tax':
+      'Noch keine Ersparnis angezeigt: Jeder Kanton hat seine eigene Steuer. Sag zuerst, in welchem du wohnst.',
     'assume.zh_commune_default': 'Gemeinde noch nicht angegeben: Stadt Zürich angenommen.',
     'assume.zh_preview':
       'Zürich ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
@@ -385,6 +405,14 @@ export const messages = {
     'assume.commune_default': 'Comune non ancora indicato: consideriamo la Città di Ginevra.',
     'assume.no_income_for_some':
       'Nessun salario indicato per una delle due persone: contato come zero.',
+    'assume.household_assumed':
+      'Stato civile e figli non ancora indicati: calcolo per una persona sola, senza figli.',
+    'assume.part_year_no_tax':
+      'Nessun risparmio indicato: qui è tassata solo una parte del tuo anno, e Taxpresso non la calcola ancora per il tuo Cantone. Il limite resta quello dell’anno intero.',
+    'assume.day_unknown_no_tax':
+      'Ancora nessun risparmio indicato: manca il giorno in cui sei arrivato o parti. Solo quella parte dell’anno è tassata qui.',
+    'assume.canton_unknown_no_tax':
+      'Ancora nessun risparmio indicato: ogni Cantone ha la sua imposta. Indica prima il tuo.',
     'assume.zh_commune_default': 'Comune non ancora indicato: consideriamo la Città di Zurigo.',
     'assume.zh_preview':
       'Zurigo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',

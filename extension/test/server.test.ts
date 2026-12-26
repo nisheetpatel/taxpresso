@@ -193,8 +193,10 @@ describe('MCP surface', () => {
   it('shows the pillar 3a room, then the saving once a rough salary is saved', async () => {
     const before = await call('list_optimizations');
     expect(text(before)).toMatch(/you: room left CHF 7,258/);
-    expect(text(before)).toMatch(/No salary yet/);
+    // The canton first: each has its own tax, and none is assumed.
+    expect(text(before)).toMatch(/No saving shown: the canton isn’t known yet/);
     await call('answer_question', { id: 'canton', value: 'GE' });
+    expect(text(await call('list_optimizations'))).toMatch(/No salary yet/);
     await call('answer_question', { id: 'civil_status', value: 'single' });
     const saved = await call('set_fact', { key: 'plan.gross_salary', value: 95_000 });
     expect(saved.isError).toBeFalsy();

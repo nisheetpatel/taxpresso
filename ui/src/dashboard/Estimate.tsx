@@ -16,6 +16,8 @@ export type EstimateView =
       canton?: string;
       taxYear: number;
       total: number | null;
+      /** No tax for this household: why, in the engine's words. */
+      stopped?: string[];
       estimate: boolean;
       rows: Row[];
       parts: Row[];

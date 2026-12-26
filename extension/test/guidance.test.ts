@@ -234,6 +234,9 @@ describe('the server instructions', () => {
   it.each([
     ['Taxpresso does every calculation', /every calculation/i],
     ['get_status first, then its next step', /get_status first[\s\S]*next step/i],
+    ['pillar 3a questions, by the names people use', /pillar 3a \(3e pilier A, Säule 3a/],
+    ['tax at source questions', /tax at source/i],
+    ['general questions too', /even in general/i],
     ['the chat leads, one thing at a time', /one thing at a time/i],
     ['the next step in get_status’s words', /get_status's words/i],
     ['in the user’s language', /their language|user's language/i],
@@ -261,7 +264,10 @@ describe('the server instructions', () => {
   });
 
   it('name no canton, no situation and no donation: those are said where they apply', () => {
-    expect(INSTRUCTIONS).not.toMatch(/Geneva|Zurich|Fribourg|Ticino|Aargau|TOU|3a|abroad/);
+    // Pillar 3a is named once, as a question Taxpresso answers: without it the assistant answered
+    // one from its own knowledge until the user asked for Taxpresso (December 2026).
+    expect(INSTRUCTIONS).not.toMatch(/Geneva|Zurich|Fribourg|Ticino|Aargau|TOU|NOV|abroad/);
+    expect(INSTRUCTIONS.match(/pillar 3a/g)).toHaveLength(1);
     expect(INSTRUCTIONS).not.toMatch(/donat/i);
     expect(INSTRUCTIONS).not.toMatch(/—/);
   });

@@ -822,6 +822,20 @@ describe('the number', () => {
     expect(opened).toBe(1);
   });
 
+  it('says why no tax is worked out for a situation, never "add an income"', () => {
+    const base = household();
+    const why = 'You arrived from abroad during the year.';
+    const state = household({
+      estimate: { ...base.estimate!, computed: true, total: null, stopped: [why] },
+      journey: { ...base.journey, hasFigures: false, savings: null, stages: [] },
+    });
+    const card = expand(TaxCard(props(state)));
+    expect(textOf(card)).toContain(why);
+    expect(textOf(card)).not.toMatch(/rough income/i);
+    const strip = expand(TaxStrip({ state, pages: pagesOf(state), lang: 'en' }));
+    expect(textOf(strip)).toContain('Not worked out for your situation yet');
+  });
+
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
     expect(told).toMatch(/From what you told us: about CHF 95.000 in salary, just you, Carouge\./);
@@ -1111,6 +1125,37 @@ describe('only what applies', () => {
     });
     // Biggest saving first: TOU's 3,000 before the 3a's 1,820.
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
+  });
+
+  it('Pay less says why there is no 3a saving, once, and what a saving needs at source', () => {
+    const base = household();
+    const { people, roomCentimes, sources } = base.plan!.result;
+    const result = { people, roomCentimes, assumptions: [], sources };
+    const without = household({
+      plan: { ...base.plan!, result: { ...result, assumptions: ['part_year_no_tax'] } },
+    });
+    const page = textOf(expand(PayLess(props(without))));
+    expect(page).toContain('only part of your year is taxed here');
+    expect(page.match(/only part of your year is taxed here/g)).toHaveLength(1);
+    expect(page).not.toContain('Add a rough income to see what you could save');
+
+    const known = household({ plan: { ...base.plan!, result: { ...result, notComputed: [] } } });
+    expect(textOf(expand(PayLess(props(known))))).toContain('can’t work out your tax yet');
+
+    const atSource = household({
+      planning: {
+        ...base.planning!,
+        needsTou: true,
+        assessment: {
+          term: 'NOV (nachträgliche ordentliche Veranlagung)',
+          deadline: '2027-03-31',
+          source: 'ch-na-law-lifd p. 51',
+        },
+      },
+    });
+    const text = textOf(expand(PayLess(props(atSource))));
+    expect(text).toContain('NOV (nachträgliche ordentliche Veranlagung)');
+    expect(text).toContain('31 March 2027');
   });
 
   it('Pay less takes what was paid into 3a from the attestations, and asks only without one', () => {
