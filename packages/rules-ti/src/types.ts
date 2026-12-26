@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { TiTaxYear } from './params.js';
 
@@ -194,6 +196,8 @@ export interface TiEngineInput {
    * minor child's are declared with the parents (ti-2025-guide-istruzioni-pf-pdf p. 33).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 5.1, 5.5 and 30. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -316,6 +320,10 @@ export interface TiTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

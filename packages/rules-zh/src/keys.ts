@@ -14,6 +14,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor } from './communes.js';
+import { ZH_HOME_KEYS } from './home.js';
 import { zhParamsFor } from './params.js';
 
 const GUIDE = 'zh-2025-guide-natuerliche-personen';
@@ -179,5 +180,6 @@ export function zurichKeys(taxYear: number): KeyRegistry {
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
+    ...ZH_HOME_KEYS,
   };
 }

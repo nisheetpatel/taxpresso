@@ -7,6 +7,8 @@
 // your OK"; estimates are flagged "Estimate". Each canton reads its own answers (the commune and
 // what only it asks) and its form's wealth, and words what it can't take on its own lines.
 import type { Fact, FactStatus, FactValue, Owner, VaultDocument } from '@taxpresso/ledger';
+import type { OwnHomeLaw } from '../property/home.js';
+import { homeFromFacts } from '../property/home-ledger.js';
 import type {
   Amount,
   ChildInput,
@@ -74,6 +76,11 @@ export interface CantonReading {
    * the day is read, and asked for when it isn't answered.
    */
   partYear?: boolean;
+  /**
+   * What the canton's documents say about the home its owners live in (../property/home.ts): the
+   * answers and documents about it are read, and asked for while they are open.
+   */
+  home?: OwnHomeLaw;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -105,6 +112,17 @@ export function amountOf(facts: readonly Fact[]): Amount | undefined {
     value: money.reduce((s, f) => s + (f.value as number), 0),
     status: worst(money.map((f) => statusOf(f.status))),
     facts: money.map((f) => f.id),
+  };
+}
+
+/** Two amounts together, with the least sure status. */
+function plus(a: Amount | undefined, b: Amount): Amount {
+  if (!a) return b;
+  return {
+    value: a.value + b.value,
+    status: worst([a.status ?? 'stated', b.status ?? 'stated']),
+    facts: [...(a.facts ?? []), ...(b.facts ?? [])],
+    ...(a.complete === false || b.complete === false ? { complete: false } : {}),
   };
 }
 
@@ -667,15 +685,35 @@ export function cantonInputFromFacts<Cantonal extends object>(
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
   const amount = (key: string, person: Owner = 'household') =>
     amountOf(facts.filter((f) => f.key === key && f.person === person));
+  const own = canton.home
+    ? homeFromFacts({
+        taxYear,
+        law: canton.home,
+        facts: factsOfYear(taxYear, facts, documents, note),
+        all: facts,
+        documents,
+        people: input.people,
+        sum: amountOf,
+      })
+    : undefined;
+  if (own?.missing.length) {
+    return { input: null, missing: [...missing, ...own.missing], notes, leftOut };
+  }
   const cantonal = canton.cantonal({ taxYear, input, answer, amount, note });
   for (const n of wealth.notes ?? []) note(n);
   const household = { ...input.household, ...wealth.household };
+  // The user's rough mortgage, with the debts already read, while its statement isn't in.
+  for (const k of ['debts', 'debtInterest'] as const) {
+    const more = own?.mortgage?.[k];
+    if (more) household[k] = plus(household[k], more);
+  }
   return {
     input: {
       ...input,
       household,
       ...(wealth.movable?.length ? { movable: wealth.movable } : {}),
       ...(cantonal !== undefined && Object.keys(cantonal).length ? { cantonal } : {}),
+      ...(own?.home ? { home: own.home } : {}),
     },
     missing,
     notes,

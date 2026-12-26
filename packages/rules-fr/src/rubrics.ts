@@ -52,6 +52,8 @@ export const RUBRICS = {
     'Income from accounts and securities',
     '15',
   ),
+  // The home its owners live in (./home.ts): its rental value, and its upkeep below.
+  '3.310': r('3.310', 'Immeubles privés, valeur locative', 'Rental value of your home', '19'),
   '3.410': r('3.410', 'Autres revenus', 'Other income', '22'),
   // Costs and general deductions, down to the net income (4.910).
   '2.110': r('2.110', 'Frais de transport', 'Travel to work', '11 and 12'),
@@ -95,6 +97,7 @@ export const RUBRICS = {
   ),
   '4.150': r('4.150', 'Déduction des intérêts de capitaux d’épargne', 'Interest on savings', '26'),
   '4.210': r('4.210', 'Intérêts passifs privés', 'Private debt interest', '26 and 27'),
+  '4.310': r('4.310', 'Frais d’entretien d’immeubles privés', 'Upkeep of your home', '28'),
   '4.320': r('4.320', 'Frais d’administration de titres', 'Costs of keeping securities', '30'),
   '4.340': r('4.340', 'Pension alimentaire versée', 'Alimony and child support paid', '31'),
   '4.380': r('4.380', 'Frais de garde des enfants', 'Childcare', '32'),
@@ -121,6 +124,7 @@ export const WEALTH_RUBRICS = {
     'Cash, gold and other precious metals',
     '19',
   ),
+  '3.310': r('3.310', 'Immeubles privés, valeur fiscale', 'Your home’s value', '19 and 20'),
   '3.510': r('3.510', 'Autos, bateaux, etc.', 'Cars, boats and the like', '22'),
   '3.520': r(
     '3.520',
@@ -186,6 +190,7 @@ export const INCOME = new Set<string>([
   '3.140',
   '3.150',
   '3.210',
+  '3.310',
   '3.410',
 ]);
 /** Costs and general deductions, down to the net income (4.910). */
@@ -201,6 +206,7 @@ export const DEDUCTIONS = new Set<string>([
   '4.140',
   '4.150',
   '4.210',
+  '4.310',
   '4.320',
   '4.340',
   '4.380',
@@ -214,6 +220,6 @@ export const SOCIAL = new Set<string>(['6.110']);
 /** The modest income deduction, on 6.910, down to the taxable income (7.910). */
 export const MODEST = new Set<string>(['7.110']);
 /** Wealth: assets, debts, then the social deduction on wealth. */
-export const ASSETS = new Set<string>(['3.210', '3.230', '3.510', '3.520', '3.530']);
+export const ASSETS = new Set<string>(['3.210', '3.230', '3.310', '3.510', '3.520', '3.530']);
 export const DEBTS = new Set<string>(['4.210']);
 export const WEALTH_SOCIAL = new Set<string>(['7.110']);

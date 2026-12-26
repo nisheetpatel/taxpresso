@@ -23,6 +23,7 @@ export const BL_TERMS: CantonTerms = {
     childcare: 'Kinderbetreuung durch Dritte',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Freiwillige Zuwendungen',
+    home_upkeep: 'Liegenschaftsunterhalt',
   },
   taxes: {
     icc: 'Staatssteuer',

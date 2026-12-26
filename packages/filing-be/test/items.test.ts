@@ -382,3 +382,49 @@ describe('the values to type on the Bern return', () => {
     expect(bernFormItems({ ...rules.computeReturn(ANNA), icc: null, ifd: null })).toEqual([]);
   });
 });
+
+describe('the home its owners live in, on form 7', () => {
+  // Thun, 1.20 per mille of 320,000 = 384 of property tax; flat upkeep 20 %.
+  const h: HouseholdInput<BernCantonal> = {
+    taxYear: 2026,
+    commune: 942,
+    civilStatus: 'single',
+    people: [{ id: 'p1', employments: [{ gross: amt(80_000) }] }],
+    household: { debts: amt(250_000), debtInterest: amt(5_000) },
+    cantonal: { ownHousehold: true },
+    home: {
+      kind: 'flat',
+      owner: 'p1',
+      built: 1990,
+      taxValue: amt(320_000),
+      rentalValue: amt(12_000),
+      rentalValueFederal: amt(15_600),
+    },
+  };
+
+  it('both rental values, the flat deduction as a choice, the property tax and the value', () => {
+    const q = panel(h);
+    expect(q.built.unplaced).toEqual([]);
+    expect(q.built.sections.map((s) => s.page)).toContain('F7');
+    expect(q.row('F1', 'f1-liegenschaften')).toHaveLength(1);
+    expect(q.value('F7', '7.0')).toBe('320000');
+    expect(q.value('F7', '7.1')).toBe('12000');
+    expect(q.value('F7', 'f7-mietwert-bund')).toBe('15600');
+    expect(q.row('F7', 'f7-pauschal')).toHaveLength(1);
+    expect(q.row('F7', '7.2')).toHaveLength(0);
+    expect(q.value('F7', 'f7-liegenschaftssteuer')).toBe('384');
+    expect(q.value('F4', '4.3-schulden')).toBe('250000');
+    // TaxMe's summaries: 2,400 + 384 off for the canton, 3,120 for the federal tax.
+    expect([q.value('ZK', '7.1'), q.value('ZB', '7.1')]).toEqual(['12000', '15600']);
+    expect([q.value('ZK', '7.2'), q.value('ZB', '7.2')]).toEqual(['-2784', '-3120']);
+    expect(q.value('ZK', '7.0')).toBe('320000');
+  });
+
+  it('the actual costs without the property tax, which has its own line', () => {
+    const q = panel({ ...h, home: { ...h.home!, upkeep: amt(9_000) } });
+    expect(q.row('F7', 'f7-pauschal')).toHaveLength(0);
+    expect(q.value('F7', '7.2')).toBe('9000');
+    expect(q.value('F7', 'f7-liegenschaftssteuer')).toBe('384');
+    expect(q.value('ZK', '7.2')).toBe('-9384');
+  });
+});

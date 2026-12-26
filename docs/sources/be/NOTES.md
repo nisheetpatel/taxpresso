@@ -131,6 +131,14 @@ One research agent per group of cantons opened the official pages again, and `no
 - The church tax conflict for seven communes stands: the 2025 document, the communal xlsx and the definitive 2026 edition are unchanged on those rows.
 - be-2025-nov-info-de was re-issued at the same address with a new header ("ab 2026"); its text is the same.
 
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+- The rule: the tax on the income of the period, the social deductions in proportion (be-2026-stg-de Art. 71 Abs. 1, p. 43); for the rate, income and costs that come regularly converted to a year, the social deductions in full (Abs. 2); wealth at the end of the year or of the liability (Art. 72 Abs. 1, p. 44), its tax in proportion (Art. 73 Abs. 1 lit. a, p. 44). The 2025 law says the same on the same pages. Code: packages/rules-be, part-year.ts.
+- The rate: to four decimals of a percent, as the official tables print the Einheitssatz (be-2026-tariff-einkommen-alleinstehende and -verheiratete).
+- The modest income deduction (Art. 40 Abs. 6 and 7) depends on the income: for the period it is the full year's in proportion to the days.
+- Not spelled out (flagged in the result): which yearly amounts of the general deductions are reduced (the insurance deduction is a fixed amount in Bern whatever was paid); the flat professional costs are to be reduced "angemessen" (be-na-deductions-berufskostenverordnung Art. 6 Abs. 3, p. 2); how days are counted.
+- The maximum burden on wealth (Art. 66, p. 42): taken in proportion to the days with the tax it limits (Art. 73). Where 25 % of the income from wealth is above 2.4 per mille of the wealth, whether the income of the days or of a year counts isn't said: no tax then, if the maximum could apply.
+- Not in a document: whether benefits replacing a salary come "regelmässig" (refused for a part year). The guide says nothing on part of a year but the return to file (be-2025-wegleitung-np-de p. 15); it points to a leaflet, "Merkblatt 1: Wohnsitzwechsel" (p. 10), not in docs/sources/be.
+
 ## Re-check of 26 December 2026
 - The tax office's site (www.sv.fin.be.ch), the online guide (www.wegleitung.fin.be.ch) and the law collection (www.belex.sites.be.ch) didn't answer on that day, so whether the 2026 guide and forms are out could not be checked again: the state of 29 November stands (not published). TaxInfo answered; its page "Neuerungen im Steuerjahr 2027" is new and does not touch 2026.
 - For the law, LexFind (https://www.lexfind.ch, the law portal of the cantons) serves the same PDFs: be-na-law-vubv comes from there.
@@ -149,6 +157,8 @@ One home in the canton, lived in all year. Page numbers are those of the PDF; th
 - Rooms no longer used (Unternutzungsabzug): federal tax only, asked for each year in a letter with the return, shares by number of rooms (be-na-deductions-taxinfo-unternutzungsabzug).
 - Form: Formular 7 (its line 7.2 takes the costs), the interest and debts go to line 4.3 of Formular 4, and costs left over from earlier years to line 4.5 (be-2025-steuererklaerung-formulare-de p. 4). The form set in the library (be-2025-steuererklaerung-formulare-de) is an example return of someone without a home: it does not contain Formular 7. The field names are in be-2025-wegleitung-np-de p. 156 to 176, without numbers.
 - Conflict on the building's age: the ordinance counts it at the start of the tax year (be-na-law-vubv art. 5 al. 2, p. 5, the same as the federal ordinance), the guide on 31 December of the tax year (be-2025-wegleitung-np-de p. 173). It decides between 10 % and 20 % for a building that turns ten during the year: ask before building it, or show both.
+- In the code (packages/rules-be, home.ts): a building that turns ten in the year follows the ordinance (10 %), the smaller deduction, and the result says it. One choice per property, flat or actual, for both taxes (be-2025-wegleitung-np-de p. 172): both are computed and the one with less tax is kept. The property tax is worked out and counted with the upkeep.
+- Conflict on the property tax of five communes, 2026: the finance administration's printed table (be-2026-steueranlagen-gemeinden-de, table 2.1) and its Excel table (be-na-communal-steueranlagen-1983-2026, column LSt) give different rates for Ittigen, Iffwil, Biglen, Loveresse and Gsteig. Neither is used there: no property tax is counted, and the result says so (scripts/be-communes.mjs, PROPERTY_CONFLICTS).
 - Missing: the numbers of the lines of Formular 7, and Merkblatt 5 (see the re-check above).
 
 ## Taxed at source, tax year 2026 (added 2026-12-26)
@@ -160,11 +170,3 @@ The rules common to all cantons are in ch/NOTES.md. Bern's own:
 - A C permit, or marriage to a Swiss or C permit holder, during the year: the whole year is ordinary (art. 10, p. 5). The other way round: art. 11, p. 5.
 - 2026 tariffs: be-2026-source-tariff-ascii (monthly model, church tax Y and N); parameters be-2026-quellensteuer-berechnungsgrundlagen.
 - Small difference between documents: wealth "mindestens 150,000" in the ordinance, TaxInfo and the sheet, "mehr als" on the request form (p. 1). The ordinance is the one to follow.
-
-## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
-- The rule: the tax on the income of the period, the social deductions in proportion (be-2026-stg-de Art. 71 Abs. 1, p. 43); for the rate, income and costs that come regularly converted to a year, the social deductions in full (Abs. 2); wealth at the end of the year or of the liability (Art. 72 Abs. 1, p. 44), its tax in proportion (Art. 73 Abs. 1 lit. a, p. 44). The 2025 law says the same on the same pages. Code: packages/rules-be, part-year.ts.
-- The rate: to four decimals of a percent, as the official tables print the Einheitssatz (be-2026-tariff-einkommen-alleinstehende and -verheiratete).
-- The modest income deduction (Art. 40 Abs. 6 and 7) depends on the income: for the period it is the full year's in proportion to the days.
-- Not spelled out (flagged in the result): which yearly amounts of the general deductions are reduced (the insurance deduction is a fixed amount in Bern whatever was paid); the flat professional costs are to be reduced "angemessen" (be-na-deductions-berufskostenverordnung Art. 6 Abs. 3, p. 2); how days are counted.
-- The maximum burden on wealth (Art. 66, p. 42): taken in proportion to the days with the tax it limits (Art. 73). Where 25 % of the income from wealth is above 2.4 per mille of the wealth, whether the income of the days or of a year counts isn't said: no tax then, if the maximum could apply.
-- Not in a document: whether benefits replacing a salary come "regelmässig" (refused for a part year). The guide says nothing on part of a year but the return to file (be-2025-wegleitung-np-de p. 15); it points to a leaflet, "Merkblatt 1: Wohnsitzwechsel" (p. 10), not in docs/sources/be.

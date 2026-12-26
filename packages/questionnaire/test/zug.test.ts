@@ -50,7 +50,6 @@ const SINGLE_IN_ZUG = {
   children: 0,
   commune: 'Zug',
   moved: 'no',
-  rent: 24_000,
   'church:p1': 'none',
   'citizen_of:p1': 'none',
   'income_sources:p1': ['salary'],
@@ -65,6 +64,7 @@ const SINGLE_IN_ZUG = {
   crypto: false,
   payments: [],
   special: [],
+  rent: 24_000,
 };
 
 describe('Zug questionnaire 2026', () => {
@@ -85,7 +85,8 @@ describe('Zug questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of form K', () => {
     const file = zgQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -101,7 +102,6 @@ describe('Zug questionnaire 2026', () => {
       'moved',
       'arrival_date',
       'departure_date',
-      'rent',
       'church',
       'citizen_of',
       'income_sources',
@@ -121,6 +121,8 @@ describe('Zug questionnaire 2026', () => {
       'crypto',
       'payments',
       'special',
+      // After the home: an owner has none.
+      'rent',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
     expect(ids.filter((id) => !shared.has(id))).toEqual([
@@ -130,9 +132,9 @@ describe('Zug questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
-      'rent',
       'church',
       'citizen_of',
+      'rent',
     ]);
     // No "over 2 hours" choice on the way to work: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
@@ -317,7 +319,6 @@ describe('Zug questionnaire 2026', () => {
       children: 0,
       commune: 'Baar',
       moved: 'no',
-      rent: 0,
       'church:p1': 'catholic',
       'church:p2': 'reformed',
       'citizen_of:p1': 'baar',
@@ -326,7 +327,19 @@ describe('Zug questionnaire 2026', () => {
     expect(ledger.get('zg.church', 'p2')?.value).toBe('reformed');
     expect(ledger.get('zg.citizen_of', 'p1')?.value).toBe('baar');
     expect(ledger.get('zg.citizen_of', 'p2')?.value).toBe('none');
-    expect(ledger.get('zg.rent')?.value).toBe(0);
+  });
+
+  it('asks the rent of a tenant only, after the home', () => {
+    const e = engine();
+    const ledger = new Ledger(2026, KEYS);
+    walk(e, ledger, Object.fromEntries(Object.entries(SINGLE_IN_ZUG).slice(0, -2)));
+    e.answer(ledger, 'special', [], USER);
+    expect(e.next(e.snapshot(ledger))?.id).toBe('rent');
+    e.answer(ledger, 'special', ['real_estate'], USER);
+    const snap = e.snapshot(ledger);
+    expect(snap.derived.map((s) => s.id)).toContain('rent');
+    expect(snap.derived.find((s) => s.id === 'rent')?.derived?.because.de).toMatch(/Mietzinsabzug/);
+    expect(e.next(snap)?.id).not.toBe('rent');
   });
 
   it('says plainly what Zug doesn’t cover yet', () => {
@@ -339,7 +352,6 @@ describe('Zug questionnaire 2026', () => {
       commune: 'Cham',
       moved: 'from_abroad',
       'arrival_date:p1': '2026-05-01',
-      rent: 18_000,
       'church:p1': 'none',
       'citizen_of:p1': 'none',
       'income_sources:p1': ['salary', 'self_employment'],

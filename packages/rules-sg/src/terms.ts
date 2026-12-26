@@ -25,6 +25,7 @@ export const SG_TERMS: CantonTerms = {
     childcare: 'Kinderbetreuungskosten bei Drittbetreuung',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Freiwillige Zuwendungen',
+    home_upkeep: 'Unterhalts- und Verwaltungskosten für Liegenschaften',
   },
   // The return is one form for both: "Kantons-, Gemeinde- und direkte Bundessteuer".
   taxes: {

@@ -24,13 +24,22 @@ export * from './schema.js';
 /**
  * The questions every canton asks, validated for one tax year: what Taxpresso asks before it knows
  * the canton, starting with the canton itself. `offered`: the cantons Taxpresso prepares for that
- * year; the canton question says the others aren't available for it.
+ * year; the canton question says the others aren't available for it. The home they own waits for the
+ * canton: Geneva asks its own questions on it, and each canton has its own papers.
  */
 export function sharedQuestionnaire(
   taxYear: number,
   offered?: readonly string[],
 ): QuestionnaireFile {
-  return parseQuestionnaire(ch2026, undefined, { taxYear, ...(offered ? { offered } : {}) });
+  const file = parseQuestionnaire(ch2026, undefined, {
+    taxYear,
+    ...(offered ? { offered } : {}),
+  });
+  return {
+    ...file,
+    questions: file.questions.filter((q) => !q.key.startsWith('profile.swiss_property')),
+    requirements: file.requirements.filter((r) => !r.id.startsWith('property_')),
+  };
 }
 
 /** The tax years the shared questions serve (data/ch/2026/questions.yaml, taxYears). */

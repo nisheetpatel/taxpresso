@@ -83,6 +83,7 @@ import {
 } from './prior.js';
 import {
   coerceValue,
+  fieldsOf,
   ExtractionError,
   formValue,
   normalizeBox,
@@ -220,10 +221,12 @@ export const PLAN_KEYS = [
   // documents are in (abroad.ts): estimates for the return itself, not plans before 31 December.
   'plan.abroad_value',
   'plan.abroad_rent',
-  // Geneva: a property in Geneva's rough tax value, rental value or rent, and its mortgage, in
-  // francs, until its documents are in (property.ts): estimates for the return itself.
+  // A property in Geneva, or the home its owners live in elsewhere: its rough tax value, rental
+  // value or rent, and its mortgage, in francs, until its documents are in (property.ts): estimates
+  // for the return itself.
   'plan.property_value',
   'plan.property_rental_value',
+  'plan.property_rental_value_federal',
   'plan.property_rent',
   'plan.mortgage_balance',
   'plan.mortgage_interest',
@@ -235,6 +238,7 @@ const RETURN_ESTIMATES: readonly string[] = [
   'plan.abroad_rent',
   'plan.property_value',
   'plan.property_rental_value',
+  'plan.property_rental_value_federal',
   'plan.property_rent',
   'plan.mortgage_balance',
   'plan.mortgage_interest',
@@ -894,6 +898,7 @@ export class Workspace {
                   ? { ifdParentalScale: known.ifdParentalScale }
                   : {}),
                 ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
+                ...(known?.home ? { home: known.home } : {}),
                 ...(period ? { period } : {}),
               },
             }
@@ -1112,7 +1117,7 @@ export class Workspace {
       }
       // An assessment also gives the household answers it prints, as suggestions (C7).
       const allowed: readonly string[] = [
-        ...documentFields(kind),
+        ...fieldsOf(kind, this.keys),
         ...(kind === 'tax_assessment' ? ASSESSMENT_HOUSEHOLD_KEYS : []),
       ];
       // A household answer the questions don't ask yet (the commune before the canton): later.
@@ -1303,7 +1308,7 @@ export class Workspace {
     return this.#write(async () => {
       this.#usable();
       const doc = this.#document(docId);
-      if (!(documentFields(doc.kind) as readonly string[]).includes(key)) {
+      if (!fieldsOf(doc.kind, this.keys).includes(key)) {
         throw new WorkspaceError(
           `${key} is not a value of this document (${doc.kind ?? 'kind not known yet'}).`,
         );

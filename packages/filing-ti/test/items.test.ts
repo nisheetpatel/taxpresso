@@ -147,3 +147,83 @@ describe('the values to type on Ticino’s forms', () => {
     expect(filing.checksPdf).toBe(false);
   });
 });
+
+describe('the home its owners live in, on Modulo 7', () => {
+  const owner = (upkeep?: number, debts = 40_000) => {
+    const r = rules.computeReturn({
+      ...BERNASCONI,
+      household: { ...BERNASCONI.household, debts: chf(debts) },
+      home: {
+        kind: 'flat',
+        owner: 'household',
+        built: 1994,
+        taxValue: chf(260_000),
+        rentalValue: chf(13_041),
+        ...(upkeep ? { upkeep: chf(upkeep) } : {}),
+      },
+    });
+    expect(r.unsupported).toEqual([]);
+    const items = ticinoFormItems(r);
+    const built = buildCopyPanel({
+      form: FORM_TI_2026,
+      items,
+      lang: 'en',
+      labels: TI_COPY_LABELS,
+    });
+    expect(built.unplaced).toEqual([]);
+    const all = built.sections.flatMap((s) => s.groups.flatMap((g) => g.rows));
+    const copy = (key: string) => all.find((x) => x.key === key)?.copy;
+    return { built, copy };
+  };
+  const K = TI_FORM_KEYS;
+
+  it('the flat deduction: the front of the form, carried to pages 2 and 4', () => {
+    const { built, copy } = owner();
+    expect(built.sections.map((s) => s.page)).toContain('M7');
+    // 90 % of 13,041 = 11,737; 20 % of it = 2,347; 11,737 - 2,347 = 9,390.
+    expect([K.estimate, K.rental, K.rentalGross, K.upkeepFlat, K.rentalNet].map(copy)).toEqual([
+      '260000',
+      '11737',
+      '11737',
+      '2347',
+      '9390',
+    ]);
+    expect([K.upkeepCosts, K.propertyTax, K.upkeepActual].map(copy)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(['5.1', '5.4', '5.5', '5.6', '30'].map(copy)).toEqual([
+      '11737',
+      '11737',
+      '2347',
+      '9390',
+      '260000',
+    ]);
+  });
+
+  it('the actual costs: the list on the back, the imposta immobiliare a line of it', () => {
+    const { copy } = owner(4_000);
+    expect([K.upkeepCosts, K.propertyTax, K.upkeepActual, K.rentalNet].map(copy)).toEqual([
+      '4000',
+      '260',
+      '4260',
+      '7477',
+    ]);
+    expect(copy(K.upkeepFlat)).toBeUndefined();
+    expect(copy('5.5')).toBe('4260');
+  });
+
+  it('keeps the sign of a net income below zero', () => {
+    const { copy } = owner(15_000);
+    // 11,737 - 15,260.
+    expect(copy(K.rentalNet)).toBe('-3523');
+    expect(copy('5.6')).toBe('-3523');
+  });
+
+  it('sends the values of the ledger to their lines', () => {
+    expect(ticinoLineOf('property.rental_value', 'household')).toBe(K.rental);
+    expect(ticinoLineOf('property.tax_value', 'household')).toBe(K.estimate);
+    expect(ticinoLineOf('property.upkeep', 'household')).toBe('5.5');
+  });
+});

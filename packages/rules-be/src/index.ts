@@ -36,6 +36,7 @@ export {
   type BeCommune,
   type BeParish,
 } from './communes.js';
+export { BE_HOME, BE_TURNS_TEN, bePropertyTaxOpen } from './home.js';
 export {
   ASSETS,
   DEBTS,

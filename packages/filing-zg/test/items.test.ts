@@ -129,3 +129,37 @@ describe('the values to type on Zug’s form K', () => {
     expect(filing.formValues!(rules.computeReturn(MUSTER)).length).toBeGreaterThan(10);
   });
 });
+
+describe('the home its owners live in, on form LV', () => {
+  const owner = (upkeep?: number) => {
+    const p = panel({
+      ...MUSTER,
+      cantonal: { ...MUSTER.cantonal, rent: chf(0) },
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1990,
+        taxValue: chf(600_000),
+        rentalValue: chf(24_000),
+        ...(upkeep ? { upkeep: chf(upkeep) } : {}),
+      },
+    });
+    expect(p.built.unplaced).toEqual([]);
+    return p;
+  };
+
+  it('its rental value, the flat upkeep and the net carried to 181, its value to 610', () => {
+    const { row } = owner();
+    expect(copies(row('LV', 'LV-610'))).toEqual(['600000']);
+    expect(cols(row('LV', 'LV-mietwert'))).toEqual([['icc+ifd', '24000']]);
+    expect(cols(row('LV', 'LV-unterhalt'))).toEqual([['icc+ifd', '4800']]);
+    expect(cols(row('LV', 'LV-181'))).toEqual([['icc+ifd', '19200']]);
+    expect(cols(row('K2', '181'))).toEqual([['icc+ifd', '19200']]);
+    expect(copies(row('K4', '610'))).toEqual(['600000']);
+  });
+
+  it('keeps the sign of a net income below zero', () => {
+    const { items } = owner(30_000);
+    expect(items.filter((i) => i.code === '181').map((i) => i.amount)).toEqual([-600_000]);
+  });
+});

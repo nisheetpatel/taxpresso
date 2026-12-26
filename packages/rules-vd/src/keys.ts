@@ -18,11 +18,14 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor, foldName, slugOf } from './communes.js';
+import { VD_HOME_KEYS } from './home.js';
 import { vdParamsFor } from './params.js';
 
 const GUIDE = 'vd-2025-guide';
 const FORM = 'vd-2025-form-21010';
 const RIFAM = 'vd-na-law-rifam';
+const ANNEX = 'vd-2025-annexe-07';
+const PROPERTY = 'vd-2025-guide-propriete-immobiliere';
 const guide = (page: number | string) => `${GUIDE} p. ${page}`;
 
 /** A commune as the questionnaire offers it: the value stored for profile.commune and its name. */
@@ -194,6 +197,59 @@ function vaudOwn(taxYear: number): KeyRegistry {
       official: 'Loyer annuel net',
       source: `${FORM} p. 2 (form page 3, code 660); ${guide(44)} (code 660); ${law} art. 39`,
     },
+    // The home they own (annex 07, ./home.ts): what the rental value is worked out from.
+    'vd.home_surface': {
+      type: 'integer',
+      min: 1,
+      max: 2000,
+      perPerson: false,
+      label: {
+        en: 'Living area of your home, in m²',
+        fr: 'Surface de votre logement, en m²',
+        de: 'Wohnfläche deines Zuhauses, in m²',
+        it: 'Superficie della tua abitazione, in m²',
+      },
+      official: 'Surface du logement',
+      source: `${ANNEX} p. 1 (chiffre 1); ${PROPERTY} p. 13`,
+    },
+    'vd.home_type': choice({
+      values: ['detached', 'grouped', 'exceptional'],
+      perPerson: false,
+      label: {
+        en: 'Kind of house',
+        fr: 'Type d’habitation',
+        de: 'Art des Hauses',
+        it: 'Tipo di casa',
+      },
+      official: 'Type d’habitation',
+      source: `${ANNEX} p. 1 (chiffre 4); ${PROPERTY} p. 10`,
+    }),
+    'vd.home_renovated': choice({
+      values: ['no', 'whole', 'stages'],
+      perPerson: false,
+      label: {
+        en: 'Heavy renovation or major conversion since your home was built',
+        fr: 'Rénovation lourde ou transformation importante depuis la construction',
+        de: 'Umfassende Erneuerung oder grosser Umbau seit dem Bau',
+        it: 'Ristrutturazione pesante o trasformazione importante dopo la costruzione',
+      },
+      official: 'Rénovation lourde ou transformation importante',
+      source: `${ANNEX} p. 1 (chiffre 2); ${PROPERTY} p. 14 and 15`,
+    }),
+    'vd.home_renovated_year': {
+      type: 'integer',
+      min: 1000,
+      max: 2025,
+      perPerson: false,
+      label: {
+        en: 'The year that work was finished',
+        fr: 'Année de la fin de ces travaux',
+        de: 'Jahr, in dem diese Arbeiten fertig wurden',
+        it: 'Anno in cui questi lavori sono finiti',
+      },
+      official: 'Année de la rénovation lourde ou de la transformation importante',
+      source: `${ANNEX} p. 1 (chiffre 2); ${PROPERTY} p. 14`,
+    },
     'vd.contents_high': {
       type: 'boolean',
       perPerson: false,
@@ -267,6 +323,7 @@ export function vaudKeys(taxYear: number): KeyRegistry {
       source: `${guide(20)} (code 140); ch-2026-ifd-instructions-personnes-physiques p. 6`,
     },
     ...vaudOwn(taxYear),
+    ...VD_HOME_KEYS,
     ...KEYS_SECURITIES_2026,
     ...KEYS_WEALTH_2026,
     ...KEYS_SALARY_CERTIFICATE_2026,

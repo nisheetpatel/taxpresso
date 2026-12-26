@@ -218,7 +218,28 @@ function income(): FormRubric<AgPageId>[] {
     other('5.5', 'Übrige Einkünfte', 'Other income (say what it is)', 'Autres revenus (préciser)', {
       guide: 19,
     }),
-    property('6', 'Einkünfte aus Liegenschaften', 'Income from property', 'Revenus immobiliers'),
+    // The home its owners live in: the direct lines are enough for one home (guide p. 19).
+    property(
+      '6.1',
+      'Eigenmietwert Eigenheim',
+      'The rental value of the home you live in, from your valuation notice',
+      'La valeur locative du logement que vous habitez, de votre décision d’estimation',
+      { supported: true, guide: 20 },
+    ),
+    property(
+      '6.5',
+      'Liegenschaftsunterhalt',
+      'The upkeep of your home, flat or actual (the guide’s 6.5 to 6.7: the form has a line for each way)',
+      'L’entretien de votre logement, forfait ou frais effectifs (6.5 à 6.7 du guide : le formulaire a une ligne pour chaque façon)',
+      { supported: true, nature: 'deduction', guide: 21 },
+    ),
+    property(
+      '6.2',
+      'Übrige Einkünfte aus Liegenschaften',
+      'Other income from property (rents and the like)',
+      'Autres revenus immobiliers (loyers et autres)',
+      { guide: 20 },
+    ),
     total('einkuenfte', 'Total der Einkünfte', 'Total income', 'Total des revenus', { code: '' }),
   ].map((r) => (r.code === '' ? withoutCode(r) : r));
 }
@@ -506,7 +527,13 @@ function wealth(): FormRubric<AgPageId>[] {
       'Autres éléments de fortune à la valeur vénale (le guide l’appelle aussi Ziff. 30.6, p. 39)',
       { guide: 39 },
     ),
-    property('21', 'Liegenschaften', 'Property', 'Immeubles'),
+    property(
+      '21',
+      'Liegenschaften',
+      'Your home: the Steuerwert of your valuation notice',
+      'Votre logement : le Steuerwert de votre décision d’estimation',
+      { supported: true, sheet: SHEET.liegenschaften },
+    ),
     property(
       '22',
       'Betriebsvermögen selbstständig Erwerbende',

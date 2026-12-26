@@ -6,6 +6,8 @@
 import {
   answered,
   chf,
+  homeLimits,
+  ownHome,
   pillar3a as federalPillar3a,
   PART_YEAR_MAXIMUM_DAYS,
   roundFranc,
@@ -13,12 +15,14 @@ import {
   yearShare,
   type Amount,
   type LimitApplied,
+  type HomeFigures,
   type PartYearRun,
   wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, BeInputError, BeUnsupported, communeOf, communeRef } from './assess.js';
 import type { Confession } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { BE_HOME } from './home.js';
 import { sharedChildren, tariffRule } from './law.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import { beParamsFor, type BeYearParams } from './params.js';
@@ -573,15 +577,23 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
   householdGiven('2.24', [hh.childSupportReceived], 1);
   householdGiven('2.25', [hh.otherIncome], 1);
 
-  // Private debt interest, up to the income from wealth plus CHF 50,000.
+  // The home its owners live in (form 7): its rental value and its upkeep, the property tax with it.
+  const home = input.home ? ownHome(BE_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '7.2'));
+  }
+
+  // Private debt interest, up to the gross income from wealth (accounts, securities, the home's
+  // rental value) plus CHF 50,000.
   let debtInterestPaid = 0;
   const yieldTr = new Trace().with(incomeTr);
   if (hh.debtInterest) {
-    const tr = new Trace().with(incomeTr);
+    const tr = new Trace().with(incomeTr).from(home?.icc.rental);
     debtInterestPaid = total(tr, [hh.debtInterest]);
     yieldTr.with(tr);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(debtInterestPaid, cap);
     notes.limit(
       'debt_interest',
@@ -982,6 +994,10 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
   };
   const otherAssets = asset('4.1', [hh.cash, hh.vehicles, hh.otherAssets], 1);
   const insuranceValue = asset('4.2-wert', [hh.lifeInsuranceValue], 1);
+  if (home?.value) {
+    const tr = new Trace().from(home.value).src(...home.value.sources);
+    wealthItems.push(item('7.0', 'household', tr, home.value.amount, home.value.how));
+  }
   const debts = asset('4.3-schulden', [hh.debts], -1);
   const reinvermoegen = movableValue + otherAssets + insuranceValue - debts;
   if (couple || counted.length) {
@@ -1109,7 +1125,10 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
     );
     if (l) items[n] = declared(it, -l.given);
   }
-  const yieldAmount = movableIncome - bankFees - debtInterestPaid;
+  // Art. 66 Abs. 2 and 3: the income from property counts, less its upkeep.
+  const homeYield = home ? home.gross.icc + (home.icc.upkeep?.amount ?? 0) : 0;
+  if (home) yieldTr.from(home.icc.rental, home.icc.upkeep);
+  const yieldAmount = movableIncome + homeYield - bankFees - debtInterestPaid;
   try {
     const icc = assess({
       taxYear: input.taxYear,
@@ -1128,8 +1147,8 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
         yieldAmount,
         t('Income from wealth (Vermögensertrag)', 'Rendement de la fortune (Vermögensertrag)'),
         t(
-          `Income from accounts and securities ${chf(movableIncome)} less their costs ${chf(bankFees)} and the debt interest ${chf(debtInterestPaid)}: ${chf(yieldAmount)}.`,
-          `Rendement des comptes et titres ${chf(movableIncome)} moins leurs frais ${chf(bankFees)} et les intérêts des dettes ${chf(debtInterestPaid)}${NB}: ${chf(yieldAmount)}.`,
+          `Income from accounts and securities ${chf(movableIncome)}${home ? `, the home’s rental value less its upkeep ${chf(homeYield)},` : ''} less their costs ${chf(bankFees)} and the debt interest ${chf(debtInterestPaid)}: ${chf(yieldAmount)}.`,
+          `Rendement des comptes et titres ${chf(movableIncome)}${home ? `, valeur locative du logement moins son entretien ${chf(homeYield)},` : ''} moins leurs frais ${chf(bankFees)} et les intérêts des dettes ${chf(debtInterestPaid)}${NB}: ${chf(yieldAmount)}.`,
         ),
       ),
       incomeItems: items,
@@ -1166,7 +1185,10 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
         input,
         ...(run ? { run } : {}),
         couple,
-        incomeItems: items.filter((i) => INCOME.has(i.code)),
+        incomeItems: [
+          ...items.filter((i) => INCOME.has(i.code) && !HOME.has(i.code)),
+          ...(home ? homeItems(home, 'ifd') : []),
+        ],
         inFull: items.filter((i) => IN_FULL.has(i.code)),
         children: counted.map((ch): FederalChild => ({
           weight: ch.weight,
@@ -1175,7 +1197,7 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
           ...(ch.childcare ? { childcare: ch.childcare } : {}),
         })),
         childSources: federalChildSources,
-        wealthIncome: movableIncome,
+        wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
       },
       people.map((p) => ({
         input: p,
@@ -1212,7 +1234,10 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
       ifd,
       total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
       unverifiedRules: [...unverified, ...federal.notes.unverified],
-      limits: bothTaxes(notes.limits, federal.notes.limits),
+      limits: bothTaxes(notes.limits, [
+        ...federal.notes.limits,
+        ...(home && ifd ? homeLimits(home, 'ifd', '7.2') : []),
+      ]),
     };
   } catch (e) {
     if (!(e instanceof BeUnsupported)) throw e;
@@ -1223,6 +1248,20 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
 
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
+/** The home's income lines (form 7), which differ between the two taxes. */
+const HOME = new Set(['7.1', '7.2']);
+
+/** The home's rental value and upkeep in one tax, on form 7's sections. */
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const { rental, upkeep } = home[tax];
+  return [
+    ...(rental ? [{ line: rental, code: '7.1' as const }] : []),
+    ...(upkeep ? [{ line: upkeep, code: '7.2' as const }] : []),
+  ].map(({ line, code }) =>
+    item(code, 'household', new Trace().from(line).src(...line.sources), line.amount, line.how),
+  );
+}
+
 /** Deductions in full in both columns: buy-ins paid directly, alimony and child support paid. */
 const IN_FULL = new Set(['einkauf-bv', '5.1']);
 /** Lines whose declared amount a cap or a threshold changed: TaxMe's "Ihre Angaben". */

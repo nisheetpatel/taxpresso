@@ -91,6 +91,21 @@ export const RUBRICS = {
     2,
     17,
   ),
+  // The home its owners live in (./home.ts): its rental value, and its costs taken off it.
+  '5.1': r(
+    'valore locativo dell’abitazione primaria',
+    'Rental value of your home',
+    'Valeur locative de votre logement',
+    2,
+    18,
+  ),
+  '5.5': r(
+    'spese di gestione e manutenzione di immobili',
+    'Upkeep of your home',
+    'Frais d’entretien de votre logement',
+    2,
+    19,
+  ),
   '6.3': r('ogni altro reddito imponibile', 'Other taxable income', 'Autres revenus', 2, 21),
   // Deductions (deduzioni), form page 3.
   '9.1': r(
@@ -247,6 +262,7 @@ export const WEALTH_RUBRICS = {
     4,
     34,
   ),
+  '30': r('sostanza immobiliare', 'Your home’s value', 'Valeur de votre logement', 4, 34),
   '33.1': r('debiti privati', 'Private debts', 'Dettes privées', 4, 36),
   '35.1': r(
     'deduzione sociale per i coniugi',
@@ -416,6 +432,8 @@ export const INCOME = new Set<string>([
   '3.5',
   '3.6',
   '4.1',
+  '5.1',
+  '5.5',
   '6.3',
 ]);
 /** Deductions 9 to 15.5: their total is 16, and 19 = 8 - 16. */
@@ -444,7 +462,7 @@ export const SOCIAL = new Set<string>(['24', '25.1']);
 /** 27: from 26 to the taxable income (28). */
 export const EXEMPTION = new Set<string>(['27']);
 /** Wealth: assets (32), debts (34), social deductions (36). */
-export const ASSETS = new Set<string>(['29.1', '29.2', '29.3', '29.4', '29.5']);
+export const ASSETS = new Set<string>(['29.1', '29.2', '29.3', '29.4', '29.5', '30']);
 export const DEBTS = new Set<string>(['33.1']);
 export const WEALTH_SOCIAL = new Set<string>(['35.1', '35.2']);
 

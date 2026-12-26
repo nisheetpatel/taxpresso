@@ -154,6 +154,7 @@ const GIVEN: Readonly<Record<string, readonly [string, string]>> = {
   childcare: ['Childcare paid', 'Frais de garde payés'],
   medical: ['Medical costs', 'Frais médicaux'],
   donations: ['Donations', 'Dons'],
+  home_upkeep: ['Your home’s actual upkeep costs', 'Vos frais d’entretien effectifs du logement'],
 };
 
 /** The gloss in English and French with the official term, and the official term alone. */

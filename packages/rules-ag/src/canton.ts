@@ -11,6 +11,8 @@ import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  homeFields,
+  homeReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -23,6 +25,7 @@ import {
 import { AgInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { AG_HOME } from './home.js';
 import { agKeys } from './keys.js';
 import { AG_TAX_YEARS, agParamsFor, type AgTaxYear } from './params.js';
 import { AG_PART_YEAR } from './part-year.js';
@@ -123,6 +126,7 @@ export function aargauInput(input: HouseholdInput<AargauCantonal>): AgEngineInpu
     ...(c.church ? { church: c.church } : {}),
     ...(household && Object.keys(household).length ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -151,6 +155,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -163,8 +168,11 @@ export const rules: CantonRules<AargauCantonal, AgTaxResult> = {
   taxYears: AG_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, AG_PART_YEAR, (h, run) => computeReturn(aargauInput(h), run)),
+    homeReturn(input, AG_HOME, (x) =>
+      partYearReturn(x, AG_PART_YEAR, (h, run) => computeReturn(aargauInput(h), run)),
+    ),
   partYear: AG_PART_YEAR,
+  home: AG_HOME,
   keys: (taxYear) => {
     agParamsFor(taxYear);
     return agKeys(taxYear);

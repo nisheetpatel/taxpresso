@@ -10,7 +10,10 @@ import {
   pillar3a as federalPillar3a,
   roundFranc,
   Trace,
+  homeLimits,
+  ownHome,
   type Amount,
+  type HomeFigures,
   type LimitApplied,
   type PartYearRun,
   yearShare,
@@ -27,9 +30,10 @@ import {
 import type { Confession } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { federalReturn, type FederalChild } from './ifd.js';
+import { AG_HOME, AG_INTEREST_ABOVE } from './home.js';
 import { lowIncomeSteps, sharedChildren, tariffRule } from './law.js';
 import { agParamsFor, type AgYearParams } from './params.js';
-import { INCOME, RUBRIC_ORDER, RUBRICS, type RubricCode } from './rubrics.js';
+import { INCOME, RUBRIC_ORDER, RUBRICS, UPKEEP_CODE, type RubricCode } from './rubrics.js';
 import {
   donationDeduction,
   drivingCost,
@@ -619,13 +623,22 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
   householdGiven('5.5', [hh.otherIncome], 1);
   householdGiven('15.4', [hh.bankFees], -1);
 
-  // Private debt interest (11), up to the income from wealth plus CHF 50,000.
+  // The home its owners live in (./home.ts): 6.1 its rental value, 6.5 its upkeep, 21 its value.
+  const home = input.home ? ownHome(AG_HOME, input.home, input.taxYear, input.commune) : undefined;
+  const homeItems = home ? homeLinesOf(home, 'icc') : [];
+  items.push(...homeItems);
+  if (home) notes.limits.push(...homeLimits(home, 'icc', UPKEEP_CODE));
+
+  // Private debt interest (11), up to the gross income from wealth (4 and 6.4: the home's rental
+  // value) plus CHF 50,000 (guide p. 25).
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
+    if (home && paid > cap) notes.add(notes.unsupported, AG_INTEREST_ABOVE);
     notes.limit('debt_interest', A.debtInterestExtra, '11', 'household', 'cap', paid, cap, ded);
     if (ded > 0) {
       items.push(
@@ -937,6 +950,10 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
   asset('20.3', [hh.lifeInsuranceValue], 1);
   asset('20.5', [hh.vehicles], 1);
   asset('20.6', [hh.otherAssets], 1);
+  if (home?.value) {
+    const tr = new Trace().from(home.value).src(...home.value.sources);
+    wealthItems.push(item('21', 'household', tr, home.value.amount, home.value.how));
+  }
   asset('34', [hh.debts], -1);
   {
     const tr = new Trace();
@@ -1006,22 +1023,43 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
   const byForm = (x: Item, y: Item) => order.indexOf(x.code) - order.indexOf(y.code);
   items.sort(byForm);
   wealthItems.sort(byForm);
-  // The base of the maximum burden: the Reineinkommen with the pension fund buy-ins added back.
+  // The base of the maximum burden: the Reineinkommen with the pension fund buy-ins and the upkeep
+  // above the flat deduction added back.
   const buyIns = figures.reduce((s, f) => s + f.buyInSalary + f.buyInDirect, 0);
+  const upkeep = home?.limits.find((l) => l.tax === 'icc');
+  const aboveFlat = upkeep ? Math.max(0, upkeep.counted - upkeep.limit) : 0;
+  const addedBack = [
+    ...(buyIns
+      ? [
+          t(
+            `the pension fund buy-ins deducted ${chf(buyIns)}`,
+            `les rachats de prévoyance déduits ${chf(buyIns)}`,
+          ),
+        ]
+      : []),
+    ...(aboveFlat
+      ? [
+          t(
+            `the upkeep of your home above its flat deduction ${chf(aboveFlat)}`,
+            `l’entretien de votre logement au-delà du forfait ${chf(aboveFlat)}`,
+          ),
+        ]
+      : []),
+  ];
   const net = incomeTotals(items).netIncome;
-  const maxBurdenBase = buyIns
+  const maxBurdenBase = addedBack.length
     ? new Trace()
         .from(net)
         .src('ag-na-law-steuergesetz § 56 Abs. 1 (p. 33)')
         .line(
-          net.amount + buyIns,
+          net.amount + buyIns + aboveFlat,
           t(
             'Net income for the maximum burden (Reineinkommen, § 56)',
             'Revenu net pour la charge maximale (Reineinkommen, § 56)',
           ),
           t(
-            `Net income ${chf(net.amount)} plus the pension fund buy-ins deducted ${chf(buyIns)}: ${chf(net.amount + buyIns)}.`,
-            `Revenu net ${chf(net.amount)} plus les rachats de prévoyance déduits ${chf(buyIns)}${NB}: ${chf(net.amount + buyIns)}.`,
+            `Net income ${chf(net.amount)} plus ${addedBack.map((x) => x.en).join(' plus ')}: ${chf(net.amount + buyIns + aboveFlat)}.`,
+            `Revenu net ${chf(net.amount)} plus ${addedBack.map((x) => x.fr).join(' plus ')}${NB}: ${chf(net.amount + buyIns + aboveFlat)}.`,
           ),
         )
     : undefined;
@@ -1078,16 +1116,25 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
         federalChildren.push({ weight: 0.5, ...child });
       }
     }
+    const federalHome = home ? homeLinesOf(home, 'ifd') : [];
     const federal = federalReturn(
       {
         input,
         ...(run ? { run } : {}),
         couple,
-        incomeItems: items.filter((i) => INCOME.has(i.code)),
-        inFull: items.filter((i) => IN_FULL.has(i.code)),
+        incomeItems: withHome(
+          items.filter((i) => INCOME.has(i.code) && i.code !== '6.1'),
+          federalHome,
+          '6.1',
+        ),
+        inFull: withHome(
+          items.filter((i) => IN_FULL.has(i.code)),
+          federalHome,
+          UPKEEP_CODE,
+        ),
         children: federalChildren,
         childSources: federalSources,
-        wealthIncome: movableIncome,
+        wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
       },
       people.map((p) => ({
         input: p,
@@ -1105,7 +1152,10 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
       ifd,
       total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
       unverifiedRules: [...unverified, ...federal.notes.unverified],
-      limits: bothTaxes(notes.limits, federal.notes.limits),
+      limits: bothTaxes(notes.limits, [
+        ...federal.notes.limits,
+        ...(home && ifd ? homeLimits(home, 'ifd', UPKEEP_CODE) : []),
+      ]),
     };
   } catch (e) {
     if (!(e instanceof AgUnsupported)) throw e;
@@ -1113,6 +1163,20 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
     return unsupported();
   }
 }
+
+/** The home's income and upkeep in one tax, on their lines (6.1, 6.5). */
+function homeLinesOf(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const { rental, upkeep } = home[tax];
+  const on = (code: '6.1' | '6.5', l: Line | undefined) =>
+    l ? [item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how)] : [];
+  return [...on('6.1', rental), ...on('6.5', upkeep)];
+}
+
+/** The items of one tax with the home's own line in it, if there is a home. */
+const withHome = (items: readonly Item[], home: readonly Item[], code: string): Item[] => [
+  ...items,
+  ...home.filter((i) => i.code === code),
+];
 
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';

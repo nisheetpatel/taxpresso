@@ -126,7 +126,10 @@ export function exemptGoods(y: BsTaxYear): Cited<null> {
 /**
  * Wealth with a low yield (StG § 52): when the wealth tax and the income tax on the income from
  * wealth together exceed half that income, the wealth tax is reduced to that amount, but at most
- * down to 5 per mille of the taxable wealth (in basis points of the wealth: 50).
+ * down to 5 per mille of the taxable wealth (in basis points of the wealth: 50). The documents don't
+ * say how the income tax on that income is measured, nor whether the income is before or after its
+ * costs and the debts' interest: the engine computes only where every reading gives no reduction
+ * (./assess.ts, yieldCovers).
  */
 export function lowYieldRule(y: BsTaxYear): Cited<{ yieldShareBp: number; floorBp: number }> {
   return {

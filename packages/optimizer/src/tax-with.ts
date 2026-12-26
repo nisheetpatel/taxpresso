@@ -121,7 +121,7 @@ export interface CantonPlanInput {
   commune?: number | string;
   known?: Pick<
     SharedHousehold,
-    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal' | 'period'
+    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal' | 'home' | 'period'
   >;
 }
 
@@ -445,14 +445,15 @@ function cantonInput(
 ): SharedHousehold {
   const kids = h.custody === 'elsewhere' ? 0 : h.children;
   const known = c.known;
-  // Deductions don't change the wealth tax: leave wealth out, so the tax is the income tax.
+  // Deductions don't change the wealth tax: leave wealth out, so the tax is the income tax. A home
+  // keeps its value, which its rental value or its property tax can rest on, and so its debts.
   const household = known?.household && {
     ...known.household,
     cash: undefined,
     lifeInsuranceValue: undefined,
     vehicles: undefined,
     otherAssets: undefined,
-    debts: undefined,
+    debts: known.home ? known.household.debts : undefined,
   };
   const movable = known?.movable
     ?.filter((m) => m.income)
@@ -490,6 +491,8 @@ function cantonInput(
     ...(movable?.length ? { movable } : {}),
     ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
     // A year of arrival or departure: the savings at the real rate, a full year's income.
+    // The home its owners live in: its rental value counts, so the savings are at the real rate.
+    ...(known?.home ? { home: known.home } : {}),
     ...(known?.period ? { period: known.period } : {}),
   };
 }

@@ -130,3 +130,57 @@ describe('the values to type on the Basel-Landschaft return', () => {
     expect(filing.formValues!(rules.computeReturn(MUSTER)).length).toBeGreaterThan(10);
   });
 });
+
+describe('the home its owners live in', () => {
+  const owner = (upkeep?: number) => {
+    const income = { otherIncome: chf(115_986), debts: chf(320_000), debtInterest: chf(9_600) };
+    const { built, row } = panel({
+      ...MUSTER,
+      children: [],
+      household: income,
+      movable: [],
+      people: MUSTER.people.map((p) => ({ id: p.id, employments: [] })),
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1990,
+        landValue: chf(13_000),
+        taxValue: chf(200_000),
+        rentalValue: chf(18_700),
+        rentalValueFederal: chf(22_440),
+        mortgage: { debts: chf(300_000), debtInterest: chf(9_000) },
+        ...(upkeep ? { upkeep: chf(upkeep) } : {}),
+      },
+    });
+    expect(built.unplaced).toEqual([]);
+    return (page: string, key: string) => copies(row(page, key));
+  };
+
+  it('each tax’s own rental value and upkeep, as the canton’s example fills them in', () => {
+    // bl-2026-form-muster-steuererklaerung p. 3 to 5.
+    const at = owner();
+    expect(at('S2', '399')).toEqual(['115986']);
+    expect(at('S2', '399-uebertrag')).toEqual(['115986']);
+    expect([at('S2', '400'), at('S2', '415')]).toEqual([
+      ['18700', '22440'],
+      ['4675', '4488'],
+    ]);
+    expect(at('S2', '499')).toEqual(['130011', '133938']);
+    // The mortgage apart from the other debts.
+    expect([at('S3', '550'), at('S3', '555')]).toEqual([['9000'], ['600']]);
+    expect([at('S4', '831'), at('S4', '841')]).toEqual([['13000'], ['200000']]);
+    expect([at('S4', '890'), at('S4', '891'), at('S4', '899')]).toEqual([
+      ['300000'],
+      ['20000'],
+      ['-107000'],
+    ]);
+    expect(baselLandLineOf('property.land_value', 'household')).toBe('831');
+  });
+
+  it('actual costs above the rental value lower the total', () => {
+    const at = owner(30_000);
+    // 115,986 + 18,700 - 30,000; + 22,440 - 30,000.
+    expect(at('S2', '415')).toEqual(['30000']);
+    expect(at('S2', '499')).toEqual(['104686', '108426']);
+  });
+});

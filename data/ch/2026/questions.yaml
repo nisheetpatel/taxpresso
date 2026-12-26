@@ -1466,10 +1466,10 @@ questions:
     group: special
     type: multi
     explain:
-      en: 'These situations need checks that Taxpresso can’t do yet. Better to know now than in March.'
-      fr: 'Ces situations demandent des vérifications que Taxpresso ne sait pas encore faire. Mieux vaut le savoir maintenant qu’en mars.'
-      de: 'Diese Situationen brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März.'
-      it: 'Queste situazioni richiedono verifiche che Taxpresso non sa ancora fare. Meglio saperlo ora che a marzo.'
+      en: 'Most of these need checks that Taxpresso can’t do yet. Better to know now than in March. A home you own and live in is the exception: Taxpresso prepares it and asks a few questions about it.'
+      fr: 'La plupart de ces situations demandent des vérifications que Taxpresso ne sait pas encore faire. Mieux vaut le savoir maintenant qu’en mars. Un logement dont vous êtes propriétaire et que vous habitez fait exception : Taxpresso le prépare et vous pose quelques questions à son sujet.'
+      de: 'Die meisten davon brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März. Ein eigenes Zuhause, in dem du wohnst, ist die Ausnahme: Taxpresso bereitet es vor und stellt dir ein paar Fragen dazu.'
+      it: 'La maggior parte di queste situazioni richiede verifiche che Taxpresso non sa ancora fare. Meglio saperlo ora che a marzo. Un’abitazione di tua proprietà in cui vivi è l’eccezione: Taxpresso la prepara e ti fa qualche domanda.'
     learnMore:
       year: 2026
       url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=4'
@@ -1493,8 +1493,6 @@ questions:
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
           }
-        notSupported:
-          { en: 'Real estate', fr: 'Les immeubles', de: 'Liegenschaften', it: 'Gli immobili' }
       - value: inheritance_or_gift
         label:
           {
@@ -1557,6 +1555,341 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge',
             it: 'Un prelievo di capitale di previdenza',
           }
+
+  # The home its owners live in, in every canton but Geneva (which asks its own questions, with a
+  # property let): packages/rules-ch, property/home.ts. One house or flat in the household's commune,
+  # lived in all year, owned by one spouse or by both; what puts it outside that is said plainly, and
+  # no tax is computed around it (property/home-ledger.ts). Its rental value and its value for the
+  # wealth tax are the canton's or the commune's own, copied from their letter
+  # (ch-na-law-lifd art. 21, p. 17; ch-2026-ifd-instructions-personnes-physiques p. 4 to 6).
+  - id: swiss_property
+    key: profile.swiss_property
+    group: special
+    type: choice
+    when: { key: profile.special, includes: real_estate }
+    explain:
+      en: 'A home you own and live in is taxed on its rental value, the rent it would fetch, and on its value for the wealth tax. You deduct its upkeep and the mortgage interest. Taxpresso prepares one home, in the commune where you live.'
+      fr: 'Un logement dont vous êtes propriétaire et que vous habitez est imposé sur sa valeur locative, le loyer qu’il rapporterait, et sur sa valeur pour l’impôt sur la fortune. Vous déduisez son entretien et les intérêts hypothécaires. Taxpresso prépare un logement, dans la commune où vous habitez.'
+      de: 'Ein eigenes Zuhause wird auf seinem Eigenmietwert besteuert, der Miete, die es einbringen würde, und auf seinem Wert für die Vermögenssteuer. Du ziehst den Unterhalt und die Hypothekarzinsen ab. Taxpresso bereitet ein Zuhause vor, in deiner Wohngemeinde.'
+      it: 'Un’abitazione di tua proprietà in cui vivi è tassata sul suo valore locativo, l’affitto che renderebbe, e sul suo valore per l’imposta sulla sostanza. Deduci la manutenzione e gli interessi ipotecari. Taxpresso prepara un’abitazione, nel Comune in cui vivi.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=4'
+      label:
+        en: 'Federal tax instructions 2026, p. 4: property, in French'
+        fr: 'Instructions IFD 2026, p. 4 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 4: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 4: immobili, in francese'
+    text:
+      en: 'Your real estate: which is it?'
+      fr: 'Votre bien immobilier : de quoi s’agit-il ?'
+      de: 'Deine Liegenschaft: Was ist es?'
+      it: 'Il tuo immobile: di che cosa si tratta?'
+    options:
+      - value: own_house
+        label:
+          en: 'The house we live in'
+          fr: 'La maison que nous habitons'
+          de: 'Das Haus, in dem wir wohnen'
+          it: 'La casa in cui viviamo'
+        chip: { en: 'Own house', fr: 'Maison en propriété', de: 'Eigenes Haus', it: 'Casa propria' }
+      - value: own_flat
+        label:
+          en: 'The flat we live in (Stockwerkeigentum, propriété par étages)'
+          fr: 'L’appartement que nous habitons, en propriété par étages (PPE)'
+          de: 'Die Wohnung, in der wir wohnen (Stockwerkeigentum)'
+          it: 'L’appartamento in cui viviamo (proprietà per piani)'
+        chip:
+          {
+            en: 'Own flat',
+            fr: 'Appartement en propriété',
+            de: 'Eigene Wohnung',
+            it: 'Appartamento proprio',
+          }
+      - value: let
+        label:
+          en: 'A property we let to someone else'
+          fr: 'Un bien que nous louons à quelqu’un d’autre'
+          de: 'Eine Liegenschaft, die wir vermieten'
+          it: 'Un immobile che affittiamo a qualcun altro'
+        notSupported:
+          en: 'A property you let'
+          fr: 'Un immeuble que vous louez à quelqu’un'
+          de: 'Eine Liegenschaft, die du vermietest'
+          it: 'Un immobile che affitti'
+      - value: other_canton
+        label:
+          en: 'A property in another canton or commune than the one we live in'
+          fr: 'Un bien dans un autre canton ou une autre commune que ceux où nous habitons'
+          de: 'Eine Liegenschaft in einem anderen Kanton oder einer anderen Gemeinde als unserer Wohngemeinde'
+          it: 'Un immobile in un altro Cantone o Comune rispetto a dove viviamo'
+        notSupported:
+          en: 'A property in another canton or commune'
+          fr: 'Un immeuble dans un autre canton ou une autre commune'
+          de: 'Eine Liegenschaft in einem anderen Kanton oder einer anderen Gemeinde'
+          it: 'Un immobile in un altro Cantone o Comune'
+      - value: several
+        label:
+          en: 'More than one property (a home and a holiday flat, for example)'
+          fr: 'Plusieurs biens (un logement et un appartement de vacances, par exemple)'
+          de: 'Mehrere Liegenschaften (zum Beispiel ein Zuhause und eine Ferienwohnung)'
+          it: 'Più immobili (per esempio un’abitazione e un appartamento di vacanza)'
+        notSupported:
+          en: 'More than one property'
+          fr: 'Plusieurs immeubles'
+          de: 'Mehrere Liegenschaften'
+          it: 'Più immobili'
+      - value: abroad
+        label:
+          en: 'A property abroad'
+          fr: 'Un bien à l’étranger'
+          de: 'Eine Liegenschaft im Ausland'
+          it: 'Un immobile all’estero'
+        notSupported:
+          en: 'A property abroad'
+          fr: 'Un immeuble à l’étranger'
+          de: 'Eine Liegenschaft im Ausland'
+          it: 'Un immobile all’estero'
+      - value: other
+        label:
+          en: 'Something else: a farm, land, a holiday home, a building being built or with several flats'
+          fr: 'Autre chose : une exploitation agricole, un terrain, une résidence secondaire, un bâtiment en construction ou avec plusieurs appartements'
+          de: 'Etwas anderes: ein Bauernhof, Land, eine Ferienwohnung, ein Gebäude im Bau oder mit mehreren Wohnungen'
+          it: 'Altro: un’azienda agricola, un terreno, una casa di vacanza, un edificio in costruzione o con più appartamenti'
+        notSupported:
+          en: 'This property (a farm, land, a holiday home, a building being built or with several flats)'
+          fr: 'Cet immeuble (exploitation agricole, terrain, résidence secondaire, bâtiment en construction ou avec plusieurs appartements)'
+          de: 'Diese Liegenschaft (Bauernhof, Land, Ferienwohnung, Gebäude im Bau oder mit mehreren Wohnungen)'
+          it: 'Questo immobile (azienda agricola, terreno, casa di vacanza, edificio in costruzione o con più appartamenti)'
+
+  # Owned with someone who isn't the spouse, or an inheritance not divided: only a share is the
+  # household's, and the canton sets it with the co-owners (not supported).
+  - id: swiss_property_owner
+    key: profile.swiss_property_owner
+    group: special
+    type: choice
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    explain:
+      en: 'Taxpresso prepares a home that belongs to you, to your spouse or registered partner, or to both of you.'
+      fr: 'Taxpresso prépare un logement qui vous appartient, à votre conjoint ou partenaire enregistré, ou à vous deux.'
+      de: 'Taxpresso bereitet ein Zuhause vor, das dir, deinem Ehepartner, deiner eingetragenen Partnerin oder euch beiden gehört.'
+      it: 'Taxpresso prepara un’abitazione che appartiene a te, al tuo coniuge o partner registrato, o a entrambi.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=4'
+      label:
+        en: 'Federal tax instructions 2026, p. 4: property, in French'
+        fr: 'Instructions IFD 2026, p. 4 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 4: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 4: immobili, in francese'
+    text:
+      en: 'Who owns it?'
+      fr: 'À qui appartient-il ?'
+      de: 'Wem gehört es?'
+      it: 'A chi appartiene?'
+    help:
+      en: 'As the land register shows it.'
+      fr: 'Selon le registre foncier.'
+      de: 'Wie es im Grundbuch steht.'
+      it: 'Come risulta dal registro fondiario.'
+    options:
+      - value: p1
+        label: { en: 'Me alone', fr: 'Moi seul(e)', de: 'Mir allein', it: 'Solo a me' }
+      - value: p2
+        when: { key: profile.civil_status, in: [married, registered_partnership] }
+        label:
+          en: 'My spouse or partner alone'
+          fr: 'Mon conjoint ou partenaire seul(e)'
+          de: 'Meinem Partner oder meiner Partnerin allein'
+          it: 'Solo al mio coniuge o partner'
+      - value: both
+        when: { key: profile.civil_status, in: [married, registered_partnership] }
+        label: { en: 'Both of us', fr: 'Nous deux', de: 'Uns beiden', it: 'A entrambi' }
+      - value: others
+        label:
+          en: 'Shared with someone else (a partner I’m not married to, a sibling, a parent), or an inheritance not divided yet'
+          fr: 'En copropriété avec quelqu’un d’autre (partenaire non marié, frère, sœur, parent), ou une succession non partagée'
+          de: 'Gemeinsam mit jemand anderem (unverheirateter Partner, Geschwister, Eltern) oder eine unverteilte Erbschaft'
+          it: 'In comproprietà con qualcun altro (partner non sposato, fratello, sorella, genitore), o un’eredità non ancora divisa'
+        notSupported:
+          en: 'A home shared with someone who isn’t your spouse, or an inheritance not divided yet'
+          fr: 'Un logement en copropriété avec quelqu’un d’autre que votre conjoint, ou une succession non partagée'
+          de: 'Ein Zuhause, das auch jemandem ausser deinem Ehepartner gehört, oder eine unverteilte Erbschaft'
+          it: 'Un’abitazione in comproprietà con chi non è il tuo coniuge, o un’eredità non ancora divisa'
+
+  # The flat upkeep deduction goes by the building's age at the start of the tax year: 10 % of the
+  # rental value up to ten years, 20 % above, for the federal tax (ch-na-ordonnance-frais-immeubles
+  # art. 5 al. 2, p. 3); each canton has its own rates and ages for its tax.
+  - id: swiss_property_built
+    key: profile.swiss_property_built
+    group: special
+    type: number
+    min: 1000
+    max: 2026
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    explain:
+      en: 'You deduct a flat amount for upkeep, or your actual costs when they are higher. The flat amount depends on the building’s age.'
+      fr: 'Vous déduisez un forfait pour l’entretien, ou vos frais effectifs s’ils sont plus élevés. Le forfait dépend de l’âge du bâtiment.'
+      de: 'Du ziehst für den Unterhalt eine Pauschale ab, oder deine effektiven Kosten, wenn sie höher sind. Die Pauschale hängt vom Alter des Gebäudes ab.'
+      it: 'Deduci un importo forfettario per la manutenzione, o le tue spese effettive se sono più alte. L’importo forfettario dipende dall’età dello stabile.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=6'
+      label:
+        en: 'Federal tax instructions 2026, p. 6: property, in French'
+        fr: 'Instructions IFD 2026, p. 6 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 6: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 6: immobili, in francese'
+    text:
+      en: 'In which year was the building finished?'
+      fr: 'En quelle année le bâtiment a-t-il été terminé ?'
+      de: 'In welchem Jahr wurde das Gebäude fertiggestellt?'
+      it: 'In che anno è stato terminato lo stabile?'
+    help:
+      en: 'For an old building, a rough year is fine.'
+      fr: 'Pour un bâtiment ancien, une année approximative suffit.'
+      de: 'Bei einem alten Gebäude genügt ein ungefähres Jahr.'
+      it: 'Per uno stabile vecchio basta un anno approssimativo.'
+
+  - id: swiss_property_special
+    key: profile.swiss_property_special
+    group: special
+    type: multi
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    explain:
+      en: 'These need checks that Taxpresso can’t do yet. Better to know now than in March.'
+      fr: 'Ces situations demandent des vérifications que Taxpresso ne sait pas encore faire. Mieux vaut le savoir maintenant qu’en mars.'
+      de: 'Diese Situationen brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März.'
+      it: 'Queste situazioni richiedono verifiche che Taxpresso non sa ancora fare. Meglio saperlo ora che a marzo.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=5'
+      label:
+        en: 'Federal tax instructions 2026, p. 5: property, in French'
+        fr: 'Instructions IFD 2026, p. 5 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 5: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 5: immobili, in francese'
+    text:
+      en: 'Did any of these apply to your home in {year}?'
+      fr: 'Une de ces situations concerne-t-elle votre logement en {year} ?'
+      de: 'Traf {year} etwas davon auf dein Zuhause zu?'
+      it: 'Nel {year} una di queste situazioni riguarda la tua abitazione?'
+    none: { en: 'None of these', fr: 'Aucune', de: 'Nichts davon', it: 'Nessuna di queste' }
+    options:
+      - value: moved
+        label:
+          en: 'Bought, sold or inherited in {year}, or we moved in or out'
+          fr: 'Acheté, vendu ou hérité en {year}, ou nous y avons emménagé ou l’avons quitté'
+          de: '{year} gekauft, verkauft oder geerbt, oder wir sind ein- oder ausgezogen'
+          it: 'Comprata, venduta o ereditata nel {year}, o ci siamo entrati o ne siamo usciti'
+        notSupported:
+          en: 'A home bought, sold, inherited or moved into or out of during the year'
+          fr: 'Un logement acheté, vendu ou hérité dans l’année, ou un emménagement ou déménagement'
+          de: 'Ein im Jahr gekauftes, verkauftes oder geerbtes Zuhause, oder ein Ein- oder Auszug'
+          it: 'Un’abitazione comprata, venduta o ereditata nell’anno, o in cui si è entrati o usciti'
+      - value: part_let
+        label:
+          en: 'A part of it let (a room, a studio), or let for holidays'
+          fr: 'Une partie louée (une chambre, un studio), ou loué pour les vacances'
+          de: 'Ein Teil vermietet (ein Zimmer, ein Studio) oder für Ferien vermietet'
+          it: 'Una parte affittata (una camera, un monolocale), o affittata per vacanze'
+        notSupported:
+          en: 'A home partly let, or let for holidays'
+          fr: 'Un logement loué en partie, ou loué pour des vacances'
+          de: 'Ein teilweise oder für Ferien vermietetes Zuhause'
+          it: 'Un’abitazione affittata in parte, o per vacanze'
+      - value: business
+        label:
+          en: 'Partly used for our own business'
+          fr: 'Utilisé en partie pour notre activité indépendante'
+          de: 'Teilweise für unser Geschäft genutzt'
+          it: 'Usata in parte per la nostra attività'
+        notSupported:
+          en: 'A home partly used for your own business'
+          fr: 'Un logement utilisé en partie pour votre activité indépendante'
+          de: 'Ein teilweise geschäftlich genutztes Zuhause'
+          it: 'Un’abitazione usata in parte per la tua attività'
+      - value: works
+        label:
+          en: 'Works that add value (an extension, a conversion, a pool) or a demolition'
+          fr: 'Des travaux à plus-value (agrandissement, transformation, piscine) ou une démolition'
+          de: 'Wertvermehrende Arbeiten (Anbau, Umbau, Pool) oder ein Abbruch'
+          it: 'Lavori che ne aumentano il valore (ampliamento, trasformazione, piscina) o una demolizione'
+        notSupported:
+          en: 'Works that add value, or a demolition'
+          fr: 'Des travaux à plus-value, ou une démolition'
+          de: 'Wertvermehrende Arbeiten oder ein Abbruch'
+          it: 'Lavori che aumentano il valore, o una demolizione'
+      - value: carried
+        label:
+          en: 'Energy-saving or demolition costs carried over from an earlier year'
+          fr: 'Des frais d’économie d’énergie ou de démolition reportés d’une année précédente'
+          de: 'Energiespar- oder Rückbaukosten, die aus einem früheren Jahr übertragen sind'
+          it: 'Costi di risparmio energetico o di demolizione riportati da un anno precedente'
+        notSupported:
+          en: 'Property costs carried over from an earlier year'
+          fr: 'Des frais immobiliers reportés d’une année précédente'
+          de: 'Aus einem früheren Jahr übertragene Liegenschaftskosten'
+          it: 'Costi immobiliari riportati da un anno precedente'
+      - value: usufruct
+        label:
+          en: 'A usufruct or a right to live there, ours or someone else’s'
+          fr: 'Un usufruit ou un droit d’habitation, le nôtre ou celui de quelqu’un d’autre'
+          de: 'Eine Nutzniessung oder ein Wohnrecht, unseres oder das von jemand anderem'
+          it: 'Un usufrutto o un diritto di abitazione, nostro o di qualcun altro'
+        notSupported:
+          en: 'A usufruct or a right to live there'
+          fr: 'Un usufruit ou un droit d’habitation'
+          de: 'Eine Nutzniessung oder ein Wohnrecht'
+          it: 'Un usufrutto o un diritto di abitazione'
+      - value: leasehold
+        label:
+          en: 'It stands on land we don’t own (Baurecht, droit de superficie)'
+          fr: 'Il est construit sur un terrain qui ne nous appartient pas (droit de superficie)'
+          de: 'Es steht auf Land, das uns nicht gehört (Baurecht)'
+          it: 'È costruita su un terreno che non ci appartiene (diritto di superficie)'
+        notSupported:
+          en: 'A home on land you don’t own (Baurecht)'
+          fr: 'Un logement sur un terrain qui ne vous appartient pas (droit de superficie)'
+          de: 'Ein Zuhause im Baurecht'
+          it: 'Un’abitazione su un terreno che non ti appartiene (diritto di superficie)'
+
+  - id: swiss_property_loan
+    key: profile.swiss_property_loan
+    group: special
+    type: yesno
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    explain:
+      en: 'The mortgage interest is deducted from your income, and what you owe from your wealth.'
+      fr: 'Les intérêts hypothécaires sont déduits de votre revenu, et la dette de votre fortune.'
+      de: 'Die Hypothekarzinsen werden von deinem Einkommen abgezogen, die Schuld von deinem Vermögen.'
+      it: 'Gli interessi ipotecari si deducono dal tuo reddito, e il debito dalla tua sostanza.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=7'
+      label:
+        en: 'Federal tax instructions 2026, p. 7: debt interest, in French'
+        fr: 'Instructions IFD 2026, p. 7 : Intérêts passifs'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 7: Schuldzinsen, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 7: interessi passivi, in francese'
+    text:
+      en: 'Is there a mortgage on it?'
+      fr: 'Y a-t-il une hypothèque dessus ?'
+      de: 'Gibt es darauf eine Hypothek?'
+      it: 'C’è un’ipoteca?'
+    chip: { en: 'Mortgage', fr: 'Hypothèque', de: 'Hypothek', it: 'Ipoteca' }
 
 # The documents every canton asks for. A canton gives the page of its own guide (learnMore, source).
 requirements:
@@ -1947,6 +2280,135 @@ requirements:
         de: 'Der Auszug über Zinsen und Saldo per 31. Dezember.',
         it: 'L’estratto del creditore con interessi e saldo al 31 dicembre.',
       }
+    source: 'ch-2026-ifd-instructions-personnes-physiques p. 7'
+
+  # The home its owners live in: the canton's or the commune's letter with its two values, the
+  # upkeep invoices only when they are above the flat deduction, and the mortgage statement.
+  - id: property_values_home
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    expects: { kinds: [property_values] }
+    label:
+      en: 'Your home: the letter with its value and rental value'
+      fr: 'Votre logement : le courrier avec sa valeur fiscale et sa valeur locative'
+      de: 'Dein Zuhause: das Schreiben mit Steuerwert und Eigenmietwert'
+      it: 'La tua abitazione: la lettera con il valore fiscale e il valore locativo'
+    explain:
+      en: 'Your canton or commune sets both values and sends them to you. If you have no new letter, your last tax assessment shows them.'
+      fr: 'Votre canton ou votre commune fixe ces deux valeurs et vous les envoie. Sans nouveau courrier, votre dernière taxation les indique.'
+      de: 'Dein Kanton oder deine Gemeinde setzt beide Werte fest und schickt sie dir. Ohne neues Schreiben stehen sie in deiner letzten Veranlagung.'
+      it: 'Il tuo Cantone o il tuo Comune fissa i due valori e te li invia. Senza una nuova lettera, li indica la tua ultima tassazione.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=5'
+      label:
+        en: 'Federal tax instructions 2026, p. 5: property, in French'
+        fr: 'Instructions IFD 2026, p. 5 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 5: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 5: immobili, in francese'
+    reason:
+      en: 'From your canton or commune.'
+      fr: 'De votre canton ou de votre commune.'
+      de: 'Von deinem Kanton oder deiner Gemeinde.'
+      it: 'Dal tuo Cantone o dal tuo Comune.'
+    source: 'ch-2026-ifd-instructions-personnes-physiques p. 5'
+
+  - id: property_upkeep_house
+    optional: true
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house] }
+    expects: { kinds: [property_upkeep_invoices] }
+    label:
+      en: 'Upkeep invoices of your home, if they are above the flat deduction'
+      fr: 'Factures d’entretien de votre logement, si elles dépassent le forfait'
+      de: 'Unterhaltsrechnungen deines Zuhauses, wenn sie über der Pauschale liegen'
+      it: 'Fatture di manutenzione della tua abitazione, se superano l’importo forfettario'
+    explain:
+      en: 'Only if you paid more for upkeep in {year} than the flat deduction: repairs that keep its value, energy-saving work and building insurance. Not heating, water or works that add value.'
+      fr: 'Seulement si votre entretien de {year} dépasse le forfait : réparations qui maintiennent la valeur, travaux d’économie d’énergie et assurance du bâtiment. Ni chauffage, ni eau, ni travaux à plus-value.'
+      de: 'Nur wenn du {year} mehr für den Unterhalt bezahlt hast als die Pauschale: Reparaturen, die den Wert erhalten, Energiesparmassnahmen und Gebäudeversicherung. Nicht Heizung, Wasser oder wertvermehrende Arbeiten.'
+      it: 'Solo se nel {year} hai pagato per la manutenzione più dell’importo forfettario: riparazioni che ne mantengono il valore, lavori di risparmio energetico e assicurazione dello stabile. Non riscaldamento, acqua o lavori che aumentano il valore.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=5'
+      label:
+        en: 'Federal tax instructions 2026, p. 5: property, in French'
+        fr: 'Instructions IFD 2026, p. 5 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 5: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 5: immobili, in francese'
+    reason:
+      en: 'Only if above the flat deduction.'
+      fr: 'Seulement si elles dépassent le forfait.'
+      de: 'Nur wenn sie über der Pauschale liegen.'
+      it: 'Solo se superano l’importo forfettario.'
+    source: 'ch-2026-ifd-instructions-personnes-physiques p. 5 and 6'
+
+  - id: property_upkeep_flat
+    optional: true
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_flat] }
+    expects: { kinds: [ppe_charges_statement, property_upkeep_invoices] }
+    label:
+      en: 'Your flat: the owners’ association’s charges statement and upkeep invoices, if above the flat deduction'
+      fr: 'Votre appartement : décompte de charges de la PPE et factures d’entretien, s’ils dépassent le forfait'
+      de: 'Deine Wohnung: Abrechnung der Stockwerkeigentümer und Unterhaltsrechnungen, wenn über der Pauschale'
+      it: 'Il tuo appartamento: conteggio delle spese della PPP e fatture di manutenzione, se superano l’importo forfettario'
+    explain:
+      en: 'Only if your upkeep in {year} was more than the flat deduction: the renovation fund, the upkeep of the common parts, building insurance and your own repairs. Not heating or hot water.'
+      fr: 'Seulement si votre entretien de {year} dépasse le forfait : fonds de rénovation, entretien des parties communes, assurance du bâtiment et vos propres réparations. Ni chauffage, ni eau chaude.'
+      de: 'Nur wenn dein Unterhalt {year} über der Pauschale lag: Erneuerungsfonds, Unterhalt der gemeinschaftlichen Teile, Gebäudeversicherung und deine eigenen Reparaturen. Nicht Heizung oder Warmwasser.'
+      it: 'Solo se nel {year} la manutenzione ha superato l’importo forfettario: fondo di rinnovamento, manutenzione delle parti comuni, assicurazione dello stabile e le tue riparazioni. Non riscaldamento o acqua calda.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=5'
+      label:
+        en: 'Federal tax instructions 2026, p. 5: property, in French'
+        fr: 'Instructions IFD 2026, p. 5 : Immeubles'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 5: Liegenschaften, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 5: immobili, in francese'
+    reason:
+      en: 'Only if above the flat deduction.'
+      fr: 'Seulement s’ils dépassent le forfait.'
+      de: 'Nur wenn über der Pauschale.'
+      it: 'Solo se superano l’importo forfettario.'
+    source: 'ch-2026-ifd-instructions-personnes-physiques p. 5 and 6'
+
+  - id: property_mortgage
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+        - { key: profile.swiss_property_loan, is: true }
+    expects: { kinds: [mortgage_statement] }
+    label:
+      en: 'Mortgage statement'
+      fr: 'Relevé hypothécaire'
+      de: 'Hypothekarauszug'
+      it: 'Estratto dell’ipoteca'
+    explain:
+      en: 'The lender’s statement of the interest paid in {year} and what you still owed on 31 December, usually sent in January.'
+      fr: 'Le relevé du prêteur indiquant les intérêts payés en {year} et le solde dû au 31 décembre, envoyé en général en janvier.'
+      de: 'Der Auszug des Kreditgebers über die {year} bezahlten Zinsen und die Schuld per 31. Dezember, meist im Januar verschickt.'
+      it: 'L’estratto del creditore con gli interessi pagati nel {year} e quanto dovevi ancora al 31 dicembre, di solito inviato a gennaio.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=7'
+      label:
+        en: 'Federal tax instructions 2026, p. 7: debt interest, in French'
+        fr: 'Instructions IFD 2026, p. 7 : Intérêts passifs'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 7: Schuldzinsen, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 7: interessi passivi, in francese'
+    reason:
+      en: 'From the lender.'
+      fr: 'Du prêteur.'
+      de: 'Vom Kreditgeber.'
+      it: 'Dal creditore.'
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 7'
 
   - id: alimony

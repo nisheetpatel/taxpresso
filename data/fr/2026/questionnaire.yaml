@@ -1508,7 +1508,7 @@ questions:
         de: 'Wegleitung Freiburg 2025, S. 33: Krankheitskosten und Spenden, auf Französisch'
         it: 'Guida fiscale di Friburgo 2025, p. 33: spese di malattia e donazioni'
 
-  # What Taxpresso can't prepare for Fribourg yet: property (3.310 to 3.350, annex 04), inheritances
+  # What Taxpresso can't prepare for Fribourg yet: property but the home below, inheritances
   # and gifts, income from abroad, capital payments from pension schemes (taxed apart, rubric E of the
   # last page, p. 40). FriTax is the canton's free program (fr-2025-fritax-accueil).
   - use: special
@@ -1527,13 +1527,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Sono proprietario o proprietaria di un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (immeubles, annex 04)',
-            fr: 'Les immeubles (annexe 04)',
-            de: 'Liegenschaften (immeubles, Beilage 04)',
-            it: 'Gli immobili (immeubles, allegato 04)',
           }
       - value: inheritance_or_gift
         label:
@@ -1597,6 +1590,54 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (prestations en capital)',
             it: 'Un prelievo di capitale di previdenza (prestations en capital)',
           }
+
+  # The home they own and live in (annex 04, 3.310 and 4.310; fr-2025-guide-instructions-generales
+  # p. 19, 20 and 28): both values are on the avis de taxation; Taxpresso works out the contribution
+  # immobilière (packages/rules-fr, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=19'
+      label:
+        en: 'Fribourg tax guide 2025, p. 19: private property'
+        fr: 'Instructions générales 2025, p. 19 : Immeubles privés'
+        de: 'Wegleitung Freiburg 2025, S. 19: Liegenschaften (immeubles privés), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 19: immobili privati'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=19'
+      label:
+        en: 'Fribourg tax guide 2025, p. 19: private property'
+        fr: 'Instructions générales 2025, p. 19 : Immeubles privés'
+        de: 'Wegleitung Freiburg 2025, S. 19: Liegenschaften (immeubles privés), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 19: immobili privati'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=28'
+      label:
+        en: 'Fribourg tax guide 2025, p. 28: the flat deduction'
+        fr: 'Instructions générales 2025, p. 28 : Déduction forfaitaire'
+        de: 'Wegleitung Freiburg 2025, S. 28: Pauschalabzug, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 28: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=19'
+      label:
+        en: 'Fribourg tax guide 2025, p. 19: private property'
+        fr: 'Instructions générales 2025, p. 19 : Immeubles privés'
+        de: 'Wegleitung Freiburg 2025, S. 19: Liegenschaften (immeubles privés), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 19: immobili privati'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=26'
+      label:
+        en: 'Fribourg tax guide 2025, p. 26: debt interest'
+        fr: 'Instructions générales 2025, p. 26 : Intérêts passifs privés et dettes privées'
+        de: 'Wegleitung Freiburg 2025, S. 26: Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 26: interessi passivi'
 
 # The documents, with the page of the Fribourg guide for 2025. No attestation of health premiums:
 # Fribourg deducts a flat amount per insured person (p. 24), and the federal tax takes it (p. 48).
@@ -1710,6 +1751,61 @@ requirements:
         de: 'Wegleitung Freiburg 2025, S. 26: Schuldzinsen, auf Französisch'
         it: 'Guida fiscale di Friburgo 2025, p. 26: interessi passivi'
     source: 'fr-2025-guide-instructions-generales p. 26'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: your last tax assessment (avis de taxation)'
+      fr: 'Votre logement : votre dernier avis de taxation'
+      de: 'Dein Zuhause: deine letzte Veranlagungsanzeige (avis de taxation)'
+      it: 'La tua abitazione: l’ultima decisione di tassazione (avis de taxation)'
+    explain:
+      en: 'Your tax assessment gives both figures you need: the rental value (valeur locative) and the value for the wealth tax (valeur fiscale). They hold until the canton changes them.'
+      fr: 'Votre avis de taxation donne les deux montants qu’il vous faut : la valeur locative et la valeur fiscale, pour l’impôt sur la fortune. Ils valent jusqu’à ce que le canton les change.'
+      de: 'Deine Veranlagungsanzeige zeigt beide Zahlen, die du brauchst: den Eigenmietwert (valeur locative) und den Steuerwert (valeur fiscale) für die Vermögenssteuer. Sie gelten, bis der Kanton sie ändert.'
+      it: 'La tua decisione di tassazione dà i due importi che ti servono: il valore locativo (valeur locative) e il valore fiscale (valeur fiscale) per l’imposta sulla sostanza. Valgono finché il Cantone non li cambia.'
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=19'
+      label:
+        en: 'Fribourg tax guide 2025, p. 19: the rental value'
+        fr: 'Instructions générales 2025, p. 19 : Valeur locative'
+        de: 'Wegleitung Freiburg 2025, S. 19: Eigenmietwert (valeur locative), auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 19: valore locativo'
+    reason:
+      en: 'From the tax office (Service cantonal des contributions).'
+      fr: 'Du Service cantonal des contributions.'
+      de: 'Von der Kantonalen Steuerverwaltung (Service cantonal des contributions).'
+      it: 'Dall’amministrazione delle imposte (Service cantonal des contributions).'
+    source: 'fr-2025-guide-instructions-generales p. 19'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=28'
+      label:
+        en: 'Fribourg tax guide 2025, p. 28: the flat deduction'
+        fr: 'Instructions générales 2025, p. 28 : Déduction forfaitaire'
+        de: 'Wegleitung Freiburg 2025, S. 28: Pauschalabzug, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 28: deduzione forfettaria'
+    source: 'fr-2025-guide-instructions-generales p. 28, p. 29'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=28'
+      label:
+        en: 'Fribourg tax guide 2025, p. 28: the flat deduction'
+        fr: 'Instructions générales 2025, p. 28 : Déduction forfaitaire'
+        de: 'Wegleitung Freiburg 2025, S. 28: Pauschalabzug, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 28: deduzione forfettaria'
+    source: 'fr-2025-guide-instructions-generales p. 28, p. 29'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.fr.ch/document/57721#page=26'
+      label:
+        en: 'Fribourg tax guide 2025, p. 26: debt interest'
+        fr: 'Instructions générales 2025, p. 26 : Intérêts passifs privés et dettes privées'
+        de: 'Wegleitung Freiburg 2025, S. 26: Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Friburgo 2025, p. 26: interessi passivi'
+    source: 'fr-2025-guide-instructions-generales p. 26, p. 27'
 
   - use: alimony
     learnMore:

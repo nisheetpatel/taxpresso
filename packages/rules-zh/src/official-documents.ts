@@ -28,6 +28,11 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare/360%20Berufsauslagen%20ZH%202025%20HA%20DEF.pdf',
     pdf: true,
   },
+  'zh-2025-form-liegenschaftenverzeichnis-350': {
+    title: 'Liegenschaftenverzeichnis 2025 (Formular 350)',
+    url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/est-formulare/350%20Liegensch%20ZH%202025%20HA%20DEF.pdf',
+    pdf: true,
+  },
   'zh-2025-form-steuererklaerung': {
     title: 'Steuererklärung 2025 (für natürliche Personen)',
     url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-formulare-uj/300%20STE%20ZH%202025%20UJ%20DEF.pdf',
@@ -118,6 +123,12 @@ export const ZH_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
       'Steuerfüsse seit 2012 (Bezogene Gemeindesteuerfüsse, in Prozent der einfachen Staatssteuer)',
     url: 'https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00000005_00001150.xlsx',
     pdf: false,
+  },
+  'zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3': {
+    title:
+      'Merkblatt des kantonalen Steueramtes über die steuerliche Abzugsfähigkeit von Kosten für den Unterhalt und die Verwaltung von Liegenschaften (ZStB Nr. 30.3)',
+    url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf',
+    pdf: true,
   },
   'zh-na-deductions-merkblatt-saeule-3a': {
     title:

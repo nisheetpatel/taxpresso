@@ -91,6 +91,14 @@ export const RUBRICS = {
     15,
   ),
   '166': r('Weitere Einkünfte', 'Other income', 'Autres revenus', 15),
+  // The home its owners live in (./home.ts, Formular L): its rental value less its upkeep.
+  '190': r(
+    'Nettoeinkünfte aus Liegenschaften',
+    'Your home, net income',
+    'Votre logement, revenu net',
+    15,
+    ' and 18',
+  ),
   // Deductions (Abzüge, page 3 of the return, p. 17; form B Berufsauslagen, p. 16).
   '208t': r(
     'Fahrkosten total Person 1',
@@ -267,6 +275,7 @@ export const WEALTH_RUBRICS = {
   ),
   '412': r('Motorfahrzeuge', 'Vehicles', 'Véhicules', 19),
   '416': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 19),
+  '420': r('Liegenschaften', 'Your home', 'Votre logement', 19),
   '462': r('Schulden', 'Debts', 'Dettes', 19),
   '472': r(
     'Steuerfreie Beträge für Verheiratete / eingetragene Partner',
@@ -410,6 +419,7 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '160',
   '161',
   '166',
+  '190',
   '208t',
   '209t',
   '212',
@@ -444,6 +454,7 @@ export const FORM_ORDER: readonly (RubricCode | WealthCode)[] = [
   '410',
   '412',
   '416',
+  '420',
   '462',
   '472',
   '473',
@@ -470,6 +481,7 @@ export const INCOME = set([
   '160',
   '161',
   '166',
+  '190',
 ]);
 /** Total der Abzüge (299, carried to 302). */
 export const DEDUCTIONS = set([
@@ -498,7 +510,7 @@ export const DEDUCTIONS = set([
 export const ADDITIONAL = set(['320', '324', '325', '326']);
 /** Sozialabzüge, from the Reineinkommen (330) to the taxable income (380). */
 export const SOCIAL = set(['340', '350', '352', '353', '360']);
-export const ASSETS = set(['400', '404', '410', '412', '416']);
+export const ASSETS = set(['400', '404', '410', '412', '416', '420']);
 export const DEBTS = set(['462']);
 export const WEALTH_FREE = set(['472', '473', '474']);
 

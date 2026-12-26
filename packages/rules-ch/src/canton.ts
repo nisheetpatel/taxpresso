@@ -6,6 +6,7 @@ import type { DocumentKind, Fact, KeyRegistry, VaultDocument } from '@taxpresso/
 import type { Cited } from './core/cited.js';
 import type { PartYearLaw } from './core/part-year.js';
 import type { HouseholdInput, TaxResult, Text } from './core/types.js';
+import type { OwnHomeLaw } from './property/home.js';
 
 export type CantonCode =
   'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'FR' | 'TI' | 'BL' | 'AG' | 'ZG' | 'LU' | 'SG';
@@ -60,6 +61,11 @@ export interface CantonRules<Cantonal = unknown, Result extends TaxResult = TaxR
    * (core/part-year.ts). Absent: Taxpresso computes no tax for such a year in this canton.
    */
   partYear?: PartYearLaw<Cantonal>;
+  /**
+   * What the canton's documents say about the home its owners live in (property/home.ts). Absent:
+   * Taxpresso prepares no home of their own in this canton (Geneva's engine has its own rules).
+   */
+  home?: OwnHomeLaw;
   /** The ledger keys of the year: the shared ones (this package, keys/) and the canton's own. */
   keys(taxYear: number): KeyRegistry;
   documents(taxYear: number): readonly DocumentRule[];

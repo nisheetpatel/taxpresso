@@ -129,6 +129,13 @@ One research agent per group of cantons opened the official pages again, and `no
 - To reconcile, read by the agent: the VaudTax 2026 help page (https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026) words the childcare maximum per child otherwise than the 2025 guide and the tables; check it against vd-2026-deductions (code 670) before the 2026 guide comes.
 - vd-2025-frontaliers: its address now serves the directive for 2026. The entry keeps its id; title and year were updated.
 
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+- The rule: the tax on the income of the period, the social deductions in proportion (vd-2026-law-li art. 79 al. 1, p. 39); for the rate, income and deductions of a periodic kind for a full year, what is not periodic never (al. 2 and 3); wealth at the end of the year or of the liability, its tax in proportion (art. 82 al. 1 and 3, p. 40). The 2025 law says the same (p. 38 and 39). Code: packages/rules-vd, part-year.ts.
+- The guide (vd-2025-guide p. 6 to 8): salary, replacement income and pensions of any kind are periodic; a bonus, dividends and yearly interest are not. Its worked example (p. 7, arrival on 1 March, 300 days) is a test: income and wealth, not the tax, which it doesn't give.
+- The social deductions of the law's chapter IV that Taxpresso computes (housing art. 39, modest taxpayers art. 42, couples and single parents art. 42a, p. 24 to 26) depend on the net income: for the period they are the full year's in proportion to the days.
+- Not spelled out (flagged in the result): which yearly amounts of the general deductions and work costs are reduced. Art. 37 (p. 22 to 24) gives the premiums and the savings interest "par année"; Taxpresso reduces every yearly flat amount and maximum but pillar 3a's.
+- The maxima of LICom art. 8 are checked on the full year and on the period.
+
 ## Re-check of 26 December 2026
 - Still not published: the 2026 guides (21001, 21004) and the 2026 return and annexes; their expected addresses answer 404 and the forms page (https://www.vd.ch/etat-droit-finances/impots/formulaires-directives-et-baremes) lists 2025. New in the library: vd-2026-vaudtax-aide, the help page of the 2026 online return, the only 2026 text on filling it in (read by an agent in November, now kept).
 - Every document of the folder was downloaded again and its text compared: nothing changed for 2025 or 2026. The RIS (vd-2026-law-ris) now shows an end date, 31 December 2026: a 2027 version follows.
@@ -147,6 +154,7 @@ One home in the canton, lived in all year. Unlike most cantons, Vaud prints no r
 - The housing deduction (code 660) takes the same cantonal rental value as "rent" (vd-2025-guide p. 44; vd-2026-law-li p. 24 and 25).
 - Form and codes: one annexe 07 per property (vd-2025-annexe-07): p. 1 lines 1 to 11 for the rental value, the estimation fiscale of the owner's share; p. 2 income, flat or actual upkeep, interest and debts of the property. Income to code 500, wealth to code 500, upkeep to code 540, interest and debts through annexe 02 to 610 and 615 (vd-2025-guide-propriete-immobiliere p. 3, 6, 7 and 20). The federal tax has no form of its own: the differences are listed by code on p. 23.
 - Not in any document: a deduction for rooms no longer used (sous-utilisation) in Vaud, which the federal law allows (ch-na-law-lifd art. 21 al. 2, p. 17); no Vaud guide, form or regulation mentions it.
+- In the code (packages/rules-vd, home.ts, scripts/vd-rental-values.mjs): each figure of annexe 07 rounded to the franc gives the guide's examples (vd-2025-guide-propriete-immobiliere p. 20 to 22) but for one franc in the third, where 25,918 x 0.92 = 23,844.56 is printed 23,844. After a heavy renovation the flat upkeep still counts the building's age from the year it was built: no document says otherwise.
 - Not published yet: the 2026 editions of 21004 and annexe 07. Nothing in the law for 2026 changes the method; check the tables against the 2026 brochure when it comes out.
 
 ## Taxed at source, tax year 2026 (added 2026-12-26)
@@ -159,10 +167,3 @@ The rules common to all cantons are in ch/NOTES.md. Vaud's own:
 - Correcting only the tariff or the salary (nouveau calcul): vd-2026-law-ris art. 16, p. 5, same deadline.
 - 2026 tariffs: vd-2026-source-tariff-ascii, codes without church tax; the tax is worked out over the year (vd-2026-source-tax; ch-na-is-circulaire-45-annexe-3-modeles).
 - Difference between documents: the 2025 guide (p. 8) and the employers' brochure (vd-2026-source-tax p. 6) say "above 120,000", the regulation "120,000 at least" (vd-2026-law-ris art. 7). The regulation is the one to follow.
-
-## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
-- The rule: the tax on the income of the period, the social deductions in proportion (vd-2026-law-li art. 79 al. 1, p. 39); for the rate, income and deductions of a periodic kind for a full year, what is not periodic never (al. 2 and 3); wealth at the end of the year or of the liability, its tax in proportion (art. 82 al. 1 and 3, p. 40). The 2025 law says the same (p. 38 and 39). Code: packages/rules-vd, part-year.ts.
-- The guide (vd-2025-guide p. 6 to 8): salary, replacement income and pensions of any kind are periodic; a bonus, dividends and yearly interest are not. Its worked example (p. 7, arrival on 1 March, 300 days) is a test: income and wealth, not the tax, which it doesn't give.
-- The social deductions of the law's chapter IV that Taxpresso computes (housing art. 39, modest taxpayers art. 42, couples and single parents art. 42a, p. 24 to 26) depend on the net income: for the period they are the full year's in proportion to the days.
-- Not spelled out (flagged in the result): which yearly amounts of the general deductions and work costs are reduced. Art. 37 (p. 22 to 24) gives the premiums and the savings interest "par année"; Taxpresso reduces every yearly flat amount and maximum but pillar 3a's.
-- The maxima of LICom art. 8 are checked on the full year and on the period.

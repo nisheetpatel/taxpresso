@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { Confession } from './communes.js';
 import type { BeTaxYear } from './params.js';
@@ -107,6 +109,8 @@ export interface ChildInput {
 }
 
 export interface BeEngineInput {
+  /** The home its owners live in (./home.ts): 7.1 its rental value, 7.2 its upkeep, 7.0 its value. */
+  home?: OwnHomeInput;
   taxYear: BeTaxYear;
   /** Commune of residence on 31 December, by its BFS number (StG Art. 165 Abs. 1 and 4). */
   commune: number;
@@ -286,6 +290,10 @@ export interface BeTaxResult {
   incomplete: Text[];
   /** A tax the documents don't settle (the church's), left out: the total is at least this. */
   floor?: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

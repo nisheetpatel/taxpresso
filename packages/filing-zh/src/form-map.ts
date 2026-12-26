@@ -11,6 +11,9 @@
 //   professional costs, p. 1 person 1, p. 2 person 2; the 2026 form has the same lines.
 // - zh-2025-deductions-form-versicherungspraemien and zh-2026-deductions-form-versicherungspraemien
 //   (StA Form. 365): insurance premiums and savings interest, p. 1; the same lines in 2026.
+// - zh-2025-form-liegenschaftenverzeichnis-350 (StA Form. 350): the property list, p. 1 the value,
+//   p. 2 the rental value and the upkeep; the 2026 guide shows the 2026 edition with the same codes
+//   (zh-2026-guide-unterjaehrig p. 30). Its lines for one home (the first property) are mapped.
 // - zh-2025-guide-natuerliche-personen: the guide, which explains each line by its Ziffer.
 //
 // Where a line has no label of its own (the meal and cost options of the Berufsauslagen form), the
@@ -18,7 +21,7 @@
 //
 // Not mapped yet: the personal details (p. 1), the securities list (Wertschriftenverzeichnis, its
 // totals 150 and 400 are shown as carried from it), and the lines for what Taxpresso doesn't
-// prepare (self-employment, property, capital payments, gifts and inheritances): listed, marked
+// prepare (self-employment, property let, capital payments, gifts and inheritances): listed, marked
 // unsupported.
 import type {
   FormColumn,
@@ -29,7 +32,7 @@ import type {
   Gloss,
 } from '@taxpresso/filing-ge';
 
-export const ZH_PAGE_IDS = ['S2', 'BA1', 'BA2', 'VP', 'S3', 'S4'] as const;
+export const ZH_PAGE_IDS = ['S2', 'LV', 'BA1', 'BA2', 'VP', 'S3', 'S4'] as const;
 export type ZhPageId = (typeof ZH_PAGE_IDS)[number];
 
 const MAIN = 'zh-2025-form-steuererklaerung-hauptformular';
@@ -236,9 +239,9 @@ const S2 = [
   other(
     '188',
     'Nettoertrag aus Liegenschaften',
-    'Net income from property',
-    'Rendement net des immeubles',
-    OUT,
+    'Net income from property, carried from the property list (Liegenschaftenverzeichnis)',
+    'Rendement net des immeubles, reporté de l’état des immeubles (Liegenschaftenverzeichnis)',
+    { role: 'report' },
   ),
   s2('total', 19)(
     '199',
@@ -248,6 +251,54 @@ const S2 = [
     {
       role: 'total',
     },
+  ),
+];
+
+// ---- Liegenschaftenverzeichnis (StA Form. 350): the home its owners live in, the first property ---
+
+const PROPERTY = 'zh-2025-form-liegenschaftenverzeichnis-350';
+const lvValue = on('LV', PROPERTY, 1, 'steuerwert', { nature: 'wealth', columns: ONE });
+const lvRent = on('LV', PROPERTY, 2, 'ertrag', { columns: ONE });
+const LV = [
+  lvValue(
+    '5541',
+    'Liegenschaft 1, Steuerwert (Verkehrswert)',
+    'Your home’s value, from your commune’s valuation (Liegenschaftenneubewertung)',
+    'Valeur de votre logement, selon l’estimation de votre commune (Liegenschaftenneubewertung)',
+  ),
+  lvValue(
+    '3951',
+    'Total Verkehrswert, zu übertragen Seite 4, Ziffer 31.1',
+    'Total: carried to line 421',
+    'Total : reporté à la ligne 421',
+    { role: 'total' },
+  ),
+  lvRent(
+    '5701',
+    'Eigenmietwert, Wohnungen, Zimmer, Garagen etc.',
+    'Your home’s rental value, from your commune’s valuation',
+    'Valeur locative de votre logement, selon l’estimation de votre commune',
+  ),
+  lvRent('5721', 'Total', 'Total', 'Total', { role: 'total' }),
+  lvRent(
+    '5731',
+    'Unterhalts- und Verwaltungskosten, pauschal',
+    'Upkeep, the flat deduction',
+    'Entretien, déduction forfaitaire',
+  ),
+  lvRent(
+    '5741',
+    'Unterhalts- und Verwaltungskosten, effektiv',
+    'Upkeep, your actual costs',
+    'Entretien, vos frais effectifs',
+  ),
+  lvRent('5751', 'Verbleibender Ertrag', 'What is left', 'Rendement restant', { role: 'total' }),
+  lvRent(
+    '3953',
+    'Nettoertrag aus Liegenschaften, zu übertragen Seite 2, Ziffer 6',
+    'Net income: carried to line 188',
+    'Rendement net : reporté à la ligne 188',
+    { role: 'total' },
   ),
 ];
 
@@ -666,8 +717,9 @@ const S4 = [
   property(
     '421',
     'Liegenschaften, zum Verkehrswert besteuert',
-    'Property, at market value',
-    'Immeubles, à la valeur vénale',
+    'Property, at market value, carried from the property list (Liegenschaftenverzeichnis)',
+    'Immeubles, à la valeur vénale, reportés de l’état des immeubles (Liegenschaftenverzeichnis)',
+    { supported: true, role: 'report' },
   ),
   property(
     '422',
@@ -787,6 +839,23 @@ function pages(taxYear: number): FormPage<ZhPageId>[] {
       source: `${MAIN} p. 2`,
     },
     {
+      id: 'LV',
+      title: `Liegenschaftenverzeichnis ${year}`,
+      gloss: g('Property list: your home', 'État des immeubles : votre logement'),
+      pdfPage: 1,
+      supported: true,
+      sections: [
+        section('steuerwert', 'Steuerwert', 'Value for the wealth tax', 'Valeur pour la fortune'),
+        section(
+          'ertrag',
+          'Liegenschaftenerträge und Unterhaltskosten',
+          'Rental value and upkeep',
+          'Valeur locative et entretien',
+        ),
+      ],
+      source: `${PROPERTY} p. 1 and 2`,
+    },
+    {
       id: 'BA1',
       title: `Berufsauslagen ${year}, Person 1`,
       gloss: g('Professional costs, person 1', 'Frais professionnels, personne 1'),
@@ -900,6 +969,7 @@ function pages(taxYear: number): FormPage<ZhPageId>[] {
 function rubrics(taxYear: number): FormRubric<ZhPageId>[] {
   return [
     ...S2,
+    ...LV,
     ...berufsauslagen('BA1', taxYear),
     ...berufsauslagen('BA2', taxYear),
     ...versicherung(taxYear),

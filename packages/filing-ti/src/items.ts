@@ -137,6 +137,41 @@ function fromLimit(
   };
 }
 
+/** The home on Modulo 7, and the two totals of it on page 2: gross (5.4) and net (5.6). */
+function modulo7(r: TiTaxResult): { form: FormItem[]; page2: FormItem[] } {
+  const h = r.home;
+  if (!h) return { form: [], page2: [] };
+  const K = TI_FORM_KEYS;
+  const { rental, upkeep, used, propertyTax = 0 } = h.icc;
+  const costs = upkeep ? Math.abs(upkeep.amount) : 0;
+  const net = (code: string) => {
+    const lines = [rental!, ...(upkeep ? [upkeep] : [])];
+    return { ...sumOf(code, 'household', lines), amount: rental!.amount - costs };
+  };
+  return {
+    form: [
+      ...(h.value ? [one(K.estimate, 'household', h.value, true)] : []),
+      ...(rental
+        ? [one(K.rental, 'household', rental), one(K.rentalGross, 'household', rental)]
+        : []),
+      ...(upkeep && used === 'actual'
+        ? [
+            ...(costs > propertyTax
+              ? [{ ...one(K.upkeepCosts, 'household', upkeep), amount: costs - propertyTax }]
+              : []),
+            ...(h.propertyTax && propertyTax
+              ? [{ ...one(K.propertyTax, 'household', h.propertyTax), amount: propertyTax }]
+              : []),
+            one(K.upkeepActual, 'household', upkeep),
+          ]
+        : []),
+      ...(upkeep && used === 'flat' ? [one(K.upkeepFlat, 'household', upkeep)] : []),
+      ...(rental ? [net(K.rentalNet)] : []),
+    ],
+    page2: rental ? [one('5.4', 'household', rental), net('5.6')] : [],
+  };
+}
+
 /** Every value Ticino's engine gives for the return, as form items, in the form's order. */
 export function ticinoFormItems(r: TiTaxResult): FormItem[] {
   const icc = r.icc;
@@ -181,6 +216,11 @@ export function ticinoFormItems(r: TiTaxResult): FormItem[] {
     );
   }
 
+  // Modulo 7, the home its owners live in: its value (30), its rental value (5.1, 5.4) and its upkeep
+  // (5.5), flat or listed on the back, down to the net income (5.6).
+  const home = modulo7(r);
+  out.push(...home.form);
+
   // Modulo 5: the private debts (33.1) and the interest paid (13.2), the donations (24) and the
   // payments to parties (15.2).
   const debts = icc.wealth.items.find((i) => i.code === '33.1');
@@ -197,7 +237,7 @@ export function ticinoFormItems(r: TiTaxResult): FormItem[] {
 
   // Page 2: the income, and its total 8.
   for (const i of icc.items) if (INCOME.has(i.code)) out.push(one(i.code, i.person, i));
-  out.push(total('8', icc.grossIncome));
+  out.push(...home.page2, total('8', icc.grossIncome));
 
   // Page 3: the deductions 9 to 15.5, their total 16, and the computation of the taxable income.
   const page3 = (codes: readonly string[]) => {
@@ -268,6 +308,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'health.premiums': '12',
   'debt.interest': '13.2',
   'debt.balance': '33.1',
+  'property.rental_value': TI_FORM_KEYS.rental,
+  'property.tax_value': TI_FORM_KEYS.estimate,
+  'property.upkeep': '5.5',
   'childcare.costs': '20',
   'medical.costs': '22.1',
   'donation.amount': '24',

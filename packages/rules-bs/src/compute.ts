@@ -14,10 +14,15 @@ import {
   type Amount,
   type LimitApplied,
   type PartYearRun,
+  homeLimits,
+  homeNet,
+  ownHome,
+  type HomeFigures,
 } from '@taxpresso/rules-ch';
 import { assess, BsInputError, BsUnsupported, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { federalReturn, type FederalChild } from './ifd.js';
+import { BS_HOME } from './home.js';
 import {
   amountSteps,
   childRule,
@@ -725,12 +730,21 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
   householdGiven('271', [hh.childSupportReceived], 1);
   householdGiven('280', [hh.otherIncome], 1);
 
-  // Private debt interest (550): up to the gross income from wealth plus a fixed amount.
+  // The home its owners live in (./home.ts, Formular L): 479 its rental value less its upkeep.
+  const home = input.home ? ownHome(BS_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '479'));
+  }
+
+  // Private debt interest (550): up to the gross income from wealth, the rental value included, plus
+  // a fixed amount.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = grossYield + extra;
+    tr.from(home?.icc.rental);
+    const cap = grossYield + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, 'cap', '550', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -1022,6 +1036,11 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
   };
   asset('815', [hh.lifeInsuranceValue], 1);
   asset('835', [hh.cash, hh.otherAssets], 1);
+  if (home?.value) {
+    const { value } = home;
+    const tr = new Trace().from(value).src(...value.sources);
+    wealthItems.push(wealthItem('821', tr, value.amount, value.how));
+  }
   asset('870', [hh.debts], -1);
   {
     const tr = new Trace().src(...fam.sources);
@@ -1096,7 +1115,8 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
       familySources: fam.sources,
       incomeItems: items,
       wealthItems,
-      ...(run ? { run } : {}),
+      // For part of a year, the documents don't say which income § 52 takes.
+      ...(run ? { run } : { wealthYield: yieldOf(items, grossYield + (home?.gross.icc ?? 0)) }),
     });
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.wealthReduction.amount !== 0 && ref.rate !== 0)
@@ -1137,12 +1157,15 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
         input,
         ...(run ? { run } : {}),
         couple,
-        incomeItems: items.filter((i) => INCOME.has(i.code)),
+        incomeItems: [
+          ...items.filter((i) => INCOME.has(i.code) && i.code !== '479'),
+          ...(home ? homeItems(home, 'ifd') : []),
+        ],
         inFull: items.filter((i) => IN_FULL.has(i.code)),
         children: federalChildren,
         ...(!perChild && hh.childcare ? { householdChildcare: hh.childcare } : {}),
         childSources: federalChildSources,
-        wealthIncome: grossYield,
+        wealthIncome: grossYield + (home?.gross.ifd ?? 0),
       },
       people.map((p) => ({
         input: p,
@@ -1167,7 +1190,10 @@ export function computeReturn(input: BsEngineInput, run?: PartYearRun<BsTaxResul
       notCounted: notes.notCounted,
       unsupported: [...federal.notes.unsupported],
       unverifiedRules: [...unverified, ...federal.notes.unverified],
-      limits: bothTaxes(notes.limits, federal.notes.limits),
+      limits: bothTaxes(notes.limits, [
+        ...federal.notes.limits,
+        ...(home && ifd ? homeLimits(home, 'ifd', '479') : []),
+      ]),
     };
   } catch (e) {
     if (!(e instanceof BsUnsupported)) throw e;
@@ -1204,6 +1230,18 @@ function summary(items: readonly Item[], lines: readonly Line[] = items) {
       .map((l) => l.label)
       .filter((x, i, all) => all.findIndex((y) => y.en === x.en) === i),
   };
+}
+
+/** The income from wealth for StG § 52: after its costs and the interest, and before them. */
+function yieldOf(items: readonly Item[], most: number) {
+  const on = (code: string) => items.find((i) => i.code === code)?.amount ?? 0;
+  return { least: on('369') + on('479') + on('550'), most };
+}
+
+/** The home's net income in one tax, on its line (479). */
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const net = homeNet(home[tax]);
+  return net ? [item('479', 'household', net.trace, net.amount, net.how)] : [];
 }
 
 /**

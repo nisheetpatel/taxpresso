@@ -66,7 +66,8 @@ describe('Zurich questionnaire 2026', () => {
   it('takes the questions every canton shares, in the Zurich return’s order', () => {
     const file = zhQuestionnaire2026();
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
     expect(ids[0]).toBe('canton');
     expect(ids.filter((id) => !shared.has(id))).toEqual([
       'child_care',

@@ -4,6 +4,7 @@
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  homeFields,
   SALARY_CERTIFICATE_FIELDS_2026,
   type HouseholdInput,
 } from '@taxpresso/rules-ch';
@@ -415,6 +416,7 @@ describe('Zug through the canton interface', () => {
         salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
         ...ATTESTATION_FIELDS_2026,
         ...DOCUMENT_FIELDS_WEALTH_2026,
+        ...homeFields(false),
       }).map(([kind, keys]) => ({ kind, keys })),
     );
     expect(rules.sourcesIndex).toBe('docs/sources/zg');

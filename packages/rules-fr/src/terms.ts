@@ -26,6 +26,7 @@ export const FR_TERMS: CantonTerms = {
     childcare: 'Frais de garde des enfants',
     medical: 'Frais médicaux',
     donations: 'Versements bénévoles',
+    home_upkeep: 'frais d’entretien d’immeubles',
   },
   taxes: {
     icc: 'impôts cantonal et communal',

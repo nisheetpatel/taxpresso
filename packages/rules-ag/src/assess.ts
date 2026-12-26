@@ -473,8 +473,8 @@ export function assess(input: AgAssessInput): AgIccResult {
         -amount,
         t('Maximum burden (Höchstbelastung)', 'Charge maximale (Höchstbelastung)'),
         t(
-          `The taxes of the canton, the commune${church ? ' and the church' : ''} (${chf(before)}) are above 70 % of the net income${input.maxBurdenBase ? ' with the pension fund buy-ins added back' : ''} (${chf(Math.max(0, baseLine.amount))}), that is ${chf(limit)}; they are cut by the difference, at most half of the wealth taxes (${chf(wealthTaxes)} x 50 % = ${chf(half)}): ${chf(-amount)}.`,
-          `Les impôts du canton, de la commune${church ? ' et de l’Église' : ''} (${chf(before)}) dépassent 70${NB}% du revenu net${input.maxBurdenBase ? ' avec les rachats de prévoyance réintégrés' : ''} (${chf(Math.max(0, baseLine.amount))}), soit ${chf(limit)}${NB}; ils sont réduits de la différence, au plus la moitié des impôts sur la fortune (${chf(wealthTaxes)} x 50${NB}% = ${chf(half)})${NB}: ${chf(-amount)}.`,
+          `The taxes of the canton, the commune${church ? ' and the church' : ''} (${chf(before)}) are above 70 % of the net income${input.maxBurdenBase ? ' with the deductions of § 56 added back' : ''} (${chf(Math.max(0, baseLine.amount))}), that is ${chf(limit)}; they are cut by the difference, at most half of the wealth taxes (${chf(wealthTaxes)} x 50 % = ${chf(half)}): ${chf(-amount)}.`,
+          `Les impôts du canton, de la commune${church ? ' et de l’Église' : ''} (${chf(before)}) dépassent 70${NB}% du revenu net${input.maxBurdenBase ? ' avec les déductions du § 56 réintégrées' : ''} (${chf(Math.max(0, baseLine.amount))}), soit ${chf(limit)}${NB}; ils sont réduits de la différence, au plus la moitié des impôts sur la fortune (${chf(wealthTaxes)} x 50${NB}% = ${chf(half)})${NB}: ${chf(-amount)}.`,
         ),
       );
     }

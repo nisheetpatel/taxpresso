@@ -11,7 +11,9 @@ const lock = JSON.parse(
 
 /** Every manifest id in a source ("id p. 2; other-id p. 10") is an ok entry of the library. */
 function expectCited(source: string, what: string) {
-  expect(source, what).toMatch(/^zg-2025-guide-wegleitung p\. 1[789] \(Mustersteuererklärung/);
+  expect(source, what).toMatch(
+    /^(zg-2025-guide-wegleitung p\. 1[789] \(Mustersteuererklärung|zg-2025-form-liegenschaftenverzeichnis-lvz p\. 2$)/,
+  );
   for (const part of source.split(';')) {
     const id = part.trim().split(' ')[0]!;
     expect(lock[id]?.status, `${what}: ${id}`).toBe('ok');
@@ -33,7 +35,9 @@ describe('Zug’s form K map', () => {
       const seen = new Set<string>();
       for (const r of form.rubrics) {
         const where = `${r.page} ${r.key}`;
-        expect(r.code, where).toMatch(/^\d{3}(a|-1)?$/);
+        // The property form prints no codes.
+        if (r.page === 'LV') expect(r.code, where).toBe('');
+        else expect(r.code, where).toMatch(/^\d{3}(a|-1)?$/);
         expect(r.label, where).toBeTruthy();
         expect(r.gloss.en && r.gloss.fr, where).toBeTruthy();
         expect(`${r.label} ${r.gloss.en} ${r.gloss.fr}`, where).not.toMatch(/[–—]/);
@@ -54,8 +58,8 @@ describe('Zug’s form K map', () => {
     for (const form of [FORM_ZG_2025, FORM_ZG_2026]) {
       const codes = new Set(form.rubrics.filter((r) => r.supported).map((r) => r.key));
       for (const code of [...Object.keys(RUBRICS), ...Object.keys(WEALTH_RUBRICS)]) {
-        // Property and qualifying participations: listed for the guide's sample, never computed.
-        if (['181', '410', '610'].includes(code)) continue;
+        // Qualifying participations: listed for the guide's sample, never computed.
+        if (code === '410') continue;
         expect(codes, `${form.taxYear} ${code}`).toContain(code);
       }
       for (const code of FEDERAL_SOCIAL) {
@@ -76,7 +80,8 @@ describe('Zug’s form K map', () => {
     expect(at('407').columns).toEqual(['icc']);
     expect(at('490').columns).toEqual(['icc', 'ifd']);
     expect(at('600').columns).toEqual(['wealth']);
-    expect(at('610').supported).toBe(false);
+    expect(at('610').columns).toEqual(['wealth']);
+    expect(at('183').supported).toBe(false);
     expect(at('115').supported).toBe(false);
   });
 

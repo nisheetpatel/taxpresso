@@ -18,10 +18,13 @@ import {
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
   partYearReturn,
+  homeFields,
+  homeReturn,
 } from '@taxpresso/rules-ch';
 import { ZgInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { ZG_HOME } from './home.js';
 import { zgKeys } from './keys.js';
 import { ZG_TAX_YEARS, zgParamsFor, type ZgTaxYear } from './params.js';
 import { ZG_PART_YEAR } from './part-year.js';
@@ -136,6 +139,7 @@ export function zugInput(input: HouseholdInput<ZugCantonal>): ZgEngineInput {
     ...(c.citizenOf ? { citizenOf: c.citizenOf } : {}),
     ...(household && Object.keys(household).length ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -164,6 +168,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -176,8 +181,11 @@ export const rules: CantonRules<ZugCantonal, ZgTaxResult> = {
   taxYears: ZG_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, ZG_PART_YEAR, (h, run) => computeReturn(zugInput(h), run)),
+    homeReturn(input, ZG_HOME, (x) =>
+      partYearReturn(x, ZG_PART_YEAR, (h, run) => computeReturn(zugInput(h), run)),
+    ),
   partYear: ZG_PART_YEAR,
+  home: ZG_HOME,
   keys: (taxYear) => {
     zgParamsFor(taxYear);
     return zgKeys(taxYear);

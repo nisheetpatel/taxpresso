@@ -140,3 +140,45 @@ describe('the values to type on the Lucerne return', () => {
     expect(filing.formValues!(rules.computeReturn(MEIER)).length).toBeGreaterThan(20);
   });
 });
+
+describe('the home its owners live in, on form L', () => {
+  const owner = (upkeep?: number) =>
+    panel({
+      ...MEIER,
+      home: {
+        kind: 'flat',
+        owner: 'household',
+        built: 2005,
+        taxValue: { value: 596_871_00 },
+        rentalValue: { value: 34_398_00 },
+        facts: { valued: 2023 },
+        ...(upkeep ? { upkeep: { value: upkeep * 100 } } : {}),
+      },
+    });
+
+  it('part A, the flat deduction and 75 % of the value, carried to 190 and 420', () => {
+    // The guide's example: 34,398, less 10,319; 75 % of 596,871 (lu-2026-guide-wegleitung p. 18).
+    const { built, row } = owner();
+    expect(built.unplaced).toEqual([]);
+    expect(built.sections.map((s) => s.page)).toEqual(['B', 'WV', 'L', 'S2', 'S3', 'S4', 'EB']);
+    const l = (k: string) => copies(row('L', k));
+    expect(['L-schatzungsjahr', 'L-schatzung', 'L-ansatz', 'L-A1', 'L-A10', 'L-A'].map(l)).toEqual([
+      ['2023'],
+      ['34398'],
+      ['100,0 %'],
+      ['34398'],
+      ['10319'],
+      ['24079'],
+    ]);
+    expect([l('L-B1'), l('L-B2')]).toEqual([['4816'], []]);
+    expect([l('L-kataster'), l('L-C')]).toEqual([['596871'], ['447653']]);
+    expect(copies(row('S2', '190'))).toEqual(['19263']);
+    expect(copies(row('S4', '420'))).toEqual(['447653']);
+  });
+
+  it('the actual costs, a loss with its sign', () => {
+    const { row } = owner(40_000);
+    expect(copies(row('L', 'L-B2'))).toEqual(['40000']);
+    expect(copies(row('S2', '190'))).toEqual(['-15921']);
+  });
+});

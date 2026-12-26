@@ -16,11 +16,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  homeFields,
+  homeReturn,
   partYearReturn,
 } from '@taxpresso/rules-ch';
 import { VdInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { VD_HOME } from './home.js';
 import { vaudKeys } from './keys.js';
 import { VD_TAX_YEARS, vdParamsFor, type VdTaxYear } from './params.js';
 import type { ChildInput, MovableOwner, PersonInput, VdEngineInput, VdTaxResult } from './types.js';
@@ -116,6 +119,7 @@ export function vaudInput(input: HouseholdInput<VaudCantonal>): VdEngineInput {
     ...(c.furnitureWithin !== undefined ? { furnitureWithin: c.furnitureWithin } : {}),
     ...(household ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -148,6 +152,9 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    // No letter gives the rental value: the extract of the land register gives the tax value.
+    ...homeFields(false),
+    property_values: ['property.tax_value'],
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -155,13 +162,22 @@ function documents(taxYear: number): DocumentRule[] {
   }));
 }
 
+/** Someone who owns their home pays no rent: a rent said before doesn't count, none is asked for. */
+const rentFree = (input: HouseholdInput<VaudCantonal>): HouseholdInput<VaudCantonal> => ({
+  ...input,
+  cantonal: { ...input.cantonal, rent: { value: 0 } },
+});
+
 export const rules: CantonRules<VaudCantonal, VdTaxResult> = {
   canton: 'VD',
   taxYears: VD_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, VD_PART_YEAR, (h, run) => computeReturn(vaudInput(h), run)),
+    homeReturn(input.home ? rentFree(input) : input, VD_HOME, (x) =>
+      partYearReturn(x, VD_PART_YEAR, (h, run) => computeReturn(vaudInput(h), run)),
+    ),
   partYear: VD_PART_YEAR,
+  home: VD_HOME,
   keys: (taxYear) => {
     vdParamsFor(taxYear);
     return vaudKeys(taxYear);

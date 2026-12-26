@@ -103,6 +103,34 @@ describe('the values to type on the Aargau return', () => {
     expect(aargauFormItems(mixed).length).toBeGreaterThan(0);
   });
 
+  it('the home its owners live in: its rental value, its upkeep and its Steuerwert', () => {
+    // Built in 1990: 20 % of 18,000 is 3,600, above the 2,000 of invoices.
+    const { built, row } = panel({
+      ...KELLER,
+      household: { ...KELLER.household, debts: chf(400_000), debtInterest: chf(6_000) },
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1990,
+        rentalValue: chf(18_000),
+        taxValue: chf(650_000),
+        upkeep: chf(2_000),
+      },
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(row('EK', '6.1')[0]?.copy).toBe('18000');
+    expect(row('EK', '6.5')[0]?.copy).toBe('3600');
+    expect(row('EK', '6.2')).toHaveLength(0);
+    // Before or after the upkeep: the guide doesn't say, so the total isn't given.
+    expect(row('EK', 'einkuenfte')).toHaveLength(0);
+    expect(row('AB', '11')[0]?.copy).toBe('6000');
+    expect(row('VM', '21')[0]?.copy).toBe('650000');
+    expect(row('VM', '34')[0]?.copy).toBe('400000');
+    expect(
+      ['property.rental_value', 'property.upkeep', 'property.tax_value'].map(aargauLineOf),
+    ).toEqual(['6.1', '6.5', '21']);
+  });
+
   it('leaves the wealth page out when there is no wealth', () => {
     const { built } = panel({ ...KELLER, movable: [] });
     expect(built.sections.map((s) => s.page)).toEqual(['EK', 'AB', 'SO']);

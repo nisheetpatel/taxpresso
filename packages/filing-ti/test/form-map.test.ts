@@ -19,7 +19,7 @@ const lock = JSON.parse(
 
 /** Every manifest id in a source ("id p. 2 (...); other-id p. 10") is an ok entry, with a page. */
 function expectCited(source: string, what: string) {
-  expect(source, what).toMatch(/^ti-2025-form-modulo-(1-de|4|5|6) p\. \d/);
+  expect(source, what).toMatch(/^ti-2025-form-modulo-(1-de|4|5|6|7) p\. \d/);
   for (const part of source.split(';')) {
     const [id, p, page] = part.trim().split(' ');
     expect(lock[id!]?.status, `${what}: ${id}`).toBe('ok');

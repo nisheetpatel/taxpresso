@@ -19,6 +19,7 @@ import {
 import { contentLang, say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
 import { partYearGuide } from './part-year.js';
+import { homeHint } from './property.js';
 
 const WHO: Record<string, Text> = {
   p1: { en: 'you', fr: 'vous', de: 'du', it: 'tu' },
@@ -249,6 +250,14 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   if (property) {
     say.push(
       `Property in Geneva (annexe D): its tax value and ${property.use === 'let' ? 'its rents' : 'rental value'} are the AFC’s or the user’s documents’ for the year (the user’s rough figures count as estimates); Taxpresso applies the abattement, the flat or actual upkeep for each tax (the higher one) and checks the taux d’effort.${property.iic ? ` The impôt immobilier complémentaire (IIC), ${chf(property.iic.amount)}, is a tax of its own, not in the total.` : ''} Give these figures as they are; never state a tax value, a rental value or a rate from your own knowledge.`,
+    );
+  }
+  // The home its owners live in, in the other cantons (rules-ch, property/home.ts).
+  const home = r.home;
+  if (home) {
+    const law = ws.canton().canton?.rules.home;
+    say.push(
+      `The home they own and live in: its value for the wealth tax${law?.rentalValues || law?.rentalShare ? ' is their papers’, and Taxpresso works its rental value out by the canton’s own rules' : ' and its rental value are their papers’'} (the user’s rough figures count as estimates). Taxpresso deducts the flat or the actual upkeep, and the mortgage interest within its limit.${home.propertyTax ? ` The yearly property tax, ${chf(home.propertyTax.amount)}, is a tax of its own, billed apart and not in the total.` : ''} Give these figures as they are; never state a value or a rate from your own knowledge.${homeHint(ws)}`,
     );
   }
   // A year of arrival from abroad or of departure abroad: the period, at a full year's rate.

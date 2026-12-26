@@ -498,8 +498,8 @@ export function assess(input: VdAssessInput): Omit<VdIccResult, 'declared'> {
   const wealthTaxHigh = byRate(wealthBaseAmount);
   const party = -sum(items.filter((i) => i.code === '620'));
   const wealthYield =
-    sum(items.filter((i) => i.code === '410')) +
-    sum(items.filter((i) => i.code === '490' || i.code === '610'));
+    sum(items.filter((i) => i.code === '410' || i.code === '500')) +
+    sum(items.filter((i) => i.code === '490' || i.code === '540' || i.code === '610'));
   // For part of a year, the yield of its days; the full year's own maxima are checked in its run.
   const yieldFloor = Math.floor(
     (taxableWealthAmount * mx.wealthYieldBp * (run?.py.days ?? 360)) / (360 * 10_000),

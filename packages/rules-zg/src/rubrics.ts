@@ -117,8 +117,7 @@ export const RUBRICS = {
     '28',
   ),
   '173': income('Weitere Einkünfte', 'Other income', 'Autres revenus', '28'),
-  // Never computed (property is not supported); listed so a return that has it, such as the guide's
-  // sample, can be assessed.
+  // The home its owners live in (./home.ts): its rental value less its upkeep, from form LV.
   '181': income(
     'Ertrag/Nutzniessung private Liegenschaften (LVZ)',
     'Income from private property',
@@ -295,7 +294,7 @@ export const WEALTH_RUBRICS = {
   ),
   '604': asset('Motorfahrzeuge', 'Vehicles', 'Véhicules', '43'),
   '606': asset('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', '43'),
-  // Never computed (property is not supported); listed for the guide's sample.
+  // The home its owners live in (./home.ts).
   '610': asset(
     'Steuerwert private Liegenschaften (LVZ)',
     'Private property, tax value',

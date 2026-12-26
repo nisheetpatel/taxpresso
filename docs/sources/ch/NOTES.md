@@ -123,6 +123,10 @@ One research agent per group of cantons opened the official pages again, and `no
 - Read by the agent, not in the library: no ESTV circular or letter since mid-October sets or changes a 2025 or 2026 amount for individuals. New since then: circular 37A on employee shares (6 November 2026, rules, no amounts), circular 51 on own participation rights (5 November 2026, companies), and for 2027 only the letter on the 2027 source-tax scales (20 October 2026). Circular 11a on medical and disability costs replaces circular 11 from tax period 2027; 2025 and 2026 stay under circular 11.
 - The 2026 federal return form (Form. 2, https://www.estv.admin.ch/dam/fr/sd-web/MuA2sLicRePu/02-2026-fr.pdf) downloads now; the earlier server error is gone.
 
+## Part of a year: the yearly amounts for the trip to work and the meals (added 2026-12-26 by the part-year agent)
+- Form. 2a p. 1 names chiffres 14, 16 and 23 as reduced for part of a year, and not the trip to work or the meals. Zurich's official example (zh-2026-guide-unterjaehrig p. 36, whose second column is the federal tax) reduces the bike flat and the yearly maximum of the meals to the days in that column too; St. Gallen (sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 3) and Basel-Landschaft (bl-na-steuerbuch p. 286) do the same. The federal tax is one law, so `ifdPartYearParams` now reduces the maximum of the trip to work, the bike flat and the yearly maximums of the meals in every canton, Geneva included. Until then Taxpresso left them whole for Geneva's federal tax.
+- Amounts per child are added up before rounding to the franc (the same example, p. 37), also in Geneva.
+
 ## Own home and tax at source in the eleven other cantons (added 2026-12-26)
 
 The federal side of the sections "Own home, tax year 2026" and "Taxed at source, tax year 2026" of zh, vd, be, ag, sg, lu, ti, fr, bs, bl and zg. Each document below was opened and the pages named were read.
@@ -146,7 +150,3 @@ The 2026 tariff files: the ESTV publishes one ZIP per canton (https://www.estv.a
 - parseTariffFile reads all eleven files: canton, validity from 1 January 2026, announced number of records, codes A, B, C (0 to 9 children) and H (1 to 9). Church tax: N and Y in every canton but Vaud and Ticino, which have N only.
 - compactTariff refuses all eleven, for three reasons a developer has to handle: the tables start at a monthly income of 1 franc, not 0 (Geneva's start at 0); Lucerne, St. Gallen and Aargau carry a minimum tax in francs (field 10; the rule is on p. 8 of the record format); and in Zurich, Basel-Landschaft, Lucerne, Zug, St. Gallen, Fribourg and Ticino the rate goes down between some rows. No gap and no overlap was found in any of them.
 - Aargau's file was created again on 4 March 2026 (the ten others in October to December 2025).
-
-## Part of a year: the yearly amounts for the trip to work and the meals (added 2026-12-26 by the part-year agent)
-- Form. 2a p. 1 names chiffres 14, 16 and 23 as reduced for part of a year, and not the trip to work or the meals. Zurich's official example (zh-2026-guide-unterjaehrig p. 36, whose second column is the federal tax) reduces the bike flat and the yearly maximum of the meals to the days in that column too; St. Gallen (sg-na-tariff-bemessung-unterjaehrig-stb-66-2 p. 3) and Basel-Landschaft (bl-na-steuerbuch p. 286) do the same. The federal tax is one law, so `ifdPartYearParams` now reduces the maximum of the trip to work, the bike flat and the yearly maximums of the meals in every canton, Geneva included. Until then Taxpresso left them whole for Geneva's federal tax.
-- Amounts per child are added up before rounding to the franc (the same example, p. 37), also in Geneva.

@@ -23,6 +23,7 @@ export const AG_TERMS: CantonTerms = {
     childcare: 'Kinderbetreuungskosten',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Freiwillige Leistungen (Spenden)',
+    home_upkeep: 'Liegenschaftsunterhalt',
   },
   taxes: {
     icc: 'Kantons- und Gemeindesteuern',

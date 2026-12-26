@@ -25,6 +25,7 @@ export const ZG_TERMS: CantonTerms = {
     childcare: 'Kinderdrittbetreuungskosten',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Gemeinnützige Zuwendungen',
+    home_upkeep: 'Unterhaltskosten',
   },
   taxes: {
     icc: 'Kanton',

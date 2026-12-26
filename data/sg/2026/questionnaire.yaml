@@ -1511,7 +1511,7 @@ questions:
       de: 'Sie gehören ins Wertschriften- und Guthabenverzeichnis (Formular 2), zu deinen übrigen Vermögenswerten.'
       it: 'Vanno nell’elenco dei titoli (Wertschriften- und Guthabenverzeichnis, Formular 2) con gli altri tuoi averi.'
 
-  # What Taxpresso can't prepare for St. Gallen yet: property (5, 15, 31, Formular 7), inheritances
+  # What Taxpresso can't prepare for St. Gallen yet: property but the home below, inheritances
   # and gifts, income from abroad, capital benefits (taxed apart, 40.). E-Tax SG is the canton's
   # online return (sg-na-efiling-etax-sg).
   - use: special
@@ -1530,13 +1530,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaften, Formular 7)',
-            fr: 'Les immeubles (Liegenschaften, formulaire 7)',
-            de: 'Liegenschaften (Formular 7)',
-            it: 'Gli immobili (Liegenschaften, Formular 7)',
           }
       - value: inheritance_or_gift
         label:
@@ -1600,6 +1593,54 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge, 40.)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge, 40.)',
           }
+
+  # The home they own and live in (Formular 7; sg-2025-guide-wegleitung p. 42 to 47): both values are
+  # on the valuation notice; Taxpresso takes the 30 % off and works out the Grundsteuer
+  # (packages/rules-sg, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=42'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 42: the property form'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 42 : Le formulaire des immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 42: Formular 7, Liegenschaften'
+        it: 'Guida fiscale di San Gallo 2025, p. 42: il modulo degli immobili'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=42'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 42: the property form'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 42 : Le formulaire des immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 42: Formular 7, Liegenschaften'
+        it: 'Guida fiscale di San Gallo 2025, p. 42: il modulo degli immobili'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=45'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 45: the flat deduction'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 45 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 45: Pauschalabzug'
+        it: 'Guida fiscale di San Gallo 2025, p. 45: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=42'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 42: the property form'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 42 : Le formulaire des immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 42: Formular 7, Liegenschaften'
+        it: 'Guida fiscale di San Gallo 2025, p. 42: il modulo degli immobili'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=25'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 25: debt interest'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 25 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
+        it: 'Guida fiscale di San Gallo 2025, p. 25: interessi passivi'
 
 # The documents, with the page of the St. Gallen guide for 2025 (sg-2025-guide-wegleitung p. 7 lists
 # what to gather; each line says what to attach).
@@ -1723,6 +1764,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
         it: 'Guida fiscale di San Gallo 2025, p. 25: interessi passivi'
     source: 'sg-2025-guide-wegleitung p. 25, p. 34'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its valuation notice (Verkehrswertschätzung)'
+      fr: 'Votre logement : son estimation officielle (Verkehrswertschätzung)'
+      de: 'Dein Zuhause: die Verkehrswertschätzung'
+      it: 'La tua abitazione: la stima ufficiale (Verkehrswertschätzung)'
+    explain:
+      en: 'The official valuation of your home gives both figures you need: the rental value (Mietwert) and the value for the wealth tax (Verkehrswert). It holds until a new one comes. Give the full Mietwert: Taxpresso takes off the 30 % for the home you live in.'
+      fr: 'L’estimation officielle de votre logement donne les deux montants qu’il vous faut : la valeur locative (Mietwert) et la valeur pour l’impôt sur la fortune (Verkehrswert). Elle vaut jusqu’à la suivante. Donnez le Mietwert entier : Taxpresso déduit les 30 % pour le logement que vous habitez.'
+      de: 'Die amtliche Schätzung deines Zuhauses zeigt beide Zahlen, die du brauchst: den Mietwert und den Verkehrswert für die Vermögenssteuer. Sie gilt, bis eine neue kommt. Gib den vollen Mietwert an: Die 30 % für das Zuhause, in dem du wohnst, zieht Taxpresso ab.'
+      it: 'La stima ufficiale della tua abitazione dà i due importi che ti servono: il valore locativo (Mietwert) e il valore per l’imposta sulla sostanza (Verkehrswert). Vale finché non ne arriva una nuova. Indica il Mietwert intero: Taxpresso toglie il 30 % per l’abitazione in cui vivi.'
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=44'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 44: the rental value'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 44 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 44: Steuerwert und Eigenmietwert'
+        it: 'Guida fiscale di San Gallo 2025, p. 44: valore locativo'
+    reason:
+      en: 'From your commune’s tax office (Gemeindesteueramt).'
+      fr: 'De l’office d’impôt de votre commune (Gemeindesteueramt).'
+      de: 'Vom Gemeindesteueramt.'
+      it: 'Dall’ufficio imposte del tuo Comune (Gemeindesteueramt).'
+    source: 'sg-2025-guide-wegleitung p. 44'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=45'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 45: the flat deduction'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 45 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 45: Pauschalabzug'
+        it: 'Guida fiscale di San Gallo 2025, p. 45: deduzione forfettaria'
+    source: 'sg-2025-guide-wegleitung p. 45, p. 46'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=45'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 45: the flat deduction'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 45 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 45: Pauschalabzug'
+        it: 'Guida fiscale di San Gallo 2025, p. 45: deduzione forfettaria'
+    source: 'sg-2025-guide-wegleitung p. 45, p. 46'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf#page=25'
+      label:
+        en: 'St. Gallen tax guide 2025, p. 25: debt interest'
+        fr: 'Guide fiscal de Saint-Gall 2025, p. 25 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
+        it: 'Guida fiscale di San Gallo 2025, p. 25: interessi passivi'
+    source: 'sg-2025-guide-wegleitung p. 25'
 
   - use: alimony
     learnMore:

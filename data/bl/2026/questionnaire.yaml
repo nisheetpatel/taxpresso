@@ -873,9 +873,9 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2026, S. 35: Krankheitskosten und Zuwendungen'
         it: 'Guida fiscale di Basilea Campagna 2026, p. 35: spese di malattia e donazioni'
 
-  # What Taxpresso can't prepare for Basel-Landschaft yet: property (400 to 470, 831 to 851),
-  # inheritances and gifts (954, 955), income from abroad, capital benefits (965 to 968). E-Tax BL is
-  # the canton's online return (bl-na-e-tax-bl).
+  # What Taxpresso can't prepare for Basel-Landschaft yet: property but the home below (400 to 470,
+  # 831 to 851), inheritances and gifts (954, 955), income from abroad, capital benefits (965 to 968).
+  # E-Tax BL is the canton's online return (bl-na-e-tax-bl).
   - use: special
     learnMore:
       url: 'https://www.baselland.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/steuererklaerung-natuerliche-personen-und-e-tax-bl/e-tax-bl-1'
@@ -892,13 +892,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaften)',
-            fr: 'Les immeubles (Liegenschaften)',
-            de: 'Liegenschaften',
-            it: 'Gli immobili (Liegenschaften)',
           }
       - value: inheritance_or_gift
         label:
@@ -962,6 +955,53 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
           }
+
+  # The home they own and live in (400, 415, 831 and 841; bl-2026-wegleitung p. 20 to 24 and 44): every
+  # value is on the letter the canton sends each year (packages/rules-bl, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=20'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 20: the rental value'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 20 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Mietwert selbst genutzter Liegenschaften'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 20: valore locativo'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=20'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 20: the rental value'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 20 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Mietwert selbst genutzter Liegenschaften'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 20: valore locativo'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=22'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 22: upkeep'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 22 : Entretien'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 22: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 22: manutenzione'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=20'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 20: the rental value'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 20 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 20: Mietwert selbst genutzter Liegenschaften'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 20: valore locativo'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=29'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 29: debt interest'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 29 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 29: interessi passivi'
 
 # The documents, with the page of the Basel-Landschaft guide for 2026 (bl-2026-wegleitung p. 8
 # lists the attachments).
@@ -1085,6 +1125,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
         it: 'Guida fiscale di Basilea Campagna 2026, p. 29: interessi passivi'
     source: 'bl-2026-wegleitung p. 29'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: the canton’s letter with its values (Liegenschaftswerte im Kanton Basel-Landschaft)'
+      fr: 'Votre logement : la lettre du canton avec ses valeurs (Liegenschaftswerte im Kanton Basel-Landschaft)'
+      de: 'Dein Zuhause: das Schreiben «Liegenschaftswerte im Kanton Basel-Landschaft»'
+      it: 'La tua abitazione: la lettera del Cantone con i suoi valori (Liegenschaftswerte im Kanton Basel-Landschaft)'
+    explain:
+      en: 'The canton sends owners this letter every year. It gives four figures: the rental value (Eigenmietwert) for the canton’s tax, the one for the federal tax, the value of the land (Bodenwert) and the value of the building (Gebäudewert).'
+      fr: 'Le canton envoie cette lettre aux propriétaires chaque année. Elle donne quatre montants : la valeur locative (Eigenmietwert) pour l’impôt cantonal, celle pour l’impôt fédéral, la valeur du terrain (Bodenwert) et celle du bâtiment (Gebäudewert).'
+      de: 'Der Kanton schickt dieses Schreiben jedes Jahr. Es zeigt vier Zahlen: den Eigenmietwert für die Staatssteuer, den für die Bundessteuer, den Bodenwert und den Gebäudewert.'
+      it: 'Il Cantone manda questa lettera ai proprietari ogni anno. Dà quattro importi: il valore locativo (Eigenmietwert) per l’imposta cantonale, quello per l’imposta federale, il valore del terreno (Bodenwert) e quello dell’edificio (Gebäudewert).'
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=44'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 44: the value for the wealth tax'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 44 : Valeur pour l’impôt sur la fortune'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 44: Steuerwert der Liegenschaften'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 44: valore per l’imposta sulla sostanza'
+    reason:
+      en: 'From the tax administration of Basel-Landschaft (Steuerverwaltung).'
+      fr: 'De l’administration fiscale de Bâle-Campagne (Steuerverwaltung).'
+      de: 'Von der Steuerverwaltung Basel-Landschaft.'
+      it: 'Dall’amministrazione fiscale di Basilea Campagna (Steuerverwaltung).'
+    source: 'bl-2026-wegleitung p. 20, p. 44'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=22'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 22: upkeep'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 22 : Entretien'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 22: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 22: manutenzione'
+    source: 'bl-2026-wegleitung p. 22, p. 23'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=22'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 22: upkeep'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 22 : Entretien'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 22: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 22: manutenzione'
+    source: 'bl-2026-wegleitung p. 22, p. 23'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=29'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 29: debt interest'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 29 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 29: interessi passivi'
+    source: 'bl-2026-wegleitung p. 29, p. 45'
 
   - use: alimony
     learnMore:

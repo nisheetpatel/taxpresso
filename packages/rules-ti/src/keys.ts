@@ -18,6 +18,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
 import { childRule, communalTax, professionalRule, tariffRule } from './law.js';
+import { TI_HOME_KEYS } from './home.js';
 import { tiParamsFor } from './params.js';
 
 /** The 2025 instructions, for both years: the 2026 instructions are not published yet. */
@@ -260,6 +261,7 @@ export function tiKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...tiTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...TI_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

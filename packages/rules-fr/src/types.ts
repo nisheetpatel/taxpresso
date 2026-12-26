@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { Church } from './communes.js';
 import type { FrTaxYear } from './params.js';
@@ -185,6 +187,8 @@ export interface FrEngineInput {
    * child's are declared by the parent (fr-2025-guide-instructions-generales p. 8).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 3.310 and 4.310. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -293,6 +297,10 @@ export interface FrTaxResult {
   incomplete: Text[];
   /** A tax the documents don't settle (the church's), left out: the total is at least this. */
   floor?: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

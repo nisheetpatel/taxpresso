@@ -61,13 +61,19 @@ const sourceOf = (l: Line) => ({
   rule: l.sources.join('; '),
 });
 
-/** One value, in its column. */
+/**
+ * Lines that can be below zero, and keep their sign: the home (190) when its upkeep is above its
+ * rental value, the totals it leads to, and the net wealth of someone who owes more than they have.
+ */
+const SIGNED = new Set(['190', '199', '301', '310', '330', '470']);
+
+/** One value, in its column: a deduction or a debt without its sign (the form prints it). */
 function one(code: string, person: Item['person'], line: Line, column: FormColumn): FormItem {
   return {
     code,
     person,
     column,
-    amount: Math.abs(line.amount),
+    amount: SIGNED.has(code) ? line.amount : Math.abs(line.amount),
     status: statusOf(line),
     source: sourceOf(line),
   };
@@ -103,6 +109,45 @@ const SECURITIES = new Set(['WV4', 'WV6']);
 /** The totals of form B, per person, as page 3 takes them. */
 const FORM_B_TOTAL = { p1: '238', p2: '239' } as const;
 
+/** The home on form L: part A as the form takes it, the upkeep chosen, and 75 % of its value. */
+function formL(r: LuTaxResult): FormItem[] {
+  const h = r.home;
+  const a = r.icc?.formularL;
+  const out: FormItem[] = [];
+  const { rental, upkeep, used } = h?.icc ?? {};
+  if (a && rental) {
+    const at = (code: string, amount: number): FormItem => ({
+      ...one(code, 'household', rental, 'icc'),
+      amount,
+    });
+    const text = (code: string, value: string): FormItem => ({
+      code,
+      person: 'household',
+      column: 'icc',
+      text: value,
+      status: statusOf(rental),
+      source: sourceOf(rental),
+    });
+    out.push(
+      text('L-schatzungsjahr', String(a.valued)),
+      at('L-schatzung', a.notice),
+      text('L-ansatz', `${(a.rate / 10).toFixed(1).replace('.', ',')} %`),
+      at('L-A1', a.current),
+      at('L-A10', a.cut),
+      at('L-A', rental.amount),
+    );
+    if (upkeep) out.push(one(used === 'actual' ? 'L-B2' : 'L-B1', 'household', upkeep, 'icc'));
+  }
+  if (h?.value) {
+    const letter = h.valueLetter;
+    if (letter !== undefined) {
+      out.push({ ...one('L-kataster', 'household', h.value, 'wealth'), amount: letter });
+    }
+    out.push(one('L-C', 'household', h.value, 'wealth'));
+  }
+  return out;
+}
+
 /** Every value Lucerne's engine gives for its return, as form items. */
 export function lucerneFormItems(r: LuTaxResult): FormItem[] {
   const icc = r.icc;
@@ -123,9 +168,14 @@ export function lucerneFormItems(r: LuTaxResult): FormItem[] {
   for (const i of wv) out.push(one(i.code, i.person, i, R));
   if (wv.length) out.push(sum('150', 'household', wv, R));
 
+  // Form L, the home its owners live in: 190 and 420 carry its totals.
+  out.push(...formL(r));
+
   // Page 2: the income lines and their total.
   const income = icc.items.filter((i) => INCOME.has(i.code) && !SECURITIES.has(i.code));
-  for (const i of income) out.push(one(i.code, i.person, i, R));
+  for (const i of income) {
+    out.push(one(i.code, i.person, i, R));
+  }
   out.push(one('199', 'household', icc.grossIncome, R));
 
   // Page 3: the deductions (form B's as its totals, above), the training of both persons (250),
@@ -190,6 +240,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'childcare.costs': '360',
   'medical.costs': '320',
   'donation.amount': '324',
+  'property.rental_value': 'L-schatzung',
+  'property.upkeep': 'L-B2',
+  'property.tax_value': 'L-kataster',
 };
 
 export function lucerneLineOf(key: string, person: string): string | undefined {

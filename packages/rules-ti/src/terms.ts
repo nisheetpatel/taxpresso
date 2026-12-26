@@ -26,6 +26,7 @@ export const TI_TERMS: CantonTerms = {
     childcare: 'Cura prestata da terzi a figli/ie di età inferiore ai 14 anni',
     medical: 'Spese per malattia e infortunio',
     donations: 'Liberalità a enti di pubblica utilità',
+    home_upkeep: 'spese di gestione e manutenzione',
   },
   // One return for both taxes: the federal tax is derived from it (ti-2025-guide-istruzioni-pf-pdf
   // p. 47).

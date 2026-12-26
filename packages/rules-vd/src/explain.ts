@@ -56,8 +56,8 @@ export const NOTE = {
     fr: `Couple marié avec un enfant en garde partagée avec un autre parent${NB}: les documents dont dispose Taxpresso ne disent pas comment l’enfant compte pour le couple. L’impôt n’est pas calculé.`,
   },
   rent: {
-    en: 'Say the yearly net rent of your home, without charges (loyer annuel net), or zero if you pay none: it decides the housing deduction (déduction sociale pour le logement, code 660). Owners are not supported yet.',
-    fr: `Indiquez le loyer annuel net de votre logement, sans les charges, ou zéro si vous n’en payez pas${NB}: il décide la déduction sociale pour le logement (code 660). Les propriétaires ne sont pas encore pris en charge.`,
+    en: 'Say the yearly net rent of your home, without charges (loyer annuel net), or zero if you pay none: it decides the housing deduction (déduction sociale pour le logement, code 660). For a home you own, its rental value takes the rent’s place.',
+    fr: `Indiquez le loyer annuel net de votre logement, sans les charges, ou zéro si vous n’en payez pas${NB}: il décide la déduction sociale pour le logement (code 660). Pour un logement dont vous êtes propriétaire, sa valeur locative remplace le loyer.`,
   },
   communePart: {
     en: 'Your commune has fractions (fractions de commune) that levy their own tax on top of the commune’s. Say which fraction you live in, or that you live in the rest of the commune.',

@@ -15,8 +15,8 @@
 // securities list, 950 to 973) is not mapped: Taxpresso fills none of its amounts. Not mapped
 // either: the securities list itself (Wertschriften- und Guthabenverzeichnis, its totals 300 and 800
 // are) and the forms that feed lines (Berufsauslagen for 500 to 535, Krankheitskosten for 720): the
-// line gets the amount they carry. What Taxpresso doesn't prepare (self-employment, property,
-// capital payments, inheritances, support and care deductions) is listed, marked unsupported.
+// line gets the amount they carry. What Taxpresso doesn't prepare (self-employment, property
+// but the home its owners live in, capital payments, inheritances, support and care deductions) is listed, marked unsupported.
 import type {
   FormColumn,
   FormMap,
@@ -274,8 +274,9 @@ function page2(y: number): FormRubric<BlPageId>[] {
     property(
       '400',
       'Eigenmietwert, in BL, selbst genutzt',
-      'Rental value of your own home in Basel-Landschaft',
-      'Valeur locative de votre logement à Bâle-Campagne',
+      'Rental value of your own home in Basel-Landschaft, one for each tax',
+      'Valeur locative de votre logement à Bâle-Campagne, une par impôt',
+      { supported: true, guide: 20 },
     ),
     property(
       '405',
@@ -292,8 +293,9 @@ function page2(y: number): FormRubric<BlPageId>[] {
     property(
       '415',
       'abzüglich Liegenschaftsunterhalt, in BL',
-      'Less property upkeep in Basel-Landschaft',
-      'Moins l’entretien d’immeubles à Bâle-Campagne',
+      'Less property upkeep in Basel-Landschaft, the flat rate or the actual costs',
+      'Moins l’entretien d’immeubles à Bâle-Campagne, au forfait ou au coût réel',
+      { supported: true, guide: 22 },
     ),
     property(
       '420',
@@ -441,7 +443,6 @@ function page3(y: number): FormRubric<BlPageId>[] {
       'Private Schuldzinsen: Hypothekarzinsen',
       'Mortgage interest',
       'Intérêts hypothécaires',
-      OUT,
     ),
     interest(
       '555',
@@ -680,12 +681,14 @@ function page4(y: number): FormRubric<BlPageId>[] {
       'Liegenschaften in BL: Bodenwert',
       'Property in Basel-Landschaft: land value',
       'Immeubles à Bâle-Campagne : valeur du terrain',
+      { supported: true },
     ),
     property(
       '841',
       'Liegenschaften in BL: Gebäudewert',
       'Property in Basel-Landschaft: building value',
       'Immeubles à Bâle-Campagne : valeur du bâtiment',
+      { supported: true },
     ),
     property(
       '851',
@@ -711,7 +714,7 @@ function page4(y: number): FormRubric<BlPageId>[] {
       'Total assets',
       'Total des éléments de fortune',
     ),
-    debts('890', 'Private Schulden: Hypothek(en)', 'Mortgages', 'Hypothèques', OUT),
+    debts('890', 'Private Schulden: Hypothek(en)', 'Mortgages', 'Hypothèques'),
     debts(
       '891',
       'Private Schulden: übrige Schulden',

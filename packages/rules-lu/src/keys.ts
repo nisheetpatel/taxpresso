@@ -18,6 +18,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
+import { LU_HOME_KEYS } from './home.js';
 import { luParamsFor, type LuTaxYear } from './params.js';
 
 /** The guide of the year: the 2026 guide has the 2025 guide's pages. */
@@ -180,6 +181,21 @@ function luOwn(taxYear: number): KeyRegistry {
       official: 'Fremdbetreuungskosten (360, Formular U/F)',
       source: `${law(y)} § 42 Abs. 1 lit. b (p. 24); ${stv(y)} § 14b (p. 6); ${guide(y)} p. 34 (360)`,
     },
+    // The home they own (Formular L, ./home.ts): the year its Mietwert is of.
+    'lu.home_valued': {
+      type: 'integer',
+      min: 1900,
+      max: 2026,
+      perPerson: false,
+      label: {
+        en: 'Year of the last full valuation of your home',
+        fr: 'Année de la dernière estimation complète de votre logement',
+        de: 'Jahr der letzten vollständigen Schatzung deines Zuhauses',
+        it: 'Anno dell’ultima stima completa della tua abitazione',
+      },
+      official: 'Schatzungsjahr, Wertbasis (letzte NS)',
+      source: 'lu-2026-guide-wegleitung p. 18 and 56',
+    },
   };
 }
 
@@ -209,6 +225,7 @@ export function luKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...luTerms(y, KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...LU_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

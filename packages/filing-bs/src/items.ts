@@ -52,13 +52,18 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
+/** Totals a home can take below zero ("Minuszeichen wenn negativ" on the form). */
+const SIGNED = new Set(['479', 'L-479', '499', '700', '709', '739', '889']);
+
+const shown = (c: Cell) => (SIGNED.has(c.code) ? c.amount : Math.abs(c.amount));
+
 /** One value: in the given column, or in the line's only (or both income) columns. */
 function one(c: Cell, column?: FormColumn): FormItem {
   return {
     code: c.code,
     person: c.person,
     ...(column ? { column } : {}),
-    amount: Math.abs(c.amount),
+    amount: shown(c),
     status: statusOf(c.line),
     source: sourceOf(c.line),
   };
@@ -69,7 +74,7 @@ function one(c: Cell, column?: FormColumn): FormItem {
  * line only one tax has (500 and 765, Kanton; 516 and 632, Bund) stays in its column.
  */
 function columns(icc: Cell | undefined, ifd: Cell | undefined): FormItem[] {
-  if (icc && ifd && Math.abs(icc.amount) === Math.abs(ifd.amount)) {
+  if (icc && ifd && shown(icc) === shown(ifd)) {
     const both = one(icc);
     return [
       { ...both, status: statusOf(icc.line) === statusOf(ifd.line) ? both.status : 'estimate' },
@@ -150,6 +155,18 @@ export function baselFormItems(r: BsTaxResult): FormItem[] {
   const securities = icc.wealth.items.find((i) => i.code === '800');
   for (const c of partCells(securities ? [securities] : [])) out.push(one(c, 'wealth'));
 
+  // Form L: the home its owners live in, each tax in its column; 479 and 821 carry its totals.
+  if (r.home) {
+    const { value, icc: canton, ifd: federal } = r.home;
+    if (value) out.push(one(total('L-821', value)!, 'wealth'));
+    const upkeep = canton.used === 'actual' ? 'L-460' : 'L-450';
+    out.push(
+      ...columns(total('L-440', canton.rental), total('L-440', federal.rental)),
+      ...columns(total(upkeep, canton.upkeep), total(upkeep, federal.upkeep)),
+      ...columns(at(icc.items, '479', 'L-479'), at(fed, '479', 'L-479')),
+    );
+  }
+
   // Form B, each person: the lines of each column, and the total carried to 519/539.
   const professional = (items: readonly Item[]) =>
     items.filter((i) => i.code === '519' || i.code === '539');
@@ -200,8 +217,9 @@ export function baselFormItems(r: BsTaxResult): FormItem[] {
   // Form F: the childcare deducted (670), each child at most the limit of each tax.
   out.push(...columns(at(icc.items, '670', 'F-670'), at(fed, '670', 'F-670')));
 
-  // Page 2: the income lines, one column (369 in both, the same).
-  for (const c of cells(incomeLines)) out.push(one(c));
+  // Page 2: the income lines, one column (369 in both, the same; 479 each tax its own).
+  for (const c of cells(incomeLines.filter((i) => i.code !== '479'))) out.push(one(c));
+  out.push(...columns(at(icc.items, '479', '479'), at(fed, '479', '479')));
   const s299 = incomeLines.filter((i) => i.code !== '369' && i.code !== '479');
   if (s299.length) {
     const amount = s299.reduce((s, i) => s + i.amount, 0);
@@ -255,6 +273,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'replacement.amount': ['260', '265'],
   'debt.interest': '550',
   'debt.balance': '870',
+  'property.tax_value': 'L-821',
+  'property.rental_value': 'L-440',
+  'property.upkeep': 'L-460',
   'childcare.costs': '670',
   'medical.costs': '725',
   'donation.amount': '732',

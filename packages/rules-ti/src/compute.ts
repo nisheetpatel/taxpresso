@@ -20,9 +20,12 @@ import {
   yearShare,
   type PartYear,
   wealthDay,
+  homeLimits,
+  ownHome,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, subtotals, TiInputError, TiUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { TI_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
   childRule,
@@ -768,6 +771,20 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
   }
   householdGiven('6.3', [hh.otherIncome], 1);
 
+  // The home its owners live in (./home.ts): 5.1 its rental value, 5.5 its upkeep, 30 its value. One
+  // column serves both taxes, so the federal tax takes the same lines (./ifd.ts).
+  const home = input.home ? ownHome(TI_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    const { rental, upkeep } = home.icc;
+    const on = (code: '5.1' | '5.5', l: Line) =>
+      item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how);
+    if (rental) items.push(on('5.1', rental));
+    if (upkeep) items.push(on('5.5', upkeep));
+    notes.limits.push(...homeLimits(home, 'icc', '5.5'));
+  }
+  /** What the interest limit counts: the gross income from wealth, the rental value included. */
+  const grossWealthIncome = wealthIncome + (home?.gross.icc ?? 0);
+
   // Insurance premiums and savings interest (12): what was paid, at most the cap.
   const premiums = [
     hh.healthPremiums,
@@ -814,10 +831,10 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
 
   // Private debt interest (13.2): up to the gross income from wealth plus a fixed amount.
   if (hh.debtInterest) {
-    const tr = new Trace().with(incomeTr);
+    const tr = new Trace().with(incomeTr).from(home?.icc.rental);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const d = debtInterestDeduction(paid, wealthIncome, extra);
+    const d = debtInterestDeduction(paid, grossWealthIncome, extra);
     notes.limit(
       'debt_interest',
       A.debtInterestExtra,
@@ -835,8 +852,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
           tr,
           -d.deduction,
           t(
-            `Paid ${chf(paid)}, at most the gross income from wealth ${chf(wealthIncome)} plus ${chf(extra)} (${chf(d.cap)}): ${chf(d.deduction)}.`,
-            `Payé ${chf(paid)}, au plus le rendement brut de la fortune ${chf(wealthIncome)} plus ${chf(extra)} (${chf(d.cap)})${NB}: ${chf(d.deduction)}.`,
+            `Paid ${chf(paid)}, at most the gross income from wealth ${chf(grossWealthIncome)} plus ${chf(extra)} (${chf(d.cap)}): ${chf(d.deduction)}.`,
+            `Payé ${chf(paid)}, au plus le rendement brut de la fortune ${chf(grossWealthIncome)} plus ${chf(extra)} (${chf(d.cap)})${NB}: ${chf(d.deduction)}.`,
           ),
         ),
       );
@@ -1140,6 +1157,11 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
   asset('29.3', [hh.lifeInsuranceValue], 1);
   asset('29.4', [hh.vehicles], 1);
   asset('29.5', [hh.otherAssets], 1);
+  if (home?.value) {
+    const { value } = home;
+    const tr = new Trace().from(value).src(...value.sources);
+    wealthItems.push(wealthItem('30', tr, value.amount, value.how));
+  }
   asset('33.1', [hh.debts], -1);
   if (couple) {
     const tr = new Trace();
@@ -1196,10 +1218,9 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
   if (notes.unsupported.length) return unsupportedResult(base);
 
   // In the form's order, the taxpayer before the spouse (the sort is stable).
-  const order = Object.keys(RUBRICS);
-  items.sort((x, z) => order.indexOf(x.code) - order.indexOf(z.code));
-  const wealthOrder = Object.keys(WEALTH_RUBRICS);
-  wealthItems.sort((x, z) => wealthOrder.indexOf(x.code) - wealthOrder.indexOf(z.code));
+  const byLine = (x: Item, z: Item) => Number(x.code) - Number(z.code);
+  items.sort(byLine);
+  wealthItems.sort(byLine);
   try {
     const icc = assess({
       taxYear: y,
@@ -1250,7 +1271,7 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         inFull: icc.items.filter((i) => IN_FULL.has(i.code)),
         children: federalChildren,
         childSources,
-        wealthIncome,
+        wealthIncome: grossWealthIncome,
       },
       people.map((p) => ({
         input: p,
@@ -1272,7 +1293,10 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
       notCounted: notes.notCounted,
       unsupported: [...federal.notes.unsupported],
       unverifiedRules: [...unverified, ...notes.unverified, ...federal.notes.unverified],
-      limits: bothTaxes(notes.limits, federal.notes.limits),
+      limits: bothTaxes(notes.limits, [
+        ...federal.notes.limits,
+        ...(home && ifd ? homeLimits(home, 'ifd', '5.5') : []),
+      ]),
     };
   } catch (e) {
     if (!(e instanceof TiUnsupported)) throw e;

@@ -9,13 +9,16 @@ import {
   answered,
   chf,
   donationDeduction,
+  homeLimits,
   ifdParamsOf,
   medicalDeduction,
   mealsDeduction,
+  ownHome,
   pillar3a as federalPillar3a,
   roundFranc,
   Trace,
   type Amount,
+  type HomeFigures,
   type LimitApplied,
   type PartYearRun,
   wealthDay,
@@ -23,6 +26,7 @@ import {
 import { assess, communeOf, communeRef, SgInputError, subtotals } from './assess.js';
 import { areaByName, churchRate, type Confession, type SgCommune } from './communes.js';
 import { churchAreaNote, ESTIMATE_TEXT, NOTE } from './explain.js';
+import { SG_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
   buyInRule,
@@ -794,12 +798,21 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
   householdGiven('156', [hh.childSupportReceived], 1);
   householdGiven('162', [hh.otherIncome], 1);
 
-  // Private debt interest (11): up to the income from wealth plus a fixed amount.
+  // The home its owners live in (./home.ts, Formular 7): 712 its rental value, 716 its upkeep, 710
+  // its value.
+  const home = input.home ? ownHome(SG_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '716'));
+  }
+
+  // Private debt interest (11): up to the income from wealth (4 and 5) plus a fixed amount.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, '500', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -1161,6 +1174,10 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
   asset('304', [hh.lifeInsuranceValue], 1);
   asset('306', [hh.vehicles], 1);
   asset('310', [hh.otherAssets], 1);
+  if (home?.value) {
+    const tr = new Trace().from(home.value).src(...home.value.sources);
+    wealthItems.push(wealthItem('710', tr, home.value.amount, home.value.how));
+  }
   asset('504', [hh.debts], -1);
   {
     const tr = new Trace().src(familySituation(y).source);
@@ -1250,16 +1267,23 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
       PERSON_CODES.allowances[id],
       PERSON_CODES.unemployment[id],
     ]);
+  const homeFederal = home ? homeItems(home, 'ifd') : [];
   const federal = federalReturn(
     {
       input,
       ...(run ? { run } : {}),
       couple,
-      incomeItems: items.filter((i) => INCOME.has(i.code)),
-      inFull: items.filter((i) => IN_FULL.has(i.code)),
+      incomeItems: [
+        ...items.filter((i) => INCOME.has(i.code) && i.code !== '712'),
+        ...homeFederal.filter((i) => i.code === '712'),
+      ],
+      inFull: [
+        ...items.filter((i) => IN_FULL.has(i.code)),
+        ...homeFederal.filter((i) => i.code === '716'),
+      ],
       children: federalChildren,
       childSources,
-      wealthIncome: movableIncome,
+      wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
     },
     people.map((p) => ({
       input: p,
@@ -1276,8 +1300,19 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
     ifd,
     total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
     unverifiedRules: [NOTE.rounding, ...notes.unverified, ...federal.notes.unverified],
-    limits: bothTaxes(notes.limits, federal.notes.limits),
+    limits: bothTaxes(notes.limits, [
+      ...federal.notes.limits,
+      ...(home && ifd ? homeLimits(home, 'ifd', '716') : []),
+    ]),
   };
+}
+
+/** The home's income and upkeep in one tax, on their lines (712, 716). */
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const { rental, upkeep } = home[tax];
+  const on = (code: '712' | '716', l: Line | undefined) =>
+    l ? [item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how)] : [];
+  return [...on('712', rental), ...on('716', upkeep)];
 }
 
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */

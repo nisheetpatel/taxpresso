@@ -75,7 +75,8 @@ describe('Basel-Landschaft questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the return’s order', () => {
     const file = blQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
     expect(ids).toEqual([
       'canton',
       'civil_status',

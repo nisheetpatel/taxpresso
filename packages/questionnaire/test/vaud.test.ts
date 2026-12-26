@@ -71,8 +71,8 @@ const SINGLE_IN_LAUSANNE = {
   contents_high: false,
   savings_interest: '12.50',
   payments: [],
-  rent: "18'000",
   special: [],
+  rent: "18'000",
 };
 
 describe('Vaud questionnaire 2026', () => {
@@ -83,7 +83,10 @@ describe('Vaud questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the Vaud return’s order', () => {
     const file = vdQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !id.startsWith('swiss_property') && !id.startsWith('home_'));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -118,8 +121,9 @@ describe('Vaud questionnaire 2026', () => {
       'contents_value',
       'savings_interest',
       'payments',
-      'rent',
       'special',
+      // After the home: an owner has none.
+      'rent',
     ]);
     const shared = sharedQuestionnaire2026();
     const sharedIds = new Set(shared.questions.map((q) => q.id));
@@ -136,7 +140,10 @@ describe('Vaud questionnaire 2026', () => {
       'rent',
     ]);
     // Every document every canton asks for, in the shared order.
-    expect(file.requirements.map((r) => r.id)).toEqual(shared.requirements.map((r) => r.id));
+    // The home its owners live in is ./home.test.ts's.
+    expect(file.requirements.map((r) => r.id).filter((id) => !/^property_/.test(id))).toEqual(
+      shared.requirements.map((r) => r.id),
+    );
     // Vaud's way to work has no "over 2 hours" choice: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
     expect(options('commute').map((o) => o.value)).not.toContain('public_transport_long');
@@ -210,7 +217,7 @@ describe('Vaud questionnaire 2026', () => {
     // Every document cites the Vaud guide, by the page of the PDF.
     for (const r of file.requirements) {
       expect(r.source, r.id).toMatch(
-        /^vd-2025-guide p\. \d+(, p\. \d+)*(; vd-2025-form-21010 .+)?$/,
+        /^vd-2025-guide(-propriete-immobiliere)? p\. \d+((, p\.| to| and) \d+)*(; vd-2025-.+)?$/,
       );
     }
     // Informal German: no "Sie" addressed to the user in Taxpresso's text.

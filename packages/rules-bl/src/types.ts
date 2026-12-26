@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { BlTaxYear } from './params.js';
 
@@ -196,6 +198,8 @@ export interface BlEngineInput {
    * are taxed with the parents (StG § 9 Abs. 1).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 400 its rental value, 415 its upkeep, 831 and 841 its value. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -292,6 +296,10 @@ export interface BlTaxResult {
   incomplete: Text[];
   /** A tax the documents don't settle (the church's), left out: the total is at least this. */
   floor?: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

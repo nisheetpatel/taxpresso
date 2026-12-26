@@ -9,7 +9,8 @@
 // Pension alimentaire, E Prestations en capital) and the six annexes (01 État des titres, 02 État des
 // dettes, 03 Revenu d'activité et frais d'acquisition, 04 État des immeubles, 05 Revenus d'activité
 // indépendante, 06 activité agricole). The annexes whose totals carry to the return (01 to 3.210, 02
-// to 4.210) come first, as FriTax and the guide fill them before the codes they carry.
+// to 4.210) come first, as FriTax and the guide fill them before the codes they carry; so does annexe
+// 04 (to 3.310), for the home its owners live in.
 //
 // Source (docs/sources/fr/manifest.json): the 2025 guide only. The return itself is not in the
 // sources library (docs/sources/fr/NOTES.md, Gaps: no PDF of the 2025 return, nor of annexes 01 to
@@ -34,6 +35,7 @@ import type { Text } from '@taxpresso/rules-ch';
 export const FR_PAGE_IDS = [
   'A01',
   'A02',
+  'A04',
   'V',
   'VI',
   'VII',
@@ -41,7 +43,6 @@ export const FR_PAGE_IDS = [
   'IX',
   'DP',
   'A03',
-  'A04',
   'A05',
   'A06',
 ] as const;
@@ -112,11 +113,12 @@ function on(page: FrPageId, section: string, defaults: Options) {
   };
 }
 
-// ---- Annexe 01: État des titres; annexe 02: État des dettes ---------------------------------------
+// ---- Annexe 01: État des titres; annexe 02: État des dettes; annexe 04: État des immeubles ---------------------------------------
 
 function annexes(): FormRubric<FrPageId>[] {
   const titres = on('A01', 'totaux', { nature: 'income', ...TOTAL, page: '15' });
   const dettes = on('A02', 'totaux', { ...TOTAL, page: '26 and 27' });
+  const immeubles = on('A04', 'immeuble', { nature: 'income', page: '19' });
   return [
     titres(
       'A01-R',
@@ -145,6 +147,20 @@ function annexes(): FormRubric<FrPageId>[] {
       'Private debts on 31 December, total (to code 4.210)',
       'Dettes privées au 31 décembre, total (au code 4.210)',
       { code: '02', nature: 'wealth', columns: WEALTH },
+    ),
+    immeubles(
+      'A04-R',
+      'Valeur locative du logement (report au code 3.310)',
+      'Rental value of the home you live in, from your last avis de taxation (to code 3.310)',
+      'Valeur locative du logement que vous habitez, de votre dernier avis de taxation (au code 3.310)',
+      { code: '04' },
+    ),
+    immeubles(
+      'A04-F',
+      'Valeur fiscale de l’immeuble (report au code 3.310)',
+      'The home’s value for the wealth tax, from your last avis de taxation (to code 3.310)',
+      'Valeur du logement pour l’impôt sur la fortune, de votre dernier avis de taxation (au code 3.310)',
+      { code: '04', nature: 'wealth', columns: WEALTH },
     ),
   ];
 }
@@ -324,7 +340,13 @@ function otherIncome(): FormRubric<FrPageId>[] {
       'Titres privés non cotés (taux réduit de l’impôt sur la fortune)',
       { ...OUT, page: '15' },
     ),
-    property('3.310', 'Immeubles privés', 'Private property', 'Immeubles privés', { page: '19' }),
+    property(
+      '3.310',
+      'Immeubles privés',
+      'Your home: its rental value and its value, from annex 04',
+      'Votre logement : valeur locative et valeur fiscale, de l’annexe 04',
+      { ...REPORT, supported: true, columns: BOTH, page: '19' },
+    ),
     property('3.320', 'Immeubles commerciaux', 'Business property', 'Immeubles commerciaux', {
       page: '20',
     }),
@@ -443,8 +465,9 @@ function deductions(): FormRubric<FrPageId>[] {
     property(
       '4.310',
       'Frais d’entretien d’immeubles privés',
-      'Upkeep of private property',
-      'Entretien d’immeubles privés',
+      'Upkeep of your home, the flat rate or the actual costs (then with the list, formulaire de répartition)',
+      'Entretien de votre logement, au forfait ou au coût réel (alors avec le formulaire de répartition)',
+      { supported: true },
     ),
     property(
       '4.311',
@@ -624,7 +647,7 @@ function net(): FormRubric<FrPageId>[] {
 
 function lastPage(): FormRubric<FrPageId>[] {
   const dp = on('DP', 'rubriques', { nature: 'info', ...OUT });
-  const unsupported = (page: 'A03' | 'A04' | 'A05' | 'A06', where: string) =>
+  const unsupported = (page: 'A03' | 'A05' | 'A06', where: string) =>
     on(page, 'annexe', { nature: 'info', ...OUT, page: where });
   return [
     dp('DP-A', '- A - Assurances', 'Insurance details (code 4.120)', 'Assurances (code 4.120)', {
@@ -666,9 +689,6 @@ function lastPage(): FormRubric<FrPageId>[] {
       'Le détail de l’activité salariée et de ses frais (transport, repas, jours de télétravail) : FriTax en tire les codes 2.110 à 2.140',
       { code: '03' },
     ),
-    unsupported('A04', '19')('A04', 'Annexe 04 «Etat des immeubles»', 'Property', 'Immeubles', {
-      code: '04',
-    }),
     unsupported('A05', '9 and 23')(
       'A05',
       'Annexe 05 «Revenus d’activité indépendante»',
@@ -731,6 +751,16 @@ function pages(y: number): FormPage<FrPageId>[] {
       ),
       26,
       [section('totaux', 'Totaux', 'Totals', 'Totaux')],
+    ),
+    page(
+      'A04',
+      `Annexe 04 «Etat des immeubles» ${y}`,
+      g(
+        'The home you own and live in (to code 3.310)',
+        'Le logement dont vous êtes propriétaire et que vous habitez (au code 3.310)',
+      ),
+      19,
+      [section('immeuble', 'Immeuble', 'The home', 'Le logement')],
     ),
     page(
       'V',
@@ -853,14 +883,6 @@ function pages(y: number): FormPage<FrPageId>[] {
       g('Salaried work and its costs, in detail', 'Activité salariée et frais, en détail'),
       9,
       [section('annexe', 'Annexe 03', 'Annex 03', 'Annexe 03')],
-      false,
-    ),
-    page(
-      'A04',
-      `Annexe 04 «Etat des immeubles» ${y}`,
-      g('Property', 'Immeubles'),
-      19,
-      [section('annexe', 'Annexe 04', 'Annex 04', 'Annexe 04')],
       false,
     ),
     page(

@@ -18,6 +18,10 @@ import {
   type PartYearRun,
   yearShare,
   wealthDay,
+  homeLimits,
+  homeNet,
+  ownHome,
+  type HomeFigures,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -30,6 +34,7 @@ import {
 } from './assess.js';
 import { foldName } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { ZG_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
   childcareRule,
@@ -827,12 +832,21 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
   householdGiven('171', [hh.childSupportReceived], 1);
   householdGiven('173', [hh.otherIncome], 1);
 
-  // Private debt interest (205): up to the income from wealth plus a fixed amount.
+  // The home its owners live in (./home.ts, form LV): 181 its rental value less its upkeep.
+  const home = input.home ? ownHome(ZG_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '181'));
+  }
+
+  // Private debt interest (205): up to the gross income from wealth, the rental value included, plus
+  // a fixed amount.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, '205', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -1102,6 +1116,11 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
   asset('603', [hh.lifeInsuranceValue], 1);
   asset('604', [hh.vehicles], 1);
   asset('606', [hh.otherAssets], 1);
+  if (home?.value) {
+    const { value } = home;
+    const tr = new Trace().from(value).src(...value.sources);
+    wealthItems.push(wealthItem('610', tr, value.amount, value.how));
+  }
   asset('640', [hh.debts], -1);
   const net660 = wealthTotals(wealthItems).net;
   {
@@ -1248,9 +1267,11 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
     }
   }
 
-  // Renters (407): a share of the net rent, at most a yearly amount.
-  if (!input.rent) notes.add(notes.notCounted, NOTE.rentNotGiven);
-  else {
+  // Renters (407): a share of the net rent, at most a yearly amount. Who lives in their own home all
+  // year pays none.
+  if (!input.rent) {
+    if (!home) notes.add(notes.notCounted, NOTE.rentNotGiven);
+  } else {
     const tr = new Trace().src(rentRule(y).source);
     const rent = total(tr, [input.rent]);
     const r = tr.p(A.rent);
@@ -1332,11 +1353,14 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
       input,
       ...(run ? { run } : {}),
       couple,
-      incomeItems: items.filter((i) => INCOME.has(i.code)),
+      incomeItems: [
+        ...items.filter((i) => INCOME.has(i.code) && i.code !== '181'),
+        ...(home ? homeItems(home, 'ifd') : []),
+      ],
       inFull: items.filter((i) => IN_FULL.has(i.code)),
       children: federalChildren,
       childSources,
-      wealthIncome: movableIncome,
+      wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
     },
     people.map((p) => ({
       input: p,
@@ -1353,8 +1377,17 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
     ifd,
     total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
     unverifiedRules: [NOTE.rounding, ...notes.unverified, ...federal.notes.unverified],
-    limits: bothTaxes(notes.limits, federal.notes.limits),
+    limits: bothTaxes(notes.limits, [
+      ...federal.notes.limits,
+      ...(home && ifd ? homeLimits(home, 'ifd', '181') : []),
+    ]),
   };
+}
+
+/** The home's net income in one tax, on its line (181). */
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const net = homeNet(home[tax]);
+  return net ? [item('181', 'household', net.trace, net.amount, net.how)] : [];
 }
 
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */

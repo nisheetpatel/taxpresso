@@ -6,12 +6,11 @@ import type { ContentLang as Lang } from './lang.js';
 import {
   ASSESSMENT_ITEMS_2026,
   assessmentText,
-  documentFields,
   formatDay,
   OBJECTION_2026,
   type DocumentKey2026,
 } from '@taxpresso/rules-ge';
-import { ENUM_LABELS, formValue } from './extraction.js';
+import { ENUM_LABELS, fieldsOf, formValue } from './extraction.js';
 import { KIND_LABELS } from './kinds.js';
 import { isPriorOrProfile } from './prior.js';
 import type { Workspace } from './workspace.js';
@@ -112,7 +111,7 @@ export function documentCards(ws: Workspace, lang: Lang) {
     .activeDocuments()
     .filter((doc) => doc.kind !== 'prior_declaration' && doc.kind !== 'official_declaration')
     .map((doc) => {
-      const order: readonly string[] = documentFields(doc.kind);
+      const order: readonly string[] = fieldsOf(doc.kind, ws.keys);
       const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
       // An e-tax statement also gives every security and the accounts' details: its card keeps
       // to what is typed into the form (its totals, and each account's and loan's amounts); the

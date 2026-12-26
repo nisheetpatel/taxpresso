@@ -31,12 +31,17 @@ import {
   twoEarner,
 } from './rules.js';
 import {
+  homeLimits,
+  homeNet,
   ifdParamsOf,
+  ownHome,
+  type HomeFigures,
   type FederalConcept,
   type LimitApplied,
   type PartYearRun,
   wealthDay,
 } from '@taxpresso/rules-ch';
+import { LIEGENSCHAFTEN, ZH_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import type {
   Amount,
@@ -449,6 +454,27 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
   };
 }
 
+/**
+ * The home's net rental value in one tax (188, Nettoertrag aus Liegenschaften), with the lines of
+ * the property list it is made of.
+ */
+function homeItem(home: HomeFigures, tax: 'icc' | 'ifd'): Item | undefined {
+  const h = home[tax];
+  const net = homeNet(h);
+  if (!net || !h.rental) return undefined;
+  const L = LIEGENSCHAFTEN;
+  return {
+    ...item('188', 'household', net.trace, net.amount, net.how),
+    parts: [
+      { code: L.rental, amount: h.rental.amount },
+      { code: L.total, amount: h.rental.amount },
+      { code: h.used === 'actual' ? L.actual : L.flat, amount: -(h.upkeep?.amount ?? 0) },
+      { code: L.net, amount: net.amount },
+      { code: L.netTotal, amount: net.amount },
+    ],
+  };
+}
+
 interface CountedChild {
   weight: 1 | 0.5;
   livesWithYou: boolean;
@@ -562,14 +588,23 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     );
     return value;
   };
+  // The home its owners live in (Liegenschaftenverzeichnis): 188 its net rental value, 421 its value.
+  const home = input.home ? ownHome(ZH_HOME, input.home, input.taxYear, input.commune) : undefined;
+  const homeIncome = home && homeItem(home, 'icc');
+  if (home && homeIncome) {
+    items.push(homeIncome);
+    notes.limits.push(...homeLimits(home, 'icc', '188'));
+  }
   householdGiven('161', hh.childSupportReceived, 1);
   householdGiven('163', hh.otherIncome, 1);
 
-  // Private debt interest, up to the income from wealth plus CHF 50,000.
+  // Private debt interest, up to the gross income from wealth (accounts, securities, the home's
+  // rental value) plus CHF 50,000.
   if (hh.debtInterest) {
     const tr = new Trace();
     const paid = total(tr, [hh.debtInterest]);
-    const cap = movableIncome + tr.p(A.debtInterestExtra);
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + tr.p(A.debtInterestExtra);
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, 'cap', '250', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -874,6 +909,16 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
   asset('406', hh.lifeInsuranceValue, 1);
   asset('412', hh.vehicles, 1);
   asset('416', hh.otherAssets, 1);
+  if (home?.value) {
+    const tr = new Trace().from(home.value).src(...home.value.sources);
+    wealthItems.push({
+      ...item('421', 'household', tr, home.value.amount, home.value.how),
+      parts: [
+        { code: LIEGENSCHAFTEN.value, amount: home.value.amount },
+        { code: LIEGENSCHAFTEN.valueTotal, amount: home.value.amount },
+      ],
+    });
+  }
   asset('470', hh.debts, -1);
 
   const cantonalLines: Line[] = [...items, ...wealthItems];
@@ -943,11 +988,15 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
         : support === 'none' && input.ifdParentalScale !== undefined
           ? [`${CIRCULAR30} p. 19, 24 and 32 (ch. 10.2, 13.4.2, 14.4)`]
           : [];
+  // One figure for both taxes on the form; the federal upkeep may differ (./home.ts).
+  const homeFederal = home && homeItem(home, 'ifd');
   const federal = federalReturn(
     {
       input,
       couple,
-      incomeItems: items.filter((i) => INCOME.has(i.code)),
+      incomeItems: items
+        .filter((i) => INCOME.has(i.code))
+        .map((i) => (i.code === '188' && homeFederal ? homeFederal : i)),
       inFull: items.filter((i) => IN_FULL.has(i.code)),
       children: counted.map((ch): FederalChild => ({
         weight: ch.weight,
@@ -956,7 +1005,7 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
         ...(ch.childcare ? { childcare: ch.childcare } : {}),
       })),
       childSources,
-      wealthIncome: movableIncome,
+      wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
     },
     people.map((p) => ({
       input: p,
@@ -995,7 +1044,10 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     ifd,
     total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
     unverifiedRules: [...unverified, ...federal.notes.unverified],
-    limits: bothTaxes(notes.limits, federal.notes.limits),
+    limits: bothTaxes(notes.limits, [
+      ...federal.notes.limits,
+      ...(home && ifd ? homeLimits(home, 'ifd', '188') : []),
+    ]),
   };
 }
 

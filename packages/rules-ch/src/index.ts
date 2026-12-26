@@ -256,6 +256,40 @@ export {
   SWISS_PROPERTY_RULES,
   type FederalUpkeep,
 } from './property/swiss.js';
+// The home its owners live in, for every canton but Geneva: the engine each canton's law goes
+// through, its reading of the ledger, and its keys.
+export {
+  HOME_NOTE,
+  HOME_REFUSED,
+  homeLimits,
+  homeLines,
+  federalFlatOpen,
+  homeNet,
+  perMilleTax,
+  homeRefusals,
+  homeReturn,
+  olderThan,
+  ownHome,
+  type FlatUpkeep,
+  type HomeFigures,
+  type HomeLimit,
+  type OwnHomeLaw,
+} from './property/home.js';
+export {
+  HOME_AT_SOURCE,
+  HOME_MISSING,
+  HOME_OUTSIDE,
+  homeFromFacts,
+  type HomeReading,
+} from './property/home-ledger.js';
+export {
+  HOME_FIELDS_2026,
+  homeFields,
+  homeKeys,
+  KEYS_HOME_2026,
+  type HomeKey,
+  type HomeTerms,
+} from './keys/home.js';
 // The ESTV record format of the source-tax tariff files (every canton publishes its tariffs in it).
 export {
   compactTariff,

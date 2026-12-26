@@ -52,13 +52,18 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
+/** The totals a home can take below zero: its upkeep above its rental value, its mortgage. */
+const SIGNED = new Set(['499', '899']);
+
+const shown = (c: Cell) => (SIGNED.has(c.code) ? c.amount : Math.abs(c.amount));
+
 /** One value: in the given column, or in the line's only column (income, wealth). */
 function one(c: Cell, column?: FormColumn): FormItem {
   return {
     code: c.code,
     person: c.person,
     ...(column ? { column } : {}),
-    amount: Math.abs(c.amount),
+    amount: shown(c),
     status: statusOf(c.line),
     source: sourceOf(c.line),
   };
@@ -70,7 +75,7 @@ function one(c: Cell, column?: FormColumn): FormItem {
  * its column.
  */
 function columns(icc: Cell | undefined, ifd: Cell | undefined): FormItem[] {
-  if (icc && ifd && Math.abs(icc.amount) === Math.abs(ifd.amount)) {
+  if (icc && ifd && shown(icc) === shown(ifd)) {
     const both = one(icc);
     return [
       { ...both, status: statusOf(icc.line) === statusOf(ifd.line) ? both.status : 'estimate' },
@@ -78,6 +83,9 @@ function columns(icc: Cell | undefined, ifd: Cell | undefined): FormItem[] {
   }
   return [...(icc ? [one(icc, 'icc')] : []), ...(ifd ? [one(ifd, 'ifd')] : [])];
 }
+
+/** The home's lines, one column for each tax (page 2). */
+const HOME = new Set(['400', '415']);
 
 const key = (c: { code: string; person: string }) => `${c.code}|${c.person}`;
 
@@ -114,11 +122,16 @@ export function baselLandFormItems(r: BlTaxResult): FormItem[] {
   if (!icc) return [];
   const ifd = r.ifd;
   const out: FormItem[] = [];
-  // Income: one column on page 2; its subtotal 399 (no property: the total) carried to both.
-  const income = icc.items.filter((i) => INCOME.has(i.code));
-  for (const c of cells(income)) out.push(one(c));
-  out.push(one(household('399', icc.grossIncome)));
-  out.push(one(household('399-uebertrag', icc.grossIncome)));
+  // Income: one column on page 2; its subtotal 399, without the home, carried to both. The home
+  // then has each tax's own rental value and upkeep (400, 415).
+  const income = (items: readonly Item[], home: boolean) =>
+    items.filter((i) => INCOME.has(i.code) && HOME.has(i.code) === home);
+  const first = income(icc.items, false);
+  for (const c of cells(first)) out.push(one(c));
+  const subtotal = { ...icc.grossIncome, amount: first.reduce((s, i) => s + i.amount, 0) };
+  out.push(one(household('399', subtotal)));
+  out.push(one(household('399-uebertrag', subtotal)));
+  out.push(...paired(cells(income(icc.items, true)), cells(income(ifd?.items ?? [], true))));
   out.push(
     ...columns(
       household('499', icc.grossIncome),
@@ -165,6 +178,11 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'replacement.amount': ['260', '270'],
   'debt.interest': '555',
   'debt.balance': '891',
+  'property.rental_value': '400',
+  'property.rental_value_federal': '400',
+  'property.upkeep': '415',
+  'property.land_value': '831',
+  'property.tax_value': '841',
   'childcare.costs': '640',
   'medical.costs': '720',
   'donation.amount': '738',

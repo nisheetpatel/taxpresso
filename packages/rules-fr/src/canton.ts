@@ -19,10 +19,13 @@ import {
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
   partYearReturn,
+  homeFields,
+  homeReturn,
 } from '@taxpresso/rules-ch';
 import { FrInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { FR_HOME } from './home.js';
 import { frKeys } from './keys.js';
 import { FR_TAX_YEARS, frParamsFor, type FrTaxYear } from './params.js';
 import type { ChildInput, FrEngineInput, FrTaxResult, MovableOwner, PersonInput } from './types.js';
@@ -132,6 +135,7 @@ export function fribourgInput(input: HouseholdInput<FribourgCantonal>): FrEngine
     ...(c.church ? { church: c.church } : {}),
     ...(household && Object.keys(household).length ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -160,6 +164,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -172,8 +177,11 @@ export const rules: CantonRules<FribourgCantonal, FrTaxResult> = {
   taxYears: FR_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, FR_PART_YEAR, (h, run) => computeReturn(fribourgInput(h), run)),
+    homeReturn(input, FR_HOME, (x) =>
+      partYearReturn(x, FR_PART_YEAR, (h, run) => computeReturn(fribourgInput(h), run)),
+    ),
   partYear: FR_PART_YEAR,
+  home: FR_HOME,
   keys: (taxYear) => {
     frParamsFor(taxYear);
     return frKeys(taxYear);

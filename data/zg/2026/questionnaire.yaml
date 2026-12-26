@@ -414,36 +414,6 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 9: Wegzug ins Ausland'
         it: 'Guida fiscale di Zugo 2025, p. 9: partenza per l’estero, in tedesco'
 
-  # The renters' deduction (Mietzinsabzug, 407): a share of the rent of the home you live in at your
-  # residence in Zug, without service charges, up to a yearly maximum (StG § 33 Abs. 1 Ziff. 5,
-  # zg-2026-law-steuergesetz p. 25; zg-2025-guide-wegleitung p. 42, Code 407, form MZ).
-  - id: rent
-    key: zg.rent
-    group: deduction
-    type: money
-    explain:
-      en: 'Renters in Zug deduct part of the rent of the home they live in (Mietzinsabzug), up to a yearly limit. Only the net rent counts, without service charges (Nebenkosten) such as heating.'
-      fr: 'Les locataires à Zoug déduisent une partie du loyer du logement qu’ils habitent (Mietzinsabzug), jusqu’à une limite annuelle. Seul le loyer net compte, sans les charges (Nebenkosten) comme le chauffage.'
-      de: 'Wer in Zug zur Miete wohnt, zieht einen Teil der Wohnungsmiete ab (Mietzinsabzug), bis zu einem jährlichen Höchstbetrag. Es zählt nur die Miete ohne Nebenkosten wie die Heizung.'
-      it: 'Chi abita in affitto a Zugo deduce una parte dell’affitto dell’abitazione in cui vive (Mietzinsabzug), fino a un limite annuo. Conta solo l’affitto netto, senza le spese accessorie (Nebenkosten) come il riscaldamento.'
-    learnMore:
-      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=42'
-      label:
-        en: 'Zug tax guide 2025, p. 42: renters’ deduction'
-        fr: 'Guide fiscal de Zoug 2025, p. 42 : Déduction pour locataires'
-        de: 'Wegleitung zur Steuererklärung 2025, S. 42: Mietzinsabzug'
-        it: 'Guida fiscale di Zugo 2025, p. 42: deduzione per gli inquilini'
-    text:
-      en: 'How much rent, without service charges, did you pay in 2026 for the home you lived in, in Zug?'
-      fr: 'Combien de loyer, sans les charges, avez-vous payé en 2026 pour le logement où vous habitiez, à Zoug ?'
-      de: 'Wie viel Wohnungsmiete ohne Nebenkosten hast du 2026 für deine Wohnung in Zug bezahlt?'
-      it: 'Quanto affitto, senza le spese accessorie, hai pagato nel 2026 per l’abitazione in cui vivevi a Zugo?'
-    help:
-      en: 'The rent of the year without service charges (Nebenkosten), in CHF, for your household; 0 if you paid no rent. On form K: 407, Mietzinsabzug (form MZ).'
-      fr: 'Le loyer de l’année sans les charges (Nebenkosten), en CHF, pour votre ménage ; 0 si vous n’avez pas payé de loyer. Sur le formulaire K : 407, Mietzinsabzug (formulaire MZ, déduction pour locataires).'
-      de: 'Die Miete des Jahres ohne Nebenkosten, in CHF, für deinen Haushalt; 0, wenn du keine Miete bezahlt hast. Auf dem Formular K: 407, Mietzinsabzug (Formular MZ).'
-      it: 'L’affitto dell’anno senza le spese accessorie (Nebenkosten), in CHF, per la tua economia domestica; 0 se non hai pagato affitto. Sul modulo K: 407, Mietzinsabzug (modulo MZ).'
-
   # Church tax (Kirchensteuer): the Roman Catholic parishes of each commune and the Evangelical
   # Reformed parish of the canton levy their Steuerfuss of the einfache Steuer
   # (zg-2026-communal-steuerfuesse; StG § 169 Abs. 1, zg-2026-law-steuergesetz p. 84). Opt-in:
@@ -997,7 +967,7 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 40: Zusätzliche Abzüge'
         it: 'Guida fiscale di Zugo 2025, p. 40: spese di malattia e donazioni'
 
-  # What Taxpresso can't prepare for Zug yet: property (181, 610, form LVZ), inheritances and gifts,
+  # What Taxpresso can't prepare for Zug yet: property but the home below, inheritances and gifts,
   # income from abroad, capital benefits (taxed apart, StG § 37). eTax.zug is the canton's online
   # return (zg-na-efiling-etax-zug).
   - use: special
@@ -1016,13 +986,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Sono proprietario o proprietaria di un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaften)',
-            fr: 'Les immeubles (Liegenschaften)',
-            de: 'Liegenschaften',
-            it: 'Gli immobili (Liegenschaften)',
           }
       - value: inheritance_or_gift
         label:
@@ -1086,6 +1049,94 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
           }
+
+  # The home they own and live in (form LV, 181 and 610; zg-2025-guide-wegleitung p. 29 to 31, 43 and
+  # 44): last year’s two values, which the guide takes over when nothing that adds value was done
+  # (packages/rules-zg, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=29'
+      label:
+        en: 'Zug tax guide 2025, p. 29: private property'
+        fr: 'Guide fiscal de Zoug 2025, p. 29 : Immeubles privés'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 29: Liegenschaften des Privatvermögens'
+        it: 'Guida fiscale di Zugo 2025, p. 29: immobili privati'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=29'
+      label:
+        en: 'Zug tax guide 2025, p. 29: private property'
+        fr: 'Guide fiscal de Zoug 2025, p. 29 : Immeubles privés'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 29: Liegenschaften des Privatvermögens'
+        it: 'Guida fiscale di Zugo 2025, p. 29: immobili privati'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=30'
+      label:
+        en: 'Zug tax guide 2025, p. 30: the flat deduction'
+        fr: 'Guide fiscal de Zoug 2025, p. 30 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Pauschalabzug'
+        it: 'Guida fiscale di Zugo 2025, p. 30: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=29'
+      label:
+        en: 'Zug tax guide 2025, p. 29: private property'
+        fr: 'Guide fiscal de Zoug 2025, p. 29 : Immeubles privés'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 29: Liegenschaften des Privatvermögens'
+        it: 'Guida fiscale di Zugo 2025, p. 29: immobili privati'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=34'
+      label:
+        en: 'Zug tax guide 2025, p. 34: debt interest'
+        fr: 'Guide fiscal de Zoug 2025, p. 34 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Private Schuldzinsen'
+        it: 'Guida fiscale di Zugo 2025, p. 34: interessi passivi'
+
+  # The renters' deduction (Mietzinsabzug, 407): a share of the rent of the home you live in at your
+  # residence in Zug, without service charges, up to a yearly maximum (StG § 33 Abs. 1 Ziff. 5,
+  # zg-2026-law-steuergesetz p. 25; zg-2025-guide-wegleitung p. 42, Code 407, form MZ).
+  # Who owns the home they live in pays none: this comes after the home, and is nil for them.
+  - id: rent
+    key: zg.rent
+    group: deduction
+    type: money
+    derive:
+      - when: { key: profile.special, includes: real_estate }
+        value: 0
+        because:
+          en: 'You own your home, so the renters’ deduction (Mietzinsabzug) isn’t for you.'
+          fr: 'Vous êtes propriétaire de votre logement : la déduction pour locataires (Mietzinsabzug) ne vous concerne pas.'
+          de: 'Dein Zuhause gehört dir: Der Mietzinsabzug gilt für dich nicht.'
+          it: 'L’abitazione è tua: la deduzione per gli inquilini (Mietzinsabzug) non fa per te.'
+        source: 'zg-2025-guide-wegleitung p. 42'
+    explain:
+      en: 'Renters in Zug deduct part of the rent of the home they live in (Mietzinsabzug), up to a yearly limit. Only the net rent counts, without service charges (Nebenkosten) such as heating.'
+      fr: 'Les locataires à Zoug déduisent une partie du loyer du logement qu’ils habitent (Mietzinsabzug), jusqu’à une limite annuelle. Seul le loyer net compte, sans les charges (Nebenkosten) comme le chauffage.'
+      de: 'Wer in Zug zur Miete wohnt, zieht einen Teil der Wohnungsmiete ab (Mietzinsabzug), bis zu einem jährlichen Höchstbetrag. Es zählt nur die Miete ohne Nebenkosten wie die Heizung.'
+      it: 'Chi abita in affitto a Zugo deduce una parte dell’affitto dell’abitazione in cui vive (Mietzinsabzug), fino a un limite annuo. Conta solo l’affitto netto, senza le spese accessorie (Nebenkosten) come il riscaldamento.'
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=42'
+      label:
+        en: 'Zug tax guide 2025, p. 42: renters’ deduction'
+        fr: 'Guide fiscal de Zoug 2025, p. 42 : Déduction pour locataires'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 42: Mietzinsabzug'
+        it: 'Guida fiscale di Zugo 2025, p. 42: deduzione per gli inquilini'
+    text:
+      en: 'How much rent, without service charges, did you pay in 2026 for the home you lived in, in Zug?'
+      fr: 'Combien de loyer, sans les charges, avez-vous payé en 2026 pour le logement où vous habitiez, à Zoug ?'
+      de: 'Wie viel Wohnungsmiete ohne Nebenkosten hast du 2026 für deine Wohnung in Zug bezahlt?'
+      it: 'Quanto affitto, senza le spese accessorie, hai pagato nel 2026 per l’abitazione in cui vivevi a Zugo?'
+    help:
+      en: 'The rent of the year without service charges (Nebenkosten), in CHF, for your household; 0 if you paid no rent. On form K: 407, Mietzinsabzug (form MZ).'
+      fr: 'Le loyer de l’année sans les charges (Nebenkosten), en CHF, pour votre ménage ; 0 si vous n’avez pas payé de loyer. Sur le formulaire K : 407, Mietzinsabzug (formulaire MZ, déduction pour locataires).'
+      de: 'Die Miete des Jahres ohne Nebenkosten, in CHF, für deinen Haushalt; 0, wenn du keine Miete bezahlt hast. Auf dem Formular K: 407, Mietzinsabzug (Formular MZ).'
+      it: 'L’affitto dell’anno senza le spese accessorie (Nebenkosten), in CHF, per la tua economia domestica; 0 se non hai pagato affitto. Sul modulo K: 407, Mietzinsabzug (modulo MZ).'
 
 # The documents, with the page of the Zug guide for 2025 (zg-2025-guide-wegleitung p. 11 and 12 list
 # the attachments).
@@ -1209,6 +1260,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 34: Private Schuldzinsen'
         it: 'Guida fiscale di Zugo 2025, p. 34: interessi passivi'
     source: 'zg-2025-guide-wegleitung p. 34, p. 35'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: last year’s property form (Liegenschaftenverzeichnis), or your last tax assessment'
+      fr: 'Votre logement : l’état des immeubles de l’an dernier (Liegenschaftenverzeichnis), ou la dernière taxation'
+      de: 'Dein Zuhause: das letzte Liegenschaftenverzeichnis oder die letzte Veranlagung'
+      it: 'La tua abitazione: l’elenco degli immobili dell’anno scorso (Liegenschaftenverzeichnis) o l’ultima tassazione'
+    explain:
+      en: 'Zug sends no valuation. If you did nothing that adds value to the home this year, you take last year’s two figures again: the rental value (Eigenmietwert) and the value for the wealth tax (Steuerwert).'
+      fr: 'Zoug n’envoie pas d’estimation. Sans travaux qui ajoutent de la valeur cette année, vous reprenez les deux montants de l’an dernier : la valeur locative (Eigenmietwert) et la valeur pour l’impôt sur la fortune (Steuerwert).'
+      de: 'Zug schickt keine Schätzung. Ohne wertvermehrende Arbeiten in diesem Jahr übernimmst du die beiden Zahlen des Vorjahrs: den Eigenmietwert und den Steuerwert für die Vermögenssteuer.'
+      it: 'Zugo non invia una stima. Senza lavori che aumentano il valore, quest’anno riprendi i due importi dell’anno scorso: il valore locativo (Eigenmietwert) e il valore per l’imposta sulla sostanza (Steuerwert).'
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=29'
+      label:
+        en: 'Zug tax guide 2025, p. 29: the rental value'
+        fr: 'Guide fiscal de Zoug 2025, p. 29 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 29: Eigenmietwert'
+        it: 'Guida fiscale di Zugo 2025, p. 29: valore locativo'
+    reason:
+      en: 'In your copy of last year’s return, or in the assessment.'
+      fr: 'Dans la copie de votre dernière déclaration, ou dans la taxation.'
+      de: 'In der Kopie deiner letzten Steuererklärung oder in der Veranlagung.'
+      it: 'Nella copia della tua ultima dichiarazione o nella tassazione.'
+    source: 'zg-2025-guide-wegleitung p. 29, p. 43'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=30'
+      label:
+        en: 'Zug tax guide 2025, p. 30: the flat deduction'
+        fr: 'Guide fiscal de Zoug 2025, p. 30 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Pauschalabzug'
+        it: 'Guida fiscale di Zugo 2025, p. 30: deduzione forfettaria'
+    source: 'zg-2025-guide-wegleitung p. 30, p. 31'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=30'
+      label:
+        en: 'Zug tax guide 2025, p. 30: the flat deduction'
+        fr: 'Guide fiscal de Zoug 2025, p. 30 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 30: Pauschalabzug'
+        it: 'Guida fiscale di Zugo 2025, p. 30: deduzione forfettaria'
+    source: 'zg-2025-guide-wegleitung p. 30, p. 31'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=34'
+      label:
+        en: 'Zug tax guide 2025, p. 34: debt interest'
+        fr: 'Guide fiscal de Zoug 2025, p. 34 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 34: Private Schuldzinsen'
+        it: 'Guida fiscale di Zugo 2025, p. 34: interessi passivi'
+    source: 'zg-2025-guide-wegleitung p. 34'
 
   - use: alimony
     learnMore:

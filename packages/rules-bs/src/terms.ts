@@ -25,6 +25,7 @@ export const BS_TERMS: CantonTerms = {
     childcare: 'Kinderbetreuungskosten',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Zuwendungen',
+    home_upkeep: 'Liegenschaftskosten',
   },
   taxes: {
     icc: 'Kantons- und Gemeindesteuern',

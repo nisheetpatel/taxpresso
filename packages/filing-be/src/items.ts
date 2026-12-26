@@ -73,6 +73,9 @@ const SUMMARY_ONLY = new Set<string>([
   'vermoegen-kinder',
 ]);
 
+/** The home's lines, laid out apart on form 7 (homeForm): one value for each tax there. */
+const HOME = new Set<string>(['7.1', '7.2']);
+
 /** A flat amount TaxMe works out from a tick on the form: the tick is what you enter. */
 const TICKED = new Set<string>(['6.5', 'alleinstehend']);
 
@@ -121,6 +124,40 @@ function taxable(code: string, person: Item['person'], l: Line, column: FormColu
   };
 }
 
+/**
+ * The home on form 7 (form 1.1 asks for it with a tick): both rental values, the flat deduction as
+ * the choice it is or the costs without the property tax, and the property tax on its own line. Its
+ * value goes with the rest of the wealth.
+ */
+function homeForm(r: BeTaxResult): FormItem[] {
+  const h = r.home;
+  if (!h) return [];
+  const place = (code: string, l: Line, value: { amount: number } | { tick: true }): FormItem => ({
+    code,
+    person: 'household',
+    column: 'amount',
+    status: statusOf(l),
+    source: sourceOf(l),
+    ...value,
+  });
+  const any = h.icc.rental ?? h.ifd.rental ?? h.value;
+  const { upkeep, used, propertyTax = 0 } = h.icc;
+  return [
+    ...(any ? [place('f1-liegenschaften', any, { tick: true })] : []),
+    ...(h.icc.rental ? [place('7.1', h.icc.rental, { amount: h.icc.rental.amount })] : []),
+    ...(h.ifd.rental
+      ? [place('f7-mietwert-bund', h.ifd.rental, { amount: h.ifd.rental.amount })]
+      : []),
+    ...(upkeep && used === 'flat' ? [place('f7-pauschal', upkeep, { tick: true })] : []),
+    ...(upkeep && used === 'actual'
+      ? [place('7.2', upkeep, { amount: -upkeep.amount - propertyTax })]
+      : []),
+    ...(h.propertyTax && propertyTax
+      ? [place('f7-liegenschaftssteuer', h.propertyTax, { amount: h.propertyTax.amount })]
+      : []),
+  ];
+}
+
 /** Every value Bern's engine gives for the return, as form items. */
 export function bernFormItems(r: BeTaxResult): FormItem[] {
   const icc = r.icc;
@@ -135,7 +172,10 @@ export function bernFormItems(r: BeTaxResult): FormItem[] {
   const key = (i: Item) => `${i.code}|${i.person}`;
   const cantonal = new Set(icc.items.map(key));
   const lines = [...icc.items, ...(ifd?.items ?? []).filter((i) => !cantonal.has(key(i)))];
-  for (const i of lines) if (!SUMMARY_ONLY.has(i.code)) out.push(declared(i));
+  for (const i of lines) {
+    if (!SUMMARY_ONLY.has(i.code) && !HOME.has(i.code)) out.push(declared(i));
+  }
+  out.push(...homeForm(r));
   if (hasWealth) {
     for (const i of wealthItems) if (!SUMMARY_ONLY.has(i.code)) out.push(declared(i));
   }
@@ -196,6 +236,10 @@ const LINE_OF_KEY: Record<string, string> = {
   'donation.amount': '5.3',
   'replacement.amount': '2.23',
   'pension.amount': '2.22',
+  'property.tax_value': '7.0',
+  'property.rental_value': '7.1',
+  'property.rental_value_federal': 'f7-mietwert-bund',
+  'property.upkeep': '7.2',
   'be.party': '4.4',
   'be.child_education': '2.1-ausbildung',
 };

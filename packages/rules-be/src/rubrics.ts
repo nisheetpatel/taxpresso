@@ -83,6 +83,16 @@ export const RUBRICS = {
     3,
     ' (line 51)',
   ),
+  // The home its owners live in (./home.ts), form 7. The specimen has no home, so its sections and
+  // terms are the guide's (be-2025-wegleitung-np-de p. 9, the contents, and p. 156 to 176).
+  '7.1': {
+    label: label('Mietwert', 'Rental value of your home', 'Valeur locative de votre logement'),
+    source: 'be-2025-wegleitung-np-de p. 160',
+  },
+  '7.2': {
+    label: label('Grundstückskosten', 'Upkeep of your home', 'Entretien de votre logement'),
+    source: 'be-2025-wegleitung-np-de p. 172 to 175',
+  },
   // Expenses and general deductions (Aufwendungen und allgemeine Abzüge), forms 4 to 6.
   '6.1': r('Fahrkosten', 'Travel to work', 'Frais de déplacement', 6),
   '6.2': r('Auswärtige Verpflegung', 'Meals away from home', 'Repas pris à l’extérieur', 6),
@@ -192,6 +202,10 @@ export const RUBRICS = {
     'Assurances de capitaux et de rentes, valeur fiscale',
     4,
   ),
+  '7.0': {
+    label: label('Amtlicher Wert', 'Your home', 'Votre logement'),
+    source: 'be-2025-wegleitung-np-de p. 157',
+  },
   '4.3-schulden': r('Schulden', 'Debts', 'Dettes', 4),
   'vermoegen-verheiratet': {
     label: label(
@@ -217,7 +231,10 @@ export function rubric(code: string): Rubric | undefined {
   return (RUBRICS as Record<string, Rubric>)[code];
 }
 
-/** Total Einkünfte: the income lines (the securities' costs are netted there, as TaxMe does). */
+/**
+ * Total Einkünfte: the income lines (the securities' costs are netted there, as TaxMe does, and the
+ * home's upkeep the same way).
+ */
 export const INCOME = new Set<string>([
   '2.21-haupt',
   '2.21-neben',
@@ -230,6 +247,8 @@ export const INCOME = new Set<string>([
   '2.25',
   '3.0-ertrag',
   '3.0-kosten',
+  '7.1',
+  '7.2',
 ]);
 /** Total Aufwendungen und allgemeine Abzüge (Art. 31 to 38): from the Einkünfte to the Reineinkommen. */
 export const DEDUCTIONS = new Set<string>([
@@ -259,6 +278,6 @@ export const PERSONAL = new Set<string>([
   'bescheiden',
 ]);
 /** Vermögenswerte, Schulden and the Sozialabzüge on wealth (Art. 64). */
-export const ASSETS = new Set<string>(['3.0-vermoegen', '4.1', '4.2-wert']);
+export const ASSETS = new Set<string>(['3.0-vermoegen', '4.1', '4.2-wert', '7.0']);
 export const DEBTS = new Set<string>(['4.3-schulden']);
 export const WEALTH_SOCIAL = new Set<string>(['vermoegen-verheiratet', 'vermoegen-kinder']);
