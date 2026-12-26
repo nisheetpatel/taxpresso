@@ -72,8 +72,16 @@ import { renderThreeA } from '../src/render-three-a.ts';
 import { AMOUNTS, appLang, DEMO, DEMO_SHORT, demoPath, TURN_STEPS } from '../src/demo.ts';
 import { tj } from '../../ui/src/dashboard/i18n-journey.ts';
 import { CALENDAR, calendar, calendarPath } from '../src/calendar.ts';
+import {
+  COMMUNES_SHORT,
+  PLACES_COPY,
+  communesPath,
+  PLACE_LINKS,
+  startsIn,
+} from '../src/communes.ts';
 import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
+import { renderCommunes } from '../src/render-communes.ts';
 import { renderMarried } from '../src/render-married.ts';
 import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
 
@@ -98,14 +106,17 @@ const strings = (v: unknown): string[] =>
         : [];
 
 /** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
- * pillar 3a page and of the couples page, each on its page, and the demo's conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
+ * pillar 3a page, of the couples page and of the communes page, each on its page, and the demo's
+ * conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only,
+ * browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
 const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
 const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
 const COUPLES = /<script type="module" src="\/married\.js(?:\?v=\w+)?"><\/script>/;
+const BEANS = /<script type="module" src="\/communes\.js(?:\?v=\w+)?"><\/script>/;
 const TALK = /<script type="module" src="\/demo\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|communes|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -983,6 +994,8 @@ describe('search', () => {
       expect(SUMS.test(html), p).toBe(LANGS.some((l) => threeAPath(l.path) === p));
       // Only the couples page has its glasses.
       expect(COUPLES.test(html), p).toBe(LANGS.some((l) => marriedPath(l.path) === p));
+      // Only the communes page has its beans.
+      expect(BEANS.test(html), p).toBe(LANGS.some((l) => communesPath(l.path) === p));
       // Only the demo page has its conversation, and may show a frame: the site's own.
       const demo = LANGS.some((l) => demoPath(l.path) === p);
       expect(TALK.test(html), p).toBe(demo);
@@ -1170,6 +1183,52 @@ describe('site: the couples page', () => {
       LANGS.map((l) => marriedPath(l.path)).sort(),
     );
     expect(rules.at(-1)!.destination).toBe('/en/married/');
+  });
+});
+
+describe('site: the communes page', () => {
+  it('has the same structure in every language as in French, with no en or em dashes', () => {
+    for (const { lang } of LANGS) {
+      const t = PLACES_COPY[lang];
+      expect(shape(t), lang).toEqual(shape(PLACES_COPY.fr));
+      for (const s of strings(t)) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      for (const [s, words] of [
+        [t.said, ['{commune}']],
+        [t.gap, ['{amount}', '{low}']],
+        [t.rank, ['{less}', '{more}']],
+        [t.shared, ['{amount}', '{commune}', '{low}']],
+        [t.shareLowest, ['{commune}']],
+      ] as const)
+        for (const word of words) expect(s, lang).toContain(word);
+    }
+  });
+
+  it('shows an answer and every canton without its script, and links the law', () => {
+    for (const { lang } of LANGS) {
+      const html = renderCommunes(lang);
+      const start = startsIn(lang);
+      expect(html, lang).toContain(`value="${start.name} (${start.canton})"`);
+      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      expect(html, lang).toContain('Baar');
+      expect(html, lang).not.toMatch(/\{\w+\}(?![^<>]*">)/);
+      for (const href of Object.values(PLACE_LINKS(lang)))
+        expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
+      expect(html, lang).toContain(`<p class="t-ours">${PLACES_COPY[lang].opinion}</p>`);
+    }
+  });
+
+  it('is linked from the cantons and every footer, and has a short address', async () => {
+    for (const { lang, path: p } of LANGS)
+      expect(render(lang).split(`href="${communesPath(p)}"`), lang).toHaveLength(3);
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as { redirects: { source: string; destination: string }[] };
+    expect(COMMUNES_SHORT).toBe(`${BASE_URL}/communes`);
+    const rules = vercel.redirects.filter((r) => r.source === '/communes{/}?');
+    expect(rules.map((r) => r.destination).sort()).toEqual(
+      LANGS.map((l) => communesPath(l.path)).sort(),
+    );
+    expect(rules.at(-1)!.destination).toBe('/en/communes/');
   });
 });
 

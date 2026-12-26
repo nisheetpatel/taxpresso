@@ -12,6 +12,7 @@ import { privacy, privacyPath } from './privacy.ts';
 import { say, words } from './render.ts';
 import { absoluteUrl, plain } from './seo.ts';
 import { DEMO, demoPath } from './demo.ts';
+import { PLACES_COPY, communesPath } from './communes.ts';
 import { MARRIED, marriedPath } from './married.ts';
 import { THREE_A, threeAPath } from './three-a.ts';
 
@@ -54,6 +55,12 @@ ${t.start.steps.map(([title, text]) => `- ${title}: ${plain(text)}`).join('\n')}
 ${link(THREE_A.en.title, threeAPath(EN), THREE_A.en.metaDescription)}
 
 ${THREE_A.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
+
+## Income tax by commune: the same salary
+
+${link(PLACES_COPY.en.title, communesPath(EN), PLACES_COPY.en.metaDescription)}
+
+${PLACES_COPY.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 
 ## Married or not: the same two salaries
 

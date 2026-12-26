@@ -9,7 +9,9 @@ import {
   mainCommune,
   pair,
   pairEverywhere,
+  taxIn,
 } from '../calc/engine.ts';
+import { PLACES, townOf } from '../src/communes-example.ts';
 import { COUPLE } from '../src/married-example.ts';
 import { GLASS, levels } from '../src/posters.ts';
 
@@ -149,5 +151,45 @@ describe('the couples page: sums', () => {
       both: 0,
       apart: 0,
     });
+  });
+});
+
+describe('every commune of the twelve cantons', () => {
+  it('gives the figures the communes page starts from', () => {
+    const all = CODES.flatMap((canton) =>
+      communes(canton).map((c) => ({ canton, name: c.name, tax: taxIn(canton, c.slug, 100_000)! })),
+    );
+    const count = (some: typeof all) => new Set(some.map((p) => p.canton + townOf(p.name))).size;
+    expect(count(all)).toBe(PLACES.count);
+    for (const you of Object.values(PLACES.you)) {
+      const { tax } = all.find((p) => p.canton === you.canton && p.name === you.name)!;
+      expect(you).toMatchObject({
+        tax,
+        less: count(all.filter((p) => p.tax < tax)),
+        more: count(all.filter((p) => p.tax > tax)),
+      });
+    }
+    const rows = CODES.map((canton) => {
+      const own = all.filter((p) => p.canton === canton).toSorted((a, b) => a.tax - b.tax);
+      const of = ({ name, tax }: (typeof all)[number]) => ({ name, tax });
+      return { canton, low: of(own[0]!), high: of(own.at(-1)!) };
+    });
+    expect(PLACES.rows).toEqual(rows.toSorted((a, b) => a.low.tax - b.low.tax));
+  });
+
+  it('has a figure, those whose parts have rates of their own too', () => {
+    const missing = CODES.flatMap((canton) =>
+      communes(canton)
+        .filter((c) => !answer({ canton, commune: c.slug, salaries: [100_000], children: 0 }))
+        .map((c) => `${canton} ${c.name}`),
+    );
+    expect(missing).toEqual([]);
+    const tax = (canton: 'ZH' | 'VD', name: string) => {
+      const c = communes(canton).find((x) => x.name.startsWith(name))!;
+      return answer({ canton, commune: c.slug, salaries: [100_000], children: 0 })!.tax;
+    };
+    // Uster: 112 % in one part, 110 % in the other. Le Brassus adds its own rate to Le Chenit's.
+    expect(tax('ZH', 'Uster, Teil 1')).toBeGreaterThan(tax('ZH', 'Uster, Teil 2'));
+    expect(tax('VD', 'Le Chenit, Le Brassus')).toBeGreaterThan(tax('VD', 'Le Chenit'));
   });
 });

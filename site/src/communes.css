@@ -1,0 +1,207 @@
+/* The communes page: the salary and its tax, then every commune as a bean on the roaster's tray. The
+   rest is the pillar 3a page's. */
+.g-hero.c-hero {
+  min-height: 0;
+  padding-bottom: 28px;
+}
+
+.posters .g-hero h1 {
+  max-width: 8em;
+}
+
+.g-hero .c-form {
+  padding-bottom: 0;
+}
+
+.c-form #g-commune {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.g-hero .c-row {
+  border: 0;
+}
+
+.g-hero .c-result {
+  justify-content: flex-end;
+}
+
+.posters section > .c-result .g-gap {
+  max-width: 34em;
+  margin: 10px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.posters .g-hero .g-missing {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.g-hero .c-answer strong {
+  font-size: clamp(4.2rem, 8.4vw, 8.4rem);
+}
+
+.g-hero .c-answer b {
+  font-size: clamp(1.7rem, 2.7vw, 2.6rem);
+}
+
+.posters .g-tray {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 40px;
+  padding: 26px var(--side) 30px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.g-tray canvas {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: clamp(300px, 46vh, 460px);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.posters .g-tray p {
+  max-width: none;
+  margin: 0;
+}
+
+.posters .g-tray .g-ends {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 2px solid rgb(251 246 238 / 0.24);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-ends span:last-child {
+  text-align: right;
+}
+
+.g-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.g-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.g-legend li::before {
+  width: 18px;
+  height: 13px;
+  border-radius: 50%;
+  background: #a9713c;
+  content: '';
+  transform: rotate(-24deg);
+}
+
+.g-legend .g-canton::before {
+  background: var(--butter);
+}
+
+.g-legend .g-you::before {
+  background: var(--tomato);
+}
+
+.posters .g-tray .g-hint {
+  font-size: 16px;
+  font-weight: 550;
+  opacity: 0.8;
+}
+
+.g-cantons td,
+.g-cantons th {
+  white-space: nowrap;
+}
+
+.g-cantons td b {
+  display: inline-block;
+  min-width: 4em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-signs {
+  max-width: 560px;
+}
+
+.g-percent {
+  fill: var(--ink);
+  font-family: 'Geist Variable', sans-serif;
+  font-weight: 800;
+}
+
+.g-box {
+  max-width: 480px;
+  padding: 24px 0 32px;
+}
+
+.g-home {
+  max-width: 520px;
+  padding: 24px 0 32px;
+}
+
+/* The third poster takes the whole row: words on the left, the house on the right. */
+@media (min-width: 861px) {
+  .t-wall .g-stay {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    justify-items: start;
+  }
+
+  .g-stay > :not(svg) {
+    grid-column: 1;
+  }
+
+  .g-stay .g-home {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    place-self: end center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .posters .g-tray {
+    grid-template-columns: 1fr;
+  }
+
+  .g-tray canvas {
+    height: 340px;
+  }
+
+  .g-cantons :is(td, th) {
+    white-space: normal;
+  }
+
+  .g-cantons td :is(span, b) {
+    display: block;
+  }
+}
