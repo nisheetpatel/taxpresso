@@ -73,6 +73,8 @@ export interface Vars {
   capital?: number;
   /** A saving that needs an ordinary assessment: its name in the canton (TOU, NOV). */
   only?: string;
+  /** What the saving leaves out because it isn't supported, in words (English, for the chat). */
+  without?: string;
 }
 
 export interface StageView {
@@ -516,6 +518,9 @@ export function journey(ws: Workspace): Journey {
           amount: savings.totalCentimes,
           date: yearEnd(ws),
           ...(savings.onlyWithTou ? { only: assessmentName(ws) } : {}),
+          ...(notSupported.length
+            ? { without: notSupported.map((n) => n.what.en).join('; ') }
+            : {}),
         },
       }
     : touChoice && tou
@@ -760,7 +765,7 @@ function stageLine(s: StageView): string {
     case 'tax.check':
       return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
-      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate)`;
+      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate${s.vars.without ? `, without what isn't supported: ${s.vars.without}` : ''})`;
     case 'save.tou':
       return `TOU choice open until ${s.vars.date}`;
     case 'save.ask':

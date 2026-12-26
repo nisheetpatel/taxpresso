@@ -140,6 +140,17 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   const tag = view?.preview ? { canton: view.canton } : {};
   const notSupported = ws.engine.notSupported(ws.snapshot()).map((n) => n.what.en);
   if (!r || !view) {
+    if (ws.outsideCantons()) {
+      return {
+        text: `No tax computed yet: Taxpresso doesn't prepare returns for their canton. Not supported yet: ${notSupported.join('; ')}. ${ws.engine.notSupportedMessage('en')} Say so plainly: the canton is answered, so don't ask for it again, and never estimate the tax yourself.`,
+        structured: {
+          taxYear: ws.taxYear,
+          computed: false,
+          missing: en(missing),
+          notSupported,
+        } as Record<string, unknown>,
+      };
+    }
     const text = `No tax computed yet: Taxpresso needs ${missing.map((m) => m.en).join(' and ')}. Ask with next_questions.`;
     return {
       text,
@@ -317,7 +328,16 @@ export function estimateView(ws: Workspace, lang: UiLang) {
   // (./lang.ts).
   const own = (lang === 'de' && view?.german) || (lang === 'it' && view?.italian);
   const l: UiLang = own ? lang : contentLang(lang);
-  if (!r || !view) return { computed: false as const, missing: e.missing.map((m) => say(m, l)) };
+  if (!r || !view) {
+    return {
+      computed: false as const,
+      missing: e.missing.map((m) => say(m, l)),
+      // Another canton, answered: not worked out for them, rather than "add an income".
+      ...(ws.outsideCantons()
+        ? { stopped: ws.engine.notSupported(ws.snapshot()).map((n) => say(n.what, l)) }
+        : {}),
+    };
+  }
   const icc = r.icc;
   const ifd = r.ifd;
   const row = ({ id, label, line }: { id: string; label: Text; line: Line }) => ({

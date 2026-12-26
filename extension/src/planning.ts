@@ -245,9 +245,14 @@ const touOptional = (tou: TouView): boolean =>
   tou.decision?.choice !== 'request';
 
 /** Why the plans show no saving although one could be computed: the plans' own reason to hold it. */
-export type SavingHeld = 'tou_costs_more';
+export type SavingHeld =
+  /** Taxed at source: TOU, which it needs, costs more than it saves. */
+  | 'tou_costs_more'
+  /** The household's tax isn't worked out (compute_tax says why): no tax shown, no saving shown. */
+  | 'tax_not_computed';
 
 function savingHeld(ws: Workspace): SavingHeld | undefined {
+  if (ws.estimate().result?.total === null) return 'tax_not_computed';
   return touNet(ws)?.costsMore ? 'tou_costs_more' : undefined;
 }
 
@@ -317,7 +322,8 @@ function touInputOf(
   const { h, unconfirmed: householdUnconfirmed } = household(ws);
   // TOU is Geneva's (the AFC's directives): in another canton, taxation at source and its ordinary
   // assessment afterwards (Zurich's NOV) are not supported yet, so there is nothing to compare.
-  if (h.other) {
+  // Nor is there for a canton Taxpresso doesn't prepare.
+  if (h.other || ws.outsideCantons()) {
     return {
       taxYear: ws.engine.taxYear,
       today,
@@ -421,7 +427,7 @@ function touInputOf(
  */
 function atSourceElsewhere(ws: Workspace): boolean {
   const canton = ws.canton().canton;
-  if (!canton || canton.tou) return false;
+  if (canton ? canton.tou : !ws.outsideCantons()) return false;
   const snap = ws.snapshot();
   return snap.people.some((p) => snap.answers.get(`profile.taxed_at_source|${p}`) === true);
 }
@@ -775,6 +781,8 @@ const NO_TAX_TEXT: Record<HouseholdNoTax, string> = {
     'only part of the year is taxed here (they arrived from abroad or leave Switzerland during the year), at the rate of a full year’s income, and Taxpresso doesn’t work that out for this canton yet. Never give a whole year’s saving instead, and never estimate one.',
   day_unknown_no_tax:
     'the day they arrived or leave is what is missing: ask it with next_questions. Only the income from (or until) that day is taxed here.',
+  canton_not_offered_no_tax:
+    'Taxpresso doesn’t prepare the tax of their canton. The canton is answered: don’t ask for it again, and never estimate a saving yourself.',
   canton_unknown_no_tax:
     'the canton isn’t known yet, and each has its own tax: ask it first with next_questions.',
 };

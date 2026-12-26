@@ -335,7 +335,7 @@ export function statusText(s: Status): string {
   // The year first (docs/design/tax-years.md), then the next step and the stages in one line
   // each (docs/design/simple.md).
   const lines = [
-    `Taxpresso ${s.version}, tax year ${s.taxYear}, ${s.canton ? cantonWords(s.canton) : 'canton not known yet'}`,
+    `Taxpresso ${s.version}, tax year ${s.taxYear}, ${s.canton ? cantonWords(s.canton) : s.cantonFrom === 'answer' ? 'a canton Taxpresso doesn’t prepare' : 'canton not known yet'}`,
     yearsLine(s),
     ...(s.yearNote ? [s.yearNote] : []),
     `Next step: ${s.nextStep}`,

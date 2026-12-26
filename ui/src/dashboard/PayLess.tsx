@@ -11,6 +11,7 @@ import { ck, isMessageKey, type MessageKey, t } from './i18n';
 import { tj } from './i18n-journey';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import { assumptionList, day, onlyWith, tp } from './i18n-planning';
+import { th } from './i18n-held';
 import { t3a } from './i18n-pillar3a';
 import { ty } from './i18n-years';
 import { aboutFrancs, francs, roughFrancs } from './money';
@@ -135,7 +136,12 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         <p class="muted small-text">{t(lang, noTax)}</p>
       ) : (
         <p class="muted small-text">
-          {pg(lang, result.notComputed ? 'save.notComputed' : 'save.needIncome')}
+          {pg(
+            lang,
+            result.notComputed || result.held === 'tax_not_computed'
+              ? 'save.notComputed'
+              : 'save.needIncome',
+          )}
         </p>
       )}
       {state.planning.needsTou ? (
@@ -622,6 +628,17 @@ export function PayLess(p: PageProps): JSX.Element {
         <h1>{pg(lang, 'save.title')}</h1>
         <p class="lead">{pg(lang, 'save.lead', { year })}</p>
       </div>
+      {state.notSupported.length ? (
+        // First, before any saving: what these figures leave out (as "Your tax" does).
+        <section class="banner banner-fix" aria-labelledby="without-title">
+          <strong id="without-title">{th(lang, 'without')}</strong>
+          <ul class="plain-list">
+            {state.notSupported.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {saveCards(planned).map((c) => (
         <div key={c.id}>{c.el}</div>
       ))}

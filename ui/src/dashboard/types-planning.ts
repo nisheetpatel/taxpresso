@@ -8,8 +8,8 @@ export interface Estimate {
 }
 
 export interface LppPlan {
-  /** A saving that isn't offered: TOU, which it needs, costs more than it saves. */
-  held?: 'tou_costs_more';
+  /** A saving that isn't offered: TOU, which it needs, costs more, or the tax isn't worked out. */
+  held?: 'tou_costs_more' | 'tax_not_computed';
   people: {
     person: 'p1' | 'p2';
     capacityCentimes?: number;

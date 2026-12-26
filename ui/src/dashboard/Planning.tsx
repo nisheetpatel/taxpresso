@@ -471,11 +471,11 @@ export function LppCard({ state, lang, act }: Props) {
         </p>
       ) : lpp.saving ? (
         <Saving saving={lpp.saving} lang={lang} canton={canton} />
-      ) : lpp.held ? null : (
+      ) : lpp.held === 'tou_costs_more' ? null : (
         <p class="pl-hint">
           {lpp.problem === 'no_tax'
             ? lpp.assumptions.map((a) => assumption(lang, a)).join(' ')
-            : lpp.problem === 'not_computed'
+            : lpp.problem === 'not_computed' || lpp.held
               ? pg(lang, 'save.notComputed')
               : tp(lang, lpp.problem === 'no_income' ? 'lppNoSalary' : 'lppNoAmount')}
         </p>

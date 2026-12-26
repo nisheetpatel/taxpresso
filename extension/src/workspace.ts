@@ -324,6 +324,15 @@ export class Workspace {
     return this.cantons.state(this.#ledger);
   }
 
+  /**
+   * The user said which canton, and Taxpresso doesn't prepare it (or not for this year): nothing of
+   * any canton applies, Geneva's defaults included, and the canton is never asked again.
+   */
+  outsideCantons(): boolean {
+    const state = this.canton();
+    return state.answer !== undefined && !state.canton;
+  }
+
   /** The questionnaire of the canton (the shared questions until the canton is known). */
   get engine(): QuestionnaireEngine {
     return this.cantons.engine(this.canton().canton);
@@ -529,6 +538,8 @@ export class Workspace {
         notes: [],
       };
     }
+    // Another canton, answered: nothing is missing, it isn't prepared (outsideCantons).
+    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [] };
     return {
       canton: undefined,
       result: null,
@@ -744,7 +755,9 @@ export class Workspace {
     ).input;
     // No tax without the canton, nor for a year of arrival or departure whose day isn't known yet.
     const noTax: HouseholdNoTax | undefined = !canton
-      ? 'canton_unknown_no_tax'
+      ? this.outsideCantons()
+        ? 'canton_not_offered_no_tax'
+        : 'canton_unknown_no_tax'
       : movedKind(answer('profile.moved')) && !known?.period
         ? 'day_unknown_no_tax'
         : undefined;

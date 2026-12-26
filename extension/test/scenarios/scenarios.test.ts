@@ -157,25 +157,10 @@ holds('compute_tax names what it leaves out as not supported', (w) =>
   /^Total: /m.test(w.tax) ? w.notSupported.find((n) => !w.tax.includes(n)) : undefined,
 );
 
-holds(
-  'list_optimizations never shows a saving without what isn’t supported',
-  (w) =>
-    showsSaving(w) && w.notSupported.length && !w.notSupported.some((n) => w.optimizations.includes(n)) // prettier-ignore
-      ? line(w.optimizations, 'Estimated')
-      : undefined,
-  {
-    broken: {
-      by: [
-        'zh-b-permit-full-year',
-        'be-side-business',
-        'vd-owner',
-        'bl-inheritance',
-        'fr-moved-within',
-        'ag-lump-sum',
-      ],
-      because: 'the saving comes alone: the tool never reads what isn’t supported',
-    },
-  },
+holds('list_optimizations never shows a saving without what isn’t supported', (w) =>
+  showsSaving(w) && w.notSupported.length && !w.notSupported.some((n) => w.optimizations.includes(n)) // prettier-ignore
+    ? line(w.optimizations, 'Estimated')
+    : undefined,
 );
 
 holds(
@@ -224,16 +209,8 @@ holds(
   },
 );
 
-holds(
-  'compute_tax sends to next_questions only when a question is left',
-  (w) =>
-    w.tax.includes('Ask with next_questions') && /, 0 to go/.test(w.status) ? w.tax : undefined,
-  {
-    broken: {
-      by: ['valais-resident', 'frontalier'],
-      because: 'the canton is answered (another one), yet compute_tax asks for it',
-    },
-  },
+holds('compute_tax sends to next_questions only when a question is left', (w) =>
+  w.tax.includes('Ask with next_questions') && /, 0 to go/.test(w.status) ? w.tax : undefined,
 );
 
 // --- One canton at a time ----------------------------------------------------------------------
@@ -252,7 +229,7 @@ holds(
   {
     of: outsideGeneva,
     broken: {
-      by: ['valais-resident', 'frontalier', 'zh-two-incomes-crypto', 'zg-high-earner-crypto'],
+      by: ['zh-two-incomes-crypto', 'zg-high-earner-crypto'],
       because:
         'an unsupported canton falls back to the City of Geneva and GeTax; the securities line is Geneva’s',
     },

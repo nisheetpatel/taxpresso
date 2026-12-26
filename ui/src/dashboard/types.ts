@@ -248,6 +248,8 @@ export interface State extends DocumentsState, PagesFields {
       saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
+      /** Why a saving isn't offered (./types-planning.ts, LppPlan). */
+      held?: 'tou_costs_more' | 'tax_not_computed';
       assumptions: string[];
       sources: string[];
     };

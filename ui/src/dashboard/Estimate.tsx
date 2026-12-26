@@ -12,7 +12,7 @@ import type { Confidence } from './state-adapter';
 
 /** extension/src/estimate.ts, EstimateView. */
 export type EstimateView =
-  | { computed: false; missing: string[] }
+  | { computed: false; missing: string[]; stopped?: string[] }
   | {
       computed: true;
       /** Set for a preview canton's return (extension/src/estimate.ts); Geneva's has none. */

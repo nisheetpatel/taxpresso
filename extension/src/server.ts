@@ -603,7 +603,14 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       const canton = ws.canton().canton;
       // What was paid: this year's 3a attestations where there are some, else what the user said.
       const attested = ws.planHousehold().paidFromDocuments;
+      const notSupported = ws.engine.notSupported(ws.snapshot()).map((n) => n.what.en);
       const lines = [
+        // What isn't supported comes first: the tax leaves it out, and so does every saving.
+        ...(notSupported.length
+          ? [
+              `Not supported yet, so left out of every figure below: ${notSupported.join('; ')}. Say it before any saving.`,
+            ]
+          : []),
         `Before 31 December ${ws.taxYear}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
       ];
       for (const p of plan.people) {
@@ -630,6 +637,10 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           net && net.paidCentimes < 0
             ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by 31 December (see "Taxed at source" below). Say it is an estimate.`
             : `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
+        );
+      } else if (plan.held === 'tax_not_computed') {
+        lines.push(
+          `No saving shown: Taxpresso can't work out this household's tax yet, so no saving either. ${(ws.estimate().result?.unsupported ?? []).map((x) => x.en).join(' ')}`.trim(),
         );
       } else if (plan.held) {
         // Taxed at source, and TOU costs more than it saves: the line below says it.
@@ -670,7 +681,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       lines.push(
         `Facts with sources: only payments made in ${ws.taxYear} count (${PILLAR3A_2026_FACTS.paidInYearOnly}); payouts are taxed (${PILLAR3A_2026_FACTS.payoutsTaxable}); missed years since 2025 can be made up from 2026, under conditions (${PILLAR3A_2026_FACTS.catchUpFrom2026}).`,
         "Don't recommend specific 3a providers or investments.",
-        ...planningText(planning, ws.taxYear, canton),
+        // Another canton than those Taxpresso prepares: only what the federal law says above.
+        ...(ws.outsideCantons() ? [] : planningText(planning, ws.taxYear, canton)),
       );
       return {
         content: [{ type: 'text', text: lines.join('\n') }],

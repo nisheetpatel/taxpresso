@@ -130,8 +130,7 @@ export function restsOn(state: State, pages: PagesFields, lang: Language): strin
 }
 
 /** Why the canton's engine computes no tax for this household, when that is so. */
-export const stoppedBy = (state: State): string[] =>
-  state.estimate?.computed ? (state.estimate.stopped ?? []) : [];
+export const stoppedBy = (state: State): string[] => state.estimate?.stopped ?? [];
 
 /** The big card on "Your tax". */
 export function TaxCard(p: PageProps): JSX.Element {

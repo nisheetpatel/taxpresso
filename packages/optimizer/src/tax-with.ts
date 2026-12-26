@@ -162,7 +162,9 @@ export type HouseholdNoTax =
   /** Geneva: a year of arrival or departure whose day isn't known yet. */
   | 'day_unknown_no_tax'
   /** The canton isn't known yet: each has its own tax. */
-  | 'canton_unknown_no_tax';
+  | 'canton_unknown_no_tax'
+  /** The canton is known and Taxpresso doesn't prepare it (yet, or not for the year). */
+  | 'canton_not_offered_no_tax';
 
 export type Assumption =
   | HouseholdNoTax

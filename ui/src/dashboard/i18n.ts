@@ -75,6 +75,8 @@ export const messages = {
       'No saving shown yet: the day you arrived or leave is missing. Only that part of the year is taxed here.',
     'assume.canton_unknown_no_tax':
       'No saving shown yet: each canton has its own tax. Say first which one you live in.',
+    'assume.canton_not_offered_no_tax':
+      'No saving shown: Taxpresso doesn’t work out the tax of your canton yet.',
     'assume.zh_commune_default': 'Commune not answered yet: City of Zurich assumed.',
     'assume.zh_preview':
       'Zurich is a preview: the rules its documents don’t spell out are applied as in your estimate.',
@@ -188,6 +190,7 @@ export const messages = {
     'assume.part_year_no_tax': `Pas d’économie affichée${NB}: seule une partie de votre année est imposée ici, et Taxpresso ne sait pas encore le calculer pour votre canton. Le plafond reste celui de l’année entière.`,
     'assume.day_unknown_no_tax': `Pas encore d’économie affichée${NB}: il manque le jour de votre arrivée ou de votre départ. Seule cette partie de l’année est imposée ici.`,
     'assume.canton_unknown_no_tax': `Pas encore d’économie affichée${NB}: chaque canton a son propre impôt. Indiquez d’abord le vôtre.`,
+    'assume.canton_not_offered_no_tax': `Pas d’économie affichée${NB}: Taxpresso ne calcule pas encore l’impôt de votre canton.`,
     'assume.zh_commune_default': `Commune pas encore indiquée${NB}: Ville de Zurich par défaut.`,
     'assume.zh_preview': `Zurich est en avant-première${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainZh:
@@ -298,6 +301,8 @@ export const messages = {
       'Noch keine Ersparnis angezeigt: Es fehlt der Tag deines Zuzugs oder Wegzugs. Nur dieser Teil des Jahres wird hier besteuert.',
     'assume.canton_unknown_no_tax':
       'Noch keine Ersparnis angezeigt: Jeder Kanton hat seine eigene Steuer. Sag zuerst, in welchem du wohnst.',
+    'assume.canton_not_offered_no_tax':
+      'Keine Ersparnis angezeigt: Taxpresso berechnet die Steuer deines Kantons noch nicht.',
     'assume.zh_commune_default': 'Gemeinde noch nicht angegeben: Stadt Zürich angenommen.',
     'assume.zh_preview':
       'Zürich ist eine Vorschau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
@@ -420,6 +425,8 @@ export const messages = {
       'Ancora nessun risparmio indicato: manca il giorno in cui sei arrivato o parti. Solo quella parte dell’anno è tassata qui.',
     'assume.canton_unknown_no_tax':
       'Ancora nessun risparmio indicato: ogni Cantone ha la sua imposta. Indica prima il tuo.',
+    'assume.canton_not_offered_no_tax':
+      'Nessun risparmio indicato: Taxpresso non calcola ancora l’imposta del tuo Cantone.',
     'assume.zh_commune_default': 'Comune non ancora indicato: consideriamo la Città di Zurigo.',
     'assume.zh_preview':
       'Zurigo è in anteprima: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
