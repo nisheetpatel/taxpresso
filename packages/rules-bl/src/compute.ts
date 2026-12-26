@@ -21,10 +21,17 @@ import {
   ownHome,
   type HomeFigures,
   text as t,
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  federalLines,
+  joinItems,
 } from '@taxpresso/rules-ch';
 import { assess, BlInputError, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { mortgageApart } from './debts.js';
+import { BL_BUSINESS, BL_BUSINESS_WEALTH } from './business.js';
 import { BL_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
@@ -268,8 +275,11 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries and allowances (100 to 115, 260/270): the earned income for 680. */
+  /** Net salaries, a business's result and allowances (100 to 165, 260/270): earned, for 680. */
   earned: number;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
+  business?: BusinessFigures;
   /** Receives an AHV or IV pension (200/205). */
   pensioner: boolean;
   pensionKind?: PensionKind;
@@ -294,6 +304,8 @@ function personItems(
   const aYear = part ? t('', '', '', '') : t(' a year', ' par an', ' pro Jahr', ' all’anno');
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (150 to 165; ./business.ts).
+  const business = businessOf(BL_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
@@ -478,6 +490,7 @@ function personItems(
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -536,9 +549,12 @@ function personItems(
     if (amount > 0) alimony = { amount, tr };
   }
 
+  const earned = mainSalary.net + sideSalary.net + allowances + (business?.earned ?? 0);
   return {
     id,
-    earned: mainSalary.net + sideSalary.net + allowances,
+    earned,
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     pensioner,
     ...(p.pensionKind ? { pensionKind: p.pensionKind } : {}),
     training,
@@ -705,7 +721,6 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     throw new BlInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
   notes.add(notes.assumptions, NOTE.insuranceFlat);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
@@ -744,6 +759,13 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
+  // Self-employment (./business.ts): its lines in both taxes.
+  const own = businessLines(
+    figures.map((f) => f.business),
+    BL_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
   const counted = fam.children.filter((c) => c.reduction).length;
 
   // Income of the household: accounts and securities (300), alimony (310), child support (320),
@@ -892,8 +914,8 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     notes.add(notes.notCounted, NOTE.childcareAge);
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) notes.add(notes.notCounted, NOTE.childcareWork);
     else {
       const tr = new Trace().src(...fam.sources);
@@ -1078,6 +1100,13 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     part('841', value.amount - landValue);
   }
   asset('891', [hh.debts], -1);
+  // The assets and the debts of the household's businesses.
+  for (const [code, part] of [
+    [BL_BUSINESS_WEALTH.assets, addParts(figures.map((f) => f.business?.assets))],
+    [BL_BUSINESS_WEALTH.debts, addParts(figures.map((f) => f.business?.debts))],
+  ] as const) {
+    if (part) wealthItems.push(wealthItem(code, part.trace, part.amount, part.how));
+  }
   if (home && input.home?.mortgage?.debts) {
     const debts = wealthItems.findIndex((i) => i.code === '891');
     if (debts >= 0) {
@@ -1182,7 +1211,10 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
   if (notes.unsupported.length) return result(allLinesSoFar);
 
   // In the order of the codes (the sort is stable: person 1 before person 2 on a shared code).
-  items.sort((x, z) => x.code.localeCompare(z.code));
+  const byCode = (x: Item, z: Item) => x.code.localeCompare(z.code);
+  const federalItems = joinItems(federalLines(items, own)).sort(byCode);
+  items.splice(0, items.length, ...joinItems(items));
+  items.sort(byCode);
   wealthItems.sort((x, z) => x.code.localeCompare(z.code));
   const icc = assess({
     taxYear: y,
@@ -1238,10 +1270,10 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
       ...(run ? { run } : {}),
       couple,
       incomeItems: [
-        ...items.filter((i) => INCOME.has(i.code) && !HOME_CODES.has(i.code)),
+        ...federalItems.filter((i) => INCOME.has(i.code) && !HOME_CODES.has(i.code)),
         ...(home ? homeItems(home, 'ifd') : []),
       ],
-      inFull: items.filter((i) => IN_FULL.has(i.code)),
+      inFull: federalItems.filter((i) => IN_FULL.has(i.code)),
       children: federalChildren,
       childSources,
       wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
@@ -1249,6 +1281,7 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     people.map((p) => ({
       input: p,
       earnings: items.filter((i) => i.person === p.id && earning(p.id).has(i.code)),
+      business: figures.find((f) => f.id === p.id)?.business,
     })),
   );
   const ifd = federal.ifd;
@@ -1281,9 +1314,10 @@ function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 /**
  * Deductions in full in both columns: buy-ins paid directly (600/605), alimony (570), child
- * support (575) and the costs of keeping securities (655).
+ * support (575), the costs of keeping securities (655) and a business's earlier losses, each tax's
+ * own (670).
  */
-const IN_FULL = new Set(['570', '575', '600', '605', '655']);
+const IN_FULL = new Set(['570', '575', '600', '605', '655', '670']);
 
 /**
  * The limits of both taxes, a limit applied alike in each (same line, rule kind and amounts, as

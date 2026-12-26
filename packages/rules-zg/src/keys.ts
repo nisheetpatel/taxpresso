@@ -18,6 +18,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
+import { ZG_BUSINESS_KEYS } from './business.js';
 import { ZG_HOME_KEYS } from './home.js';
 import { zgParamsFor } from './params.js';
 
@@ -216,6 +217,7 @@ export function zgKeys(taxYear: number): KeyRegistry {
     ...zgTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...ZG_HOME_KEYS,
+    ...ZG_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

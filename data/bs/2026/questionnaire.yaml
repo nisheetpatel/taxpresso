@@ -563,13 +563,7 @@ questions:
             de: 'Einkommen aus selbstständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (selbstständige Erwerbstätigkeit, codes 150 to 175)',
-            fr: 'L’activité indépendante (selbstständige Erwerbstätigkeit, codes 150 à 175)',
-            de: 'Die selbstständige Erwerbstätigkeit (Ziffern 150 bis 175)',
-            it: 'L’attività lucrativa indipendente (selbstständige Erwerbstätigkeit, codici da 150 a 175)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # Lines 100/105 (Haupterwerb) and 110/115 (Nebenerwerb), one salary certificate each
   # (bs-2025-guide-wegleitung p. 19 and 20).
@@ -1141,6 +1135,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2026, S. 32: Schuldzinsen'
         it: 'Guida fiscale di Basilea Città 2026, p. 32: interessi passivi, in tedesco'
 
+  # One sole proprietorship: bs-2025-guide-wegleitung p. 20; the losses of earlier years: bs-2025-guide-wegleitung p. 35
+  - use: business_form
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=20'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 20: self-employment, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 20 : Activité indépendante, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Basilea Città 2025, p. 20: attività indipendente, in tedesco'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=35'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 35: losses of earlier years, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 35 : Pertes des années antérieures, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 35: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Basilea Città 2025, p. 35: perdite degli anni precedenti, in tedesco'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=35'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 35: losses of earlier years, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 35 : Pertes des années antérieures, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 35: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Basilea Città 2025, p. 35: perdite degli anni precedenti, in tedesco'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Basel-Stadt guide (bs-2025-guide-wegleitung).
 requirements:
   - use: salary_certificate
@@ -1333,6 +1363,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 32: Schuldzinsen'
         it: 'Guida fiscale di Basilea Città 2026, p. 32: interessi passivi, in tedesco'
     source: 'bs-2026-guide-wegleitung-b p. 32'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=20'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 20: self-employment, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 20 : Activité indépendante, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Basilea Città 2025, p. 20: attività indipendente, in tedesco'
+    source: 'bs-2025-guide-wegleitung p. 20'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=21'
+      label:
+        en: 'Basel-Stadt tax guide 2025, p. 21: your own AVS contributions, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2025, p. 21 : Vos propres cotisations AVS, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di Basilea Città 2025, p. 21: i tuoi contributi AVS, in tedesco'
+    source: 'bs-2025-guide-wegleitung p. 21'
 
   - use: alimony
     learnMore:

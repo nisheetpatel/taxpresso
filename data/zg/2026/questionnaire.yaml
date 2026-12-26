@@ -681,13 +681,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (selbständige Erwerbstätigkeit, 115 and 116)',
-            fr: 'L’activité indépendante (selbständige Erwerbstätigkeit, 115 et 116)',
-            de: 'Die selbständige Erwerbstätigkeit (115 und 116)',
-            it: 'L’attività lucrativa indipendente (selbständige Erwerbstätigkeit, 115 e 116)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # zg-2025-guide-wegleitung p. 20 (Code 100, 101: the net salary of each salary certificate).
   - use: employers
@@ -1099,6 +1093,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 34: Private Schuldzinsen'
         it: 'Guida fiscale di Zugo 2025, p. 34: interessi passivi'
 
+  # One sole proprietorship: zg-2025-guide-wegleitung p. 21; the losses of earlier years: zg-na-law-steuerbuch-28-verluste
+  - use: business_form
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=21'
+      label:
+        en: 'Zug tax guide 2025, p. 21: self-employment'
+        fr: 'Guide fiscal de Zoug 2025, p. 21 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Zugo 2025, p. 21: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode'
+      label:
+        en: 'Zug tax manual, § 28: losses of earlier years'
+        fr: 'Manuel fiscal de Zoug, § 28 : Pertes des années antérieures'
+        de: 'Steuerbuch Zug, § 28: Verluste aus Vorjahren'
+        it: 'Manuale fiscale di Zugo, § 28: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode'
+      label:
+        en: 'Zug tax manual, § 28: losses of earlier years'
+        fr: 'Manuel fiscal de Zoug, § 28 : Pertes des années antérieures'
+        de: 'Steuerbuch Zug, § 28: Verluste aus Vorjahren'
+        it: 'Manuale fiscale di Zugo, § 28: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
   # The renters' deduction (Mietzinsabzug, 407): a share of the rent of the home you live in at your
   # residence in Zug, without service charges, up to a yearly maximum (StG § 33 Abs. 1 Ziff. 5,
   # zg-2026-law-steuergesetz p. 25; zg-2025-guide-wegleitung p. 42, Code 407, form MZ).
@@ -1316,6 +1346,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 34: Private Schuldzinsen'
         it: 'Guida fiscale di Zugo 2025, p. 34: interessi passivi'
     source: 'zg-2025-guide-wegleitung p. 34'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf#page=1'
+      label:
+        en: 'Zug form for simple records, p. 1: self-employment'
+        fr: 'Formule de Zoug pour des relevés simples, p. 1 : Activité indépendante'
+        de: 'Einfache Aufstellung für Selbständige, Kanton Zug, S. 1: Selbständige Erwerbstätigkeit'
+        it: 'Modulo di Zugo per registrazioni semplici, p. 1: attività indipendente'
+    source: 'zg-na-form-einfache-aufstellung-selbstaendige p. 1'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf#page=1'
+      label:
+        en: 'Zug form for simple records, p. 1: your own AVS contributions'
+        fr: 'Formule de Zoug pour des relevés simples, p. 1 : Vos propres cotisations AVS'
+        de: 'Einfache Aufstellung für Selbständige, Kanton Zug, S. 1: Eigene AHV-Beiträge'
+        it: 'Modulo di Zugo per registrazioni semplici, p. 1: i tuoi contributi AVS'
+    source: 'zg-na-form-einfache-aufstellung-selbstaendige p. 1'
 
   - use: alimony
     learnMore:

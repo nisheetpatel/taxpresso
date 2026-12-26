@@ -41,12 +41,6 @@ export const NOTE = {
     it: 'Imposta di culto in un matrimonio misto: la legge la preleva in proporzione ai membri della famiglia che appartengono a ciascuna parrocchia (StG § 169 cpv. 2). Senza figli, Taxpresso conta voi due, metà ciascuno.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (selbständige Erwerbstätigkeit, 115, 116) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (selbständige Erwerbstätigkeit, 115, 116) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (115, 116) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (selbständige Erwerbstätigkeit, 115, 116) non è ancora supportata: l’imposta non è calcolata.',
-  },
   catchUp2025: {
     en: 'A pillar 3a catch-up payment (Einkauf in die Säule 3a) is possible from tax year 2026 only.',
     fr: `Un rachat dans le pilier 3a n’est possible qu’à partir de l’année fiscale 2026.`,

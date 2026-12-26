@@ -83,6 +83,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Aargau behind the canton interface (packages/rules-ch, canton.ts).
 export { aargauInput, rules, type AargauCantonal } from './canton.js';
+export { AG_BUSINESS } from './business.js';
 export { AG_HOME, AG_INTEREST_ABOVE, AG_SURCHARGE_OPEN } from './home.js';
 export { AG_PART_YEAR, agPeriodParams } from './part-year.js';
 // The federal tax of an Aargau household (the return has no federal column).

@@ -172,3 +172,13 @@ The rules common to all cantons are in ch/NOTES.md. Bern's own:
 - Small difference between documents: wealth "mindestens 150,000" in the ordinance, TaxInfo and the sheet, "mehr als" on the request form (p. 1). The ordinance is the one to follow.
 - In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/be.ts). Which tariff a couple has when only one of them belongs to a national church isn't written in the library (be-na-law-quellensteuerverordnung art. 25 al. 2, p. 11, speaks of the employee): no tariff is worked out for them, the payslip shows it. The same for shared custody.
 - Checked 2026-12-26: every rate printed in be-2026-quellensteuer-tabellen-de (A0, H, B and C, 0 to 6 children, Y and N) equals be-2026-source-tariff-ascii; only the first line differs, printed from 0 francs instead of 1. The library has no worked example of the calculation for Bern.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: Formular 9 (Formular 10 is for farms). be-2025-steuererklaerung-formulare-de p. 1 names it; the blank form is not in the library and www.sv.fin.be.ch did not answer on 2026-12-26. The guide explains it section by section, without line numbers (be-2025-wegleitung-np-de p. 43 to 77), so the values to copy are given under those section names.
+- Income: every business year closed in the tax year (p. 43; StG Art. 70 Abs. 2, be-2026-stg-de p. 43). Started after 30 September: no closing needed (p. 45).
+- The own AHV/IV/EO contributions are staff costs of the business (p. 56). Interest on own capital is not deductible (p. 54). Business interest is in the financial costs (p. 58).
+- Losses of the seven previous business years (p. 71; StG Art. 35, be-2026-stg-de p. 25; be-na-law-taxinfo-verlustvortrag). The guide says the losses left are worked out apart for the canton and the Confederation: two figures.
+- Wealth: the equity of the balance sheet, assets less business debts (p. 76; StG Art. 72 Abs. 2, be-2026-stg-de p. 44).
+- Pillar 3a without a pension fund: 20 % of the salary after AHV and ALV plus the result after the own contributions (p. 201).
+- Business accounts and securities also go in the securities list, marked as business (p. 51).

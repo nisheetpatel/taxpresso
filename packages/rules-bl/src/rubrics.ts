@@ -51,6 +51,30 @@ export const RUBRICS = {
     'Activité accessoire, salaire net, personne 2',
     '13',
   ),
+  '150': income(
+    'Selbständige Haupterwerbstätigkeit, Person 1',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    '13 and 14',
+  ),
+  '155': income(
+    'Selbständige Haupterwerbstätigkeit, Person 2',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    '13 and 14',
+  ),
+  '160': income(
+    'Selbständige Nebenerwerbstätigkeit, Person 1',
+    'Self-employment beside a job, person 1',
+    'Activité indépendante accessoire, personne 1',
+    '15',
+  ),
+  '165': income(
+    'Selbständige Nebenerwerbstätigkeit, Person 2',
+    'Self-employment beside a job, person 2',
+    'Activité indépendante accessoire, personne 2',
+    '15',
+  ),
   '200': income(
     'AHV-/IV-Renten, Person 1',
     'AHV/IV pensions, person 1',
@@ -233,6 +257,12 @@ export const RUBRICS = {
     'Frais de formation et de perfectionnement',
     '33',
   ),
+  '670': deduction(
+    'Übrige Abzüge: verrechenbare Geschäftsverluste',
+    'Business losses of earlier years',
+    'Pertes commerciales des années précédentes',
+    '34',
+  ),
   '655': deduction(
     'Kosten für Vermögensverwaltung',
     'Costs of keeping securities and accounts',
@@ -311,8 +341,16 @@ export const WEALTH_RUBRICS = {
   '825': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 4, '40'),
   '831': r('Bodenwert', 'Your home, the land', 'Votre logement, le terrain', 4, '41'),
   '841': r('Gebäudewert', 'Your home, the building', 'Votre logement, le bâtiment', 4, '41'),
+  '869': r(
+    'Geschäftsaktiven Selbständigerwerbender',
+    'Business assets',
+    'Actifs commerciaux',
+    4,
+    '41',
+  ),
   '890': r('Private Hypotheken', 'Mortgages', 'Hypothèques', 4, '42'),
   '891': r('Private übrige Schulden', 'Private debts', 'Dettes privées', 4, '42'),
+  '892': r('Geschäftliche Schulden', 'Business debts', 'Dettes commerciales', 4, '42'),
   '900': r(
     'Steuerfreier Betrag, Ehepaare und Einelternfamilien',
     'Wealth allowance, married couples and single parents',
@@ -362,6 +400,10 @@ export const INCOME = new Set<string>([
   '105',
   '110',
   '115',
+  '150',
+  '155',
+  '160',
+  '165',
   '200',
   '205',
   '220',
@@ -401,6 +443,7 @@ export const DEDUCTIONS = new Set<string>([
   '640',
   '650',
   '655',
+  '670',
   '680',
   '720',
   '735',
@@ -411,6 +454,6 @@ export const SOCIAL = new Set<string>(['770', '771']);
 /** Social deductions of the federal column (./ifd.ts): the children and married couples. */
 export const FEDERAL_SOCIAL = new Set<string>(['750', '775']);
 /** Wealth: assets, debts, then the allowance. */
-export const ASSETS = new Set<string>(['800', '805', '810', '815', '825', '831', '841']);
-export const DEBTS = new Set<string>(['890', '891']);
+export const ASSETS = new Set<string>(['800', '805', '810', '815', '825', '831', '841', '869']);
+export const DEBTS = new Set<string>(['890', '891', '892']);
 export const ALLOWANCES = new Set<string>(['900', '905']);

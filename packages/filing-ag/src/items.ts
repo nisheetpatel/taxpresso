@@ -74,12 +74,15 @@ function statusOf(l: Line): FactStatus {
   return 'computed';
 }
 
+/** What a business's loss can take below zero: its sign is typed. */
+const SIGNED = new Set(['2.1', 'einkuenfte', 'reineinkommen', '23']);
+
 function one(code: string, person: Item['person'], line: Line, column: FormColumn): FormItem {
   return {
     code,
     person,
     column,
-    amount: Math.abs(line.amount),
+    amount: SIGNED.has(code) ? line.amount : Math.abs(line.amount),
     status: statusOf(line),
     source: {
       ...(line.facts?.length ? { facts: line.facts } : {}),
@@ -94,7 +97,8 @@ export function aargauFormItems(r: AgTaxResult): FormItem[] {
   if (!icc) return [];
   const out: FormItem[] = [];
   // Income and deductions, in the engine's order (the return's), each in the one column, typed
-  // without a sign as the form asks (the Selbstbehalt, 18, is the amount added back).
+  // without a sign as the form asks (the Selbstbehalt, 18, is the amount added back); only a loss
+  // keeps its minus sign.
   const income = icc.items.filter((i) => INCOME.has(i.code));
   const deductions = icc.items.filter((i) => !INCOME.has(i.code));
   for (const i of income) out.push(one(i.code, i.person, i, 'amount'));
@@ -131,6 +135,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'pillar3a.paid': '13.2',
   'lpp.buyin': '13.1',
   'replacement.amount': '3-taggelder',
+  'avs.contributions_year': '2.1',
+  'avs.contributions_earlier': '2.1',
+  'avs.family_allowances': '2.3',
   'debt.interest': '11',
   'debt.balance': '34',
   'childcare.costs': '15.0',

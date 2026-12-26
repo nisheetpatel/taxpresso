@@ -30,6 +30,30 @@ export const RUBRICS = {
   '101': r('Haupterwerb', 'Main employment, person 2', 'Activité principale, personne 2', 2),
   '102': r('Nebenerwerb', 'Side job, person 1', 'Activité accessoire, personne 1', 2),
   '103': r('Nebenerwerb', 'Side job, person 2', 'Activité accessoire, personne 2', 2),
+  '120': r(
+    'Haupterwerb, selbständige Erwerbstätigkeit',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    2,
+  ),
+  '121': r(
+    'Haupterwerb, selbständige Erwerbstätigkeit',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    2,
+  ),
+  '122': r(
+    'Nebenerwerb, selbständige Erwerbstätigkeit',
+    'Self-employment beside a job, person 1',
+    'Activité indépendante accessoire, personne 1',
+    2,
+  ),
+  '123': r(
+    'Nebenerwerb, selbständige Erwerbstätigkeit',
+    'Self-employment beside a job, person 2',
+    'Activité indépendante accessoire, personne 2',
+    2,
+  ),
   '130': r('AHV-/IV-Renten', 'AHV/IV pensions, person 1', 'Rentes AVS/AI, personne 1', 2),
   '131': r('AHV-/IV-Renten', 'AHV/IV pensions, person 2', 'Rentes AVS/AI, personne 2', 2),
   '134': r('Renten/Pensionen', 'Pension, person 1', 'Rente, personne 1', 2),
@@ -168,6 +192,12 @@ export const RUBRICS = {
   '412': r('Motorfahrzeuge', 'Vehicles', 'Véhicules', 4),
   '416': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 4),
   '421': r('Liegenschaften', 'Property', 'Immeubles', 4),
+  '430': r(
+    'Eigenkapital Selbständigerwerbender',
+    'Business equity of the self-employed',
+    'Capital propre des indépendants',
+    4,
+  ),
   '470': r('Schulden', 'Debts', 'Dettes', 4),
 } as const satisfies Record<string, Rubric>;
 
@@ -182,6 +212,10 @@ export const FORM_ORDER: readonly RubricCode[] = [
   '101',
   '102',
   '103',
+  '120',
+  '121',
+  '122',
+  '123',
   '130',
   '131',
   '134',
@@ -222,6 +256,7 @@ export const FORM_ORDER: readonly RubricCode[] = [
   '412',
   '416',
   '421',
+  '430',
   '470',
 ];
 
@@ -255,6 +290,10 @@ export const INCOME = new Set<string>([
   '101',
   '102',
   '103',
+  '120',
+  '121',
+  '122',
+  '123',
   '130',
   '131',
   '134',
@@ -293,7 +332,7 @@ export const EXTRA = new Set<string>(['320', '324']);
 /** Sozialabzüge (24): from the Reineinkommen to the steuerbares Einkommen (390); 365 federal only. */
 export const SOCIAL = new Set<string>(['370', '372', '365']);
 /** Vermögenswerte (460) and Schulden (470). */
-export const ASSETS = new Set<string>(['400', '404', '406', '412', '416', '421']);
+export const ASSETS = new Set<string>(['400', '404', '406', '412', '416', '421', '430']);
 export const DEBTS = new Set<string>(['470']);
 
 // ---- The annex forms whose lines make up an item ----------------------------------------------

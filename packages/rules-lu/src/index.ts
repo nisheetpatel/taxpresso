@@ -90,6 +90,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Lucerne behind the canton interface (packages/rules-ch, canton.ts).
 export { lucerneInput, rules, type LucerneCantonal } from './canton.js';
+export { LU_BUSINESS } from './business.js';
 export {
   formerCommune,
   formularL,

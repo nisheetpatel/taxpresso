@@ -42,6 +42,8 @@ import {
   type RuleResult,
   type PartYearRun,
   text as t,
+  type BusinessFigures,
+  type BusinessPart,
 } from '@taxpresso/rules-ch';
 import { FEDERAL_RUBRICS, PERSON_CODES, type FederalCode } from './rubrics.js';
 import type {
@@ -83,6 +85,8 @@ export interface FederalPerson {
   earnings: readonly Item[];
   /** Their cantonal professional costs (form B: 208t to 237), 3a (260/261) and buy-ins (280/282). */
   costs: readonly Item[];
+  /** Their business (110 to 115; ./business.ts). */
+  business?: BusinessFigures | undefined;
 }
 
 export interface FederalInput {
@@ -96,6 +100,11 @@ export interface FederalInput {
   children: readonly FederalChild[];
   /** Where the attribution of the children comes from, when separated parents' support decided it. */
   childSources: readonly string[];
+  /**
+   * The businesses' losses of earlier years left in each tax. The return's line 290 has the canton's;
+   * the sheet has no line for a difference, so it gets one here (EV).
+   */
+  losses?: { icc: BusinessPart | undefined; ifd: BusinessPart | undefined };
   /** The people, sorted. */
   persons: readonly FederalPerson[];
 }
@@ -187,11 +196,16 @@ const francs = (centimes: number) => Math.floor(centimes / 100) * 100;
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Earned income less its federal professional costs, 3a and buy-ins paid directly (17). */
+  /**
+   * Earned income less its federal professional costs, 3a and buy-ins paid directly, and the
+   * business's result after the owner's own contributions (17).
+   */
   earned: number;
   earns: boolean;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
   contributes: boolean;
-  lines: Item[];
+  lines: Line[];
 }
 
 /**
@@ -234,7 +248,7 @@ function federalPerson(
   const cantonalTravel = -sum(
     p.costs.filter((i) => i.code === PERSON_CODES.commute[id === 'p1' ? 0 : 1]),
   );
-  const earnedIncome = sum(p.earnings);
+  const earnedIncome = sum(p.earnings) + (p.business?.earned ?? 0);
   // Form B's other lines, 3a and the buy-ins paid directly: the cantonal amounts (guide p. 54).
   const otherCosts = sum(p.costs) + cantonalTravel;
   const earned = earnedIncome + otherCosts - travel;
@@ -248,15 +262,21 @@ function federalPerson(
     id,
     earned,
     earns: earnedIncome > 0,
+    works: earnedIncome > 0 || p.business !== undefined,
     contributes: hasFund || fund > 0 || buyIn > 0 || (p.input.pillar3a?.value ?? 0) > 0,
-    lines: [...p.earnings, ...p.costs, ...items.slice(start)],
+    lines: [
+      ...p.earnings,
+      ...(p.business ? [p.business.line] : []),
+      ...p.costs,
+      ...items.slice(start),
+    ],
   };
 }
 
 /** The totals of the sheet: 7, 12, 19 and the taxable income 23, from its lines. */
 export function federalTotals(items: readonly Item[]) {
   const of = (codes: readonly string[]) => items.filter((i) => codes.includes(i.code));
-  const carried = of(['E1', 'E2', 'E3', 'E5']);
+  const carried = of(['E1', 'E2', 'E3', 'E5', 'EV']);
   const replaced = of(['E8', 'E9', 'E10']);
   const additional = of(['E13', 'E15', 'E16', 'E17', 'E18']);
   const social = of(['E20', 'E22']);
@@ -391,6 +411,25 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
   addBack('E2', PERSON_CODES.commute[0], 'p1');
   addBack('E3', PERSON_CODES.commute[1], 'p2');
   addBack('E5', '270', 'household');
+  const { icc: canton, ifd: federal } = f.losses ?? {};
+  const difference = (federal?.amount ?? 0) - (canton?.amount ?? 0);
+  if (difference) {
+    const [cantonal, own] = [-(canton?.amount ?? 0), -(federal?.amount ?? 0)];
+    items.push(
+      sheetItem(
+        'EV',
+        'household',
+        new Trace().with(...[canton, federal].flatMap((x) => (x ? [x.trace] : []))),
+        difference,
+        t(
+          `Earlier losses left: ${chf(cantonal)} for the canton (290), ${chf(own)} for the federal tax.`,
+          `Pertes antérieures restantes${NB}: ${chf(cantonal)} pour le canton (290), ${chf(own)} pour l’impôt fédéral.`,
+          `Noch übrige frühere Verluste: ${chf(cantonal)} für den Kanton (290), ${chf(own)} für die Bundessteuer.`,
+          `Perdite precedenti ancora disponibili: ${chf(cantonal)} per il Cantone (290), ${chf(own)} per l’imposta federale.`,
+        ),
+      ),
+    );
+  }
 
   // 8. and 9. The federal travel costs, and each person's earned income for 17.
   const figures = f.persons.map((p) => federalPerson(F, p, items, notes));
@@ -463,7 +502,7 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
   const { care, older, perChild } = federalChildcare(f.children, undefined, ccTrace);
   if (older) add(notes.notCounted, IFD_NOTE.childcareAge);
   if (care > 0) {
-    const eligible = couple ? figures.length === 2 && figures.every((x) => x.earns) : true;
+    const eligible = couple ? figures.length === 2 && figures.every((x) => x.works) : true;
     const counted = f.children.filter((c) => c.under14 !== false && (c.childcare?.value ?? 0) > 0);
     if (eligible && counted.length) {
       const r = childcareCosts(F, care, counted.length, ccTrace, perChild);

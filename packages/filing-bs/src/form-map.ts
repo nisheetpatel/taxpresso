@@ -361,7 +361,7 @@ const F = [
 const s2 = (section: string, guide: number, more: Options = {}) =>
   on('H2', MAIN, 2, section, { columns: ONE, guide, ...more });
 const job = s2('unselbststaendig', 19);
-const self = s2('selbststaendig', 20, OUT);
+const self = s2('selbststaendig', 21);
 const insurance = s2('versicherungen', 22);
 const other = s2('weitere', 23);
 const assets = s2('vermoegen', 24, { columns: BOTH });
@@ -411,29 +411,29 @@ const H2 = [
   self(
     '150',
     'Haupterwerb Person 1',
-    'Self-employment, person 1',
-    'Activité indépendante, personne 1',
+    'Your business’s net result, person 1, from its accounts; a loss is below zero',
+    'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
     A,
   ),
   self(
     '155',
     'Haupterwerb Person 2',
-    'Self-employment, person 2',
-    'Activité indépendante, personne 2',
+    'Your business’s net result, person 2, from its accounts; a loss is below zero',
+    'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
     B,
   ),
   self(
     '160',
     'Nebenerwerb Person 1',
-    'Self-employed side activity, person 1',
-    'Activité indépendante accessoire, personne 1',
+    'The net result of a business beside a job, person 1; a loss is below zero',
+    'Le résultat net d’une activité indépendante accessoire, personne 1 ; une perte est au-dessous de zéro',
     A,
   ),
   self(
     '165',
     'Nebenerwerb Person 2',
-    'Self-employed side activity, person 2',
-    'Activité indépendante accessoire, personne 2',
+    'The net result of a business beside a job, person 2; a loss is below zero',
+    'Le résultat net d’une activité indépendante accessoire, personne 2 ; une perte est au-dessous de zéro',
     B,
   ),
   self(
@@ -441,14 +441,14 @@ const H2 = [
     'Personengesellschaft Person 1',
     'Partnership, person 1',
     'Société de personnes, personne 1',
-    A,
+    { ...A, ...OUT },
   ),
   self(
     '175',
     'Personengesellschaft Person 2',
     'Partnership, person 2',
     'Société de personnes, personne 2',
-    B,
+    { ...B, ...OUT },
   ),
   insurance(
     '200',
@@ -692,9 +692,8 @@ const H3 = [
   further(
     '650',
     'Verrechenbare Geschäftsverluste der Vorjahre',
-    'Business losses of earlier years',
-    'Pertes commerciales des années précédentes',
-    OUT,
+    'Losses of your seven earlier business years not deducted yet',
+    'Pertes de vos sept exercices précédents pas encore déduites',
   ),
   further(
     '652',
@@ -825,7 +824,7 @@ const H3 = [
 const s4 = (section: string, more: Options = {}) =>
   on('H4', MAIN, 4, section, { nature: 'wealth', columns: WEALTH, guide: 40, ...more });
 const priv = s4('privat');
-const business = s4('geschaeft', OUT);
+const business = s4('geschaeft', { guide: 42 });
 const debts = s4('schulden', { guide: 42 });
 const free = s4('steuerfrei', { role: 'computed', guide: 43 });
 const totals = s4('total', { role: 'total' });
@@ -872,12 +871,18 @@ const H4 = [
     'Numéraire, métaux précieux et autres biens',
     { guide: 41 },
   ),
-  business('840', 'Aktiven gemäss Bilanz', 'Business assets', 'Actifs commerciaux'),
+  business(
+    '840',
+    'Aktiven gemäss Bilanz',
+    'The assets of your business, from its balance sheet (a couple: both added up)',
+    'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
+  ),
   business(
     '860',
     'Anteile an Personengesellschaften',
     'Shares of partnerships',
     'Parts de sociétés de personnes',
+    OUT,
   ),
   totals('869', 'Total der Vermögenswerte', 'Total assets', 'Total de la fortune'),
   debts(
@@ -886,7 +891,12 @@ const H4 = [
     'Private debts on 31 December (form S)',
     'Dettes privées au 31 décembre (formulaire S)',
   ),
-  debts('872', 'Geschäftsschulden', 'Business debts', 'Dettes commerciales', OUT),
+  debts(
+    '872',
+    'Geschäftsschulden',
+    'The debts of your business on 31 December (form S, part B)',
+    'Les dettes de votre activité au 31 décembre (formulaire S, partie B)',
+  ),
   totals('889', 'Reinvermögen', 'Net wealth', 'Fortune nette'),
   free(
     '890',

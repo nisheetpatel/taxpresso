@@ -82,7 +82,11 @@ describe('Zug’s form K map', () => {
     expect(at('600').columns).toEqual(['wealth']);
     expect(at('610').columns).toEqual(['wealth']);
     expect(at('183').supported).toBe(false);
-    expect(at('115').supported).toBe(false);
+    expect(at('125').supported).toBe(false);
+    for (const code of ['115', '116', '155', '258', '620', '643']) {
+      expect(at(code).supported, code).toBe(true);
+    }
+    expect(at('622').supported).toBe(false);
   });
 
   it('flags 2026 as provisional: the 2025 form K until the 2026 forms are published', () => {

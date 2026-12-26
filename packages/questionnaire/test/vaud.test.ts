@@ -50,8 +50,10 @@ const VAUD_URLS = urls('../../../docs/sources/vd/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
 const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** A business's shared questions on the federal law (data/ch/2026/self-employment.yaml). */
+const BUSINESS = ['business_year', 'business_place', 'business_special', 'business_losses_ifd'];
 /** The questions every canton shares with a federal page. */
-const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX, ...BUSINESS]);
 const GUIDE =
   'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf';
 
@@ -87,10 +89,10 @@ describe('Vaud questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the Vaud return’s order', () => {
     const file = vdQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
     const ids = file.questions
       .map((q) => q.id)
-      .filter((id) => !id.startsWith('swiss_property') && !id.startsWith('home_'));
+      .filter((id) => !/^(swiss_property|business_)/.test(id) && !id.startsWith('home_'));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -145,10 +147,10 @@ describe('Vaud questionnaire 2026', () => {
       'rent',
     ]);
     // Every document every canton asks for, in the shared order.
-    // The home its owners live in is ./home.test.ts's.
-    expect(file.requirements.map((r) => r.id).filter((id) => !/^property_/.test(id))).toEqual(
-      shared.requirements.map((r) => r.id),
-    );
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    expect(
+      file.requirements.map((r) => r.id).filter((id) => !/^(property_|business_|avs_)/.test(id)),
+    ).toEqual(shared.requirements.map((r) => r.id));
     // Vaud's way to work has no "over 2 hours" choice: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
     expect(options('commute').map((o) => o.value)).not.toContain('public_transport_long');
@@ -221,7 +223,7 @@ describe('Vaud questionnaire 2026', () => {
     // Every document cites the Vaud guide, by the page of the PDF.
     for (const r of file.requirements) {
       expect(r.source, r.id).toMatch(
-        /^vd-2025-guide(-propriete-immobiliere)? p\. \d+((, p\.| to| and) \d+)*(; vd-2025-.+)?$/,
+        /^vd-2025-guide(-propriete-immobiliere|-independants)? p\. \d+((, p\.| to| and) \d+)*(; vd-2025-.+)?$/,
       );
     }
     // Informal German: no "Sie" addressed to the user in Taxpresso's text.
@@ -506,9 +508,11 @@ describe('Vaud questionnaire 2026', () => {
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(ledger.get('profile.commune')?.value).toBe('yverdon-les-bains');
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 180 bis 190)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/VaudTax/);
     // A move from another canton, or within Vaud, is supported: Vaud taxes the whole year.

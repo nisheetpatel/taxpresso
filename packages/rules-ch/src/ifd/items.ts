@@ -172,7 +172,8 @@ export function commuteBase(
  * A self-employed person (`business`): the earned income adds the business result less the owner's
  * AVS/AI/APG contributions, and when the activities make a loss in all, nothing is deducted (Form. 2a
  * p. 7, chiffre 13: "Aucune déduction ne peut être faite lorsqu'il résulte une perte de l'activité
- * lucrative"; `instructions` is that year's Form. 2a).
+ * lucrative"; `instructions` is that year's Form. 2a). `losses`: the business's losses of earlier
+ * years already off that income, where a canton's document says so.
  */
 export function pillar3a(
   F: Pick<IfdParams, 'pillar3a'>,
@@ -185,7 +186,13 @@ export function pillar3a(
     self: number;
     earnedFrom: readonly Trace[];
     cantonalLaw?: readonly string[];
-    business?: { earned: number; known: boolean; trace: Trace; instructions?: string };
+    business?: {
+      earned: number;
+      known: boolean;
+      trace: Trace;
+      instructions?: string;
+      losses?: { amount: number; source: string };
+    };
   },
 ): RuleResult<'pillar3a'> & { paid: number } {
   const tTrace = new Trace();
@@ -200,14 +207,24 @@ export function pillar3a(
     tTrace.with(...a.earnedFrom, a.business.trace);
     if (a.business.instructions) tTrace.src(`${a.business.instructions} p. 7`);
     const earned = a.gross - a.social + a.self + a.business.earned;
+    const losses = a.business.losses;
+    if (losses) tTrace.src(losses.source);
     if (a.business.known && earned <= 0) {
+      const carried = losses && earned + losses.amount > 0;
       out.notCounted.push(
-        t(
-          `Pillar 3a: your activities make a loss in all this year (${chf(earned)}), so no 3a payment can be deducted.`,
-          `3e pilier A${NB}: vos activités se soldent par une perte cette année (${chf(earned)}), aucun versement au 3e pilier A ne peut donc être déduit.`,
-          `Säule 3a: Deine Tätigkeiten ergeben dieses Jahr insgesamt einen Verlust (${chf(earned)}), deshalb kann keine 3a-Einzahlung abgezogen werden.`,
-          `Pilastro 3a: quest’anno le tue attività nel loro insieme sono in perdita (${chf(earned)}), quindi nessun versamento 3a può essere dedotto.`,
-        ),
+        carried
+          ? t(
+              `Pillar 3a: your losses of earlier years take up what your activities earn this year (${chf(earned)}), so no 3a payment can be deducted.`,
+              `3e pilier A${NB}: vos pertes des années précédentes absorbent le revenu de vos activités de cette année (${chf(earned)}), aucun versement au 3e pilier A ne peut donc être déduit.`,
+              `Säule 3a: Deine früheren Verluste brauchen auf, was deine Tätigkeiten dieses Jahr einbringen (${chf(earned)}), deshalb kann keine 3a-Einzahlung abgezogen werden.`,
+              `Pilastro 3a: le tue perdite degli anni precedenti assorbono quello che le tue attività rendono quest’anno (${chf(earned)}), quindi nessun versamento 3a può essere dedotto.`,
+            )
+          : t(
+              `Pillar 3a: your activities make a loss in all this year (${chf(earned)}), so no 3a payment can be deducted.`,
+              `3e pilier A${NB}: vos activités se soldent par une perte cette année (${chf(earned)}), aucun versement au 3e pilier A ne peut donc être déduit.`,
+              `Säule 3a: Deine Tätigkeiten ergeben dieses Jahr insgesamt einen Verlust (${chf(earned)}), deshalb kann keine 3a-Einzahlung abgezogen werden.`,
+              `Pilastro 3a: quest’anno le tue attività nel loro insieme sono in perdita (${chf(earned)}), quindi nessun versamento 3a può essere dedotto.`,
+            ),
       );
       out.limits.push({
         concept: 'pillar3a',
@@ -222,10 +239,10 @@ export function pillar3a(
     if (!a.hasFund) {
       const cap = pillar3aCapWithoutFund(earned, lim);
       const capHow = t(
-        `without a pension fund, 20 % of the income of all your activities (${chf(earned)}: salary after social contributions, business result after your AVS contributions) up to ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
-        `sans caisse de pension, 20${NB}% du revenu de toutes vos activités (${chf(earned)}${NB}: salaire après cotisations sociales, résultat de l’activité indépendante après vos cotisations AVS) jusqu’à ${chf(lim.withoutFundMax)}${NB}: ${chf(cap)}`,
-        `ohne Pensionskasse 20 % des Einkommens aus allen deinen Tätigkeiten (${chf(earned)}: Lohn nach Sozialbeiträgen, Geschäftsergebnis nach deinen AHV-Beiträgen) bis ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
-        `senza cassa pensione, 20 % del reddito di tutte le tue attività (${chf(earned)}: salario dopo i contributi sociali, risultato aziendale dopo i tuoi contributi AVS) fino a ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
+        `without a pension fund, 20 % of the income of all your activities (${chf(earned)}: salary after social contributions, business result after your AVS contributions${losses ? `, less ${chf(losses.amount)} of losses of earlier years` : ''}) up to ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
+        `sans caisse de pension, 20${NB}% du revenu de toutes vos activités (${chf(earned)}${NB}: salaire après cotisations sociales, résultat de l’activité indépendante après vos cotisations AVS${losses ? `, moins ${chf(losses.amount)} de pertes des années précédentes` : ''}) jusqu’à ${chf(lim.withoutFundMax)}${NB}: ${chf(cap)}`,
+        `ohne Pensionskasse 20 % des Einkommens aus allen deinen Tätigkeiten (${chf(earned)}: Lohn nach Sozialbeiträgen, Geschäftsergebnis nach deinen AHV-Beiträgen${losses ? `, minus ${chf(losses.amount)} Verluste früherer Jahre` : ''}) bis ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
+        `senza cassa pensione, 20 % del reddito di tutte le tue attività (${chf(earned)}: salario dopo i contributi sociali, risultato aziendale dopo i tuoi contributi AVS${losses ? `, meno ${chf(losses.amount)} di perdite degli anni precedenti` : ''}) fino a ${chf(lim.withoutFundMax)}: ${chf(cap)}`,
       );
       if (earned <= 0) {
         out.notCounted.push(
@@ -837,7 +854,7 @@ export function donations(
         `Donazioni ${chf(gifts)} (almeno ${chf(d.min)} nell’anno); al massimo 20 % di ${base.name.it} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
       ),
     };
-  else
+  else if (gifts < d.min)
     out.notCounted.push(
       t(
         `Donations under ${chf(d.min)} in the year are not deducted for the federal tax.`,

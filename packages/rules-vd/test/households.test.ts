@@ -530,11 +530,7 @@ describe('fail closed', () => {
     people: [{ id: 'p1', employments: [{ gross: amt(60_000) }] }],
   };
 
-  it('self-employment, a 2025 pillar 3a catch-up, a married couple sharing custody', () => {
-    expect(
-      computeReturn({ ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(10_000) }] })
-        .unsupported,
-    ).toEqual([NOTE.selfEmployed]);
+  it('a 2025 pillar 3a catch-up, a married couple sharing custody', () => {
     expect(
       computeReturn({
         ...base,

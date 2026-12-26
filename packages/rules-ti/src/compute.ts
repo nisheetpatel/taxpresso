@@ -23,9 +23,16 @@ import {
   homeLimits,
   ownHome,
   text as t,
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  federalLines,
+  joinItems,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, subtotals, TiInputError, TiUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { TI_BUSINESS, TI_BUSINESS_WEALTH } from './business.js';
 import { TI_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
@@ -310,8 +317,13 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries, main and side jobs (1.1 and 1.2). */
+  /** Net salaries, main and side jobs (1.1 and 1.2), and the business's result (2.1, 2.2). */
   earned: number;
+  /** The business's losses of earlier years, in the box beside line 2. */
+  earlierLosses: number;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
+  business?: BusinessFigures;
   /** Daily allowances and unemployment benefits (3.4 and 3.5). */
   replacement: number;
   /** Professional costs (9.1/9.2). */
@@ -339,6 +351,8 @@ function personItems(
   const side = employments.filter((e) => e.side);
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (2.1, 2.2; ./business.ts).
+  const business = businessOf(TI_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less the AVS/AI/IPG/AD/AINP and pension fund contributions (salary certificate box 8 less boxes 9 and 10.1): ${chf(net)}.`,
@@ -593,6 +607,7 @@ function personItems(
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -649,7 +664,10 @@ function personItems(
     (p.pillar3aCatchUp?.value ?? 0) > 0;
   return {
     id: p.id,
-    earned,
+    earned: earned + (business?.earned ?? 0),
+    earlierLosses: Math.abs(business?.parts('icc').losses?.amount ?? 0),
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     replacement: unemployment + daily,
     costs,
     pension: paidPension,
@@ -785,7 +803,6 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
     }
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   notes.add(notes.notCounted, NOTE.notAsked);
   notes.add(notes.notCounted, NOTE.church);
   notes.add(notes.assumptions, NOTE.adults);
@@ -820,6 +837,13 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
   const items: Item[] = [];
   const professional: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, professional, notes, run?.py));
+  // Self-employment (./business.ts): its lines in both taxes.
+  const own = businessLines(
+    figures.map((f) => f.business),
+    TI_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
   const unverified: Text[] = [NOTE.tariffLine, NOTE.rounding];
   if (fam.sharedTariff) unverified.push(NOTE.sharedTariff);
 
@@ -983,7 +1007,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
 
   // Both spouses work (15.5): at most the amount, never more than the lower of the two incomes.
   // Which income the documents mean is not spelled out: the net salary, the salary after its costs,
-  // or with daily allowances. The same deduction in every reading, or no tax.
+  // or with daily allowances; a business's result, or what the losses of earlier years leave of it.
+  // The same deduction in every reading, or no tax.
   if (couple) {
     const tr = new Trace();
     const max = tr.p(A.twoEarner);
@@ -1001,6 +1026,10 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         both.map((f) => f.earned + f.replacement),
         max,
       ),
+      twoEarnerDeduction(
+        both.map((f) => f.earned - f.earlierLosses),
+        max,
+      ),
     ];
     if (new Set(readings).size > 1) notes.add(notes.unsupported, NOTE.twoEarnerConflict);
     else if (readings[0]! > 0) {
@@ -1012,10 +1041,10 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
           tr,
           -readings[0]!,
           t(
-            `Both of you earn a salary: ${chf(max)}, at most the lower salary ${chf(lower)}: ${chf(readings[0]!)}.`,
-            `Vous avez tous deux un salaire${NB}: ${chf(max)}, au plus le salaire le plus bas ${chf(lower)}${NB}: ${chf(readings[0]!)}.`,
-            `Beide habt ihr einen Lohn: ${chf(max)}, höchstens der tiefere Lohn ${chf(lower)}: ${chf(readings[0]!)}.`,
-            `Avete entrambi un salario: ${chf(max)}, al massimo il salario più basso ${chf(lower)}: ${chf(readings[0]!)}.`,
+            `Both of you earn: ${chf(max)}, at most the lower income ${chf(lower)}: ${chf(readings[0]!)}.`,
+            `Vous avez tous deux un revenu du travail${NB}: ${chf(max)}, au plus le revenu le plus bas ${chf(lower)}${NB}: ${chf(readings[0]!)}.`,
+            `Beide habt ihr ein Erwerbseinkommen: ${chf(max)}, höchstens das tiefere Einkommen ${chf(lower)}: ${chf(readings[0]!)}.`,
+            `Avete entrambi un reddito da lavoro: ${chf(max)}, al massimo il reddito più basso ${chf(lower)}: ${chf(readings[0]!)}.`,
           ),
         ),
       );
@@ -1037,8 +1066,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         continue;
       }
       const working = couple
-        ? figures.length === 2 && figures.every((f) => f.earned > 0)
-        : figures.some((f) => f.earned > 0);
+        ? figures.length === 2 && figures.every((f) => f.works)
+        : figures.some((f) => f.works);
       if (!working) {
         notes.add(notes.unsupported, NOTE.childcareWork);
         continue;
@@ -1281,6 +1310,13 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
     wealthItems.push(wealthItem('30', tr, value.amount, value.how));
   }
   asset('33.1', [hh.debts], -1);
+  // The assets and the debts of the household's businesses.
+  for (const [code, part] of [
+    [TI_BUSINESS_WEALTH.assets, addParts(figures.map((f) => f.business?.assets))],
+    [TI_BUSINESS_WEALTH.debts, addParts(figures.map((f) => f.business?.debts))],
+  ] as const) {
+    if (part) wealthItems.push(wealthItem(code, part.trace, part.amount, part.how));
+  }
   if (couple) {
     const tr = new Trace();
     const value = tr.p(A.wealthDeductions).married;
@@ -1341,6 +1377,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
 
   // In the form's order, the taxpayer before the spouse (the sort is stable).
   const byLine = (x: Item, z: Item) => Number(x.code) - Number(z.code);
+  const federalItems = joinItems(federalLines(items, own)).sort(byLine);
+  items.splice(0, items.length, ...joinItems(items));
   items.sort(byLine);
   wealthItems.sort(byLine);
   try {
@@ -1389,8 +1427,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         input,
         ...(run ? { run } : {}),
         couple,
-        incomeItems: icc.items.filter((i) => INCOME.has(i.code)),
-        inFull: icc.items.filter((i) => IN_FULL.has(i.code)),
+        incomeItems: federalItems.filter((i) => INCOME.has(i.code)),
+        inFull: federalItems.filter((i) => IN_FULL.has(i.code)),
         children: federalChildren,
         childSources,
         wealthIncome: grossWealthIncome,
@@ -1399,6 +1437,7 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         input: p,
         earnings: icc.items.filter((i) => i.person === p.id && earning.has(i.code)),
         buyIns: icc.items.filter((i) => i.person === p.id && i.code === '10.3'),
+        business: figures.find((f) => f.id === p.id)?.business,
       })),
     );
     const ifd = federal.ifd;

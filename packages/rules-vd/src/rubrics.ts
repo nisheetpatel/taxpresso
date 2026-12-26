@@ -23,6 +23,9 @@ export const RUBRICS = {
   // Income (revenu), form page 2.
   '100': r('Activité salariée principale', 'Main employment, net salary', 2, 17),
   '105': r('Activité salariée accessoire', 'Side job, net salary', 2, 18),
+  '180': r('Activité indépendante principale', 'Self-employment', 2, 24),
+  '185': r('Activité indépendante accessoire', 'Self-employment beside a job', 2, 24),
+  '186': r('Perte commerciale non compensée', 'Business losses of earlier years', 2, 24),
   '195': r('Autres revenus de toute nature', 'Other income', 2, 25),
   '200': r(
     'Assurance-chômage (AC) et service militaire (APG)',
@@ -96,8 +99,15 @@ export const WEALTH_RUBRICS = {
   '435': r('Assurances sur la vie, valeur de rachat', 'Life insurance, surrender value', 3, 39),
   '440': r('Objets mobiliers', 'Household contents', 3, 39),
   '445': r('Autre fortune', 'Other assets', 3, 39),
+  '465': r(
+    'Autres actifs d’exploitation (sauf immeubles et placements commerciaux)',
+    'Business assets',
+    3,
+    40,
+  ),
   '500': r('Immeubles privés', 'Your home, official value', 3, 41),
   '610': r('Dettes privées', 'Private debts', 3, 41),
+  '615': r('Dettes d’exploitation', 'Business debts', 3, 41),
 } as const satisfies Record<string, Rubric>;
 
 /**
@@ -152,10 +162,16 @@ export function federalRubric(code: string): Rubric | undefined {
   return (FEDERAL_RUBRICS as Record<string, Rubric>)[code] ?? rubric(code);
 }
 
-/** Income lines: the total of the income (the form's 400 and the income of 410 to 465). */
+/**
+ * Income lines: the total of the income (the form's 400 and the income of 410 to 465). A business's
+ * earlier losses (186) come off there.
+ */
 export const INCOME = new Set<string>([
   '100',
   '105',
+  '180',
+  '185',
+  '186',
   '195',
   '200',
   '210',
@@ -190,5 +206,5 @@ export const SOCIAL = new Set<string>(['660', '695']);
 /** From the intermediate income (700) to the subtotal (730) and the taxable income (800). */
 export const SPECIAL = new Set<string>(['710', '720', '725']);
 /** Wealth: assets, then debts. */
-export const ASSETS = new Set<string>(['410', '420', '430', '435', '440', '445', '500']);
-export const DEBTS = new Set<string>(['610']);
+export const ASSETS = new Set<string>(['410', '420', '430', '435', '440', '445', '465', '500']);
+export const DEBTS = new Set<string>(['610', '615']);

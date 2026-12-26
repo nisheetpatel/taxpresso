@@ -44,7 +44,19 @@ import type {
 } from '@taxpresso/filing-ge';
 import { label, type Text } from '@taxpresso/rules-ch';
 
-export const BE_PAGE_IDS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'ZK', 'ZB'] as const;
+export const BE_PAGE_IDS = [
+  'F1',
+  'F2',
+  'F3',
+  'F4',
+  'F5',
+  'F6',
+  'F7',
+  'F8',
+  'F9',
+  'ZK',
+  'ZB',
+] as const;
 export type BePageId = (typeof BE_PAGE_IDS)[number];
 
 const FORM = 'be-2025-steuererklaerung-formulare-de';
@@ -169,7 +181,7 @@ const F1 = [
     'Selbstständige Erwerbstätigkeit, ohne Landwirtschaft (Formular 9)',
     'Self-employment, not farming (form 9)',
     'Activité indépendante, hors agriculture (formule 9)',
-    { ...OUT, ...TICK, guide: 34 },
+    { ...TICK, guide: 34 },
   ),
   which(
     'f1-landwirtschaft',
@@ -602,6 +614,39 @@ const F8 = [
   ),
 ];
 
+// ---- Formular 9: Einzelunternehmen (Selbstständige Erwerbstätigkeit) ---------------------------
+// The blank form is not in the library: the terms are the guide's, without line numbers.
+
+const f9 = (section: string, more: Options) =>
+  on('F9', 9, section, { code: '9', ...BOTH, pdfPage: false, ...more });
+const businessLosses = f9('verlust', { nature: 'deduction', guide: 62 });
+const F9 = [
+  f9('erfolg', { nature: 'income', guide: [47, 53] })(
+    '9-erfolg',
+    'Steuerbarer Erfolg',
+    'Your business’s result, from your accounts, after your own AHV/IV/EO contributions (staff costs, Personalaufwand). A loss is below zero',
+    'Le résultat de votre activité, selon vos comptes, après vos propres cotisations AVS/AI/APG (charges de personnel, Personalaufwand). Une perte est au-dessous de zéro',
+  ),
+  businessLosses(
+    'f9-verlust-kanton',
+    'Verlustverrechnung (Kanton)',
+    'Losses of the seven earlier business years the canton hasn’t deducted yet',
+    'Pertes des sept exercices précédents que le canton n’a pas encore déduites',
+  ),
+  businessLosses(
+    'f9-verlust-bund',
+    'Verlustverrechnung (Bund)',
+    'The same losses, as the federal tax counts them',
+    'Les mêmes pertes, telles que l’impôt fédéral les compte',
+  ),
+  f9('eigenkapital', { nature: 'wealth', columns: WEALTH, guide: 67 })(
+    '9-eigenkapital',
+    'Eigenkapital',
+    'What your business owns less what it owes, on 31 December',
+    'Ce que votre activité possède moins ce qu’elle doit, au 31 décembre',
+  ),
+];
+
 // ---- TaxMe's summaries: Zusammenzug Kantons- und Gemeindesteuern (ZK), Direkte Bundessteuer (ZB)
 
 /** The lines both summaries share, in their order: income, then expenses and general deductions. */
@@ -715,6 +760,20 @@ function summaryLines(page: 'ZK' | 'ZB') {
         'The upkeep of your home, as deducted',
         'L’entretien de votre logement, tel que déduit',
         { code: '7.2', pdfPage: false, guide: [163, 164, 165] },
+      ),
+      income(
+        '9-erfolg',
+        'Einzelunternehmen, steuerbarer Erfolg',
+        'Your business’s result, from form 9. TaxMe may print it with its earlier losses, on one line',
+        'Le résultat de votre activité, selon la formule 9. TaxMe peut l’imprimer avec ses pertes antérieures, sur une ligne',
+        { ...BOTH, code: '9', pdfPage: false, guide: 53 },
+      ),
+      income(
+        '9-verlust',
+        'Verlustverrechnung',
+        'The losses of earlier years, taken off your business’s result',
+        'Les pertes des années antérieures, déduites du résultat de votre activité',
+        { ...BOTH, code: '9', pdfPage: false, guide: 62 },
       ),
       total('einkuenfte', 'income')(
         'total-einkuenfte',
@@ -931,6 +990,13 @@ function zk(): FormRubric<BePageId>[] {
       pdfPage: false,
       guide: 148,
     }),
+    wealth(
+      '9-eigenkapital',
+      'Eigenkapital (Einzelunternehmen)',
+      'Your business’s equity, from form 9',
+      'Le capital propre de votre activité, selon la formule 9',
+      { ...BOTH, code: '9', pdfPage: false, guide: 67 },
+    ),
     wealthTotal('total-vermoegen', 'Total Vermögen', 'Total wealth', 'Total de la fortune'),
     less('4.3-schulden', 'Schulden', 'Debts', 'Dettes', { code: '4.3', pdfPage: 4, guide: 173 }),
     less(
@@ -1289,6 +1355,20 @@ function pages(taxYear: number): FormPage<BePageId>[] {
       source: `${FORM} p. 8`,
     },
     {
+      id: 'F9',
+      title: form(9),
+      gloss: g('Your business', 'Votre activité indépendante'),
+      // Not in the specimen return: the guide's contents, p. 9.
+      pdfPage: 0,
+      supported: true,
+      sections: [
+        section('erfolg', 'Steuerbarer Erfolg', 'Its result', 'Son résultat'),
+        section('verlust', 'Verlustverrechnung', 'Losses of earlier years', 'Pertes antérieures'),
+        section('eigenkapital', 'Eigenkapital', 'What it is worth', 'Ce qu’elle vaut'),
+      ],
+      source: `${GUIDE} p. 9 and 43 to 77`,
+    },
+    {
       id: 'ZK',
       title: `Zusammenzug TaxMe: Kantons- und Gemeindesteuern ${year}`,
       gloss: g(
@@ -1331,7 +1411,7 @@ function pages(taxYear: number): FormPage<BePageId>[] {
 }
 
 function rubrics(): FormRubric<BePageId>[] {
-  return [...F1, ...F2, ...F3, ...F4, ...F5, ...F6, ...F7, ...F8, ...zk(), ...zb()];
+  return [...F1, ...F2, ...F3, ...F4, ...F5, ...F6, ...F7, ...F8, ...F9, ...zk(), ...zb()];
 }
 
 /**

@@ -74,8 +74,10 @@ describe('Ticino questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = tiQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -125,10 +127,10 @@ describe('Ticino questionnaire 2026', () => {
     ]);
     // Every shared question and document is taken.
     expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
-    // The home its owners live in is ./home.test.ts's.
-    expect(file.requirements.map((r) => r.id).filter((id) => !/^property_/.test(id))).toEqual(
-      sharedQuestionnaire2026().requirements.map((r) => r.id),
-    );
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    expect(
+      file.requirements.map((r) => r.id).filter((id) => !/^(property_|business_|avs_)/.test(id)),
+    ).toEqual(sharedQuestionnaire2026().requirements.map((r) => r.id));
     // No "over 2 hours" choice on the way to work: only Geneva's meal rule needs it.
     const options = (id: string) => file.questions.find((q) => q.id === id)!.options!;
     expect(options('commute').map((o) => o.value)).not.toContain('public_transport_long');
@@ -189,7 +191,8 @@ describe('Ticino questionnaire 2026', () => {
     }
     expect(guidePages).toBeGreaterThan(20);
     // Every document cites the Ticino instructions, by the page of the PDF.
-    for (const r of file.requirements) {
+    // The business's come from Modulo 10 (./business.test.ts).
+    for (const r of file.requirements.filter((x) => !/^(business_|avs_)/.test(x.id))) {
       expect(r.source, r.id).toMatch(/^ti-2025-guide-istruzioni-pf-pdf p\. \d+(, p\. \d+)*$/);
     }
     // Informal Italian ("tu") and German ("du") in Taxpresso's own words.

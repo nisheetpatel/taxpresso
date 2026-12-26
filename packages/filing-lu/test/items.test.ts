@@ -182,3 +182,40 @@ describe('the home its owners live in, on form L', () => {
     expect(copies(row('S2', '190'))).toEqual(['-15921']);
   });
 });
+
+describe('a business (110 to 115, 145, 290, 430, 431 and 462)', () => {
+  const show = (business: object) =>
+    panel({
+      ...MEIER,
+      people: [
+        MEIER.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+      household: { ...MEIER.household, debts: chf(3_000) },
+    });
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const { built, row, result } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    // The difference of 2,000 between the two taxes' losses is on no line of the federal sheet.
+    expect(built.unplaced).toEqual([]);
+    expect(copies(row('S2', '111'))).toEqual(['54000']);
+    expect(copies(row('S2', '145'))).toEqual(['2760']);
+    expect(copies(row('S3', '290'))).toEqual(['6000']);
+    expect(copies(row('S4', '431'))).toEqual(['12000']);
+    expect(copies(row('S4', '462'))).toEqual(['23000']);
+    expect(copies(row('EB', 'E7'))).toEqual([amount(result.ifd!.subtotal)]);
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const { row } = show({ turnover: chf(20_000) });
+    expect(copies(row('S2', '111'))).toEqual(['-11000']);
+    expect(lucerneLineOf('avs.contributions_year', 'p2')).toBe('111');
+    expect(lucerneLineOf('avs.family_allowances', 'p1')).toBe('145');
+  });
+});

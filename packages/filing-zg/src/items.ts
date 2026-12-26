@@ -77,8 +77,11 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
-/** The totals a home can take below zero: its upkeep above its rental value, its mortgage. */
-const SIGNED = new Set(['181', 'LV-181', '190', '285', '287', '299', '660']);
+/**
+ * What a business's loss or a home (its upkeep above its rental value, its mortgage) can take below
+ * zero.
+ */
+const SIGNED = new Set(['115', '116', '181', 'LV-181', '190', '285', '287', '299', '660']);
 
 const shown = (c: Cell) => (SIGNED.has(c.code) ? c.amount : Math.abs(c.amount));
 
@@ -219,6 +222,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'lpp.buyin': ['250', '251'],
   'replacement.amount': ['145', '146'],
   'health.premiums': '230',
+  'avs.contributions_year': ['115', '116'],
+  'avs.contributions_earlier': ['115', '116'],
+  'avs.family_allowances': ['155', '156'],
   'debt.interest': '205',
   'debt.balance': '640',
   'property.rental_value': 'LV-mietwert',

@@ -41,6 +41,7 @@ import {
   type RuleResult,
   type PartYearRun,
   text as t,
+  type BusinessFigures,
 } from '@taxpresso/rules-ch';
 import { flatShare } from './rules.js';
 import {
@@ -127,7 +128,8 @@ export interface FederalInput {
   incomeItems: readonly Item[];
   /**
    * Deductions in full in both taxes: buy-ins paid directly (13.1), alimony and child support
-   * paid (12.1, 12.2), the costs of managing securities (15.4).
+   * paid (12.1, 12.2), the costs of managing securities (15.4), and a business's losses of earlier
+   * years left for the federal tax (15.6).
    */
   inFull: readonly Item[];
   /** The children the household counts for the federal tax. */
@@ -195,11 +197,16 @@ export const FEDERAL_NOTE = {
 
 interface FederalPerson {
   id: 'p1' | 'p2';
-  /** Net salaries and allowances less the federal professional costs, 3a and buy-ins (16). */
+  /**
+   * Net salaries and allowances less the federal professional costs, 3a and buy-ins, and the
+   * business's result after the owner's own contributions (16).
+   */
   earned: number;
   earns: boolean;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
   contributes: boolean;
-  lines: Item[];
+  lines: Line[];
 }
 
 /** The salaries of a person's jobs, as their totals with traces. */
@@ -232,6 +239,7 @@ function federalPerson(
   taxYear: number,
   p: PersonInput,
   earnings: readonly Item[],
+  business: BusinessFigures | undefined,
   items: Item[],
   notes: FederalNotes,
 ): FederalPerson {
@@ -258,6 +266,7 @@ function federalPerson(
     social: m.social + s.social,
     self: 0,
     earnedFrom: [m.traces[0], m.traces[1], s.traces[0], s.traces[1]],
+    ...(business ? { business: business.for3a('ifd') } : {}),
   });
   apply(notes, p3a, p.id);
   if (p3a.deduction) items.push(deductionItem(p3a.deduction, p.id));
@@ -332,7 +341,7 @@ function federalPerson(
   const lines = items.slice(start);
   const own = (codes: readonly string[]) =>
     lines.filter((i) => codes.includes(i.code)).reduce((sum, i) => sum + i.amount, 0);
-  const earnedIncome = earnings.reduce((sum, i) => sum + i.amount, 0);
+  const earnedIncome = earnings.reduce((sum, i) => sum + i.amount, 0) + (business?.earned ?? 0);
   // Earned income after its professional costs, 3a and buy-ins (LIFD art. 33 al. 2; the federal
   // instructions count the daily allowances as earned, Form. 2a p. 8, chiffre 16): 1.1 is already
   // net of the buy-ins taken from the salary (box 10.2); those paid directly come off here.
@@ -342,8 +351,9 @@ function federalPerson(
     id: p.id,
     earned,
     earns: earnedIncome > 0,
+    works: earnedIncome > 0 || business !== undefined,
     contributes: hasFund || m.fund + s.fund > 0 || buyIn > 0 || p3a.paid > 0,
-    lines: [...earnings, ...lines],
+    lines: [...earnings, ...(business ? [business.line] : []), ...lines],
   };
 }
 
@@ -487,7 +497,11 @@ const NET_INCOME = t(
  */
 export function federalReturn(
   f: FederalInput,
-  persons: readonly { input: PersonInput; earnings: readonly Item[] }[],
+  persons: readonly {
+    input: PersonInput;
+    earnings: readonly Item[];
+    business?: BusinessFigures | undefined;
+  }[],
 ): { ifd: AgIfdResult | null; notes: FederalNotes } {
   const notes = none();
   const { input, couple } = f;
@@ -505,7 +519,9 @@ export function federalReturn(
   for (const u of scale.unsupported) add(notes.unsupported, u);
 
   const items: Item[] = [...f.incomeItems];
-  const figures = persons.map((p) => federalPerson(F, y, p.input, p.earnings, items, notes));
+  const figures = persons.map((p) =>
+    federalPerson(F, y, p.input, p.earnings, p.business, items, notes),
+  );
   if (notes.unsupported.length) return { ifd: null, notes };
   const hh = input.household ?? {};
 
@@ -532,7 +548,8 @@ export function federalReturn(
   if (insurance.deduction) items.push(deductionItem(insurance.deduction, 'household'));
 
   // Buy-ins paid directly (13.1), alimony and child support paid (12.1, 12.2) and the costs of
-  // managing securities (15.4): in full, as in the cantonal tax.
+  // managing securities (15.4): in full, as in the cantonal tax; a business's losses of earlier years
+  // (15.6), those left for the federal tax.
   items.push(...f.inFull);
 
   // Private debt interest (LIFD art. 33 al. 1 let. a).
@@ -557,7 +574,7 @@ export function federalReturn(
     add(notes.notCounted, IFD_NOTE.childcareAge);
   }
   if (care > 0) {
-    const eligible = couple ? figures.length === 2 && figures.every((x) => x.earns) : true;
+    const eligible = couple ? figures.length === 2 && figures.every((x) => x.works) : true;
     if (eligible) {
       const federal = childcareCosts(
         F,

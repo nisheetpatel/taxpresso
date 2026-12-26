@@ -104,10 +104,16 @@ const sourceOf = (l: Line) => ({
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
 /**
- * Lines that can be below zero, and keep their sign: the home (188 and its property list) when its
- * upkeep is above its rental value, and the totals it leads to.
+ * Lines that can be below zero, and keep their sign: a business with a loss (its result and its
+ * equity), the home (188 and its property list) when its upkeep is above its rental value, and the
+ * totals they lead to.
  */
 const SIGNED = new Set<string>([
+  '120',
+  '121',
+  '122',
+  '123',
+  '430',
   '188',
   LIEGENSCHAFTEN.net,
   LIEGENSCHAFTEN.netTotal,
@@ -255,6 +261,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'property.tax_value': LIEGENSCHAFTEN.value,
   'property.rental_value': LIEGENSCHAFTEN.rental,
   'property.upkeep': LIEGENSCHAFTEN.actual,
+  'avs.contributions_year': '280',
+  'avs.contributions_earlier': '280',
+  'avs.family_allowances': ['142', '143'],
   'debt.interest': '250',
   'debt.balance': '470',
   'childcare.costs': '376',

@@ -163,3 +163,40 @@ describe('the home its owners live in, on form LV', () => {
     expect(items.filter((i) => i.code === '181').map((i) => i.amount)).toEqual([-600_000]);
   });
 });
+
+describe('a business (115, 116, 155, 156, 258, 620, 621, 642 and 643)', () => {
+  const show = (business: object) =>
+    panel({
+      ...MUSTER,
+      people: [
+        MUSTER.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+    });
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const { built, row } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(cols(row('K2', '116'))).toEqual([['icc+ifd', '54000']]);
+    expect(copies(row('K2', '156'))).toEqual(['2760']);
+    expect(cols(row('K3', '258'))).toEqual([
+      ['icc', '6000'],
+      ['ifd', '4000'],
+    ]);
+    expect(copies(row('K4', '621'))).toEqual(['12000']);
+    expect(copies(row('K4', '643'))).toEqual(['20000']);
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const { row } = show({ turnover: chf(20_000) });
+    expect(copies(row('K2', '116'))).toEqual(['-11000']);
+    expect(zugLineOf('avs.contributions_year', 'p2')).toBe('116');
+    expect(zugLineOf('avs.family_allowances', 'p1')).toBe('155');
+  });
+});

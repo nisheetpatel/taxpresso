@@ -2,7 +2,7 @@
 // shared copy panel: every value finds its line, a value both taxes share is typed once into each
 // column, and the canton's filing side answers the generic views. Synthetic households only.
 import { buildCopyPanel, type CopyRow } from '@taxpresso/filing-ge';
-import type { HouseholdInput } from '@taxpresso/rules-ch';
+import { BUSINESS_OUTSIDE, type HouseholdInput } from '@taxpresso/rules-ch';
 import { rules, type BaselLandCantonal } from '@taxpresso/rules-bl';
 import { describe, expect, it } from 'vitest';
 import {
@@ -100,7 +100,7 @@ describe('the values to type on the Basel-Landschaft return', () => {
     const [first, ...others] = MUSTER.people;
     const r = rules.computeReturn({
       ...MUSTER,
-      people: [{ ...first!, selfEmploymentProfit: chf(20_000) }, ...others],
+      people: [{ ...first!, business: { refused: [BUSINESS_OUTSIDE.farm!] } }, ...others],
     });
     expect(r.icc).toBeNull();
     expect(baselLandFormItems(r)).toEqual([]);
@@ -182,5 +182,42 @@ describe('the home its owners live in', () => {
     // 115,986 + 18,700 - 30,000; + 22,440 - 30,000.
     expect(at('S2', '415')).toEqual(['30000']);
     expect(at('S2', '499')).toEqual(['104686', '108426']);
+  });
+});
+
+describe('a business (150 to 165, 380, 670, 869 and 892)', () => {
+  const show = (business: object) =>
+    panel({
+      ...MUSTER,
+      people: [
+        MUSTER.people[0]!,
+        { id: 'p2', business: { turnover: chf(90_000), costsOther: chf(31_000), ...business } },
+      ],
+    });
+
+  it('puts the result, the losses, the allowances and the wealth on their lines', () => {
+    const { built, row } = show({
+      avsYear: chf(5_000),
+      familyAllowances: chf(2_760),
+      currentAssets: chf(12_000),
+      liabilities: chf(20_000),
+      priorLosses: { cantonal: chf(6_000), federal: chf(4_000) },
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(copies(row('S2', '155'))).toEqual(['54000']);
+    expect(copies(row('S2', '380'))).toEqual(['2760']);
+    expect(cols(row('S3', '670'))).toEqual([
+      ['icc', '6000'],
+      ['ifd', '4000'],
+    ]);
+    expect(copies(row('S4', '869'))).toEqual(['12000']);
+    expect(copies(row('S4', '892'))).toEqual(['20000']);
+  });
+
+  it('keeps the minus sign of a loss, and names the lines of its documents', () => {
+    const { row } = show({ turnover: chf(20_000) });
+    expect(copies(row('S2', '155'))).toEqual(['-11000']);
+    expect(baselLandLineOf('avs.contributions_year', 'p2')).toBe('155');
+    expect(baselLandLineOf('avs.family_allowances', 'p1')).toBe('380');
   });
 });

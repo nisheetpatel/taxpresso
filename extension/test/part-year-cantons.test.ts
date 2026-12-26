@@ -235,13 +235,21 @@ for (const c of ENTRIES) {
 
     it('refuses self-employment, whatever the canton', () => {
       const base = single(c);
-      const r = compute({
-        ...base,
-        people: base.people.map((p) => ({ ...p, selfEmploymentProfit: amt(20_000) })),
-        period: { kind: 'arrival', date: `${y}-07-01` },
-      });
-      expect(r).toMatchObject({ icc: null, ifd: null, total: null });
-      expect(r.unsupported[0]!.en).toMatch(/Self-employment in the year you arrived/);
+      for (const taxYear of new Set([y, 2026])) {
+        const r = compute({
+          ...base,
+          taxYear,
+          people: base.people.map((p) => ({ ...p, selfEmploymentProfit: amt(20_000) })),
+          period: { kind: 'arrival', date: `${taxYear}-07-01` },
+        });
+        expect(r).toMatchObject({ icc: null, ifd: null, total: null });
+        // The cantons' rules on a business are for 2026: an earlier year is refused for that first.
+        expect(r.unsupported[0]!.en).toMatch(
+          taxYear === 2026
+            ? /Self-employment in the year you arrived/
+            : /Self-employment: .* for the tax year 2026 only/,
+        );
+      }
     });
   });
 }

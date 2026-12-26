@@ -203,3 +203,14 @@ The rules common to all cantons are in ch/NOTES.md. Lucerne's own:
 - Checked 2026-12-26: every rate printed in lu-2026-source-tax-tarif-a-b-mit-kirche and lu-2026-source-tax-tarif-a-b-ohne-kirche (A0, B0 to B5) equals lu-2026-source-tariff-ascii. No printed table of C and H is in the library.
 - Review of 26 December 2026: OPEN, whether 62,500 (125,000 for a couple) is a limit on the taxable wealth or the tax-free amount itself. The sheet says "steuerbares Vermögen von mindestens" that amount (lu-2025-source-tax-merkblatt-nov p. 1), and the law takes the same amount off the net wealth to get the taxable wealth (lu-2026-law-steuergesetz § 52, p. 28). Read together they would mean a net wealth of twice the amount; the sheet may also only mean "more than the tax-free amount". Taxpresso keeps the sheet's words.
 - Tax withheld: the printed tables (lu-2026-source-tax-tarif-a-b-mit-kirche, lu-2026-source-tax-tarif-a-b-ohne-kirche) have a CHF column next to the percentage, the tax for a whole step of salary. Taxpresso counts with the percentage, as the ASCII file does, so an employer who uses the CHF column can withhold a few francs a month less.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: the questionnaire S100 to S332 in the canton's guide (lu-2026-guide-wegleitung p. 42 to 48). Bank accounts and securities of the business go in the securities list, marked G1 or G2, and their income is taken out of the profit (p. 42 to 48).
+- Income: 110 and 111 main occupation, 114 and 115 side occupation (p. 14 and 21), the result of the business year closed in 2026 (p. 9). The own AHV contributions are in the accounts; 284 and 285 take only what isn't (p. 31).
+- Losses of the seven previous business years, oldest first: line 290, not in 110 to 119 (p. 31 and 44; StG § 38, lu-2026-law-steuergesetz). For 2026: 2019 to 2025 (p. 31).
+- Wealth: 430 and 431 the movable business assets, 462 all debts, the business ones included, through the debt list (p. 36).
+- Allowances the fund pays directly: 145 (p. 22).
+- Two earners (326): for a business, the balance of its accounts, so before the losses of earlier years, less the pillar 3a (lu-2026-law-steuerverordnung § 13, p. 6).
+- The federal tax starts from the return's net income (lu-2025-form-ergaenzungsblatt-dbst p. 1), whose line 290 takes one figure. Where the losses left differ between the two taxes, the sheet has no line for the difference: Taxpresso counts it in the federal tax and says so.
+- Debt interest: only what is not already in 110 to 119 (p. 31).

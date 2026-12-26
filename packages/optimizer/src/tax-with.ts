@@ -34,11 +34,14 @@ export interface PersonInput {
   /** Net salary (salary certificate box 11). Wins over the gross when both are given. */
   netCentimes?: number;
   /**
-   * Geneva: the year's expected profit of a self-employed person's business, after their own AVS
-   * contributions (plan.business_profit; ge-2025-guide-independants p. 23). Part of the earned
-   * income the 3a limit without a pension fund is a share of.
+   * The year's expected profit of a self-employed person's business, after their own AVS
+   * contributions (plan.business_profit; ge-2025-guide-independants p. 23), in Geneva and where the
+   * canton's rules read a business (CantonRules.business). Part of the earned income the 3a limit
+   * without a pension fund is a share of.
    */
   businessCentimes?: number;
+  /** Another canton: why their business is outside the simple case, so no tax is computed. */
+  businessRefused?: readonly Text[];
   hasPensionFund: boolean;
   /** No pension fund: taken from a salary at or under the LPP's entry salary, not said by anyone. */
   noFundAssumed?: boolean;
@@ -397,17 +400,11 @@ export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
 }
 
 /** No income of the person's is known: nothing earned, no benefits replacing pay. */
-const withoutIncome = (p: PersonInput) => earnedOf(p) === undefined && !p.replacementCentimes;
-
-const withoutCantonIncome = (p: PersonInput) => netOf(p) === undefined && !p.replacementCentimes;
+const withoutIncome = (p: PersonInput) =>
+  earnedOf(p) === undefined && !p.replacementCentimes && !p.businessRefused;
 
 /** An income the plans can run on is known for someone in the household. */
-function incomeKnown(h: HouseholdInput): boolean {
-  // Another canton's engine reads the salaries and the benefits (cantonInput), not a business.
-  return h.other
-    ? h.people.some((p) => !withoutCantonIncome(p))
-    : h.people.some((p) => !withoutIncome(p));
-}
+const incomeKnown = (h: HouseholdInput) => h.people.some((p) => !withoutIncome(p));
 
 /**
  * Why the engine computes no tax for a household whose income is known, in its own words: what the
@@ -478,6 +475,11 @@ function cantonInput(
         ...(p.replacementCentimes
           ? { replacementIncome: { value: p.replacementCentimes, status: 'estimate' as const } }
           : {}),
+        // The business's expected profit, as one figure; or why it is refused.
+        ...(p.businessCentimes !== undefined
+          ? { selfEmploymentProfit: { value: p.businessCentimes, status: 'estimate' as const } }
+          : {}),
+        ...(p.businessRefused ? { business: { refused: p.businessRefused } } : {}),
       };
     }),
     children: Array.from({ length: kids }, () => ({
@@ -536,7 +538,7 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
   if (onlyAssumed(c.known?.household)) assumptions.push('flat_deductions_only');
   if (h.people.some((p) => p.netCentimes === undefined && p.grossCentimes !== undefined))
     assumptions.push('net_from_gross');
-  if (h.people.some(withoutCantonIncome)) assumptions.push('no_income_for_some');
+  if (h.people.some(withoutIncome)) assumptions.push('no_income_for_some');
   if (c.commune === undefined) assumptions.push(plan.assumptions.communeDefault);
   if (h.householdAssumed) assumptions.push('household_assumed');
   return {

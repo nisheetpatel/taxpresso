@@ -172,3 +172,38 @@ describe('the home its owners live in', () => {
     expect(panel(MUSTER).built.sections.map((s) => s.page)).not.toContain('LV');
   });
 });
+
+describe('a business (Hilfsblatt A)', () => {
+  const business = {
+    turnover: chf(90_000),
+    costsOther: chf(31_000),
+    avsYear: chf(5_000),
+    currentAssets: chf(12_000),
+    liabilities: chf(20_000),
+  };
+  const self = (own: Partial<typeof business>): HouseholdInput<ZurichCantonal> => ({
+    ...MUSTER,
+    people: [MUSTER.people[0]!, { id: 'p2', business: { ...business, ...own } }],
+  });
+
+  it('types the result, the own contributions and the equity, in one place each', () => {
+    const { built, row } = panel(self({}));
+    expect(built.unplaced).toEqual([]);
+    expect(value(row('S2', '121'))).toEqual(['59000']);
+    expect(row('S2', '121')[0]!.role).toBe('input');
+    expect(value(row('S3', '280'))).toEqual(['5000']);
+    // More debts than assets: the minus sign stays.
+    expect(value(row('S4', '430'))).toEqual(['-8000']);
+    expect(value(row('S4', '460'))).toEqual(['32000']);
+  });
+
+  it('keeps the minus sign of a loss', () => {
+    const { row } = panel(self({ turnover: chf(20_000) }));
+    expect(value(row('S2', '121'))).toEqual(['-11000']);
+  });
+
+  it('names the lines of the values read from its documents', () => {
+    expect(zurichLineOf('avs.contributions_year', 'p1')).toBe('280');
+    expect(zurichLineOf('avs.family_allowances', 'p2')).toBe('143');
+  });
+});

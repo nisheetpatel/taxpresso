@@ -19,6 +19,12 @@ import {
   yearShare,
   wealthDay,
   text as t,
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  federalLines,
+  joinItems,
 } from '@taxpresso/rules-ch';
 import {
   AgInputError,
@@ -31,6 +37,7 @@ import {
 import type { Confession } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { federalReturn, type FederalChild } from './ifd.js';
+import { AG_BUSINESS, AG_BUSINESS_WEALTH } from './business.js';
 import { AG_HOME, AG_INTEREST_ABOVE } from './home.js';
 import { lowIncomeSteps, sharedChildren, tariffRule } from './law.js';
 import { agParamsFor, type AgYearParams } from './params.js';
@@ -263,8 +270,16 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries, main and side: the Erwerbseinkommen. */
+  /**
+   * Net salaries, main and side, and the business's result before the losses of earlier years: the
+   * Erwerbseinkommen.
+   */
   earned: number;
+  /** The business's losses of earlier years, for the canton. */
+  earlierLosses: number;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
+  business?: BusinessFigures;
   /** Professional costs, main job and side job. */
   professional: number;
   pillar3a: number;
@@ -282,6 +297,8 @@ function personItems(P: AgYearParams, p: PersonInput, items: Item[], notes: Note
   }
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (2.1; ./business.ts).
+  const business = businessOf(AG_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
@@ -423,6 +440,8 @@ function personItems(P: AgYearParams, p: PersonInput, items: Item[], notes: Note
   own('3-taggelder', p.replacementIncome);
   own('5.1', p.alimonyReceived);
 
+  const earned = mainSalary.net + sideSalary.net + (business?.earned ?? 0);
+
   // Pillar 3a (13.2): the federal limits, which StG § 40 Abs. 1 lit. e takes over, and at most the
   // earned income after professional costs (guide p. 26).
   const hasPensionFund =
@@ -440,6 +459,7 @@ function personItems(P: AgYearParams, p: PersonInput, items: Item[], notes: Note
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -459,7 +479,8 @@ function personItems(P: AgYearParams, p: PersonInput, items: Item[], notes: Note
   }
   if (r3a.limits.some((l) => l.given > l.counted)) notes.add(notes.notCounted, NOTE.pillar3aAbove);
   if (r3a.deduction && r3a.deduction.amount < 0) {
-    const left = Math.max(0, mainSalary.net + sideSalary.net - professional);
+    // Salaries and a business together: none when they make a loss (guide p. 26).
+    const left = Math.max(0, earned - professional);
     let amount = r3a.deduction.amount;
     let how = r3a.deduction.how;
     if (-amount > left) {
@@ -512,7 +533,10 @@ function personItems(P: AgYearParams, p: PersonInput, items: Item[], notes: Note
 
   return {
     id: p.id,
-    earned: mainSalary.net + sideSalary.net,
+    earned,
+    earlierLosses: Math.abs(business?.parts('icc').losses?.amount ?? 0),
+    works: mainSalary.net + sideSalary.net > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     professional,
     pillar3a,
     buyInSalary: mainSalary.buyIn + sideSalary.buyIn,
@@ -613,7 +637,6 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
     throw new AgInputError('p2 is the spouse: only for a married couple');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   const confession = input.church ? householdConfession(input, couple, notes) : undefined;
   notes.add(notes.notCounted, NOTE.fireLevy);
 
@@ -657,6 +680,13 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes));
+  // Self-employment (./business.ts): its lines in both taxes.
+  const own = businessLines(
+    figures.map((f) => f.business),
+    AG_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
 
   // Accounts and securities (4, 20.1): income and value, a minor child's too.
   const incomeTr = new Trace();
@@ -791,8 +821,8 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
     .filter((ch) => ch.childcare && (ch.livesWithYou ?? true));
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) {
       notes.add(notes.notCounted, NOTE.childcareWork);
     } else {
@@ -848,9 +878,17 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
   if (couple && figures.length === 2 && figures.every((f) => f.earned > 0)) {
     const tr = new Trace();
     const amount = tr.p(A.twoEarner);
-    const second = [...figures].sort((a, b) => a.earned - b.earned)[0]!;
-    const left = second.earned - second.professional - second.pillar3a - second.buyInDirect;
+    // What the second earner has left, `losses` off each one's income or not.
+    const leftOf = (losses: boolean) => {
+      const of = (f: PersonFigures) => f.earned - (losses ? f.earlierLosses : 0);
+      const second = [...figures].sort((a, b) => of(a) - of(b))[0]!;
+      return of(second) - second.professional - second.pillar3a - second.buyInDirect;
+    };
+    const left = leftOf(false);
     const ded = twoEarnerDeduction(left, amount);
+    if (twoEarnerDeduction(leftOf(true), amount) !== ded) {
+      notes.add(notes.unverified, NOTE.twoEarnerLosses);
+    }
     if (ded > 0) {
       items.push(
         item(
@@ -1052,6 +1090,13 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
     const tr = new Trace().from(home.value).src(...home.value.sources);
     wealthItems.push(item('21', 'household', tr, home.value.amount, home.value.how));
   }
+  // The assets and the debts of the household's businesses.
+  for (const [code, part] of [
+    [AG_BUSINESS_WEALTH.assets, addParts(figures.map((f) => f.business?.assets))],
+    [AG_BUSINESS_WEALTH.debts, addParts(figures.map((f) => f.business?.debts))],
+  ] as const) {
+    if (part) wealthItems.push(item(code, 'household', part.trace, part.amount, part.how));
+  }
   asset('34', [hh.debts], -1);
   {
     const tr = new Trace();
@@ -1123,7 +1168,10 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
   // In the form's order, person 1 before person 2 (the sort is stable).
   const order: readonly string[] = RUBRIC_ORDER;
   const byForm = (x: Item, y: Item) => order.indexOf(x.code) - order.indexOf(y.code);
+  const federalItems = joinItems(federalLines(items, own)).sort(byForm);
+  items.splice(0, items.length, ...joinItems(items));
   items.sort(byForm);
+  wealthItems.splice(0, wealthItems.length, ...joinItems(wealthItems));
   wealthItems.sort(byForm);
   // The base of the maximum burden: the Reineinkommen with the pension fund buy-ins and the upkeep
   // above the flat deduction added back.
@@ -1197,6 +1245,7 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
     if (icc.taxes.maxBurden) {
       unverified.push(NOTE.maxBurdenRounding);
       if (icc.taxes.church) notes.add(notes.assumptions, NOTE.maxBurdenChurch);
+      if (figures.some((f) => f.earlierLosses > 0)) notes.add(notes.floor, NOTE.maxBurdenLosses);
     }
 
     // The federal tax (./ifd.ts): the same income lines, the federal deductions. Who counts the
@@ -1233,12 +1282,12 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
         ...(run ? { run } : {}),
         couple,
         incomeItems: withHome(
-          items.filter((i) => INCOME.has(i.code) && i.code !== '6.1'),
+          federalItems.filter((i) => INCOME.has(i.code) && i.code !== '6.1'),
           federalHome,
           '6.1',
         ),
         inFull: withHome(
-          items.filter((i) => IN_FULL.has(i.code)),
+          federalItems.filter((i) => IN_FULL.has(i.code)),
           federalHome,
           UPKEEP_CODE,
         ),
@@ -1249,6 +1298,7 @@ export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResul
       people.map((p) => ({
         input: p,
         earnings: items.filter((i) => i.person === p.id && EARNED.has(i.code)),
+        business: figures.find((f) => f.id === p.id)?.business,
       })),
     );
     const ifd = federal.ifd;
@@ -1292,9 +1342,10 @@ const withHome = (items: readonly Item[], home: readonly Item[], code: string): 
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 /**
  * Deductions in full in both taxes: buy-ins paid directly (13.1), alimony and child support paid
- * (12.1, 12.2) and the costs of managing securities (15.4).
+ * (12.1, 12.2), the costs of managing securities (15.4) and a business's losses of earlier years
+ * (15.6, each tax with its own).
  */
-const IN_FULL = new Set(['12.1', '12.2', '13.1', '15.4']);
+const IN_FULL = new Set(['12.1', '12.2', '13.1', '15.4', '15.6']);
 /** The income that counts as earned for the federal two-earner deduction: salaries, allowances. */
 const EARNED = new Set(['1.1', '1.2', '3-alv', '3-taggelder']);
 

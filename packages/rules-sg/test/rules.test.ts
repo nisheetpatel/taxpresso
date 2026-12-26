@@ -237,14 +237,12 @@ describe('the rules in the engine', () => {
     expect(r.unsupported).toEqual([NOTE.educationScholarships]);
   });
 
-  it('a married couple with a child in shared custody, or self-employment: not computed', () => {
+  it('a married couple with a child in shared custody: not computed', () => {
     const r = computeReturn({
       ...single({ civilStatus: 'married', people: [employee(), { id: 'p2' }] }),
       children: [{ custody: 'shared', stage: 'school', minor: true }],
     });
     expect(r.unsupported).toEqual([NOTE.marriedShared]);
-    const self = computeReturn(single({ people: [employee({ selfEmploymentProfit: amt(1) })] }));
-    expect(self.unsupported).toContainEqual(NOTE.selfEmployed);
   });
 
   it('another religious community: its tax is left out, and the total is a floor', () => {

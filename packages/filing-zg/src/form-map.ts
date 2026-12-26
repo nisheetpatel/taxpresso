@@ -129,7 +129,7 @@ function homePage(): FormRubric<ZgPageId>[] {
 function page2(): FormRubric<ZgPageId>[] {
   const k2 = (section: string, more: Options = {}) => on('K2', 17, section, more);
   const job = k2('unselbstaendig', { guide: '20' });
-  const self = k2('selbstaendig', { ...OUT, guide: '21' });
+  const self = k2('selbstaendig', { guide: '21' });
   const social = k2('versicherungen', { guide: '22' });
   const securities = k2('wertschriften', { guide: '23' });
   const other = k2('uebrige', { guide: '28' });
@@ -180,15 +180,15 @@ function page2(): FormRubric<ZgPageId>[] {
     self(
       '115',
       'Selbständige Erwerbstätigkeit (GB/LB), Person 1',
-      'Self-employment, person 1',
-      'Activité indépendante, personne 1',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
       A,
     ),
     self(
       '116',
       'Selbständige Erwerbstätigkeit (GB/LB), Person 2',
-      'Self-employment, person 2',
-      'Activité indépendante, personne 2',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
       B,
     ),
     self(
@@ -196,14 +196,14 @@ function page2(): FormRubric<ZgPageId>[] {
       'Personengesellschaft (KOLL), Person 1',
       'Partnership, person 1',
       'Société de personnes, personne 1',
-      A,
+      { ...A, ...OUT },
     ),
     self(
       '126',
       'Personengesellschaft (KOLL), Person 2',
       'Partnership, person 2',
       'Société de personnes, personne 2',
-      B,
+      { ...B, ...OUT },
     ),
     social(
       '130',
@@ -286,14 +286,14 @@ function page2(): FormRubric<ZgPageId>[] {
       'Von der Ausgleichskasse direkt ausbezahlte Kinder- und Familienzulagen, Person 1',
       'Child allowances paid directly by the compensation office, person 1',
       'Allocations familiales versées directement par la caisse de compensation, personne 1',
-      { ...A, ...OUT },
+      A,
     ),
     social(
       '156',
       'Von der Ausgleichskasse direkt ausbezahlte Kinder- und Familienzulagen, Person 2',
       'Child allowances paid directly by the compensation office, person 2',
       'Allocations familiales versées directement par la caisse de compensation, personne 2',
-      { ...B, ...OUT },
+      B,
     ),
     securities(
       '160',
@@ -474,10 +474,13 @@ function page3(): FormRubric<ZgPageId>[] {
       'Frais liés à un handicap',
       { ...OUT, guide: '39' },
     ),
-    more('258', 'Weitere Abzüge', 'Other deductions', 'Autres déductions', {
-      ...OUT,
-      guide: '39',
-    }),
+    more(
+      '258',
+      'Weitere Abzüge für:',
+      'Losses of your seven earlier business years not deducted yet',
+      'Pertes de vos sept exercices précédents pas encore déduites',
+      { guide: '39' },
+    ),
     more(
       '260',
       'Sonderabzug bei Erwerbstätigkeit beider Eheleute / Partner',
@@ -620,7 +623,7 @@ function page4(): FormRubric<ZgPageId>[] {
     on('K4', 19, section, { nature: 'wealth', columns: WEALTH, ...more });
   const movable = k4('beweglich', { guide: '42 and 43' });
   const property = k4('liegenschaften', { ...OUT, guide: '43' });
-  const business = k4('geschaeft', OUT);
+  const business = k4('geschaeft', { guide: '45' });
   const debts = k4('schulden', { guide: '45' });
   const free = k4('steuerfrei', { role: 'computed', guide: '45' });
   return [
@@ -665,15 +668,15 @@ function page4(): FormRubric<ZgPageId>[] {
     business(
       '620',
       'Aktiven zu Steuerwerten (GB / LB), Person 1',
-      'Business assets, person 1',
-      'Actifs commerciaux, personne 1',
+      'The assets of person 1’s business, from its balance sheet',
+      'Les actifs de l’activité de la personne 1, selon son bilan',
       A,
     ),
     business(
       '621',
       'Aktiven zu Steuerwerten (GB / LB), Person 2',
-      'Business assets, person 2',
-      'Actifs commerciaux, personne 2',
+      'The assets of person 2’s business, from its balance sheet',
+      'Les actifs de l’activité de la personne 2, selon son bilan',
       B,
     ),
     business(
@@ -681,14 +684,14 @@ function page4(): FormRubric<ZgPageId>[] {
       'Vermögensanteile an Personengesellschaften (KOLL), Person 1',
       'Shares in partnerships, person 1',
       'Parts de sociétés de personnes, personne 1',
-      A,
+      { ...A, ...OUT },
     ),
     business(
       '623',
       'Vermögensanteile an Personengesellschaften (KOLL), Person 2',
       'Shares in partnerships, person 2',
       'Parts de sociétés de personnes, personne 2',
-      B,
+      { ...B, ...OUT },
     ),
     k4('total', { role: 'total' })(
       '630',
@@ -705,16 +708,16 @@ function page4(): FormRubric<ZgPageId>[] {
     debts(
       '642',
       'Geschäftsschulden (GB / LB), Person 1',
-      'Business debts, person 1',
-      'Dettes commerciales, personne 1',
-      { ...A, ...OUT },
+      'The debts of person 1’s business on 31 December, with its provisions',
+      'Les dettes de l’activité de la personne 1 au 31 décembre, avec ses provisions',
+      { ...A, guide: '45' },
     ),
     debts(
       '643',
       'Geschäftsschulden (GB / LB), Person 2',
-      'Business debts, person 2',
-      'Dettes commerciales, personne 2',
-      { ...B, ...OUT },
+      'The debts of person 2’s business on 31 December, with its provisions',
+      'Les dettes de l’activité de la personne 2 au 31 décembre, avec ses provisions',
+      { ...B, guide: '45' },
     ),
     k4('schulden', { role: 'total' })('650', 'Total Schulden', 'Total debts', 'Total des dettes'),
     k4('reinvermoegen', { role: 'total' })(

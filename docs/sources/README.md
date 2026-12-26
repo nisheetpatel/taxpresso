@@ -39,21 +39,21 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | Folder | Entries | Core | PDFs | Tax year 2026 items |
 |---|---|---|---|---|
 | ge | 51 | 39 | 18 | 8 |
-| vd | 49 | 29 | 40 | 16 |
+| vd | 52 | 32 | 43 | 16 |
 | vs | 13 | 11 | 5 | 3 |
-| fr | 62 | 45 | 43 | 18 |
+| fr | 63 | 46 | 44 | 18 |
 | ne | 17 | 11 | 10 | 2 |
 | ju | 21 | 14 | 9 | 5 |
-| be | 47 | 30 | 23 | 8 |
+| be | 48 | 30 | 23 | 8 |
 | ti | 46 | 36 | 30 | 11 |
 | bs | 33 | 20 | 28 | 9 |
 | bl | 55 | 27 | 44 | 11 |
-| zh | 87 | 52 | 71 | 29 |
+| zh | 90 | 55 | 74 | 29 |
 | lu | 38 | 19 | 29 | 15 |
 | ag | 35 | 17 | 24 | 14 |
 | sg | 39 | 22 | 34 | 9 |
-| zg | 43 | 21 | 23 | 17 |
-| ch | 36 | 26 | 31 | 8 |
+| zg | 46 | 22 | 25 | 17 |
+| ch | 39 | 28 | 34 | 11 |
 | standards | 14 | 9 | 8 | 0 |
 
 "html" entries are official pages, either because the document only exists as a page or because the PDF behind it couldn't be fetched by the collecting tool. The fetch script saves a snapshot of each page; the first person to run it should open these and add the direct PDF links they lead to.
@@ -97,6 +97,10 @@ The script checks that each file really is what the manifest says (a PDF starts 
   - St. Gallen and Fribourg publish no amount from which other income or wealth opens the compulsory assessment.
   - Basel-Landschaft: bl-2026-wegleitung answers 404 at its address since December 2026, probably because a newer edition replaced it. The canton's sites refuse scripted downloads: look in a browser.
   - On 2026-12-26 the sites of the tax offices of Bern, Aargau and St. Gallen did not answer: whether their 2026 guides are out was last checked on 2026-11-29.
+- Self-employment in the eleven other cantons (added 2026-12-26, the section "Self-employment, the simple case, tax year 2026" of each NOTES.md; the rules common to all are in `ch/NOTES.md`). Holes and readings:
+  - The line of the return for losses of earlier years is not named in the documents read of Zug, St. Gallen and Aargau; the deduction itself is in each law.
+  - Fribourg doesn't say where the own AVS contributions go, and its code 4.220 "Intérêts et dettes commerciaux" stands next to an interest that is already in the accounts.
+  - Bern's Formular 9 and Aargau's Formular 101.08 are not in the library: on 2026-12-26 Aargau's site was closed for the holidays, and those of the tax offices of Bern and St. Gallen did not answer. Read them when the sites are back.
 - Several agents could read PDF text only through automated summaries. Never copy a number from a NOTES.md file; read it in the document.
 
 ## Legal

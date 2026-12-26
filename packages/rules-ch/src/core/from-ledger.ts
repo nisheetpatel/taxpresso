@@ -7,6 +7,8 @@
 // your OK"; estimates are flagged "Estimate". Each canton reads its own answers (the commune and
 // what only it asks) and its form's wealth, and words what it can't take on its own lines.
 import type { Fact, FactStatus, FactValue, Owner, VaultDocument } from '@taxpresso/ledger';
+import type { SelfEmploymentLaw } from '../business/in-canton.js';
+import { businessFromFacts } from '../business/ledger.js';
 import type { OwnHomeLaw } from '../property/home.js';
 import { pensionFundAssumed } from '../pension/pillar3a.js';
 import { homeFromFacts } from '../property/home-ledger.js';
@@ -82,6 +84,11 @@ export interface CantonReading {
    * answers and documents about it are read, and asked for while they are open.
    */
   home?: OwnHomeLaw;
+  /**
+   * What the canton's documents say about self-employment, the simple case
+   * (../business/in-canton.ts). Without it, no business is read.
+   */
+  business?: SelfEmploymentLaw;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -774,11 +781,20 @@ export function cantonInputFromFacts<Cantonal extends object>(
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
   const amount = (key: string, person: Owner = 'household') =>
     amountOf(facts.filter((f) => f.key === key && f.person === person));
+  // Self-employment, the simple case: each person's business, its answers and its documents.
+  const counted = factsOfYear(taxYear, facts, documents, note);
+  const self = canton.business
+    ? businessFromFacts({ facts: counted, people: input.people, sum: amountOf })
+    : undefined;
+  for (const n of self?.notes ?? []) note(n);
+  if (self?.missing.length) {
+    return { input: null, missing: [...missing, ...self.missing], notes, leftOut };
+  }
   const own = canton.home
     ? homeFromFacts({
         taxYear,
         law: canton.home,
-        facts: factsOfYear(taxYear, facts, documents, note),
+        facts: counted,
         all: facts,
         documents,
         people: input.people,
@@ -800,6 +816,7 @@ export function cantonInputFromFacts<Cantonal extends object>(
   return {
     input: {
       ...input,
+      ...(self ? { people: self.people } : {}),
       household,
       ...(wealth.movable?.length ? { movable: wealth.movable } : {}),
       ...(cantonal !== undefined && Object.keys(cantonal).length ? { cantonal } : {}),

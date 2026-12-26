@@ -492,10 +492,6 @@ describe('Fail closed', () => {
     ]);
     expect(mixed.total).toBe(computeReturn(couple).total);
     expect(
-      computeReturn({ ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(50_000) }] })
-        .unsupported,
-    ).toEqual([NOTE.selfEmployed]);
-    expect(
       computeReturn({
         ...base,
         taxYear: 2025,

@@ -11,6 +11,8 @@
 import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
+  BUSINESS_DOCUMENT_FIELDS_2026,
+  businessReturn,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -27,6 +29,7 @@ import {
 import { BsInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { BS_BUSINESS } from './business.js';
 import { BS_HOME } from './home.js';
 import { bsKeys } from './keys.js';
 import { BS_TAX_YEARS, bsParamsFor, type BsTaxYear } from './params.js';
@@ -192,6 +195,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
+    ...BUSINESS_DOCUMENT_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -204,11 +208,14 @@ export const rules: CantonRules<BaselCantonal, BsTaxResult> = {
   taxYears: BS_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    homeReturn(input, BS_HOME, (x) =>
-      partYearReturn(x, BS_PART_YEAR, (h, run) => computeReturn(baselInput(h), run)),
+    businessReturn(input, BS_BUSINESS, (own) =>
+      homeReturn(own, BS_HOME, (x) =>
+        partYearReturn(x, BS_PART_YEAR, (h, run) => computeReturn(baselInput(h), run)),
+      ),
     ),
   partYear: BS_PART_YEAR,
   home: BS_HOME,
+  business: BS_BUSINESS,
   keys: (taxYear) => {
     bsParamsFor(taxYear);
     return bsKeys(taxYear);

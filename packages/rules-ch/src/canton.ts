@@ -3,6 +3,7 @@
 // federal tax from this package), its filing package `filing: CantonFiling` (the form), and the
 // extension keeps one registry of them by canton.
 import type { DocumentKind, Fact, KeyRegistry, VaultDocument } from '@taxpresso/ledger';
+import type { SelfEmploymentLaw } from './business/in-canton.js';
 import type { Cited } from './core/cited.js';
 import type { PartYearLaw } from './core/part-year.js';
 import type { HouseholdInput, TaxResult, Text } from './core/types.js';
@@ -66,6 +67,11 @@ export interface CantonRules<Cantonal = unknown, Result extends TaxResult = TaxR
    * Taxpresso prepares no home of their own in this canton (Geneva's engine has its own rules).
    */
   home?: OwnHomeLaw;
+  /**
+   * What the canton's documents say about self-employment, the simple case (business/in-canton.ts).
+   * Absent: Taxpresso prepares no business in this canton (Geneva's engine has its own rules).
+   */
+  business?: SelfEmploymentLaw;
   /** The ledger keys of the year: the shared ones (this package, keys/) and the canton's own. */
   keys(taxYear: number): KeyRegistry;
   documents(taxYear: number): readonly DocumentRule[];

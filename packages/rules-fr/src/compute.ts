@@ -23,9 +23,14 @@ import {
   homeLimits,
   ownHome,
   text as t,
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, FrInputError, FrUnsupported, subtotals } from './assess.js';
 import { parishOf, type FrParish } from './communes.js';
+import { FR_BUSINESS, FR_BUSINESS_WEALTH } from './business.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
 import { FR_HOME } from './home.js';
 import { federalLines, federalReturn, type FederalChild } from './ifd.js';
@@ -97,11 +102,13 @@ class Notes {
     limit: number,
     counted: number,
     kind: LimitApplied['kind'] = 'cap',
+    /** One tax alone, where a business's losses of earlier years move its limit. */
+    tax?: 'icc' | 'ifd',
   ) {
     this.limits.push({
       code,
       person,
-      tax: BOTH_TAXES.has(code) ? 'both' : 'icc',
+      tax: tax ?? (BOTH_TAXES.has(code) ? 'both' : 'icc'),
       kind,
       given,
       limit,
@@ -300,8 +307,13 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Net salaries (main and side job): the income of a gainful activity. */
+  /** Net salaries and the business's result as the return shows it: the income of the activities. */
   earned: number;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
+  business?: BusinessFigures;
+  /** Its pillar 3a for the federal tax, whose own losses of earlier years move its limit. */
+  federal3a?: Item;
   /** Professional costs (2.110 to 2.140). */
   costs: number;
   /** Receives AVS or AI pensions (code 3.110). */
@@ -322,6 +334,8 @@ function personItems(
   const side = (p.employments ?? []).filter((e) => e.side);
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (1.210, 1.220; ./business.ts).
+  const business = businessOf(FR_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
@@ -500,22 +514,31 @@ function personItems(
     p.hasPensionFund ??
     main.some((e) => (e.pensionFund?.value ?? 0) > 0 || (e.pensionBuyIn?.value ?? 0) > 0);
   if (p.pillar3aCatchUp && P.taxYear === 2025) notes.add(notes.unsupported, NOTE.catchUp2025);
-  const r3a = federalPillar3a(
-    { pillar3a: A.pillar3a },
-    {
-      ...(p.pillar3a ? { paid: p.pillar3a } : {}),
-      ...(p.pillar3aCatchUp && P.taxYear !== 2025 ? { catchUp: p.pillar3aCatchUp } : {}),
-      hasFund: hasPensionFund,
-      gross: mainSalary.gross + sideSalary.gross,
-      social: mainSalary.social + sideSalary.social,
-      self: 0,
-      earnedFrom: [mainSalary.tr, sideSalary.tr],
-    },
-  );
+  const pillar3aFor = (tax: 'icc' | 'ifd') =>
+    federalPillar3a(
+      { pillar3a: A.pillar3a },
+      {
+        ...(p.pillar3a ? { paid: p.pillar3a } : {}),
+        ...(p.pillar3aCatchUp && P.taxYear !== 2025 ? { catchUp: p.pillar3aCatchUp } : {}),
+        hasFund: hasPensionFund,
+        gross: mainSalary.gross + sideSalary.gross,
+        social: mainSalary.social + sideSalary.social,
+        self: 0,
+        earnedFrom: [mainSalary.tr, sideSalary.tr],
+        ...(business ? { business: business.for3a(tax) } : {}),
+      },
+    );
+  const r3a = pillar3aFor('icc');
+  const ifd3a = business ? pillar3aFor('ifd') : undefined;
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
-  for (const l of r3a.limits) {
-    notes.limit('pillar3a', l.param, '4.130', p.id, l.given, l.limit, l.counted, l.kind);
-  }
+  const own3a = ifd3a !== undefined && ifd3a.limits[0]?.limit !== r3a.limits[0]?.limit;
+  const limits3a = (r: typeof r3a, tax?: 'icc' | 'ifd') => {
+    for (const l of r.limits) {
+      notes.limit('pillar3a', l.param, '4.130', p.id, l.given, l.limit, l.counted, l.kind, tax);
+    }
+  };
+  limits3a(r3a, own3a ? 'icc' : undefined);
+  if (own3a) limits3a(ifd3a, 'ifd');
   // The line even when nothing is deducted (no earned income): the payment given still needs the
   // user's OK, as on the other cantons' forms.
   if (r3a.deduction) {
@@ -523,6 +546,8 @@ function personItems(
       item('4.130', p.id, r3a.deduction.trace, r3a.deduction.amount || 0, r3a.deduction.how),
     );
   }
+  const d3a = ifd3a?.deduction;
+  const federal3a = d3a && item('4.130', p.id, d3a.trace, d3a.amount || 0, d3a.how);
 
   // Pension fund buy-ins paid directly (4.140).
   if (p.pensionBuyIn) {
@@ -556,7 +581,16 @@ function personItems(
     }
   }
 
-  return { id: p.id, earned: mainSalary.net + sideSalary.net, costs, avs };
+  const earned = mainSalary.net + sideSalary.net + (business?.parts('icc').result.amount ?? 0);
+  return {
+    id: p.id,
+    earned,
+    works: earned > 0 || business !== undefined,
+    costs,
+    avs,
+    ...(business ? { business } : {}),
+    ...(federal3a ? { federal3a } : {}),
+  };
 }
 
 /** A child at your charge, as the deductions read it. */
@@ -664,7 +698,6 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
     throw new FrInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
   notes.add(notes.assumptions, NOTE.healthFlat);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
@@ -698,6 +731,14 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
   const children = fam.counted;
+
+  // Self-employment (./business.ts): its lines in both taxes.
+  const own = businessLines(
+    figures.map((f) => f.business),
+    FR_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
 
   // Both spouses work (2.510): from the lower income, at most that income after its costs.
   if (couple && figures.length === 2 && figures.every((f) => f.earned > 0)) {
@@ -906,8 +947,8 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
   const withCare = children.filter((c) => c.childcare);
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) notes.add(notes.notCounted, NOTE.childcareWork);
     else {
       const tr = new Trace();
@@ -1168,6 +1209,13 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
   asset('3.520', [hh.lifeInsuranceValue], 1);
   asset('3.530', [hh.otherAssets], 1);
   asset('4.210', [hh.debts], -1);
+  // The assets and the debts of the household's businesses.
+  for (const [code, part] of [
+    [FR_BUSINESS_WEALTH.assets, addParts(figures.map((f) => f.business?.assets))],
+    [FR_BUSINESS_WEALTH.debts, addParts(figures.map((f) => f.business?.debts))],
+  ] as const) {
+    if (part) wealthItems.push(wealthItem(code, part.trace, part.amount, part.how));
+  }
   {
     const netWealth = wealthItems.reduce((s, i) => s + i.amount, 0);
     const tr = new Trace().src(...fam.sources);
@@ -1248,6 +1296,9 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
       form: icc,
       ...federalChildren(input, children, couple),
       people,
+      businesses: figures.flatMap((f) => f.business ?? []),
+      // The business's lines and its pillar 3a, with the federal tax's own losses.
+      federalItems: [...own.ifd, ...figures.flatMap((f) => f.federal3a ?? [])],
     });
     for (const x of federal.notes.notCounted) notes.add(notes.notCounted, x);
     for (const x of federal.notes.assumptions) notes.add(notes.assumptions, x);

@@ -234,3 +234,13 @@ The rules common to all cantons are in ch/NOTES.md. Zug's own:
 - 2026 tariffs: zg-2026-source-tariff-ascii (monthly model, church tax Y and N).
 - In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/zg.ts). The 100,000 of the overview is taxable wealth, so what is left after the debts and the tax-free amounts of the law (zg-2026-law-steuergesetz § 43 and 44, p. 30). OPEN: which letter a couple gets when only one spouse belongs to a church that pays; in the ordinary assessment the church tax is shared by the family members' churches (§ 169 Abs. 2, p. 84). No tariff is derived then, a payslip gives it.
 - Checked 2026-12-26: every rate printed in zg-2026-source-tax-tarif-an (A without church tax) equals zg-2026-source-tariff-ascii. No printed table of B, C, H or of the tariffs with church tax is in the library.
+
+## Self-employment, the simple case, tax year 2026 (added 2026-12-26)
+The rules common to all cantons are in ch/NOTES.md (same heading). One sole proprietorship, in the commune of residence.
+- Annex: the Gewerbebogen in the canton's software, or zg-na-form-einfache-aufstellung-selbstaendige without commercial accounts.
+- Income: codes 115 and 116, "Einkünfte/Verluste aus selbständiger Erwerbstätigkeit" (zg-2025-guide-wegleitung p. 21); the own AHV contributions are a cost (the annex, single page). Allowances paid straight by the fund go to 155 and 156 (p. 22).
+- Losses of the seven previous business years: StG § 28 (zg-2026-law-steuergesetz p. 21); what is left is worked out from the net income without the social deductions (zg-na-law-steuerbuch-28-verluste).
+- The line for those losses: no document names it. The guide sends the deductions the law gives that have no code between 201 and 230 to 258, "Weitere Abzüge für:" (zg-2025-guide-wegleitung p. 39, zg-2025-form-steuererklaerung-k p. 3), so Taxpresso puts them there and says that the tax office can confirm it.
+- Two earners (260): the earned income of the business counts after the costs of StG § 25 to 28, so after the losses of earlier years too (zg-na-law-verordnung-steuergesetz § 15, p. 5). The federal tax: after the own contributions, without the earlier losses (ch-na-circulaire-30-epoux-famille p. 17 and 18).
+- Wealth: 620 and 621 the business assets, 642 and 643 the business debts with the provisions (zg-2025-guide-wegleitung p. 45).
+- Pillar 3a without a pension fund: 20 % of the earned income after the AHV contributions, 36,288 for 2025, none with a loss (p. 36).

@@ -289,6 +289,12 @@ export const FR_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.fr.ch/document/381941',
     pdf: true,
   },
+  'fr-na-guide-annexe-05-independants': {
+    title:
+      "Instructions complémentaires à l'annexe 05 pour les contribuables exerçant une activité lucrative indépendante",
+    url: 'https://www.fr.ch/document/448706',
+    pdf: true,
+  },
   'fr-na-guide-estimation-immeubles': {
     title:
       "Instructions spéciales sur la manière de remplir le questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles, édition 2023",

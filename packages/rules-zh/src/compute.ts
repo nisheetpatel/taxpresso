@@ -31,9 +31,15 @@ import {
   twoEarner,
 } from './rules.js';
 import {
+  addParts,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  federalLines,
   homeLimits,
   homeNet,
   ifdParamsOf,
+  joinItems,
   ownHome,
   type HomeFigures,
   type FederalConcept,
@@ -42,6 +48,7 @@ import {
   text as t,
   wealthDay,
 } from '@taxpresso/rules-ch';
+import { ZH_BUSINESS } from './business.js';
 import { LIEGENSCHAFTEN, ZH_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import type {
@@ -232,8 +239,14 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Earned income (Erwerbseinkommen): main and side salaries. */
+  /**
+   * Earned income (Erwerbseinkommen): main and side salaries, and the business's result after the
+   * owner's own contributions (a loss is below zero).
+   */
   earned: number;
+  /** Works: earns, or runs a business, also in a year of loss. */
+  works: boolean;
+  business?: BusinessFigures;
   professional: number;
   pillar3a: number;
   buyIn: number;
@@ -243,6 +256,7 @@ interface PersonFigures {
 
 function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
   const A = P.amounts;
+  const business = businessOf(ZH_BUSINESS, p, P.taxYear);
   const main = (p.employments ?? []).filter((e) => !e.side);
   const side = (p.employments ?? []).filter((e) => e.side);
   const mainSalary = salary(main);
@@ -434,13 +448,18 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
   given('160', p.alimonyReceived);
 
   // Pillar 3a.
-  const earned = mainSalary.net + sideSalary.net;
+  const earned = mainSalary.net + sideSalary.net + (business?.earned ?? 0);
   const hasPensionFund = p.hasPensionFund ?? main.some((e) => (e.pensionFund?.value ?? 0) > 0);
   let pillar3a = 0;
   if (p.pillar3a) {
     const tr = new Trace();
     const paid = total(tr, [p.pillar3a]);
-    const cap = pillar3aCap(hasPensionFund, earned, tr.p(A.pillar3a));
+    if (business) tr.with(business.trace);
+    // In a year of loss from every activity together, none (Form. 2a p. 7, chiffre 13).
+    const cap =
+      business?.known && earned <= 0
+        ? 0
+        : pillar3aCap(hasPensionFund, Math.max(0, earned), tr.p(A.pillar3a));
     pillar3a = Math.min(paid, cap);
     notes.limit(
       'pillar3a',
@@ -519,6 +538,8 @@ function personItems(P: ZhYearParams, p: PersonInput, items: Item[], notes: Note
   return {
     id: p.id,
     earned,
+    works: earned > 0 || business !== undefined,
+    ...(business ? { business } : {}),
     professional,
     pillar3a,
     buyIn,
@@ -583,7 +604,6 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     const values = m === 'reformed' ? c.reformed : m === 'catholic' ? c.catholic : c.christCatholic;
     if (pick(values, input.church?.parish) === undefined) notes.add(notes.unsupported, NOTE.parish);
   }
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
 
   // Children: who counts them, and the tariff (StG § 34 Abs. 1 lit. a, § 35 Abs. 2 and 2bis).
   const children = input.children ?? [];
@@ -618,6 +638,13 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes));
+  // Self-employment (Hilfsblatt A): its lines in both taxes (./business.ts).
+  const own = businessLines(
+    figures.map((f) => f.business),
+    ZH_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
   const hh = input.household ?? {};
 
   // Accounts and securities (Wertschriftenverzeichnis): 150 income, 400 value.
@@ -784,8 +811,8 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     notes.add(notes.notCounted, NOTE.childcareAge);
   if (withCare.length) {
     const working = couple
-      ? figures.length === 2 && figures.every((f) => f.earned > 0)
-      : figures.some((f) => f.earned > 0);
+      ? figures.length === 2 && figures.every((f) => f.works)
+      : figures.some((f) => f.works);
     if (!working) {
       notes.add(notes.notCounted, NOTE.childcareWork);
     } else {
@@ -1022,9 +1049,14 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
       ],
     });
   }
+  // One line for the household: a couple's two businesses add up.
+  const equity = addParts(figures.map((f) => f.business?.equity));
+  if (equity) wealthItems.push(item('430', 'household', equity.trace, equity.amount, equity.how));
   asset('470', hh.debts, -1);
 
-  const cantonalLines: Line[] = [...items, ...wealthItems];
+  const lines = joinItems(items);
+  const federalItems = joinItems(federalLines(items, own));
+  const cantonalLines: Line[] = [...lines, ...wealthItems];
   const summary = (lines: readonly Line[], needsOk: readonly Line[]) => ({
     estimates: lines.some((l) => l.estimates?.includes('input-estimate'))
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
@@ -1058,7 +1090,8 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
   // In the form's order, person 1 before person 2 (the sort is stable).
   const order = FORM_ORDER as readonly string[];
   const byForm = (x: Item, y: Item) => order.indexOf(x.code) - order.indexOf(y.code);
-  items.sort(byForm);
+  lines.sort(byForm);
+  federalItems.sort(byForm);
   wealthItems.sort(byForm);
   const icc = assess({
     taxYear: input.taxYear,
@@ -1075,7 +1108,7 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
           },
         }
       : {}),
-    incomeItems: items,
+    incomeItems: lines,
     wealthItems,
     ...(run ? { run } : {}),
   });
@@ -1097,10 +1130,10 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     {
       input,
       couple,
-      incomeItems: items
+      incomeItems: federalItems
         .filter((i) => INCOME.has(i.code))
         .map((i) => (i.code === '188' && homeFederal ? homeFederal : i)),
-      inFull: items.filter((i) => IN_FULL.has(i.code)),
+      inFull: federalItems.filter((i) => IN_FULL.has(i.code)),
       children: counted.map((ch): FederalChild => ({
         weight: ch.weight,
         livesWithYou: ch.livesWithYou,
@@ -1113,6 +1146,7 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     people.map((p) => ({
       input: p,
       salary: items.find((i) => i.person === p.id && i.code === personCode('salary', p.id)),
+      business: figures.find((f) => f.id === p.id)?.business,
     })),
     run,
   );
@@ -1139,7 +1173,7 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
     ...base,
     ...summary(
       [...allLines({ icc }), ...fedLines],
-      [...items, ...(ifd?.items ?? []), ...wealthItems],
+      [...lines, ...(ifd?.items ?? []), ...wealthItems],
     ),
     notCounted: more(notes.notCounted, federal.notes.notCounted),
     unsupported: [...federal.notes.unsupported],

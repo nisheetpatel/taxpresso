@@ -19,6 +19,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
+import { LU_BUSINESS_KEYS } from './business.js';
 import { LU_HOME_KEYS } from './home.js';
 import { luParamsFor, type LuTaxYear } from './params.js';
 
@@ -240,6 +241,7 @@ export function luKeys(taxYear: number): KeyRegistry {
     ...luTerms(y, KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...LU_HOME_KEYS,
+    ...LU_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

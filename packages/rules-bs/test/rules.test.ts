@@ -208,10 +208,7 @@ describe('the questions the tax rests on, and the cases the documents leave open
     expect(r.assumptions).toContainEqual(NOTE.childSupportPaid);
   });
 
-  it('self-employment and vehicles are not supported', () => {
-    expect(
-      unsupported({ ...base, people: [employee({ selfEmploymentProfit: amt(10_000) })] }),
-    ).toEqual([NOTE.selfEmployed]);
+  it('vehicles are not supported', () => {
     expect(unsupported({ ...base, household: { vehicles: amt(20_000) } })).toEqual([NOTE.vehicles]);
   });
 

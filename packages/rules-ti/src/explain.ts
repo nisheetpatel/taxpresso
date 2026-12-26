@@ -183,12 +183,6 @@ export const NOTE = {
     it: 'Le spese per cure prestate da terzi (20) contano solo per un figlio di età inferiore ai 14 anni che vive con te.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (attività indipendente, cifra 2) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (attività indipendente, cifra 2) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (attività indipendente, cifra 2) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (cifra 2) non è ancora supportata: l’imposta non è calcolata.',
-  },
   workRate: {
     en: 'Say how much you work, as a percentage of full time (grado di occupazione): under 50 %, the flat amount for other professional costs is halved (Modulo 4, cifra 1).',
     fr: `Indiquez votre taux d’activité en pour-cent d’un plein temps (grado di occupazione)${NB}: sous 50${NB}%, le forfait des autres frais professionnels est réduit de moitié (Modulo 4, cifra 1).`,
@@ -214,16 +208,16 @@ export const NOTE = {
     it: 'Le tue spese professionali superano il tuo salario, e i documenti non dicono se si possono dedurre oltre. L’imposta non è calcolata.',
   },
   twoEarnerConflict: {
-    en: 'Both spouses work (15.5): the deduction is at most the lower of your two incomes, and with your figures the result depends on which income counts (the net salary, the salary after its costs, or with daily allowances). The tax is not computed.',
-    fr: `Activité des deux conjoints (15.5)${NB}: la déduction est au plus le plus bas de vos deux revenus, et avec vos chiffres le résultat dépend du revenu retenu (salaire net, salaire après frais, ou avec les indemnités journalières). L’impôt n’est pas calculé.`,
-    de: 'Beide arbeiten (15.5): Der Abzug ist höchstens das tiefere eurer beiden Einkommen, und mit deinen Zahlen hängt das Ergebnis davon ab, welches Einkommen zählt (der Nettolohn, der Lohn nach seinen Kosten oder mit Taggeldern). Die Steuer wird nicht berechnet.',
-    it: 'Attività lucrativa di entrambi i coniugi (15.5): la deduzione è al massimo il minore dei due redditi, e con i tuoi importi il risultato dipende da quale reddito conta (il salario netto, il salario dopo le spese o con le indennità giornaliere). L’imposta non è calcolata.',
+    en: 'Both spouses work (15.5): the deduction is at most the lower of your two incomes, and with your figures the result depends on which income counts (the net salary, the salary after its costs or with daily allowances, a business’s result before or after the losses of earlier years). The tax is not computed.',
+    fr: `Activité des deux conjoints (15.5)${NB}: la déduction est au plus le plus bas de vos deux revenus, et avec vos chiffres le résultat dépend du revenu retenu (salaire net, salaire après frais ou avec les indemnités journalières, résultat d’une activité indépendante avant ou après les pertes antérieures). L’impôt n’est pas calculé.`,
+    de: 'Beide arbeiten (15.5): Der Abzug ist höchstens das tiefere eurer beiden Einkommen, und mit deinen Zahlen hängt das Ergebnis davon ab, welches Einkommen zählt (der Nettolohn, der Lohn nach seinen Kosten oder mit Taggeldern, das Geschäftsergebnis vor oder nach den früheren Verlusten). Die Steuer wird nicht berechnet.',
+    it: 'Attività lucrativa di entrambi i coniugi (15.5): la deduzione è al massimo il minore dei due redditi, e con i tuoi importi il risultato dipende da quale reddito conta (il salario netto, il salario dopo le spese o con le indennità giornaliere, il risultato di un’attività indipendente prima o dopo le perdite degli anni precedenti). L’imposta non è calcolata.',
   },
   childcareWork: {
-    en: 'Childcare (20) is deductible when it is needed for your work, training or inability to work; for a couple, Taxpresso supports it only when both spouses have a salary, and for a single parent when you have one. The tax is not computed.',
-    fr: `Les frais de garde (20) sont déductibles s’ils sont liés à votre travail, votre formation ou votre incapacité de travailler${NB}; pour un couple, Taxpresso ne les prend en charge que si les deux conjoints ont un salaire, et pour un parent seul s’il en a un. L’impôt n’est pas calculé.`,
-    de: 'Die Kinderbetreuung (20) ist abziehbar, wenn sie wegen deiner Arbeit, Ausbildung oder Erwerbsunfähigkeit nötig ist; bei einem Paar unterstützt Taxpresso sie nur, wenn beide einen Lohn haben, und bei Alleinerziehenden, wenn du einen hast. Die Steuer wird nicht berechnet.',
-    it: 'Le spese per cure prestate da terzi (20) sono deducibili se sono legate al lavoro, alla formazione o all’incapacità lavorativa; per una coppia, Taxpresso le considera solo se entrambi i coniugi hanno un salario, e per un genitore solo se lo ha. L’imposta non è calcolata.',
+    en: 'Childcare (20) is deductible when it is needed for your work, training or inability to work; for a couple, Taxpresso supports it only when both spouses have a salary or a business, and for a single parent when you have one. The tax is not computed.',
+    fr: `Les frais de garde (20) sont déductibles s’ils sont liés à votre travail, votre formation ou votre incapacité de travailler${NB}; pour un couple, Taxpresso ne les prend en charge que si les deux conjoints ont un salaire ou une activité indépendante, et pour un parent seul s’il en a un. L’impôt n’est pas calculé.`,
+    de: 'Die Kinderbetreuung (20) ist abziehbar, wenn sie wegen deiner Arbeit, Ausbildung oder Erwerbsunfähigkeit nötig ist; bei einem Paar unterstützt Taxpresso sie nur, wenn beide einen Lohn oder ein Geschäft haben, und bei Alleinerziehenden, wenn du eines von beiden hast. Die Steuer wird nicht berechnet.',
+    it: 'Le spese per cure prestate da terzi (20) sono deducibili se sono legate al lavoro, alla formazione o all’incapacità lavorativa; per una coppia, Taxpresso le considera solo se entrambi i coniugi hanno un salario o un’attività indipendente, e per un genitore solo se lo ha. L’imposta non è calcolata.',
   },
   sharedChildcare: {
     en: 'Childcare for a child in shared custody without child support: the documents don’t say how the CHF 26,200 limit is shared between the parents, and you paid more than half of it. The tax is not computed.',

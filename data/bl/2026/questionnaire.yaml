@@ -524,13 +524,7 @@ questions:
             de: 'Einkommen aus selbständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (selbständige Erwerbstätigkeit, 150 to 165)',
-            fr: 'L’activité indépendante (selbständige Erwerbstätigkeit, 150 à 165)',
-            de: 'Die selbständige Erwerbstätigkeit (150 bis 165)',
-            it: 'L’attività lucrativa indipendente (selbständige Erwerbstätigkeit, da 150 a 165)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
 
   # From 2026 the pensioners' deduction of the state tax has one table for AHV pensions (770) and
   # one for IV pensions (771), because of the 13th AHV pension (bl-2026-steuererklaerung-form p. 3;
@@ -1004,6 +998,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
         it: 'Guida fiscale di Basilea Campagna 2026, p. 29: interessi passivi'
 
+  # One sole proprietorship: bl-2026-wegleitung p. 13; the losses of earlier years: bl-2026-wegleitung p. 34
+  - use: business_form
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=13'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 13: self-employment'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 13 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 13: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 13: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=34'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 34: losses of earlier years'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 34 : Pertes des années antérieures'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 34: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=34'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 34: losses of earlier years'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 34 : Pertes des années antérieures'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 34: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 34: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Basel-Landschaft guide for 2026 (bl-2026-wegleitung p. 8
 # lists the attachments).
 requirements:
@@ -1181,6 +1211,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
         it: 'Guida fiscale di Basilea Campagna 2026, p. 29: interessi passivi'
     source: 'bl-2026-wegleitung p. 29, p. 45'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=13'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 13: self-employment'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 13 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 13: Selbständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 13: attività indipendente'
+    source: 'bl-2026-wegleitung p. 13'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf#page=13'
+      label:
+        en: 'Basel-Landschaft tax guide 2026, p. 13: your own AVS contributions'
+        fr: 'Guide fiscal de Bâle-Campagne 2026, p. 13 : Vos propres cotisations AVS'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 13: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di Basilea Campagna 2026, p. 13: i tuoi contributi AVS'
+    source: 'bl-2026-wegleitung p. 13'
 
   - use: alimony
     learnMore:

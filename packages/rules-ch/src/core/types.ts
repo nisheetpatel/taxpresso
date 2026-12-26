@@ -125,10 +125,20 @@ export interface BusinessInput {
   /** The owner's further contributions paid in the year after final decisions for earlier years. */
   avsEarlier?: Amount;
   /**
+   * The cantons other than Geneva: family allowances the AVS compensation fund paid the owner
+   * directly. Income of its own on their returns, never part of the result.
+   */
+  familyAllowances?: Amount;
+  /**
    * Losses of the seven previous business years not deducted yet, as the last assessment shows
    * them, for the cantonal and for the federal tax.
    */
   priorLosses?: { cantonal?: Amount; federal?: Amount };
+  /**
+   * The cantons other than Geneva: why the answers put it outside the simple case
+   * (../business/ledger.ts): no tax then.
+   */
+  refused?: readonly Text[];
 }
 
 export interface PersonInput {
@@ -141,12 +151,16 @@ export interface PersonInput {
   replacementIncome?: Amount;
   /** Zurich (140/141): unemployment benefits paid directly. Geneva counts them in replacementIncome. */
   unemploymentBenefits?: Amount;
-  /** Net income from self-employment, as given (accounts not computed here). */
+  /**
+   * The user's own rough profit of their business, after their own AVS contributions, while its
+   * accounts aren't in.
+   */
   selfEmploymentProfit?: Amount;
   /**
-   * Geneva: one sole proprietorship's year, line by line from its accounts or simple records, with
-   * the owner's own AVS/AI/APG contributions and earlier losses (../business/self-employment.ts).
-   * The other cantons don't read it: their engines fail closed on self-employment.
+   * One sole proprietorship's year, line by line from its accounts or simple records, with the
+   * owner's own AVS/AI/APG contributions and earlier losses (../business/self-employment.ts): on
+   * Geneva's annexe B (packages/rules-ge), and in the cantons whose rules read one
+   * (CantonRules.business, ../business/in-canton.ts). Any other engine fails closed on it.
    */
   business?: BusinessInput;
   /** AVS/AI pensions. */

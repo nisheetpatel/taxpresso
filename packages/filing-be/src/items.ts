@@ -99,6 +99,12 @@ const SUMMARY_ONLY = new Set<string>([
 /** The home's lines, laid out apart on form 7 (homeForm): one value for each tax there. */
 const HOME = new Set<string>(['7.1', '7.2']);
 
+/** The losses of a business, laid out apart on form 9 (businessForm): the canton's and the federal ones. */
+const LOSSES = '9-verlust';
+
+/** A business's result and equity: below zero, with their sign. */
+const SIGNED = new Set<string>(['9-erfolg', '9-eigenkapital']);
+
 /** A flat amount TaxMe works out from a tick on the form: the tick is what you enter. */
 const TICKED = new Set<string>(['6.5', 'alleinstehend']);
 
@@ -128,7 +134,7 @@ function declared(i: Item): FormItem {
   return {
     ...common,
     column: onWealth(i.code) ? 'wealth' : 'amount',
-    amount: Math.abs(i.given ?? i.amount),
+    amount: SIGNED.has(i.code) ? i.amount : Math.abs(i.given ?? i.amount),
   };
 }
 
@@ -141,7 +147,7 @@ function taxable(code: string, person: Item['person'], l: Line, column: FormColu
     code,
     person,
     column,
-    amount: INCOME.has(code) ? l.amount : Math.abs(l.amount),
+    amount: INCOME.has(code) || SIGNED.has(code) ? l.amount : Math.abs(l.amount),
     status: statusOf(l),
     source: sourceOf(l),
   };
@@ -181,6 +187,29 @@ function homeForm(r: BeTaxResult): FormItem[] {
   ];
 }
 
+/** A business on form 1.1 (its tick) and form 9 (the losses, worked out apart for each tax). */
+function businessForm(r: BeTaxResult): FormItem[] {
+  const cantonal = r.icc?.items ?? [];
+  const place = (code: string, i: Item, value: { amount: number } | { tick: true }): FormItem => ({
+    code,
+    person: i.person,
+    column: 'amount',
+    status: statusOf(i),
+    source: sourceOf(i),
+    ...value,
+  });
+  const losses = (code: string, items: readonly Item[]) =>
+    items.filter((i) => i.code === LOSSES).map((i) => place(code, i, { amount: -i.amount }));
+  const result = cantonal.find((i) => i.code === '9-erfolg');
+  return [
+    ...(result
+      ? [place('f1-selbststaendig', { ...result, person: 'household' }, { tick: true })]
+      : []),
+    ...losses('f9-verlust-kanton', cantonal),
+    ...losses('f9-verlust-bund', r.ifd?.items ?? []),
+  ];
+}
+
 /** Every value Bern's engine gives for the return, as form items. */
 export function bernFormItems(r: BeTaxResult): FormItem[] {
   const icc = r.icc;
@@ -196,9 +225,9 @@ export function bernFormItems(r: BeTaxResult): FormItem[] {
   const cantonal = new Set(icc.items.map(key));
   const lines = [...icc.items, ...(ifd?.items ?? []).filter((i) => !cantonal.has(key(i)))];
   for (const i of lines) {
-    if (!SUMMARY_ONLY.has(i.code) && !HOME.has(i.code)) out.push(declared(i));
+    if (!SUMMARY_ONLY.has(i.code) && !HOME.has(i.code) && i.code !== LOSSES) out.push(declared(i));
   }
-  out.push(...homeForm(r));
+  out.push(...homeForm(r), ...businessForm(r));
   if (hasWealth) {
     for (const i of wealthItems) if (!SUMMARY_ONLY.has(i.code)) out.push(declared(i));
   }
@@ -263,6 +292,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'property.rental_value': '7.1',
   'property.rental_value_federal': 'f7-mietwert-bund',
   'property.upkeep': '7.2',
+  'avs.contributions_year': '9-erfolg',
+  'avs.contributions_earlier': '9-erfolg',
+  'avs.family_allowances': '2.23-taggelder',
   'be.party': '4.4',
   'be.child_education': '2.1-ausbildung',
 };

@@ -1388,5 +1388,53 @@
     "priority": "core",
     "why_needed": "Every 2026 monthly source-tax tariff of the canton, codes A, B, C and H with 0 to 9 children, with and without church tax: what an estimate of the tax withheld is read from.",
     "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Created 8 December 2025; the rate goes down between some rows, see ch/NOTES.md."
+  },
+  {
+    "id": "zh-2025-guide-hilfsblatt-a-321",
+    "canton": "ZH",
+    "doc_type": "guide",
+    "title": "Merkblatt zum Hilfsblatt A (mit kaufmännischer und vereinfachter Buchführung) 2025",
+    "tax_year": 2025,
+    "language": "de",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/321%20Merkbl_Selbst%20ZH%202025%20bf%20DEF.pdf",
+    "format": "pdf",
+    "publisher": "Kantonales Steueramt Zürich",
+    "published": "2025-12-17",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "How a self-employed person fills Hilfsblatt A, line by line: the own AHV/IV/EO contributions, the losses of the seven previous business years, the business year, the own 2nd pillar.",
+    "notes": "4 pages. The date is that of the file."
+  },
+  {
+    "id": "zh-na-form-hilfsblatt-a-vereinfacht-328",
+    "canton": "ZH",
+    "doc_type": "form",
+    "title": "Hilfsblatt A für Selbständigerwerbende mit vereinfachter Buchführung (Formular 328)",
+    "tax_year": null,
+    "language": "de",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/328%20Hilfsblatt%20A%20mit%20vereinfachter%20ZH%202024%20DEF.pdf",
+    "format": "pdf",
+    "publisher": "Kantonales Steueramt Zürich",
+    "published": "2024-12-12",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The annex of a self-employed person with simple records: the result carried to lines 120 to 123 of the return, the equity to line 430.",
+    "notes": "4 pages, for every year. The date is that of the file."
+  },
+  {
+    "id": "zh-na-form-hilfsblatt-a-kaufmaennisch-329",
+    "canton": "ZH",
+    "doc_type": "form",
+    "title": "Hilfsblatt A für Selbständigerwerbende mit kaufmännischer Buchführung (Formular 329)",
+    "tax_year": null,
+    "language": "de",
+    "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/jahrunabhaengig/selbstaendig-erwerbende/329_hilfsblatt_a_kaufmaennischer_zh_2021_def.pdf",
+    "format": "pdf",
+    "publisher": "Kantonales Steueramt Zürich",
+    "published": "2021-10-12",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The same annex for commercial accounts: the own AHV contributions added back, the losses carried forward taken off, the equity.",
+    "notes": "2 pages, for every year. The date is that of the file."
   }
 ]

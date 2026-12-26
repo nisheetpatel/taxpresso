@@ -505,7 +505,7 @@ function page2(): FormRubric<TiPageId>[] {
   const p2 = (section: string, more: Options = {}) =>
     on('P2', `${FORM} p. 2`, section, { nature: 'income', columns: INCOME, ...more });
   const job = p2('dipendente', { guide: '13' });
-  const self = p2('indipendente', { ...OUT, guide: '14' });
+  const self = p2('indipendente', { guide: '14' });
   const pensions = p2('pensioni', { guide: '16' });
   const wealth = p2('mobiliare', { guide: '17' });
   const property = p2('immobiliare', { guide: '18 and 19' });
@@ -553,18 +553,44 @@ function page2(): FormRubric<TiPageId>[] {
       { ...OUT, guide: '14' },
     ),
     self(
+      '2',
+      '',
+      'Perdite degli esercizi precedenti non compensate',
+      'Losses of your seven earlier business years not deducted yet, in the box on the left of line 2, not in the income column',
+      'Pertes de vos sept exercices précédents pas encore déduites, dans la case à gauche de la ligne 2, pas dans la colonne des revenus',
+      { unnumbered: true, guide: '15' },
+    ),
+    self(
       '2.1',
       '2.1',
-      'Attività indipendente principale',
-      'Self-employment, main activity',
-      'Activité indépendante principale',
+      'Attività indipendente principale, contribuente',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
+      A,
+    ),
+    self(
+      '2.1',
+      '2.1',
+      'Attività indipendente principale, coniuge',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
+      B,
     ),
     self(
       '2.2',
       '2.2',
-      'Attività indipendente accessoria',
-      'Self-employment, side activity',
-      'Activité indépendante accessoire',
+      'Attività indipendente accessoria, contribuente',
+      'The net result of a business beside a job, person 1; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 1 ; une perte est au-dessous de zéro',
+      A,
+    ),
+    self(
+      '2.2',
+      '2.2',
+      'Attività indipendente accessoria, coniuge',
+      'The net result of a business beside a job, person 2; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 2 ; une perte est au-dessous de zéro',
+      B,
     ),
     self(
       '2.3',
@@ -572,6 +598,7 @@ function page2(): FormRubric<TiPageId>[] {
       'Partecipazioni a società in nome collettivo, in accomandita e semplici',
       'Share in a partnership',
       'Part à une société de personnes',
+      OUT,
     ),
     self(
       '2.4',
@@ -579,6 +606,7 @@ function page2(): FormRubric<TiPageId>[] {
       'Comunioni ereditarie e altre indivisioni',
       'Business of an estate or other undivided property',
       'Activité d’une hoirie ou d’une autre indivision',
+      OUT,
     ),
     ...(
       [
@@ -818,8 +846,8 @@ function page3(): FormRubric<TiPageId>[] {
       '13.3',
       '13.3',
       'Interessi passivi aziendali (Modulo 5)',
-      'Business debt interest',
-      'Intérêts de dettes commerciales',
+      'Business debt interest, only when it isn’t already a cost in the accounts (line 2)',
+      'Intérêts de dettes commerciales, seulement s’ils ne sont pas déjà une charge dans les comptes (ligne 2)',
       OUT,
     ),
     alimony(
@@ -1024,7 +1052,7 @@ function page4(): FormRubric<TiPageId>[] {
     on('P4', `${FORM} p. 4`, section, { nature: 'wealth', columns: WEALTH, ...more });
   const movable = p4('mobiliare', { guide: '33 and 34' });
   const property = p4('immobiliare', { guide: '34 and 35' });
-  const business = p4('aziendale', { ...OUT, guide: '35' });
+  const business = p4('aziendale', { guide: '36' });
   const debts = p4('debiti', { guide: '36' });
   const social = p4('sociali', { ...COMPUTED, guide: '36' });
   const total = p4('totale', { ...TOTAL, guide: '33 to 36' });
@@ -1085,13 +1113,14 @@ function page4(): FormRubric<TiPageId>[] {
       'Capitale investito in società in nome collettivo, in accomandita e semplici',
       'Capital in partnerships',
       'Capital investi dans des sociétés de personnes',
+      OUT,
     ),
     business(
       '31.2',
       '31.2',
       'Sostanza aziendale dell’attività indipendente',
-      'Business assets of a self-employment',
-      'Fortune commerciale d’une activité indépendante',
+      'The assets of your business, from its balance sheet (a couple: both added up)',
+      'Les actifs de votre activité, selon son bilan (pour un couple : les deux additionnés)',
     ),
     total('32', '32.', 'Totale della sostanza', 'Total assets', 'Total de la fortune'),
     debts(
@@ -1105,9 +1134,8 @@ function page4(): FormRubric<TiPageId>[] {
       '33.2',
       '33.2',
       'Debiti aziendali (Modulo 5)',
-      'Business debts',
-      'Dettes commerciales',
-      OUT,
+      'The debts of your business on 31 December, also on Modulo 5, letter B (a couple: both added up)',
+      'Les dettes de votre activité au 31 décembre, aussi au Modulo 5, lettre B (pour un couple : les deux additionnées)',
     ),
     total(
       '34',

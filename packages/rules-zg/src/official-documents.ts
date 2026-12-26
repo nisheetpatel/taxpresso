@@ -33,6 +33,11 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://cdn.zg.ch/dam/jcr:65cf69f5-c2a9-4c3b-be38-feba2c8159b6/Formular_LV_25_A4.pdf',
     pdf: true,
   },
+  'zg-2025-form-steuererklaerung-k': {
+    title: 'Steuererklärung 2025 für natürliche Personen (Formular K)',
+    url: 'https://cdn.zg.ch/dam/jcr:959ab411-d2d3-4f64-96c4-cfa8052aad5e/Formular_K_25_A4.pdf',
+    pdf: true,
+  },
   'zg-2025-form-wertschriftenverzeichnis': {
     title:
       'Wertschriften- und Guthabenverzeichnis, Antrag Rückerstattung Verrechnungssteuer (WV), Steuererklärung 2025',
@@ -185,11 +190,22 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://zg.ch/de/steuern-finanzen/steuern/natuerliche-personen/fristerstreckung-steuererklaerung',
     pdf: false,
   },
+  'zg-na-form-einfache-aufstellung-selbstaendige': {
+    title: 'Einfache Aufstellung für Selbständigerwerbende',
+    url: 'https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf',
+    pdf: true,
+  },
   'zg-na-guide-immobilienbesteuerung': {
     title:
       'Wegleitung Immobilienbesteuerung: Festsetzung der Vermögenssteuer und Eigenmietwerte, Stand Oktober 2013',
     url: 'https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf',
     pdf: true,
+  },
+  'zg-na-law-steuerbuch-28-verluste': {
+    title:
+      'Zuger Steuerbuch, Erläuterungen zu § 28 Verluste: Bestimmung des Verlustvortrages, Verrechnung in Folgeperiode',
+    url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode',
+    pdf: false,
   },
   'zg-na-law-verordnung-steuergesetz': {
     title: 'Verordnung zum Steuergesetz (BGS 632.11), Stand 1. Januar 2022',

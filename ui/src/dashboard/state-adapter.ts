@@ -42,7 +42,7 @@ export interface RoughPerson {
 export interface RoughView {
   /** False for a year that is over: its documents give the figures. */
   open: boolean;
-  /** The kinds this canton takes, in the card's order (a business's profit is Geneva's only). */
+  /** The kinds this canton takes, in the card's order (a business's profit only where its rules read one). */
   kinds: { kind: RoughKind; key: string; field: RoughField }[];
   people: RoughPerson[];
   /**

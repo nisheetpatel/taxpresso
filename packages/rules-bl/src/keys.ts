@@ -18,6 +18,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
+import { BL_BUSINESS_KEYS } from './business.js';
 import { BL_HOME_KEYS } from './home.js';
 import { blParamsFor } from './params.js';
 
@@ -191,6 +192,7 @@ export function blKeys(taxYear: number): KeyRegistry {
     ...blTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...BL_HOME_KEYS,
+    ...BL_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

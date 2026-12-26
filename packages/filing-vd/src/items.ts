@@ -13,7 +13,7 @@
 //   contents' fire insurance value before 440, and on page 4 (item 10) the premiums before the
 //   subsidies and the subsidies;
 // - the totals the annexes and page 4 carry to a code, where the engine's amount is the annex's
-//   total: 410 (annex 01), the debts of 610 and 435 (annex 02), 140, 150 and 160 per taxpayer
+//   total: 410 (annex 01), the debts of 610, those of a business (615) and 435 (annex 02), 140, 150 and 160 per taxpayer
 //   (annex 04), 710, 620 and 720 (annex 05), 280 and 630 (page 4), 500 and 540 (annex 07). Not 610's interest nor 618:
 //   the annexes carry what you paid, the engine gives the deduction after its cap;
 // - annex 07 for the home its owners live in: the surface, the year, each figure of its rental
@@ -132,7 +132,10 @@ const ANNEX_INCOME = new Set([
   '500',
   '540',
 ]);
-const ANNEX_WEALTH = new Set(['410', '435', '610']);
+const ANNEX_WEALTH = new Set(['410', '435', '610', '615']);
+
+/** A business's result keeps its sign: the form prints "+/-" (vd-2025-guide p. 65). */
+const SIGNED = new Set(['180', '185']);
 
 /** Where the parts are printed (810): a digit, a comma, two digits (form page 3). */
 const PARTS_SOURCE = 'vd-2025-form-21010 p. 2 (form page 3); vd-2025-guide p. 51';
@@ -155,7 +158,7 @@ function written(code: string, person: Owner, l: Line, column: FormColumn): Form
     code,
     person,
     column,
-    amount: Math.abs(l.amount),
+    amount: SIGNED.has(code) ? l.amount : Math.abs(l.amount),
     status: statusOf(l),
     source: sourceOf(l),
   };
@@ -297,6 +300,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'lpp.buyin': '320',
   'health.premiums': '300',
   'health.subsidy': '300',
+  'avs.contributions_year': '180',
+  'avs.contributions_earlier': '180',
+  'avs.family_allowances': '195',
   'property.tax_value': '500',
   'property.upkeep': '540',
   'vd.home_surface': 'a07-surface',

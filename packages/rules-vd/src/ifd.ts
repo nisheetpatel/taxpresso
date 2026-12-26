@@ -17,6 +17,7 @@
 // costs and the donations themselves (II + franchise = 95 % + 5 %); Geneva's form takes it on its
 // subtotal before them, so the two differ when there are medical costs (test/federal.test.ts).
 import {
+  type BusinessFigures,
   chf,
   childcareCosts,
   childDeduction,
@@ -94,6 +95,9 @@ const ORDER: readonly string[] = [
   '150',
   '160',
   '165',
+  '180',
+  '185',
+  '186',
   '195',
   '200',
   '210',
@@ -219,11 +223,16 @@ export const FEDERAL_NOTE = {
 
 interface FederalPerson {
   id: 'p1' | 'p2';
-  /** Net salaries less the federal professional costs, 3a and buy-ins paid directly. */
+  /**
+   * Net salaries less the federal professional costs, 3a and buy-ins paid directly, and the
+   * business's result after the owner's own contributions.
+   */
   earned: number;
   earns: boolean;
+  /** Earns, or runs a business, also in a year of loss (childcare). */
+  works: boolean;
   contributes: boolean;
-  lines: Item[];
+  lines: Line[];
 }
 
 /** The salary of a person's jobs (boxes 8, 9 and 10.1), and its traces. */
@@ -255,6 +264,7 @@ function federalPerson(
   taxYear: number,
   p: PersonInput,
   salaries: readonly Item[],
+  business: BusinessFigures | undefined,
   items: Item[],
   notes: FederalNotes,
 ): FederalPerson {
@@ -279,6 +289,7 @@ function federalPerson(
     social: m.social + s.social,
     self: 0,
     earnedFrom: [m.traces[0], m.traces[1], s.traces[0], s.traces[1]],
+    ...(business ? { business: business.for3a('ifd') } : {}),
   });
   apply(notes, p3a, p.id);
   if (p3a.deduction) items.push(deductionItem(p3a.deduction, p.id));
@@ -358,13 +369,16 @@ function federalPerson(
   // 105 are already net of the buy-ins taken from the salary (box 10.2); those paid directly come
   // off here.
   const direct = francTotal(new Trace(), [p.pensionBuyIn]);
-  const earned = salary + own('140') + own('150') + own('160') + own('165') + own('310') - direct;
+  const self = business?.earned ?? 0;
+  const earned =
+    salary + self + own('140') + own('150') + own('160') + own('165') + own('310') - direct;
   return {
     id: p.id,
     earned,
-    earns: salary > 0,
+    earns: salary + self > 0,
+    works: salary > 0 || business !== undefined,
     contributes: hasFund || m.fund + s.fund > 0 || buyIn > 0 || p3a.paid > 0,
-    lines: [...salaries, ...lines],
+    lines: [...salaries, ...(business ? [business.line] : []), ...lines],
   };
 }
 
@@ -562,7 +576,11 @@ function medicalFranchise(
  */
 export function federalReturn(
   f: FederalInput,
-  persons: readonly { input: PersonInput; salaries: readonly Item[] }[],
+  persons: readonly {
+    input: PersonInput;
+    salaries: readonly Item[];
+    business?: BusinessFigures | undefined;
+  }[],
 ): { ifd: VdIfdResult | null; notes: FederalNotes } {
   const notes = none();
   const { input, couple } = f;
@@ -580,7 +598,7 @@ export function federalReturn(
 
   const items: Item[] = [...f.incomeItems];
   const figures = persons.map((p) =>
-    federalPerson(F, input.taxYear, p.input, p.salaries, items, notes),
+    federalPerson(F, input.taxYear, p.input, p.salaries, p.business, items, notes),
   );
   if (notes.unsupported.length) return { ifd: null, notes };
   const hh = input.household ?? {};
@@ -633,7 +651,7 @@ export function federalReturn(
   const { care, older, perChild } = federalChildcare(f.children, undefined, ccTrace);
   if (older) add(notes.notCounted, IFD_NOTE.childcareAge);
   if (care > 0) {
-    const eligible = couple ? figures.length === 2 && figures.every((x) => x.earns) : true;
+    const eligible = couple ? figures.length === 2 && figures.every((x) => x.works) : true;
     const counted = f.children.filter((c) => c.under14 !== false && (c.childcare?.value ?? 0) > 0);
     if (eligible && counted.length) {
       const federal = childcareCosts(F, care, counted.length, ccTrace, perChild);

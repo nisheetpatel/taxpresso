@@ -23,6 +23,11 @@ import {
   ownHome,
   type HomeFigures,
   text as t,
+  type BusinessFigures,
+  businessLines,
+  businessOf,
+  federalLines,
+  joinItems,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -35,6 +40,7 @@ import {
 } from './assess.js';
 import { foldName } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { ZG_BUSINESS, ZG_BUSINESS_WEALTH } from './business.js';
 import { ZG_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
@@ -136,10 +142,16 @@ function item(code: RubricCode, person: ItemPerson, tr: Trace, amount: number, h
   return { code, person, ...tr.line(amount, r.label, how) };
 }
 
-function wealthItem(code: WealthCode, tr: Trace, amount: number, how: Text): Item {
+function wealthItem(
+  code: WealthCode,
+  tr: Trace,
+  amount: number,
+  how: Text,
+  person: Item['person'] = 'household',
+): Item {
   const r = WEALTH_RUBRICS[code];
   tr.src(r.source);
-  return { code, person: 'household', ...tr.line(amount, r.label, how) };
+  return { code, person, ...tr.line(amount, r.label, how) };
 }
 
 /** Sum of amounts read into a trace, to the franc (the form takes whole francs). */
@@ -303,9 +315,12 @@ function travel(
 
 interface PersonFigures {
   id: 'p1' | 'p2';
-  /** Salary and allowances, before any cost: whether the person works (260, 253). */
+  /** Earns before any cost, or runs a business, also in a year of loss (260, 253). */
   works: boolean;
-  /** The earned income for 260 (Verordnung § 15): salary and allowances less 201, 220, 250. */
+  /**
+   * The earned income for 260 (Verordnung § 15): salary and allowances less 201, 220 and 250, and
+   * the business's result less its losses of earlier years.
+   */
   earned: number;
   earnedTr: Trace;
   /** Receives an AHV or IV pension (130/131). */
@@ -316,6 +331,7 @@ interface PersonFigures {
   trained: boolean;
   /** Alimony received for oneself (170 is the household's line). */
   alimony: { amount: number; tr: Trace } | null;
+  business?: BusinessFigures;
 }
 
 function personItems(
@@ -336,6 +352,8 @@ function personItems(
   const side = hasMain ? all.filter((e) => e.side) : [];
   const mainSalary = salary(main);
   const sideSalary = salary(side);
+  // Self-employment (115/116; ./business.ts).
+  const business = businessOf(ZG_BUSINESS, p, P.taxYear);
   const salaryHow = (net: number) =>
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
@@ -513,6 +531,7 @@ function personItems(
       social: mainSalary.social + sideSalary.social,
       self: 0,
       earnedFrom: [mainSalary.tr, sideSalary.tr],
+      ...(business ? { business: business.for3a('icc') } : {}),
     },
   );
   for (const n of r3a.notCounted) notes.add(notes.notCounted, n);
@@ -581,10 +600,12 @@ function personItems(
   }
 
   const gainful = mainSalary.net + sideSalary.net + allowances.value + unemployment.value;
+  const losses = business?.parts('icc').losses;
   return {
     id,
-    works: gainful > 0,
-    earned: gainful - professional - pillar - buyIn,
+    works: gainful > 0 || business !== undefined,
+    earned:
+      gainful + (business?.earned ?? 0) + (losses?.amount ?? 0) - professional - pillar - buyIn,
     earnedTr: new Trace().with(
       mainSalary.tr,
       sideSalary.tr,
@@ -593,11 +614,14 @@ function personItems(
       professionalTr,
       pillarTr,
       buyInTr,
+      ...(business ? [business.trace] : []),
+      ...(losses ? [losses.trace] : []),
     ),
     pensioner,
     contributes: hasPensionFund || pillar > 0 || buyIn > 0,
     trained,
     alimony,
+    ...(business ? { business } : {}),
   };
 }
 
@@ -806,7 +830,6 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
     throw new ZgInputError('each person once');
   }
   const hh = input.household ?? {};
-  if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
   if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
   notes.add(notes.notCounted, NOTE.dependents);
@@ -841,6 +864,13 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
 
   const items: Item[] = [];
   const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
+  // Self-employment (./business.ts): its lines in both taxes.
+  const own = businessLines(
+    figures.map((f) => f.business),
+    ZG_BUSINESS,
+    item,
+  );
+  items.push(...own.icc);
   const counted = fam.children.filter((c) => c.counts);
 
   // Income of the household: securities and accounts (160), alimony (170), child support (171),
@@ -1103,10 +1133,10 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
           tr,
           -ded,
           t(
-            `The lower earned income (salary and allowances less professional costs, pillar 3a and buy-ins: ${chf(lower)}), at most ${chf(max)}: ${chf(ded)}.`,
-            `Le revenu d’activité le plus bas (salaire et indemnités moins frais professionnels, pilier 3a et rachats${NB}: ${chf(lower)}), au plus ${chf(max)}${NB}: ${chf(ded)}.`,
-            `Das tiefere Erwerbseinkommen (Lohn und Entschädigungen minus Berufskosten, Säule 3a und Einkäufe: ${chf(lower)}), höchstens ${chf(max)}: ${chf(ded)}.`,
-            `Il reddito del lavoro più basso (salario e indennità meno spese professionali, pilastro 3a e riscatti: ${chf(lower)}), al massimo ${chf(max)}: ${chf(ded)}.`,
+            `The lower earned income (salary, business and allowances less professional costs, pillar 3a, buy-ins and earlier business losses: ${chf(lower)}), at most ${chf(max)}: ${chf(ded)}.`,
+            `Le revenu d’activité le plus bas (salaire, activité indépendante et indemnités moins frais professionnels, pilier 3a, rachats et pertes commerciales antérieures${NB}: ${chf(lower)}), au plus ${chf(max)}${NB}: ${chf(ded)}.`,
+            `Das tiefere Erwerbseinkommen (Lohn, Geschäft und Entschädigungen minus Berufskosten, Säule 3a, Einkäufe und frühere Geschäftsverluste: ${chf(lower)}), höchstens ${chf(max)}: ${chf(ded)}.`,
+            `Il reddito del lavoro più basso (salario, attività indipendente e indennità meno spese professionali, pilastro 3a, riscatti e perdite commerciali precedenti: ${chf(lower)}), al massimo ${chf(max)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -1211,6 +1241,15 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
     wealthItems.push(wealthItem('610', tr, value.amount, value.how));
   }
   asset('640', [hh.debts], -1);
+  // The assets and the debts of each spouse's business.
+  for (const f of figures) {
+    for (const [codes, part] of [
+      [ZG_BUSINESS_WEALTH.assets, f.business?.assets],
+      [ZG_BUSINESS_WEALTH.debts, f.business?.debts],
+    ] as const) {
+      if (part) wealthItems.push(wealthItem(codes[f.id], part.trace, part.amount, part.how, f.id));
+    }
+  }
   const net660 = wealthTotals(wealthItems).net;
   {
     const tr = new Trace().src(wealthAllowance(y).source, ...fam.sources);
@@ -1419,7 +1458,10 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
   if (notes.unsupported.length) return result(allLinesSoFar);
 
   // In the order of the codes (the sort is stable: person 1 before person 2 on a shared code).
-  items.sort((x, z) => x.code.localeCompare(z.code));
+  const byCode = (x: Item, z: Item) => x.code.localeCompare(z.code);
+  const federalItems = joinItems(federalLines(items, own)).sort(byCode);
+  items.splice(0, items.length, ...joinItems(items));
+  items.sort(byCode);
   wealthItems.sort((x, z) => x.code.localeCompare(z.code));
   const icc = assess({
     taxYear: y,
@@ -1477,10 +1519,10 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
       ...(run ? { run } : {}),
       couple,
       incomeItems: [
-        ...items.filter((i) => INCOME.has(i.code) && i.code !== '181'),
+        ...federalItems.filter((i) => INCOME.has(i.code) && i.code !== '181'),
         ...(home ? homeItems(home, 'ifd') : []),
       ],
-      inFull: items.filter((i) => IN_FULL.has(i.code)),
+      inFull: federalItems.filter((i) => IN_FULL.has(i.code)),
       children: federalChildren,
       childSources,
       wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
@@ -1488,6 +1530,7 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
     people.map((p) => ({
       input: p,
       earnings: items.filter((i) => i.person === p.id && earning(p.id).has(i.code)),
+      business: figures.find((f) => f.id === p.id)?.business,
     })),
   );
   const ifd = federal.ifd;
@@ -1517,9 +1560,10 @@ function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 /**
  * Deductions in full in both columns: alimony (210), child support (211), buy-ins paid directly
- * (250/251) and the costs of managing securities (255).
+ * (250/251), the costs of managing securities (255) and a business's earlier losses, each tax's
+ * own (258).
  */
-const IN_FULL = new Set(['210', '211', '250', '251', '255']);
+const IN_FULL = new Set(['210', '211', '250', '251', '255', '258']);
 
 /**
  * The limits of both taxes, a limit applied alike in each (same line, rule kind and amounts, as

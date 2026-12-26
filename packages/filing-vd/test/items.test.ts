@@ -5,7 +5,7 @@
 import { buildCopyPanel, type FormMap } from '@taxpresso/filing-ge';
 import { computeReturn, rules, type VdEngineInput, type VdTaxResult } from '@taxpresso/rules-vd';
 import { describe, expect, it } from 'vitest';
-import { VD_COPY_LABELS, vaudFormItems, vaudFormMap } from '../src/index.js';
+import { VD_COPY_LABELS, vaudFormItems, vaudFormMap, vaudLineOf } from '../src/index.js';
 
 const amt = (francs: number) => ({ value: francs * 100 });
 const francs = (centimes: number) => String(centimes / 100);
@@ -477,5 +477,47 @@ describe('the home its owners live in, on annex 07', () => {
     expect(q.value('P3', '660-loyer', 'amount')).toBe('10524');
     expect(q.value('IFD', '500', 'ifd')).toBe('14572');
     expect(q.value('IFD', '540', 'ifd')).toBe('2914');
+  });
+});
+
+describe('a business (180 to 186, 195, 465 and 615)', () => {
+  const h = (business: object) =>
+    ({
+      taxYear: 2026,
+      commune: 'Lausanne',
+      civilStatus: 'married',
+      cantonal: { rent: amt(0) },
+      household: { otherIncome: amt(500) },
+      people: [
+        { id: 'p1', employments: [{ gross: amt(80_000) }] },
+        { id: 'p2', business: { turnover: amt(90_000), costsOther: amt(31_000), ...business } },
+      ],
+    }) as const;
+  const show = (business: object) => panel(h(business), rules.computeReturn(h(business)));
+
+  it('puts the result, the losses, the allowances and the wealth on their codes', () => {
+    const q = show({
+      avsYear: amt(5_000),
+      familyAllowances: amt(2_760),
+      currentAssets: amt(12_000),
+      liabilities: amt(20_000),
+      priorLosses: { cantonal: amt(6_000), federal: amt(4_000) },
+    });
+    expect(q.built.unplaced).toEqual([]);
+    expect(q.value('P2', '180', 'icc', 'B')).toBe('54000');
+    expect(q.value('P2', '186', 'icc', 'B')).toBe('6000');
+    expect(q.value('P2', '195', 'icc', 'B')).toBe('2760');
+    expect(q.value('P3', '465', 'wealth')).toBe('12000');
+    expect(q.value('P3', '615', 'wealth')).toBe('20000');
+    expect(q.value('A02', '615', 'value')).toBe('20000');
+    expect([q.value('IFD', '180', 'ifd'), q.value('IFD', '186', 'ifd')]).toEqual(['54000', '4000']);
+    expect(q.value('IFD', '195', 'ifd')).toBe('3260');
+  });
+
+  it('keeps the minus sign of a loss, and names the codes of its documents', () => {
+    const q = show({ turnover: amt(20_000) });
+    expect(q.value('P2', '180', 'icc', 'B')).toBe('-11000');
+    expect(q.value('IFD', '180', 'ifd')).toBe('-11000');
+    expect(vaudLineOf('avs.family_allowances', 'p2')).toBe('195');
   });
 });

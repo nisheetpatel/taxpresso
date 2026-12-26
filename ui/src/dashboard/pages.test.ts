@@ -500,7 +500,7 @@ describe('the basics card', () => {
         kinds,
       }),
     ).toEqual([{ answer: { id: 'income_sources:p1', value: ['replacement_income'] } }]);
-    // A kind the canton doesn't take writes no figure (a business is Geneva's only).
+    // A kind the canton doesn't take writes no figure (a business, where its rules don't read one).
     expect(
       incomeWrites({
         person: 'p1',

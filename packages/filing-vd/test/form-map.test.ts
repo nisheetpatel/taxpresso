@@ -43,6 +43,9 @@ const FEDERAL_CODES = [
   '150',
   '160',
   '165',
+  '180',
+  '185',
+  '186',
   '195',
   '200',
   '210',
@@ -250,14 +253,13 @@ describe('the Vaud form map', () => {
 
   it('lists what Taxpresso doesn’t prepare, marked unsupported', () => {
     const out = [
-      ['P2', ['110', '120', '180', '185', '186', '190', '220', '260', '330', '340']],
-      ['P3', ['425', '450', '460', '465', '495', '510', '530', '615', '640', '680']],
-      ['IFD', ['110', '120', '180', '185', '186', '190', '220', '260', '330', '445', '495']],
+      ['P2', ['110', '120', '190', '220', '260', '330', '340']],
+      ['P3', ['425', '450', '460', '495', '510', '530', '640', '680']],
+      ['IFD', ['110', '120', '190', '220', '260', '330', '445', '495']],
     ] as const;
     for (const [page, codes] of out) {
       for (const code of codes) expect(at(page, code).supported, `${page} ${code}`).toBe(false);
     }
-    expect(at('A02', '615').supported).toBe(false);
     expect(at('A05', 'a05-handicap').supported).toBe(false);
   });
 

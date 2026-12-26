@@ -39,7 +39,7 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   words: {
     amounts: ' (CHF ohne Rappen)',
     guide:
-      'Basel-Stadt: type them in BalTax Online, the canton’s official software in the eSteuern.BS portal, or on the paper form. The auxiliary forms come first (W, B, K, Z, F): their totals carry to pages 2 to 4 of the main form. From 369 down, the main form has two columns, Kanton and Bund: where the limits differ, so do the values. The securities list itself (Wertschriftenverzeichnis, form W) is not laid out yet: its page 4 totals are.',
+      'Basel-Stadt: type them in BalTax Online, the canton’s official software in the eSteuern.BS portal, or on the paper form. The auxiliary forms come first (W, B, K, Z, F): their totals carry to pages 2 to 4 of the main form. From 369 down, the main form has two columns, Kanton and Bund: where the limits differ, so do the values. A business: its net result goes to 150 (155 for person 2; 160 and 165 beside a job) from its accounts. The securities list itself (Wertschriftenverzeichnis, form W) is not laid out yet: its page 4 totals are.',
     persons:
       'Person 1 is you (p1), Person 2 your spouse or partner (p2), as on the Basel-Stadt form.',
     example: 'H3',

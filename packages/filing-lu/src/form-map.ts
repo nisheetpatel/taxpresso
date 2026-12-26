@@ -327,7 +327,7 @@ function securities(y: number): FormRubric<LuPageId>[] {
 
 function page2(y: number): FormRubric<LuPageId>[] {
   const job = on(y, 'S2', 'unselbstaendig', { nature: 'income', guide: '21' });
-  const self = on(y, 'S2', 'selbstaendig', { nature: 'income', ...OUT, guide: '21' });
+  const self = on(y, 'S2', 'selbstaendig', { nature: 'income', guide: '21' });
   const social = on(y, 'S2', 'versicherungen', { nature: 'income', guide: '22' });
   const wv = on(y, 'S2', 'wertschriften', { nature: 'income', guide: '23' });
   const other = on(y, 'S2', 'uebrige', { nature: 'income', guide: '23' });
@@ -367,21 +367,42 @@ function page2(y: number): FormRubric<LuPageId>[] {
       'Parts privées et prestations hors certificat de salaire',
       OUT,
     ),
-    ...pair(
-      self,
-      ['110', '111'],
-      'Selbständige Erwerbstätigkeit, Haupterwerb',
-      'Self-employment',
-      'Activité indépendante',
+    self(
+      '110',
+      'Selbständige Erwerbstätigkeit, Haupterwerb, Person 1',
+      'Your business’s net result, person 1, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 1, selon ses comptes ; une perte est au-dessous de zéro',
+      A,
+    ),
+    self(
+      '111',
+      'Selbständige Erwerbstätigkeit, Haupterwerb, Person 2',
+      'Your business’s net result, person 2, from its accounts; a loss is below zero',
+      'Le résultat net de votre activité indépendante, personne 2, selon ses comptes ; une perte est au-dessous de zéro',
+      B,
+    ),
+    self(
+      '114',
+      'Selbständige Erwerbstätigkeit, Nebenerwerb, Person 1',
+      'The net result of a business beside a job, person 1; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 1 ; une perte est au-dessous de zéro',
+      { ...A, guide: '22' },
+    ),
+    self(
+      '115',
+      'Selbständige Erwerbstätigkeit, Nebenerwerb, Person 2',
+      'The net result of a business beside a job, person 2; a loss is below zero',
+      'Le résultat net d’une activité indépendante accessoire, personne 2 ; une perte est au-dessous de zéro',
+      { ...B, guide: '22' },
     ),
     ...pair(
       self,
-      ['114', '115'],
-      'Selbständige Erwerbstätigkeit, Nebenerwerb',
-      'Self-employment, side activity',
-      'Activité indépendante accessoire',
+      ['118', '119'],
+      'Personengesellschaft',
+      'Partnership',
+      'Société de personnes',
+      OUT,
     ),
-    ...pair(self, ['118', '119'], 'Personengesellschaft', 'Partnership', 'Société de personnes'),
     ...pair(social, ['130', '131'], 'AHV-/IV-Renten', 'AHV/IV pension', 'Rente AVS/AI'),
     ...pair(
       social,
@@ -413,7 +434,6 @@ function page2(y: number): FormRubric<LuPageId>[] {
       'Von Ausgleichskassen direkt ausbezahlte Zulagen',
       'Family allowances paid directly by a compensation office',
       'Allocations familiales versées directement par une caisse',
-      OUT,
     ),
     wv(
       '150',
@@ -611,9 +631,8 @@ function page3(y: number): FormRubric<LuPageId>[] {
     more(
       '290',
       'Verrechenbare Geschäftsverluste',
-      'Business losses of earlier years',
-      'Pertes commerciales des années précédentes',
-      OUT,
+      'Losses of your seven earlier business years not deducted yet',
+      'Pertes de vos sept exercices précédents pas encore déduites',
     ),
     total('299', 'Total Abzüge', 'Total deductions', 'Total des déductions'),
     income(
@@ -716,7 +735,7 @@ function page4(y: number): FormRubric<LuPageId>[] {
   const w = { nature: 'wealth' as const, columns: WEALTH };
   const movable = on(y, 'S4', 'beweglich', { ...w, guide: '35' });
   const property = on(y, 'S4', 'liegenschaften', { ...w, ...REPORT, guide: '36' });
-  const business = on(y, 'S4', 'geschaeft', { ...w, ...OUT, guide: '36' });
+  const business = on(y, 'S4', 'geschaeft', { ...w, guide: '36' });
   const total = on(y, 'S4', 'total', { ...w, ...TOTAL, guide: '36' });
   const debts = on(y, 'S4', 'schulden', { ...w, ...REPORT, guide: '36' });
   const net = on(y, 'S4', 'reinvermoegen', { ...w, ...TOTAL, guide: '36' });
@@ -760,15 +779,15 @@ function page4(y: number): FormRubric<LuPageId>[] {
     business(
       '430',
       'Bewegliches Betriebsvermögen, Person 1',
-      'Business assets, person 1',
-      'Fortune commerciale, personne 1',
+      'The assets of person 1’s business, from its balance sheet',
+      'Les actifs de l’activité de la personne 1, selon son bilan',
       A,
     ),
     business(
       '431',
       'Bewegliches Betriebsvermögen, Person 2',
-      'Business assets, person 2',
-      'Fortune commerciale, personne 2',
+      'The assets of person 2’s business, from its balance sheet',
+      'Les actifs de l’activité de la personne 2, selon son bilan',
       B,
     ),
     business(
@@ -776,17 +795,22 @@ function page4(y: number): FormRubric<LuPageId>[] {
       'Vermögensanteile an Personengesellschaften, Person 1',
       'Shares in partnerships, person 1',
       'Parts de sociétés de personnes, personne 1',
-      A,
+      { ...A, ...OUT },
     ),
     business(
       '435',
       'Vermögensanteile an Personengesellschaften, Person 2',
       'Shares in partnerships, person 2',
       'Parts de sociétés de personnes, personne 2',
-      B,
+      { ...B, ...OUT },
     ),
     total('450', 'Total der Vermögenswerte', 'Total assets', 'Total des éléments de fortune'),
-    debts('462', 'Schulden (Schuldenverzeichnis)', 'Debts (form S)', 'Dettes (formulaire S)'),
+    debts(
+      '462',
+      'Schulden (Schuldenverzeichnis)',
+      'Debts, a business’s included (form S)',
+      'Dettes, celles d’une activité indépendante comprises (formulaire S)',
+    ),
     net('470', 'Reinvermögen (Ziffer 450 abzüglich Ziffer 462)', 'Net wealth', 'Fortune nette'),
     free(
       '472',

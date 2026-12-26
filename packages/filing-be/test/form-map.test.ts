@@ -18,7 +18,7 @@ const lock = JSON.parse(
 
 const SPECIMEN = 'be-2025-steuererklaerung-formulare-de';
 const GUIDE = 'be-2025-wegleitung-np-de';
-const FORMS = new Set(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8']);
+const FORMS = new Set(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9']);
 
 /** The specimen's page first, then every manifest id cited is an ok entry of the library. */
 function expectCited(source: string, what: string) {
@@ -50,6 +50,10 @@ describe('the Bern form map', () => {
           expect(p.source).toBe(`${GUIDE} p. 9 and 156 to 176`);
           continue;
         }
+        if (p.id === 'F9') {
+          expect(p.source).toBe(`${GUIDE} p. 9 and 43 to 77`);
+          continue;
+        }
         expect(p.source, p.id).toBe(`${SPECIMEN} p. ${p.pdfPage}`);
         expectCited(p.source, p.id);
       }
@@ -72,8 +76,8 @@ describe('the Bern form map', () => {
           page.sections.map((s) => s.id),
           where,
         ).toContain(r.section);
-        // The home's lines are the guide's: the specimen has none (form 7).
-        if (/^7\.\d$/.test(r.code ?? '') && r.page !== 'F1') {
+        // The home's and the business's lines are the guide's: the specimen has neither form 7 nor 9.
+        if (/^(7\.\d|9)$/.test(r.code ?? '') && r.page !== 'F1') {
           expect(r.source, where).toMatch(new RegExp(`^${GUIDE} p\\. \\d+ \\(Seite \\d+\\)`));
         } else {
           expectCited(r.source, where);
@@ -123,7 +127,9 @@ describe('the Bern form map', () => {
     // (federal), the two-earner deduction (be-2025-wegleitung-np-de p. 22, Seite 13: "von Amtes
     // wegen"), the child deduction (from the KA box of 2.1), the modest income deduction and the
     // wealth deductions.
+    // The losses of a business have a line for each tax on form 9.
     const notOnForms = [
+      '9-verlust',
       'zweiverdiener',
       'verheiratet',
       'allgemein',

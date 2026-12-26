@@ -466,11 +466,7 @@ describe('fail closed', () => {
     );
   });
 
-  it('self-employment, a 3a catch-up', () => {
-    unsupported(
-      { ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(50_000) }] },
-      NOTE.selfEmployed,
-    );
+  it('a 3a catch-up', () => {
     unsupported({ ...base, people: [{ id: 'p1', pillar3aCatchUp: amt(2_000) }] }, NOTE.catchUp);
   });
 

@@ -52,6 +52,18 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/0210_21010_2025.pdf',
     pdf: true,
   },
+  'vd-2025-form-questionnaire-independants-comptabilite': {
+    title:
+      "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante tenant une comptabilité selon l'usage commercial (21021-a)",
+    url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-a_Quest_gen_indep_avec_compta_2025.pdf',
+    pdf: true,
+  },
+  'vd-2025-form-questionnaire-independants-releves': {
+    title:
+      "Questionnaire général 2025 pour les contribuables exerçant une activité lucrative indépendante ne tenant pas une comptabilité selon l'usage commercial (21021-b)",
+    url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21021-b_Quest_gen_indep_sans_compta_2025.pdf',
+    pdf: true,
+  },
   'vd-2025-frontaliers': {
     title:
       "Directive concernant l'imposition des travailleurs frontaliers domiciliés en France et exerçant une activité lucrative dépendante en Suisse auprès d'un employeur vaudois pour l'année 2026",
@@ -62,6 +74,12 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title:
       "Instructions générales sur la manière de remplir la déclaration d'impôt des personnes physiques",
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf',
+    pdf: true,
+  },
+  'vd-2025-guide-independants': {
+    title:
+      'Instructions complémentaires concernant les contribuables exerçant une activité lucrative indépendante 2025 (21003)',
+    url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21003_2025.pdf',
     pdf: true,
   },
   'vd-2025-guide-propriete-immobiliere': {

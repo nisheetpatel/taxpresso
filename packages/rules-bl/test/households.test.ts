@@ -491,11 +491,7 @@ describe('cases the documents leave open fail closed', () => {
     expect(none.icc?.taxes.church).toBeNull();
   });
 
-  it('self-employment, a married couple sharing custody with another parent', () => {
-    const self = computeReturn(
-      single({ people: [{ id: 'p1', selfEmploymentProfit: amt(50_000) }] }),
-    );
-    expect(self.unsupported).toEqual([NOTE.selfEmployed]);
+  it('a married couple sharing custody with another parent', () => {
     const shared = computeReturn(
       single({
         civilStatus: 'married',

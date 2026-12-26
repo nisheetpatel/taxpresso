@@ -9,6 +9,8 @@
 import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
+  BUSINESS_DOCUMENT_FIELDS_2026,
+  businessReturn,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   homeReturn,
@@ -24,6 +26,7 @@ import {
 import { SgInputError } from './assess.js';
 import { communesFor, slugOf, type Confession } from './communes.js';
 import { computeReturn } from './compute.js';
+import { SG_BUSINESS } from './business.js';
 import { SG_HOME } from './home.js';
 import { sgKeys } from './keys.js';
 import { SG_TAX_YEARS, sgParamsFor, type SgTaxYear } from './params.js';
@@ -163,6 +166,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
+    ...BUSINESS_DOCUMENT_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -175,11 +179,14 @@ export const rules: CantonRules<StGallenCantonal, SgTaxResult> = {
   taxYears: SG_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    homeReturn(input, SG_HOME, (x) =>
-      partYearReturn(x, SG_PART_YEAR, (h, run) => computeReturn(stGallenInput(h), run)),
+    businessReturn(input, SG_BUSINESS, (own) =>
+      homeReturn(own, SG_HOME, (x) =>
+        partYearReturn(x, SG_PART_YEAR, (h, run) => computeReturn(stGallenInput(h), run)),
+      ),
     ),
   partYear: SG_PART_YEAR,
   home: SG_HOME,
+  business: SG_BUSINESS,
   keys: (taxYear) => {
     sgParamsFor(taxYear);
     return sgKeys(taxYear);

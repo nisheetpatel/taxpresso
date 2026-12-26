@@ -686,5 +686,53 @@
     "priority": "core",
     "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
     "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model."
+  },
+  {
+    "id": "zg-na-form-einfache-aufstellung-selbstaendige",
+    "canton": "ZG",
+    "doc_type": "form",
+    "title": "Einfache Aufstellung für Selbständigerwerbende",
+    "tax_year": null,
+    "language": "de",
+    "url": "https://cdn.zg.ch/dam/jcr:e526e01c-5746-4786-bd40-2e7c4432c3ef/Einfache%20Aufstellung%20f%C3%BCr%20Selbst%C3%A4ndigerwerbende.pdf",
+    "format": "pdf",
+    "publisher": "Steuerverwaltung des Kantons Zug",
+    "published": "2020-04-29",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "The annex of a self-employed person without commercial accounts: the own AHV contributions are a cost, the result goes to codes 115 and 116, the assets to 620 and 621, the debts to 642 and 643.",
+    "notes": "1 page, for every year. The date is that of the file."
+  },
+  {
+    "id": "zg-2025-form-steuererklaerung-k",
+    "canton": "ZG",
+    "doc_type": "form",
+    "title": "Steuererklärung 2025 für natürliche Personen (Formular K)",
+    "tax_year": 2025,
+    "language": "de",
+    "url": "https://cdn.zg.ch/dam/jcr:959ab411-d2d3-4f64-96c4-cfa8052aad5e/Formular_K_25_A4.pdf",
+    "format": "pdf",
+    "publisher": "Steuerverwaltung des Kantons Zug",
+    "published": "2025-09-22",
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "The return itself, with the codes of self-employment: 115 and 116, 620, 621, 642 and 643.",
+    "notes": "4 pages. The date is that of the file. It names no code for losses of earlier years: see zg/NOTES.md."
+  },
+  {
+    "id": "zg-na-law-steuerbuch-28-verluste",
+    "canton": "ZG",
+    "doc_type": "law",
+    "title": "Zuger Steuerbuch, Erläuterungen zu § 28 Verluste: Bestimmung des Verlustvortrages, Verrechnung in Folgeperiode",
+    "tax_year": null,
+    "language": "de",
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-28-verluste/bestimmung-des-verlustvortrages-verrechnung-in-folgeperiode",
+    "format": "html",
+    "publisher": "Steuerverwaltung des Kantons Zug",
+    "published": null,
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "What a loss carried forward is worked out from: the net income, without the social deductions.",
+    "notes": "A page of the online tax manual."
   }
 ]

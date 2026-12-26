@@ -60,10 +60,7 @@ describe('fails closed', () => {
     expect(computeReturn(base).assumptions).toContainEqual(NOTE.fullYear);
   });
 
-  it('self-employment, a spouse who died in the year, driving in 2026', () => {
-    expect(
-      unsupported(computeReturn({ ...base, people: [worker({ selfEmploymentProfit: amt(1) })] })),
-    ).toContain(NOTE.selfEmployed.en);
+  it('a spouse who died in the year, driving in 2026', () => {
     expect(
       unsupported(computeReturn({ ...base, civilStatus: 'widowed', changedThisYear: true })),
     ).toContain(NOTE.widowedThisYear.en);

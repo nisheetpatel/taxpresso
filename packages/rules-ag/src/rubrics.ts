@@ -44,6 +44,19 @@ export const RUBRICS = {
     'Activité accessoire, salaire net',
     'p. 13 (1.2)',
   ),
+  // Self-employment (./business.ts).
+  '2.1': r(
+    'Einkünfte aus selbstständiger Tätigkeit',
+    'Self-employment',
+    'Activité indépendante',
+    'p. 14 and 15 (2., 2.1)',
+  ),
+  '2.3': r(
+    'Familienzulagen',
+    'Family allowances of a self-employed person',
+    'Allocations familiales d’une personne indépendante',
+    'p. 16 (2.3)',
+  ),
   '3-ahv': r(
     'AHV- und IV-Renten',
     'AHV/IV pensions',
@@ -177,6 +190,13 @@ export const RUBRICS = {
     'Formation professionnelle',
     'p. 29 (15.5)',
   ),
+  // The guide doesn't name the line for these losses (./business.ts).
+  '15.6': r(
+    'Weitere Abzüge',
+    'Other deductions: business losses of earlier years',
+    'Autres déductions : pertes commerciales des années précédentes',
+    'p. 30 (15.6)',
+  ),
   '16': r(
     'Sonderabzug für zweitverdienenden Eheteil',
     'Both spouses earn',
@@ -225,6 +245,7 @@ export const RUBRICS = {
   '20.5': r('Private Fahrzeuge', 'Private vehicles', 'Véhicules privés', 'p. 39 (20.5)'),
   '20.6': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 'p. 39 (20.6)'),
   '21': r('Liegenschaften, Steuerwert', 'Your home', 'Votre logement', 'p. 40 (21.)'),
+  '22.2': r('Geschäftsaktiven', 'Business assets', 'Actifs commerciaux', 'p. 40 (22.2)'),
   '34': r('Total der Schulden', 'Debts', 'Dettes', 'p. 41 (34.)'),
   steuerfrei: {
     label: {
@@ -255,6 +276,8 @@ export type RubricCode = keyof typeof RUBRICS;
 export const RUBRIC_ORDER: readonly RubricCode[] = [
   '1.1',
   '1.2',
+  '2.1',
+  '2.3',
   '3-ahv',
   '3-bv',
   '3-andere',
@@ -281,6 +304,7 @@ export const RUBRIC_ORDER: readonly RubricCode[] = [
   '15.3',
   '15.4',
   '15.5',
+  '15.6',
   '16',
   '17.1',
   '18',
@@ -292,6 +316,7 @@ export const RUBRIC_ORDER: readonly RubricCode[] = [
   '20.5',
   '20.6',
   '21',
+  '22.2',
   '34',
   'steuerfrei',
   'steuerfrei-kinder',
@@ -326,6 +351,8 @@ export function rubric(code: string): Rubric | undefined {
 export const INCOME = new Set<string>([
   '1.1',
   '1.2',
+  '2.1',
+  '2.3',
   '3-ahv',
   '3-bv',
   '3-andere',
@@ -357,6 +384,7 @@ export const DEDUCTIONS = new Set<string>([
   '15.3',
   '15.4',
   '15.5',
+  '15.6',
   '16',
   '17.1',
   '18',
@@ -368,6 +396,6 @@ export const LOW_INCOME = new Set<string>(['24']);
 /** The federal tax's social deductions (./ifd.ts): the children and married couples. */
 export const FEDERAL_SOCIAL = new Set<string>(['19.1', 'bund-ehepaar']);
 /** Vermögenswerte, Schulden and the steuerfreie Beträge (§ 54). */
-export const ASSETS = new Set<string>(['20.1', '20.2', '20.3', '20.5', '20.6', '21']);
+export const ASSETS = new Set<string>(['20.1', '20.2', '20.3', '20.5', '20.6', '21', '22.2']);
 export const DEBTS = new Set<string>(['34']);
 export const WEALTH_FREE = new Set<string>(['steuerfrei', 'steuerfrei-kinder']);

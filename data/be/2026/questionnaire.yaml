@@ -1105,13 +1105,7 @@ questions:
             de: 'Einkommen aus selbstständiger Erwerbstätigkeit',
             it: 'Reddito da attività lucrativa indipendente',
           }
-        notSupported:
-          {
-            en: 'Self-employment (Formular 9)',
-            fr: 'L’activité indépendante (formulaire 9)',
-            de: 'Die selbstständige Erwerbstätigkeit (Formular 9)',
-            it: 'L’attività lucrativa indipendente (Formular 9)',
-          }
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbstständig', it: 'Indipendente' }
 
   # be-2025-wegleitung-np-de p. 36 (Seite 27, Haupterwerb: one entry per salary certificate) and
   # p. 40 (Seite 31: Bern employers send the certificate to the tax administration, others give you
@@ -1656,6 +1650,42 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 183: Schuldzinsen'
         it: 'Guida fiscale di Berna 2025, p. 183: interessi passivi'
 
+  # One sole proprietorship: be-2025-wegleitung-np-de p. 43; the losses of earlier years: be-2025-wegleitung-np-de p. 71
+  - use: business_form
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=43'
+      label:
+        en: 'Bern tax guide 2025, p. 43: self-employment'
+        fr: 'Guide fiscal bernois 2025, p. 43 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 43: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Berna 2025, p. 43: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=71'
+      label:
+        en: 'Bern tax guide 2025, p. 71: losses of earlier years'
+        fr: 'Guide fiscal bernois 2025, p. 71 : Pertes des années antérieures'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 71: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Berna 2025, p. 71: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=71'
+      label:
+        en: 'Bern tax guide 2025, p. 71: losses of earlier years'
+        fr: 'Guide fiscal bernois 2025, p. 71 : Pertes des années antérieures'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 71: Verluste aus Vorjahren'
+        it: 'Guida fiscale di Berna 2025, p. 71: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the page of the Bern guide (be-2025-wegleitung-np-de, contents p. 2 to 9).
 requirements:
   - use: salary_certificate
@@ -1840,6 +1870,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 183: Schuldzinsen'
         it: 'Guida fiscale di Berna 2025, p. 183: interessi passivi'
     source: 'be-2025-wegleitung-np-de p. 183'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=43'
+      label:
+        en: 'Bern tax guide 2025, p. 43: self-employment'
+        fr: 'Guide fiscal bernois 2025, p. 43 : Activité indépendante'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 43: Selbstständige Erwerbstätigkeit'
+        it: 'Guida fiscale di Berna 2025, p. 43: attività indipendente'
+    source: 'be-2025-wegleitung-np-de p. 43'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=56'
+      label:
+        en: 'Bern tax guide 2025, p. 56: your own AVS contributions'
+        fr: 'Guide fiscal bernois 2025, p. 56 : Vos propres cotisations AVS'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 56: Eigene AHV-Beiträge'
+        it: 'Guida fiscale di Berna 2025, p. 56: i tuoi contributi AVS'
+    source: 'be-2025-wegleitung-np-de p. 56'
 
   - use: alimony
     learnMore:

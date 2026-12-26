@@ -702,15 +702,18 @@ describe('self-employment in Geneva, end to end', () => {
     }
   });
 
-  it('offers the business documents in Geneva only', async () => {
+  it('offers the business documents where the canton’s rules read a business', async () => {
+    expect((await state()).kinds.map((k) => k.value)).not.toContain('business_accounts');
     await answer([['canton', 'GE']]);
     expect((await state()).kinds.map((k) => k.value)).toEqual(
       expect.arrayContaining(['business_accounts', 'avs_contributions']),
     );
     await answer([['canton', 'ZH']]);
     const zh = await state();
-    expect(zh.kinds.map((k) => k.value)).not.toContain('business_accounts');
-    // Zurich still says plainly that self-employment is not supported.
+    expect(zh.kinds.map((k) => k.value)).toEqual(
+      expect.arrayContaining(['business_accounts', 'avs_contributions']),
+    );
+    // Zurich takes it too, with the questions every canton but Geneva shares.
     await answer([
       ['civil_status', 'single'],
       ['children', 0],
@@ -720,7 +723,12 @@ describe('self-employment in Geneva, end to end', () => {
       id: 'income_sources:p1',
       value: ['self_employment'],
     });
-    expect(texts(self)).toMatch(/Not supported yet/);
+    expect(texts(self)).not.toMatch(/Not supported yet/);
+    const partners = await call('answer_question', {
+      id: 'business_form:p1',
+      value: 'partnership',
+    });
+    expect(texts(partners)).toMatch(/Not supported yet/);
   });
 });
 

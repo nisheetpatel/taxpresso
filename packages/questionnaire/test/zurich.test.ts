@@ -66,8 +66,10 @@ describe('Zurich questionnaire 2026', () => {
   it('takes the questions every canton shares, in the Zurich return’s order', () => {
     const file = zhQuestionnaire2026();
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    // The home its owners live in is ./home.test.ts's.
-    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !/^(swiss_property|business_)/.test(id));
     expect(ids[0]).toBe('canton');
     expect(ids.filter((id) => !shared.has(id))).toEqual([
       'child_care',
@@ -232,8 +234,10 @@ describe('Zurich questionnaire 2026', () => {
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
+    // A business is prepared; a partnership isn't (./business.test.ts).
+    e.answer(ledger, 'business_form:p1', 'partnership', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Die selbständige Erwerbstätigkeit (Hilfsblatt A)',
+      'Eine Personengesellschaft',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/ZHprivateTax/);
     // Not asked: without a C permit, a salary is taxed at source (LIFD art. 83), derived.

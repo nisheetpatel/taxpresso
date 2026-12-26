@@ -13,12 +13,11 @@ import {
 } from '@taxpresso/ledger';
 import {
   amountOf,
-  businessYear,
+  businessOfPerson,
   factsOfYear,
   householdFromFacts,
   officialChfOrLatest,
   type Amount,
-  type BusinessInput,
   type CantonReading,
   text as t,
 } from '@taxpresso/rules-ch';
@@ -63,132 +62,116 @@ export const GENEVA_READING: CantonReading = {
 
 const NB = ' ';
 
-/** The values of the business's accounts and AVS statements, by the field of the engine input. */
-const BUSINESS_VALUES: Readonly<Record<string, keyof BusinessInput>> = {
-  'business.turnover': 'turnover',
-  'business.benefits': 'benefits',
-  'business.financial_income': 'financialIncome',
-  'business.other_income': 'otherIncome',
-  'business.costs_goods': 'costsGoods',
-  'business.costs_staff': 'costsStaff',
-  'business.depreciation': 'depreciation',
-  'business.provisions': 'provisions',
-  'business.interest': 'interest',
-  'business.costs_other': 'costsOther',
-  'business.current_assets': 'currentAssets',
-  'business.fixed_assets': 'fixedAssets',
-  'business.liabilities': 'liabilities',
-  'avs.contributions_year': 'avsYear',
-  'avs.contributions_earlier': 'avsEarlier',
-};
-
 /** Why an answer puts a business outside the simple case Taxpresso prepares (SPEC.md section 1). */
-const UNSUPPORTED: Readonly<Record<string, Readonly<Record<string, Text>>>> = {
-  'profile.business_form': {
-    partnership: t(
-      'a partnership (société de personnes)',
-      'une société de personnes',
-      'eine Personengesellschaft (société de personnes)',
-      'una società di persone (société de personnes)',
-    ),
-  },
-  'profile.business_year': {
-    no_closing: t(
-      'a first business year that closes next year',
-      'un premier exercice clôturé l’année suivante',
-      'ein erstes Geschäftsjahr, das erst im nächsten Jahr abschliesst',
-      'un primo esercizio che si chiude l’anno prossimo',
-    ),
-    two_closings: t(
-      'two business years closing in the same year',
-      'deux exercices clôturés la même année',
-      'zwei Geschäftsjahre, die im selben Jahr abschliessen',
-      'due esercizi chiusi nello stesso anno',
-    ),
-    stopped: t(
-      'stopping a business (cessation, liquidation gains)',
-      'la cessation d’une activité (bénéfice de liquidation)',
-      'die Aufgabe eines Betriebs (cessation, Liquidationsgewinne)',
-      'la cessazione di un’attività (cessation, utili di liquidazione)',
-    ),
-  },
-  'profile.business_place': {
-    other_commune: t(
-      'a business in another commune than your home (répartition intercommunale)',
-      'une activité dans une autre commune que celle du domicile (répartition intercommunale)',
-      'einen Betrieb in einer anderen Gemeinde als deiner Wohngemeinde (répartition intercommunale)',
-      'un’attività in un comune diverso da quello di domicilio (répartition intercommunale)',
-    ),
-    outside_geneva: t(
-      'a business outside Geneva',
-      'une activité hors du canton de Genève',
-      'einen Betrieb ausserhalb von Genf',
-      'un’attività fuori da Ginevra',
-    ),
-  },
-  'profile.business_special': {
-    real_estate: t(
-      'business real estate',
-      'un immeuble commercial',
-      'Geschäftsliegenschaften',
-      'immobili aziendali',
-    ),
-    vat: t('VAT (TVA)', 'la TVA', 'MWST (TVA)', 'IVA (TVA)'),
-    transfer: t(
-      'a transfer between business and private wealth',
-      'un transfert entre fortune commerciale et fortune privée',
-      'eine Übertragung zwischen Geschäfts- und Privatvermögen',
-      'un trasferimento tra sostanza aziendale e sostanza privata',
-    ),
-    reserves: t(
-      'capital gains and hidden reserves (réserves latentes)',
-      'des bénéfices en capital et des réserves latentes',
-      'Kapitalgewinne und stille Reserven (réserves latentes)',
-      'utili in capitale e riserve occulte (réserves latentes)',
-    ),
-    method_change: t(
-      'a change of accounting method',
-      'un changement de méthode comptable',
-      'einen Wechsel der Buchführungsmethode',
-      'un cambiamento del metodo contabile',
-    ),
-    own_pension: t(
-      'a pension fund of the self-employed (32.12, 32.30)',
-      'la prévoyance professionnelle de l’exploitant (32.12, 32.30)',
-      'eine Vorsorge der selbständig erwerbenden Person (32.12, 32.30)',
-      'una previdenza professionale dell’indipendente (32.12, 32.30)',
-    ),
-    spouse_works: t(
-      'a spouse working in the business',
-      'un conjoint qui collabore à l’activité',
-      'einen im Betrieb mitarbeitenden Ehepartner',
-      'un coniuge che collabora nell’attività',
-    ),
-    private_costs: t(
-      'private shares and withdrawals in the accounts',
-      'des parts privées et prélèvements dans les comptes',
-      'Privatanteile und Bezüge in der Buchhaltung',
-      'quote private e prelevamenti nei conti',
-    ),
-    avs_provision: t(
-      'an AVS provision or refund (12.13, 12.14)',
-      'une provision ou un remboursement AVS (12.13, 12.14)',
-      'eine AHV-Rückstellung oder -Rückerstattung (12.13, 12.14)',
-      'un accantonamento o un rimborso AVS (12.13, 12.14)',
-    ),
-    participations: t(
-      'qualified participations, patent box or research deductions (12.18, 12.28, 12.29)',
-      'des participations qualifiées, la patent box ou la déduction de recherche (12.18, 12.28, 12.29)',
-      'qualifizierte Beteiligungen, Patentbox oder Forschungsabzüge (12.18, 12.28, 12.29)',
-      'partecipazioni qualificate, patent box o deduzioni per la ricerca (12.18, 12.28, 12.29)',
-    ),
-    several: t(
-      'more than one business',
-      'plusieurs activités indépendantes',
-      'mehr als einen Betrieb',
-      'più di un’attività',
-    ),
-  },
+const UNSUPPORTED: Readonly<Record<string, Text>> = {
+  // profile.business_form
+  partnership: t(
+    'a partnership (société de personnes)',
+    'une société de personnes',
+    'eine Personengesellschaft (société de personnes)',
+    'una società di persone (société de personnes)',
+  ),
+  // profile.business_year
+  no_closing: t(
+    'a first business year that closes next year',
+    'un premier exercice clôturé l’année suivante',
+    'ein erstes Geschäftsjahr, das erst im nächsten Jahr abschliesst',
+    'un primo esercizio che si chiude l’anno prossimo',
+  ),
+  two_closings: t(
+    'two business years closing in the same year',
+    'deux exercices clôturés la même année',
+    'zwei Geschäftsjahre, die im selben Jahr abschliessen',
+    'due esercizi chiusi nello stesso anno',
+  ),
+  stopped: t(
+    'stopping a business (cessation, liquidation gains)',
+    'la cessation d’une activité (bénéfice de liquidation)',
+    'die Aufgabe eines Betriebs (cessation, Liquidationsgewinne)',
+    'la cessazione di un’attività (cessation, utili di liquidazione)',
+  ),
+  // profile.business_place
+  other_commune: t(
+    'a business in another commune than your home (répartition intercommunale)',
+    'une activité dans une autre commune que celle du domicile (répartition intercommunale)',
+    'einen Betrieb in einer anderen Gemeinde als deiner Wohngemeinde (répartition intercommunale)',
+    'un’attività in un comune diverso da quello di domicilio (répartition intercommunale)',
+  ),
+  outside_geneva: t(
+    'a business outside Geneva',
+    'une activité hors du canton de Genève',
+    'einen Betrieb ausserhalb von Genf',
+    'un’attività fuori da Ginevra',
+  ),
+  // profile.business_special
+  real_estate: t(
+    'business real estate',
+    'un immeuble commercial',
+    'Geschäftsliegenschaften',
+    'immobili aziendali',
+  ),
+  vat: t('VAT (TVA)', 'la TVA', 'MWST (TVA)', 'IVA (TVA)'),
+  transfer: t(
+    'a transfer between business and private wealth',
+    'un transfert entre fortune commerciale et fortune privée',
+    'eine Übertragung zwischen Geschäfts- und Privatvermögen',
+    'un trasferimento tra sostanza aziendale e sostanza privata',
+  ),
+  reserves: t(
+    'capital gains and hidden reserves (réserves latentes)',
+    'des bénéfices en capital et des réserves latentes',
+    'Kapitalgewinne und stille Reserven (réserves latentes)',
+    'utili in capitale e riserve occulte (réserves latentes)',
+  ),
+  method_change: t(
+    'a change of accounting method',
+    'un changement de méthode comptable',
+    'einen Wechsel der Buchführungsmethode',
+    'un cambiamento del metodo contabile',
+  ),
+  own_pension: t(
+    'a pension fund of the self-employed (32.12, 32.30)',
+    'la prévoyance professionnelle de l’exploitant (32.12, 32.30)',
+    'eine Vorsorge der selbständig erwerbenden Person (32.12, 32.30)',
+    'una previdenza professionale dell’indipendente (32.12, 32.30)',
+  ),
+  spouse_works: t(
+    'a spouse working in the business',
+    'un conjoint qui collabore à l’activité',
+    'einen im Betrieb mitarbeitenden Ehepartner',
+    'un coniuge che collabora nell’attività',
+  ),
+  private_costs: t(
+    'private shares and withdrawals in the accounts',
+    'des parts privées et prélèvements dans les comptes',
+    'Privatanteile und Bezüge in der Buchhaltung',
+    'quote private e prelevamenti nei conti',
+  ),
+  avs_provision: t(
+    'an AVS provision or refund (12.13, 12.14)',
+    'une provision ou un remboursement AVS (12.13, 12.14)',
+    'eine AHV-Rückstellung oder -Rückerstattung (12.13, 12.14)',
+    'un accantonamento o un rimborso AVS (12.13, 12.14)',
+  ),
+  participations: t(
+    'qualified participations, patent box or research deductions (12.18, 12.28, 12.29)',
+    'des participations qualifiées, la patent box ou la déduction de recherche (12.18, 12.28, 12.29)',
+    'qualifizierte Beteiligungen, Patentbox oder Forschungsabzüge (12.18, 12.28, 12.29)',
+    'partecipazioni qualificate, patent box o deduzioni per la ricerca (12.18, 12.28, 12.29)',
+  ),
+  several: t(
+    'more than one business',
+    'plusieurs activités indépendantes',
+    'mehr als einen Betrieb',
+    'più di un’attività',
+  ),
+  // profile.taxed_at_source
+  taxed_at_source: t(
+    'self-employment of a person taxed at source',
+    'l’activité indépendante d’une personne imposée à la source',
+    'die selbständige Erwerbstätigkeit einer an der Quelle besteuerten Person',
+    'l’attività indipendente di una persona tassata alla fonte',
+  ),
 };
 
 const WHO: Record<'p1' | 'p2', Text> = {
@@ -214,11 +197,9 @@ function selfEmployment(
   const unsupported: Text[] = [];
   const notes: Text[] = [];
   const couple = people.length > 1;
-  const answer = (key: string, person: Owner) =>
-    facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
   const out = people.map((p) => {
-    const sources = answer('profile.income_sources', p.id);
-    if (!Array.isArray(sources) || !sources.includes('self_employment')) return p;
+    const b = businessOfPerson(p.id, facts, amountOf);
+    if (!b) return p;
     const who = couple ? WHO[p.id] : undefined;
     const whose = (x: Text) =>
       who
@@ -229,43 +210,8 @@ function selfEmployment(
             `${x.it} (${who.it})`,
           )
         : x;
-    const reasons: Text[] = [];
-    let open = false;
-    for (const key of [
-      'profile.business_form',
-      'profile.business_year',
-      'profile.business_place',
-      'profile.business_special',
-    ]) {
-      const v = answer(key, p.id);
-      if (v === undefined) open = true;
-      for (const value of Array.isArray(v) ? v : [v]) {
-        const why = UNSUPPORTED[key]?.[String(value)];
-        if (why) reasons.push(why);
-      }
-    }
-    if (answer('profile.taxed_at_source', p.id) === true) {
-      reasons.push(
-        t(
-          'self-employment of a person taxed at source',
-          'l’activité indépendante d’une personne imposée à la source',
-          'die selbständige Erwerbstätigkeit einer an der Quelle besteuerten Person',
-          'l’attività indipendente di una persona tassata alla fonte',
-        ),
-      );
-    }
-    const losses = answer('profile.business_losses', p.id);
-    if (losses === undefined) open = true;
-    const lossIcc =
-      losses === true
-        ? amountOf(facts.filter((f) => f.key === 'business.losses_icc' && f.person === p.id))
-        : undefined;
-    const lossIfd =
-      losses === true
-        ? amountOf(facts.filter((f) => f.key === 'business.losses_ifd' && f.person === p.id))
-        : undefined;
-    if (losses === true && (!lossIcc || !lossIfd)) open = true;
-    if (open) {
+    // An answer Geneva's questions don't have (another canton's) is asked again.
+    if (b.open || b.outside.some((v) => !UNSUPPORTED[v])) {
       missing.push(
         whose(
           t(
@@ -277,22 +223,9 @@ function selfEmployment(
         ),
       );
     }
-    // One business, one set of accounts: a second one is a second business (or a duplicate).
-    const accounts = new Set(
-      facts
-        .filter((f) => f.person === p.id && f.key.startsWith('business.') && f.instance)
-        .map((f) => f.instance),
-    );
-    if (accounts.size > 1)
-      reasons.push(
-        t(
-          'more than one business',
-          'plusieurs activités indépendantes',
-          'mehr als einen Betrieb',
-          'più di un’attività',
-        ),
-      );
-    for (const r of reasons) {
+    for (const value of b.outside) {
+      const r = UNSUPPORTED[value];
+      if (!r) continue;
       unsupported.push(
         t(
           `Self-employment${who ? ` of ${who.en}` : ''}: Taxpresso can’t prepare ${r.en} yet, so no tax is computed.`,
@@ -302,44 +235,21 @@ function selfEmployment(
         ),
       );
     }
-    const business: BusinessInput = {};
-    for (const [key, field] of Object.entries(BUSINESS_VALUES)) {
-      const a = amountOf(facts.filter((f) => f.key === key && f.person === p.id));
-      if (a) (business as Record<string, unknown>)[field] = a;
-    }
-    if (lossIcc || lossIfd) {
-      business.priorLosses = {
-        ...(lossIcc ? { cantonal: lossIcc } : {}),
-        ...(lossIfd ? { federal: lossIfd } : {}),
-      };
-    }
-    // Before the year's accounts are in: the profit the user gave in their own words, as an
-    // estimate (the rough salary's way, packages/rules-ch core/from-ledger.ts), on 12.01.
-    if (!businessYear(business).hasAccounts) {
-      const rough = amountOf(
-        facts.filter(
-          (f) =>
-            f.key === 'plan.business_profit' &&
-            f.person === p.id &&
-            typeof f.value === 'number' &&
-            f.value > 0,
+    // Before the year's accounts are in: the profit the user gave in their own words, on 12.01.
+    if (b.rough) {
+      notes.push(
+        whose(
+          t(
+            'No business accounts yet: your rough profit is used as an estimate, after your own AVS contributions and without earlier losses or business wealth.',
+            `Pas encore de comptes commerciaux${NB}: votre bénéfice approximatif est utilisé comme estimation, après vos cotisations AVS et sans pertes antérieures ni fortune commerciale.`,
+            'Noch keine Geschäftsbuchhaltung: dein ungefährer Gewinn wird als Schätzung verwendet, nach deinen eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
+            'Non ci sono ancora conti aziendali: il tuo utile approssimativo è usato come stima, dopo i tuoi contributi AVS e senza perdite precedenti né sostanza aziendale.',
+          ),
         ),
       );
-      if (rough) {
-        notes.push(
-          whose(
-            t(
-              'No business accounts yet: your rough profit is used as an estimate, after your own AVS contributions and without earlier losses or business wealth.',
-              `Pas encore de comptes commerciaux${NB}: votre bénéfice approximatif est utilisé comme estimation, après vos cotisations AVS et sans pertes antérieures ni fortune commerciale.`,
-              'Noch keine Geschäftsbuchhaltung: dein ungefährer Gewinn wird als Schätzung verwendet, nach deinen eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
-              'Non ci sono ancora conti aziendali: il tuo utile approssimativo è usato come stima, dopo i tuoi contributi AVS e senza perdite precedenti né sostanza aziendale.',
-            ),
-          ),
-        );
-        return { ...p, selfEmploymentProfit: { ...rough, status: 'estimate' as const } };
-      }
+      return { ...p, selfEmploymentProfit: b.rough };
     }
-    return { ...p, business };
+    return { ...p, business: b.business };
   });
   return { people: out, missing, unsupported, notes };
 }

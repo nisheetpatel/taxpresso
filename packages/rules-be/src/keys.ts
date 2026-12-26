@@ -18,6 +18,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor } from './communes.js';
+import { BE_BUSINESS_KEYS } from './business.js';
 import { BE_HOME_KEYS } from './home.js';
 import { beParamsFor } from './params.js';
 
@@ -279,6 +280,7 @@ export function bernKeys(taxYear: number): KeyRegistry {
     ...bernTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...BE_HOME_KEYS,
+    ...BE_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

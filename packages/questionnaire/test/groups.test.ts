@@ -38,8 +38,10 @@ const questionsOf = (file: string) =>
   (parse(readFileSync(DATA + file, 'utf8')) as { questions?: Entry[] }).questions ?? [];
 // The other cantons' questions on tax at source, apart from what is asked before the canton.
 const SOURCE_TAX = questionsOf('ch/2026/source-tax.yaml');
+// And on self-employment.
+const BUSINESS = questionsOf('ch/2026/self-employment.yaml');
 const SHARED = new Map(
-  [...questionsOf('ch/2026/questions.yaml'), ...SOURCE_TAX].map((q) => [q.id, q]),
+  [...questionsOf('ch/2026/questions.yaml'), ...SOURCE_TAX, ...BUSINESS].map((q) => [q.id, q]),
 );
 const isGroup = (g: unknown) => (QUESTION_GROUPS as readonly unknown[]).includes(g);
 
@@ -108,6 +110,20 @@ describe('question groups', () => {
       'parent_earns_more',
     ]);
     expect(SOURCE_TAX.filter((q) => !isGroup(q.group) || asked.has(q.id!))).toEqual([]);
+  });
+
+  it('asks nothing about a business before the canton is known, but whether there is one', () => {
+    const asked = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
+    expect(BUSINESS.map((q) => q.id)).toEqual([
+      'business_form',
+      'business_year',
+      'business_place',
+      'business_special',
+      'business_losses',
+      'business_losses_icc',
+      'business_losses_ifd',
+    ]);
+    expect(BUSINESS.filter((q) => !isGroup(q.group) || asked.has(q.id!))).toEqual([]);
   });
 
   it('gives every question in every file a valid group, or takes the shared one’s', () => {

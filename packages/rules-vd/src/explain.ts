@@ -41,12 +41,6 @@ export const NOTE = {
     it: 'Partiti politici: la legge e la guida danno un solo importo all’anno (LI art. 37 al. 1 lit. j); Taxpresso lo applica una volta per la coppia.',
   },
   // Why the tax is not computed (unsupported).
-  selfEmployed: {
-    en: 'Self-employment (activité indépendante, codes 180 to 190) is not supported yet: the tax is not computed.',
-    fr: `L’activité indépendante (codes 180 à 190) n’est pas encore prise en charge${NB}: l’impôt n’est pas calculé.`,
-    de: 'Selbständige Erwerbstätigkeit (activité indépendante, codes 180 bis 190) wird noch nicht unterstützt: Die Steuer wird nicht berechnet.',
-    it: 'L’attività indipendente (activité indépendante, codes 180 a 190) non è ancora supportata: l’imposta non è calcolata.',
-  },
   catchUp2025: {
     en: 'A pillar 3a catch-up payment (rachat 3a) is possible from tax year 2026 only.',
     fr: `Un rachat dans le pilier 3a n’est possible qu’à partir de l’année fiscale 2026.`,

@@ -50,6 +50,18 @@ export const RUBRICS = {
     'Activité accessoire, salaire net, personne 2',
     '20',
   ),
+  '115': income(
+    'Selbständige Erwerbstätigkeit, Person 1',
+    'Self-employment, person 1',
+    'Activité indépendante, personne 1',
+    '21',
+  ),
+  '116': income(
+    'Selbständige Erwerbstätigkeit, Person 2',
+    'Self-employment, person 2',
+    'Activité indépendante, personne 2',
+    '21',
+  ),
   '130': income(
     'AHV-/IV-Renten, Person 1',
     'AHV/IV pensions, person 1',
@@ -96,6 +108,18 @@ export const RUBRICS = {
     'Taggelder aus Arbeitslosenversicherung, Person 2',
     'Unemployment benefits, person 2',
     'Indemnités de chômage, personne 2',
+    '22',
+  ),
+  '155': income(
+    'Kinder- und Familienzulagen, Person 1',
+    'Family allowances paid by the fund, person 1',
+    'Allocations familiales versées par la caisse, personne 1',
+    '22',
+  ),
+  '156': income(
+    'Kinder- und Familienzulagen, Person 2',
+    'Family allowances paid by the fund, person 2',
+    'Allocations familiales versées par la caisse, personne 2',
     '22',
   ),
   '160': income(
@@ -215,6 +239,12 @@ export const RUBRICS = {
     'Frais de gestion de la fortune',
     '38 and 39',
   ),
+  '258': deduction(
+    'Weitere Abzüge: Geschäftsverluste aus Vorjahren',
+    'Business losses of earlier years',
+    'Pertes commerciales des années précédentes',
+    '39',
+  ),
   '260': deduction(
     'Sonderabzug bei Erwerbstätigkeit beider Eheleute',
     'Both spouses work',
@@ -301,10 +331,34 @@ export const WEALTH_RUBRICS = {
     'Immeubles privés, valeur fiscale',
     '43',
   ),
+  '620': asset(
+    'Aktiven zu Steuerwerten, Person 1',
+    'Business assets, person 1',
+    'Actifs commerciaux, personne 1',
+    '45',
+  ),
+  '621': asset(
+    'Aktiven zu Steuerwerten, Person 2',
+    'Business assets, person 2',
+    'Actifs commerciaux, personne 2',
+    '45',
+  ),
   '640': asset(
     'Privatschulden (SV)',
     'Private debts and mortgages',
     'Dettes privées et hypothèques',
+    '45',
+  ),
+  '642': asset(
+    'Geschäftsschulden, Person 1',
+    'Business debts, person 1',
+    'Dettes commerciales, personne 1',
+    '45',
+  ),
+  '643': asset(
+    'Geschäftsschulden, Person 2',
+    'Business debts, person 2',
+    'Dettes commerciales, personne 2',
     '45',
   ),
   '671': asset(
@@ -358,6 +412,8 @@ export const INCOME = new Set<string>([
   '101',
   '105',
   '106',
+  '115',
+  '116',
   '130',
   '131',
   '135',
@@ -366,6 +422,8 @@ export const INCOME = new Set<string>([
   '146',
   '150',
   '151',
+  '155',
+  '156',
   '160',
   '170',
   '171',
@@ -389,6 +447,7 @@ export const DEDUCTIONS = new Set<string>([
   '252',
   '253',
   '255',
+  '258',
   '260',
 ]);
 /** The further deductions (Zusätzliche Abzüge) on 287: 287 less them is the net income 299. */
@@ -405,6 +464,6 @@ export const SOCIAL = new Set<string>(['400', '402', '403', '403a', '404', '406'
  */
 export const FEDERAL_SOCIAL = new Set<string>(['401', '403']);
 /** Wealth: assets, debts, then the tax-free amounts. */
-export const ASSETS = new Set<string>(['600', '601', '603', '604', '606', '610']);
-export const DEBTS = new Set<string>(['640']);
+export const ASSETS = new Set<string>(['600', '601', '603', '604', '606', '610', '620', '621']);
+export const DEBTS = new Set<string>(['640', '642', '643']);
 export const ALLOWANCES = new Set<string>(['671', '672', '673']);
