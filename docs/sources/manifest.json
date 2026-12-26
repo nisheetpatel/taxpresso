@@ -995,6 +995,22 @@
       "notes": "Edition V2 07.25 (form code 0210_B 21010). No formal title printed on the form; the title here is descriptive. Both spouses or partners living together must sign."
     },
     {
+      "id": "vd-2026-vaudtax-aide",
+      "canton": "VD",
+      "doc_type": "guide",
+      "title": "Aide prestation VaudTax 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+      "format": "html",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The only 2026 text on filling in the return that is published so far: every field of the online return, the property fields included.",
+      "notes": "Long page. Its childcare amounts per child differ from the 2025 guide and the tables, see NOTES.md, Re-check of 29 November 2026."
+    },
+    {
       "id": "vd-2025-guide",
       "canton": "VD",
       "doc_type": "guide",
@@ -1009,6 +1025,22 @@
       "priority": "core",
       "why_needed": "Official filing instructions for the 2025 return: deadlines, filing channels, source-tax and TOU rules.",
       "notes": "Form 21001, edition code 03.26 printed on the document. States ordinary deadline 15 March 2026 and tolerance to 30 June 2026."
+    },
+    {
+      "id": "vd-2025-guide-propriete-immobiliere",
+      "canton": "VD",
+      "doc_type": "guide",
+      "title": "Instructions complémentaires concernant la propriété immobilière 2025 (21004)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+      "format": "pdf",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": "2026-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The guide for home owners: how the valeur locative is worked out step by step with its three tables and nine examples, the federal value, the flat or actual upkeep, the interest, and what differs for the federal tax (p. 23).",
+      "notes": "24 pages, print code 21004 / 01.26. The 2026 edition is not published yet; the 2026 adaptation rate is in vd-2026-law-rvloc."
     },
     {
       "id": "vd-2026-law-impot-annuel",
@@ -1041,6 +1073,22 @@
       "priority": "core",
       "why_needed": "Sets the percentage reduction of the cantonal base income tax for 2026; the reduction does not apply to the communal tax.",
       "notes": "2-page BLV PDF, version in force 1 January to 31 December 2026. A version from 1 January 2027 is already listed in the BLV"
+    },
+    {
+      "id": "vd-2026-law-rvloc",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Règlement sur la détermination de la valeur locative (RVLoc, BLV 642.11.9.1)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "2025-11-12",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The valeur locative as law: the elements, the 10 % cuts, the yearly adaptation rate including 2026, and the tables of rent by surface, by age and by commune.",
+      "notes": "Version in force from 1 January to 31 December 2026, 11 pages. A version for 2027 is on the same page of the BLV."
     },
     {
       "id": "vd-2025-law-impot-annuel",
@@ -1091,6 +1139,22 @@
       "notes": "BLV PDF, version in force from 1 January 2022 (current at verification, so in force for tax years 2025 and 2026). Version list: https://prestations.vd.ch/pub/blv-publication/api/actes/CONSOLIDE?id=66dcd6f6-b573-4422-a30f-b0d0845151cf&cote=650.11"
     },
     {
+      "id": "vd-na-law-rdfip",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Règlement sur la déduction des frais relatifs aux immeubles privés (RDFIP, BLV 642.11.2)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "2019-12-04",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The canton's flat-rate upkeep deduction by the building's age (art. 8), the energy and demolition costs and how they carry over (art. 3 to 7).",
+      "notes": "In force since 1 January 2020, the version in force on 26 December 2026; 5 pages."
+    },
+    {
       "id": "vd-na-law-rifam",
       "canton": "VD",
       "doc_type": "law",
@@ -1121,6 +1185,22 @@
       "priority": "core",
       "why_needed": "Authoritative deadlines and extension rules for the 2025 return.",
       "notes": "Document titled Délais pour le dépôt de la déclaration d'impôt 2025. Ordinary deadline 15 March 2026; extension requests up to 30 June 2026; postal force-majeure requests until 30 September 2026 for a final extension to 31 October 2026."
+    },
+    {
+      "id": "vd-2026-source-tariff-ascii",
+      "canton": "VD",
+      "doc_type": "source_tax",
+      "title": "Barèmes 2026 de l'impôt à la source du canton de Vaud, fichier pour logiciels de salaires (tar26vd)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+      "format": "zip",
+      "publisher": "Administration fédérale des contributions (AFC/ESTV)",
+      "published": "2025-12-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, codes A, B, C and H with 0 to 9 children: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires; no church tax codes. Vaud works the tax out over the year (vd-2026-source-tax)."
     },
     {
       "id": "vd-2026-source-tax",
@@ -1235,6 +1315,22 @@
       "notes": "10 pages, undated beyond its scope (from tax period 2005); listed on the forms page"
     },
     {
+      "id": "vd-na-report-excedent-frais-energie",
+      "canton": "VD",
+      "doc_type": "deductions",
+      "title": "Report de l'excédent des frais destinés à économiser l'énergie et à ménager l'environnement et de démolition, illustrations",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+      "format": "pdf",
+      "publisher": "Administration cantonale des impôts, canton de Vaud",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "Worked examples of energy and demolition costs carried over to the next two years.",
+      "notes": "8 pages."
+    },
+    {
       "id": "vd-na-law-rdve",
       "canton": "VD",
       "doc_type": "efiling_rules",
@@ -1313,6 +1409,21 @@
       "priority": "useful",
       "why_needed": "Consolidated cantonal tax law as in force for tax period 2025: deductions, base tariff articles, procedure.",
       "notes": "108-page BLV PDF, version in force 1 January to 31 December 2025 (generated 12 May 2026). Replaces the html shell listed as a gap in the first pass"
+    },
+    {
+      "id": "vd-na-law-lefi",
+      "canton": "VD",
+      "doc_type": "law",
+      "title": "Loi sur l'estimation fiscale des immeubles (LEFI, BLV 642.21)",
+      "tax_year": null,
+      "language": "fr",
+      "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+      "format": "pdf",
+      "publisher": "Canton de Vaud (Base législative vaudoise)",
+      "published": "1935-11-18",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What the estimation fiscale (the property's wealth value) is and when it is revised."
     },
     {
       "id": "vd-2025-frontaliers",

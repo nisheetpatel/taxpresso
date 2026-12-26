@@ -6343,5 +6343,75 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T05:37:47.330Z",
     "status": "ok"
+  },
+  "vd-2026-vaudtax-aide": {
+    "url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+    "final_url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026",
+    "file": "vd/files/vd-2026-vaudtax-aide.html",
+    "bytes": 207398,
+    "sha256": "93ad0e1196d210da6c79050f7e6bef776fdbc8390640bf5efc326583ca3468ca",
+    "content_type": "text/html; charset=utf-8",
+    "retrieved_at": "2026-12-26T05:45:47.204Z",
+    "status": "ok"
+  },
+  "vd-na-law-rdfip": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-na-law-rdfip.pdf",
+    "bytes": 28078,
+    "sha256": "5a4022d4e1cb6db10facb2a6c25c6055a325daccb126bd752784b4984393214f",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:47.901Z",
+    "status": "ok"
+  },
+  "vd-2026-law-rvloc": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-2026-law-rvloc.pdf",
+    "bytes": 186535,
+    "sha256": "fe3c1de838d1d68292c0a9812477be9f474de84d2df302e46717df88c189ceb6",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:47.901Z",
+    "status": "ok"
+  },
+  "vd-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip",
+    "file": "vd/files/vd-2026-source-tariff-ascii.zip",
+    "bytes": 113878,
+    "sha256": "6227ffe82efe835e66beb91a330d1dc49fe07a55946d5d4dc4cff3d815aa1ead",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T05:45:48.660Z",
+    "status": "ok"
+  },
+  "vd-na-report-excedent-frais-energie": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf",
+    "file": "vd/files/vd-na-report-excedent-frais-energie.pdf",
+    "bytes": 357238,
+    "sha256": "f02e983b7283b136e78e6d8112230d9503efd4c64ba22d585ceb199298ca7859",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:45:49.013Z",
+    "status": "ok"
+  },
+  "vd-na-law-lefi": {
+    "url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+    "final_url": "https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU",
+    "file": "vd/files/vd-na-law-lefi.pdf",
+    "bytes": 43525,
+    "sha256": "511f6bf33bee682b98e5b4b26a5ac95a6c64d86b71e7d1bc5321a408a3f4d91a",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T05:45:49.364Z",
+    "status": "ok"
+  },
+  "vd-2025-guide-propriete-immobiliere": {
+    "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+    "final_url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf",
+    "file": "vd/files/vd-2025-guide-propriete-immobiliere.pdf",
+    "bytes": 2945731,
+    "sha256": "15eb3a9cff57cab78912b16ac0ba711e19e20500d460df29b9c3a8b9495cde13",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T05:45:51.295Z",
+    "status": "ok"
   }
 }
