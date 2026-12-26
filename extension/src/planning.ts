@@ -22,7 +22,7 @@ import {
   touPlan,
   type TouWithheld,
 } from '@taxpresso/optimizer';
-import type { Text } from '@taxpresso/rules-ch';
+import { sourceTaxLaw, tariffCodes, type Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_FACTS, sourceTaxTariffs, TOU_FACTS, touDeadline } from '@taxpresso/rules-ge';
 import {
   LPP_BUYIN_FACTS,
@@ -37,6 +37,8 @@ import { dayText } from '@taxpresso/questionnaire';
 import { departureDay, movedKind } from './moved.js';
 import { hasOfficialStatus } from './official-status.js';
 import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
+import { assessmentText, LEAVING_SOURCE, lawView, openCases } from './source-tax-law.js';
+import { sourceTaxLawOf, sourceTaxRulesOf } from './source-tax-rules.js';
 import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
 import { lastDayOf, payingYear } from './year-over.js';
 
@@ -234,7 +236,7 @@ export function touNet(ws: Workspace): TouNet | undefined {
     const input = touInputOf(ws, ws.today());
     const paid = input.deductions.filter((d) => !d.planned);
     const difference = (extra: Deduction[]) =>
-      touPlan({ ...input, deductions: [...paid, ...extra] }).differenceCentimes;
+      touPlan({ ...input, deductions: [...paid, ...extra] }, sourceTaxLawOf(ws)).differenceCentimes;
     const paidCentimes = difference([]);
     const allCentimes = difference(everythingPaidIn(ws).extra);
     if (paidCentimes === undefined || allCentimes === undefined) return undefined;
@@ -340,7 +342,7 @@ export function touView(ws: Workspace, today = ws.today()): TouView {
 }
 
 function touViewOf(ws: Workspace, today: string): TouView {
-  const result = touPlan(touInputOf(ws, today));
+  const result = touPlan(touInputOf(ws, today), sourceTaxLawOf(ws));
   const decision = result.applies ? currentDecision(ws, 'tou') : undefined;
   return { ...result, ...(decision ? { decision } : {}) };
 }
@@ -351,10 +353,9 @@ function touInputOf(
   today: string,
 ): Omit<TouInput, 'deductions'> & { deductions: (Deduction & { planned?: true })[] } {
   const { h, unconfirmed: householdUnconfirmed } = household(ws);
-  // TOU is Geneva's (the AFC's directives): in another canton, taxation at source and its ordinary
-  // assessment afterwards (Zurich's NOV) are not supported yet, so there is nothing to compare.
-  // Nor is there for a canton Taxpresso doesn't prepare.
-  if (h.other || ws.outsideCantons()) {
+  // A canton whose rules on tax at source Taxpresso doesn't have, or that it doesn't prepare: there
+  // is nothing to compare.
+  if ((h.other && !sourceTaxRulesOf(ws)) || ws.outsideCantons()) {
     return {
       taxYear: ws.engine.taxYear,
       today,
@@ -419,7 +420,7 @@ function touInputOf(
         : {}),
     };
   });
-  // The ordinary tax counts the benefits the insurance paid itself (rubric 11.50).
+  // The ordinary tax counts the benefits the insurance paid itself (Geneva's rubric 11.50).
   const withBenefits: HouseholdInput = {
     ...h,
     people: h.people.map((p) => {
@@ -429,6 +430,18 @@ function touInputOf(
   };
   const otherIncome = planFlag(ws, 'plan.tou_other_income');
   const taxableWealth = planFlag(ws, 'plan.tou_taxable_wealth');
+  // Church tax taken at source from someone who owes it: the tariff's last letter says so, else the
+  // church answer; while that is missing, it may be. Whoever doesn't owe it gets it back.
+  const church = st?.law?.church;
+  const churchAtSource =
+    church !== undefined &&
+    church.kind !== 'none' &&
+    st!.people.some((p) => {
+      if (!p.atSource) return false;
+      if (p.tariff && church.kind === 'answer') return p.tariff.endsWith('Y');
+      const said = answer(church.key, p.person);
+      return said === undefined || church.payers.includes(String(said));
+    });
   // Leaving Switzerland: TOU goes with the departure form, before the day of departure.
   const leaving = st?.period?.kind === 'departure' ? st.period : undefined;
   return {
@@ -440,11 +453,14 @@ function touInputOf(
     ...(taxableWealth !== undefined ? { taxableWealth } : {}),
     deductions,
     unconfirmed,
+    ...(churchAtSource ? { churchAtSource } : {}),
     ...(leaving
       ? {
           deadline: {
             date: leaving.to,
-            source: `ge-${ws.engine.taxYear}-source-directives ${ws.engine.taxYear === 2025 ? 'p. 53' : 'p. 54'} (ch. 8.5)`,
+            source: h.other
+              ? LEAVING_SOURCE
+              : `ge-${ws.engine.taxYear}-source-directives ${ws.engine.taxYear === 2025 ? 'p. 53' : 'p. 54'} (ch. 8.5)`,
           },
         }
       : {}),
@@ -452,31 +468,14 @@ function touInputOf(
 }
 
 /**
- * Someone taxed at source in a canton other than Geneva, whose own rules Taxpresso doesn't have
- * yet. The federal law holds there too: without an ordinary assessment no further deduction counts
- * (ch-na-law-lifd p. 51, art. 89a al. 4), so every saving says so.
+ * Someone taxed at source in a canton Taxpresso doesn't have. The federal law holds there too:
+ * without an ordinary assessment no further deduction counts (ch-na-law-lifd p. 51, art. 89a al. 4),
+ * so every saving says so. Every canton it has comes with its own rules (./source-tax-rules.ts).
  */
 function atSourceElsewhere(ws: Workspace): boolean {
-  const canton = ws.canton().canton;
-  if (canton ? canton.tou : !ws.outsideCantons()) return false;
+  if (ws.canton().canton || !ws.outsideCantons()) return false;
   const snap = ws.snapshot();
   return snap.people.some((p) => snap.answers.get(`profile.taxed_at_source|${p}`) === true);
-}
-
-/** The last day to ask for the ordinary assessment: 31 March of the next year, by federal law. */
-const ASSESSMENT_DEADLINE = 'ch-na-law-lifd p. 51 (art. 89 al. 4, art. 89a al. 3)';
-
-/** For someone taxed at source in another canton: its ordinary assessment, by its own name. */
-function ordinaryAssessment(
-  ws: Workspace,
-): { term: string; deadline: string; source: string } | undefined {
-  const terms = ws.canton().canton?.terms;
-  if (!terms || !atSourceElsewhere(ws)) return undefined;
-  return {
-    term: terms.sourceTaxAssessment,
-    deadline: `${ws.taxYear + 1}-03-31`,
-    source: ASSESSMENT_DEADLINE,
-  };
 }
 
 /** Planning fields the dashboard sends, and the key each one is. */
@@ -521,17 +520,15 @@ export async function decide(
     if (problem) throw new WorkspaceError(problem);
     // The request stays open after the year's end, until 31 March: only then is it too late.
     if (today > touDeadline(ws.taxYear)) {
+      const l = sourceTaxLawOf(ws);
       throw new WorkspaceError(
-        `${ws.taxYear} is over: a TOU request for ${ws.taxYear} had to reach the tax office by ${touDeadline(ws.taxYear)} (${TOU_FACTS.deadline}). There is nothing to decide now.`,
+        `${ws.taxYear} is over: a ${l?.names.short ?? 'TOU'} request for ${ws.taxYear} had to reach the tax office by ${touDeadline(ws.taxYear)} (${(l?.facts ?? TOU_FACTS).deadline}). There is nothing to decide now.`,
       );
     }
     const tou = touView(ws, today);
     const canton = ws.canton().canton;
-    if (canton && !canton.tou) {
-      throw new WorkspaceError(
-        `Taxpresso works out this choice for Geneva only. For ${canton.name.en}, taxation at source and its ${canton.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet.`,
-      );
-    }
+    const law = sourceTaxLawOf(ws);
+    const name = law?.names.short ?? 'TOU';
     if (!tou.applies) throw new WorkspaceError('No one in this household is taxed at source.');
     if (tou.deadlinePassed) {
       throw new WorkspaceError(
@@ -540,17 +537,17 @@ export async function decide(
     }
     if (tou.mode === 'in_place') {
       throw new WorkspaceError(
-        `TOU is already in place for this household: it stays every year while taxed at source, and the tax office sends the declaration (${SOURCE_TAX_FACTS.inPlace}). There is no choice to record.`,
+        `${name} is already in place for this household: it stays every year while taxed at source, and the tax office sends the declaration (${law ? law.facts.everyYearAfter : SOURCE_TAX_FACTS.inPlace}). There is no choice to record.`,
       );
     }
     if (tou.mode === 'compulsory') {
       throw new WorkspaceError(
-        `TOU is compulsory here: it must be announced by ${tou.deadline}. There is no choice to record.`,
+        `${name} is compulsory here: it must be announced by ${tou.deadline}. There is no choice to record.`,
       );
     }
     if (tou.mode === 'unknown') {
       throw new WorkspaceError(
-        `Taxpresso needs to know first whether TOU is compulsory: ${stillOpen(tou).join('; ')}. Then the user decides.`,
+        `Taxpresso needs to know first whether ${name} is compulsory: ${(law && canton ? openCases(tou, law, canton.name) : stillOpen(tou)).join('; ')}. Then the user decides.`,
       );
     }
     if (tou.differenceCentimes === undefined) {
@@ -560,7 +557,7 @@ export async function decide(
     }
     if (input.choice === 'request' && !input.confirmed) {
       throw new WorkspaceError(
-        'A TOU request can’t be withdrawn once sent: the user must confirm they understand that.',
+        `A ${name} request can’t be withdrawn once sent: the user must confirm they understand that.`,
       );
     }
     const decision: StoredDecision = {
@@ -612,11 +609,9 @@ function planningViewOf(ws: Workspace) {
   const tou = touView(ws);
   const st = sourceTaxOf(ws);
   const canton = ws.canton().canton;
-  // TOU is Geneva's: another canton's taxation at source is not supported yet.
-  const genevaOnly = canton !== undefined && !canton.tou;
+  const law = sourceTaxLawOf(ws);
   const elsewhere = atSourceElsewhere(ws);
   const net = touNet(ws);
-  const assessment = ordinaryAssessment(ws);
   const moved = movedKind(snap.answers.get('profile.moved|household'));
   const inputs = snap.people.map((person) => {
     const p = person as Who;
@@ -635,7 +630,7 @@ function planningViewOf(ws: Workspace) {
     inputs,
     otherIncome: planFlag(ws, 'plan.tou_other_income') ?? null,
     taxableWealth: planFlag(ws, 'plan.tou_taxable_wealth') ?? null,
-    tariffs: genevaOnly ? [] : sourceTaxTariffs(ws.engine.taxYear),
+    tariffs: law ? tariffCodes(law) : sourceTaxTariffs(ws.engine.taxYear),
     lpp: offered(ws, lppView(ws)),
     catchUp: offered(ws, catchUpView(ws)),
     tou,
@@ -643,12 +638,14 @@ function planningViewOf(ws: Workspace) {
     needsTou: elsewhere || touOptional(tou),
     /** What TOU costs or gives back, before and after paying everything in, when it can be told. */
     ...(net ? { touNet: net } : {}),
-    /** Another canton's ordinary assessment, by its own name, and the last day to ask for it. */
-    ...(assessment ? { assessment } : {}),
-    /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
-    ...(genevaOnly ? { touGenevaOnly: true as const } : {}),
-    /** Who is taxed at source, the barème and the tax withheld (./source-tax.ts): Geneva, when someone is. */
-    ...(st?.any ? { sourceTax: st } : {}),
+    /** The canton's own names, cases and way to ask, outside Geneva (./source-tax-law.ts). */
+    ...(law && canton
+      ? {
+          law: lawView(law, canton, tou.mode, st?.period?.kind === 'departure'),
+        }
+      : {}),
+    /** Who is taxed at source, the barème and the tax withheld (./source-tax.ts), when someone is. */
+    ...(st?.any ? { sourceTax: { ...st, law: undefined } } : {}),
     /** A year of arrival from abroad or of departure abroad, in any canton. */
     ...(moved ? { partYear: moved } : {}),
   };
@@ -678,19 +675,24 @@ export interface YearOverView {
    */
   catchUp?: { sources: string[]; open: Who[]; until: number };
   /**
-   * People taxed at source in Geneva: the day a TOU request must reach the tax office, by law,
-   * whether it has passed, and the decision recorded, if any.
+   * People taxed at source: the day a request for the ordinary assessment must reach the tax
+   * office, by law, whether it has passed, and the decision recorded, if any. `name`: the canton's
+   * own, outside Geneva.
    */
-  tou?: { deadline: string; passed: boolean; source: string; decision?: StoredDecision };
-  /** Taxed at source in another canton: its ordinary assessment, asked for by the same day. */
-  assessment?: { term: string; deadline: string; passed: boolean; source: string };
+  tou?: {
+    deadline: string;
+    passed: boolean;
+    source: string;
+    decision?: StoredDecision;
+    name?: { short: string; full: string };
+  };
 }
 
 export function yearOverView(ws: Workspace): YearOverView | undefined {
   if (!ws.yearOver()) return undefined;
   const year = ws.taxYear;
   const snap = ws.snapshot();
-  const canton = ws.canton().canton;
+  const law = sourceTaxLawOf(ws);
   const atSource = snap.people.some(
     (p) => snap.answers.get(`profile.taxed_at_source|${p}`) === true,
   );
@@ -698,7 +700,6 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
   const decision = currentDecision(ws, 'tou');
   const plansIn = payingYear(ws.today());
   const { h, paidFromDocuments } = household(ws);
-  const assessment = ordinaryAssessment(ws);
   // Who had the right to pay in that year (let. b) and didn't pay the most they could: without a
   // pension fund, their own limit is 20 % of what they earned, so up to the maximum it may be a gap.
   const limits = (year === 2025 ? PILLAR3A_2025 : PILLAR3A_2026).value;
@@ -736,19 +737,17 @@ export function yearOverView(ws: Workspace): YearOverView | undefined {
           },
         }
       : {}),
-    // TOU is Geneva's: its deadline is in the law (31 March of the next year).
-    ...(atSource && (canton === undefined || canton.tou)
+    // Its deadline is in the law (31 March of the next year).
+    ...(atSource
       ? {
           tou: {
             deadline,
             passed: ws.today() > deadline,
-            source: TOU_FACTS.deadline,
+            source: (law?.facts ?? TOU_FACTS).deadline,
             ...(decision ? { decision } : {}),
+            ...(law ? { name: { short: law.names.short, full: law.names.assessment } } : {}),
           },
         }
-      : {}),
-    ...(assessment
-      ? { assessment: { ...assessment, passed: ws.today() > assessment.deadline } }
       : {}),
   };
 }
@@ -797,15 +796,10 @@ export function yearOverText(
   if (v.tou && !tou) {
     const d = v.tou.decision;
     lines.push(
-      `TOU (taxation ordinaire ultérieure) for ${v.year}: a request had to reach the tax office by ${v.tou.deadline} (${v.tou.source})${v.tou.passed ? ', which has passed' : ''}.${d ? ` Recorded: ${d.choice === 'request' ? 'the user asked for TOU' : 'no TOU'}.` : ''} If the user asked for it in time, their ${v.year} return is an ordinary one: Taxpresso prepares it.`,
+      `${v.tou.name ? `${v.tou.name.short} (${v.tou.name.full})` : 'TOU (taxation ordinaire ultérieure)'} for ${v.year}: a request had to reach the tax office by ${v.tou.deadline} (${v.tou.source})${v.tou.passed ? ', which has passed' : ''}.${d ? ` Recorded: ${d.choice === 'request' ? `the user asked for ${v.tou.name?.short ?? 'TOU'}` : `no ${v.tou.name?.short ?? 'TOU'}`}.` : ''} If the user asked for it in time, their ${v.year} return is an ordinary one: Taxpresso prepares it.`,
     );
   }
-  if (v.assessment) {
-    lines.push(
-      `The ordinary assessment for ${v.year} (${v.assessment.term}): ${v.assessment.passed ? `the last day to ask the tax office for it, ${v.assessment.deadline}, has passed` : `the user can still ask the tax office for it by ${v.assessment.deadline}, and what was paid in ${v.year} counts only with it`} (${v.assessment.source}).`,
-    );
-  }
-  if (tou) lines.push(...touText(tou, view?.sourceTax));
+  if (tou) lines.push(...assessedText(tou, view?.sourceTax, canton, v.year));
   return lines;
 }
 
@@ -1068,25 +1062,44 @@ function partYearText(view: PlanningView, prepared: boolean): string[] {
   ];
 }
 
-/** Taxed at source in Geneva: every saving needs TOU, and TOU can cost more than it saves. */
+/** Taxed at source: every saving needs the ordinary assessment (TOU), which can cost more than it saves. */
 function touNeededText(view: PlanningView): string {
-  const rule = `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with TOU (${view.tou.facts.deductionsOnlyWithTou}).`;
+  const TOU = touName(view);
+  const rule = `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with ${TOU} (${view.tou.facts.deductionsOnlyWithTou}).`;
   const net = 'touNet' in view ? view.touNet : undefined;
   const compulsory =
     view.tou.mode === 'choice'
       ? ''
-      : ' Should TOU turn out to be compulsory (see below), it applies anyway, and what is paid in then lowers the tax.';
+      : ` Should ${TOU} turn out to be compulsory (see below), it applies anyway, and what is paid in then lowers the tax.`;
   if (net?.costsMore) {
     const cost =
       net.allCentimes < 0
-        ? `TOU would cost about ${about(-net.allCentimes)} more than the tax at source even with everything paid in`
-        : 'TOU costs as much more as paying everything in would save';
+        ? `${TOU} would cost about ${about(-net.allCentimes)} more than the tax at source even with everything paid in`
+        : `${TOU} costs as much more as paying everything in would save`;
     return `${rule} By Taxpresso's estimate, ${cost}, so no saving is shown: don't present one, and don't suggest paying in to lower the tax.${compulsory}`;
   }
   if (net && net.paidCentimes < 0) {
-    return `${rule} TOU alone would cost about ${about(-net.paidCentimes)} more than the tax at source: with everything paid in and TOU, about ${about(net.allCentimes)} less in the end. Give that figure, never the saving alone.${compulsory}`;
+    return `${rule} ${TOU} alone would cost about ${about(-net.paidCentimes)} more than the tax at source: with everything paid in and ${TOU}, about ${about(net.allCentimes)} less in the end. Give that figure, never the saving alone.${compulsory}`;
   }
-  return `${rule} ${net ? '' : "Taxpresso can't compare the two taxes yet, so whether TOU pays is not known. "}Say so with every saving.`;
+  return `${rule} ${net ? '' : "Taxpresso can't compare the two taxes yet, so whether it pays is not known. "}Say so with every saving.`;
+}
+
+/** The ordinary assessment's name for the chat: Geneva's TOU, or the canton's own short name. */
+export const touName = (view: PlanningView): string =>
+  'law' in view && view.law ? view.law.short : 'TOU';
+
+/** Tax at source and the ordinary assessment: Geneva's own words, or the canton's law's. */
+function assessedText(
+  tou: TouView,
+  st: SourceTax | undefined,
+  canton: CantonEntry | undefined,
+  taxYear: number,
+): string[] {
+  const law = canton && !canton.tou ? sourceTaxLaw(canton.code, taxYear) : undefined;
+  if (!law || !canton) return touText(tou, st);
+  // What the comparison assumes, in the canton's words where they differ from Geneva's.
+  const words = (a: string) => cantonAssumptionText(a) ?? TOU_ASSUMPTION_TEXT[a] ?? a;
+  return assessmentText(tou, st && { ...st, law }, law, canton, words);
 }
 
 /** `by`: the last day a payment can still count, in words (payBy). */
@@ -1096,25 +1109,13 @@ export function planningText(
   by: string,
   canton?: CantonEntry,
 ): string[] {
-  const other = 'touGenevaOnly' in view ? canton : undefined;
-  const assessment = 'assessment' in view ? view.assessment : undefined;
+  // The plans' own words for a canton other than Geneva.
+  const other = canton && !canton.tou ? canton : undefined;
   return [
-    ...(assessment
-      ? [
-          `Taxed at source: 3a, pension fund buy-ins and 3a catch-ups lower the tax only with an ordinary assessment, the ${assessment.term}. In some cases it is compulsory (a gross income that reaches the limit set, or income not taxed at source); otherwise the user asks the tax office for it by 31 March ${year + 1}, and someone who leaves Switzerland asks when they give notice of departure. Asked for once, it stays every year while they are taxed at source, for the spouse too (${assessment.source}; art. 89a al. 2, 4 and 5). Say so with every saving, and before they decide to pay in.`,
-        ]
-      : view.needsTou
-        ? [touNeededText(view)]
-        : []),
+    ...(view.needsTou ? [touNeededText(view)] : []),
     ...partYearText(view, other === undefined || other.rules.partYear !== undefined),
     ...lppText(view.lpp, by, other),
     ...catchUpText(view.catchUp, year, other),
-    ...(view.tou.applies ? touText(view.tou, view.sourceTax) : []),
-    ...(other
-      ? [
-          '',
-          `For ${other.name.en}, taxation at source (${other.terms?.sourceTax ?? 'impôt à la source'}) and its ${other.terms?.sourceTaxAssessment ?? 'ordinary assessment'} are not supported yet: if the user is taxed at source, say so and point to the official page.`,
-        ]
-      : []),
+    ...(view.tou.applies ? assessedText(view.tou, view.sourceTax, canton, year) : []),
   ];
 }

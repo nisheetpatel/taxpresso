@@ -40,6 +40,10 @@ const urls = (path: string): Set<string> => {
 };
 const LU_URLS = urls('../../../docs/sources/lu/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf';
 
@@ -108,6 +112,7 @@ describe('Lucerne questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'pillar3a',
       'lpp_buyin',
       'commute',
@@ -123,7 +128,7 @@ describe('Lucerne questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'family_tariff',
       'child_lives_with_you',
       'child_under14',
@@ -176,10 +181,9 @@ describe('Lucerne questionnaire 2026', () => {
       expect(item.explain?.de, item.id).toBeTruthy();
       const { url, label } = item.learnMore!;
       // Lucerne's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : LU_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : LU_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       if (url.startsWith(`${GUIDE}#page=`)) {
         const page = url.slice(`${GUIDE}#page=`.length);
@@ -367,7 +371,6 @@ describe('Lucerne questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbständige Erwerbstätigkeit (Ziffer 110 bis 119)',
-      'Die Quellensteuer im Kanton Luzern und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/eSteuern\.LU/);
     // A move from another canton is supported: Lucerne taxes the whole year.

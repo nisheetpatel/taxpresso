@@ -28,6 +28,7 @@ import {
   planningReady,
   planningText,
   planningView,
+  touName,
   yearOverText,
   yearOverView,
 } from './planning.js';
@@ -646,7 +647,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         const net = 'touNet' in planning ? planning.touNet : undefined;
         lines.push(
           net && net.paidCentimes < 0
-            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
+            ? `Only with ${touName(planning)}, and net of what ${touName(planning)} costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
             : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
         if (ws.estimate().result?.ceiling?.length) {

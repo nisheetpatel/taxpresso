@@ -258,9 +258,11 @@ holds('a saving is never more than what is paid in', (w) => {
   return saving && saving.totalCentimes > (roomCentimes ?? 0) ? 'more than the room' : undefined;
 });
 
-holds('a saving that needs TOU says so in the person’s next step', (w) => {
+holds('a saving that needs TOU or NOV says so in the person’s next step', (w) => {
   const tou = w.structured.optimizations.tou as { needsTou?: boolean };
-  return tou.needsTou && w.next.id === 'save' && !/TOU/.test(w.next.text) ? w.next.text : undefined;
+  return tou.needsTou && w.next.id === 'save' && !/TOU|NOV/.test(w.next.text)
+    ? w.next.text
+    : undefined;
 });
 
 // --- Once the year is over ---------------------------------------------------------------------

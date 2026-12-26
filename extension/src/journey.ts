@@ -4,6 +4,7 @@
 // language (ui/src/dashboard/i18n-journey.ts), get_status in English (journeyText below).
 import type { Slot } from '@taxpresso/questionnaire';
 import { SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
+import { SOURCE_TAX_DOCUMENTS } from '@taxpresso/rules-ch';
 import { officialLinks, SOURCE_TAX_FACTS } from '@taxpresso/rules-ge';
 import { abroadFacts, abroadHint, ownsPropertyAbroad } from './abroad.js';
 import { propertyFacts, propertyHint, propertyReadingHint } from './property.js';
@@ -16,6 +17,7 @@ import { ASSISTANT } from './config.js';
 import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
 import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
+import { sourceTaxLawOf } from './source-tax-rules.js';
 import type { Workspace } from './workspace.js';
 import { lastDayOf } from './year-over.js';
 
@@ -74,6 +76,8 @@ export interface Vars {
   year?: number;
   /** Centimes: the separate tax on pension capital, never in the total (`amount`). */
   capital?: number;
+  /** Outside Geneva, the canton's short name for the ordinary assessment (NOV, TOU): the chat's. */
+  short?: string;
   /** A saving that needs an ordinary assessment: its name in the canton (TOU, NOV). */
   only?: string;
   /** What the saving leaves out because it isn't supported, in words (English, for the chat). */
@@ -114,7 +118,6 @@ export interface Fact {
     | 'tou_chosen_decline'
     | 'tou_passed'
     | 'tou_mixed'
-    | 'tou_geneva_only'
     | 'source_tax'
     | 'abroad'
     | 'property'
@@ -164,7 +167,7 @@ export interface Journey {
 }
 
 /**
- * The tax withheld at source in the year next to the tax (./source-tax.ts), Geneva only. With TOU
+ * The tax withheld at source in the year next to the tax (./source-tax.ts). With TOU
  * in place, compulsory or asked for, the tax withheld counts towards the ordinary tax (LISP art. 4
  * al. 6), as it does for someone no longer taxed at source for the year (RISP art. 10); without
  * TOU it is final (LISP art. 5 al. 4); while TOU is still to decide, it depends on that choice.
@@ -180,6 +183,15 @@ export interface AtSource {
   how: 'counts' | 'final' | 'open';
   /** Centimes: the tax less the tax withheld, when it counts and is complete. Below 0: back to you. */
   balanceCentimes?: number;
+  /** Outside Geneva, the canton's short name for the ordinary assessment (NOV, TOU): the chat's. */
+  short?: string;
+  /**
+   * Outside Geneva, with a balance: the tax rests on a rough gross salary, without the social and
+   * pension contributions, so the balance leaves too much to pay (or too little to get back).
+   */
+  roughGross?: true;
+  /** Outside Geneva, with a balance: church tax is in the tax withheld, and not in the tax. */
+  churchLeftOut?: true;
 }
 
 /** The tax withheld at source next to the tax (AtSource), or undefined when nothing was withheld. */
@@ -198,15 +210,31 @@ function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource |
       : tou.decision?.choice === 'decline' || tou.deadlinePassed
         ? 'final'
         : 'open';
-  const complete = !tou?.missingWithheld.length;
+  // Outside Geneva, nor is the balance said while one of a couple may be taxed at source too.
+  const open = sourceTaxLawOf(ws) !== undefined && st.people.some((p) => p.atSource === undefined);
+  const complete = !open && !tou?.missingWithheld.length;
   const withheldCentimes = withheld + credited;
+  // Outside Geneva, nothing known yet isn't said as an amount: the facts say what would give it.
+  if (!withheldCentimes && how !== 'counts' && sourceTaxLawOf(ws)) return undefined;
+  const roughGross =
+    sourceTaxLawOf(ws) !== undefined &&
+    st.people.some(
+      (p) => p.salaryGross?.from === 'stated' && !ws.ledger.get('plan.net_salary', p.person)?.value,
+    );
   return {
+    ...shortName(ws),
     withheldCentimes,
     estimate: tou?.withheld?.people.some((p) => p.from === 'tariff') ?? false,
     complete,
     how,
     ...(how === 'counts' && complete && typeof total === 'number'
-      ? { balanceCentimes: total - withheldCentimes }
+      ? {
+          balanceCentimes: total - withheldCentimes,
+          ...(roughGross ? { roughGross } : {}),
+          ...(tou?.assumptions.includes('church_tax_left_out')
+            ? { churchLeftOut: true as const }
+            : {}),
+        }
       : {}),
   };
 }
@@ -272,11 +300,10 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
   const couple = planning.inputs.length > 1;
   const who = (): Fact['who'] =>
     couple ? (atSource.length > 1 ? 'both' : (atSource[0] ?? 'p1')) : 'p1';
-  if (planning.touGenevaOnly) {
-    return atSource.length ? [{ id: 'tou_geneva_only', who: who(), vars: {} }] : [];
-  }
   const tou = planning.tou;
   if (!tou.applies) return [];
+  const law = sourceTaxLawOf(ws);
+  const short = shortName(ws);
   // In TOU already (asked for or compulsory in an earlier year): it goes on every year
   // (TOU_FACTS.everyYearAfter). Compulsory: announced by 31 March. Facts, not choices. Why TOU
   // stays is the TOU question's own explanation; why it is compulsory, the dashboard words from
@@ -288,9 +315,9 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
       {
         id: 'tou_already',
         who: who(),
-        vars: {},
+        vars: { ...short },
         ...(explain ? { why: explain } : {}),
-        source: SOURCE_TAX_FACTS.inPlace,
+        source: law ? law.facts.everyYearAfter : SOURCE_TAX_FACTS.inPlace,
       },
     ];
   }
@@ -300,26 +327,38 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
       {
         id: 'tou_compulsory',
         who: who(),
-        vars: { date: tou.deadline },
+        vars: { date: tou.deadline, ...short },
         source: [...reasons, tou.facts.howToRequest].join('; '),
       },
     ];
   }
   if (tou.problem === 'mixed_couple') {
-    return [{ id: 'tou_mixed', vars: {}, source: SOURCE_TAX_FACTS.mixedCouple }];
+    return [
+      {
+        id: 'tou_mixed',
+        vars: { ...short },
+        source: law ? law.facts.mixedCouple : SOURCE_TAX_FACTS.mixedCouple,
+      },
+    ];
   }
   if (tou.decision) {
     const request = tou.decision.choice === 'request';
     return [
       {
         id: request ? 'tou_chosen_request' : 'tou_chosen_decline',
-        vars: { date: tou.deadline },
+        vars: { date: tou.deadline, ...short },
         ...(request ? { source: `${tou.facts.deadline}; ${tou.facts.howToRequest}` } : {}),
       },
     ];
   }
   if (tou.deadlinePassed) {
-    return [{ id: 'tou_passed', vars: { date: tou.deadline }, source: tou.facts.deadline }];
+    return [
+      {
+        id: 'tou_passed',
+        vars: { date: tou.deadline, ...short },
+        source: tou.facts.deadline,
+      },
+    ];
   }
   return [];
 }
@@ -327,8 +366,8 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
 /**
  * Tax at source as facts (./source-tax.ts): who is taxed at source and why, the barème, the tax
  * withheld or what gives it, each with its source, and what is the same for both of a couple said
- * once. Geneva, for any year, when someone is taxed at source or had tax taken at source in an
- * ordinary year.
+ * once. For any year whose rules Taxpresso has, when someone is taxed at source or had tax taken at
+ * source in an ordinary year.
  */
 function sourceTaxFacts(ws: Workspace): Fact[] {
   const st = sourceTaxOf(ws);
@@ -346,7 +385,8 @@ function sourceTaxFacts(ws: Workspace): Fact[] {
 
 /** The official documents a citation names ("id p. 5; other-id art. 3"), with title and link. */
 export function citedIn(ws: Workspace, source: string): FactSource[] {
-  return officialLinks(source, ws.canton().canton?.terms?.documents).map((l) => ({
+  const { terms } = ws.canton().canton ?? {};
+  return officialLinks(source, { ...SOURCE_TAX_DOCUMENTS, ...terms?.documents }).map((l) => ({
     id: l.id,
     where: l.where,
     ...(l.title ? { title: l.title } : {}),
@@ -433,7 +473,6 @@ export function journey(ws: Workspace): Journey {
   const tou = planning?.tou;
   const touChoice = Boolean(
     planning &&
-    !planning.touGenevaOnly &&
     tou?.applies &&
     tou.mode !== 'in_place' &&
     tou.mode !== 'compulsory' &&
@@ -476,8 +515,16 @@ export function journey(ws: Workspace): Journey {
     if (missing.length && documentsDue) return { id: 'documents', vars: { n: missing.length } };
     if (stopped && !documentsIn) return { id: 'stopped', vars: { why, n: missing.length } };
     if (!stopped && !figures && ws.estimate().result) return { id: 'income', vars: {} };
-    if (savings) return { id: 'save', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } };
-    if (touChoice) return { id: 'save', vars: { date: tou?.deadline ?? yearEnd(ws) } };
+    if (savings) {
+      const short = savings.onlyWithTou ? shortName(ws) : {};
+      return {
+        id: 'save',
+        vars: { amount: savings.totalCentimes, date: yearEnd(ws), ...short },
+      };
+    }
+    if (touChoice) {
+      return { id: 'save', vars: { date: tou?.deadline ?? yearEnd(ws), ...shortName(ws) } };
+    }
     if (missing.length) return { id: 'later', vars: { n: missing.length, year: ws.taxYear } };
     return { id: 'file', vars: {} };
   };
@@ -550,7 +597,7 @@ export function journey(ws: Workspace): Journey {
         },
       }
     : touChoice && tou
-      ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
+      ? { id: 'save', status: 'tou', vars: { date: tou.deadline, ...shortName(ws) } }
       : yearEnded
         ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
         : { id: 'save', status: 'ask', vars: {} };
@@ -611,6 +658,12 @@ function uniqueFacts(facts: Fact[]): Fact[] {
 /** The ordinary assessment someone taxed at source needs, by its name in the canton. */
 const assessmentName = (ws: Workspace): string =>
   ws.canton().canton?.terms?.sourceTaxAssessment ?? 'TOU (taxation ordinaire ultérieure)';
+
+/** Its short name outside Geneva, for a sentence; Geneva's (TOU) is what the sentences say. */
+function shortName(ws: Workspace): Pick<Vars, 'short'> {
+  const law = sourceTaxLawOf(ws);
+  return law ? { short: law.names.short } : {};
+}
 
 const hasSuggestions = (snap: ReturnType<Workspace['snapshot']>) =>
   snap.slots.some((s) => s.value === undefined && s.suggested !== undefined);
@@ -728,8 +781,8 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
     case 'save': {
       const then = c.then() === 'later' ? 'their documents come after 31 December' : 'file';
       const what = c.savings
-        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ' and net of what TOU costs more than the tax at source' : ''}` : ''}, an estimate.`
-        : 'A TOU choice is open (taxation ordinaire ultérieure).';
+        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ` and net of what ${shortName(ws).short ?? 'TOU'} costs more than the tax at source` : ''}` : ''}, an estimate.`
+        : `A choice is open: ${assessmentName(ws)}.`;
       // Without a saving it is TOU, open until its own day, also after the year's end.
       const when = c.savings ? '31 December' : (vars.date ?? 'its deadline');
       return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before ${when}?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
@@ -798,7 +851,7 @@ function stageLine(s: StageView): string {
     case 'save.total':
       return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate${s.vars.without ? `, without what isn't supported: ${s.vars.without}` : ''})`;
     case 'save.tou':
-      return `TOU choice open until ${s.vars.date}`;
+      return `${s.vars.short ?? 'TOU'} choice open until ${s.vars.date}`;
     case 'save.ask':
       return 'nothing worked out yet';
     case 'save.over':
@@ -821,15 +874,20 @@ const said = (f: Fact) =>
 
 const FACT_TEXT: Record<Fact['id'], (f: Fact) => string> = {
   tou_already: (f) =>
-    `${f.who === 'both' ? 'Both are' : f.who === 'p2' ? 'The partner is' : 'The user is'} taxed at source and already in TOU: an ordinary declaration is filed, nothing to decide.`,
+    `${f.who === 'both' ? 'Both are' : f.who === 'p2' ? 'The partner is' : 'The user is'} taxed at source and already in ${f.vars.short ?? 'TOU'}: an ordinary declaration is filed, nothing to decide.`,
   tou_compulsory: (f) =>
-    `TOU is compulsory: announce it with the DRIS/TOU form by ${f.vars.date}, then an ordinary declaration is filed. Nothing to decide.`,
+    f.vars.short
+      ? `The ${f.vars.short} is compulsory, by ${f.vars.date}: an ordinary declaration is filed (list_optimizations says how). Nothing to decide.`
+      : `TOU is compulsory: announce it with the DRIS/TOU form by ${f.vars.date}, then an ordinary declaration is filed. Nothing to decide.`,
   tou_chosen_request: (f) =>
-    `The user chose to ask for TOU: they send the DRIS/TOU form by ${f.vars.date}.`,
-  tou_chosen_decline: () => 'The user chose no TOU this year: the tax withheld at source is final.',
-  tou_passed: (f) => `The TOU deadline (${f.vars.date}) has passed.`,
-  tou_mixed: () => 'Only one of the couple is taxed at source: no TOU comparison; suggest the AFC.',
-  tou_geneva_only: () => 'Taxed at source in a canton other than Geneva: not supported yet.',
+    f.vars.short
+      ? `The user chose to ask for the ${f.vars.short}: they send the request themselves by ${f.vars.date} (list_optimizations says how).`
+      : `The user chose to ask for TOU: they send the DRIS/TOU form by ${f.vars.date}.`,
+  tou_chosen_decline: (f) =>
+    `The user chose no ${f.vars.short ?? 'TOU'} this year: the tax withheld at source is final.`,
+  tou_passed: (f) => `The ${f.vars.short ?? 'TOU'} deadline (${f.vars.date}) has passed.`,
+  tou_mixed: (f) =>
+    `Only one of the couple is taxed at source: no ${f.vars.short ?? 'TOU'} comparison; suggest the ${f.vars.short ? 'tax office' : 'AFC'}.`,
   source_tax: said,
   abroad: said,
   part_year: said,
@@ -865,12 +923,13 @@ export function journeyText(j: Journey): string[] {
 
 /** The tax withheld at source next to the tax, for Claude: the dashboard says it under the figure. */
 export function atSourceText(a: AtSource): string {
-  const withheld = `Tax withheld at source: ${a.complete ? '' : 'so far '}${chf(a.withheldCentimes)}${a.estimate ? ' (partly estimated from the barème)' : ''}.`;
+  const withheld = `Tax withheld at source: ${a.complete ? '' : 'so far '}${chf(a.withheldCentimes)}${a.estimate ? ` (partly estimated from the ${a.short ? 'tariff' : 'barème'})` : ''}.`;
+  const name = a.short ?? 'TOU';
   if (a.how === 'final') {
-    return `${withheld} Without TOU it is the tax for the year; the tax computed is what TOU would give.`;
+    return `${withheld} Without ${name} it is the tax for the year; the tax computed is what ${name} would give.`;
   }
   if (a.how === 'open') {
-    return `${withheld} Whether it is final or set against the tax computed depends on TOU (list_optimizations).`;
+    return `${withheld} Whether it is final or set against the tax computed depends on ${name} (list_optimizations).`;
   }
   if (a.balanceCentimes === undefined) {
     return `${withheld} It is set against the tax; what is left to pay or comes back shows once every amount withheld is known.`;
@@ -879,7 +938,13 @@ export function atSourceText(a: AtSource): string {
     a.balanceCentimes < 0
       ? `${chf(-a.balanceCentimes)} comes back to the user`
       : `${chf(a.balanceCentimes)} is left to pay`;
-  return `${withheld} It is set against the tax: ${rest}. Say so with the tax.`;
+  const rough = a.roughGross
+    ? ' The real balance is likely better for them: this tax rests on a rough gross salary, without social and pension fund contributions. The salary certificate settles it.'
+    : '';
+  const church = a.churchLeftOut
+    ? ' The tax withheld can include church tax, and this tax does not: whoever pays church tax has that much more to pay.'
+    : '';
+  return `${withheld} It is set against the tax: ${rest}.${rough}${church} Say so with the tax.`;
 }
 
 /** The user's sentence for the next step, in English (the dashboard says the same in its language). */
@@ -921,9 +986,9 @@ export function nextText(j: Journey, year: number): string {
     case 'save':
       return j.savings
         ? j.savings.onlyWithTou
-          ? `You could save about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (TOU): see how.`
+          ? `You could save about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (${j.next.vars.short ?? 'TOU'}): see how.`
           : `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
-        : 'Decide whether to ask for TOU.';
+        : `Decide whether to ask for ${j.next.vars.short ?? 'TOU'}.`;
     case 'later':
       return `Your ${year} documents come after 31 December. Add them when they arrive.`;
     case 'file':

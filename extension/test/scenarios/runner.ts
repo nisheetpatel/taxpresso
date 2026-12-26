@@ -70,6 +70,8 @@ const USUAL: Record<string, Answer> = {
   church: 'none',
   residence: 'swiss',
   taxed_at_source: false,
+  // Never assessed ordinarily after tax at source before; asked only of someone taxed at source.
+  tou: 'no',
   employers: 1,
   pillar3a: false,
   lpp_buyin: false,

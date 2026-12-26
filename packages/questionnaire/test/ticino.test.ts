@@ -39,6 +39,8 @@ const urls = (path: string): Set<string> => {
 };
 const TI_URLS = urls('../../../docs/sources/ti/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
 const GUIDE = 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf';
 
 /** A single employee in Lugano (synthetic). */
@@ -95,6 +97,7 @@ describe('Ticino questionnaire 2026', () => {
       'months_worked',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'commute',
       'commute_transit_cost',
       'commute_transit_usable',
@@ -110,7 +113,7 @@ describe('Ticino questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'status_change',
       'child_minor',
       'child_care',
@@ -281,9 +284,7 @@ describe('Ticino questionnaire 2026', () => {
     // Without a C permit, a salary is taxed at source: derived, then not supported in Ticino.
     e.answer(ledger, 'residence:p1', 'permit_other', USER);
     const what = e.notSupported(e.snapshot(ledger)).map((n) => n.what.it);
-    expect(what).toEqual([
-      'L’imposta alla fonte in Ticino e la tassazione ordinaria ulteriore (TOU) che la segue',
-    ]);
+    expect(what).toEqual([]);
     expect(e.notSupportedMessage('it')).toMatch(/eTax PF/);
   });
 });

@@ -20,10 +20,11 @@ import {
   tp,
 } from './i18n-planning';
 import { pg } from './i18n-pages';
+import { isSourceTaxKey, lawText, tst } from './i18n-source-tax';
 import { aboutFrancs, francs } from './money';
 import { t3a } from './i18n-pillar3a';
 import type { PlannedState, State } from './types';
-import type { Estimate, PlanningField, PlanningState } from './types-planning';
+import type { Estimate, LawView, PlanningField, PlanningState } from './types-planning';
 
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
 /** A year that is over keeps its TOU choice, without the plans before 31 December. */
@@ -112,17 +113,22 @@ function Saving({
   );
 }
 
+/** Church tax is taken at source, and Taxpresso has none for the ordinary tax (packages/optimizer). */
+const CHURCH_LEFT_OUT = 'church_tax_left_out';
+
 function How({
   assumptions,
   sources,
   lang,
+  law,
 }: {
   assumptions: string[];
   sources: string[];
   lang: Language;
+  law?: LawView | undefined;
 }) {
   // Only assumptions that have words: never an empty bullet.
-  const how = assumptionList(lang, assumptions);
+  const how = assumptionList(lang, assumptions, law);
   return (
     <details class="pl-how">
       <summary>{tp(lang, 'how')}</summary>
@@ -149,18 +155,37 @@ function useSave(lang: Language, act: Act) {
 
 /**
  * A case that makes TOU compulsory, in words, with its threshold: on the TOU card, and as why a
- * compulsory TOU is one in "About you" (Simple.tsx).
+ * compulsory TOU is one in "About you" (Simple.tsx). Another canton's cases come with its law.
  */
-export function touReasonText(tou: PlanningState['tou'], id: string, lang: Language): string {
+export function touReasonText(
+  tou: PlanningState['tou'],
+  id: string,
+  lang: Language,
+  law?: LawView,
+): string {
+  const own = law?.reasons[id as keyof LawView['reasons']];
+  if (own) return lawText(own, lang);
+  const free = tou.thresholds.wealthFree;
   return tp(lang, `reason.${id}` as PlanningMessageKey, {
     amount: francs(
-      id === 'gross' ? tou.thresholds.grossCentimes : tou.thresholds.otherIncomeCentimes,
+      id === 'gross' ? tou.thresholds.grossCentimes : (tou.thresholds.otherIncomeCentimes ?? 0),
     ),
-    single: francs(tou.thresholds.wealthFree.single),
-    couple: francs(tou.thresholds.wealthFree.coupleOrSingleParent),
-    child: francs(tou.thresholds.wealthFree.perDependant),
+    single: francs(free?.single ?? 0),
+    couple: francs(free?.coupleOrSingleParent ?? 0),
+    child: francs(free?.perDependant ?? 0),
   });
 }
+
+/** A text of the card: the canton's own words for it when it has a law, else Geneva's. */
+const touText = (
+  lang: Language,
+  law: LawView | undefined,
+  key: PlanningMessageKey,
+  vars: Record<string, string> = {},
+): string =>
+  law && isSourceTaxKey(key)
+    ? tst(lang, key, law, { place: lawText(law.place, lang), ...vars })
+    : tp(lang, key, vars);
 
 /**
  * The TOU choice, inside its card of "Pay less" (three-pages.md, A5) when it is a real choice: the
@@ -182,7 +207,20 @@ export function TouCard({
   const deadline = day(tou.deadline, lang);
   const diff = tou.differenceCentimes;
   const reasons = tou.reasons.filter((r) => r.status === 'yes' || r.status === 'check');
-  const reasonText = (id: string) => touReasonText(tou, id, lang);
+  const law = planning.law;
+  const reasonText = (id: string) => touReasonText(tou, id, lang, law);
+  const say = (key: PlanningMessageKey, vars?: Record<string, string>) =>
+    touText(lang, law, key, vars);
+  // What to do, in the canton's words, and its page or form.
+  const howTo = (kind: 'request' | 'compulsory'): Record<string, string> =>
+    law ? { how: lawText(law[kind].how, lang) } : {};
+  const link = law ? (
+    <p class="small-text">
+      <a href={law.request.url} target="_blank" rel="noopener noreferrer">
+        {lawText(law.request.label, lang)}
+      </a>
+    </p>
+  ) : null;
   const decide = async (choice: 'request' | 'decline') => {
     if (await act(() => api.decide(choice, understood, lang))) {
       setChanging(false);
@@ -190,30 +228,41 @@ export function TouCard({
     }
   };
   const atSource = planning.inputs.filter((i) => i.taxedAtSource);
+  const churchLeftOut = tou.assumptions.includes(CHURCH_LEFT_OUT);
 
   // TOU already in place or compulsory is a fact ("About you"), never a choice (docs/design/simple.md).
   const fact = tou.mode === 'in_place' || tou.mode === 'compulsory';
   let decision: JSX.Element;
   if (fact) {
-    decision = <p class="pl-next">{tp(lang, 'touNextCompulsory', { date: deadline })}</p>;
+    decision = (
+      <>
+        <p class="pl-next">
+          {say('touNextCompulsory', { date: deadline, ...howTo('compulsory') })}
+        </p>
+        {link}
+      </>
+    );
   } else if (tou.deadlinePassed) {
     decision = <></>;
   } else if (tou.mode === 'unknown' && !tou.decision) {
     // Whether TOU is compulsory isn't known yet: the questions below come first.
-    decision = <p class="muted small-text">{tp(lang, 'touAnswerFirst')}</p>;
+    decision = <p class="muted small-text">{say('touAnswerFirst')}</p>;
   } else if (tou.decision && !changing) {
     const date = day(tou.decision.decidedAt, lang);
     decision = (
       <div class="pl-decided">
         <p>
           <strong>
-            {tp(lang, tou.decision.choice === 'request' ? 'touChosenRequest' : 'touChosenDecline', {
+            {say(tou.decision.choice === 'request' ? 'touChosenRequest' : 'touChosenDecline', {
               date,
             })}
           </strong>
         </p>
         {tou.decision.choice === 'request' ? (
-          <p class="pl-next">{tp(lang, 'touNextRequest', { date: deadline })}</p>
+          <>
+            <p class="pl-next">{say('touNextRequest', { date: deadline, ...howTo('request') })}</p>
+            {link}
+          </>
         ) : null}
         <button type="button" class="link" onClick={() => setChanging(true)}>
           {tp(lang, 'touChange')}
@@ -231,7 +280,7 @@ export function TouCard({
             checked={understood}
             onChange={(e) => setUnderstood((e.target as HTMLInputElement).checked)}
           />
-          <span>{tp(lang, 'touUnderstand')}</span>
+          <span>{say('touUnderstand')}</span>
         </label>
         <div class="pl-buttons">
           <button
@@ -240,12 +289,13 @@ export function TouCard({
             disabled={!understood}
             onClick={() => void decide('request')}
           >
-            {tp(lang, 'touRequest')}
+            {say('touRequest')}
           </button>
           <button type="button" class="ghost" onClick={() => void decide('decline')}>
             {tp(lang, 'touDecline')}
           </button>
         </div>
+        {link}
       </div>
     );
   }
@@ -255,7 +305,7 @@ export function TouCard({
       <div class="pl-tou-head">
         <div class="pl-tou-intro">
           <p class="muted">
-            <i>{tp(lang, 'touOfficial')}</i>. {tp(lang, 'touLead')}
+            <i>{say('touOfficial')}</i>. {tp(lang, 'touLead')}
           </p>
         </div>
         <span class={`chip ${tou.deadlinePassed ? 'chip-fix' : 'chip-estimate'}`}>
@@ -266,9 +316,7 @@ export function TouCard({
       {fact || tou.mode === 'check' ? (
         <div class={`banner ${fact ? 'banner-estimate' : 'banner-fix'}`}>
           <strong>
-            {tp(lang, fact ? 'touCompulsoryYes' : 'touCompulsoryCheck', {
-              date: deadline,
-            })}
+            {say(fact ? 'touCompulsoryYes' : 'touCompulsoryCheck', { date: deadline })}
           </strong>
           <ul class="pl-reasons">
             {reasons.map((r) => (
@@ -282,8 +330,7 @@ export function TouCard({
 
       {tou.problem && tou.problem !== 'no_income' ? (
         <p class="banner banner-fix">
-          {tp(
-            lang,
+          {say(
             tou.problem === 'mixed_couple'
               ? 'touMixed'
               : tou.problem === 'benefits_unknown'
@@ -341,8 +388,17 @@ export function TouCard({
         </div>
       )}
 
+      {churchLeftOut && diff !== undefined ? (
+        // It changes the figure just above, so it isn't kept behind "How is this calculated?".
+        <p class="small-text">{assumptionList(lang, [CHURCH_LEFT_OUT], law)[0]}</p>
+      ) : null}
+
       {tou.missingWithheld.length ? (
-        <p class="small-text muted">{tp(lang, 'touWithheldLater')}</p>
+        <p class="small-text muted">
+          {law?.noTable
+            ? tst(lang, 'touNoTable', law, { place: lawText(law.place, lang) })
+            : tp(lang, 'touWithheldLater')}
+        </p>
       ) : null}
 
       {atSource.some(
@@ -367,26 +423,28 @@ export function TouCard({
                     centimes={i.withheld}
                     onSave={(v) => save(i.person, 'withheld', v)}
                   />
-                  <div class="pl-field">
-                    <label for={`tou-tariff-${i.person}`}>{tp(lang, 'touTariffLabel')}</label>
-                    <select
-                      id={`tou-tariff-${i.person}`}
-                      class="select"
-                      value={i.tariff ?? ''}
-                      onChange={(e) =>
-                        save(i.person, 'tariff', (e.target as HTMLSelectElement).value)
-                      }
-                    >
-                      <option value="" disabled>
-                        {tp(lang, 'touTariffNone')}
-                      </option>
-                      {planning.tariffs.map((code) => (
-                        <option key={code} value={code}>
-                          {code}
+                  {law?.noTable ? null : (
+                    <div class="pl-field">
+                      <label for={`tou-tariff-${i.person}`}>{say('touTariffLabel')}</label>
+                      <select
+                        id={`tou-tariff-${i.person}`}
+                        class="select"
+                        value={i.tariff ?? ''}
+                        onChange={(e) =>
+                          save(i.person, 'tariff', (e.target as HTMLSelectElement).value)
+                        }
+                      >
+                        <option value="" disabled>
+                          {tp(lang, 'touTariffNone')}
                         </option>
-                      ))}
-                    </select>
-                  </div>
+                        {planning.tariffs.map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </fieldset>
               ),
             )}
@@ -396,9 +454,7 @@ export function TouCard({
 
       {!fact ? (
         <div class="pl-questions">
-          {tou.mode === 'unknown' ? (
-            <p class="small-text">{tp(lang, 'touCompulsoryUnknown')}</p>
-          ) : null}
+          {tou.mode === 'unknown' ? <p class="small-text">{say('touCompulsoryUnknown')}</p> : null}
           {(
             [
               ['other_income', 'otherIncome', planning.otherIncome],
@@ -430,7 +486,20 @@ export function TouCard({
 
       {decision}
 
-      <How assumptions={tou.assumptions} sources={tou.sources} lang={lang} />
+      {law?.notes.length ? (
+        <ul class="pl-facts">
+          {law.notes.map((n) => (
+            <li key={n.source}>{lawText(n.text, lang)}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      <How
+        assumptions={tou.assumptions.filter((a) => a !== CHURCH_LEFT_OUT)}
+        sources={tou.sources}
+        lang={lang}
+        law={law}
+      />
     </div>
   );
 }

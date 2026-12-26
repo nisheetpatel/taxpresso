@@ -4,7 +4,9 @@
 import { ASSISTANT } from '../shared/distribution';
 import { cantonKey, isMessageKey, type Language, t } from './i18n';
 import { th } from './i18n-held';
+import { isSourceTaxKey, tst } from './i18n-source-tax';
 import { aboutFrancs } from './money';
+import type { AssessmentName } from './types-planning';
 
 const NB = String.fromCharCode(0xa0);
 
@@ -12,8 +14,6 @@ export const messages = {
   en: {
     saving: 'Tax you’d save, about',
     split: 'Geneva {icc} · federal {ifd}',
-    onlyWithAssessment:
-      'You’re taxed at source: this lowers your tax only with an ordinary assessment, the {term}. Unless it is compulsory for you, ask the tax office for it by {date}.',
     onlyWithTou:
       'You’re taxed at source: this lowers your tax only with ordinary taxation afterwards (TOU, taxation ordinaire ultérieure).',
     how: 'How it’s worked out',
@@ -125,57 +125,39 @@ export const messages = {
     cuRuleIncomeZh: 'You must have had earned income subject to AHV in 2025.',
     'assume.zh_catchup_rule':
       'No saving for Zurich: no Zurich document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules above hold.',
-    touGenevaOnly:
-      'TOU is Geneva’s procedure. For Zurich, Taxpresso doesn’t support taxation at source and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitBe: 'Bern {icc} · federal {ifd}',
     lppAttestationBe:
       'Your fund confirms the payment with a certificate (Bescheinigung): keep it for your return.',
     cuRuleIncomeBe: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlyBe:
-      'TOU is Geneva’s procedure. For Bern, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitBl: 'Basel-Landschaft {icc} · federal {ifd}',
     lppAttestationBl:
       'Your fund confirms the payment with a certificate (Bescheinigung): keep it for your return.',
     cuRuleIncomeBl: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlyBl:
-      'TOU is Geneva’s procedure. For Basel-Landschaft, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitVd: 'Vaud {icc} · federal {ifd}',
     lppAttestationVd:
       'Your fund confirms the payment with an official attestation of the buy-in: keep it for your return.',
-    touGenevaOnlyVd:
-      'Taxpresso’s TOU comparison follows Geneva’s rules. For Vaud, Taxpresso doesn’t support taxation at source (impôt à la source) and its TOU (taxation ordinaire ultérieure) yet.',
     splitBs: 'Basel-Stadt {icc} · federal {ifd}',
     lppAttestationBs:
       'Your fund confirms the payment with a certificate (Bescheinigung): keep it for your return.',
     cuRuleIncomeBs: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlyBs:
-      'TOU is Geneva’s procedure. For Basel-Stadt, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitZg: 'Zug {icc} · federal {ifd}',
     lppAttestationZg:
       'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return.',
     cuRuleIncomeZg: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlyZg:
-      'TOU is Geneva’s procedure. For Zug, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitLu: 'Lucerne {icc} · federal {ifd}',
     lppAttestationLu:
       'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return with your pension certificate (Vorsorgeausweis).',
     cuRuleIncomeLu: 'You must have had earned income subject to AHV in 2025.',
     'assume.lu_catchup_rule':
       'No saving for Lucerne: no Lucerne document Taxpresso has gives the cantonal rule of a 3a catch-up yet. The federal rules above hold.',
-    touGenevaOnlyLu:
-      'TOU is Geneva’s procedure. For Lucerne, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitSg: 'St. Gallen {icc} · federal {ifd}',
     lppAttestationSg:
       'Your fund confirms the payment with a certificate (Bescheinigung): attach it to your return.',
     cuRuleIncomeSg: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlySg:
-      'TOU is Geneva’s procedure. For St. Gallen, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
     splitFr: 'Fribourg {icc} · federal {ifd}',
     lppAttestationFr:
       'Your fund confirms the payment with an attestation that states the most you could buy in: attach it to your return.',
     cuRuleIncomeFr: 'You must have had earned income subject to AVS in 2025.',
-    touGenevaOnlyFr:
-      'TOU is Geneva’s procedure in Taxpresso. For Fribourg, Taxpresso doesn’t support taxation at source (impôt à la source) and its TOU (taxation ordinaire ultérieure) yet.',
     splitTi: 'Ticino {icc} · federal {ifd}',
     splitAg: 'Aargau {icc} · federal {ifd}',
     lppAttestationTi:
@@ -184,15 +166,10 @@ export const messages = {
       'Your fund confirms the payment with a certificate (Bescheinigung): it goes with your return.',
     cuRuleIncomeTi: 'You must have had earned income subject to AVS in 2025.',
     cuRuleIncomeAg: 'You must have had earned income subject to AHV in 2025.',
-    touGenevaOnlyTi:
-      'TOU is Geneva’s procedure. For Ticino, Taxpresso doesn’t support taxation at source (imposta alla fonte) and its ordinary assessment afterwards (tassazione ordinaria ulteriore, TOU) yet.',
-    touGenevaOnlyAg:
-      'TOU is Geneva’s procedure. For Aargau, Taxpresso doesn’t support taxation at source (Quellensteuer) and its NOV (nachträgliche ordentliche Veranlagung) yet.',
   },
   fr: {
     saving: 'Impôt économisé, environ',
     split: 'Genève {icc} · fédéral {ifd}',
-    onlyWithAssessment: `Vous êtes imposé à la source${NB}: cela ne diminue votre impôt qu’avec une taxation ordinaire, la {term}. Sauf si elle est obligatoire pour vous, demandez-la à l’administration fiscale jusqu’au {date}.`,
     onlyWithTou: `Vous êtes imposé à la source${NB}: cela ne diminue votre impôt qu’avec une taxation ordinaire ultérieure (TOU).`,
     how: 'Comment c’est calculé',
     sources: 'Sources',
@@ -289,55 +266,40 @@ export const messages = {
     lppAttestationZh: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeZh: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
     'assume.zh_catchup_rule': `Pas d’économie pour Zurich${NB}: aucun document zurichois dont dispose Taxpresso ne fixe encore la règle cantonale du rattrapage. Les règles fédérales ci-dessus s’appliquent.`,
-    touGenevaOnly: `La TOU est une procédure genevoise. Pour Zurich, Taxpresso ne prend pas encore en charge l’imposition à la source ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitBe: 'Berne {icc} · fédéral {ifd}',
     lppAttestationBe: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeBe: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlyBe: `La TOU est une procédure genevoise. Pour Berne, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitBl: 'Bâle-Campagne {icc} · fédéral {ifd}',
     lppAttestationBl: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeBl: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlyBl: `La TOU est une procédure genevoise. Pour Bâle-Campagne, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitVd: 'Vaud {icc} · fédéral {ifd}',
     lppAttestationVd: `Votre caisse confirme le versement par une attestation officielle de rachat${NB}: gardez-la pour votre déclaration.`,
-    touGenevaOnlyVd: `La comparaison TOU de Taxpresso suit les règles genevoises. Pour Vaud, Taxpresso ne prend pas encore en charge l’impôt à la source ni sa taxation ordinaire ultérieure (TOU).`,
     splitBs: 'Bâle-Ville {icc} · fédéral {ifd}',
     lppAttestationBs: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: gardez-la pour votre déclaration.`,
     cuRuleIncomeBs: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlyBs: `La TOU est une procédure genevoise. Pour Bâle-Ville, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitZg: 'Zoug {icc} · fédéral {ifd}',
     lppAttestationZg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeZg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlyZg: `La TOU est une procédure genevoise. Pour Zoug, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitLu: 'Lucerne {icc} · fédéral {ifd}',
     lppAttestationLu: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration avec votre certificat de prévoyance (Vorsorgeausweis).`,
     cuRuleIncomeLu: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
     'assume.lu_catchup_rule': `Pas d’économie pour Lucerne${NB}: aucun document lucernois dont dispose Taxpresso ne fixe encore la règle cantonale du rattrapage. Les règles fédérales ci-dessus s’appliquent.`,
-    touGenevaOnlyLu: `La TOU est une procédure genevoise. Pour Lucerne, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitSg: 'Saint-Gall {icc} · fédéral {ifd}',
     lppAttestationSg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeSg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlySg: `La TOU est une procédure genevoise. Pour Saint-Gall, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
     splitFr: 'Fribourg {icc} · fédéral {ifd}',
     lppAttestationFr: `Votre caisse confirme le versement par une attestation qui indique le rachat maximal autorisé${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeFr: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
-    touGenevaOnlyFr:
-      'Dans Taxpresso, la TOU suit la procédure genevoise. Pour Fribourg, Taxpresso ne prend pas encore en charge l’impôt à la source ni sa taxation ordinaire ultérieure (TOU).',
     splitTi: 'Tessin {icc} · fédéral {ifd}',
     splitAg: 'Argovie {icc} · fédéral {ifd}',
     lppAttestationTi: `Votre caisse confirme le versement par une attestation (attestazione)${NB}: joignez-la à votre déclaration.`,
     lppAttestationAg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeTi: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
     cuRuleIncomeAg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
-    touGenevaOnlyTi:
-      'La TOU est une procédure genevoise. Pour le Tessin, Taxpresso ne prend pas encore en charge l’impôt à la source (imposta alla fonte) ni sa taxation ordinaire ultérieure (tassazione ordinaria ulteriore, TOU).',
-    touGenevaOnlyAg: `La TOU est une procédure genevoise. Pour Argovie, Taxpresso ne prend pas encore en charge l’impôt à la source (Quellensteuer) ni sa taxation ordinaire ultérieure (NOV, nachträgliche ordentliche Veranlagung).`,
   },
   de: {
     saving: 'Steuern, die du sparst, etwa',
     split: 'Genf {icc} · Bund {ifd}',
-    onlyWithAssessment:
-      'Du bist quellenbesteuert: Das senkt deine Steuern nur mit einer ordentlichen Veranlagung, der {term}. Ist sie für dich nicht obligatorisch, beantrage sie bei der Steuerverwaltung bis zum {date}.',
     onlyWithTou:
       'Du bist quellenbesteuert: Das senkt deine Steuern nur mit einer nachträglichen ordentlichen Veranlagung (TOU, taxation ordinaire ultérieure).',
     how: 'So wird es berechnet',
@@ -453,57 +415,39 @@ export const messages = {
     cuRuleIncomeZh: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     'assume.zh_catchup_rule':
       'Keine Ersparnis für Zürich: Kein Zürcher Dokument, das Taxpresso hat, legt die Regel für den Nachkauf in der Staatssteuer schon fest. Die Bundesregeln oben gelten.',
-    touGenevaOnly:
-      'Die TOU ist ein Genfer Verfahren. Für Zürich unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitBe: 'Bern {icc} · Bund {ifd}',
     lppAttestationBe:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Bewahre sie für deine Steuererklärung auf.',
     cuRuleIncomeBe: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyBe:
-      'Die TOU ist ein Genfer Verfahren. Für Bern unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitBl: 'Basel-Landschaft {icc} · Bund {ifd}',
     lppAttestationBl:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Bewahre sie für deine Steuererklärung auf.',
     cuRuleIncomeBl: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyBl:
-      'Die TOU ist ein Genfer Verfahren. Für Basel-Landschaft unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitVd: 'Waadt {icc} · Bund {ifd}',
     lppAttestationVd:
       'Deine Pensionskasse bestätigt die Zahlung mit einer offiziellen Bescheinigung (attestation de rachat): Bewahre sie für deine Steuererklärung auf.',
-    touGenevaOnlyVd:
-      'Der TOU-Vergleich von Taxpresso folgt den Genfer Regeln. Für die Waadt unterstützt Taxpresso die Quellensteuer (impôt à la source) und ihre nachträgliche ordentliche Veranlagung (TOU, taxation ordinaire ultérieure) noch nicht.',
     splitBs: 'Basel-Stadt {icc} · Bund {ifd}',
     lppAttestationBs:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Bewahre sie für deine Steuererklärung auf.',
     cuRuleIncomeBs: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyBs:
-      'Die TOU ist ein Genfer Verfahren. Für Basel-Stadt unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitZg: 'Zug {icc} · Bund {ifd}',
     lppAttestationZg:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie deiner Steuererklärung bei.',
     cuRuleIncomeZg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyZg:
-      'Die TOU ist ein Genfer Verfahren. Für Zug unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitLu: 'Luzern {icc} · Bund {ifd}',
     lppAttestationLu:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie mit deinem Vorsorgeausweis deiner Steuererklärung bei.',
     cuRuleIncomeLu: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     'assume.lu_catchup_rule':
       'Keine Ersparnis für Luzern: Kein Luzerner Dokument, das Taxpresso hat, legt die Regel für den Nachkauf in der Staatssteuer schon fest. Die Bundesregeln oben gelten.',
-    touGenevaOnlyLu:
-      'Die TOU ist ein Genfer Verfahren. Für Luzern unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitSg: 'St. Gallen {icc} · Bund {ifd}',
     lppAttestationSg:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Leg sie deiner Steuererklärung bei.',
     cuRuleIncomeSg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlySg:
-      'Die TOU ist ein Genfer Verfahren. Für St. Gallen unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
     splitFr: 'Freiburg {icc} · Bund {ifd}',
     lppAttestationFr:
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung, die den höchstmöglichen Einkauf nennt: Leg sie deiner Steuererklärung bei.',
     cuRuleIncomeFr: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyFr:
-      'Die TOU folgt in Taxpresso dem Genfer Verfahren. Für Freiburg unterstützt Taxpresso die Quellensteuer (impôt à la source) und die nachträgliche ordentliche Veranlagung (taxation ordinaire ultérieure, TOU) noch nicht.',
     splitTi: 'Tessin {icc} · Bund {ifd}',
     splitAg: 'Aargau {icc} · Bund {ifd}',
     lppAttestationTi:
@@ -512,16 +456,10 @@ export const messages = {
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Sie gehört zu deiner Steuererklärung.',
     cuRuleIncomeTi: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     cuRuleIncomeAg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
-    touGenevaOnlyTi:
-      'Die TOU ist ein Genfer Verfahren. Für das Tessin unterstützt Taxpresso die Quellensteuer (imposta alla fonte) und die nachträgliche ordentliche Veranlagung (tassazione ordinaria ulteriore, TOU) noch nicht.',
-    touGenevaOnlyAg:
-      'Die TOU ist ein Genfer Verfahren. Für Aargau unterstützt Taxpresso die Quellensteuer und die nachträgliche ordentliche Veranlagung (NOV) noch nicht.',
   },
   it: {
     saving: 'Imposte che risparmieresti, circa',
     split: 'Ginevra {icc} · federale {ifd}',
-    onlyWithAssessment:
-      'Paghi l’imposta alla fonte: questo riduce le tue imposte solo con una tassazione ordinaria, la {term}. Se per te non è obbligatoria, chiedila all’autorità fiscale entro il {date}.',
     onlyWithTou:
       'Paghi l’imposta alla fonte: questo riduce le tue imposte solo con una tassazione ordinaria ulteriore (TOU, taxation ordinaire ultérieure).',
     how: 'Come viene calcolato',
@@ -637,57 +575,39 @@ export const messages = {
     cuRuleIncomeZh: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
     'assume.zh_catchup_rule':
       'Nessun risparmio per Zurigo: nessun documento zurighese di cui dispone Taxpresso fissa ancora la regola cantonale del riscatto nel pilastro 3a. Valgono le regole federali qui sopra.',
-    touGenevaOnly:
-      'La TOU è una procedura ginevrina. Per Zurigo, Taxpresso non supporta ancora l’imposta alla fonte né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitBe: 'Berna {icc} · federale {ifd}',
     lppAttestationBe:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): conservala per la tua dichiarazione.',
     cuRuleIncomeBe: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlyBe:
-      'La TOU è una procedura ginevrina. Per Berna, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitBl: 'Basilea Campagna {icc} · federale {ifd}',
     lppAttestationBl:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): conservala per la tua dichiarazione.',
     cuRuleIncomeBl: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlyBl:
-      'La TOU è una procedura ginevrina. Per Basilea Campagna, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitVd: 'Vaud {icc} · federale {ifd}',
     lppAttestationVd:
       'La tua cassa conferma il versamento con un’attestazione ufficiale del riscatto: conservala per la tua dichiarazione.',
-    touGenevaOnlyVd:
-      'Il confronto TOU di Taxpresso segue le regole ginevrine. Per Vaud, Taxpresso non supporta ancora l’imposta alla fonte (impôt à la source) né la relativa TOU (taxation ordinaire ultérieure).',
     splitBs: 'Basilea Città {icc} · federale {ifd}',
     lppAttestationBs:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): conservala per la tua dichiarazione.',
     cuRuleIncomeBs: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlyBs:
-      'La TOU è una procedura ginevrina. Per Basilea Città, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitZg: 'Zugo {icc} · federale {ifd}',
     lppAttestationZg:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
     cuRuleIncomeZg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlyZg:
-      'La TOU è una procedura ginevrina. Per Zugo, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitLu: 'Lucerna {icc} · federale {ifd}',
     lppAttestationLu:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione insieme al tuo certificato di previdenza (Vorsorgeausweis).',
     cuRuleIncomeLu: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
     'assume.lu_catchup_rule':
       'Nessun risparmio per Lucerna: nessun documento lucernese di cui dispone Taxpresso fissa ancora la regola cantonale del riscatto nel pilastro 3a. Valgono le regole federali qui sopra.',
-    touGenevaOnlyLu:
-      'La TOU è una procedura ginevrina. Per Lucerna, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitSg: 'San Gallo {icc} · federale {ifd}',
     lppAttestationSg:
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
     cuRuleIncomeSg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlySg:
-      'La TOU è una procedura ginevrina. Per San Gallo, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
     splitFr: 'Friburgo {icc} · federale {ifd}',
     lppAttestationFr:
       'La tua cassa conferma il versamento con un’attestazione che indica il riscatto massimo possibile: allegala alla tua dichiarazione.',
     cuRuleIncomeFr: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS.',
-    touGenevaOnlyFr:
-      'In Taxpresso la TOU segue la procedura ginevrina. Per Friburgo, Taxpresso non supporta ancora l’imposta alla fonte (impôt à la source) né la relativa tassazione ordinaria ulteriore (TOU, taxation ordinaire ultérieure).',
     splitTi: 'Ticino {icc} · federale {ifd}',
     splitAg: 'Argovia {icc} · federale {ifd}',
     lppAttestationTi:
@@ -696,10 +616,6 @@ export const messages = {
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
     cuRuleIncomeTi: 'Nel 2025 devi aver avuto un reddito da attività lucrativa soggetto all’AVS.',
     cuRuleIncomeAg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
-    touGenevaOnlyTi:
-      'La TOU è una procedura ginevrina. Per il Ticino, Taxpresso non supporta ancora l’imposta alla fonte né la tassazione ordinaria ulteriore (TOU) che la segue.',
-    touGenevaOnlyAg:
-      'La TOU è una procedura ginevrina. Per Argovia, Taxpresso non supporta ancora l’imposta alla fonte (Quellensteuer) né la relativa tassazione ordinaria ulteriore (NOV, nachträgliche ordentliche Veranlagung).',
   },
 } as const;
 
@@ -721,27 +637,28 @@ export function tp(
 export function onlyWith(
   lang: Language,
   planning: {
-    assessment?: { term: string; deadline: string };
     touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
+    law?: AssessmentName;
   },
 ): string {
-  const a = planning.assessment;
   const net = planning.touNet;
-  // Geneva: what TOU costs or gives back, compared with the tax at source.
+  // Another canton's ordinary assessment, by its own name.
+  const law = planning.law;
+  const held = (key: 'touCostsMore' | 'touEatsIt' | 'touNet', vars: Record<string, string> = {}) =>
+    law ? tst(lang, key, law, vars) : th(lang, key, vars);
+  // What TOU costs or gives back, compared with the tax at source.
   if (net?.costsMore) {
     return net.allCentimes < 0
-      ? th(lang, 'touCostsMore', { cost: aboutFrancs(-net.allCentimes) })
-      : th(lang, 'touEatsIt');
+      ? held('touCostsMore', { cost: aboutFrancs(-net.allCentimes) })
+      : held('touEatsIt');
   }
   if (net && net.paidCentimes < 0) {
-    return th(lang, 'touNet', {
+    return held('touNet', {
       cost: aboutFrancs(-net.paidCentimes),
       net: aboutFrancs(net.allCentimes),
     });
   }
-  return a
-    ? tp(lang, 'onlyWithAssessment', { term: a.term, date: day(a.deadline, lang) })
-    : tp(lang, 'onlyWithTou');
+  return law ? tst(lang, 'onlyWithTou', law) : tp(lang, 'onlyWithTou');
 }
 
 /** An assumption in plain words: ours first, then the 3a card's. */
@@ -755,16 +672,22 @@ export function assumption(lang: Language, id: string): string {
  * The assumptions that have words, each once: an id with no text is left out rather than shown as
  * a code, and an empty one never makes an empty bullet.
  */
-export function assumptionList(lang: Language, ids: readonly string[]): string[] {
+export function assumptionList(
+  lang: Language,
+  ids: readonly string[],
+  law?: AssessmentName,
+): string[] {
   const out: string[] = [];
   for (const id of ids) {
     const own = `assume.${id}`;
     const text =
-      own in messages.en
-        ? tp(lang, own as PlanningMessageKey)
-        : isMessageKey(own)
-          ? t(lang, own)
-          : '';
+      law && isSourceTaxKey(own)
+        ? tst(lang, own, law)
+        : own in messages.en
+          ? tp(lang, own as PlanningMessageKey)
+          : isMessageKey(own)
+            ? t(lang, own)
+            : '';
     if (text.trim() && !out.includes(text)) out.push(text);
   }
   return out;

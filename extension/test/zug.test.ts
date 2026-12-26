@@ -437,7 +437,7 @@ describe('a Zug return', () => {
     }
   });
 
-  it('plans 3a, a buy-in and the 3a catch-up on Zug’s tax, and keeps TOU Geneva’s', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on Zug’s tax, with no NOV for people not taxed at source', async () => {
     await answer([['canton', 'ZG'], ...KELLER]);
     await confirmed('salary_certificate', 'p1', [
       ['salary.base', "85'000.00"],
@@ -468,7 +468,7 @@ describe('a Zug return', () => {
     const text = texts(res);
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Beiträge an die 2\. Säule \(Einkaufsbeiträge\)/);
-    expect(text).toMatch(/For Zug, taxation at source \(Quellensteuer\)/);
+    expect(text).not.toMatch(/NOV|taxation at source/);
     expect(text).toMatch(/The rules Zug’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
@@ -476,7 +476,7 @@ describe('a Zug return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only\. For Zug/);
+    expect(texts(decided)).toMatch(/No one in this household is taxed at source/);
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

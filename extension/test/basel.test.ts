@@ -375,7 +375,7 @@ describe('a Basel-Stadt return', () => {
     }
   });
 
-  it('plans 3a, a buy-in and the 3a catch-up on Basel-Stadt’s tax, and keeps TOU Geneva’s', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on Basel-Stadt’s tax, with no NOV for people not taxed at source', async () => {
     // No 3a attestation yet: what was paid this year is what the user says, so there is room.
     await muster('BS', false);
     await ws.setPlan('p1', 'plan.gross_salary', 85_000, 'chat');
@@ -400,7 +400,7 @@ describe('a Basel-Stadt return', () => {
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/Einkauf in die berufliche Vorsorge \(Pensionskasse\)/);
-    expect(text).toMatch(/For Basel-Stadt, taxation at source \(Quellensteuer\)/);
+    expect(text).not.toMatch(/NOV|taxation at source/);
     expect(text).toMatch(/The rules Basel-Stadt’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
@@ -408,9 +408,7 @@ describe('a Basel-Stadt return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(
-      /Taxpresso works out this choice for Geneva only\. For Basel-Stadt/,
-    );
+    expect(texts(decided)).toMatch(/No one in this household is taxed at source/);
   });
 
   it('shows no saving until the work rate and the commune are known (fail closed)', async () => {

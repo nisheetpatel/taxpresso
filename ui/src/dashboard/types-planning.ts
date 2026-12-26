@@ -41,6 +41,28 @@ export interface CatchUpPlan {
   sources: string[];
 }
 
+/** The ordinary assessment after tax at source by the canton's own name, outside Geneva. */
+export interface AssessmentName {
+  /** "nachträgliche ordentliche Veranlagung", "taxation ordinaire ultérieure". */
+  name: string;
+  /** "NOV", "TOU". */
+  short: string;
+}
+
+type LawText = { en: string; fr: string; de?: string; it?: string };
+
+/** The canton's law on it, in words (extension/src/source-tax-law.ts, lawView). */
+export interface LawView extends AssessmentName {
+  place: LawText;
+  tax: string;
+  reasons: Record<'gross' | 'other_income' | 'taxable_wealth' | 'previous_tou', LawText>;
+  noAmount: ('other_income' | 'taxable_wealth')[];
+  noTable: boolean;
+  request: { how: LawText; url: string; label: LawText; source: string };
+  compulsory: { how: LawText; source: string };
+  notes: { text: LawText; source: string }[];
+}
+
 export type TouStatus = 'yes' | 'no' | 'unknown' | 'check';
 
 /**
@@ -72,8 +94,9 @@ export interface TouPlan {
   deadlinePassed: boolean;
   thresholds: {
     grossCentimes: number;
-    otherIncomeCentimes: number;
-    wealthFree: { single: number; coupleOrSingleParent: number; perDependant: number };
+    /** Geneva's; another canton's amounts are in its law's words (LawView.reasons). */
+    otherIncomeCentimes?: number;
+    wealthFree?: { single: number; coupleOrSingleParent: number; perDependant: number };
   };
   assumptions: string[];
   facts: Record<string, string>;
@@ -106,14 +129,12 @@ export interface PlanningState {
   /** Taxed at source without TOU: 3a and buy-ins lower the tax only with TOU. */
   needsTou: boolean;
   /**
-   * Geneva, TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
+   * TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
    * is paid already and with everything paid in; costsMore: no saving to offer.
    */
   touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
-  /** Another canton, for someone taxed at source: its ordinary assessment and the last day to ask. */
-  assessment?: { term: string; deadline: string; source: string };
-  /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
-  touGenevaOnly?: true;
+  /** The canton's own names, cases and way to ask, outside Geneva. */
+  law?: LawView;
 }
 
 export type PlanningField =

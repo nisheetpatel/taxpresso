@@ -40,6 +40,10 @@ const urls = (path: string): Set<string> => {
 };
 const BL_URLS = urls('../../../docs/sources/bl/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/onlineformulare-merkblaetter-formulare-wegleitungen/unselbstaendigerwerbende-2026/wegleitung-zur-steuererklaerung-2026_int_2_w_2026_260320.pdf';
 const BOOK =
@@ -97,6 +101,7 @@ describe('Basel-Landschaft questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'pillar3a',
       'lpp_buyin',
       'commute',
@@ -112,7 +117,7 @@ describe('Basel-Landschaft questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'main_upkeep',
       'child_income',
       'child_care',
@@ -168,10 +173,9 @@ describe('Basel-Landschaft questionnaire 2026', () => {
       const { url, label } = item.learnMore!;
       expect(label.it, item.id).toBeTruthy();
       // Basel-Landschaft's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : BL_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : BL_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       if (url.startsWith(`${GUIDE}#page=`)) {
         const page = url.slice(`${GUIDE}#page=`.length);
@@ -348,7 +352,6 @@ describe('Basel-Landschaft questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbständige Erwerbstätigkeit (150 bis 165)',
-      'Die Quellensteuer im Kanton Basel-Landschaft und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/E-Tax BL/);
     // A move from another canton is supported: Basel-Landschaft taxes the whole year.

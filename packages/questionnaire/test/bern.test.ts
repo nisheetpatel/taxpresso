@@ -46,6 +46,10 @@ const urls = (path: string): Set<string> => {
 };
 const BERN_URLS = urls('../../../docs/sources/be/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 
 /** A single employee in Biel/Bienne, living alone (synthetic). */
 const SINGLE_IN_BIEL = {
@@ -103,6 +107,7 @@ describe('Bern questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'pillar3a',
       'lpp_buyin',
       'commute',
@@ -119,7 +124,7 @@ describe('Bern questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'own_household',
       'married_tariff',
       'child_wealth',
@@ -183,10 +188,9 @@ describe('Bern questionnaire 2026', () => {
       expect(item.explain?.de, item.id).toBeTruthy();
       const { url, label } = item.learnMore!;
       // Bern's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : BERN_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : BERN_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       const page = /wl_natuerliche-personen_2025_de\.pdf#page=(\d+)$/.exec(url)?.[1];
       if (page) {
@@ -454,7 +458,6 @@ describe('Bern questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbstständige Erwerbstätigkeit (Formular 9)',
-      'Die Quellensteuer im Kanton Bern und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/TaxMe-Online/);
     // A move from another canton is supported: Bern taxes the whole year.

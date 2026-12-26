@@ -9,6 +9,8 @@ import type { PartYearRates, Text } from '@taxpresso/rules-ch';
 import type { CantonEntry } from './cantons.js';
 import { movedKind, type MovedKind } from './moved.js';
 import { sourceTaxOf } from './source-tax.js';
+import { leavingText } from './source-tax-law.js';
+import { sourceTaxLawOf } from './source-tax-rules.js';
 import type { Workspace } from './workspace.js';
 
 type Lang = 'en' | 'fr' | 'de' | 'it';
@@ -136,6 +138,17 @@ function cantonFacts(
 }
 
 /**
+ * Taxed at source and leaving Switzerland, outside Geneva: the ordinary assessment can only be asked
+ * for until the notice of departure is given (LIFD art. 89a al. 3), not until 31 March.
+ */
+function leavingAtSource(ws: Workspace, a: PartYearAnswers): PartYearFact[] {
+  const law = sourceTaxLawOf(ws);
+  if (a.kind !== 'departure' || !law || !sourceTaxOf(ws)?.any) return [];
+  const { text, why, source } = leavingText(law);
+  return [{ id: 'part_year', text, why, source }];
+}
+
+/**
  * "About you" for a year of arrival or departure: the day, and that the canton taxes the income of
  * the period at the rate of a full year's income (with that rate's income once the engine has it);
  * or, when Taxpresso can't prepare it, the engine's reason. Nothing otherwise, or before the day.
@@ -145,7 +158,7 @@ export function partYearFacts(ws: Workspace): PartYearFact[] {
   if (!a || !a.days.length) return [];
   const r = ws.estimate().result as PartYearResult | null;
   const law = ws.canton().canton?.rules.partYear;
-  if (law) return cantonFacts(a, r, law);
+  if (law) return [...cantonFacts(a, r, law), ...leavingAtSource(ws, a)];
   const arrival = a.kind === 'arrival';
   const source = arrival
     ? 'ge-2025-guide-declaration-pp p. 53; ge-na-law-lipp art. 62 al. 3; ch-na-law-lifd art. 40 al. 3 (p. 33)'

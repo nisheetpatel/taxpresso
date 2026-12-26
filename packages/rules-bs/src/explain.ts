@@ -207,7 +207,7 @@ export const NOTE = {
     fr: `Pas dans ce calcul${NB}: la déduction pour personne à charge (Unterstützungsabzug, code 755) et les frais liés au handicap (Behinderungskosten), que Taxpresso ne demande pas encore.`,
   },
   church: {
-    en: 'Not in this calculation: the church tax (Kirchensteuer). The recognised churches levy it on their members (StG § 2a), and its rates are not in the documents Taxpresso has.',
-    fr: `Pas dans ce calcul${NB}: l’impôt ecclésiastique (Kirchensteuer). Les Églises reconnues le prélèvent auprès de leurs membres (StG § 2a), et ses taux ne figurent pas dans les documents dont dispose Taxpresso.`,
+    en: 'Not in this calculation: the church tax (Kirchensteuer). The recognised churches levy it on their members (StG § 2a), and Taxpresso doesn’t work it out yet.',
+    fr: `Pas dans ce calcul${NB}: l’impôt ecclésiastique (Kirchensteuer). Les Églises reconnues le prélèvent auprès de leurs membres (StG § 2a), et Taxpresso ne le calcule pas encore.`,
   },
 } satisfies Record<string, Text>;

@@ -183,6 +183,10 @@ export interface AtSource {
   how: 'counts' | 'final' | 'open';
   /** Centimes: the tax less the tax withheld; below 0, back to you. */
   balanceCentimes?: number;
+  /** The tax rests on a rough gross salary: the balance is likely better than shown. */
+  roughGross?: true;
+  /** Church tax is in the tax withheld and not in the tax: whoever pays it has more to pay. */
+  churchLeftOut?: true;
 }
 
 /** Values read from documents, checks and the assessment: ./types-docs.ts. */

@@ -11,14 +11,20 @@
 // Without TOU the tax withheld is final and no deduction is added (LISP art. 5 al. 4); with it,
 // the ordinary tax counts the deductions (3a, pension fund buy-ins) and the tax withheld is
 // credited (LISP art. 4 al. 6). So: difference = withheld - ordinary tax with those deductions.
+//
+// The same holds in the other cantons (nachträgliche ordentliche Veranlagung, NOV), on the federal
+// law (ch-na-law-lifd art. 89 and 89a) and the canton's own cases: `law`, from packages/rules-ch,
+// source-tax/cantons. Without it the household is Geneva's.
+import type { SourceTaxLaw } from '@taxpresso/rules-ch';
 import { type TouThresholds, TOU_FACTS, touDeadline, touThresholds } from '@taxpresso/rules-ge';
 import {
   type Assumption,
   type Deduction,
-  genevaEstimateSources,
+  estimateSources,
   type HouseholdInput,
   ordinaryTaxEstimator,
   type TaxEstimate,
+  withoutChurchTax,
 } from './tax-with.js';
 
 export interface TouWithheld {
@@ -66,6 +72,11 @@ export interface TouInput {
   taxableWealth?: boolean;
   /** Deductions that only count with TOU: 3a paid, pension fund buy-ins. */
   deductions: Deduction[];
+  /**
+   * Someone taxed at source pays church tax with it, or may (their church isn't answered): the tax
+   * withheld is then compared with an ordinary tax that must have it too.
+   */
+  churchAtSource?: boolean;
   /** Some figures come from documents the user hasn't confirmed yet. */
   unconfirmed?: boolean;
   /**
@@ -113,8 +124,29 @@ export type TouAssumption =
   | 'withheld_from_tariff'
   | 'tariff_c_correction'
   | 'values_to_confirm'
+  /**
+   * A canton that takes the tax month by month: the barème's figure is for the same pay each month.
+   * A 13th salary or a bonus paid at once is taxed at a higher rate that month (circular 45, ch. 6.2).
+   */
+  | 'same_pay_each_month'
+  /** Church tax is taken at source, and the canton's engine finds none for the ordinary tax. */
+  | 'church_tax_left_out'
   /** Only flat deductions so far: the real ordinary tax is likely lower, TOU likely better. */
   | 'ordinary_may_be_lower';
+
+export type TouFacts = Record<
+  | 'compulsoryCases'
+  | 'previousTou'
+  | 'onRequest'
+  | 'deadline'
+  | 'irrevocable'
+  | 'everyYearAfter'
+  | 'spouseIncluded'
+  | 'withheldCredited'
+  | 'deductionsOnlyWithTou'
+  | 'howToRequest',
+  string
+>;
 
 export interface TouResult {
   /** Someone in the household is taxed at source. */
@@ -133,13 +165,15 @@ export interface TouResult {
   problem?: TouProblem;
   deadline: string;
   deadlinePassed: boolean;
+  /** The amounts of the compulsory cases; another canton's others are in its law's words. */
   thresholds: {
     grossCentimes: number;
-    otherIncomeCentimes: number;
-    wealthFree: TouThresholds['wealthFree']['value'];
+    otherIncomeCentimes?: number;
+    wealthFree?: TouThresholds['wealthFree']['value'];
   };
   assumptions: TouAssumption[];
-  facts: typeof TOU_FACTS;
+  /** Where each statement is written: Geneva's documents, or the canton's and the federal ones. */
+  facts: TouFacts;
   sources: string[];
 }
 
@@ -151,6 +185,13 @@ function worst(statuses: TouStatus[]): TouStatus {
 const answered = (v: boolean | undefined): TouStatus =>
   v === undefined ? 'unknown' : v ? 'yes' : 'no';
 
+/**
+ * A canton that names the case and publishes no amount for it: a yes may or may not be enough, and
+ * the tax office says. A no is a no.
+ */
+const answeredFor = (v: boolean | undefined, kind: string): TouStatus =>
+  v && kind === 'not_published' ? 'check' : answered(v);
+
 function modeOf(previous: TouStatus, compulsory: TouStatus): TouMode {
   if (previous === 'yes') return 'in_place';
   if (compulsory === 'yes') return 'compulsory';
@@ -159,14 +200,25 @@ function modeOf(previous: TouStatus, compulsory: TouStatus): TouMode {
   return 'choice';
 }
 
-export function touPlan(input: TouInput): TouResult {
+/** Geneva's result has every amount of its compulsory cases. */
+export type GenevaTouResult = TouResult & { thresholds: Required<TouResult['thresholds']> };
+
+/** `law`: the canton's law on tax at source, for a canton other than Geneva. */
+export function touPlan(input: TouInput): GenevaTouResult;
+export function touPlan(input: TouInput, law: SourceTaxLaw | undefined): TouResult;
+export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   const atSource = input.people.filter((p) => p.taxedAtSource);
   const couple = input.household.couple;
   // A year without its directives' amounts throws: nothing is guessed.
-  const limits = touThresholds(input.taxYear);
+  if (law && law.taxYear !== input.taxYear) {
+    throw new Error(`No law on tax at source for ${law.canton} ${input.taxYear} in Taxpresso.`);
+  }
+  const limits = law ? undefined : touThresholds(input.taxYear);
+  const grossLimit = law ? law.gross : limits!.gross;
+  const facts: TouFacts = law ? law.facts : TOU_FACTS;
 
   const gross: TouStatus = atSource.some(
-    (p) => (p.grossAtLeastCentimes ?? p.grossCentimes ?? 0) >= limits.gross.value,
+    (p) => (p.grossAtLeastCentimes ?? p.grossCentimes ?? 0) >= grossLimit.value,
   )
     ? 'yes'
     : atSource.some((p) => p.grossCentimes === undefined)
@@ -185,19 +237,32 @@ export function touPlan(input: TouInput): TouResult {
         ? 'no'
         : 'unknown';
   const reasons: TouReason[] = [
-    { id: 'gross', status: gross, source: limits.gross.source },
+    { id: 'gross', status: gross, source: grossLimit.source },
     {
       id: 'other_income',
-      status: answered(input.otherIncome),
-      source: limits.otherIncome.source,
+      status: law
+        ? answeredFor(input.otherIncome, law.otherIncome.kind)
+        : answered(input.otherIncome),
+      source: law ? law.otherIncome.source : limits!.otherIncome.source,
     },
     {
       id: 'taxable_wealth',
-      status: answered(input.taxableWealth),
-      source: TOU_FACTS.compulsoryCases,
+      status: law
+        ? answeredFor(input.taxableWealth, law.wealth.kind)
+        : answered(input.taxableWealth),
+      source: law ? law.wealth.source : TOU_FACTS.compulsoryCases,
     },
-    { id: 'previous_tou', status: previous, source: TOU_FACTS.previousTou },
-    { id: 'spouse_without_activity', status: spouse, source: TOU_FACTS.spouseWithoutActivity },
+    { id: 'previous_tou', status: previous, source: facts.previousTou },
+    // Geneva's page only: no other canton lists it.
+    ...(law
+      ? []
+      : [
+          {
+            id: 'spouse_without_activity' as const,
+            status: spouse,
+            source: TOU_FACTS.spouseWithoutActivity,
+          },
+        ]),
   ];
 
   const deadline = input.deadline?.date ?? touDeadline(input.taxYear);
@@ -210,18 +275,22 @@ export function touPlan(input: TouInput): TouResult {
     deadline,
     deadlinePassed: input.today > deadline,
     thresholds: {
-      grossCentimes: limits.gross.value,
-      otherIncomeCentimes: limits.otherIncome.value,
-      wealthFree: limits.wealthFree.value,
+      grossCentimes: grossLimit.value,
+      ...(limits
+        ? {
+            otherIncomeCentimes: limits.otherIncome.value,
+            wealthFree: limits.wealthFree.value,
+          }
+        : {}),
     },
     assumptions: [],
-    facts: TOU_FACTS,
+    facts,
     sources: [
-      TOU_FACTS.compulsoryCases,
-      TOU_FACTS.deadline,
-      TOU_FACTS.irrevocable,
-      TOU_FACTS.everyYearAfter,
-      ...genevaEstimateSources(input.taxYear),
+      facts.compulsoryCases,
+      facts.deadline,
+      facts.irrevocable,
+      facts.everyYearAfter,
+      ...estimateSources({ ...input.household, taxYear: input.taxYear as 2025 | 2026 }),
     ],
   };
   if (!result.applies) return result;
@@ -238,7 +307,13 @@ export function touPlan(input: TouInput): TouResult {
     };
   }
   const assumptions: TouAssumption[] = [];
-  if (withheldPeople.some((p) => p.from === 'tariff')) assumptions.push('withheld_from_tariff');
+  if (withheldPeople.some((p) => p.from === 'tariff')) {
+    assumptions.push('withheld_from_tariff');
+    if (law?.model.value === 'month') assumptions.push('same_pay_each_month');
+  }
+  if (law && input.churchAtSource && withoutChurchTax(input.household)) {
+    assumptions.push('church_tax_left_out');
+  }
   if (input.unconfirmed) assumptions.push('values_to_confirm');
   // TOU in place or compulsory: a fact, nothing to compare or decide.
   if (mode === 'in_place' || mode === 'compulsory') return { ...result, assumptions };
@@ -262,10 +337,10 @@ export function touPlan(input: TouInput): TouResult {
       a === 'flat_deductions_only' ? ('ordinary_may_be_lower' as const) : a,
     ),
     'income_tax_only',
-    ...assumptions.filter((a) => a === 'withheld_from_tariff'),
+    ...assumptions.filter((a) => a !== 'values_to_confirm'),
   ];
-  // Both spouses working: tariff C, whose tax the AFC may correct on both real incomes.
-  if (couple && input.people.every((p) => p.working !== false)) {
+  // Both spouses working: tariff C, whose tax Geneva's AFC may correct on both real incomes.
+  if (!law && couple && input.people.every((p) => p.working !== false)) {
     all.push('tariff_c_correction');
   }
   if (input.unconfirmed) all.push('values_to_confirm');

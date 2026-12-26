@@ -130,7 +130,7 @@ Found while giving rules-sg its federal tax and wiring St. Gallen as a preview. 
 - Communes: by name, the canton's 75; no BFS numbers. The plans assume the city of St. Gallen when no commune is answered.
 - Asking for more time to file: before the deadline, online at www.steuern.sg.ch, to the Gemeindesteueramt (sg-2025-guide-wegleitung p. 8); the final check cites that page. The official software is E-Tax SG, online only, with the cantonal E-Login on AGOV (sg-na-efiling-etax-sg). No document of the library says it is free (the guide's "kostenlos", p. 5, is about the old desktop eTaxes), so Taxpresso's texts don't.
 - The 3a catch-up: deductible from the 2026 return, at most the small 3a maximum, with AHV-liable income (sg-2026-guide-merkblatt-unterjaehrig p. 4, 13.1); the plans count it.
-- The check of the official PDF and last year's declaration stay Geneva's (both say so); taxation at source (Quellensteuer, NOV) is not supported.
+- The check of the official PDF and last year's declaration stay Geneva's (both say so). Taxation at source (Quellensteuer, NOV): since 2026-12-26, see "Taxed at source" below.
 
 ## Against the federal calculator (2026-11-25)
 packages/rules-sg/test/estv-golden.test.ts compares rules-sg with what the Federal Tax Administration's calculator holds and computes (test/golden/estv/sg-2025.json and sg-2026.json, recorded that day by scripts/estv-cantons-golden.mjs): the multipliers of all 75 communes for 2025 and 2026, matched by name (the calculator adds "(SG)" to thirteen names), and 174 made-up cases a year in the City of St. Gallen, from a taxable income and wealth given as they are. The calculator is evidence of where to look; the canton's documents decide. The engine was not changed.
@@ -203,3 +203,8 @@ The rules common to all cantons are in ch/NOTES.md. St. Gallen's own:
 - A C permit, or marriage to a Swiss or C permit holder: sg-na-law-steuerverordnung art. 59bis and 59ter, p. 17.
 - 2026 tariffs: sg-2026-source-tariff-ascii (monthly model, church tax Y and N, with a minimum tax). The canton's decision on the 2026 tariffs is sGS 811.15 (https://www.gesetzessammlung.sg.ch/api/de/versions/3857/pdf_file), which only names the codes.
 - Not in any document: from which amount of other income or wealth St. Gallen opens a compulsory assessment. The law says "any"; other cantons publish limits.
+- Not in any document: from which amount of other income or wealth St. Gallen opens a compulsory assessment. The law names the two cases without an amount (art. 112bis Abs. 1 lit. b, p. 49); other cantons publish limits. Taxpresso says so and sends whoever has some to the tax office.
+- In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/sg.ts). OPEN: which letter a couple gets when only one spouse belongs to a church that pays (the law only says the tariff holds the religious communities' taxes, art. 107 Abs. 2, p. 48): no tariff is derived then, a payslip gives it.
+- Maintenance taken into account in the tariff on request (hardship) leads to a compulsory NOV (sg-na-law-steuerverordnung art. 55 Abs. 3 and 4, p. 16): rare, and not asked.
+- The tariffs contain the fire service levy at the city of St. Gallen's rate (sg-na-law-steuerverordnung art. 56 Abs. 3, p. 16), which the ordinary calculation leaves out: said on the card.
+- Checked 2026-12-26: every rate printed in sg-2026-source-tax-tarif-a equals sg-2026-source-tariff-ascii. No printed table of B, C and H is in the library.

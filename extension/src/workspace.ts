@@ -30,6 +30,7 @@ import type {
 } from '@taxpresso/questionnaire';
 import type { ContentLang } from './lang.js';
 import { replacedByDocument, roughBasis } from './pages.js';
+import { sourceTaxLawOf } from './source-tax-rules.js';
 import {
   assessmentViews,
   consistencyChecks,
@@ -43,6 +44,7 @@ import {
 } from '@taxpresso/rules-ge';
 import {
   businessYear,
+  normalizeCantonTariff,
   periodFromFacts,
   type PersonInput as SharedPerson,
   type SupportedCanton,
@@ -1041,8 +1043,8 @@ export class Workspace {
         throw new WorkspaceError(yearOverPlans(this.taxYear, this.today()));
       }
       const def = this.keys[key];
-      // TOU, taxation at source and a business's profit are Geneva's: another canton's keys don't
-      // have them.
+      // A business's profit is Geneva's, and taxation at source only where Taxpresso has the
+      // canton's rules: another canton's keys don't have them.
       if (!def) throw new WorkspaceError(`Not a planning value in this canton: ${key}`);
       const owner: Owner = def.perPerson ? (person as 'p1' | 'p2') : 'household';
       if (def.perPerson && !this.snapshot().people.includes(person as 'p1' | 'p2')) {
@@ -1630,10 +1632,11 @@ export class Workspace {
     return current;
   }
 
-  /** A source-tax tariff as written on a payslip ("A0", "b2n"), as its official code. */
+  /** A source-tax tariff as written on a payslip ("A0", "b2n"), as the canton's official code. */
   #tariff(code: string): string {
     try {
-      return normalizeTariff(this.engine.taxYear, code);
+      const law = sourceTaxLawOf(this);
+      return law ? normalizeCantonTariff(law, code) : normalizeTariff(this.engine.taxYear, code);
     } catch (err) {
       throw new WorkspaceError((err as Error).message);
     }

@@ -287,7 +287,7 @@ export interface CantonEntry {
     /** With `noTax`: why the canton's tax can't be computed for those years, in words. */
     noTaxText?: Text;
   };
-  /** TOU (taxation ordinaire ultérieure), Geneva's procedure for people taxed at source. */
+  /** Tax at source and its TOU by Geneva's own rules (rules-ge); the others' are in rules-ch. */
   tou: boolean;
 }
 

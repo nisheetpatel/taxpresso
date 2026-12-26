@@ -1043,13 +1043,8 @@ questions:
 
   # People taxed at source (Quellensteuer) file an ordinary return only when they must or ask for it
   # by 31 March of the next year (nachträgliche ordentliche Veranlagung, NOV):
-  # ag-na-source-tax-quellensteuerpflichtige-personen. Not covered by rules-ag.
+  # ag-na-source-tax-quellensteuerpflichtige-personen.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Aargau (Quellensteuer) and the ordinary assessment that follows it (nachträgliche ordentliche Veranlagung, NOV)'
-      fr: 'L’impôt à la source en Argovie (Quellensteuer) et la taxation ordinaire ultérieure qui suit (nachträgliche ordentliche Veranlagung, NOV)'
-      de: 'Die Quellensteuer im Kanton Aargau und die nachträgliche ordentliche Veranlagung (NOV)'
-      it: 'L’imposta alla fonte in Argovia (Quellensteuer) e la tassazione ordinaria ulteriore che la segue (nachträgliche ordentliche Veranlagung, NOV)'
     learnMore:
       url: 'https://www.ag.ch/de/themen/steuern-finanzen/steuern/qellensteuern-abwickeln/quellensteuerpflichtige-personen'
       label:
@@ -1062,6 +1057,11 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, lo indica il certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/ag.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # ag-2025-guide-wegleitung p. 26 (13.2, Beiträge Säule 3a: with the attestations).
   - use: pillar3a

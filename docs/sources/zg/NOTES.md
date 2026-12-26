@@ -182,7 +182,7 @@ Found while giving rules-zg its federal column and wiring Zug as a preview. Each
 - Form K for 2026: the blank 2025 forms are not online and the 2026 forms and guide are not out (Gaps); packages/filing-zg maps the 2025 form K from the guide's sample return (zg-2025-guide-wegleitung p. 17 to 19) for both years, 2026 flagged provisional. The forms that feed lines (BA, VZ, KDBK, GZ, WV, SV) are not laid out: the copy panel gives their totals on form K.
 - Communes: by name, the canton's 11; no BFS numbers. The plans assume the town of Zug when no commune is answered.
 - Asking for more time to file: online at www.zg.ch/tax with the Pers ID, or in writing to the Steuerverwaltung (zg-2025-guide-wegleitung p. 9 and 10); the final check cites those pages. The official software is eTax.zug, online only, with an AGOV login (zg-na-efiling-etax-zug).
-- The check of the official PDF and last year's declaration stay Geneva's (both say so); taxation at source (Quellensteuer, NOV) is not supported.
+- The check of the official PDF and last year's declaration stay Geneva's (both say so). Taxation at source (Quellensteuer, NOV): since 2026-12-26, see "Taxed at source" below.
 
 ## Re-check of 29 November 2026: what has been published since October
 
@@ -232,3 +232,5 @@ The rules common to all cantons are in ch/NOTES.md. Zug's own:
 - Pillar 3a, debt interest and other own deductions: only through the NOV; without it no further deduction is given (law § 87 Abs. 4, p. 53). The recalculation (Neuberechnung) has its own form, zg-na-source-tax-neuberechnung-antrag.
 - Afterwards: an ordinary return every year; the tax withheld is counted without interest (law § 86 Abs. 5, p. 53). The real federal, cantonal and communal rates apply, and the result can be lower or higher (form p. 1).
 - 2026 tariffs: zg-2026-source-tariff-ascii (monthly model, church tax Y and N).
+- In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/zg.ts). The 100,000 of the overview is taxable wealth, so what is left after the debts and the tax-free amounts of the law (zg-2026-law-steuergesetz § 43 and 44, p. 30). OPEN: which letter a couple gets when only one spouse belongs to a church that pays; in the ordinary assessment the church tax is shared by the family members' churches (§ 169 Abs. 2, p. 84). No tariff is derived then, a payslip gives it.
+- Checked 2026-12-26: every rate printed in zg-2026-source-tax-tarif-an (A without church tax) equals zg-2026-source-tariff-ascii. No printed table of B, C, H or of the tariffs with church tax is in the library.

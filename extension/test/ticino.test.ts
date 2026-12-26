@@ -450,7 +450,7 @@ describe('a Ticino return', () => {
     }
   });
 
-  it('plans 3a, a buy-in and the 3a catch-up on Ticino’s tax, and keeps TOU Geneva’s', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on Ticino’s tax, with no TOU for people not taxed at source', async () => {
     // No 3a attestation yet: what was paid this year is what the user says, so there is room.
     await ferrari('TI', false);
     await ws.setPlan('p1', 'plan.gross_salary', 82_000, 'chat');
@@ -474,7 +474,7 @@ describe('a Ticino return', () => {
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/Previdenza individuale vincolata \(3° pilastro A\)/);
-    expect(text).toMatch(/For Ticino, taxation at source \(imposta alla fonte\)/);
+    expect(text).not.toMatch(/TOU|taxation at source/);
     expect(text).toMatch(/The rules Ticino’s documents don’t spell out/);
   });
 

@@ -46,6 +46,10 @@ const urls = (path: string): Set<string> => {
 };
 const BASEL_URLS = urls('../../../docs/sources/bs/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf';
 
@@ -109,6 +113,7 @@ describe('Basel-Stadt questionnaire 2026', () => {
       'work_rate',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'pillar3a',
       'lpp_buyin',
       'commute',
@@ -125,7 +130,7 @@ describe('Basel-Stadt questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'reference_age',
       'cohabiting',
       'main_upkeep',
@@ -192,10 +197,9 @@ describe('Basel-Stadt questionnaire 2026', () => {
       const { url, label } = item.learnMore!;
       expect(label.it, item.id).toBeTruthy();
       // Basel-Stadt's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : BASEL_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : BASEL_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens; the guide is in German.
       const page = /15500-fw-np-ste-25-05-wegleitung-bf-1\.pdf#page=(\d+)$/.exec(url)?.[1];
       if (page) {
@@ -381,7 +385,6 @@ describe('Basel-Stadt questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbstständige Erwerbstätigkeit (Ziffern 150 bis 175)',
-      'Die Quellensteuer in Basel-Stadt und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/BalTax Online/);
     // A move from another canton is supported: Basel-Stadt taxes the whole year.

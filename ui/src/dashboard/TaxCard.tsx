@@ -5,8 +5,8 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { Estimate } from './Estimate';
 import type { Language } from './i18n';
-import { pck, tp } from './i18n-planning';
 import { isJourneyKey, tj } from './i18n-journey';
+import { isSourceTaxKey, tst } from './i18n-source-tax';
 import { th } from './i18n-held';
 import { pg } from './i18n-pages';
 import { day } from './i18n-planning';
@@ -65,15 +65,17 @@ export function atSourceLines(
   const withheld = pg(lang, a.estimate ? 'tax.withheldAbout' : 'tax.withheld', {
     amount: a.estimate ? roughFrancs(a.withheldCentimes) : francs(a.withheldCentimes),
   });
+  const law = state.planning?.law;
   if (a.how === 'final') {
+    const about = { year: state.taxYear, amount: francs(a.withheldCentimes) };
     return [
-      pg(lang, 'tax.withheldFinal', {
-        year: state.taxYear,
-        amount: francs(a.withheldCentimes),
-      }),
+      law ? tst(lang, 'tax.withheldFinal', law, about) : pg(lang, 'tax.withheldFinal', about),
     ];
   }
-  if (a.how === 'open') return [`${withheld} ${pg(lang, 'tax.withheldOpen')}`];
+  if (a.how === 'open') {
+    const open = law ? tst(lang, 'tax.withheldOpen', law) : pg(lang, 'tax.withheldOpen');
+    return [`${withheld} ${open}`];
+  }
   if (a.balanceCentimes === undefined) {
     return [pg(lang, 'tax.withheldSoFar', { amount: francs(a.withheldCentimes) })];
   }
@@ -84,7 +86,11 @@ export function atSourceLines(
       : b < 0
         ? pg(lang, exact ? 'tax.back' : 'tax.backAbout', { amount: money(-b) })
         : pg(lang, exact ? 'tax.owe' : 'tax.oweAbout', { amount: money(b) });
-  return [`${withheld} ${rest}`];
+  return [
+    `${withheld} ${rest}`,
+    ...(law && a.roughGross ? [tst(lang, 'tax.roughGross', law)] : []),
+    ...(law && a.churchLeftOut ? [tst(lang, 'tax.churchLeftOut', law)] : []),
+  ];
 }
 
 /** The how-sure bar: three steps and the word, never color alone. */
@@ -376,8 +382,12 @@ function vars(v: JourneyVars, lang: Language): Record<string, string | number> {
 export function factText(f: Fact, state: State, lang: Language): string {
   const own = inLang(f.text, lang);
   if (own) return own;
+  const law = state.planning?.law;
+  if (law) {
+    const key = f.id === 'tou_already' ? `fact.tou_already.${f.who ?? 'p1'}` : `fact.${f.id}`;
+    if (isSourceTaxKey(key)) return tst(lang, key, law, vars(f.vars, lang));
+  }
   if (f.id === 'tou_already') return tj(lang, `fact.tou_already.${f.who ?? 'p1'}`);
-  if (f.id === 'tou_geneva_only') return tp(lang, pck('touGenevaOnly', state.canton?.code));
   const key = `fact.${f.id}`;
   return isJourneyKey(key) ? tj(lang, key, vars(f.vars, lang)) : '';
 }
@@ -387,7 +397,9 @@ function whyOf(f: Fact, state: State, lang: Language): string[] {
   if (f.why) return [inLang(f.why, lang)];
   const tou = state.planning?.tou;
   if (f.id !== 'tou_compulsory' || !tou) return [];
-  return tou.reasons.filter((r) => r.status === 'yes').map((r) => touReasonText(tou, r.id, lang));
+  return tou.reasons
+    .filter((r) => r.status === 'yes')
+    .map((r) => touReasonText(tou, r.id, lang, state.planning?.law));
 }
 
 /** "What Taxpresso worked out": each fact one sentence, why and its sources behind "Why?". */

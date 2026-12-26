@@ -48,6 +48,10 @@ const urls = (path: string): Set<string> => {
 };
 const VAUD_URLS = urls('../../../docs/sources/vd/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf';
 
@@ -106,6 +110,7 @@ describe('Vaud questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'commute',
       'commute_transit_cost',
       'commute_transit_usable',
@@ -127,7 +132,7 @@ describe('Vaud questionnaire 2026', () => {
     ]);
     const shared = sharedQuestionnaire2026();
     const sharedIds = new Set(shared.questions.map((q) => q.id));
-    expect(ids.filter((id) => !sharedIds.has(id))).toEqual([
+    expect(ids.filter((id) => !sharedIds.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'own_household',
       'main_upkeep',
       'child_care',
@@ -196,10 +201,9 @@ describe('Vaud questionnaire 2026', () => {
       const { url, label } = item.learnMore!;
       expect(label.it, item.id).toBeTruthy();
       // Vaud's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : VAUD_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : VAUD_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       const page = url.startsWith(`${GUIDE}#page=`) ? url.slice(GUIDE.length + 6) : undefined;
       if (page) {
@@ -505,7 +509,6 @@ describe('Vaud questionnaire 2026', () => {
     expect(ledger.get('profile.commune')?.value).toBe('yverdon-les-bains');
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 180 bis 190)',
-      'Die Quellensteuer im Kanton Waadt (impôt à la source) und die nachträgliche ordentliche Veranlagung (taxation ordinaire ultérieure, TOU)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/VaudTax/);
     // A move from another canton, or within Vaud, is supported: Vaud taxes the whole year.

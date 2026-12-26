@@ -318,17 +318,13 @@ describe('a Zurich return', () => {
     expect((await state()).finalCheck.know.map((i) => i.id)).toEqual(out.know.map((i) => i.id));
   });
 
-  it('plans 3a and a buy-in on Zurich’s tax, and keeps TOU Geneva’s', async () => {
+  it('plans 3a and a buy-in on Zurich’s tax, with no NOV for people not taxed at source', async () => {
     await muster();
     await ws.setPlan('p1', 'plan.gross_salary', 95_000, 'chat');
     await ws.setPlan('p2', 'plan.gross_salary', 42_000, 'chat');
     await ws.setPlan('p1', 'plan.pillar3a_paid', 7_258, 'chat');
     await ws.setPlan('p2', 'plan.lpp_buyin_amount', 10_000, 'chat');
     await ws.setPlan('p2', 'plan.lpp_buyin_capacity', 40_000, 'chat');
-    // Tax withheld at source is a Geneva planning value: refused plainly, not a crash.
-    await expect(ws.setPlan('p1', 'plan.source_tax_withheld', 1_000, 'dashboard')).rejects.toThrow(
-      'Not a planning value in this canton',
-    );
     const res = await call('list_optimizations');
     const out = res.structuredContent as {
       pillar3a: { saving?: { totalCentimes: number }; assumptions: string[]; sources: string[] };
@@ -345,15 +341,14 @@ describe('a Zurich return', () => {
     const text = texts(res);
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkauf in die Pensionskasse/);
-    expect(text).toMatch(/For Zurich, taxation at source \(Quellensteuer\)/);
-    expect(text).not.toMatch(/TOU|Geneva/);
+    expect(text).not.toMatch(/TOU|NOV|at source|Geneva/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only/);
+    expect(texts(decided)).toMatch(/No one in this household is taxed at source/);
   });
 
   it('gives the values to type in the Zurich form’s order, in the chat and the dashboard', async () => {

@@ -51,8 +51,8 @@ export interface PersonInput {
   workCommune?: CommuneSlug | 'outside';
   /**
    * Benefits replacing pay for the year that are not in the salary (unemployment, sickness,
-   * accident, maternity, paid by the insurance itself): rubric 11.50. Only the TOU comparison sets
-   * it (./tou.ts), from the benefits attestations.
+   * accident, maternity, paid by the insurance itself): Geneva's rubric 11.50, another canton's
+   * replacement income. Only the TOU comparison sets it (./tou.ts), from the benefits attestations.
    */
   replacementCentimes?: number;
 }
@@ -389,14 +389,16 @@ export function ordinaryTaxEstimator(h: HouseholdInput): Estimator | undefined {
   };
 }
 
-/** No income of the person's is known: nothing earned, no benefits replacing pay (Geneva's). */
+/** No income of the person's is known: nothing earned, no benefits replacing pay. */
 const withoutIncome = (p: PersonInput) => earnedOf(p) === undefined && !p.replacementCentimes;
+
+const withoutCantonIncome = (p: PersonInput) => netOf(p) === undefined && !p.replacementCentimes;
 
 /** An income the plans can run on is known for someone in the household. */
 function incomeKnown(h: HouseholdInput): boolean {
-  // Another canton's engine reads the salaries only (cantonInput).
+  // Another canton's engine reads the salaries and the benefits (cantonInput), not a business.
   return h.other
-    ? h.people.some((p) => netOf(p) !== undefined)
+    ? h.people.some((p) => !withoutCantonIncome(p))
     : h.people.some((p) => !withoutIncome(p));
 }
 
@@ -466,6 +468,9 @@ function cantonInput(
         ...(net !== undefined
           ? { employments: [{ gross: { value: net, status: 'estimate' as const } }] }
           : {}),
+        ...(p.replacementCentimes
+          ? { replacementIncome: { value: p.replacementCentimes, status: 'estimate' as const } }
+          : {}),
       };
     }),
     children: Array.from({ length: kids }, () => ({
@@ -530,7 +535,7 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
   if (!Object.keys(c.known?.household ?? {}).length) assumptions.push('flat_deductions_only');
   if (h.people.some((p) => p.netCentimes === undefined && p.grossCentimes !== undefined))
     assumptions.push('net_from_gross');
-  if (nets.some((n) => n === undefined)) assumptions.push('no_income_for_some');
+  if (h.people.some(withoutCantonIncome)) assumptions.push('no_income_for_some');
   if (c.commune === undefined) assumptions.push(plan.assumptions.communeDefault);
   if (h.householdAssumed) assumptions.push('household_assumed');
   return {
@@ -538,4 +543,21 @@ function cantonEstimator(h: HouseholdInput, c: CantonPlanInput): Estimator | und
     sources: plan.sources(h.taxYear ?? 2026),
     taxWith: (deductions) => run(cantonWith(base, deductions, plan.catchUp.field)) ?? first,
   };
+}
+
+/**
+ * The canton's engine finds no church tax for the household: its tax is the one it gives without
+ * the church answer. That is so where no church tax is computed at all (Basel-Stadt), where the
+ * documents don't settle the church's rate or a couple's share, and while the answer is missing.
+ */
+export function withoutChurchTax(h: HouseholdInput): boolean {
+  const known = h.other?.known;
+  if (!h.other || !known?.cantonal) return true;
+  const asked = ordinaryTaxEstimator(h)?.taxWith([]);
+  const cantonal: Record<string, unknown> = { ...known.cantonal, church: undefined };
+  const without = ordinaryTaxEstimator({
+    ...h,
+    other: { ...h.other, known: { ...known, cantonal } },
+  })?.taxWith([]);
+  return asked?.totalCentimes === without?.totalCentimes;
 }
