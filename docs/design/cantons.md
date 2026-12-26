@@ -255,7 +255,7 @@ Lump sums from a pension fund, vested benefits or pillar 3a (prestations en capi
 - A canton adds a `part-year.ts` with its `PartYearLaw` (its name, its term for the income for the rate, the articles and pages, what its documents leave open) and a function that cuts its yearly amounts to the days (`forPeriod`). Its `assess.ts` takes `run`: the income tax at the year's rate (`yearRateLine`, with the canton's rounding), the wealth tax for the days (`forDaysTax`). Its `ifd.ts` takes the federal amounts and tax of the period (`ifdParamsOf`, `ifdTaxOf`).
 - `CantonRules.partYear` is the one switch. With it the extension reads the day (`periodFromFacts`), asks for it in the plans, shows the savings at the real rate, and says it in "About you" and in the final check. Without it, no tax and no saving (`extension/src/moved.ts`).
 - The questions `arrival_date` and `departure_date` are in `data/ch/2026/questions.yaml`; a canton takes them with `use:` and gives its guide's page.
-- Done: Geneva (its own engine, `packages/rules-ge/src/engine/part-year.ts`), Zurich, Vaud, Bern, Aargau, St. Gallen, Lucerne, Ticino, Basel-Landschaft.
+- Done: Geneva (its own engine, `packages/rules-ge/src/engine/part-year.ts`), Zurich, Vaud, Bern, Aargau, St. Gallen, Lucerne, Ticino, Basel-Landschaft, Fribourg.
 - Not yet: the copy panel doesn't give the income for the rate outside Geneva (the tax offices work it out themselves, from the period's figures and its dates).
 
 ## 3. Choosing the canton
