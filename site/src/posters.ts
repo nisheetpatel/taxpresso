@@ -313,3 +313,31 @@ export const RINGS = svg(
   '0 0 620 400',
   `${RING(230, 196, 150, '#5a3422', 25)}${RING(400, 204, 150, '#2a170e', 170)}`,
 );
+
+// ---- The communes page (communes.ts) -------------------------------------------------------------
+
+/** Two signs on the same road, a few metres apart, that don't ask the same. */
+const sign = (x: number, y: number, k: number, color: string, size: number) =>
+  `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-86" y="40" width="16" height="300" fill="#2a170e"/><rect x="70" y="40" width="16" height="300" fill="#2a170e"/><rect x="-130" y="-70" width="260" height="170" rx="20" fill="#2a170e"/><rect x="-118" y="-58" width="236" height="146" rx="12" fill="${color}"/><text class="g-percent" x="0" y="${15 + size * 0.36}" font-size="${size}" text-anchor="middle">%</text></g>`;
+export const SIGNS = svg(
+  'p-art g-signs',
+  '0 0 640 470',
+  `<path d="M250 470L352 120h40l198 350z" fill="#2a170e" opacity=".16"/><path d="M400 470l-18-120h12l34 120zM380 310l-8-70h8l14 70zM371 212l-5-46h5l9 46z" fill="#fbf6ee"/>${sign(478, 128, 0.62, '#f8c640', 74)}${sign(168, 172, 1, '#ef5a3e', 168)}`,
+);
+
+/** Moving day: the cup comes last, on top. */
+export const BOX = svg(
+  'p-art g-box',
+  '0 0 560 470',
+  `<ellipse class="p-shade" cx="290" cy="446" rx="240" ry="20"/><g transform="translate(212 40)"><path d="M116 34h26q38 0 38 38t-38 38h-32" fill="none" stroke="#fbf6ee" stroke-width="20"/><path d="M-18 0h148l-14 150H-4z" fill="#fbf6ee"/><ellipse cx="56" cy="4" rx="70" ry="15" fill="#5a3422"/></g>
+<path d="M60 176h440v262H60z" fill="#d7a86e"/><path d="M60 176l-46 62h200l46-62zM500 176l46 62H346l-46-62z" fill="#b98549"/><path d="M244 176h72v262h-72z" fill="#eadccb"/><g transform="translate(110 330)"><circle r="34" cx="34" cy="34" fill="none" stroke="#2a170e" stroke-width="10"/><path d="M34 14v22h18" fill="none" stroke="#2a170e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+);
+
+/** The house you like, with the coffee on. */
+export const HOME = svg(
+  'p-art g-home',
+  '0 0 600 480',
+  `<ellipse class="p-shade" cx="300" cy="462" rx="260" ry="18"/><path class="g-steam" d="M424 96q-34-24-10-48 18-16 30 6 12-22 30-6 24 24-10 48l-20 16z" fill="#ef5a3e"/><rect x="416" y="120" width="56" height="110" fill="#2a170e"/>
+<path d="M110 236h380v226H110z" fill="#fbf6ee"/><path d="M300 70L50 250q-10 26 22 26h456q32 0 22-26z" fill="#5a3422"/><rect x="250" y="322" width="100" height="140" rx="10" fill="#1f5a46"/><circle cx="330" cy="396" r="8" fill="#f8c640"/>
+<g fill="#f8c640"><rect x="146" y="318" width="72" height="72" rx="8"/><rect x="382" y="318" width="72" height="72" rx="8"/></g><g stroke="#2a170e" stroke-width="7"><path d="M182 318v72M146 354h72M418 318v72M382 354h72"/></g>`,
+);

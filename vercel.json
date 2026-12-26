@@ -184,6 +184,71 @@
       "permanent": false
     },
     {
+      "source": "/communes{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/communes/",
+      "permanent": false
+    },
+    {
+      "source": "/communes{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/communes/",
+      "permanent": false
+    },
+    {
+      "source": "/communes{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/communes/",
+      "permanent": false
+    },
+    {
+      "source": "/communes{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/communes/",
+      "permanent": false
+    },
+    {
+      "source": "/communes{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/communes/",
+      "permanent": false
+    },
+    {
+      "source": "/communes{/}?",
+      "destination": "/en/communes/",
+      "permanent": false
+    },
+    {
       "source": "/demo{/}?",
       "has": [
         {

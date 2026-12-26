@@ -8,6 +8,8 @@ import {
   pillar3aPlan,
 } from '../../packages/optimizer/src/index.js';
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
+import { communeOfAnswer as zurichPlace } from '../../packages/rules-zh/src/index.js';
+import { partOfAnswer, partOptions } from '../../packages/rules-vd/src/index.js';
 import { CANTONS, type CantonEntry } from '../../extension/src/cantons.js';
 import { pillar3aRight } from '../../extension/src/pillar3a-right.js';
 
@@ -36,7 +38,21 @@ export interface Answer {
 
 export const CODES = Object.keys(CANTONS) as SupportedCanton[];
 
-export const communes = (canton: SupportedCanton) => CANTONS[canton].communes(CALC_YEAR);
+/** The canton's communes; one whose parts have rates of their own (Uster, Le Chenit) once per part. */
+export function communes(canton: SupportedCanton): readonly { slug: string; name: string }[] {
+  const all = CANTONS[canton].communes(CALC_YEAR);
+  // Zurich's list has its parts already; Vaud's (fractions de commune) are a question of their own.
+  if (canton !== 'VD') return all;
+  const parts = partOptions(CALC_YEAR);
+  return all.flatMap((c) => {
+    const own = parts.filter((p) => p.commune === c.slug);
+    if (!own.length) return [c];
+    return own.map((p) => ({
+      slug: p.value,
+      name: p.part === c.name ? c.name : `${c.name}, ${p.part}`,
+    }));
+  });
+}
 
 /** The commune shown first: the canton's main town, as the app assumes it without an answer. */
 export function mainCommune(canton: SupportedCanton): string {
@@ -55,7 +71,7 @@ const PEOPLE = ['p1', 'p2'] as const;
  * full time all year, young children at home with both parents or with the only one, nobody retired,
  * and no rent, church or other deduction counted.
  */
-function ownAnswers(canton: SupportedCanton, ask: Ask): object | undefined {
+function ownAnswers(canton: SupportedCanton, ask: Ask, slug: string): object | undefined {
   const each = <T>(v: T) => Array.from({ length: ask.children }, () => v);
   const both = <T>(v: T) => Object.fromEntries(ask.salaries.map((_, i) => [PEOPLE[i]!, v]));
   const alone = ask.salaries.length === 1;
@@ -63,12 +79,19 @@ function ownAnswers(canton: SupportedCanton, ask: Ask): object | undefined {
   switch (canton) {
     case 'BE':
       return { ownHousehold: !ask.shares };
-    case 'VD':
+    case 'ZH': {
+      const variant = zurichPlace(CALC_YEAR, slug)?.variant;
+      return variant ? { communeVariant: variant } : undefined;
+    }
+    case 'VD': {
+      const part = partOfAnswer(CALC_YEAR, slug, slug.split(':')[0]!);
       return {
+        ...(part ? { communePart: part } : {}),
         ownHousehold: true,
         rent: { value: 0, status: 'estimate' },
         ...(parent ? { mainUpkeep: true } : {}),
       };
+    }
     case 'BS':
       return {
         workRate: both(100),
@@ -105,7 +128,7 @@ function ownAnswers(canton: SupportedCanton, ask: Ask): object | undefined {
 export function household(ask: Ask): HouseholdInput {
   const entry: CantonEntry = CANTONS[ask.canton];
   const slug = ask.commune ?? mainCommune(ask.canton);
-  const own = ownAnswers(ask.canton, ask);
+  const own = ownAnswers(ask.canton, ask, slug);
   return {
     canton: ask.canton,
     taxYear: CALC_YEAR,
@@ -115,7 +138,7 @@ export function household(ask: Ask): HouseholdInput {
       ? {
           other: {
             plan: entry.plan,
-            commune: entry.communeOf?.(slug, CALC_YEAR) ?? entry.plan.defaultCommune,
+            commune: entry.communeOf?.(slug.split(':')[0], CALC_YEAR) ?? entry.plan.defaultCommune,
             ...(own ? { known: { cantonal: own } } : {}),
           },
         }
@@ -216,3 +239,9 @@ export function pairEverywhere(ask: Couple): PairRow[] {
     return p ? [{ canton, ...p }] : [];
   }).sort((a, b) => a.more - b.more);
 }
+
+// ---- The communes page (/en/communes/): one salary in every commune ------------------------------
+
+/** The year's income tax of one employee, single and without children, in whole francs. */
+export const taxIn = (canton: SupportedCanton, commune: string, salary: number) =>
+  taxOf(household({ canton, commune, salaries: [salary], children: 0 }));

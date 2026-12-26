@@ -38,6 +38,7 @@ import {
 import { POSTERS_COPY } from './posters-copy.ts';
 import { TESTIMONIALS } from './testimonials.ts';
 import { DEMO, demoPath } from './demo.ts';
+import { PLACES_COPY, communesPath } from './communes.ts';
 import { MARRIED, marriedPath } from './married.ts';
 import { THREE_A, threeAPath } from './three-a.ts';
 import {
@@ -154,7 +155,7 @@ interface Meta {
   refresh?: string;
   /** The page shows the tutorial, which needs its player. */
   film?: boolean;
-  /** The page's own script, besides the visit counter: /3a.js, /married.js or /demo.js. */
+  /** The page's own script, besides the visit counter: /3a.js, /married.js, /communes.js or /demo.js. */
   script?: string;
   /** The page shows one of the site's own pages in a frame (demo.ts). */
   frame?: boolean;
@@ -264,7 +265,7 @@ export function footer(lang: Lang) {
 <div class="foot-in">
 <div class="foot-top">
 <a class="foot-mark" href="${here.path}">${wordmark()}</a>
-<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${demoPath(here.path)}">${esc(DEMO[lang].nav)}</a><a href="${threeAPath(here.path)}">${esc(THREE_A[lang].nav)}</a><a href="${marriedPath(here.path)}">${esc(MARRIED[lang].nav)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
+<div class="foot-links"><a href="${startPath(here.path)}">${esc(t.nav.start)}</a><a href="${guidesPath(here.path)}">${esc(t.nav.guides)}</a><a href="${demoPath(here.path)}">${esc(DEMO[lang].nav)}</a><a href="${threeAPath(here.path)}">${esc(THREE_A[lang].nav)}</a><a href="${marriedPath(here.path)}">${esc(MARRIED[lang].nav)}</a><a href="${communesPath(here.path)}">${esc(PLACES_COPY[lang].nav)}</a><a href="${cantonsPath(here.path)}">${esc(cantonPages[lang].index.link)}</a><a ${out(SOURCE_URL)}>${esc(t.footer.source)}</a><a href="${privacyPath(here.path)}">${esc(privacy[lang].link)}</a><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
 </div>
 <p class="badge">${SWISS}Swiss made</p>
 <p>${esc(t.footer.independent)}</p>
@@ -418,7 +419,7 @@ ${UNPLUGGED}
 <li>${cantonCup(true)}${esc(p.legend[0])}</li>
 <li>${cantonCup(false)}${esc(p.legend[1])}</li>
 </ul>
-<p class="p-try"><a class="p-more" href="${threeAPath(here.path)}">${esc(THREE_A[lang].title)}</a><a class="p-more" href="${marriedPath(here.path)}">${esc(MARRIED[lang].title)}</a></p>
+<p class="p-try"><a class="p-more" href="${threeAPath(here.path)}">${esc(THREE_A[lang].title)}</a><a class="p-more" href="${marriedPath(here.path)}">${esc(MARRIED[lang].title)}</a><a class="p-more" href="${communesPath(here.path)}">${esc(PLACES_COPY[lang].title)}</a></p>
 </div>
 <ul class="p-map">
 ${map}
