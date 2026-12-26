@@ -168,7 +168,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         'How do you work it out?',
-        `The tax withheld comes from the canton’s official 2026 table, for the same pay every month. The tax with a return comes from the app’s engine: 12${NB}% off for social insurance and pension fund, average health premiums and the standard deductions, in the canton’s main town unless you choose another commune. It’s an estimate.`,
+        `The tax withheld comes from the canton’s official 2026 table, for the same pay every month. The tax with a return comes from the app’s engine: 12${NB}% off for social insurance and pension fund, average health premiums and the standard deductions, in the canton’s main town unless you choose another commune. Your own pension fund contributions can shift it by a few hundred francs, so anything under CHF 500 is a toss-up.`,
       ],
     ],
     ctaTitle: 'Do the sum before you ask.',
@@ -251,7 +251,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         `Comment calculez-vous${NB}?`,
-        `L’impôt retenu vient du barème officiel 2026 du canton, pour le même salaire chaque mois. L’impôt avec une déclaration vient du moteur de l’application : 12${NB}% en moins pour les assurances sociales et la caisse de pension, des primes maladie moyennes et les déductions forfaitaires, dans le chef-lieu sauf si vous choisissez une autre commune. C’est une estimation.`,
+        `L’impôt retenu vient du barème officiel 2026 du canton, pour le même salaire chaque mois. L’impôt avec une déclaration vient du moteur de l’application : 12${NB}% en moins pour les assurances sociales et la caisse de pension, des primes maladie moyennes et les déductions forfaitaires, dans le chef-lieu sauf si vous choisissez une autre commune. Vos propres cotisations de 2e pilier peuvent le décaler de quelques centaines de francs : en dessous de CHF 500, c’est kif-kif.`,
       ],
     ],
     ctaTitle: 'Calculez avant de demander.',
@@ -338,7 +338,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         'Wie rechnet ihr?',
-        `Die abgezogene Steuer kommt aus dem offiziellen Tarif 2026 des Kantons, bei gleichem Lohn jeden Monat. Die Steuer mit Steuererklärung kommt aus dem Rechner der App: 12${NB}% weniger für Sozialversicherungen und Pensionskasse, durchschnittliche Krankenkassenprämien und die Pauschalabzüge, im Hauptort, ausser du wählst eine andere Gemeinde. Es ist eine Schätzung.`,
+        `Die abgezogene Steuer kommt aus dem offiziellen Tarif 2026 des Kantons, bei gleichem Lohn jeden Monat. Die Steuer mit Steuererklärung kommt aus dem Rechner der App: 12${NB}% weniger für Sozialversicherungen und Pensionskasse, durchschnittliche Krankenkassenprämien und die Pauschalabzüge, im Hauptort, ausser du wählst eine andere Gemeinde. Deine eigenen Pensionskassenbeiträge können das um ein paar hundert Franken verschieben, darum gilt alles unter CHF 500 als fast gleich.`,
       ],
     ],
     ctaTitle: 'Erst rechnen, dann verlangen.',
@@ -425,7 +425,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         'Come lo calcolate?',
-        `L’imposta trattenuta viene dalla tabella ufficiale 2026 del cantone, con lo stesso stipendio ogni mese. L’imposta con la dichiarazione viene dal motore dell’app: 12${NB}% in meno per assicurazioni sociali e cassa pensioni, premi medi della cassa malati e le deduzioni forfettarie, nel capoluogo salvo che tu scelga un altro comune. È una stima.`,
+        `L’imposta trattenuta viene dalla tabella ufficiale 2026 del cantone, con lo stesso stipendio ogni mese. L’imposta con la dichiarazione viene dal motore dell’app: 12${NB}% in meno per assicurazioni sociali e cassa pensioni, premi medi della cassa malati e le deduzioni forfettarie, nel capoluogo salvo che tu scelga un altro comune. I tuoi contributi alla cassa pensioni possono spostarlo di qualche centinaio di franchi: sotto CHF 500 è quasi pari.`,
       ],
     ],
     ctaTitle: 'Prima il conto, poi la richiesta.',
@@ -511,7 +511,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         '¿Cómo lo calculáis?',
-        `El impuesto retenido sale de la tabla oficial de 2026 del cantón, con el mismo sueldo cada mes. El impuesto con declaración sale del motor de la aplicación: un 12${NB}% menos para los seguros sociales y la caja de pensiones, unas primas medias del seguro médico y las deducciones fijas, en la capital del cantón salvo que elijas otro municipio. Es una estimación.`,
+        `El impuesto retenido sale de la tabla oficial de 2026 del cantón, con el mismo sueldo cada mes. El impuesto con declaración sale del motor de la aplicación: un 12${NB}% menos para los seguros sociales y la caja de pensiones, unas primas medias del seguro médico y las deducciones fijas, en la capital del cantón salvo que elijas otro municipio. Tus propias cotizaciones a la caja de pensiones pueden moverlo unos cientos de francos: por debajo de CHF 500 es casi igual.`,
       ],
     ],
     ctaTitle: 'Primero la cuenta, luego la solicitud.',
@@ -596,7 +596,7 @@ export const ASK: Record<Lang, AskCopy> = {
       ],
       [
         'Como calculam?',
-        `O imposto retido vem da tabela oficial de 2026 do cantão, com o mesmo salário todos os meses. O imposto com declaração vem do motor da aplicação: menos 12${NB}% para os seguros sociais e a caixa de pensões, prémios médios do seguro de saúde e as deduções fixas, na capital do cantão a não ser que escolhas outro município. É uma estimativa.`,
+        `O imposto retido vem da tabela oficial de 2026 do cantão, com o mesmo salário todos os meses. O imposto com declaração vem do motor da aplicação: menos 12${NB}% para os seguros sociais e a caixa de pensões, prémios médios do seguro de saúde e as deduções fixas, na capital do cantão a não ser que escolhas outro município. As tuas próprias contribuições para a caixa de pensões podem mudá-lo em algumas centenas de francos: abaixo de CHF 500 é quase igual.`,
       ],
     ],
     ctaTitle: 'Primeiro a conta, depois o pedido.',

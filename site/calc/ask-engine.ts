@@ -17,8 +17,12 @@ import { CALC_YEAR, CODES, household } from './engine.js';
 
 /** From this gross pay a year a return is compulsory, for either of a couple (ch-na-ordonnance-impot-source p. 5, art. 9). */
 export const MUST = 120_000;
-/** Closer than this, in francs a year, a rough salary doesn't settle it. */
-export const CLOSE = 300;
+/**
+ * Closer than this, in francs a year, a rough salary doesn't settle it: pension fund contributions
+ * differ with age by a few percent of the pay, which moves the tax of a return by hundreds of francs,
+ * and a request can't be withdrawn.
+ */
+export const CLOSE = 500;
 
 /** The cantons whose tables Taxpresso has: Geneva's are its own. */
 export const ASKING = CODES.filter((c) => c === 'GE' || hasCantonTables(c));
