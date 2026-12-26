@@ -61,3 +61,6 @@ Fetch note: named PDF URLs (with filename and ?download=1) returned binary to We
 - Lump sums: taxed apart, a full year's tax, none of the personal deductions of art. 34 (LI art. 37).
 - Conditions are those at the end of the tax period (LI art. 34 al. 2, 35); the commune's quotité is fixed yearly with its budget (art. 106).
 - Yearly tax falls due at the end of February of the following year (LI art. 178 al. 1).
+- `ju-2026-tariff` p. 2 misprints one row: a single person's tax at CHF 170,000 reads 22'278.65; the rows before and after it plus the table's own steps (15.8403) give 22'278.85, as the decree's rates do. All 158 other rows equal the decree's rates times 2.85, to the nearest 5 centimes.
+- Rounding: taxable income down to CHF 100, taxable wealth down to CHF 1,000 (LI art. 150).
+- Seven merged communes keep several Catholic rates, by former commune (`ju-2026-communal-rates`). The federal calculator takes the first row's. Moutier, in the canton since 1 January 2026, is in both lists.
