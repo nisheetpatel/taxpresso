@@ -9,11 +9,12 @@
 // interface (CantonPlan, given by the extension's registry): 3a, the 3a catch-up and a buy-in on the
 // shared household input, its income tax as the canton's result view says (packages/rules-ch,
 // view.ts: Zurich's cantonal, communal and church tax on income plus the federal tax).
-import type {
-  CantonCode,
-  HouseholdInput as SharedHousehold,
-  TaxResult as SharedResult,
-  Text,
+import {
+  type CantonCode,
+  type HouseholdInput as SharedHousehold,
+  NET_SHARE_OF_GROSS_BP,
+  type TaxResult as SharedResult,
+  type Text,
 } from '@taxpresso/rules-ch';
 import {
   computeReturn,
@@ -23,12 +24,7 @@ import {
   type TaxResult,
 } from '@taxpresso/rules-ge';
 
-/**
- * Share of gross salary assumed to remain after social insurance and pension fund contributions,
- * when only the gross is known. A product assumption the user sees and can replace with their net
- * salary; not a tax constant.
- */
-export const NET_SHARE_OF_GROSS_BP = 8800;
+export { NET_SHARE_OF_GROSS_BP };
 
 export interface PersonInput {
   person: 'p1' | 'p2';

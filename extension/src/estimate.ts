@@ -16,6 +16,7 @@ import {
   type ViewLine,
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
+import { INCOME_KEYS } from './income-known.js';
 import { contentLang, say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
 import { partYearGuide } from './part-year.js';
@@ -126,6 +127,8 @@ function current(ws: Workspace) {
 export function hasFigures(ws: Workspace): boolean {
   const r = ws.estimate().result;
   if (!r) return false;
+  // Not while what they live on is unknown: their home or their bank isn't their tax.
+  if (ws.incomeKnown().none) return (r.capital?.amount.amount ?? 0) > 0;
   return (
     (r.icc?.grossIncome.amount ?? 0) > 0 ||
     (r.ifd?.grossIncome.amount ?? 0) > 0 ||
@@ -134,20 +137,6 @@ export function hasFigures(ws: Workspace): boolean {
     (r.capital?.amount.amount ?? 0) > 0
   );
 }
-
-/** The income someone gave: rough yearly figures, or a document's own (salary, benefits, pension). */
-const INCOME_KEYS: ReadonlySet<string> = new Set([
-  'plan.gross_salary',
-  'plan.net_salary',
-  'plan.pension_income',
-  'plan.replacement_income',
-  'plan.business_profit',
-  'salary.gross',
-  'salary.net',
-  'pension.amount',
-  'replacement.amount',
-  'business.turnover',
-]);
 
 /**
  * Why no tax is shown although the household gave its income: what the canton's engine can't work
@@ -222,6 +211,14 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   say.push(
     `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} Say so once, with those rules.` : ''}`,
   );
+  if (ws.incomeKnown().none && !hasFigures(ws)) {
+    const next = ws.yearOver()
+      ? 'Ask for the document that says it (the salary certificate, the pension or benefits attestation).'
+      : 'Ask roughly what they earn this year and save it with set_fact (plan.gross_salary, an estimate); a document says it better once it is in.';
+    say.push(
+      `Not their tax yet: no figure of what they earn is in. Don't give these amounts. ${next}`,
+    );
+  }
   if (icc) {
     // A church tax left out (floor) is said below, never "nobody is a member".
     const lines = view.cantonal(icc);

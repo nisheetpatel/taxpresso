@@ -268,6 +268,7 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
     result?.ifd?.items.find((i) => i.facts?.includes(f.id))?.code;
   const rough: Readonly<Record<string, (f: Fact) => { final: Text; code?: string }>> = {
     'plan.gross_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
+    'plan.net_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
     'plan.pension_income': (f) => ({ final: texts.pension, code: itemCode(f) }),
     'plan.replacement_income': (f) => ({ final: texts.benefits, code: itemCode(f) }),
   };

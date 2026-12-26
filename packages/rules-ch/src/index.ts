@@ -52,6 +52,7 @@ export {
   cantonInputFromFacts,
   factsOfYear,
   householdFromFacts,
+  NET_SHARE_OF_GROSS_BP,
   periodFromFacts,
   type CantonAnswers,
   type CantonLedgerInput,

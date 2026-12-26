@@ -59,6 +59,7 @@ import {
 } from './cantons.js';
 import { displayPath, type Config } from './config.js';
 import { atDeparture, movedKind } from './moved.js';
+import { incomeKnown, type IncomeKnown, withIncomeLeftOut } from './income-known.js';
 import { hasOfficialStatus, statusRefused } from './official-status.js';
 import { pillar3aRight } from './pillar3a-right.js';
 import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
@@ -474,6 +475,12 @@ export class Workspace {
       .filter((f) => f.source.docId === undefined || active.has(f.source.docId));
   }
 
+  /** Whose income is still unknown, although they said what they live on (./income-known.ts). */
+  incomeKnown(): IncomeKnown {
+    const { people, answers } = this.snapshot();
+    return incomeKnown(people, answers, this.countedFacts(), this.canton().canton?.code === 'GE');
+  }
+
   /** "Check this" items (SPEC.md section 5.8): derived on every read, never stored. */
   checks(): ConsistencyCheck[] {
     return consistencyChecks({
@@ -553,7 +560,13 @@ export class Workspace {
         canton: canton.code,
         entry: canton,
         ...e,
-        ...(refused && e.result ? { result: statusRefused(e.result) } : {}),
+        ...(e.result
+          ? {
+              result: refused
+                ? statusRefused(e.result)
+                : withIncomeLeftOut(e.result, this.incomeKnown()),
+            }
+          : {}),
       };
     }
     // A canton Taxpresso covers, but not for this year: nothing is computed (fail closed).

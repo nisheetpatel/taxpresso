@@ -227,6 +227,18 @@ describe('final check', () => {
     expect((await card()).fix.filter((i) => i.kind === 'estimate')).toHaveLength(1);
   });
 
+  it('lists a rough net salary the same way, when only the net is known', async () => {
+    await ws.answer('canton', 'GE', 'chat');
+    await ws.answer('civil_status', 'single', 'chat');
+    await ws.answer('children', 0, 'chat');
+    await ws.answer('commune', 'Meyrin', 'chat');
+    await ws.setPlan('p1', 'plan.net_salary', 75_000, 'chat');
+    const salary = (await card()).fix.find((i) => i.kind === 'estimate')!;
+    expect(salary).toMatchObject({ status: 'estimate', code: '11.10' });
+    expect(salary.detail).toBe('CHF 75’000.00: an estimate, not final yet.');
+    expect(salary.todo).toMatch(/^Your salary certificate \(certificat de salaire\)/);
+  });
+
   it('lists a rough pension as an estimate until the pension certificate comes', async () => {
     await ws.answer('canton', 'GE', 'chat');
     await ws.answer('civil_status', 'single', 'chat');

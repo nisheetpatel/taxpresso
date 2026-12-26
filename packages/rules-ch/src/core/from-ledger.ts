@@ -150,6 +150,13 @@ export function factsOfYear(
   });
 }
 
+/**
+ * Share of a gross salary assumed to remain after social insurance and pension fund contributions,
+ * when only the gross is known. A product assumption the user sees and can replace with their net
+ * salary; not a tax constant.
+ */
+export const NET_SHARE_OF_GROSS_BP = 8800;
+
 export function householdFromFacts(
   taxYear: number,
   facts: readonly Fact[],
@@ -281,22 +288,37 @@ export function householdFromFacts(
       if (tick('salary.free_transport', doc)) e.freeTransport = true;
       return e;
     });
-    // Before the salary certificate is in: the user's rough figure, as an estimate.
+    // Before the salary certificate is in: the user's rough figure, as an estimate. A salary is taxed
+    // after its social insurance and pension fund contributions: a net figure is taken as it is, a
+    // gross one at the share the savings plans assume, so the first tax is the one the plans start
+    // from.
     if (!employments.length) {
       const gross = rough('plan.gross_salary', id);
-      if (gross) {
-        employments.push({ gross });
-        // With alimony received and not counted, the tax can come out either way.
+      const net = rough('plan.net_salary', id);
+      if (net) {
+        const off = gross ? gross.value - net.value : 0;
+        employments.push(
+          gross && off >= 0
+            ? { gross, socialContributions: { ...net, value: off } }
+            : { gross: net },
+        );
         note(
-          receivesAlimony
-            ? t(
-                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions.',
-                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier.`,
-              )
-            : t(
-                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
-                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
-              ),
+          t(
+            'No salary certificate yet: your rough net salary is used as an estimate.',
+            `Pas encore de certificat de salaire${NB}: votre salaire net approximatif est utilisé comme estimation.`,
+          ),
+        );
+      } else if (gross) {
+        const left = Math.round((gross.value * NET_SHARE_OF_GROSS_BP) / 10_000);
+        employments.push({
+          gross,
+          socialContributions: { ...gross, value: gross.value - left },
+        });
+        note(
+          t(
+            'No salary certificate yet: Taxpresso counts about 88 % of your rough gross salary, what it assumes is left after social insurance and your pension fund. The certificate gives the real figure.',
+            `Pas encore de certificat de salaire${NB}: Taxpresso compte environ 88${NB}% de votre salaire brut approximatif, ce qui reste selon lui après les assurances sociales et la caisse de pension. Le certificat donne le vrai montant.`,
+          ),
         );
       }
     }
