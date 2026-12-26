@@ -122,6 +122,7 @@ type QuestionOut = z.infer<typeof QuestionOut>;
 /** "last year's declaration (2025), page 1": where a suggestion was read. */
 function suggestionSource(ws: Workspace, slot: Slot): string {
   const source = slot.suggestion?.source;
+  if (source?.taxYear) return `the user's answer for ${source.taxYear}`;
   const doc = ws.documents.find((d) => d.id === source?.docId);
   const what =
     doc?.kind === 'prior_declaration'

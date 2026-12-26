@@ -27,7 +27,9 @@ export const messages = {
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your St. Gallen return, compare what you typed in E-Tax SG with the values to type above. You transmit your declaration yourself.',
     notAvailableFr:
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your Fribourg return, compare what you typed in FriTax with the values to type above. You transmit your declaration yourself.',
-    lead: 'When you have typed everything, download the PDF of your declaration from GeTax or the online declaration (e-démarches) and add it here. Taxpresso reads it on this computer and compares each amount with what you had to type, in whole francs. It keeps no name or number from it.',
+    pdf1: 'Download the PDF of your declaration from GeTax or the online declaration (e-démarches).',
+    pdf2: 'Add it here. Taxpresso compares each amount with what you had to type, on this computer, and keeps no name or number from it.',
+    pdf3: 'Fix any difference, then press Transmettre (transmit) yourself.',
     add: 'Add the PDF of your declaration',
     addAgain: 'Add the new PDF',
     reading: 'Reading {name}…',
@@ -104,7 +106,9 @@ export const messages = {
     notAvailableSg: `Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration saint-galloise, comparez vous-même ce que vous avez saisi dans E-Tax SG avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.`,
     notAvailableFr:
       'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration fribourgeoise, comparez vous-même ce que vous avez saisi dans FriTax avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
-    lead: 'Quand vous avez tout saisi, téléchargez le PDF de votre déclaration depuis GeTax ou la déclaration en ligne (e-démarches) et ajoutez-le ici. Taxpresso le lit sur cet ordinateur et compare chaque montant avec ce que vous deviez saisir, en francs entiers. Il n’en garde aucun nom ni numéro.',
+    pdf1: 'Téléchargez le PDF de votre déclaration depuis GeTax ou la déclaration en ligne (e-démarches).',
+    pdf2: 'Ajoutez-le ici. Taxpresso compare chaque montant avec ce que vous deviez saisir, sur cet ordinateur, et n’en garde aucun nom ni numéro.',
+    pdf3: 'Corrigez chaque différence, puis appuyez vous-même sur Transmettre.',
     add: 'Ajouter le PDF de votre déclaration',
     addAgain: 'Ajouter le nouveau PDF',
     reading: 'Lecture de {name}…',
@@ -183,7 +187,9 @@ export const messages = {
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine St. Galler Steuererklärung vergleiche selbst, was du in E-Tax SG eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
     notAvailableFr:
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine Freiburger Steuererklärung vergleiche selbst, was du in FriTax eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
-    lead: 'Wenn du alles eingetragen hast, lade das PDF deiner Steuererklärung aus GeTax oder der Online-Steuererklärung (e-démarches) herunter und füge es hier hinzu. Taxpresso liest es auf diesem Computer und vergleicht jeden Betrag mit dem, was du eintragen solltest, in ganzen Franken. Es behält keinen Namen und keine Nummer daraus.',
+    pdf1: 'Lade das PDF deiner Steuererklärung aus GeTax oder der Online-Steuererklärung (e-démarches) herunter.',
+    pdf2: 'Füge es hier hinzu. Taxpresso vergleicht jeden Betrag mit dem, was du eintragen solltest, auf diesem Computer, und behält keinen Namen und keine Nummer daraus.',
+    pdf3: 'Korrigiere jede Differenz und drück dann selbst auf Transmettre (übermitteln).',
     add: 'PDF deiner Steuererklärung hinzufügen',
     addAgain: 'Das neue PDF hinzufügen',
     reading: '{name} wird gelesen…',
@@ -267,7 +273,9 @@ export const messages = {
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione di San Gallo, confronta quello che hai inserito in E-Tax SG con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
     notAvailableFr:
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione di Friburgo, confronta quello che hai inserito in FriTax con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
-    lead: 'Quando hai inserito tutto, scarica il PDF della tua dichiarazione da GeTax o dalla dichiarazione online (e-démarches) e aggiungilo qui. Taxpresso lo legge su questo computer e confronta ogni importo con quello che dovevi inserire, in franchi interi. Non ne conserva nessun nome e nessun numero.',
+    pdf1: 'Scarica il PDF della tua dichiarazione da GeTax o dalla dichiarazione online (e-démarches).',
+    pdf2: 'Aggiungilo qui. Taxpresso confronta ogni importo con quello che dovevi inserire, su questo computer, e non ne conserva nessun nome e nessun numero.',
+    pdf3: 'Correggi ogni differenza, poi premi tu Transmettre (trasmetti).',
     add: 'Aggiungi il PDF della tua dichiarazione',
     addAgain: 'Aggiungi il nuovo PDF',
     reading: 'Lettura di {name}…',

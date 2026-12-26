@@ -5,6 +5,8 @@
 import './planning.css';
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { api } from './api';
 import { t, type Language } from './i18n';
 import { tj } from './i18n-journey';
@@ -18,6 +20,7 @@ import {
   tp,
 } from './i18n-planning';
 import { pg } from './i18n-pages';
+import { aboutFrancs, francs } from './money';
 import type { PlannedState, State } from './types';
 import type { Estimate, PlanningField, PlanningState } from './types-planning';
 
@@ -28,16 +31,6 @@ interface Props {
   lang: Language;
   act: Act;
 }
-
-function chf(centimes: number, lang: Language): string {
-  return new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    maximumFractionDigits: 0,
-  }).format(Math.round(centimes / 100));
-}
-/** Estimates are shown to the nearest CHF 10, as on the 3a card. */
-const about = (centimes: number, lang: Language) => chf(Math.round(centimes / 1000) * 1000, lang);
 
 /** "1 200", "1'200", "95k" -> CHF; empty -> undefined. */
 function parseChf(text: string): number | undefined {
@@ -104,11 +97,11 @@ function Saving({
   return (
     <div class="pl-figure pl-figure-good">
       <span>{tp(lang, 'saving')}</span>
-      <strong class="tnum">{about(saving.totalCentimes, lang)}</strong>
+      <strong class="tnum">{aboutFrancs(saving.totalCentimes)}</strong>
       <span class="pl-hint tnum">
         {tp(lang, pck('split', canton), {
-          icc: chf(saving.cantonalCentimes, lang),
-          ifd: chf(saving.federalCentimes, lang),
+          icc: francs(saving.cantonalCentimes),
+          ifd: francs(saving.federalCentimes),
         })}
       </span>
     </div>
@@ -136,9 +129,8 @@ function How({
           ))}
         </ul>
       ) : null}
-      <p>
-        {tp(lang, 'sources')}: <span class="tnum">{[...new Set(sources)].join(' · ')}</span>
-      </p>
+      <p>{tp(lang, 'sources')}</p>
+      <SourceList sources={documentsOf(sources)} />
     </details>
   );
 }
@@ -157,13 +149,12 @@ function useSave(lang: Language, act: Act) {
  */
 export function touReasonText(tou: PlanningState['tou'], id: string, lang: Language): string {
   return tp(lang, `reason.${id}` as PlanningMessageKey, {
-    amount: chf(
+    amount: francs(
       id === 'gross' ? tou.thresholds.grossCentimes : tou.thresholds.otherIncomeCentimes,
-      lang,
     ),
-    single: chf(tou.thresholds.wealthFree.single, lang),
-    couple: chf(tou.thresholds.wealthFree.coupleOrSingleParent, lang),
-    child: chf(tou.thresholds.wealthFree.perDependant, lang),
+    single: francs(tou.thresholds.wealthFree.single),
+    couple: francs(tou.thresholds.wealthFree.coupleOrSingleParent),
+    child: francs(tou.thresholds.wealthFree.perDependant),
   });
 }
 
@@ -296,7 +287,7 @@ export function TouCard({ state, lang, act }: Props): JSX.Element | null {
           <div class="pl-figure">
             <span>{tp(lang, 'touWithheld')}</span>
             <strong class="tnum">
-              {tou.withheld ? chf(tou.withheld.totalCentimes, lang) : tp(lang, 'touNotKnown')}
+              {tou.withheld ? francs(tou.withheld.totalCentimes) : tp(lang, 'touNotKnown')}
             </strong>
             {tou.withheld ? (
               <span class="pl-hint">
@@ -316,7 +307,7 @@ export function TouCard({ state, lang, act }: Props): JSX.Element | null {
           <div class="pl-figure">
             <span>{tp(lang, 'touOrdinary')}</span>
             {tou.ordinary ? (
-              <strong class="tnum">{about(tou.ordinary.totalCentimes, lang)}</strong>
+              <strong class="tnum">{aboutFrancs(tou.ordinary.totalCentimes)}</strong>
             ) : (
               <span class="pl-hint">{tp(lang, 'touNeedSalary')}</span>
             )}
@@ -331,7 +322,7 @@ export function TouCard({ state, lang, act }: Props): JSX.Element | null {
                 {Math.abs(diff) < 1000
                   ? tp(lang, 'touSame')
                   : tp(lang, diff > 0 ? 'touBack' : 'touMore', {
-                      amount: about(Math.abs(diff), lang),
+                      amount: aboutFrancs(Math.abs(diff)),
                     })}
               </strong>
             ) : (
@@ -470,7 +461,7 @@ export function LppCard({ state, lang, act }: Props) {
       </details>
       {over ? (
         <p class="banner banner-fix">
-          {tp(lang, 'lppOver', { cap: chf(over.capacityCentimes ?? 0, lang) })}
+          {tp(lang, 'lppOver', { cap: francs(over.capacityCentimes ?? 0) })}
         </p>
       ) : lpp.saving ? (
         <Saving saving={lpp.saving} lang={lang} canton={canton} />
@@ -505,14 +496,14 @@ export function CatchUpCard({ state, lang, act }: Props) {
   const { catchUp, inputs, needsTou } = state.planning;
   const save = useSave(lang, act);
   const couple = inputs.length > 1;
-  const cap = chf(catchUp.capInYearCentimes, lang);
+  const cap = francs(catchUp.capInYearCentimes);
   return (
     <div class="pl-body">
       <p class="muted small-text">{tp(lang, 'cuLead')}</p>
       <ul class="pl-statuses small-text">
         {inputs.map((i) => {
           const r = catchUp.people.find((p) => p.person === i.person);
-          const amount = chf(r?.catchUpCentimes ?? 0, lang);
+          const amount = francs(r?.catchUpCentimes ?? 0);
           const status =
             !r || r.status === 'unknown'
               ? tp(lang, 'cuUnknown')

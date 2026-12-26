@@ -181,6 +181,7 @@ export class TaxYears {
       await rename(tmp, target);
       this.#open = taxYear;
       this.#dropped = undefined;
+      if (offeredYears().includes(taxYear - 1)) await ws.suggestFrom(this.workspace(taxYear - 1));
       if (before !== taxYear) {
         ws.record(via === 'chat' ? 'claude' : 'you', 'year', String(taxYear));
         for (const fn of this.#listeners) {

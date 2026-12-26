@@ -3,9 +3,12 @@
 // (extension/src/last-year-review.ts). Amounts arrive as integer centimes from the rules engine and
 // are formatted from exact decimal strings; nothing is computed here. Nothing here is filed.
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { day } from './i18n-planning';
 import { tr, trId } from './i18n-review';
 import type { Language } from './i18n';
+import { aboutFrancs, chf } from './money';
 import './review.css';
 
 type Person = 'p1' | 'p2';
@@ -77,27 +80,6 @@ export interface ReviewView {
   assumptions: string[];
 }
 
-/** Centimes as an exact decimal string: 123456 -> "1234.56". */
-function centimesString(centimes: number): `${number}` {
-  const negative = centimes < 0;
-  const digits = String(Math.abs(centimes)).padStart(3, '0');
-  return `${negative ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}` as `${number}`;
-}
-
-/** As the declaration prints amounts: whole francs, centimes only when there are some. */
-function chf(centimes: number, lang: Language): string {
-  const whole = centimes % 100 === 0;
-  return new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(centimesString(centimes));
-}
-
-/** A saving is an estimate: shown to the franc, said "about". */
-const about = (centimes: number, lang: Language) => chf(Math.round(centimes / 100) * 100, lang);
-
 function who(person: Person | 'household', couple: boolean, lang: Language): string {
   if (person === 'household') return tr(lang, 'household');
   if (!couple) return '';
@@ -105,7 +87,7 @@ function who(person: Person | 'household', couple: boolean, lang: Language): str
 }
 
 function Sources({ list }: { list: string[] }) {
-  return <span class="muted small-text rv-sources">{list.join(' · ')}</span>;
+  return <SourceList sources={documentsOf(list)} />;
 }
 
 function TaxBlock({ v, lang }: { v: ReviewView; lang: Language }) {
@@ -124,18 +106,18 @@ function TaxBlock({ v, lang }: { v: ReviewView; lang: Language }) {
           <div class="rv-total">
             <span>{tr(lang, 'total')}</span>
             <span class="rv-amount">
-              <strong class="tnum">{chf(r.total, lang)}</strong>
+              <strong class="tnum">{chf(r.total)}</strong>
               <span class="chip chip-computed">{tr(lang, 'computed')}</span>
             </span>
           </div>
           <ul class="rv-rows">
             <li class="rv-row">
               <span>{tr(lang, 'icc')}</span>
-              <span class="tnum">{chf(r.icc, lang)}</span>
+              <span class="tnum">{chf(r.icc)}</span>
             </li>
             <li class="rv-row">
               <span>{tr(lang, 'ifd')}</span>
-              <span class="tnum">{chf(r.ifd, lang)}</span>
+              <span class="tnum">{chf(r.ifd)}</span>
             </li>
           </ul>
           <p class="rv-note">{tr(lang, 'taxNote')}</p>
@@ -154,9 +136,9 @@ function TaxBlock({ v, lang }: { v: ReviewView; lang: Language }) {
             {tr(lang, 'checkLine', {
               what: trId(lang, 'check', c.id),
               column: tr(lang, `column.${c.column}`),
-              printed: chf(c.printed, lang),
+              printed: chf(c.printed),
               where: tr(lang, c.from === 'assessment' ? 'whereAssessment' : 'whereDeclaration'),
-              recomputed: chf(c.recomputed, lang),
+              recomputed: chf(c.recomputed),
             })}
             {c.page ? ` (${tr(lang, 'page', { page: c.page })})` : ''} {tr(lang, 'checkWhy')}
           </span>
@@ -197,9 +179,9 @@ function SavedBlock({ v, lang }: { v: ReviewView; lang: Language }) {
             </div>
             {m.options.map((o) => {
               const limit = o.limitIsMaximum
-                ? tr(lang, 'upTo', { amount: chf(o.limit, lang) })
-                : chf(o.limit, lang);
-              const paid = chf(m.paid, lang);
+                ? tr(lang, 'upTo', { amount: chf(o.limit) })
+                : chf(o.limit);
+              const paid = chf(m.paid);
               return (
                 <div class="rv-option" key={String(o.hasPensionFund)}>
                   {m.fund === 'unknown' ? (
@@ -219,20 +201,20 @@ function SavedBlock({ v, lang }: { v: ReviewView; lang: Language }) {
                     <div class="rv-saving">
                       <span class="small-text">{tr(lang, 'saved')}</span>
                       <span class="rv-amount">
-                        <strong class="tnum rv-green">{about(o.saving.totalCentimes, lang)}</strong>
+                        <strong class="tnum rv-green">{aboutFrancs(o.saving.totalCentimes)}</strong>
                         <span class="chip chip-estimate">{tr(lang, 'estimate')}</span>
                       </span>
                       <span class="muted small-text tnum">
-                        {tr(lang, 'tax.icc')} {chf(o.saving.cantonalCentimes, lang)} ·{' '}
-                        {tr(lang, 'tax.ifd')} {chf(o.saving.federalCentimes, lang)}
+                        {tr(lang, 'tax.icc')} {chf(o.saving.cantonalCentimes)} ·{' '}
+                        {tr(lang, 'tax.ifd')} {chf(o.saving.federalCentimes)}
                       </span>
                     </div>
                   ) : o.gap > 0 ? (
                     <p class="muted small-text">
                       {tr(lang, 'left', {
                         amount: o.limitIsMaximum
-                          ? tr(lang, 'upTo', { amount: chf(o.gap, lang) })
-                          : chf(o.gap, lang),
+                          ? tr(lang, 'upTo', { amount: chf(o.gap) })
+                          : chf(o.gap),
                       })}
                       . {tr(lang, 'noSaving')}
                     </p>
@@ -255,7 +237,7 @@ function SavedBlock({ v, lang }: { v: ReviewView; lang: Language }) {
             {v.questions.map((q) => {
               const name = who(q.person, v.couple, lang);
               return (
-                <li key={`${q.id}-${q.person}`} class="rv-question" title={q.sources.join(' · ')}>
+                <li key={`${q.id}-${q.person}`} class="rv-question">
                   <span>
                     {name && q.person !== 'household' ? (
                       <strong class="rv-who">{name} · </strong>
@@ -288,7 +270,7 @@ function StillBlock({ v, lang }: { v: ReviewView; lang: Language }) {
               {name ? <strong class="rv-who">{name} · </strong> : null}
               {tr(lang, 'catchUp', {
                 gapYear: cu!.gapYear,
-                amount: chf(p.catchUpCentimes, lang),
+                amount: chf(p.catchUpCentimes),
                 year: cu!.year,
               })}
               {p.status === 'pay_this_year_first' ? ` ${tr(lang, 'catchUpFirst')}` : ''}
@@ -297,7 +279,7 @@ function StillBlock({ v, lang }: { v: ReviewView; lang: Language }) {
               <p class="muted small-text">
                 {tr(lang, 'catchUpEnter', {
                   gapYear: cu!.gapYear,
-                  paid: chf(v.missed3a.find((m) => m.person === p.person)?.paid ?? 0, lang),
+                  paid: chf(v.missed3a.find((m) => m.person === p.person)?.paid ?? 0),
                 })}
               </p>
             ) : null}
@@ -404,13 +386,7 @@ export function Review({
             {sources.length ? (
               <>
                 <strong class="small-text">{tr(lang, 'sources')}</strong>
-                <ul>
-                  {sources.map((s) => (
-                    <li key={s} class="tnum">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+                <SourceList sources={documentsOf(sources)} />
               </>
             ) : null}
           </details>

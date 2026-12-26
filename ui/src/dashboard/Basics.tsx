@@ -12,6 +12,7 @@ import type {
   RoughKind,
   RoughPerson,
   RoughView,
+  CarriedAnswer,
 } from './state-adapter';
 import type { State, Value } from './types';
 import { AmountInput, Icon, Segmented, Stepper } from './ui';
@@ -23,6 +24,8 @@ export type Write =
 
 export interface BasicsActions {
   write: (writes: Write[]) => void;
+  /** "Yes, all still right": every suggestion, those an answer brings up included. */
+  confirmAll: () => void;
   close: () => void;
 }
 
@@ -91,6 +94,36 @@ export function filingWrite(q: GroupQuestion, choice: 'single' | 'couple'): Writ
   };
 }
 
+/** What a list shows as chosen: the answer, or the suggestion waiting for a yes. */
+const chosen = (q: GroupQuestion): string =>
+  [q.value, q.suggested].find((v): v is string => typeof v === 'string') ?? '';
+
+/**
+ * One yes for every suggestion: an answer can bring up the next one (the canton its commune, the
+ * couple the partner's), so it goes on until none waits. Only what the card showed is confirmed: the
+ * suggestions in its questions and those its note listed. `run` saves and gives the new state.
+ */
+export async function confirmEvery(
+  basics: GroupQuestion[],
+  listed: readonly CarriedAnswer[],
+  run: (writes: Write[]) => Promise<State>,
+): Promise<State | undefined> {
+  const done = new Set<string>();
+  const seen = new Set([
+    ...confirmAll(basics).flatMap((w) => ('answer' in w ? [w.answer.id] : [])),
+    ...listed.map((c) => c.id),
+  ]);
+  let state: State | undefined;
+  for (;;) {
+    const waiting = confirmAll(state ? state.groups.basics : basics).filter(
+      (w) => 'answer' in w && seen.has(w.answer.id) && !done.has(w.answer.id),
+    );
+    if (!waiting.length) return state;
+    for (const w of waiting) if ('answer' in w) done.add(w.answer.id);
+    state = await run(waiting);
+  }
+}
+
 /** Every suggestion from last year still waiting in the card, answered as it is. */
 export function confirmAll(basics: GroupQuestion[]): Write[] {
   return basics
@@ -157,12 +190,20 @@ export function BasicsCard({
       {pending.length ? (
         <div class="note-card" role="note">
           <p>{pg(lang, 'basics.lastYear')}</p>
-          <button
-            type="button"
-            class="ghost"
-            disabled={busy}
-            onClick={() => actions.write(pending)}
-          >
+          {pages.carried.length ? (
+            <dl class="carried">
+              {pages.carried.map((c) => (
+                <div key={c.id}>
+                  <dt>
+                    {c.label}
+                    {c.who ? ` · ${c.who}` : ''}
+                  </dt>
+                  <dd>{c.says}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <button type="button" class="ghost" disabled={busy} onClick={actions.confirmAll}>
             {pg(lang, 'basics.allRight')}
           </button>
         </div>
@@ -181,7 +222,7 @@ export function BasicsCard({
               <select
                 id="b-canton"
                 class="select"
-                value={typeof canton.value === 'string' ? canton.value : ''}
+                value={chosen(canton)}
                 aria-describedby="b-where-hint"
                 onChange={(e) => answer(canton, (e.target as HTMLSelectElement).value)}
               >
@@ -202,7 +243,7 @@ export function BasicsCard({
                   <select
                     id="b-commune"
                     class="select"
-                    value={typeof commune.value === 'string' ? commune.value : ''}
+                    value={chosen(commune)}
                     onChange={(e) => answer(commune, (e.target as HTMLSelectElement).value)}
                   >
                     <option value="" disabled>
@@ -297,7 +338,12 @@ export function BasicsCard({
                     <AmountInput
                       key={`${p}:${rough?.amount ?? ''}`}
                       id={`b-amount-${p}`}
-                      label={pg(lang, 'basics.incomeOf', { who })}
+                      label={
+                        couple
+                          ? pg(lang, 'basics.incomeOf', { who })
+                          : pg(lang, 'basics.incomeYours')
+                      }
+                      lang={lang}
                       hideLabel
                       centimes={rough?.amount ?? null}
                       describedBy="b-income-hint"
@@ -309,7 +355,7 @@ export function BasicsCard({
                     />
                   )}
                   <span class="sr-only" id={`b-kind-${p}`}>
-                    {pg(lang, 'basics.fromOf', { who })}
+                    {couple ? pg(lang, 'basics.fromOf', { who }) : pg(lang, 'basics.fromYours')}
                   </span>
                   <Segmented
                     labelledBy={`b-kind-${p}`}
@@ -394,7 +440,16 @@ export function BasicsCard({
         ))}
       </div>
 
-      <button type="button" class="primary big" onClick={actions.close}>
+      <button
+        type="button"
+        class="primary big"
+        onClick={() => {
+          // An amount it couldn't read keeps the card open, on that field.
+          const bad = document.querySelector<HTMLElement>('.basics [aria-invalid="true"]');
+          if (bad) bad.focus();
+          else actions.close();
+        }}
+      >
         {pg(lang, 'basics.see')}
       </button>
     </section>

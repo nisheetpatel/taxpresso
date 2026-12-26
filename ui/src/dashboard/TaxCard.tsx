@@ -36,7 +36,7 @@ export function taxFigure(
   const exact = confidence === 'exact';
   return {
     prefix: !est.complete ? pg(lang, 'tax.atLeast') : exact ? '' : pg(lang, 'tax.about'),
-    amount: exact ? francs(est.total, lang) : roughFrancs(est.total, lang),
+    amount: exact ? francs(est.total) : roughFrancs(est.total),
   };
 }
 
@@ -53,21 +53,21 @@ export function atSourceLines(
   const a = state.journey.atSource;
   if (!a) return [];
   const exact = confidence === 'exact' && !a.estimate;
-  const money = (c: number) => (exact ? francs(c, lang) : roughFrancs(c, lang));
+  const money = (c: number) => (exact ? francs(c) : roughFrancs(c));
   const withheld = pg(lang, a.estimate ? 'tax.withheldAbout' : 'tax.withheld', {
-    amount: a.estimate ? roughFrancs(a.withheldCentimes, lang) : francs(a.withheldCentimes, lang),
+    amount: a.estimate ? roughFrancs(a.withheldCentimes) : francs(a.withheldCentimes),
   });
   if (a.how === 'final') {
     return [
       pg(lang, 'tax.withheldFinal', {
         year: state.taxYear,
-        amount: francs(a.withheldCentimes, lang),
+        amount: francs(a.withheldCentimes),
       }),
     ];
   }
   if (a.how === 'open') return [`${withheld} ${pg(lang, 'tax.withheldOpen')}`];
   if (a.balanceCentimes === undefined) {
-    return [pg(lang, 'tax.withheldSoFar', { amount: francs(a.withheldCentimes, lang) })];
+    return [pg(lang, 'tax.withheldSoFar', { amount: francs(a.withheldCentimes) })];
   }
   const b = a.balanceCentimes;
   const rest =
@@ -110,7 +110,7 @@ export function restsOn(state: State, pages: PagesFields, lang: Language): strin
   const commune = find('commune');
   const place = commune?.options?.find((o) => o.value === commune.value)?.label;
   const facts = [
-    ...told.map((f) => pg(lang, `told.${f.kind}`, { amount: francs(f.amount, lang) })),
+    ...told.map((f) => pg(lang, `told.${f.kind}`, { amount: francs(f.amount) })),
     ...(typeof civil === 'string'
       ? [
           pg(
@@ -181,12 +181,12 @@ export function TaxCard(p: PageProps): JSX.Element {
             {Math.abs(moved) >= 1000 ? (
               <p class="hero-line">
                 {pg(lang, moved < 0 ? 'tax.less' : 'tax.more', {
-                  amount: aboutFrancs(Math.abs(moved), lang),
+                  amount: aboutFrancs(Math.abs(moved)),
                 })}
               </p>
             ) : null}
             {capital ? (
-              <p class="hero-line">{pg(lang, 'tax.capital', { amount: francs(capital, lang) })}</p>
+              <p class="hero-line">{pg(lang, 'tax.capital', { amount: francs(capital) })}</p>
             ) : null}
             <p class="hero-line">
               {rests ? `${rests} ` : null}
@@ -265,7 +265,14 @@ export function TaxCard(p: PageProps): JSX.Element {
             <details class="disclosure">
               <summary>{pg(lang, 'tax.why')}</summary>
               <div class="disclosure-body">
-                <Estimate view={est} lang={lang} cantonName={state.canton?.name} />
+                <Estimate
+                  view={est}
+                  sure={c ?? 'rough'}
+                  figure={figure ? `${figure.prefix} ${figure.amount}` : ''}
+                  toConfirm={state.toConfirm}
+                  lang={lang}
+                  cantonName={state.canton?.name}
+                />
               </div>
             </details>
           ) : null}
@@ -282,8 +289,8 @@ function stripBalance(state: State, confidence: Confidence | null, lang: Languag
   if (!a || a.how !== 'counts' || b === undefined || Math.abs(b) < 100) return null;
   const amount =
     confidence === 'exact' && !a.estimate
-      ? francs(Math.abs(b), lang)
-      : `${pg(lang, 'tax.about')} ${roughFrancs(Math.abs(b), lang)}`;
+      ? francs(Math.abs(b))
+      : `${pg(lang, 'tax.about')} ${roughFrancs(Math.abs(b))}`;
   return pg(lang, b < 0 ? 'strip.back' : 'strip.owe', { amount });
 }
 
@@ -346,7 +353,7 @@ function vars(v: JourneyVars, lang: Language): Record<string, string | number> {
   return {
     ...(v.n !== undefined ? { n: v.n } : {}),
     ...(v.year !== undefined ? { year: v.year } : {}),
-    ...(v.amount !== undefined ? { amount: francs(v.amount, lang) } : {}),
+    ...(v.amount !== undefined ? { amount: francs(v.amount) } : {}),
     ...(v.date !== undefined ? { date: day(v.date, lang) } : {}),
   };
 }

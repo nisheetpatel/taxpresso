@@ -16,7 +16,7 @@ import { render } from 'preact';
 import { ASSISTANT } from '../shared/distribution';
 import { useEffect, useState } from 'preact/hooks';
 import { App } from '../dashboard/App';
-import { setTransport } from '../dashboard/api';
+import { preferLocale, setTransport } from '../dashboard/api';
 import { mcpTransport, viewKey } from '../dashboard/transport-mcp';
 import { loadFonts } from './fonts';
 
@@ -97,6 +97,7 @@ function update(next: McpUiHostContext): void {
   view.ctx = { ...view.ctx, ...next };
   const root = document.documentElement;
   if (next.theme) applyDocumentTheme(next.theme);
+  if (next.locale) preferLocale(next.locale);
   root.dataset.display = view.ctx.displayMode ?? 'inline';
   const room = view.ctx.containerDimensions;
   const limit = room && 'height' in room ? room.height : room?.maxHeight;

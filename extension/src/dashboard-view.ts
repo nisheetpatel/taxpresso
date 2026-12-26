@@ -40,6 +40,8 @@ const NO_DOCUMENTS =
 const Query = z
   .object({
     lang: z.enum(UI_LANGUAGES).optional(),
+    /** The app's own language, used when neither the page nor the install setting chose one. */
+    prefer: z.enum(UI_LANGUAGES).optional(),
     id: z.string().max(240).optional(),
     kind: z.string().max(80).optional(),
     person: z.string().max(20).optional(),

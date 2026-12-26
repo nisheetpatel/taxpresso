@@ -130,7 +130,7 @@ interface Fact {
   value: number | string | boolean | string[];  // centimes for money; string[] for multiple choice
   status: FactStatus;
   source: {
-    method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user'
+    method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user' | 'export' | 'earlier_year'
       | 'export';         // a structured export file, e.g. a broker's CSV or XML (5.7)
     docId?: string;
     page?: number;
@@ -369,7 +369,7 @@ Server name `taxpresso`. Keep the tool count small. Every tool has `title`, `rea
 
 Plus one MCP prompt: "Start my Geneva tax return" and server `instructions` (section 14). Spike S3 decides whether to also ship a skill via a plugin; default is `.mcpb` + server instructions. Spike S5 (`docs/spikes/S5.md`) builds the same server, UI and a skill as a Claude plugin too (`pnpm build:plugin`), for Claude Code, Cowork and Anthropic's directory, which no longer lists `.mcpb` files; chat in Claude Desktop keeps the `.mcpb`.
 
-`manifest.json` user_config: `vault_path` (directory, default `~/Documents/Taxpresso`), `ui_language` (`en`, `fr`, `de` or `it`; mcpb has no enum type). There is no license key (section 12).
+`manifest.json` user_config: `vault_path` (directory, default `~/Documents/Taxpresso`), `ui_language` (`auto`, `en`, `fr`, `de` or `it`; default `auto`, the language of the app or browser; mcpb has no enum type). There is no license key (section 12).
 
 ---
 

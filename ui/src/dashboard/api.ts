@@ -1,6 +1,7 @@
 // Every request of the dashboard, whatever carries it: HTTP on 127.0.0.1 in the browser, or the
 // host's tool calls when the dashboard runs inside the conversation (./transport.ts).
-import type { Language } from './i18n';
+import { type Language, languageOf } from './i18n';
+import { rememberCited } from './cited';
 import { ApiError, type ApiRequest, type Transport } from './transport';
 import type { Question, State, Value } from './types';
 import type { PlanningField } from './types-planning';
@@ -19,6 +20,14 @@ let transport: Transport | undefined;
 let csrf = '';
 /** The tax year the page shows: every change says it, so none lands in another year. */
 let shownYear: number | undefined;
+/** The browser's language, or the app's inside the conversation: what a first visit opens in. */
+let preferred: Language | undefined =
+  typeof navigator === 'undefined' ? undefined : languageOf(navigator.language);
+
+/** The app's own language, when it tells the view (views/dashboard.tsx). */
+export function preferLocale(locale: unknown): void {
+  preferred = languageOf(locale) ?? preferred;
+}
 
 /** How this page reaches the extension: set once at start (main.tsx, or the MCP Apps view). */
 /** Whether the dashboard runs inside the conversation rather than in the browser. */
@@ -50,13 +59,20 @@ async function post(path: string, lang: Language, body: Record<string, unknown>)
 function remember(state: State): State {
   csrf = state.csrf;
   shownYear = state.taxYear;
+  rememberCited(state.cited);
   return state;
 }
 
 export const api = {
-  /** Without a language, the server answers in the one set at install. */
+  /** Without a language: the one chosen at install, else the app's or browser's. */
   state: async (lang?: Language) =>
-    remember(await call<State>({ method: 'GET', path: '/state', query: lang ? { lang } : {} })),
+    remember(
+      await call<State>({
+        method: 'GET',
+        path: '/state',
+        query: lang ? { lang } : preferred ? { prefer: preferred } : {},
+      }),
+    ),
   question: (id: string, lang: Language) =>
     call<Question>({ method: 'GET', path: '/question', query: { id, lang } }),
   /** Opens a tax year: the same choice as asking the assistant in the chat (open_tax_year). */

@@ -1,14 +1,16 @@
 // "Fill in your declaration" (SPEC.md 10.5, docs/design/3b-filing-and-reconciliation.html): the
 // values to type into the official declaration, page by page in the form's order. Each value shows
-// its rubric code, its official French label with the gloss in the page language, the value as
-// the form wants it, a copy button and an "Entered" tick kept on this computer. A value that still
-// needs the user's OK, or is an estimate, is shown as such: no copy, no tick.
+// its official label with the gloss in the page language, its code, the value as the form wants it,
+// a copy button and an "Entered" tick kept on this computer. What the form works out itself is
+// folded: nothing to type there. A value that still needs the user's OK, or is an estimate, is
+// shown as such: no copy, no tick.
 import { useState } from 'preact/hooks';
 import './copy-panel.css';
 import { api } from './api';
+import { copyText } from './clipboard';
 import type { Language } from './i18n';
-import { formatChf } from './i18n-docs';
 import { cck, type CopyMessageKey, tc } from './i18n-copy';
+import { chf } from './money';
 import type { State } from './types';
 import type { CopyPanelRow, CopyPanelSection } from './types-copy';
 
@@ -32,156 +34,262 @@ function Chip({ status, lang }: { status: CopyPanelRow['status']; lang: Language
   return <span class={`chip ${cls}`}>{tc(lang, key)}</span>;
 }
 
-/** Copies the value as typed on the form; shows it when the clipboard is not available. */
-function CopyButton({ value, label, lang }: { value: string; label: string; lang: Language }) {
+/** Copies the value as typed on the form; where the browser refuses, a field to copy it from. */
+export function CopyButton({
+  value,
+  label,
+  lang,
+}: {
+  value: string;
+  label: string;
+  lang: Language;
+}) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   return (
     <>
       <button
         type="button"
-        class="ghost small"
+        class={`cp-copy${state === 'done' ? ' cp-copied' : ''}`}
         aria-label={tc(lang, 'copyLabel', { label })}
-        onClick={() =>
-          void navigator.clipboard.writeText(value).then(
-            () => setState('done'),
-            () => setState('failed'),
-          )
-        }
+        onClick={() => void copyText(value).then((ok) => setState(ok ? 'done' : 'failed'))}
       >
         {tc(lang, state === 'done' ? 'copied' : 'copy')}
       </button>
       {state === 'failed' ? (
-        <span class="small-text tnum cp-fallback">{tc(lang, 'copyFailed', { value })}</span>
+        <input
+          class="cp-fallback tnum"
+          readOnly
+          value={value}
+          aria-label={tc(lang, 'copyFailed', { value })}
+          title={tc(lang, 'copyFailed', { value })}
+          onFocus={(e) => (e.target as HTMLInputElement).select()}
+        />
       ) : null}
     </>
   );
 }
 
-function Row({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) {
-  const check = r.role !== 'input';
-  const columns = r.columns.map((c) => c.label).join(' + ');
-  const where = [
-    r.part ? `${r.part.label} (${r.part.gloss})` : '',
-    columns ? tc(lang, r.columns.length > 1 ? 'columns' : 'column', { list: columns }) : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const files = r.documents.map((d) => d.filename).join(', ');
-  const colon = lang === 'fr' ? `${NB}: ` : ': ';
+/** The "Entered" tick of one value, kept on this computer. */
+export function EnteredTick({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) {
   return (
-    <li
-      class={`cp-row${r.final ? '' : ' cp-row-pending'}${check ? ' cp-row-check' : ''}`}
-      data-ref={r.ref}
-    >
-      <span class="cp-ref tnum">{r.code ? r.ref : ''}</span>
-      <div class="cp-label">
-        <span class="cp-official" lang="fr">
-          {r.label}
-        </span>
+    <label class="cp-entered">
+      <input
+        type="checkbox"
+        checked={r.entered}
+        onChange={(e) =>
+          void act(() => api.setFormEntered(r.id, (e.target as HTMLInputElement).checked, lang))
+        }
+      />
+      {tc(lang, 'entered')}
+    </label>
+  );
+}
+
+const isCheck = (r: CopyPanelRow) => r.role !== 'input';
+
+/**
+ * What the user types, line by line: a code whose values differ only by their column (ICC and IFD,
+ * Kanton and Bund) is one line with two labelled values, so that one is never typed for the other.
+ */
+export function typedLines(rows: CopyPanelRow[]): CopyPanelRow[][] {
+  const lines: CopyPanelRow[][] = [];
+  for (const r of rows.filter((x) => !isCheck(x))) {
+    const line = lines.at(-1);
+    const last = line?.at(-1);
+    const same =
+      last !== undefined &&
+      last.ref === r.ref &&
+      last.label === r.label &&
+      last.person === r.person &&
+      last.part?.id === r.part?.id &&
+      last.columns.length > 0 &&
+      r.columns.length > 0 &&
+      !last.fields.length &&
+      !r.fields.length;
+    if (same) line!.push(r);
+    else lines.push([r]);
+  }
+  return lines;
+}
+
+const columnsOf = (r: CopyPanelRow) => r.columns.map((c) => c.label).join(' + ');
+
+/** The code, the official label with its gloss, and whose part of the form it is. */
+function LineLabel({ r, lang }: { r: CopyPanelRow; lang: Language }) {
+  return (
+    <div class="cp-label">
+      <span class="cp-official" lang="fr">
+        {r.label}
+      </span>
+      {r.gloss.toLowerCase() !== r.label.toLowerCase() ? (
         <span class="cp-gloss">{r.gloss}</span>
-        {where ? <span class="muted small-text">{where}</span> : null}
-        {r.splitInto ? (
-          <span class="small-text">
-            {tc(lang, 'split', {
-              parts: r.splitInto.map((p) => `${p.label} (${p.gloss})`).join(', '),
-            })}
-          </span>
-        ) : null}
-        {r.fields.map((f) => (
-          <span class="cp-field small-text" key={f.id}>
+      ) : null}
+      {r.code || r.part ? (
+        <span class="cp-where">
+          {r.code ? <span class="cp-code">{tc(lang, 'code', { code: r.ref })}</span> : null}
+          {r.part ? (
             <span>
+              {r.part.label} ({r.part.gloss})
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+const shownValue = (r: CopyPanelRow, lang: Language) =>
+  r.format === 'tick' ? tc(lang, 'tick') : r.copy;
+
+/** One value to type: its column, the value, copy, tick. Not final yet: why, and neither. */
+function Entry({ r, lang, act }: { r: CopyPanelRow; lang: Language; act: Act }) {
+  const value = shownValue(r, lang);
+  return (
+    <div class={`cp-entry${r.entered ? ' cp-done' : ''}`} data-ref={r.ref}>
+      {r.columns.length ? <span class="cp-column">{columnsOf(r)}</span> : null}
+      {value !== undefined ? <strong class="cp-amount tnum">{value}</strong> : null}
+      {r.enterable ? (
+        <>
+          {r.copy !== undefined ? (
+            <CopyButton
+              value={r.copy}
+              label={[r.ref, r.label, columnsOf(r)].filter(Boolean).join(' ')}
+              lang={lang}
+            />
+          ) : null}
+          <EnteredTick r={r} lang={lang} act={act} />
+        </>
+      ) : (
+        <Chip status={r.status} lang={lang} />
+      )}
+    </div>
+  );
+}
+
+function Line({ line, lang, act }: { line: CopyPanelRow[]; lang: Language; act: Act }) {
+  const r = line[0]!;
+  const colon = lang === 'fr' ? `${NB}: ` : ': ';
+  const files = [...new Set(line.flatMap((x) => x.documents.map((d) => d.filename)))].join(', ');
+  const rounded = line.find((x) => x.rounded && x.centimes !== undefined);
+  const notes = [
+    rounded ? tc(lang, 'rounded', { amount: chf(rounded.centimes!) }) : '',
+    files ? tc(lang, 'from', { files }) : '',
+  ].filter(Boolean);
+  const pending = line.find((x) => !x.final);
+  return (
+    <li class={`cp-row${pending ? ' cp-row-pending' : ''}`}>
+      <LineLabel r={r} lang={lang} />
+      <div class="cp-entries">
+        {r.fields.map((f) => (
+          <div class="cp-entry" key={f.id}>
+            <span class="cp-field-value">
               <span lang="fr">{f.label}</span>
               {colon}
               <strong>{f.value}</strong>
             </span>
             {r.enterable ? <CopyButton value={f.value} label={f.label} lang={lang} /> : null}
-          </span>
+          </div>
         ))}
-        {r.rounded && r.centimes !== undefined ? (
-          <span class="muted small-text">
-            {tc(lang, 'rounded', { amount: formatChf(r.centimes, lang) })}
-          </span>
-        ) : null}
-        {files ? <span class="muted small-text">{tc(lang, 'from', { files })}</span> : null}
-        {check ? (
-          <span class="muted small-text">{tc(lang, 'formWorksOut')}</span>
-        ) : !r.final ? (
-          <span class="small-text cp-todo">
-            {tc(lang, r.status === 'estimate' ? 'estimateFirst' : 'confirmFirst')}
-          </span>
-        ) : null}
+        {line.map((x) => (
+          <Entry key={x.id} r={x} lang={lang} act={act} />
+        ))}
       </div>
-      <div class="cp-value">
-        {r.format === 'tick' ? (
-          <strong>{tc(lang, 'tick')}</strong>
-        ) : r.copy !== undefined ? (
-          <strong class="tnum">{r.copy}</strong>
-        ) : null}
-        <Chip status={r.status} lang={lang} />
-      </div>
-      {r.enterable ? (
-        <div class="cp-actions">
-          {r.copy !== undefined ? (
-            <CopyButton value={r.copy} label={`${r.ref} ${r.label}`} lang={lang} />
-          ) : null}
-          <label class="cp-entered">
-            <input
-              type="checkbox"
-              checked={r.entered}
-              onChange={(e) =>
-                void act(() =>
-                  api.setFormEntered(r.id, (e.target as HTMLInputElement).checked, lang),
-                )
-              }
-            />
-            {tc(lang, 'entered')}
-          </label>
-        </div>
+      {r.splitInto ? (
+        <p class="cp-note">
+          {tc(lang, 'split', {
+            parts: r.splitInto.map((x) => `${x.label} (${x.gloss})`).join(', '),
+          })}
+        </p>
       ) : null}
+      {pending ? (
+        <p class="cp-note cp-todo">
+          {tc(lang, pending.status === 'estimate' ? 'estimateFirst' : 'confirmFirst')}
+        </p>
+      ) : null}
+      {notes.length ? <p class="cp-note muted">{notes.join('. ')}</p> : null}
     </li>
+  );
+}
+
+/** What the form works out itself: nothing to type, only to compare. */
+function Checks({ rows, lang }: { rows: CopyPanelRow[]; lang: Language }) {
+  if (!rows.length) return null;
+  return (
+    <details class="cp-checks">
+      <summary>{tc(lang, 'checks', { n: rows.length })}</summary>
+      <p class="cp-note muted">{tc(lang, 'formWorksOut')}</p>
+      <ul class="cp-rows">
+        {rows.map((r) => (
+          <li class="cp-row cp-row-check" key={r.id} data-ref={r.ref}>
+            <LineLabel r={r} lang={lang} />
+            <div class="cp-entries">
+              <div class="cp-entry">
+                {r.columns.length ? <span class="cp-column">{columnsOf(r)}</span> : null}
+                <span class="cp-amount tnum">{shownValue(r, lang)}</span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
 function Page({ s, lang, act }: { s: CopyPanelSection; lang: Language; act: Act }) {
   const done = s.total > 0 && s.entered === s.total && s.pending === 0;
+  const checks = s.groups.flatMap((g) => g.rows.filter(isCheck));
+  const typed = s.groups
+    .map((g) => ({ g, lines: typedLines(g.rows) }))
+    .filter(({ lines }) => lines.length);
   return (
-    <details class="card cp-page" open={!done}>
+    <details class="card cp-page" open={!done && typed.length > 0}>
       <summary class="cp-page-head">
-        <span class="cp-page-id tnum" aria-label={tc(lang, 'pageLabel', { page: s.page })}>
+        <span class="cp-page-id" aria-label={tc(lang, 'pageLabel', { page: s.page })}>
           {s.page}
         </span>
         <span class="cp-page-title">
           <span class="cp-official" lang="fr">
             {s.title}
           </span>
-          <span class="muted small-text">{s.gloss}</span>
+          <span class="muted small-text">
+            {typed.length ? s.gloss : `${s.gloss}. ${tc(lang, 'nothing')}.`}
+          </span>
         </span>
         <span class="cp-page-side">
           {s.total ? (
-            <span class={`chip ${done ? 'chip-stated' : 'chip-plain'} tnum`}>
-              {tc(lang, 'progress', { n: s.entered, total: s.total })}
+            <span
+              class={`cp-count tnum${done ? ' cp-count-done' : ''}`}
+              role="img"
+              aria-label={tc(lang, 'progress', { n: s.entered, total: s.total })}
+            >
+              {s.entered}/{s.total}
             </span>
           ) : null}
           {s.pending ? (
-            <span class="chip chip-needs-ok tnum">{tc(lang, 'pending', { n: s.pending })}</span>
+            <span class="chip chip-needs-ok">{tc(lang, 'pending', { n: s.pending })}</span>
           ) : null}
         </span>
       </summary>
-      {s.groups.map((g) => (
-        <div class="cp-group" key={g.section}>
-          <h4 class="cp-group-title">
-            <span lang="fr">{g.title}</span>
-            {g.gloss.toLowerCase() !== g.title.toLowerCase() ? (
-              <span class="muted"> · {g.gloss}</span>
-            ) : null}
-          </h4>
-          <ul class="cp-rows">
-            {g.rows.map((r) => (
-              <Row key={r.id} r={r} lang={lang} act={act} />
-            ))}
-          </ul>
+      {typed.length ? (
+        <div class="cp-lines">
+          {typed.map(({ g, lines }) => (
+            <div class="cp-group" key={g.section}>
+              <h4 class="cp-group-title">
+                <span lang="fr">{g.title}</span>
+                {g.gloss.toLowerCase() !== g.title.toLowerCase() ? (
+                  <span class="muted"> ({g.gloss})</span>
+                ) : null}
+              </h4>
+              <ul class="cp-rows">
+                {lines.map((line) => (
+                  <Line key={line[0]!.id} line={line} lang={lang} act={act} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      ))}
+      ) : null}
+      <Checks rows={checks} lang={lang} />
     </details>
   );
 }
@@ -194,12 +302,16 @@ export function CopyPanel({ state, lang, act }: { state: State; lang: Language; 
   // Inside step 2, "Fill in your declaration", under "Copy values": no heading of its own.
   return (
     <div class="stack">
-      <p class="muted cp-lead">{tc(lang, cck('lead', canton))}</p>
       {panel.total ? (
-        <p class="muted small-text tnum cp-lead">
-          {tc(lang, 'progress', { n: panel.entered, total: panel.total })}
-        </p>
+        <div class="cp-progress">
+          <span>{tc(lang, 'progress', { n: panel.entered, total: panel.total })}</span>
+          <progress value={panel.entered} max={panel.total} aria-hidden="true" />
+        </div>
       ) : null}
+      <details class="cp-how">
+        <summary>{tc(lang, 'howForm')}</summary>
+        <p class="muted cp-lead">{tc(lang, cck('lead', canton))}</p>
+      </details>
       {panel.provisional && panel.note ? <p class="banner banner-estimate">{panel.note}</p> : null}
       {panel.couple ? (
         <p class="muted small-text cp-lead">

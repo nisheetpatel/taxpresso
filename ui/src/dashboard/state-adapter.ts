@@ -53,10 +53,20 @@ export interface RoughView {
 }
 
 /** The fields GET /state has for the three pages. */
+/** An answer carried over from the year before, in words, waiting for one yes. */
+export interface CarriedAnswer {
+  id: string;
+  label: string;
+  who?: string;
+  says: string;
+}
+
 export interface PagesFields {
   page: PageView;
   confidence: Confidence | null;
   groups: Groups;
+  /** What one yes confirms in the basics card, all of it shown there. */
+  carried: CarriedAnswer[];
   rough: RoughView;
 }
 
@@ -66,10 +76,16 @@ export const shownPage = (page: PageView, tab: PageId | null): PageId =>
 
 /**
  * The tab to show when the next step's page changes from `before` to `now`: the new page while you
- * were on the old one (or on none yet), else the tab you chose; the panel never jumps away.
+ * were on the old one (or on none yet), else the tab you chose; the panel never jumps away. Your
+ * own click never moves you either: after the last "Yes", Your tax offers the next page instead
+ * (YourTax.tsx); only the chat turns the page.
  */
-export const followPage = (shown: PageId | null, before: PageId | null, now: PageId): PageId =>
-  shown === null || shown === before ? now : shown;
+export const followPage = (
+  shown: PageId | null,
+  before: PageId | null,
+  now: PageId,
+  ownClick = false,
+): PageId => (shown === null || (shown === before && !ownClick) ? now : shown);
 
 /**
  * The commune question with its options, when they are known. Another commune question (the
@@ -88,7 +104,13 @@ export function withCommunes(state: State, options: Question['options']): PagesF
     commune && options
       ? (Object.fromEntries(GROUPS.map((g) => [g, state.groups[g].map(fill)])) as Groups)
       : state.groups;
-  return { page: state.page, confidence: state.confidence, groups, rough: state.rough };
+  return {
+    page: state.page,
+    confidence: state.confidence,
+    groups,
+    carried: state.carried,
+    rough: state.rough,
+  };
 }
 
 /**

@@ -98,7 +98,7 @@ describe('last year’s declaration', () => {
     expect(status.nextStep).toMatch(/next_questions/);
     await upload();
     expect(structured<{ nextStep: string }>(await call('get_status')).nextStep).toMatch(
-      /suggestion from last year's declaration/,
+      /suggestion \(last year's declaration/,
     );
   });
 

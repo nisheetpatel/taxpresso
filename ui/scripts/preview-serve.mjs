@@ -5,15 +5,17 @@
 // ~/Documents/Taxpresso, and passes the view's tool calls to it.
 //
 //   pnpm build && pnpm --filter @taxpresso/ui preview:card
-//   node ui/scripts/preview-serve.mjs [--demo] [--household file.json] [--lang fr] [--port 4173] [--plugin]
+//   node ui/scripts/preview-serve.mjs [--demo] [--household file.json] [--kit temoin-lancy] [--lang fr] [--port 4173] [--plugin]
 //   open http://127.0.0.1:4173/preview/?lang=fr&theme=dark
 //
 // --demo answers a few questions and adds the synthetic Dupont salary certificate.
 // --household answers for made-up people of your own: { "answers": [["canton", "ZH"], ...],
 //   "facts": [{ "key": "plan.gross_salary", "person": "p1", "value": 80000 }] }. Synthetic only.
+// --kit plays one of the invented households of test/fixtures/households (2025) to the end: its
+//   documents dropped in, its questions answered, Claude's readings proposed and confirmed.
 // --plugin runs the Claude plugin's server and view instead (`pnpm build:plugin`, build/plugin).
 
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,6 +28,7 @@ const { values: args } = parseArgs({
   options: {
     demo: { type: 'boolean', default: false },
     household: { type: 'string' },
+    kit: { type: 'string' },
     lang: { type: 'string', default: 'en' },
     port: { type: 'string', default: '4173' },
     plugin: { type: 'boolean', default: false },
@@ -61,6 +64,59 @@ if (args.household) {
     const res = await client.callTool(call);
     if (res.isError) throw new Error(`${JSON.stringify(call)}: ${JSON.stringify(res.content)}`);
   }
+}
+
+if (args.kit) {
+  const kit = path.join(repo, 'test', 'fixtures', 'households', path.basename(args.kit));
+  const json = async (name) => JSON.parse(await readFile(path.join(kit, name), 'utf8'));
+  const call = async (name, input = {}) => {
+    const res = await client.callTool({ name, arguments: input });
+    if (res.isError) throw new Error(`${name}: ${JSON.stringify(res.content)}`);
+    return res.structuredContent;
+  };
+  const { answers, answersByYear } = await json('household.json');
+  const given = { ...answers, ...answersByYear?.['2025'] };
+  await call('open_tax_year', { year: 2025 });
+  const folder = path.join(vault, '2025');
+  await cp(path.join(kit, 'documents'), folder, { recursive: true });
+  await call('ingest_vault');
+  const answerAll = async () => {
+    for (let i = 0; i < 80; i++) {
+      const q = (await call('next_questions')).questions[0];
+      if (!q || !(q.id in given)) return;
+      await call('answer_question', { id: q.id, value: given[q.id] });
+    }
+  };
+  await answerAll();
+  const { documents } = await call('list_documents');
+  // The invented user's OK is a click in the dashboard: this host makes the call its button makes,
+  // with the key and the token the view itself is given.
+  const { contents } = await client.readResource({ uri: 'ui://taxpresso/dashboard.html' });
+  const key = /name="taxpresso-view-key" content="([^"]+)"/.exec(contents[0].text)[1];
+  const query = { lang: args.lang };
+  const { csrf } = (await call('dashboard_api', { method: 'GET', path: '/state', query, key }))
+    .body;
+  const confirm = (id) =>
+    call('dashboard_api', {
+      method: 'POST',
+      path: '/documents/confirm',
+      query,
+      body: { id },
+      csrf,
+      key,
+    });
+  for (const r of (await json('extracted.json')).years['2025']) {
+    const { id } = documents.find((d) => d.filename === r.file);
+    if (r.read === 'barcode' && r.owner) await call('set_document_owner', { id, person: r.owner });
+    if (r.read !== 'claude') continue;
+    await call('propose_extraction', {
+      id,
+      document: { kind: r.kind, taxYear: r.taxYear, person: r.person },
+      values: r.values,
+    });
+    await confirm(id);
+  }
+  await answerAll();
 }
 
 if (args.demo) {

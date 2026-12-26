@@ -48,7 +48,12 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     type: 'enum',
     values: ['own_house', 'own_flat', 'let', 'other_canton', 'several', 'other'],
     perPerson: false,
-    label: { en: 'Your property in Switzerland', fr: 'Votre immeuble en Suisse' },
+    label: {
+      en: 'Your property in Switzerland',
+      fr: 'Votre immeuble en Suisse',
+      de: 'Deine Liegenschaft in der Schweiz',
+      it: 'Il tuo immobile in Svizzera',
+    },
     official: 'immeubles occupés par le propriétaire (15.10), immeubles locatifs ou loués (15.20)',
     source: `${SPEC} p. 15 and 16; ${GUIDE} p. 32 to 35; ${INCOME}`,
   },
@@ -56,7 +61,12 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     type: 'enum',
     values: ['p1', 'p2', 'both', 'others'],
     perPerson: false,
-    label: { en: 'Whose the property is', fr: 'À qui appartient l’immeuble' },
+    label: {
+      en: 'Whose the property is',
+      fr: 'À qui appartient l’immeuble',
+      de: 'Wem die Liegenschaft gehört',
+      it: 'A chi appartiene l’immobile',
+    },
     official: 'part contribuable A / contribuable B',
     source: `${SPEC} p. 15 and 16; ${GUIDE} p. 32`,
   },
@@ -68,6 +78,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     label: {
       en: 'The year you started living in your home as its owners',
       fr: 'L’année où vous avez commencé à occuper votre logement en tant que propriétaires',
+      de: 'Das Jahr, seit dem du in deinem eigenen Zuhause wohnst',
+      it: 'L’anno da cui abiti nella casa di tua proprietà',
     },
     official: 'occupé dès le (abattement)',
     source: `${SPEC} p. 15; ${GUIDE} p. 32 and 33; ge-na-law-lipp art. 50 let. e`,
@@ -78,6 +90,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     label: {
       en: 'The building was more than 10 years old on 1 January',
       fr: 'Le bâtiment avait plus de 10 ans au 1er janvier',
+      de: 'Das Gebäude war am 1. Januar mehr als 10 Jahre alt',
+      it: 'L’edificio aveva più di 10 anni il 1° gennaio',
     },
     official: 'âge du bâtiment au 1er janvier',
     source: `${GUIDE} p. 33 and 35; ch-2026-ifd-instructions-personnes-physiques p. 6`,
@@ -89,6 +103,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     label: {
       en: 'What Taxpresso can’t prepare yet about the property',
       fr: 'Ce que Taxpresso ne sait pas encore préparer pour l’immeuble',
+      de: 'Was Taxpresso zur Liegenschaft noch nicht vorbereiten kann',
+      it: 'Che cosa Taxpresso non può ancora preparare sull’immobile',
     },
     official: 'immeubles (annexe D)',
     source: `${GUIDE} p. 32 to 36; ${UPKEEP}`,
@@ -96,7 +112,12 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
   'profile.swiss_property_loan': {
     type: 'boolean',
     perPerson: false,
-    label: { en: 'A mortgage on the property', fr: 'Une hypothèque sur l’immeuble' },
+    label: {
+      en: 'A mortgage on the property',
+      fr: 'Une hypothèque sur l’immeuble',
+      de: 'Eine Hypothek auf der Liegenschaft',
+      it: 'Un’ipoteca sull’immobile',
+    },
     official: 'intérêts et dettes hypothécaires',
     source: `${GUIDE} p. 37; ${SPEC} p. 19`,
   },
@@ -106,6 +127,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     label: {
       en: 'The property let is in another commune than your home',
       fr: 'L’immeuble loué est dans une autre commune que votre domicile',
+      de: 'Die vermietete Liegenschaft liegt in einer anderen Gemeinde als dein Zuhause',
+      it: 'L’immobile affittato è in un comune diverso da quello in cui abiti',
     },
     official: 'commune de situation (répartition intercommunale)',
     source: 'ge-na-law-lcp art. 293 let. A ch. 1 let. a, art. 295A al. 1 and 2',
@@ -116,6 +139,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     {
       en: 'Your property’s tax value, roughly, as your last tax notice shows it',
       fr: 'Valeur fiscale approximative de votre immeuble, selon votre dernier avis',
+      de: 'Steuerwert deiner Liegenschaft, ungefähr, laut deiner letzten Veranlagung',
+      it: 'Valore fiscale del tuo immobile, all’incirca, secondo l’ultima tassazione',
     },
     'capital selon estimation fiscale',
     VALUE,
@@ -124,6 +149,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     {
       en: 'Your home’s rental value, roughly, as the AFC’s letter shows it',
       fr: 'Valeur locative approximative de votre logement, selon le courrier de l’AFC',
+      de: 'Eigenmietwert deines Zuhauses, ungefähr, laut dem Brief der AFC',
+      it: 'Valore locativo di casa tua, all’incirca, secondo la lettera dell’AFC',
     },
     'valeur locative',
     INCOME,
@@ -132,6 +159,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     {
       en: 'Rent received this year from your property let, roughly',
       fr: 'Loyers encaissés cette année pour votre immeuble loué, environ',
+      de: 'Dieses Jahr erhaltene Miete deiner vermieteten Liegenschaft, ungefähr',
+      it: 'Affitto ricevuto quest’anno dal tuo immobile affittato, all’incirca',
     },
     'loyers encaissés',
     INCOME,
@@ -140,6 +169,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     {
       en: 'What you owe on your mortgage, roughly, on 31 December',
       fr: 'Votre dette hypothécaire approximative au 31 décembre',
+      de: 'Was du am 31. Dezember auf der Hypothek ungefähr schuldest',
+      it: 'Quanto devi all’incirca sull’ipoteca al 31 dicembre',
     },
     'dettes hypothécaires',
     `${GUIDE} p. 37`,
@@ -148,6 +179,8 @@ export const KEYS_PROPERTY_PROFILE_2026 = {
     {
       en: 'Mortgage interest paid this year, roughly',
       fr: 'Intérêts hypothécaires payés cette année, environ',
+      de: 'Dieses Jahr bezahlte Hypothekarzinsen, ungefähr',
+      it: 'Interessi ipotecari pagati quest’anno, all’incirca',
     },
     'intérêts hypothécaires',
     `${GUIDE} p. 37`,
@@ -160,6 +193,8 @@ export const KEYS_PROPERTY_DOCUMENTS_2026 = {
     {
       en: 'Tax value of the property for the year (valeur fiscale, capital selon estimation fiscale)',
       fr: 'Valeur fiscale de l’immeuble pour l’année (capital selon estimation fiscale)',
+      de: 'Steuerwert der Liegenschaft für das Jahr (valeur fiscale, capital selon estimation fiscale)',
+      it: 'Valore fiscale dell’immobile per l’anno (valeur fiscale, capital selon estimation fiscale)',
     },
     'capital selon estimation fiscale',
     `${VALUE}; ${SPEC} p. 15 and 16`,
@@ -168,6 +203,8 @@ export const KEYS_PROPERTY_DOCUMENTS_2026 = {
     {
       en: 'Rental value of the home for the year, before the abattement (valeur locative)',
       fr: 'Valeur locative du logement pour l’année, avant abattement',
+      de: 'Eigenmietwert des Zuhauses für das Jahr, vor dem abattement (valeur locative)',
+      it: 'Valore locativo dell’abitazione per l’anno, prima dell’abattement (valeur locative)',
     },
     'valeur locative brute',
     `${INCOME}; ${GUIDE} p. 33`,
@@ -179,12 +216,19 @@ export const KEYS_PROPERTY_DOCUMENTS_2026 = {
     label: {
       en: 'Cadastral commune and parcel number (commune cadastrale / numéro de parcelle)',
       fr: 'Commune cadastrale / numéro de parcelle',
+      de: 'Katastergemeinde und Parzellennummer (commune cadastrale / numéro de parcelle)',
+      it: 'Comune catastale e numero di particella (commune cadastrale / numéro de parcelle)',
     },
     official: 'commune cadastrale / numéro de parcelle',
     source: `${GUIDE} p. 32; ${SPEC} p. 15 and 16`,
   },
   'property.rents': money(
-    { en: 'Rents received in the year', fr: 'Loyers encaissés dans l’année' },
+    {
+      en: 'Rents received in the year',
+      fr: 'Loyers encaissés dans l’année',
+      de: 'Im Jahr erhaltene Mieten',
+      it: 'Affitti ricevuti nell’anno',
+    },
     'loyers encaissés (compte de gestion)',
     `ge-na-revenu-immobilier-page (Si vous louez votre bien); ${GUIDE} p. 35`,
   ),
@@ -192,6 +236,8 @@ export const KEYS_PROPERTY_DOCUMENTS_2026 = {
     {
       en: 'Upkeep, insurance and management costs paid in the year (not heating charges paid by the tenants, not taxes, not loan interest)',
       fr: 'Frais d’entretien, assurances et gérance payés dans l’année (sans chauffage à charge des locataires, impôts ni intérêts)',
+      de: 'Im Jahr bezahlte Unterhalts-, Versicherungs- und Verwaltungskosten (ohne von den Mietern bezahlte Heizkosten, ohne Steuern, ohne Darlehenszinsen)',
+      it: 'Spese di manutenzione, assicurazione e gestione pagate nell’anno (senza il riscaldamento pagato dagli inquilini, le imposte e gli interessi del prestito)',
     },
     'charges et frais d’entretien effectifs',
     `${GUIDE} p. 33 to 35; ${UPKEEP}`,
@@ -200,6 +246,8 @@ export const KEYS_PROPERTY_DOCUMENTS_2026 = {
     {
       en: 'Deductible upkeep in the year: repairs that keep its value, energy-saving work, building insurance, the impôt immobilier complémentaire billed, the PPE renovation fund and common parts (not heating, hot water or works that add value)',
       fr: 'Frais d’entretien déductibles de l’année : réparations qui maintiennent sa valeur, économies d’énergie, assurance du bâtiment, impôt immobilier complémentaire facturé, fonds de rénovation et parties communes PPE (sans chauffage, eau chaude ni travaux à plus-value)',
+      de: 'Abziehbarer Unterhalt im Jahr: werterhaltende Reparaturen, Energiesparmassnahmen, Gebäudeversicherung, in Rechnung gestellter impôt immobilier complémentaire, Erneuerungsfonds und gemeinschaftliche Teile des Stockwerkeigentums (ohne Heizung, Warmwasser oder wertvermehrende Arbeiten)',
+      it: 'Manutenzione deducibile nell’anno: riparazioni che conservano il valore, lavori di risparmio energetico, assicurazione dell’edificio, impôt immobilier complémentaire fatturato, fondo di rinnovamento e parti comuni della PPP (senza riscaldamento, acqua calda o lavori che aumentano il valore)',
     },
     'frais d’entretien effectifs (ECO et ENT)',
     `${GUIDE} p. 33 and 34; ${UPKEEP}; ${SPEC} p. 18`,

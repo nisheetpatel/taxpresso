@@ -13,8 +13,12 @@ export type FactStatus =
 export type FactValue = number | string | boolean | string[];
 
 export interface FactSource {
-  /** 'export': read from a structured export file (CSV, XML), e.g. a broker's (SPEC.md 5.7). */
-  method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user' | 'export';
+  /**
+   * 'export': read from a structured export file (CSV, XML), e.g. a broker's (SPEC.md 5.7).
+   * 'earlier_year': the user's answer for another tax year (`taxYear`), suggested for this one.
+   */
+  method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user' | 'export' | 'earlier_year';
+  taxYear?: number;
   docId?: string;
   page?: number;
   field?: string;

@@ -11,7 +11,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     type: 'enum',
     values: ['single', 'married', 'registered_partnership', 'separated', 'divorced', 'widowed'],
     perPerson: false,
-    label: { en: 'Civil status on 31 December', fr: 'État civil au 31 décembre' },
+    label: {
+      en: 'Civil status on 31 December',
+      fr: 'État civil au 31 décembre',
+      de: 'Zivilstand am 31. Dezember',
+      it: 'Stato civile al 31 dicembre',
+    },
     official: 'état civil',
   },
   'profile.children_count': {
@@ -19,27 +24,47 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 12,
     perPerson: false,
-    label: { en: 'Dependent children', fr: 'Enfants à charge' },
+    label: {
+      en: 'Dependent children',
+      fr: 'Enfants à charge',
+      de: 'Unterhaltsberechtigte Kinder',
+      it: 'Figli a carico',
+    },
     official: 'enfants à charge',
   },
   'profile.children_custody': {
     type: 'enum',
     values: ['with_household', 'shared', 'elsewhere'],
     perPerson: false,
-    label: { en: 'Where the children live', fr: 'Où vivent les enfants' },
+    label: {
+      en: 'Where the children live',
+      fr: 'Où vivent les enfants',
+      de: 'Wo die Kinder leben',
+      it: 'Dove vivono i figli',
+    },
   },
   'profile.income_sources': {
     type: 'enum_list',
     values: ['salary', 'replacement_income', 'pension', 'alimony', 'self_employment'],
     perPerson: true,
-    label: { en: 'Kinds of income', fr: 'Types de revenus' },
+    label: {
+      en: 'Kinds of income',
+      fr: 'Types de revenus',
+      de: 'Einkommensarten',
+      it: 'Tipi di reddito',
+    },
   },
   'profile.employers': {
     type: 'integer',
     min: 1,
     max: 9,
     perPerson: true,
-    label: { en: 'Employers in the year', fr: 'Employeurs dans l’année' },
+    label: {
+      en: 'Employers in the year',
+      fr: 'Employeurs dans l’année',
+      de: 'Arbeitgeber im Jahr',
+      it: 'Datori di lavoro nell’anno',
+    },
   },
   // Swiss, a settlement permit (C) or another one: what decides taxation at source. Workers without
   // a settlement permit are taxed at source on their pay and on the benefits that replace it, and
@@ -63,19 +88,34 @@ export const KEYS_HOUSEHOLD_2026 = {
   'profile.taxed_at_source': {
     type: 'boolean',
     perPerson: true,
-    label: { en: 'Taxed at source', fr: 'Imposé à la source' },
+    label: {
+      en: 'Taxed at source',
+      fr: 'Imposé à la source',
+      de: 'An der Quelle besteuert',
+      it: 'Tassato alla fonte',
+    },
     official: 'impôt à la source',
   },
   'profile.pillar3a': {
     type: 'boolean',
     perPerson: true,
-    label: { en: 'Paid into pillar 3a', fr: 'Cotisations au 3e pilier A' },
+    label: {
+      en: 'Paid into pillar 3a',
+      fr: 'Cotisations au 3e pilier A',
+      de: 'In die Säule 3a einbezahlt',
+      it: 'Versato nel pilastro 3a',
+    },
     official: '3e pilier A',
   },
   'profile.lpp_buyin': {
     type: 'boolean',
     perPerson: true,
-    label: { en: 'Pension fund buy-in', fr: 'Rachat de cotisations 2e pilier' },
+    label: {
+      en: 'Pension fund buy-in',
+      fr: 'Rachat de cotisations 2e pilier',
+      de: 'Einkauf in die Pensionskasse',
+      it: 'Riscatto della cassa pensione',
+    },
     official: 'rachat 2e pilier (LPP)',
   },
   // Travel to work and lunches away from home (frais de déplacement, frais de repas): what people
@@ -97,7 +137,12 @@ export const KEYS_HOUSEHOLD_2026 = {
       'mostly_home',
     ],
     perPerson: true,
-    label: { en: 'Way to work', fr: 'Trajet pour le travail' },
+    label: {
+      en: 'Way to work',
+      fr: 'Trajet pour le travail',
+      de: 'Arbeitsweg',
+      it: 'Tragitto per il lavoro',
+    },
     official: 'frais de déplacement',
     source:
       'ch-2026-ifd-instructions-personnes-physiques p. 6; ge-2025-guide-declaration-pp p. 19, 20 and 22',
@@ -110,6 +155,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Public transport to work, paid in the year',
       fr: 'Transports publics pour le travail, payés dans l’année',
+      de: 'Öffentlicher Verkehr zur Arbeit, im Jahr bezahlt',
+      it: 'Mezzi pubblici per il lavoro, pagati nell’anno',
     },
     official: 'frais de déplacement',
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6; ge-2025-guide-declaration-pp p. 22',
@@ -121,6 +168,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Could the trip to work be made by public transport',
       fr: 'Le trajet pour le travail était-il possible en transports publics',
+      de: 'Wäre der Arbeitsweg mit dem öffentlichen Verkehr möglich',
+      it: 'Si poteva andare al lavoro con i mezzi pubblici',
     },
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6; ge-2025-guide-declaration-pp p. 19',
   },
@@ -132,6 +181,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'What public transport to work would have cost',
       fr: 'Ce qu’auraient coûté les transports publics pour le travail',
+      de: 'Was der öffentliche Verkehr zur Arbeit gekostet hätte',
+      it: 'Quanto sarebbero costati i mezzi pubblici per il lavoro',
     },
     official: 'frais de déplacement',
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6; ge-2025-guide-declaration-pp p. 20',
@@ -144,6 +195,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Home to work, one way, in kilometres',
       fr: 'Domicile au lieu de travail, aller simple, en kilomètres',
+      de: 'Von zu Hause zur Arbeit, ein Weg, in Kilometern',
+      it: 'Da casa al lavoro, sola andata, in chilometri',
     },
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6',
   },
@@ -152,7 +205,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 1,
     max: 366,
     perPerson: true,
-    label: { en: 'Days driven to work', fr: 'Jours de trajet en véhicule pour le travail' },
+    label: {
+      en: 'Days driven to work',
+      fr: 'Jours de trajet en véhicule pour le travail',
+      de: 'Tage, an denen du selbst zur Arbeit gefahren bist',
+      it: 'Giorni in cui hai guidato fino al lavoro',
+    },
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6',
   },
   'meals.days': {
@@ -163,6 +221,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Work days with lunch away from home',
       fr: 'Jours de travail avec repas de midi hors du domicile',
+      de: 'Arbeitstage mit auswärtigem Mittagessen',
+      it: 'Giorni di lavoro con pranzo fuori casa',
     },
     official: 'frais de repas',
     source: 'ch-2026-ifd-instructions-personnes-physiques p. 6; ge-2025-guide-declaration-pp p. 19',
@@ -178,6 +238,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Child support between the parents',
       fr: 'Contribution d’entretien entre les parents',
+      de: 'Kinderunterhalt zwischen den Eltern',
+      it: 'Alimenti per i figli tra i genitori',
     },
     official: 'contribution d’entretien',
     source:
@@ -187,7 +249,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     type: 'enum',
     values: ['creche_or_daycare', 'nanny', 'none'],
     perPerson: false,
-    label: { en: 'Childcare', fr: 'Frais de garde' },
+    label: {
+      en: 'Childcare',
+      fr: 'Frais de garde',
+      de: 'Kinderbetreuung',
+      it: 'Custodia dei figli',
+    },
     official: 'frais de garde',
   },
   'profile.banks': {
@@ -195,26 +262,46 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 20,
     perPerson: false,
-    label: { en: 'Banks with your accounts', fr: 'Banques où vous avez des comptes' },
+    label: {
+      en: 'Banks with your accounts',
+      fr: 'Banques où vous avez des comptes',
+      de: 'Banken, bei denen du Konten hast',
+      it: 'Banche in cui hai conti',
+    },
     official: 'état des titres',
   },
   'profile.crypto': {
     type: 'boolean',
     perPerson: false,
-    label: { en: 'Cryptocurrencies', fr: 'Crypto-monnaies' },
+    label: {
+      en: 'Cryptocurrencies',
+      fr: 'Crypto-monnaies',
+      de: 'Kryptowährungen',
+      it: 'Criptovalute',
+    },
     official: 'crypto-monnaies',
   },
   'profile.payments': {
     type: 'enum_list',
     values: ['medical_costs', 'donations', 'loan_interest', 'alimony_paid'],
     perPerson: false,
-    label: { en: 'Costs you paid', fr: 'Frais que vous avez payés' },
+    label: {
+      en: 'Costs you paid',
+      fr: 'Frais que vous avez payés',
+      de: 'Kosten, die du bezahlt hast',
+      it: 'Spese che hai pagato',
+    },
   },
   'profile.special': {
     type: 'enum_list',
     values: ['real_estate', 'inheritance_or_gift', 'foreign_income', 'pension_capital'],
     perPerson: false,
-    label: { en: 'Special situations', fr: 'Situations particulières' },
+    label: {
+      en: 'Special situations',
+      fr: 'Situations particulières',
+      de: 'Besondere Situationen',
+      it: 'Situazioni particolari',
+    },
   },
   // Planning inputs for "before 31 December" (SPEC.md section 8, group B). Rough figures the user
   // gives for an estimate; never filed.
@@ -223,7 +310,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 10_000_000_00,
     perPerson: true,
-    label: { en: 'Gross salary this year, roughly', fr: 'Salaire brut de l’année, environ' },
+    label: {
+      en: 'Gross salary this year, roughly',
+      fr: 'Salaire brut de l’année, environ',
+      de: 'Bruttolohn dieses Jahr, ungefähr',
+      it: 'Salario lordo di quest’anno, all’incirca',
+    },
   },
   // Rough yearly income from benefits (unemployment, sickness, accident, maternity) and from a
   // pension, for someone without its attestation yet (docs/design/three-pages.md, section 4): the
@@ -257,13 +349,23 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 10_000_000_00,
     perPerson: true,
-    label: { en: 'Net salary this year', fr: 'Salaire net de l’année' },
+    label: {
+      en: 'Net salary this year',
+      fr: 'Salaire net de l’année',
+      de: 'Nettolohn dieses Jahr',
+      it: 'Salario netto di quest’anno',
+    },
     official: 'salaire net (certificat de salaire, chiffre 11)',
   },
   'plan.has_pension_fund': {
     type: 'boolean',
     perPerson: true,
-    label: { en: 'Pension fund at work', fr: 'Caisse de pension au travail' },
+    label: {
+      en: 'Pension fund at work',
+      fr: 'Caisse de pension au travail',
+      de: 'Pensionskasse bei der Arbeit',
+      it: 'Cassa pensione al lavoro',
+    },
     official: '2e pilier (LPP)',
   },
   'plan.pillar3a_paid': {
@@ -271,7 +373,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 10_000_000,
     perPerson: true,
-    label: { en: 'Already paid into 3a this year', fr: 'Déjà versé au 3e pilier A cette année' },
+    label: {
+      en: 'Already paid into 3a this year',
+      fr: 'Déjà versé au 3e pilier A cette année',
+      de: 'Dieses Jahr schon in die Säule 3a einbezahlt',
+      it: 'Già versato nel 3a quest’anno',
+    },
   },
   // Planning inputs for the pension fund buy-in, the 3a catch-up and TOU (SPEC.md section 8, groups
   // B and C): ./pension.ts, ./tou.ts. Never filed.
@@ -283,6 +390,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Buy-in your pension fund allows (pension certificate)',
       fr: 'Rachat possible selon votre certificat de prévoyance',
+      de: 'Möglicher Einkauf laut Pensionskasse (Vorsorgeausweis)',
+      it: 'Riscatto possibile secondo la cassa pensione (certificato di previdenza)',
     },
     official: 'rachat 2e pilier (LPP)',
     source: LPP_BUYIN_FACTS.capacityFromFund,
@@ -295,6 +404,8 @@ export const KEYS_HOUSEHOLD_2026 = {
     label: {
       en: 'Pension fund buy-in you plan this year',
       fr: 'Rachat 2e pilier envisagé cette année',
+      de: 'Geplanter Einkauf in die Pensionskasse dieses Jahr',
+      it: 'Riscatto della cassa pensione previsto quest’anno',
     },
     official: 'rachats de la prévoyance professionnelle',
     source: LPP_BUYIN_FACTS.paidInYear,
@@ -304,7 +415,12 @@ export const KEYS_HOUSEHOLD_2026 = {
     min: 0,
     max: 10_000_000,
     perPerson: true,
-    label: { en: 'Paid into 3a in 2025', fr: 'Versé au 3e pilier A en 2025' },
+    label: {
+      en: 'Paid into 3a in 2025',
+      fr: 'Versé au 3e pilier A en 2025',
+      de: '2025 in die Säule 3a einbezahlt',
+      it: 'Versato nel 3a nel 2025',
+    },
     official: 'cotisations 3e pilier A',
   },
 } as const satisfies KeyRegistry;

@@ -39,9 +39,10 @@
 }
 
 .hold-stat strong {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 650;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .hold-stat-label {

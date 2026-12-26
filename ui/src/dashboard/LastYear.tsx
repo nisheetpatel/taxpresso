@@ -3,6 +3,7 @@
 // integer centimes and are formatted from exact decimal strings, never through floating point.
 import type { JSX } from 'preact';
 import { t, type Language } from './i18n';
+import { chf } from './money';
 import './lastyear.css';
 
 /** extension/src/prior.ts, LastYearView. */
@@ -146,30 +147,12 @@ type Key = keyof (typeof text)['en'];
 const tr = (lang: Language, key: Key, vars: Record<string, string | number> = {}) =>
   text[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
-/** Centimes as an exact decimal string: 123456 -> "1234.56". */
-function centimesString(centimes: number): `${number}` {
-  const negative = centimes < 0;
-  const digits = String(Math.abs(centimes)).padStart(3, '0');
-  return `${negative ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}` as `${number}`;
-}
-
-/** As the declaration printed it: whole francs, centimes only when there are some. */
-function chf(centimes: number, lang: Language): string {
-  const whole = centimes % 100 === 0;
-  return new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(centimesString(centimes));
-}
-
-function Figure({ label, centimes, lang }: { label: string; centimes?: number; lang: Language }) {
+function Figure({ label, centimes }: { label: string; centimes?: number }) {
   if (centimes === undefined) return null;
   return (
     <div>
       <dt>{label}</dt>
-      <dd class="tnum">{chf(centimes, lang)}</dd>
+      <dd class="tnum">{chf(centimes)}</dd>
     </div>
   );
 }
@@ -246,10 +229,8 @@ export function LastYear({
                     </span>
                   </div>
                   <dl class="ly-figures">
-                    <Figure label={tr(lang, 'icc')} centimes={l.icc} lang={lang} />
-                    {s.id === 'wealth' ? null : (
-                      <Figure label={tr(lang, 'ifd')} centimes={l.ifd} lang={lang} />
-                    )}
+                    <Figure label={tr(lang, 'icc')} centimes={l.icc} />
+                    {s.id === 'wealth' ? null : <Figure label={tr(lang, 'ifd')} centimes={l.ifd} />}
                   </dl>
                 </li>
               ))}

@@ -2,16 +2,22 @@
 // plain function of the state, expanded here into its element tree; the parts that keep their own
 // state (a question being answered, an amount being typed, the reused cards) stay as they are,
 // with their props. Synthetic households only.
-import { isValidElement, type VNode } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setTransport } from './api';
 import { AskOne } from './Ask';
 import { Assessment } from './Assessment';
-import { BasicsCard, confirmAll, filingWrite, incomeWrites, type Write } from './Basics';
+import {
+  BasicsCard,
+  confirmAll,
+  confirmEvery,
+  filingWrite,
+  incomeWrites,
+  type Write,
+} from './Basics';
 import { CheckItem } from './Checks';
 import { CopyPanel } from './CopyPanel';
 import { ValueCheck, ValueRow } from './DocumentCards';
-import { Estimate } from './Estimate';
+import { Estimate, type EstimateView } from './Estimate';
 import { FilePage, stillToDo } from './File';
 import { FinalCheckItems, FinalCheckStep } from './FinalCheck';
 import { Holdings } from './Holdings';
@@ -36,15 +42,9 @@ import { TaxCard, TaxStrip } from './TaxCard';
 import type { ApiRequest } from './transport';
 import type { State } from './types';
 import type { FinalCheckState } from './types-final-check';
+import { all, expander, ofType, textOf, type El, type Tree } from './test-tree';
 import { AmountInput, AskClaude } from './ui';
-import { chipsOf, MakeItExact, Special } from './YourTax';
-
-interface El {
-  type: string;
-  props: Record<string, unknown>;
-  children: Tree[];
-}
-type Tree = El | string;
+import { chipsOf, MakeItExact, Special, YourTax } from './YourTax';
 
 /** Kept as they are, with their props: they hold their own state, or are covered elsewhere. */
 const OPAQUE = new Set<unknown>([
@@ -67,29 +67,7 @@ const OPAQUE = new Set<unknown>([
   Assessment,
 ]);
 
-/** The element tree a component renders, its plain function components called in turn. */
-function expand(node: unknown): Tree[] {
-  if (Array.isArray(node)) return node.flatMap(expand);
-  if (node === null || node === undefined || typeof node === 'boolean') return [];
-  if (typeof node === 'string' || typeof node === 'number') return [String(node)];
-  if (!isValidElement(node)) return [];
-  const v = node as VNode<Record<string, unknown>>;
-  if (typeof v.type === 'function') {
-    const fn = v.type as (props: Record<string, unknown>) => unknown;
-    if (OPAQUE.has(fn)) return [{ type: fn.name, props: v.props, children: [] }];
-    return expand(fn(v.props));
-  }
-  const { children, ...props } = v.props;
-  return [{ type: v.type, props, children: expand(children) }];
-}
-
-const textOf = (t: Tree | Tree[]): string =>
-  Array.isArray(t) ? t.map(textOf).join('') : typeof t === 'string' ? t : textOf(t.children);
-const all = (t: Tree[], match: (e: El) => boolean): El[] =>
-  t.flatMap((x) =>
-    typeof x === 'string' ? [] : [...(match(x) ? [x] : []), ...all(x.children, match)],
-  );
-const ofType = (t: Tree[], type: string) => all(t, (e) => e.type === type);
+const expand = expander(OPAQUE);
 const button = (t: Tree[], text: string | RegExp) =>
   all(
     t,
@@ -346,6 +324,7 @@ function household(change: Record<string, unknown> = {}): State {
     page: { current: 'tax', tabs: true },
     confidence: 'rough',
     groups: groups(),
+    carried: [],
     rough: rough([{ person: 'p1', amount: 9_500_000, kind: 'salary' }]),
     ...change,
   } as unknown as State;
@@ -426,8 +405,12 @@ describe('Start', () => {
     const tree = expand(
       Start({ ...props(household()), onFiles: () => undefined, onChoose: () => undefined }),
     );
-    const tags = all(tree, (e) => e.props.class === 'tag').map(textOf);
-    expect(tags).toEqual(['Salary certificate', 'Health insurance premiums', 'Last year’s return']);
+    const list = all(tree, (e) => e.props.class === 'helps-list');
+    expect(ofType(list, 'li').map(textOf)).toEqual([
+      'Salary certificate',
+      'Health insurance premiums',
+      'Last year’s return',
+    ]);
   });
 
   it('opened from a year that is over, keeps that year in view: what stays, and the way back', () => {
@@ -552,7 +535,11 @@ describe('the basics card', () => {
         pages: pagesOf(state),
         lang: 'en',
         busy: false,
-        actions: { write: (w) => void writes.push(w), close: () => undefined },
+        actions: {
+          write: (w) => void writes.push(w),
+          confirmAll: () => void writes.push(confirmAll(pagesOf(state).groups.basics)),
+          close: () => undefined,
+        },
       }),
     );
     return { tree, writes };
@@ -564,6 +551,41 @@ describe('the basics card', () => {
     )[0];
     return group ? ofType([group], 'button') : [];
   };
+
+  it('one yes keeps going while an answer brings up the next suggestion', async () => {
+    const canton = q('canton', { answered: false, suggested: 'GE' });
+    const commune = q('commune', { answered: false, suggested: 'Lancy' });
+    const after = (basics: GroupQuestion[]): State => {
+      const s = household();
+      return { ...s, groups: { ...s.groups, basics } };
+    };
+    const runs: Write[][] = [];
+    const listed = [
+      { id: 'canton', label: 'Canton', says: 'Canton of Geneva' },
+      { id: 'commune', label: 'Commune', says: 'Lancy' },
+    ];
+    const last = await confirmEvery([canton], listed, (writes) => {
+      runs.push(writes);
+      // The commune is asked only once the canton is known; it stays suggested to the end here, as
+      // when the server refuses it: it is never sent twice.
+      return Promise.resolve(after([{ ...canton, answered: true, value: 'GE' }, commune]));
+    });
+    expect(runs).toEqual([
+      [{ answer: { id: 'canton', value: 'GE' } }],
+      [{ answer: { id: 'commune', value: 'Lancy' } }],
+    ]);
+    expect(last?.groups.basics).toHaveLength(2);
+    expect(
+      await confirmEvery([], listed, () => Promise.reject(new Error('nothing to send'))),
+    ).toBeUndefined();
+    // What the note never listed waits for its own yes.
+    runs.length = 0;
+    await confirmEvery([canton], [], (writes) => {
+      runs.push(writes);
+      return Promise.resolve(after([commune]));
+    });
+    expect(runs).toEqual([[{ answer: { id: 'canton', value: 'GE' } }]]);
+  });
 
   it('answers with each tap: who is filing, the children, the permit', () => {
     const { tree, writes } = card(household());
@@ -677,6 +699,21 @@ describe('tabs and the page opened', () => {
     expect(followPage(null, null, 'tax')).toBe('tax');
     expect(followPage('tax', 'tax', 'save')).toBe('save');
     expect(followPage('file', 'tax', 'save')).toBe('file');
+  });
+
+  it('stays where you clicked: only the chat turns the page', () => {
+    expect(followPage('tax', 'tax', 'file', true)).toBe('tax');
+    expect(followPage(null, 'start', 'tax', true)).toBe('tax');
+  });
+
+  it('offers the next page once everything on Your tax is checked', () => {
+    const at = (current: 'tax' | 'file') => {
+      const p = props(household());
+      const pages = { ...p.pages, page: { ...p.pages.page, current } };
+      return textOf(expand(YourTax({ ...p, pages })));
+    };
+    expect(at('file')).toContain('Everything is checked.Go to File');
+    expect(at('tax')).not.toContain('Everything is checked.');
   });
 });
 
@@ -838,7 +875,7 @@ describe('the number', () => {
 
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
-    expect(told).toMatch(/From what you told us: about CHF 95.000 in salary, just you, Carouge\./);
+    expect(told).toMatch(/From what you said: about CHF 95.000 in salary, just you, Carouge\./);
     const tree = expand(
       TaxCard(
         props(
@@ -865,8 +902,51 @@ describe('the number', () => {
       ),
     );
     const said = plain(textOf(tree));
-    expect(said).toContain('From your documents and what you told us.');
+    expect(said).toContain('From your documents and what you said.');
     expect(said).toMatch(/CHF 660 less than your rough numbers said\./);
+  });
+});
+
+describe('the breakdown', () => {
+  const row = { id: 'icc', label: 'Cantonal and communal tax (ICC)', amount: 600_455 };
+  const view = (estimate: boolean) =>
+    ({
+      computed: true,
+      canton: 'GE',
+      taxYear: 2026,
+      total: 890_355,
+      complete: true,
+      estimate,
+      rows: [{ ...row, estimate, needsOk: true }],
+      parts: [],
+      items: [],
+      lastYear: [],
+      taxable: { icc: 0, ifd: 0, wealth: 0 },
+      estimates: [],
+      needsOk: 7,
+      notes: [],
+    }) as unknown as EstimateView;
+  const said = (sure: Confidence, toConfirm: number, figure = '') =>
+    textOf(
+      expand(Estimate({ view: view(sure !== 'exact'), sure, figure, toConfirm, lang: 'en' })),
+    ).replace(/\u00a0/g, ' ');
+
+  it('says how sure in the words of the number on top, and never to the centime while rough', () => {
+    const rough = said('rough', 2, 'about CHF 8’900');
+    expect(rough).toContain('Rough estimate');
+    expect(rough).toContain('about CHF 8’900');
+    expect(rough).toContain('about CHF 6’000');
+    expect(rough).not.toContain('8’903.55');
+  });
+
+  it('counts only the values you can say yes to', () => {
+    expect(said('close', 2)).toContain('2 values read from your documents still need your OK');
+    expect(said('exact', 0)).not.toContain('need your OK');
+    expect(said('exact', 0)).toContain('CHF 8’903.55');
+  });
+
+  it('never calls an exact tax an estimate', () => {
+    expect(said('exact', 0)).not.toMatch(/estimate/i);
   });
 });
 
@@ -893,11 +973,20 @@ describe('only what applies', () => {
       req('banks', 'waived'),
       ...['a', 'b', 'c', 'd', 'e'].map((g) => req(g, 'missing', { optional: true })),
     ];
-    const tree = expand(MakeItExact(props(household({ requirements }))));
+    const state = household({ requirements });
+    const page = (amount: number | null) => {
+      const p = props(state);
+      const typed = rough([{ person: 'p1', amount, kind: 'salary' }]);
+      return expand(MakeItExact({ ...p, pages: { ...p.pages, rough: typed } }));
+    };
+    const tree = page(null);
     const shown = all(tree, (e) => e.props.class === 'row-title').map(textOf);
     expect(shown).toEqual(['salary_certificate', 'health_premiums', 'a', 'b', 'c', 'd', 'e']);
     expect(textOf(ofType(tree, 'summary'))).toBe('Show 2 more');
-    expect(textOf(tree)).toContain('No document yet? Type a rough amount instead.');
+    const offer = 'No document yet? Type a rough amount instead.';
+    expect(textOf(tree)).toContain(offer);
+    // Not right after typing one.
+    expect(textOf(page(9_500_000))).not.toContain(offer);
   });
 
   it('says what each file turned out to be', () => {

@@ -13,6 +13,7 @@ import { createApi, type DashboardState } from '../src/api.js';
 import { CANTONS } from '../src/cantons.js';
 import { readConfig } from '../src/config.js';
 import { type ApiRequest, Dashboard } from '../src/dashboard.js';
+import { carriedOf } from '../src/pages.js';
 import { createTaxpressoServer } from '../src/server.js';
 import { isYearOver } from '../src/year-over.js';
 import {
@@ -114,6 +115,60 @@ describe('the open year: the user’s choice, kept in the folder', () => {
     // The activity of the year says who opened it.
     expect(y2025.activity()[0]?.what).not.toBeUndefined();
     expect(y2025.activity().some((a) => a.what === 'year' && a.by === 'you')).toBe(true);
+  });
+
+  it('offers the household of the year before, to confirm: a new year never starts empty', async () => {
+    const years = await freshYears();
+    const y2025 = await years.open(2025, 'dashboard');
+    await y2025.answer('canton', 'GE', 'dashboard');
+    await y2025.answer('commune', 'Lancy', 'dashboard');
+    await y2025.answer('civil_status', 'married', 'dashboard');
+    await y2025.answer('children', 2, 'dashboard');
+    const y2026 = await years.open(2026, 'dashboard');
+    const slot = (id: string) => y2026.snapshot().slots.find((s) => s.id === id);
+    // Suggested, never answered for the user.
+    expect(slot('civil_status')).toMatchObject({ suggested: 'married' });
+    expect(slot('civil_status')?.value).toBeUndefined();
+    expect(slot('children')?.suggested).toBe(2);
+    const state = (
+      await createApi(years)({
+        method: 'GET',
+        path: '/state',
+        query: new URLSearchParams(),
+        headers: {},
+        body: Buffer.from(''),
+        csrf: 'x',
+      })
+    ).body as DashboardState;
+    expect(state.page.current).toBe('tax');
+    const children = state.groups.basics.find((q) => q.questionId === 'children');
+    expect(children).toMatchObject({ answered: false, suggested: 2 });
+    expect(state.question).toMatchObject({ suggestedFrom: { year: 2025 } });
+    // All of it is listed before the yes, the answers asked only once another is confirmed too.
+    expect(state.carried).toEqual([
+      { id: 'canton', label: 'Canton on 31 December', says: 'Canton of Geneva' },
+      { id: 'civil_status', label: 'Civil status on 31 December', says: 'Married' },
+      { id: 'children', label: 'Dependent children', says: '2' },
+      { id: 'commune', label: 'Commune on 31 December', says: 'Lancy' },
+    ]);
+    // The user's own answer wins, and opening the year again suggests nothing over it.
+    await y2026.answer('children', 1, 'dashboard');
+    await years.open(2025, 'dashboard');
+    await years.open(2026, 'dashboard');
+    expect(slot('children')).toMatchObject({ value: 1 });
+  });
+
+  it('carries no commune over to someone who moved to another canton', async () => {
+    const years = await freshYears();
+    const y2025 = await years.open(2025, 'dashboard');
+    await y2025.answer('canton', 'GE', 'dashboard');
+    await y2025.answer('commune', 'Lancy', 'dashboard');
+    const y2026 = await years.open(2026, 'dashboard');
+    await y2026.answer('canton', 'VD', 'dashboard');
+    const commune = y2026.snapshot().slots.find((s) => s.id === 'commune');
+    expect(commune).toBeDefined();
+    expect(commune?.suggested).toBeUndefined();
+    expect(carriedOf(y2026, 'en')).toEqual([]);
   });
 
   it('refuses a year it does not prepare, and drops a kept year it no longer offers', async () => {

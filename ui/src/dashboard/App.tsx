@@ -6,7 +6,7 @@ import { wordmark } from '../shared/logo';
 import type { ComponentChildren, JSX } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, embedded } from './api';
-import { BasicsCard, type Write } from './Basics';
+import { BasicsCard, confirmEvery, type Write } from './Basics';
 import { FilePage } from './File';
 import { t, type Language } from './i18n';
 import { tj } from './i18n-journey';
@@ -14,7 +14,7 @@ import { pg } from './i18n-pages';
 import { Menu } from './Menu';
 import type { Act, PageProps } from './page-props';
 import { PayLess } from './PayLess';
-import { Start } from './Start';
+import { CameFrom, Start } from './Start';
 import { followPage, shownPage, useCommunes, type PageId } from './state-adapter';
 import type { State } from './types';
 import { YourTax } from './YourTax';
@@ -59,12 +59,17 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
   const [lost, setLost] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  /** What just happened outside the page (the folder opened), said for a few seconds. */
+  const [notice, setNotice] = useState('');
   const [basics, setBasics] = useState(false);
   const [tab, setTab] = useState<PageId | null>(null);
   const [flags, setFlags] = useState<ReadonlySet<string>>(new Set());
   const [dragging, setDragging] = useState(false);
   const followed = useRef<PageId | null>(null);
-  const suggestedOnce = useRef(false);
+  /** The last change came from a click here, not from the chat. */
+  const own = useRef(false);
+  /** The year whose suggested basics opened by themselves: once a year. */
+  const suggestedOnce = useRef<number | undefined>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
   const preset = useRef<{ kind: string; person?: string } | undefined>(undefined);
   const L: Language = lang ?? state?.lang ?? 'en';
@@ -75,6 +80,7 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
   const refresh = useCallback(async () => {
     try {
       const next = await api.state(lang);
+      own.current = false;
       setState(next);
       setLost(false);
       if (location.search) history.replaceState(null, '', '/');
@@ -106,25 +112,34 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
   useEffect(() => {
     if (!current || current === followed.current) return;
     const before = followed.current;
-    setTab((shown) => followPage(shown, before, current));
+    setTab((shown) => followPage(shown, before, current, own.current));
     followed.current = current;
+    own.current = false;
   }, [current]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 8000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   // Last year's return is in and its answers wait in the basics card: it opens, once.
   const waiting = pages?.groups.basics.some((q) => !q.answered && q.suggested !== undefined);
   useEffect(() => {
-    if (waiting && !suggestedOnce.current) {
-      suggestedOnce.current = true;
+    if (waiting && suggestedOnce.current !== state?.taxYear) {
+      suggestedOnce.current = state?.taxYear;
       setBasics(true);
     }
-  }, [waiting]);
+  }, [waiting, state?.taxYear]);
 
   /** Runs a change, shows its error if any, and takes the fresh state it returns. */
   const act: Act = async (fn, label = '') => {
     setError('');
     setBusy(label || 'busy');
     try {
-      setState(await fn());
+      const next = await fn();
+      own.current = true;
+      setState(next);
       return true;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t(L, 'lost'));
@@ -144,7 +159,10 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
     }
   };
   // Finder or Explorer opens on this computer; if it can't, the message says where the folder is.
-  const openFolder = () => void act(() => api.openFolder(L));
+  const openFolder = () =>
+    void act(() => api.openFolder(L)).then((opened) => {
+      if (opened) setNotice(pg(L, inside ? 'folderOpen' : 'folderOpenDrop'));
+    });
 
   if (!state || !pages) {
     return <main class="app">{lost ? <p class="banner banner-fix">{t(L, 'lost')}</p> : null}</main>;
@@ -189,6 +207,12 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
         busy={busy !== ''}
         actions={{
           write: (writes) => void act(() => runWrites(writes, L)),
+          confirmAll: () =>
+            void act(
+              async () =>
+                (await confirmEvery(pages.groups.basics, pages.carried, (w) => runWrites(w, L))) ??
+                api.state(L),
+            ),
           close: () => {
             setBasics(false);
             window.scrollTo?.({ top: 0 });
@@ -282,7 +306,13 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
           {t(L, 'lost')}
         </p>
       ) : null}
-      <main class="main">{body}</main>
+      <main class="main">
+        {shown === 'start' && !basics ? null : <CameFrom {...props} />}
+        {body}
+      </main>
+      <p class="toast" role="status" hidden={!notice}>
+        {notice}
+      </p>
       {inside ? null : (
         <input
           ref={fileInput}

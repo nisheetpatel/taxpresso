@@ -3,6 +3,8 @@
 // is a real choice), and the costs you can deduct, one tap each. Rules and assumptions stay behind
 // "How it works". Every figure comes from the extension (extension/src/planning.ts).
 import type { JSX } from 'preact';
+import { documentsOf } from './cited';
+import { SourceList } from './Sources';
 import { api } from './api';
 import { AskOne } from './Ask';
 import { ck, isMessageKey, type MessageKey, t } from './i18n';
@@ -73,8 +75,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   );
   const room = (r: (typeof result.people)[number]) =>
     r.capIsMaximum
-      ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes, lang) })
-      : francs(r.roomCentimes, lang);
+      ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes) })
+      : francs(r.roomCentimes);
   return (
     <section class={`card save-card${counted ? ' save-card-on' : ''}`} aria-labelledby="p3a-title">
       <div class="save-head">
@@ -102,7 +104,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
       {result.roomCentimes === 0 ? null : result.saving ? (
         <p class="saving">
           {pg(lang, 'save.saves', {
-            amount: aboutFrancs(result.saving.totalCentimes, lang),
+            amount: aboutFrancs(result.saving.totalCentimes),
           })}
         </p>
       ) : noTax ? (
@@ -126,12 +128,13 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
                 {input.paidFromDocuments ? (
                   // This year's 3a attestations say what was paid: a fact, nothing to type.
                   <p class="field-label">
-                    {pg(lang, 'p3a.paidDocs', { year, amount: francs(input.paid, lang) })}
+                    {pg(lang, 'p3a.paidDocs', { year, amount: francs(input.paid) })}
                   </p>
                 ) : (
                   <AmountInput
                     key={`${input.person}:${input.paid}`}
                     id={`p3a-paid-${input.person}`}
+                    lang={lang}
                     label={
                       couple
                         ? pg(lang, 'p3a.paidOf', { year, who: who(input.person) })
@@ -188,9 +191,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
               ))}
             </ul>
           ) : null}
-          <p class="small-text muted">
-            {t(lang, 'planSources')}: <span class="tnum">{result.sources.join(' · ')}</span>
-          </p>
+          <p>{t(lang, 'planSources')}</p>
+          <SourceList sources={documentsOf(result.sources)} />
         </div>
       </details>
     </section>
@@ -227,7 +229,7 @@ function PlanCard({
           <h2 id={`${id}-title`}>{title}</h2>
           <p class="muted">{lead}</p>
           {saving ? (
-            <p class="saving">{pg(lang, 'save.saves', { amount: aboutFrancs(saving, lang) })}</p>
+            <p class="saving">{pg(lang, 'save.saves', { amount: aboutFrancs(saving) })}</p>
           ) : null}
         </div>
         <div class="save-side">
@@ -548,7 +550,7 @@ export function PayLess(p: PageProps): JSX.Element {
               <span class="strip-amount">
                 {exact ? null : <span class="strip-about">{pg(lang, 'tax.about')} </span>}
                 <span class="tnum">
-                  {(exact ? francs : roughFrancs)(Math.max(0, total - saving), lang)}
+                  {(exact ? francs : roughFrancs)(Math.max(0, total - saving))}
                 </span>
               </span>
             </div>

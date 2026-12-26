@@ -54,6 +54,13 @@
   border-bottom: 0;
 }
 
+/* One column of figures: an amount that wraps under a long label stays on the right. */
+.est-row > :last-child,
+.est-item > :last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
 .est-label {
   min-width: 0;
   overflow-wrap: anywhere;

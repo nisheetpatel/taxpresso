@@ -8,6 +8,7 @@ import './reconcile.css';
 import { api } from './api';
 import type { Language } from './i18n';
 import { rck, tr } from './i18n-reconcile';
+import { wholeFrancs } from './money';
 import type { State } from './types';
 import type {
   ByEyeLine,
@@ -20,14 +21,6 @@ import type {
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
 
 const COLUMN = { icc: 'ICC', ifd: 'IFD', wealth: 'Fortune', amount: '' } as const;
-
-/** Whole francs as the page's language writes them. */
-const francs = (n: number, lang: Language) =>
-  new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    maximumFractionDigits: 0,
-  }).format(n);
 
 type AnyCell = Pick<CheckCell, 'column' | 'pdf' | 'taxpresso'> & { expected?: number };
 
@@ -47,7 +40,7 @@ function Amounts({
       {shown.map((c) => (
         <span key={c.column}>
           {COLUMN[c.column] ? <span class="rc-col">{COLUMN[c.column]}</span> : null}
-          {francs(c[side]!, lang)}
+          {wholeFrancs(c[side]!)}
         </span>
       ))}
     </span>
@@ -178,7 +171,7 @@ function Computed({
 }) {
   const expected = line.cells
     .filter((c) => c.expected !== undefined && c.expected !== c.pdf)
-    .map((c) => `${COLUMN[c.column] ? `${COLUMN[c.column]} ` : ''}${francs(c.expected!, lang)}`)
+    .map((c) => `${COLUMN[c.column] ? `${COLUMN[c.column]} ` : ''}${wholeFrancs(c.expected!)}`)
     .join(', ');
   const what =
     line.check === 'adds_up'
@@ -275,6 +268,11 @@ export function Reconcile({
   const computed = sections.flatMap((s) => s.computed.map((l) => ({ s, l })));
   const byEye = sections.flatMap((s) => s.byEye.map((l) => ({ s, l })));
   const c = check?.counts;
+  const addButton = (
+    <button type="button" class="ghost" onClick={() => (onAdd ? onAdd() : input.current?.click())}>
+      {tr(lang, doc ? 'addAgain' : 'add')}
+    </button>
+  );
 
   return (
     <section
@@ -300,8 +298,6 @@ export function Reconcile({
           </span>
         ) : null}
       </div>
-      <p class="muted rc-lead">{tr(lang, 'lead')}</p>
-
       {doc ? (
         <p class="small-text rc-doc">
           {tr(lang, 'checkedAgainst', { file: doc.filename })}
@@ -394,34 +390,38 @@ export function Reconcile({
         </>
       ) : null}
 
-      <div class="rc-transmit">
-        <strong>{tr(lang, 'transmitTitle')}</strong>
-        <ol>
-          <li>{tr(lang, 'transmit1')}</li>
-          <li>{tr(lang, 'transmit2')}</li>
-          <li>{tr(lang, 'transmit3')}</li>
+      {doc ? (
+        <>
+          <div class="rc-transmit">
+            <strong>{tr(lang, 'transmitTitle')}</strong>
+            <ol>
+              <li>{tr(lang, 'transmit1')}</li>
+              <li>{tr(lang, 'transmit2')}</li>
+              <li>{tr(lang, 'transmit3')}</li>
+            </ol>
+          </div>
+          <div class="rc-actions">{addButton}</div>
+        </>
+      ) : (
+        <ol class="rc-first">
+          <li>{tr(lang, 'pdf1')}</li>
+          <li>
+            {tr(lang, 'pdf2')}
+            <div class="rc-actions">{addButton}</div>
+          </li>
+          <li>{tr(lang, 'pdf3')}</li>
         </ol>
-      </div>
-
-      <div class="rc-actions">
-        <button
-          type="button"
-          class="ghost"
-          onClick={() => (onAdd ? onAdd() : input.current?.click())}
-        >
-          {tr(lang, doc ? 'addAgain' : 'add')}
-        </button>
-        <input
-          ref={input}
-          type="file"
-          accept="application/pdf,.pdf"
-          hidden
-          onChange={(e) => {
-            const el = e.target as HTMLInputElement;
-            void add(el.files).then(() => (el.value = ''));
-          }}
-        />
-      </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="application/pdf,.pdf"
+        hidden
+        onChange={(e) => {
+          const el = e.target as HTMLInputElement;
+          void add(el.files).then(() => (el.value = ''));
+        }}
+      />
     </section>
   );
 }

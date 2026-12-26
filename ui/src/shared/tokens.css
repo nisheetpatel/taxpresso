@@ -15,6 +15,18 @@
   --savings: #2e6a4e;
   --crema: #d7a86e;
 
+  /* Status: ink on its own background. */
+  --ok-ink: #2e6a4e;
+  --ok: #e4f0e6;
+  --ask-ink: #2d4f8c;
+  --ask: #e7ecf7;
+  --rough-ink: #7a4a00;
+  --rough: #fcebcb;
+  --fix-ink: #a3271b;
+  --fix: #fbe5e1;
+  --calm-ink: #4e443d;
+  --calm: #efe8df;
+
   --radius-card: 14px;
   --radius-button: 10px;
   --touch: 44px;
@@ -23,8 +35,21 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
+[data-theme='dark'] {
+  --ok-ink: #9ad6b8;
+  --ok: #1d3529;
+  --ask-ink: #b3c8f0;
+  --ask: #22304c;
+  --rough-ink: #f0c77e;
+  --rough: #42301a;
+  --fix-ink: #f5b1a6;
+  --fix: #4a231d;
+  --calm-ink: #dccbb7;
+  --calm: #3a2d24;
+}
+
+/* Figures of one width, so that amounts line up; the page's own typeface, not a code font. */
 .tnum {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -41,28 +66,28 @@
   white-space: nowrap;
 }
 .chip-verified {
-  color: #2e6a4e;
-  background: #e4f0e6;
+  color: var(--ok-ink);
+  background: var(--ok);
 }
 .chip-needs-ok {
-  color: #2d4f8c;
-  background: #e7ecf7;
+  color: var(--ask-ink);
+  background: var(--ask);
 }
 .chip-estimate {
-  color: #7a4a00;
-  background: #fcebcb;
+  color: var(--rough-ink);
+  background: var(--rough);
 }
 .chip-missing {
-  color: #6b5e55;
-  background: #ffffff;
-  border: 1px dashed #b8a999;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed currentColor;
   padding: 5px 9px;
 }
 .chip-computed {
-  color: #4e443d;
-  background: #efe8df;
+  color: var(--calm-ink);
+  background: var(--calm);
 }
 .chip-fix {
-  color: #a3271b;
-  background: #fbe5e1;
+  color: var(--fix-ink);
+  background: var(--fix);
 }

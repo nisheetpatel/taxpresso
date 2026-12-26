@@ -33,7 +33,7 @@ import { finalCheckView } from './final-check.js';
 import { WorkspaceError, type PlanKey, type Workspace } from './workspace.js';
 import { CANTONS } from './cantons.js';
 import { TaxYears } from './years.js';
-import { journey, pageOf } from './journey.js';
+import { citations, journey, pageOf } from './journey.js';
 import { documentStatus, pagesState, ROUGH_INCOME } from './pages.js';
 import { type FolderOpener, VIEWABLE } from './open-folder.js';
 
@@ -161,9 +161,11 @@ const GENEVA_ONLY: ReadonlySet<string> = new Set([
   ...PROPERTY_KINDS,
 ]);
 
-/** Where a question's suggestion comes from: last year's declaration, its year and page. */
+/** Where a question's suggestion comes from: last year's declaration, its year and page, or the
+ * user's own answer for the year before (Workspace.suggestFrom). */
 function suggestedFrom(ws: Workspace, slot: Slot) {
   const source = slot.suggestion?.source;
+  if (source?.taxYear) return { suggestedFrom: { year: source.taxYear } };
   if (!source?.docId) return {};
   const doc = ws.documents.find((d) => d.id === source.docId);
   return {
@@ -204,7 +206,7 @@ export function dashboardState(
       .filter((d) => d.taxYear !== undefined && d.taxYear !== ws.taxYear)
       .map((d) => d.id),
   );
-  return {
+  const page = {
     journey: {
       next: j.next,
       stage: j.stage,
@@ -372,6 +374,9 @@ export function dashboardState(
       return a;
     }),
   };
+  // What the plans, the review and the assessment cite, by title: ui/src/dashboard/Sources.tsx.
+  const { plan, planning, review, assessments } = page;
+  return { ...page, cited: citations(ws, { plan, planning, review, assessments }) };
 }
 
 export type DashboardState = ReturnType<typeof dashboardState>;
@@ -393,7 +398,10 @@ export function createApi(
     // The open year's workspace, taken once for the whole request (./years.ts).
     let ws = years.current;
     const asked = req.query.get('lang');
-    const lang: Lang = isUiLanguage(asked) ? asked : ws.config.uiLanguage;
+    // The page's own choice, then the one made at install, then the app's or browser's language.
+    const preferred = ws.config.languageChosen ? null : req.query.get('prefer');
+    const lang: Lang =
+      [asked, preferred].find((l): l is Lang => isUiLanguage(l)) ?? ws.config.uiLanguage;
     const state = () => ({ status: 200, body: dashboardState(ws, lang, req.csrf, years) });
     try {
       // A change made on a page that still shows another year (the user switched in the chat
