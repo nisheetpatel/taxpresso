@@ -1747,6 +1747,13 @@ input.date {
 
 /* File */
 
+.file-due {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .steps {
   margin: 0;
   padding: 0;

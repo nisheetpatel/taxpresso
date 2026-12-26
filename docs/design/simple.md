@@ -69,6 +69,20 @@ For `save`, Claude also gets the step after it, so it moves on when the user doe
 
 Never before an income figure: the estimate, its breakdown, the copy panel's computed lines (net income, taxable income, the engine's deductions), a saving. Never before the year is over: the copy panel's note that the codes come from the previous year's form (the form isn't filled in before January). Never, under one tax year, another year in a page title or label of the form: a form borrowed from the year before (the 2026 return on the 2025 form) keeps its own year out of them, since without the note "Récapitulation 2025" reads as a mistake and what the next form prints is not known yet (`shownLabel`, `packages/filing-ge/src/form.ts`; 26 November 2026). Never for a compulsory TOU or one already in place: a "Decide" card.
 
+### The first figure
+
+Conversations with invented people in December 2026 showed how late the first figure came: a married couple in Zug needed four messages and had to insist, because the tax waited for each child's age band; 41 of 72 made-up households had no figure after the canton, the civil status, the children and a pay. People stay when they see their tax early, so the first figure comes from the first message, in every canton.
+
+- A question a first figure can't do without carries an ordinary answer, `assume`, in the questionnaire's data: its value, and one plain sentence in four languages that says so ("No ages yet: each child is counted as 10 years old."). Where one answer lowers the tax and the other doesn't, the one that doesn't is taken, and the sentence says that the tax can only be lower.
+- It counts for the estimate and the savings only. It is never saved, the question is still asked, and it goes once the question is answered. The final check, the copy panel and the fill plan never see it (`Workspace.knownEstimate`).
+- The chat says it in one short sentence with the tax, and gives an estimate as "about", in whole francs. The rules a canton's documents don't spell out are for later, or for someone who asks. The tax card lists what is counted under "Counted until you answer".
+- An answer the documents leave open still stops the tax: Fribourg with shared custody and no child support, Ticino when child support is paid for a child in shared custody. An assumption never replaces an answer.
+- A child's age is asked once, as a number, and settles the seven cantons' own age questions (`settledBy`). Answers an older version saved in a canton's own words keep counting.
+
+### When it is due
+
+"Do I have to hand something in, and by when?" has an answer from the moment the canton is known: on "File", and in the status for the chat. It says only what the canton's documents say (`packages/rules-ch/src/filing-deadline.ts`): the day; last year's day, named as such, where this year's isn't out; or that the day is printed on the return. Never a guess. Once the year is over it is among the facts of "About you".
+
 ## 5. Claude's flow
 
 - **Opening.** Claude calls `get_status`, opens the dashboard once (`open_dashboard`) so it sits beside the chat, and says in a sentence or two: drop what you have (last year's declaration or tax bill, this year's documents) into the Taxpresso folder or the dashboard, or just tell me about yourself.

@@ -95,9 +95,9 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
       /^Taxable wealth of CHF 60,000 or more on 31 December \(CHF 120,000 or more for a couple\)\. Debts/,
   },
 };
-export async function connect() {
+export async function connect({ today }: { today?: () => string } = {}) {
   const uiDir = await makeUiDir();
-  const ws = await makeWorkspace(uiDir);
+  const ws = await makeWorkspace(uiDir, today);
   const api = createApi(ws);
   const dashboard = new Dashboard({ dir: path.join(uiDir, 'dashboard'), api });
   const server = createTaxpressoServer({ workspace: ws, dashboard });

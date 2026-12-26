@@ -32,6 +32,7 @@ import { declarationCheckReady, declarationCheckView } from './reconcile.js';
 import { finalCheckView } from './final-check.js';
 import { WorkspaceError, type PlanKey, type Workspace } from './workspace.js';
 import { CANTONS, readsBusiness } from './cantons.js';
+import { returnDue } from './return-due.js';
 import { TaxYears } from './years.js';
 import { citations, journey, pageOf } from './journey.js';
 import { documentStatus, pagesState, ROUGH_INCOME } from './pages.js';
@@ -198,6 +199,7 @@ export function dashboardState(
       .filter((d) => d.taxYear !== undefined && d.taxYear !== ws.taxYear)
       .map((d) => d.id),
   );
+  const due = returnDue(ws);
   const page = {
     journey: {
       next: j.next,
@@ -228,6 +230,8 @@ export function dashboardState(
     })),
     // A year that is over: what replaces the plans before 31 December (./planning.ts).
     yearOver: yearOverView(ws) ?? null,
+    // When the return is due, said on "File".
+    ...(due ? { filingDeadline: say(due.text, lang) } : {}),
     // The canton of the return (./cantons.ts): null until the user says where they lived.
     canton: canton.canton
       ? {

@@ -10,6 +10,7 @@ import {
 } from './config.js';
 import { holdings, holdingsStatusText } from './holdings.js';
 import { leftOn } from './planning.js';
+import { returnDue } from './return-due.js';
 import { priorStatusText } from './prior.js';
 import { securitiesStatusText } from './securities.js';
 import { BARCODE_PENDING, isBarcodeDocument } from './barcode.js';
@@ -83,6 +84,14 @@ export const StatusSchema = z.object({
       .int()
       .describe("Values read from documents that still need the user's OK."),
   }),
+  filingDeadline: z
+    .string()
+    .optional()
+    .describe('When the return of the year is due, with the document that says so.'),
+  restored: z
+    .array(z.string())
+    .optional()
+    .describe('Damaged files of the folder that were put back from their copy.'),
   yearNote: z
     .string()
     .optional()
@@ -189,6 +198,8 @@ export function buildStatus(
   const canton = ws.canton();
   const documents = ws.activeDocuments();
   const toIdentify = documents.filter((d) => !d.kind).length;
+  // Once the year is over it is among the facts (./journey.ts).
+  const due = ws.yearOver() ? undefined : returnDue(ws);
   const toRead = ws.toRead().length;
   const toConfirm = ws.toConfirm().length;
   const fromBarcode = documents.filter(isBarcodeDocument).length;
@@ -226,6 +237,8 @@ export function buildStatus(
     })),
     ...(ws.yearOver() ? { paidNowCountsFor: payingYear(ws.today()) } : {}),
     ...(leftOn(ws) ? { left: true as const } : {}),
+    ...(ws.vault.restored.length ? { restored: [...new Set(ws.vault.restored)] } : {}),
+    ...(due ? { filingDeadline: `${due.text.en} [${due.source}]` } : {}),
     ...(years.dropped !== undefined
       ? { yearNote: yearDroppedText(years.dropped, ws.taxYear) }
       : {}),
@@ -344,6 +357,11 @@ export function statusText(s: Status): string {
     `Taxpresso ${s.version}, tax year ${s.taxYear}, ${s.canton ? cantonWords(s.canton) : s.cantonFrom === 'answer' ? 'a canton Taxpresso doesn’t prepare' : 'canton not known yet'}`,
     yearsLine(s),
     ...(s.yearNote ? [s.yearNote] : []),
+    ...(s.restored
+      ? [
+          `A damaged file in the Taxpresso folder was put back from its copy: ${s.restored.join(', ')}. Tell the user once: their answers are as last saved, and there is nothing to do.`,
+        ]
+      : []),
     `Next step: ${s.nextStep}`,
     `The user's next step, as the dashboard shows it: ${s.next.text}`,
     ...s.journey,
@@ -358,6 +376,7 @@ export function statusText(s: Status): string {
     ...(s.progress.valuesToConfirm
       ? [`Values that need the user's OK: ${s.progress.valuesToConfirm}`]
       : []),
+    ...(s.filingDeadline ? [`Filing deadline: ${s.filingDeadline}`] : []),
     `Still missing: ${s.missing.length ? s.missing.join('; ') : 'nothing'}`,
     ...(s.optional.length
       ? [

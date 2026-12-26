@@ -82,6 +82,10 @@ function Step({
   );
 }
 
+/** When the return is due, once the canton is known. */
+const Due = ({ state }: Pick<PageProps, 'state'>): JSX.Element | null =>
+  state.filingDeadline ? <p class="file-due">{state.filingDeadline}</p> : null;
+
 export function FilePage(p: PageProps): JSX.Element {
   const { state, pages, lang, act } = p;
   const strip = <TaxStrip state={state} pages={pages} lang={lang} />;
@@ -96,6 +100,7 @@ export function FilePage(p: PageProps): JSX.Element {
           <p id="file-wait" class="plain-lead">
             {pg(lang, docsMissing || !todo.length ? 'file.wait' : 'file.waitTodo')}
           </p>
+          <Due state={state} />
           {todo.length ? (
             <>
               <h2 class="sub-head">{pg(lang, 'file.todo')}</h2>
@@ -126,6 +131,7 @@ export function FilePage(p: PageProps): JSX.Element {
         <p class="lead">
           {pg(lang, ready ? 'file.lead' : waits ? 'file.leadWaits' : 'file.leadAlmost')}
         </p>
+        <Due state={state} />
       </div>
       <ol class="steps">
         <Step

@@ -209,6 +209,8 @@ export interface State extends DocumentsState, PagesFields {
   }[];
   /** A year that is over: what replaces the plans before 31 December, or null. */
   yearOver: YearOverView | null;
+  /** When the return is due, from the canton's documents; none until the canton is known. */
+  filingDeadline?: string;
   /** The canton of the return, once the user said where they lived on 31 December. */
   canton: {
     code: 'GE' | 'ZH' | 'BE' | 'BL' | 'VD' | 'BS' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG';

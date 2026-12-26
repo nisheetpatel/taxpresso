@@ -4,6 +4,7 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CantonRegistry } from '../src/cantons.js';
+import { buildStatus, statusText } from '../src/status.js';
 import { Workspace } from '../src/workspace.js';
 import { makeWorkspace } from './helpers.js';
 
@@ -108,6 +109,9 @@ describe('two apps on one folder', () => {
     await ws.ready();
     expect(answers(ws)).toMatchObject({ 'profile.canton': 'GE' });
     expect(ws.activity()[0]).toMatchObject({ what: 'restored' });
+    expect(statusText(buildStatus(ws, { dashboardRunning: false }))).toMatch(
+      /^A damaged file in the Taxpresso folder was put back from its copy: ledger\.json\. .*[Tt]ell the user/m,
+    );
     expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ version: 1 });
   });
 });

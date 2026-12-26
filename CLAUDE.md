@@ -46,6 +46,7 @@ pnpm build && node site/demo/record.mjs   # records that return again, after a r
 node site/scripts/indexnow.mjs   # after a deploy that adds or changes pages: tells Bing (which ChatGPT's search reads) and others their addresses
 pnpm deploy:site             # manual website deploy; normally every push to main deploys it (Vercel Git integration, vercel.json)
 node scripts/fetch-sources.mjs   # dev tool, needs network: official documents into docs/sources/*/files (kept local, never committed)
+node scripts/record-upgrade.mjs <unzipped mcpb> <version>   # before a release: records a folder as the released version writes it into test/fixtures/upgrades, so the upgrade test keeps opening it
 node scripts/estv-golden.mjs     # dev tool, needs network: records the federal calculator's figures for made-up Geneva cases into test/golden/estv (--check: what changed)
 node scripts/ge-afc-golden.mjs   # dev tool, needs network: the same from the Geneva AFC's estimator into test/golden/afc (stops before its instalments step)
 node scripts/estv-cantons-golden.mjs   # dev tool, needs network: the federal calculator's commune multipliers and cases for the eleven other cantons into test/golden/estv
@@ -57,6 +58,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above and the offline test insid
 - Anything new that ends up in `extension/dist/server/index.mjs` (npm package or Node built-in) must be added to `extension/allowed-dependencies.json` with its reason, or `check:bundle` fails. Network built-ins and HTTP clients are never allowed.
 - ESLint bans network APIs (`fetch`, `node:https`, `http.request`, ...) in `extension/src` and `packages/*/src`.
 - The questions are data: `data/ge/2026/questionnaire.yaml` (turned into JSON at build time; no YAML parser ships). Their keys live in `packages/rules-ge/src/2026/keys.ts`; a test fails if the two drift apart.
+- A question's `assume` is what an estimate takes while it is open; it is said, never saved, and never filed (docs/design/simple.md, "The first figure"). A new question that a tax can't do without needs one, or `extension/test/first-figure.test.ts` fails.
 - Answers are ledger facts (`stated`, with `via: chat | dashboard`); what is missing, what applies and what is not supported are always derived, never stored.
 - A sentence the user or the assistant reads never spells the assistant's name: it takes `ASSISTANT` (`extension/src/config.ts` for the server, `ui/src/shared/distribution.ts` for the dashboard), and in `packages/` and `data/`, which read no build flag, it says `{assistant}`, which the server fills (`named`). The name follows the build flag: Claude in the `.mcpb` and the Claude plugin, ChatGPT in the ChatGPT package, and `check:chatgpt` fails if that package names Claude, Cowork or the `.mcpb` anywhere in its server or UI, a code comment that reaches the built files included. Wording that differs beyond the name (an app's name, where the dashboard shows) lives in those two files, written `(flag && ChatGPT's words) || Claude's words`.
 - Never point a test or a dev run at the real `~/Documents/Taxpresso`: use a temp folder via `TAXPRESSO_VAULT_PATH`.
