@@ -1,6 +1,6 @@
 // What the communes page shows before its script has run, and to search engines: one employee on
 // CHF 100’000, single and without children, income tax of the year in whole francs.
-// site/test/calc.test.ts compares every figure with the engine's own; print them again with
+// site/test/calc.test.ts compares every figure with the engine's own; write them again with
 // `node site/calc/example.mjs`.
 
 /** A commune whose parts have rates of their own is "Uster, Teil 1 …" in the lists: its own name. */
@@ -8,13 +8,13 @@ export const townOf = (name: string) => name.split(',')[0]!;
 
 export const PLACES = {
   salary: 100_000,
-  /** The communes of the twelve cantons, each once. */
-  count: 1508,
+  /** The communes of the cantons that work, each once. */
+  count: 1559,
   /** Where the page starts, and how many communes ask less and more than there. */
   you: {
-    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 701, more: 807 },
-    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1320 },
-    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 590, more: 915 },
+    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 706, more: 853 },
+    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1371 },
+    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 591, more: 965 },
   },
   /** Every canton's lowest and highest commune, the lowest first. */
   rows: [
@@ -31,6 +31,11 @@ export const PLACES = {
     { canton: 'FR', low: { name: 'Greng', tax: 11991 }, high: { name: 'Jaun', tax: 17514 } },
     { canton: 'BS', low: { name: 'Bettingen', tax: 12639 }, high: { name: 'Basel', tax: 14216 } },
     { canton: 'GE', low: { name: 'Cologny', tax: 13386 }, high: { name: 'Chancy', tax: 15354 } },
+    {
+      canton: 'JU',
+      low: { name: 'Les Breuleux', tax: 13721 },
+      high: { name: 'Basse-Allaine', tax: 16789 },
+    },
     {
       canton: 'BE',
       low: { name: 'Deisswil b. M.', tax: 13840 },

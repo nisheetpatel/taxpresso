@@ -1,4 +1,4 @@
-// Bundles the pillar 3a page's script: the tax engine of the twelve cantons (engine.ts) and the
+// Bundles the pillar 3a page's script: the tax engine of the cantons that work (engine.ts) and the
 // form around it (main.ts), as one file from the site's own address, loaded by that page only.
 // What a sum doesn't need is left out: the questions, the forms, the vault and the server's settings.
 import { readFile } from 'node:fs/promises';

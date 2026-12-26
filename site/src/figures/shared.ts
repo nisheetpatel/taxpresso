@@ -39,6 +39,7 @@ export const LIMIT_TEXTS = [
   'shareMinMax',
   'baseShareMax',
   'flat',
+  'flatOrShare',
   'perYear',
   'meals',
   'mealsYear',
@@ -63,6 +64,7 @@ export const LIMIT_TEXTS = [
   'twoEarnerBoth',
   'twoEarnerFixed',
   'donations',
+  'donationsShare',
   'medical',
   'child',
   'childAge',
@@ -70,6 +72,7 @@ export const LIMIT_TEXTS = [
   'childSchool',
   'childOlder',
   'childThird',
+  'childFromThree',
   'taxReduction',
 ] as const;
 export type LimitText = (typeof LIMIT_TEXTS)[number];
@@ -96,7 +99,7 @@ export type How = 'percent' | 'multiple' | 'units' | 'shares';
 /**
  * Church columns, named in each language: a rate on the same base as the commune's; a rate in
  * percent of the taxable income (Basel-Landschaft); a parish's coefficient on the income tax, which
- * has another on the wealth tax (Fribourg).
+ * has another on the wealth tax (Fribourg); a rate in percent of the canton's own tax (Jura).
  */
 export const CHURCHES = [
   'reformed',
@@ -106,6 +109,8 @@ export const CHURCHES = [
   'christCatholicOfIncome',
   'catholicOnIncome',
   'reformedOnIncome',
+  'catholicOfCantonTax',
+  'reformedOfCantonTax',
 ] as const;
 export type Church = (typeof CHURCHES)[number];
 

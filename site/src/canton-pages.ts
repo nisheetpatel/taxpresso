@@ -117,6 +117,8 @@ const en: CantonPagesCopy = {
     christCatholicOfIncome: 'Christ Catholic church, % of taxable income',
     catholicOnIncome: 'Catholic parish, on income',
     reformedOnIncome: 'Reformed parish, on income',
+    catholicOfCantonTax: 'Catholic church, % of the cantonal tax',
+    reformedOfCantonTax: 'Reformed church, % of the cantonal tax',
   },
   deductions: {
     title: 'Deductions and their limits {year}',
@@ -147,6 +149,8 @@ const en: CantonPagesCopy = {
       shareMinMax: '{rate} of your net salary, at least {min} and at most {max}',
       baseShareMax: '{base} plus {rate} of your net salary, at most {max}',
       flat: 'A flat {amount}',
+      flatOrShare:
+        '{flat} for a full-time job, on top of commute and meals; or, instead of all three, {rate} of your net salary, at most {max}',
       perYear: 'At most {max} a year',
       meals: '{perDay} a day, at most {perYear} a year',
       mealsYear: 'At most {perYear} a year',
@@ -181,6 +185,7 @@ const en: CantonPagesCopy = {
       twoEarnerBoth: '{share} of the two earned incomes together, at most {max}',
       twoEarnerFixed: '{amount} when you both have earned income',
       donations: 'From {min} in the year, up to {share} of your net income',
+      donationsShare: 'Up to {share} of your net income',
       medical: 'The part above {share} of your net income',
       child: '{amount} per child',
       childAge:
@@ -189,6 +194,7 @@ const en: CantonPagesCopy = {
       childSchool:
         '{preschool} for a child not yet at school, {school} for a child at school or in training',
       childOlder: '{base} per child, plus {extra} for an older child',
+      childFromThree: '{each} per child, or {more} per child when there are three or more',
       childThird:
         '{first} per child, {fromThird} from the third child on; less above an income limit',
       taxReduction: '{amount} off the tax itself, per child',
@@ -257,6 +263,8 @@ const fr: CantonPagesCopy = frenchSpacing({
     christCatholicOfIncome: 'Église catholique-chrétienne, % du revenu imposable',
     catholicOnIncome: 'Paroisse catholique, sur le revenu',
     reformedOnIncome: 'Paroisse réformée, sur le revenu',
+    catholicOfCantonTax: 'Église catholique, % de l’impôt cantonal',
+    reformedOfCantonTax: 'Église réformée, % de l’impôt cantonal',
   },
   deductions: {
     title: 'Déductions et plafonds {year}',
@@ -287,6 +295,8 @@ const fr: CantonPagesCopy = frenchSpacing({
       shareMinMax: '{rate} du salaire net, au moins {min} et au plus {max}',
       baseShareMax: '{base} plus {rate} du salaire net, au plus {max}',
       flat: 'Un forfait de {amount}',
+      flatOrShare:
+        '{flat} pour un plein temps, en plus des trajets et des repas ; ou, à la place des trois, {rate} du salaire net, au plus {max}',
       perYear: 'Au plus {max} par année',
       meals: '{perDay} par jour, au plus {perYear} par année',
       mealsYear: 'Au plus {perYear} par année',
@@ -321,6 +331,7 @@ const fr: CantonPagesCopy = frenchSpacing({
       twoEarnerBoth: '{share} des deux revenus d’activité ensemble, au plus {max}',
       twoEarnerFixed: '{amount} si vous avez tous deux un revenu d’activité',
       donations: 'À partir de {min} dans l’année, jusqu’à {share} du revenu net',
+      donationsShare: 'Jusqu’à {share} du revenu net',
       medical: 'La part qui dépasse {share} du revenu net',
       child: '{amount} par enfant',
       childAge:
@@ -329,6 +340,7 @@ const fr: CantonPagesCopy = frenchSpacing({
       childSchool:
         '{preschool} pour un enfant pas encore scolarisé, {school} pour un enfant scolarisé ou en formation',
       childOlder: '{base} par enfant, plus {extra} pour un enfant plus âgé',
+      childFromThree: '{each} par enfant, ou {more} par enfant dès trois enfants',
       childThird:
         '{first} par enfant, {fromThird} dès le troisième ; moins au-delà d’une limite de revenu',
       taxReduction: '{amount} de moins sur l’impôt lui-même, par enfant',
@@ -397,6 +409,8 @@ const de: CantonPagesCopy = {
     christCatholicOfIncome: 'Christkatholische Kirche, % des steuerbaren Einkommens',
     catholicOnIncome: 'Katholische Pfarrei, auf dem Einkommen',
     reformedOnIncome: 'Reformierte Kirchgemeinde, auf dem Einkommen',
+    catholicOfCantonTax: 'Katholische Kirche, % der Kantonssteuer',
+    reformedOfCantonTax: 'Reformierte Kirche, % der Kantonssteuer',
   },
   deductions: {
     title: 'Abzüge und Obergrenzen {year}',
@@ -427,6 +441,8 @@ const de: CantonPagesCopy = {
       shareMinMax: '{rate} des Nettolohns, mindestens {min} und höchstens {max}',
       baseShareMax: '{base} plus {rate} des Nettolohns, höchstens {max}',
       flat: 'Pauschal {amount}',
+      flatOrShare:
+        '{flat} bei einem Vollpensum, zusätzlich zu Arbeitsweg und Mahlzeiten; oder statt allen dreien {rate} des Nettolohns, höchstens {max}',
       perYear: 'Höchstens {max} im Jahr',
       meals: '{perDay} pro Tag, höchstens {perYear} im Jahr',
       mealsYear: 'Höchstens {perYear} im Jahr',
@@ -461,6 +477,7 @@ const de: CantonPagesCopy = {
       twoEarnerBoth: '{share} der beiden Erwerbseinkommen zusammen, höchstens {max}',
       twoEarnerFixed: '{amount}, wenn ihr beide ein Erwerbseinkommen habt',
       donations: 'Ab {min} im Jahr, bis {share} des Nettoeinkommens',
+      donationsShare: 'Bis {share} des Nettoeinkommens',
       medical: 'Der Teil über {share} des Nettoeinkommens',
       child: '{amount} pro Kind',
       childAge:
@@ -469,6 +486,7 @@ const de: CantonPagesCopy = {
       childSchool:
         '{preschool} für ein Kind, das noch nicht zur Schule geht, {school} für ein Kind in Schule oder Ausbildung',
       childOlder: '{base} pro Kind, plus {extra} für ein älteres Kind',
+      childFromThree: '{each} pro Kind, oder {more} pro Kind ab drei Kindern',
       childThird:
         '{first} pro Kind, {fromThird} ab dem dritten; weniger über einer Einkommensgrenze',
       taxReduction: '{amount} weniger Steuer, pro Kind',
@@ -537,6 +555,8 @@ const it: CantonPagesCopy = {
     christCatholicOfIncome: 'Chiesa cattolica cristiana, % del reddito imponibile',
     catholicOnIncome: 'Parrocchia cattolica, sul reddito',
     reformedOnIncome: 'Parrocchia riformata, sul reddito',
+    catholicOfCantonTax: 'Chiesa cattolica, % dell’imposta cantonale',
+    reformedOfCantonTax: 'Chiesa riformata, % dell’imposta cantonale',
   },
   deductions: {
     title: 'Deduzioni e limiti {year}',
@@ -567,6 +587,8 @@ const it: CantonPagesCopy = {
       shareMinMax: '{rate} del salario netto, almeno {min} e al massimo {max}',
       baseShareMax: '{base} più {rate} del salario netto, al massimo {max}',
       flat: 'Un importo forfettario di {amount}',
+      flatOrShare:
+        '{flat} per un tempo pieno, oltre a tragitti e pasti; oppure, al posto di tutti e tre, {rate} del salario netto, al massimo {max}',
       perYear: 'Al massimo {max} all’anno',
       meals: '{perDay} al giorno, al massimo {perYear} all’anno',
       mealsYear: 'Al massimo {perYear} all’anno',
@@ -601,6 +623,7 @@ const it: CantonPagesCopy = {
       twoEarnerBoth: '{share} dei due redditi da lavoro insieme, al massimo {max}',
       twoEarnerFixed: '{amount} se avete entrambi un reddito da lavoro',
       donations: 'Da {min} nell’anno, fino a {share} del reddito netto',
+      donationsShare: 'Fino a {share} del reddito netto',
       medical: 'La parte oltre {share} del reddito netto',
       child: '{amount} per figlio',
       childAge:
@@ -609,6 +632,7 @@ const it: CantonPagesCopy = {
       childSchool:
         '{preschool} per un figlio non ancora a scuola, {school} per un figlio a scuola o in formazione',
       childOlder: '{base} per figlio, più {extra} per un figlio più grande',
+      childFromThree: '{each} per figlio, oppure {more} per figlio da tre figli in su',
       childThird:
         '{first} per figlio, {fromThird} dal terzo in poi; meno oltre un limite di reddito',
       taxReduction: '{amount} in meno sull’imposta, per figlio',
@@ -677,6 +701,8 @@ const es: CantonPagesCopy = {
     christCatholicOfIncome: 'Iglesia católica cristiana, % de la base imponible',
     catholicOnIncome: 'Parroquia católica, sobre los ingresos',
     reformedOnIncome: 'Parroquia reformada, sobre los ingresos',
+    catholicOfCantonTax: 'Iglesia católica, % del impuesto cantonal',
+    reformedOfCantonTax: 'Iglesia reformada, % del impuesto cantonal',
   },
   deductions: {
     title: 'Deducciones y límites {year}',
@@ -707,6 +733,8 @@ const es: CantonPagesCopy = {
       shareMinMax: '{rate} del salario neto, como mínimo {min} y como máximo {max}',
       baseShareMax: '{base} más {rate} del salario neto, como máximo {max}',
       flat: 'Un importe a tanto alzado de {amount}',
+      flatOrShare:
+        '{flat} a jornada completa, además de los desplazamientos y las comidas; o, en lugar de los tres, {rate} del salario neto, como máximo {max}',
       perYear: 'Como máximo {max} al año',
       meals: '{perDay} al día, como máximo {perYear} al año',
       mealsYear: 'Como máximo {perYear} al año',
@@ -742,6 +770,7 @@ const es: CantonPagesCopy = {
       twoEarnerBoth: '{share} de los dos ingresos del trabajo juntos, como máximo {max}',
       twoEarnerFixed: '{amount} si los dos tenéis ingresos del trabajo',
       donations: 'Desde {min} en el año, hasta {share} de los ingresos netos',
+      donationsShare: 'Hasta {share} de los ingresos netos',
       medical: 'La parte que supera {share} de los ingresos netos',
       child: '{amount} por hijo',
       childAge:
@@ -750,6 +779,7 @@ const es: CantonPagesCopy = {
       childSchool:
         '{preschool} por un hijo que aún no va a la escuela, {school} por un hijo en la escuela o en formación',
       childOlder: '{base} por hijo, más {extra} por un hijo mayor',
+      childFromThree: '{each} por hijo, o {more} por hijo si son tres o más',
       childThird:
         '{first} por hijo, {fromThird} a partir del tercero; menos por encima de un límite de ingresos',
       taxReduction: '{amount} menos de impuesto, por hijo',
@@ -817,6 +847,8 @@ const pt: CantonPagesCopy = {
     christCatholicOfIncome: 'Igreja católica cristã, % do rendimento tributável',
     catholicOnIncome: 'Paróquia católica, sobre o rendimento',
     reformedOnIncome: 'Paróquia reformada, sobre o rendimento',
+    catholicOfCantonTax: 'Igreja católica, % do imposto cantonal',
+    reformedOfCantonTax: 'Igreja reformada, % do imposto cantonal',
   },
   deductions: {
     title: 'Deduções e limites {year}',
@@ -847,6 +879,8 @@ const pt: CantonPagesCopy = {
       shareMinMax: '{rate} do salário líquido, no mínimo {min} e no máximo {max}',
       baseShareMax: '{base} mais {rate} do salário líquido, no máximo {max}',
       flat: 'Um montante forfetário de {amount}',
+      flatOrShare:
+        '{flat} a tempo inteiro, além das deslocações e das refeições; ou, em vez dos três, {rate} do salário líquido, no máximo {max}',
       perYear: 'No máximo {max} por ano',
       meals: '{perDay} por dia, no máximo {perYear} por ano',
       mealsYear: 'No máximo {perYear} por ano',
@@ -882,6 +916,7 @@ const pt: CantonPagesCopy = {
       twoEarnerBoth: '{share} dos dois rendimentos do trabalho juntos, no máximo {max}',
       twoEarnerFixed: '{amount} se ambos tiverem rendimentos do trabalho',
       donations: 'A partir de {min} no ano, até {share} do rendimento líquido',
+      donationsShare: 'Até {share} do rendimento líquido',
       medical: 'A parte acima de {share} do rendimento líquido',
       child: '{amount} por filho',
       childAge:
@@ -890,6 +925,7 @@ const pt: CantonPagesCopy = {
       childSchool:
         '{preschool} por um filho que ainda não anda na escola, {school} por um filho na escola ou em formação',
       childOlder: '{base} por filho, mais {extra} por um filho mais velho',
+      childFromThree: '{each} por filho, ou {more} por filho a partir de três filhos',
       childThird:
         '{first} por filho, {fromThird} a partir do terceiro; menos acima de um limite de rendimento',
       taxReduction: '{amount} a menos no imposto, por filho',

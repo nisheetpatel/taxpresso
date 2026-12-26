@@ -1,5 +1,5 @@
 // The payout page (/en/payout/): a sum out of the pension fund or pillar 3a, one glass per number of
-// years with the tax in it, twelve cantons, and why. The page is complete without its script, for
+// years with the tax in it, every canton, and why. The page is complete without its script, for
 // one example (payout-example.ts); with it, site/calc/payout.ts pours again as you type.
 import { chf, grouped } from '../calc/francs.ts';
 import { fill } from '../calc/words.ts';

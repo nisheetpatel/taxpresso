@@ -1,5 +1,5 @@
 // The payout page's script (/en/payout/): reads the amount and the commune, asks the engine for the
-// tax over one to five years, fills the glasses and the twelve cantons. Every sentence is in the
+// tax over one to five years, fills the glasses and the every canton. Every sentence is in the
 // page, in its language (src/render-payout.ts). Nothing is kept, sent or put in the address.
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
 import { between, poured, TUMBLER } from '../src/posters.js';
@@ -87,7 +87,7 @@ function show() {
   if (ask.amount) bars(ask);
 }
 
-/** The twelve cantons, the least tax first. */
+/** The every canton, the least tax first. */
 function bars(ask: Payout) {
   const rows = payoutEverywhere(ask);
   const most = Math.max(...rows.map((r) => r.tax), 1);

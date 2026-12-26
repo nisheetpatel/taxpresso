@@ -2,6 +2,7 @@
 // couple, worked out in the browser by the app's own engine (site/calc). The rules rest on the
 // documents named in COUPLE_LINKS.
 import { chf } from '../calc/francs.ts';
+import { CANTONS, HOW_MANY } from './cantons.ts';
 import type { Lang } from './content.ts';
 import { COUPLE } from './married-example.ts';
 
@@ -86,10 +87,8 @@ const SALARY = chf(100_000);
 
 export const MARRIED: Record<Lang, MarriedCopy> = {
   en: {
-    htmlTitle:
-      'Marriage tax in Switzerland: what a wedding costs or saves, in 12 cantons · Taxpresso',
-    metaDescription:
-      'Type two salaries and compare the tax of a married couple with that of two single people, in twelve Swiss cantons. It runs in your browser and sends nothing.',
+    htmlTitle: `Marriage tax in Switzerland: what a wedding costs or saves, in ${CANTONS.length} cantons · Taxpresso`,
+    metaDescription: `Type two salaries and compare the tax of a married couple with that of two single people, in ${HOW_MANY.en} Swiss cantons. It runs in your browser and sends nothing.`,
     nav: 'Married or not?',
     title: `What does “I${NB}do” cost?`,
     you: 'Your gross salary, per year',
@@ -111,7 +110,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Copied',
     shareMore: 'Married, we’d pay {amount} more tax a year. And you?',
     shareLess: 'Married, we’d pay {amount} less tax a year. And you?',
-    cantonsTitle: 'Same couple, twelve cantons.',
+    cantonsTitle: `Same couple, ${HOW_MANY.en} cantons.`,
     cantonsText: 'What the wedding adds to the year’s tax, or takes off it.',
     columns: ['Canton', 'Married'],
     why: [
@@ -151,9 +150,8 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     ctaText: 'Taxpresso prepares the return with you, on your computer. Free.',
   },
   fr: {
-    htmlTitle: `Impôt du mariage en Suisse${NB}: ce qu’il coûte ou rapporte, dans 12 cantons · Taxpresso`,
-    metaDescription:
-      'Entrez deux salaires et comparez l’impôt d’un couple marié à celui de deux célibataires, dans douze cantons suisses. Tout se calcule dans votre navigateur, rien n’est envoyé.',
+    htmlTitle: `Impôt du mariage en Suisse${NB}: ce qu’il coûte ou rapporte, dans ${CANTONS.length} cantons · Taxpresso`,
+    metaDescription: `Entrez deux salaires et comparez l’impôt d’un couple marié à celui de deux célibataires, dans ${HOW_MANY.fr} cantons suisses. Tout se calcule dans votre navigateur, rien n’est envoyé.`,
     nav: `Marié ou pas${NB}?`,
     title: `Combien coûte un «${NB}oui${NB}»${NB}?`,
     you: 'Votre salaire brut, par an',
@@ -176,7 +174,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Copié',
     shareMore: `Mariés, nous paierions {amount} d’impôt en plus par an. Et vous${NB}?`,
     shareLess: `Mariés, nous paierions {amount} d’impôt en moins par an. Et vous${NB}?`,
-    cantonsTitle: 'Même couple, douze cantons.',
+    cantonsTitle: `Même couple, ${HOW_MANY.fr} cantons.`,
     cantonsText: 'Ce que le mariage ajoute à l’impôt de l’année, ou en retire.',
     columns: ['Canton', 'Mariés'],
     why: [
@@ -216,10 +214,8 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     ctaText: 'Taxpresso prépare la déclaration avec vous, sur votre ordinateur. Gratuit.',
   },
   de: {
-    htmlTitle:
-      'Heiratsstrafe berechnen: Was Heiraten an Steuern kostet, in 12 Kantonen · Taxpresso',
-    metaDescription:
-      'Gib zwei Löhne ein und vergleiche die Steuern eines Ehepaars mit denen von zwei Ledigen, in zwölf Kantonen. Alles wird in deinem Browser berechnet, nichts wird gesendet.',
+    htmlTitle: `Heiratsstrafe berechnen: Was Heiraten an Steuern kostet, in ${CANTONS.length} Kantonen · Taxpresso`,
+    metaDescription: `Gib zwei Löhne ein und vergleiche die Steuern eines Ehepaars mit denen von zwei Ledigen, in ${HOW_MANY.de} Kantonen. Alles wird in deinem Browser berechnet, nichts wird gesendet.`,
     nav: 'Heiraten oder nicht?',
     title: 'Was kostet ein Ja?',
     you: 'Dein Bruttolohn pro Jahr',
@@ -242,7 +238,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Kopiert',
     shareMore: 'Verheiratet würden wir {amount} mehr Steuern pro Jahr zahlen. Und ihr?',
     shareLess: 'Verheiratet würden wir {amount} weniger Steuern pro Jahr zahlen. Und ihr?',
-    cantonsTitle: 'Gleiches Paar, zwölf Kantone.',
+    cantonsTitle: `Gleiches Paar, ${HOW_MANY.de} Kantone.`,
     cantonsText: 'Was die Heirat zu den Steuern des Jahres dazugibt oder davon wegnimmt.',
     columns: ['Kanton', 'Verheiratet'],
     why: [
@@ -282,9 +278,8 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     ctaText: 'Taxpresso macht die Steuererklärung mit dir, auf deinem Computer. Gratis.',
   },
   it: {
-    htmlTitle: 'Tasse e matrimonio in Svizzera: quanto costa sposarsi, in 12 cantoni · Taxpresso',
-    metaDescription:
-      'Inserisci due stipendi e confronta le imposte di una coppia sposata con quelle di due persone sole, in dodici cantoni svizzeri. Tutto nel tuo browser, niente viene inviato.',
+    htmlTitle: `Tasse e matrimonio in Svizzera: quanto costa sposarsi, in ${CANTONS.length} cantoni · Taxpresso`,
+    metaDescription: `Inserisci due stipendi e confronta le imposte di una coppia sposata con quelle di due persone sole, in ${HOW_MANY.it} cantoni svizzeri. Tutto nel tuo browser, niente viene inviato.`,
     nav: 'Sposarsi o no?',
     title: 'Quanto costa un sì?',
     you: 'Il tuo stipendio lordo annuo',
@@ -307,7 +302,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Copiato',
     shareMore: 'Da sposati pagheremmo {amount} di imposte in più all’anno. E voi?',
     shareLess: 'Da sposati pagheremmo {amount} di imposte in meno all’anno. E voi?',
-    cantonsTitle: 'Stessa coppia, dodici cantoni.',
+    cantonsTitle: `Stessa coppia, ${HOW_MANY.it} cantoni.`,
     cantonsText: 'Quanto il matrimonio aggiunge alle imposte dell’anno, o toglie.',
     columns: ['Cantone', 'Sposati'],
     why: [
@@ -347,9 +342,8 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     ctaText: 'Taxpresso prepara la dichiarazione con te, sul tuo computer. Gratis.',
   },
   es: {
-    htmlTitle: 'Impuestos y matrimonio en Suiza: lo que cuesta casarse, en 12 cantones · Taxpresso',
-    metaDescription:
-      'Escribe dos sueldos y compara los impuestos de una pareja casada con los de dos personas solteras, en doce cantones suizos. Se calcula en tu navegador y no se envía nada.',
+    htmlTitle: `Impuestos y matrimonio en Suiza: lo que cuesta casarse, en ${CANTONS.length} cantones · Taxpresso`,
+    metaDescription: `Escribe dos sueldos y compara los impuestos de una pareja casada con los de dos personas solteras, en ${HOW_MANY.es} cantones suizos. Se calcula en tu navegador y no se envía nada.`,
     nav: '¿Casarse o no?',
     title: '¿Cuánto cuesta un «sí»?',
     you: 'Tu sueldo bruto al año',
@@ -372,7 +366,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Copiado',
     shareMore: 'Casados pagaríamos {amount} más de impuestos al año. ¿Y vosotros?',
     shareLess: 'Casados pagaríamos {amount} menos de impuestos al año. ¿Y vosotros?',
-    cantonsTitle: 'La misma pareja, doce cantones.',
+    cantonsTitle: `La misma pareja, ${HOW_MANY.es} cantones.`,
     cantonsText: 'Lo que la boda añade a los impuestos del año, o les quita.',
     columns: ['Cantón', 'Casados'],
     why: [
@@ -412,9 +406,8 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     ctaText: 'Taxpresso prepara la declaración contigo, en tu ordenador. Gratis.',
   },
   pt: {
-    htmlTitle: 'Impostos e casamento na Suíça: quanto custa casar, em 12 cantões · Taxpresso',
-    metaDescription:
-      'Escreve dois salários e compara os impostos de um casal com os de duas pessoas solteiras, em doze cantões suíços. É calculado no teu navegador e nada é enviado.',
+    htmlTitle: `Impostos e casamento na Suíça: quanto custa casar, em ${CANTONS.length} cantões · Taxpresso`,
+    metaDescription: `Escreve dois salários e compara os impostos de um casal com os de duas pessoas solteiras, em ${HOW_MANY.pt} cantões suíços. É calculado no teu navegador e nada é enviado.`,
     nav: 'Casar ou não?',
     title: 'Quanto custa um «sim»?',
     you: 'O teu salário bruto por ano',
@@ -437,7 +430,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     copied: 'Copiado',
     shareMore: 'Casados, pagaríamos {amount} a mais de impostos por ano. E vocês?',
     shareLess: 'Casados, pagaríamos {amount} a menos de impostos por ano. E vocês?',
-    cantonsTitle: 'O mesmo casal, doze cantões.',
+    cantonsTitle: `O mesmo casal, ${HOW_MANY.pt} cantões.`,
     cantonsText: 'O que o casamento acrescenta aos impostos do ano, ou lhes tira.',
     columns: ['Cantão', 'Casados'],
     why: [

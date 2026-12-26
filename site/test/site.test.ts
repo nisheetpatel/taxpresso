@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -17,7 +17,7 @@ import {
   loadFigures,
 } from '../src/canton-data.ts';
 import { cantonPages } from '../src/canton-pages.ts';
-import { CANTONS, listOf, NEXT_CANTONS } from '../src/cantons.ts';
+import { CANTONS, HOW_MANY, inWords, listOf, NEXT_CANTONS } from '../src/cantons.ts';
 import {
   BASE_URL,
   CHATGPT_DOWNLOAD_URL,
@@ -440,6 +440,30 @@ describe('cantons', () => {
     expect(CANTONS[0]!.status).toBe('complete');
     const codes = [...CANTONS, ...NEXT_CANTONS].map((c) => c.code);
     expect(new Set(codes).size).toBe(codes.length);
+  });
+
+  it('count the cantons from cantons.ts, never by hand', async () => {
+    const langs = LANGS.map((l) => l.lang);
+    expect(langs.map((l) => inWords(l, 12))).toEqual(
+      langs.map(
+        (l) =>
+          ({ en: 'twelve', fr: 'douze', de: 'zwölf', it: 'dodici', es: 'doce', pt: 'doze' })[l],
+      ),
+    );
+    for (const lang of langs) expect(HOW_MANY[lang]).toBe(inWords(lang, CANTONS.length));
+    // A number followed by "cantons" in a text of the site: the next canton would make it untrue.
+    const numbers = langs.flatMap((l) => Array.from({ length: 25 }, (_, i) => inWords(l, i + 2)));
+    const byHand = new RegExp(
+      `(?<![\\p{L}])(?:${numbers.join('|')}|[12][0-9]) (?:\\p{L}+ )?(?:cantons|cantones|cantões|cantoni|Kantonen?)(?![\\p{L}])`,
+      'iu',
+    );
+    const dir = path.join(here, '..', 'src');
+    for (const file of (await readdir(dir)).filter((f) => f.endsWith('.ts'))) {
+      const lines = (await readFile(path.join(dir, file), 'utf8')).split('\n');
+      expect(
+        lines.filter((line) => byHand.test(line)).map((line) => `${file}: ${line.trim()}`),
+      ).toEqual([]);
+    }
   });
 
   it('answer "Which cantons work?" with every canton of cantons.ts, in every language', () => {

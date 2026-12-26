@@ -3,9 +3,13 @@
 // rest on the documents named in ASK_LINKS.
 import { chf } from '../calc/francs.ts';
 import { ASK_EXAMPLE } from './ask-example.ts';
+import { howMany } from './cantons.ts';
 import type { Lang } from './content.ts';
 
 const NB = '\u00a0';
+
+/** The cantons whose tax-at-source table the app has. */
+const HOW_MANY = howMany(ASK_EXAMPLE.rows.length);
 
 export const askPath = (p: string) => `${p}source-tax/`;
 /** The address people share: vercel.json sends it to the reader's own language. */
@@ -91,10 +95,8 @@ const FROM = chf(120_000);
 
 export const ASK: Record<Lang, AskCopy> = {
   en: {
-    htmlTitle:
-      'Tax at source in Switzerland: should you ask for a tax return? 11 cantons · Taxpresso',
-    metaDescription:
-      'Taxed at source on a B or L permit? See how much you need to deduct before asking for a tax return (TOU, NOV) pays, in eleven Swiss cantons. It runs in your browser and sends nothing.',
+    htmlTitle: `Tax at source in Switzerland: should you ask for a tax return? ${ASK_EXAMPLE.rows.length} cantons · Taxpresso`,
+    metaDescription: `Taxed at source on a B or L permit? See how much you need to deduct before asking for a tax return (TOU, NOV) pays, in ${HOW_MANY.en} Swiss cantons. It runs in your browser and sends nothing.`,
     nav: 'Taxed at source?',
     title: 'Should you ask for a tax return?',
     salary: 'Your gross salary, per year',
@@ -124,9 +126,9 @@ export const ASK: Record<Lang, AskCopy> = {
     sharePays: 'I’m taxed at source, and asking for a tax return pays for me. Does it for you?',
     shareCosts:
       'I’m taxed at source, and asking for a tax return would cost me more. Check before you ask:',
-    cantonsTitle: 'Same salary, eleven cantons.',
+    cantonsTitle: `Same salary, ${HOW_MANY.en} cantons.`,
     cantonsText:
-      'What you need to deduct before asking pays. Ticino is missing: we don’t have its table yet.',
+      'What you need to deduct before asking pays. Ticino and Jura are missing: we don’t have Ticino’s table yet, and Jura’s always includes church tax.',
     columns: ['Canton', 'You need'],
     counted: [
       'Your payslip already guesses.',
@@ -175,9 +177,8 @@ export const ASK: Record<Lang, AskCopy> = {
     ctaText: 'Taxpresso reads your payslips and does both sums for your household. Free.',
   },
   fr: {
-    htmlTitle: `Impôt à la source${NB}: faut-il demander une déclaration (TOU)${NB}? 11 cantons · Taxpresso`,
-    metaDescription:
-      'Imposé à la source avec un permis B ou L ? Voyez à partir de combien de déductions une taxation ordinaire ultérieure (TOU) vaut la peine, dans onze cantons. Tout se calcule dans votre navigateur, rien n’est envoyé.',
+    htmlTitle: `Impôt à la source${NB}: faut-il demander une déclaration (TOU)${NB}? ${ASK_EXAMPLE.rows.length} cantons · Taxpresso`,
+    metaDescription: `Imposé à la source avec un permis B ou L ? Voyez à partir de combien de déductions une taxation ordinaire ultérieure (TOU) vaut la peine, dans ${HOW_MANY.fr} cantons. Tout se calcule dans votre navigateur, rien n’est envoyé.`,
     nav: `Imposé à la source${NB}?`,
     title: `Faut-il demander une déclaration${NB}?`,
     salary: 'Votre salaire brut, par an',
@@ -207,9 +208,9 @@ export const ASK: Record<Lang, AskCopy> = {
     copied: 'Copié',
     sharePays: `Je suis imposé à la source, et demander une déclaration vaut la peine pour moi. Et pour vous${NB}?`,
     shareCosts: `Je suis imposé à la source, et demander une déclaration me coûterait plus. À vérifier avant de demander${NB}:`,
-    cantonsTitle: 'Même salaire, onze cantons.',
+    cantonsTitle: `Même salaire, ${HOW_MANY.fr} cantons.`,
     cantonsText:
-      'Ce qu’il faut pouvoir déduire pour que demander vaille la peine. Il manque le Tessin : nous n’avons pas encore son barème.',
+      'Ce qu’il faut pouvoir déduire pour que demander vaille la peine. Il manque le Tessin, dont nous n’avons pas encore le barème, et le Jura, dont le barème comprend toujours l’impôt ecclésiastique.',
     columns: ['Canton', 'Il faut'],
     counted: [
       'Votre fiche de paie devine déjà.',
@@ -259,9 +260,8 @@ export const ASK: Record<Lang, AskCopy> = {
       'Taxpresso lit vos fiches de paie et fait les deux calculs pour votre ménage. Gratuit.',
   },
   de: {
-    htmlTitle: 'Quellensteuer: Lohnt sich eine Steuererklärung (NOV)? 11 Kantone · Taxpresso',
-    metaDescription:
-      'Quellenbesteuert mit B- oder L-Bewilligung? Sieh, ab wie viel Abzügen sich eine nachträgliche ordentliche Veranlagung (NOV) lohnt, in elf Kantonen. Alles wird in deinem Browser berechnet, nichts wird gesendet.',
+    htmlTitle: `Quellensteuer: Lohnt sich eine Steuererklärung (NOV)? ${ASK_EXAMPLE.rows.length} Kantone · Taxpresso`,
+    metaDescription: `Quellenbesteuert mit B- oder L-Bewilligung? Sieh, ab wie viel Abzügen sich eine nachträgliche ordentliche Veranlagung (NOV) lohnt, in ${HOW_MANY.de} Kantonen. Alles wird in deinem Browser berechnet, nichts wird gesendet.`,
     nav: 'Quellensteuer?',
     title: 'Steuererklärung verlangen oder nicht?',
     salary: 'Dein Bruttolohn pro Jahr',
@@ -294,9 +294,9 @@ export const ASK: Record<Lang, AskCopy> = {
       'Ich bin quellenbesteuert, und eine Steuererklärung zu verlangen lohnt sich für mich. Für dich auch?',
     shareCosts:
       'Ich bin quellenbesteuert, und eine Steuererklärung zu verlangen würde mich mehr kosten. Prüf es vorher:',
-    cantonsTitle: 'Gleicher Lohn, elf Kantone.',
+    cantonsTitle: `Gleicher Lohn, ${HOW_MANY.de} Kantone.`,
     cantonsText:
-      'So viel musst du abziehen können, damit es sich lohnt. Das Tessin fehlt: Seinen Tarif haben wir noch nicht.',
+      'So viel musst du abziehen können, damit es sich lohnt. Es fehlen das Tessin, dessen Tarif wir noch nicht haben, und der Jura, dessen Tarif die Kirchensteuer immer enthält.',
     columns: ['Kanton', 'Nötig'],
     counted: [
       'Deine Lohnabrechnung schätzt schon.',
@@ -346,9 +346,8 @@ export const ASK: Record<Lang, AskCopy> = {
       'Taxpresso liest deine Lohnabrechnungen und rechnet beides für deinen Haushalt. Gratis.',
   },
   it: {
-    htmlTitle: 'Imposta alla fonte: conviene chiedere la dichiarazione? 11 cantoni · Taxpresso',
-    metaDescription:
-      'Tassato alla fonte con un permesso B o L? Guarda da quante deduzioni conviene una tassazione ordinaria ulteriore (TOU), in undici cantoni. Tutto nel tuo browser, niente viene inviato.',
+    htmlTitle: `Imposta alla fonte: conviene chiedere la dichiarazione? ${ASK_EXAMPLE.rows.length} cantoni · Taxpresso`,
+    metaDescription: `Tassato alla fonte con un permesso B o L? Guarda da quante deduzioni conviene una tassazione ordinaria ulteriore (TOU), in ${HOW_MANY.it} cantoni. Tutto nel tuo browser, niente viene inviato.`,
     nav: 'Tassato alla fonte?',
     title: 'Conviene chiedere la dichiarazione?',
     salary: 'Il tuo stipendio lordo annuo',
@@ -381,9 +380,9 @@ export const ASK: Record<Lang, AskCopy> = {
     sharePays: 'Sono tassato alla fonte, e a me conviene chiedere la dichiarazione. E a te?',
     shareCosts:
       'Sono tassato alla fonte, e chiedere la dichiarazione mi costerebbe di più. Controlla prima di chiederla:',
-    cantonsTitle: 'Stesso stipendio, undici cantoni.',
+    cantonsTitle: `Stesso stipendio, ${HOW_MANY.it} cantoni.`,
     cantonsText:
-      'Quanto devi poter dedurre perché convenga. Manca il Ticino: non abbiamo ancora la sua tabella.',
+      'Quanto devi poter dedurre perché convenga. Mancano il Ticino, di cui non abbiamo ancora la tabella, e il Giura, la cui tabella comprende sempre l’imposta di culto.',
     columns: ['Cantone', 'Servono'],
     counted: [
       'La busta paga tira già a indovinare.',
@@ -432,10 +431,8 @@ export const ASK: Record<Lang, AskCopy> = {
     ctaText: 'Taxpresso legge le tue buste paga e fa entrambi i conti per la tua famiglia. Gratis.',
   },
   es: {
-    htmlTitle:
-      'Impuesto en la fuente en Suiza: ¿conviene pedir la declaración? 11 cantones · Taxpresso',
-    metaDescription:
-      '¿Pagas el impuesto en la fuente con un permiso B o L? Mira a partir de cuántas deducciones conviene pedir una declaración (TOU, NOV), en once cantones suizos. Se calcula en tu navegador y no se envía nada.',
+    htmlTitle: `Impuesto en la fuente en Suiza: ¿conviene pedir la declaración? ${ASK_EXAMPLE.rows.length} cantones · Taxpresso`,
+    metaDescription: `¿Pagas el impuesto en la fuente con un permiso B o L? Mira a partir de cuántas deducciones conviene pedir una declaración (TOU, NOV), en ${HOW_MANY.es} cantones suizos. Se calcula en tu navegador y no se envía nada.`,
     nav: '¿Impuesto en la fuente?',
     title: '¿Conviene pedir la declaración?',
     salary: 'Tu sueldo bruto al año',
@@ -467,9 +464,9 @@ export const ASK: Record<Lang, AskCopy> = {
     sharePays: 'Pago el impuesto en la fuente, y a mí me conviene pedir la declaración. ¿Y a ti?',
     shareCosts:
       'Pago el impuesto en la fuente, y pedir la declaración me costaría más. Compruébalo antes de pedirla:',
-    cantonsTitle: 'El mismo sueldo, once cantones.',
+    cantonsTitle: `El mismo sueldo, ${HOW_MANY.es} cantones.`,
     cantonsText:
-      'Lo que tienes que poder deducir para que convenga. Falta el Tesino: todavía no tenemos su tabla.',
+      'Lo que tienes que poder deducir para que convenga. Faltan el Tesino, cuya tabla todavía no tenemos, y el Jura, cuya tabla incluye siempre el impuesto eclesiástico.',
     columns: ['Cantón', 'Hacen falta'],
     counted: [
       'Tu nómina ya hace un cálculo a ojo.',
@@ -518,9 +515,8 @@ export const ASK: Record<Lang, AskCopy> = {
     ctaText: 'Taxpresso lee tus nóminas y hace las dos cuentas para tu hogar. Gratis.',
   },
   pt: {
-    htmlTitle: 'Imposto na fonte na Suíça: compensa pedir a declaração? 11 cantões · Taxpresso',
-    metaDescription:
-      'Pagas o imposto na fonte com uma autorização B ou L? Vê a partir de que deduções compensa pedir uma declaração (TOU, NOV), em onze cantões suíços. É calculado no teu navegador e nada é enviado.',
+    htmlTitle: `Imposto na fonte na Suíça: compensa pedir a declaração? ${ASK_EXAMPLE.rows.length} cantões · Taxpresso`,
+    metaDescription: `Pagas o imposto na fonte com uma autorização B ou L? Vê a partir de que deduções compensa pedir uma declaração (TOU, NOV), em ${HOW_MANY.pt} cantões suíços. É calculado no teu navegador e nada é enviado.`,
     nav: 'Imposto na fonte?',
     title: 'Compensa pedir a declaração?',
     salary: 'O teu salário bruto por ano',
@@ -552,9 +548,9 @@ export const ASK: Record<Lang, AskCopy> = {
     sharePays: 'Pago o imposto na fonte, e para mim compensa pedir a declaração. E para ti?',
     shareCosts:
       'Pago o imposto na fonte, e pedir a declaração ficava-me mais caro. Verifica antes de a pedires:',
-    cantonsTitle: 'O mesmo salário, onze cantões.',
+    cantonsTitle: `O mesmo salário, ${HOW_MANY.pt} cantões.`,
     cantonsText:
-      'O que precisas de poder deduzir para compensar. Falta o Ticino: ainda não temos a sua tabela.',
+      'O que precisas de poder deduzir para compensar. Faltam o Ticino, cuja tabela ainda não temos, e o Jura, cuja tabela inclui sempre o imposto eclesiástico.',
     columns: ['Cantão', 'É preciso'],
     counted: [
       'O teu recibo já faz uma conta por alto.',

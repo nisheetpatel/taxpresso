@@ -1,6 +1,7 @@
 // The pillar 3a page (/en/3a/): what a payment saves you, worked out in the browser by the app's own
 // engine (site/calc), then what to do about it. The rules rest on the documents named in LAW; what
 // we would do ourselves is marked as our opinion, with who else says it.
+import { CANTONS, HOW_MANY } from './cantons.ts';
 import type { Lang } from './content.ts';
 
 const NB = '\u00a0';
@@ -106,9 +107,8 @@ export interface ThreeACopy {
 
 export const THREE_A: Record<Lang, ThreeACopy> = {
   en: {
-    htmlTitle: 'Pillar 3a calculator 2026: the tax you save, in 12 cantons · Taxpresso',
-    metaDescription:
-      'Type your salary and see what a pillar 3a payment saves you in tax, in twelve Swiss cantons. It runs in your browser and sends nothing. Then: missed years, where to open one, and why not from an agent.',
+    htmlTitle: `Pillar 3a calculator 2026: the tax you save, in ${CANTONS.length} cantons · Taxpresso`,
+    metaDescription: `Type your salary and see what a pillar 3a payment saves you in tax, in ${HOW_MANY.en} Swiss cantons. It runs in your browser and sends nothing. Then: missed years, where to open one, and why not from an agent.`,
     nav: 'Pillar 3a',
     strip: 'Pillar 3a closes on 31 December. What would it save you?',
     stripAfter: 'Missed pillar 3a in 2026? It’s not lost.',
@@ -134,7 +134,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Save the picture',
     copied: 'Copied',
     shareText: 'Pillar 3a would save me {saving} in tax this year. And you?',
-    cantonsTitle: 'Same salary, twelve cantons.',
+    cantonsTitle: `Same salary, ${HOW_MANY.en} cantons.`,
     cantonsText: 'Your income tax for the year, and what 3a takes off it.',
     columns: ['Canton', 'Income tax', '3a saves'],
     opinion: 'Our opinion',
@@ -192,9 +192,8 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     ctaText: 'Taxpresso does the rest with you, in Claude or ChatGPT. Free.',
   },
   fr: {
-    htmlTitle: 'Calculateur 3e pilier A 2026 : l’impôt économisé, dans 12 cantons · Taxpresso',
-    metaDescription:
-      'Indiquez votre salaire et voyez l’impôt qu’un versement au 3e pilier A vous fait économiser, dans douze cantons. Tout se calcule dans votre navigateur, rien n’est envoyé. Et aussi : les années manquées, où l’ouvrir, et pourquoi pas chez un agent.',
+    htmlTitle: `Calculateur 3e pilier A 2026 : l’impôt économisé, dans ${CANTONS.length} cantons · Taxpresso`,
+    metaDescription: `Indiquez votre salaire et voyez l’impôt qu’un versement au 3e pilier A vous fait économiser, dans ${HOW_MANY.fr} cantons. Tout se calcule dans votre navigateur, rien n’est envoyé. Et aussi : les années manquées, où l’ouvrir, et pourquoi pas chez un agent.`,
     nav: 'Pilier 3a',
     strip: `Le 3e pilier A ferme le 31 décembre. Et vous, combien d’impôt en moins${NB}?`,
     stripAfter: `Pilier 3a manqué en 2026${NB}? Il n’est pas perdu.`,
@@ -220,7 +219,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Enregistrer l’image',
     copied: 'Copié',
     shareText: `Le pilier 3a m’économiserait {saving} d’impôt cette année. Et vous${NB}?`,
-    cantonsTitle: 'Même salaire, douze cantons.',
+    cantonsTitle: `Même salaire, ${HOW_MANY.fr} cantons.`,
     cantonsText: 'Votre impôt sur le revenu pour l’année, et ce que le 3a en retire.',
     columns: ['Canton', 'Impôt sur le revenu', 'Économie avec le 3a'],
     opinion: 'Notre avis',
@@ -278,9 +277,8 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     ctaText: 'Taxpresso fait le reste avec vous, dans Claude ou ChatGPT. Gratuitement.',
   },
   de: {
-    htmlTitle: 'Säule 3a Rechner 2026: so viel Steuern sparst du, in 12 Kantonen · Taxpresso',
-    metaDescription:
-      'Gib deinen Lohn ein und sieh, wie viel Steuern dir eine Einzahlung in die Säule 3a spart, in zwölf Kantonen. Alles rechnet in deinem Browser, nichts wird verschickt. Dazu: verpasste Jahre, wo eröffnen, und warum nicht beim Vertreter.',
+    htmlTitle: `Säule 3a Rechner 2026: so viel Steuern sparst du, in ${CANTONS.length} Kantonen · Taxpresso`,
+    metaDescription: `Gib deinen Lohn ein und sieh, wie viel Steuern dir eine Einzahlung in die Säule 3a spart, in ${HOW_MANY.de} Kantonen. Alles rechnet in deinem Browser, nichts wird verschickt. Dazu: verpasste Jahre, wo eröffnen, und warum nicht beim Vertreter.`,
     nav: 'Säule 3a',
     strip: 'Die Säule 3a schliesst am 31. Dezember. Was spart sie dir?',
     stripAfter: 'Säule 3a 2026 verpasst? Sie ist nicht verloren.',
@@ -307,7 +305,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Bild speichern',
     copied: 'Kopiert',
     shareText: 'Die Säule 3a würde mir dieses Jahr {saving} Steuern sparen. Und dir?',
-    cantonsTitle: 'Gleicher Lohn, zwölf Kantone.',
+    cantonsTitle: `Gleicher Lohn, ${HOW_MANY.de} Kantone.`,
     cantonsText: 'Deine Einkommenssteuer im Jahr, und was die 3a davon wegnimmt.',
     columns: ['Kanton', 'Einkommenssteuer', 'Ersparnis mit 3a'],
     opinion: 'Unsere Meinung',
@@ -365,9 +363,8 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     ctaText: 'Den Rest macht Taxpresso mit dir, in Claude oder ChatGPT. Kostenlos.',
   },
   it: {
-    htmlTitle: 'Calcolatore pilastro 3a 2026: quante imposte risparmi, in 12 cantoni · Taxpresso',
-    metaDescription:
-      'Scrivi il tuo salario e guarda quante imposte ti fa risparmiare un versamento nel pilastro 3a, in dodici cantoni. Tutto si calcola nel tuo browser, niente viene inviato. E poi: anni mancati, dove aprirlo e perché non da un agente.',
+    htmlTitle: `Calcolatore pilastro 3a 2026: quante imposte risparmi, in ${CANTONS.length} cantoni · Taxpresso`,
+    metaDescription: `Scrivi il tuo salario e guarda quante imposte ti fa risparmiare un versamento nel pilastro 3a, in ${HOW_MANY.it} cantoni. Tutto si calcola nel tuo browser, niente viene inviato. E poi: anni mancati, dove aprirlo e perché non da un agente.`,
     nav: 'Pilastro 3a',
     strip: 'Il pilastro 3a chiude il 31 dicembre. Quanto ti farebbe risparmiare?',
     stripAfter: 'Pilastro 3a mancato nel 2026? Non è perso.',
@@ -394,7 +391,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Salva l’immagine',
     copied: 'Copiato',
     shareText: 'Il pilastro 3a mi farebbe risparmiare {saving} di imposte quest’anno. E a te?',
-    cantonsTitle: 'Stesso salario, dodici cantoni.',
+    cantonsTitle: `Stesso salario, ${HOW_MANY.it} cantoni.`,
     cantonsText: 'La tua imposta sul reddito dell’anno, e quanto ne toglie il 3a.',
     columns: ['Cantone', 'Imposta sul reddito', 'Risparmio con il 3a'],
     opinion: 'La nostra opinione',
@@ -452,9 +449,8 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     ctaText: 'Il resto lo fa Taxpresso con te, in Claude o ChatGPT. Gratis.',
   },
   es: {
-    htmlTitle: 'Calculadora pilar 3a 2026: los impuestos que ahorras, en 12 cantones · Taxpresso',
-    metaDescription:
-      'Escribe tu salario y mira cuántos impuestos te ahorra una aportación al pilar 3a, en doce cantones suizos. Todo se calcula en tu navegador y no se envía nada. Además: años perdidos, dónde abrirlo y por qué no con un agente.',
+    htmlTitle: `Calculadora pilar 3a 2026: los impuestos que ahorras, en ${CANTONS.length} cantones · Taxpresso`,
+    metaDescription: `Escribe tu salario y mira cuántos impuestos te ahorra una aportación al pilar 3a, en ${HOW_MANY.es} cantones suizos. Todo se calcula en tu navegador y no se envía nada. Además: años perdidos, dónde abrirlo y por qué no con un agente.`,
     nav: 'Pilar 3a',
     strip: 'El pilar 3a cierra el 31 de diciembre. ¿Cuánto te ahorraría?',
     stripAfter: '¿Se te pasó el pilar 3a en 2026? No está perdido.',
@@ -481,7 +477,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Guardar la imagen',
     copied: 'Copiado',
     shareText: 'El pilar 3a me ahorraría {saving} de impuestos este año. ¿Y a ti?',
-    cantonsTitle: 'El mismo salario, doce cantones.',
+    cantonsTitle: `El mismo salario, ${HOW_MANY.es} cantones.`,
     cantonsText: 'Tu impuesto sobre la renta del año, y lo que le quita el 3a.',
     columns: ['Cantón', 'Impuesto sobre la renta', 'Ahorro con el 3a'],
     opinion: 'Nuestra opinión',
@@ -539,9 +535,8 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     ctaText: 'Taxpresso hace el resto contigo, en Claude o ChatGPT. Gratis.',
   },
   pt: {
-    htmlTitle: 'Calculadora pilar 3a 2026: os impostos que poupas, em 12 cantões · Taxpresso',
-    metaDescription:
-      'Escreve o teu salário e vê quantos impostos te poupa uma contribuição para o pilar 3a, em doze cantões suíços. Tudo é calculado no teu navegador e nada é enviado. E ainda: anos perdidos, onde abrir e porque não com um agente.',
+    htmlTitle: `Calculadora pilar 3a 2026: os impostos que poupas, em ${CANTONS.length} cantões · Taxpresso`,
+    metaDescription: `Escreve o teu salário e vê quantos impostos te poupa uma contribuição para o pilar 3a, em ${HOW_MANY.pt} cantões suíços. Tudo é calculado no teu navegador e nada é enviado. E ainda: anos perdidos, onde abrir e porque não com um agente.`,
     nav: 'Pilar 3a',
     strip: 'O pilar 3a fecha a 31 de dezembro. Quanto te pouparia?',
     stripAfter: 'Falhaste o pilar 3a em 2026? Não está perdido.',
@@ -568,7 +563,7 @@ export const THREE_A: Record<Lang, ThreeACopy> = {
     picture: 'Guardar a imagem',
     copied: 'Copiado',
     shareText: 'O pilar 3a poupar-me-ia {saving} de impostos este ano. E a ti?',
-    cantonsTitle: 'O mesmo salário, doze cantões.',
+    cantonsTitle: `O mesmo salário, ${HOW_MANY.pt} cantões.`,
     cantonsText: 'O teu imposto sobre o rendimento do ano, e o que o 3a lhe tira.',
     columns: ['Cantão', 'Imposto sobre o rendimento', 'Poupança com o 3a'],
     opinion: 'A nossa opinião',

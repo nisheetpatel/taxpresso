@@ -122,6 +122,11 @@ export const CANTONS: readonly (Canton & { status: CantonStatus })[] = [
       pt: 'Argóvia',
     },
   },
+  {
+    code: 'JU',
+    status: 'preview',
+    name: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura', es: 'Jura', pt: 'Jura' },
+  },
 ];
 
 /** When a canton that doesn't work yet should come: the next ones, then the ones after. */
@@ -150,3 +155,32 @@ export function cantonNames(lang: Lang, group: CantonStatus | CantonWhen): strin
     ...NEXT_CANTONS.filter((c) => c.when === group),
   ].map((c) => c.name[lang]);
 }
+
+/** Two to twenty-six, the most there can be, in words. */
+const WORDS: Record<Lang, string> = {
+  en: 'two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six',
+  fr: 'deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt vingt-et-un vingt-deux vingt-trois vingt-quatre vingt-cinq vingt-six',
+  de: 'zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig einundzwanzig zweiundzwanzig dreiundzwanzig vierundzwanzig fünfundzwanzig sechsundzwanzig',
+  it: 'due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti ventuno ventidue ventitré ventiquattro venticinque ventisei',
+  es: 'dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiún veintidós veintitrés veinticuatro veinticinco veintiséis',
+  pt: 'dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze dezasseis dezassete dezoito dezanove vinte vinte_e_um vinte_e_dois vinte_e_três vinte_e_quatro vinte_e_cinco vinte_e_seis',
+};
+
+/** A number of cantons in words, for running text. */
+export function inWords(lang: Lang, n: number): string {
+  const word = WORDS[lang].split(' ')[n - 2];
+  if (!word) throw new RangeError(`No word for ${n}.`);
+  return word.replaceAll('_', ' ');
+}
+
+/** A number of cantons in each language. */
+export const howMany = (n: number) =>
+  Object.fromEntries(
+    (Object.keys(WORDS) as Lang[]).map((lang) => [lang, inWords(lang, n)]),
+  ) as Record<Lang, string>;
+
+/** How many cantons work today, in words: the texts never write the number by hand. */
+export const HOW_MANY = howMany(CANTONS.length);
+
+/** How many cantons, of the 26, don't work yet, in words. */
+export const HOW_MANY_MISSING = howMany(26 - CANTONS.length);

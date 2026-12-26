@@ -11,6 +11,7 @@ import {
   cantonSourceTax,
   CantonTariffError,
   hasCantonTables,
+  TARIFF_DATA,
 } from '../../packages/rules-ch/src/source-tax/tables.js';
 import { sourceTax } from '../../packages/rules-ge/src/index.js';
 import { CALC_YEAR, CODES, household } from './engine.js';
@@ -24,8 +25,13 @@ export const MUST = 120_000;
  */
 export const CLOSE = 500;
 
-/** The cantons whose tables Taxpresso has: Geneva's are its own. */
-export const ASKING = CODES.filter((c) => c === 'GE' || hasCantonTables(c));
+/**
+ * The cantons whose tables Taxpresso has: Geneva's are its own. Not Jura: its tables always have the
+ * church tax in them, which a return doesn't add for someone in no church, so the two don't compare.
+ */
+export const ASKING = CODES.filter(
+  (c) => c === 'GE' || (hasCantonTables(c) && TARIFF_DATA[c].church.includes('N')),
+);
 
 /** Gross pay of the year in whole francs: one person, or a married couple (0: no income). No children, no church tax. */
 export interface Pay {

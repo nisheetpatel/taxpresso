@@ -1,5 +1,5 @@
 // The couples page's script (/en/married/): reads the two salaries, asks the engine for both taxes,
-// fills the glasses and the twelve cantons. Every sentence is in the page, in its language
+// fills the glasses and the every canton. Every sentence is in the page, in its language
 // (src/render-married.ts). Nothing is kept, sent or put in the address.
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
 import { GLASS, levels } from '../src/posters.js';
@@ -70,7 +70,7 @@ function show() {
   if (earns) bars(ask);
 }
 
-/** The twelve cantons, the cheapest wedding first; those without an answer last. */
+/** The every canton, the cheapest wedding first; those without an answer last. */
 function bars(ask: Couple) {
   const rows = pairEverywhere(ask);
   // From the largest saving to the largest cost, with nothing in between them left out.

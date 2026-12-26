@@ -1,6 +1,7 @@
 // The guide for people who have just moved to Switzerland, in any canton (guides.ts renders it with
 // the others and says how they are written). It rests on federal law alone, so it holds in every
 // canton; the articles are named above each French section, by manifest id and PDF page.
+import { HOW_MANY } from './cantons.ts';
 import type { Lang } from './content.ts';
 import type { Guide } from './guides.ts';
 
@@ -63,7 +64,7 @@ const fr: Guide = {
     {
       h: 'Avec Taxpresso',
       p: [
-        'Dites à Claude quel jour vous êtes arrivé. Dans les douze cantons, Taxpresso ne compte que ce que vous avez gagné depuis ce jour, au taux d’une année entière. Ce qu’il ne sait pas calculer, il le dit.',
+        `Dites à Claude quel jour vous êtes arrivé. Dans les ${HOW_MANY.fr} cantons, Taxpresso ne compte que ce que vous avez gagné depuis ce jour, au taux d’une année entière. Ce qu’il ne sait pas calculer, il le dit.`,
       ],
     },
   ],
@@ -129,7 +130,7 @@ const en: Guide = {
     {
       h: 'With Taxpresso',
       p: [
-        'Tell Claude which day you arrived. In all twelve cantons, Taxpresso counts only what you earned from that day, at the rate of a full year. What it can’t work out, it says.',
+        `Tell Claude which day you arrived. In all ${HOW_MANY.en} cantons, Taxpresso counts only what you earned from that day, at the rate of a full year. What it can’t work out, it says.`,
       ],
     },
   ],
@@ -193,7 +194,7 @@ const de: Guide = {
     {
       h: 'Mit Taxpresso',
       p: [
-        'Sag Claude, an welchem Tag du angekommen bist. In allen zwölf Kantonen zählt Taxpresso nur, was du ab diesem Tag verdient hast, zum Satz eines ganzen Jahres. Was es nicht berechnen kann, sagt es dir.',
+        `Sag Claude, an welchem Tag du angekommen bist. In allen ${HOW_MANY.de} Kantonen zählt Taxpresso nur, was du ab diesem Tag verdient hast, zum Satz eines ganzen Jahres. Was es nicht berechnen kann, sagt es dir.`,
       ],
     },
   ],
@@ -259,7 +260,7 @@ const it: Guide = {
     {
       h: 'Con Taxpresso',
       p: [
-        'Di’ a Claude in che giorno sei arrivato. In tutti e dodici i cantoni Taxpresso conta solo quello che hai guadagnato da quel giorno, all’aliquota di un anno intero. Quello che non sa calcolare, lo dice.',
+        `Di’ a Claude in che giorno sei arrivato. In tutti e ${HOW_MANY.it} i cantoni Taxpresso conta solo quello che hai guadagnato da quel giorno, all’aliquota di un anno intero. Quello che non sa calcolare, lo dice.`,
       ],
     },
   ],
@@ -325,7 +326,7 @@ const es: Guide = {
     {
       h: 'Con Taxpresso',
       p: [
-        'Dile a Claude qué día llegaste. En los doce cantones, Taxpresso solo cuenta lo que ganaste desde ese día, al tipo de un año entero. Lo que no sabe calcular, lo dice.',
+        `Dile a Claude qué día llegaste. En los ${HOW_MANY.es} cantones, Taxpresso solo cuenta lo que ganaste desde ese día, al tipo de un año entero. Lo que no sabe calcular, lo dice.`,
       ],
     },
   ],
@@ -391,7 +392,7 @@ const pt: Guide = {
     {
       h: 'Com o Taxpresso',
       p: [
-        'Diz ao Claude em que dia chegaste. Nos doze cantões, o Taxpresso só conta o que ganhaste a partir desse dia, à taxa de um ano inteiro. O que não sabe calcular, di-lo.',
+        `Diz ao Claude em que dia chegaste. Nos ${HOW_MANY.pt} cantões, o Taxpresso só conta o que ganhaste a partir desse dia, à taxa de um ano inteiro. O que não sabe calcular, di-lo.`,
       ],
     },
   ],
