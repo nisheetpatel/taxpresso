@@ -21,6 +21,8 @@ export interface Ask {
   /** Gross salary of the year in whole francs, one per adult: two for a couple (0: no income). */
   salaries: readonly number[];
   children: number;
+  /** One of two unmarried people sharing a home, so not alone in it (the couples page). */
+  shares?: boolean;
 }
 
 export interface Answer {
@@ -60,7 +62,7 @@ function ownAnswers(canton: SupportedCanton, ask: Ask): object | undefined {
   const parent = alone && ask.children > 0;
   switch (canton) {
     case 'BE':
-      return { ownHousehold: true };
+      return { ownHousehold: !ask.shares };
     case 'VD':
       return {
         ownHousehold: true,
@@ -140,24 +142,25 @@ export function household(ask: Ask): HouseholdInput {
 
 const francs = (centimes: number) => Math.round(centimes / 100);
 
+/** The household's income tax for the year in whole francs, nothing paid into pillar 3a. */
+function taxOf(h: HouseholdInput): number | undefined {
+  const tax = ordinaryTaxEstimator(h)?.taxWith(
+    h.people.map((p) => ({ person: p.person, kind: 'pillar3a' as const, centimes: 0 })),
+  );
+  return tax && Number.isFinite(tax.totalCentimes) ? francs(tax.totalCentimes) : undefined;
+}
+
 /** What pillar 3a saves the household, or undefined when its canton's engine gives no tax. */
 export function answer(ask: Ask): Answer | undefined {
   const h = household(ask);
   const plan = pillar3aPlan(h);
-  const tax = ordinaryTaxEstimator(h)?.taxWith(
-    h.people.map((p) => ({
-      person: p.person,
-      kind: 'pillar3a' as const,
-      centimes: 0,
-    })),
-  );
-  if (!plan.saving || !tax) return undefined;
-  const all = [plan.saving.totalCentimes, tax.totalCentimes, plan.roomCentimes];
-  if (!all.every(Number.isFinite)) return undefined;
+  const tax = taxOf(h);
+  if (!plan.saving || tax === undefined) return undefined;
+  if (![plan.saving.totalCentimes, plan.roomCentimes].every(Number.isFinite)) return undefined;
   return {
     room: francs(plan.roomCentimes),
     saving: francs(plan.saving.totalCentimes),
-    tax: francs(tax.totalCentimes),
+    tax,
   };
 }
 
@@ -171,4 +174,45 @@ export function everywhere(ask: Ask): Row[] {
     const a = answer({ ...ask, canton, commune: canton === ask.canton ? ask.commune : undefined });
     return a ? [{ canton, ...a }] : [];
   }).sort((a, b) => a.tax - b.tax);
+}
+
+// ---- The couples page (/en/married/): the same two salaries, with and without a wedding ----------
+
+export interface Couple {
+  canton: SupportedCanton;
+  commune?: string | undefined;
+  /** Both gross salaries of the year in whole francs (0: no income). No children. */
+  salaries: readonly [number, number];
+}
+
+export interface Pair {
+  /** Each one's own income tax, unmarried and living together, in whole francs. */
+  apart: readonly [number, number];
+  /** The couple's income tax, in whole francs. */
+  married: number;
+  /** What being married adds to the year's tax; negative: what it takes off. */
+  more: number;
+}
+
+/** Both taxes of a couple without children, or undefined when its canton's engine gives one of them no tax. */
+export function pair({ salaries, ...where }: Couple): Pair | undefined {
+  const alone = (salary: number) =>
+    // Without an income there is no income tax (a few cantons ask a small personal tax of everyone).
+    salary > 0 ? taxOf(household({ ...where, salaries: [salary], children: 0, shares: true })) : 0;
+  const [first, second] = [alone(salaries[0]), alone(salaries[1])];
+  const married = taxOf(household({ ...where, salaries, children: 0 }));
+  if (first === undefined || second === undefined || married === undefined) return undefined;
+  return { apart: [first, second], married, more: married - first - second };
+}
+
+export interface PairRow extends Pair {
+  canton: SupportedCanton;
+}
+
+/** The same couple in every canton's main town (its own commune in its own canton), cheapest wedding first. */
+export function pairEverywhere(ask: Couple): PairRow[] {
+  return CODES.flatMap((canton) => {
+    const p = pair({ ...ask, canton, commune: canton === ask.canton ? ask.commune : undefined });
+    return p ? [{ canton, ...p }] : [];
+  }).sort((a, b) => a.more - b.more);
 }

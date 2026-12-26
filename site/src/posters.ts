@@ -232,3 +232,84 @@ export const SOPHIE = svg(
 <g fill="none" stroke="#2a170e" stroke-width="7"><circle cx="292" cy="208" r="27"/><circle cx="372" cy="208" r="27"/><path d="M319 204q13-9 26 0"/></g><g fill="#2a170e"><circle cx="294" cy="209" r="6"/><circle cx="374" cy="209" r="6"/></g><path d="M306 258q26 22 52 0" fill="none" stroke="#2a170e" stroke-width="7" stroke-linecap="round"/>
 <g transform="translate(470 352)"><path d="M88 22h20q30 0 30 30t-30 30H88" fill="none" stroke="#fbf6ee" stroke-width="15"/><path d="M-10 0h112l-10 92q-3 26-28 26H28q-25 0-28-26z" fill="#fbf6ee"/><ellipse cx="46" cy="4" rx="54" ry="12" fill="#5a3422"/><path d="M-26 66q-26 6-24 32t34 24l40-4q14-4 12-16-2-8-14-8 12-4 10-16-2-10-16-9z" fill="#efb68a"/></g>`,
 );
+
+// ---- The couples page (married.ts) ---------------------------------------------------------------
+
+/** The glasses' coffee: from its bottom at y = 560 up to y = 130 for the higher of the two taxes. */
+export const GLASS = { bottom: 560, full: 430 } as const;
+export interface Levels {
+  you: number;
+  partner: number;
+  married: number;
+}
+/** Heights in the glasses, for amounts in francs; the script sets the same ones (site/calc/married.ts). */
+export function levels({ you, partner, married }: Levels) {
+  const most = Math.max(you + partner, married, 1);
+  const h = (n: number) => Math.round((n / most) * GLASS.full);
+  const [a, b, both] = [h(you), h(partner), h(married)];
+  return { you: a, partner: b, both, apart: a + b };
+}
+
+/** Two unmarried taxes in one glass, the couple's in the other: what is above the first is the wedding's. */
+export function glasses(
+  taxes: Levels,
+  words: { you: string; partner: string; apart: string; married: string },
+  amount: (n: number) => string,
+): string {
+  const at = levels(taxes);
+  const y = (h: number) => GLASS.bottom - h;
+  const glass = (x: number, id: string, inside: string) =>
+    `<g transform="translate(${x} 0)"><clipPath id="${id}"><path d="M20 80h300l-24 480H44z"/></clipPath><path d="M0 60h340l-28 532q-2 24-26 24H54q-24 0-26-24z" fill="#fbf6ee"/><g clip-path="url(#${id})"><rect x="0" y="60" width="340" height="510" fill="#eadccb"/>${inside}</g></g>`;
+  const label = (id: string, word: string, h: number, middle: number) =>
+    `<text id="${id}" x="170" y="${middle + 9}" text-anchor="middle" class="m-in"${h < 46 ? ' visibility="hidden"' : ''}>${word}</text>`;
+  const more = Math.max(at.both - at.apart, 0);
+  return `<svg id="m-glasses" class="m-glasses" viewBox="0 0 800 720" aria-hidden="true" focusable="false"><ellipse class="p-shade" cx="215" cy="616" rx="190" ry="20"/><ellipse class="p-shade" cx="625" cy="616" rx="190" ry="20"/>
+${glass(
+  20,
+  'm-g1',
+  `<rect id="m-you" y="${y(at.apart)}" width="340" height="${at.you}" fill="#8a5536"/><rect id="m-partner" y="${y(at.partner)}" width="340" height="${at.partner}" fill="#5a3422"/>${label('m-you-in', words.you, at.you, y(at.partner + at.you / 2))}${label('m-partner-in', words.partner, at.partner, y(at.partner / 2))}`,
+)}
+<g stroke-width="17" stroke-linecap="round"><path d="M640 330L604 14" stroke="#ef5a3e"/><path d="M664 330L712 24" stroke="#1f5a46"/></g>
+${glass(
+  430,
+  'm-g2',
+  `<rect id="m-both" y="${y(at.both)}" width="340" height="${at.both}" fill="#5a3422"/><rect id="m-more" y="${y(at.both)}" width="340" height="${more}" fill="#ef5a3e"/><path id="m-line" d="M0 0H340" transform="translate(0 ${y(at.apart)})" stroke="#2a170e" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>`,
+)}
+<g class="m-under"><text x="190" y="656" text-anchor="middle">${words.apart}</text><text x="600" y="656" text-anchor="middle">${words.married}</text></g><g class="m-sum"><text id="m-apart" x="190" y="706" text-anchor="middle">${amount(taxes.you + taxes.partner)}</text><text id="m-married" x="600" y="706" text-anchor="middle">${amount(taxes.married)}</text></g></svg>`;
+}
+
+/** Tax climbs with income: one salary alone stops lower than two added up. */
+const coinAt = (edge: string) =>
+  `<ellipse cy="26" rx="54" ry="22" fill="${edge}"/><path d="M-54 0h108v26h-108z" fill="${edge}"/><ellipse rx="54" ry="22" fill="#f8c640"/><ellipse rx="34" ry="12" fill="none" stroke="#2a170e" stroke-width="5"/>`;
+export const STAIRS = svg(
+  'p-art m-stairs',
+  '0 0 640 460',
+  `<g fill="#1f5a46">${[0, 1, 2, 3, 4].map((i) => `<path d="M${i * 128} ${390 - i * 66}h129v${80 + i * 66}h-129z"/>`).join('')}</g>
+<g transform="translate(192 274)">${coinAt('#b98549')}</g><g transform="translate(576 76)">${coinAt('#ef5a3e')}<g transform="translate(0 -84)">${coinAt('#ef5a3e')}</g></g>`,
+);
+
+/** Two rings of coffee, left by two cups, one through the other. */
+const RING = (x: number, y: number, r: number, color: string, turn: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn})" fill="none" stroke="${color}" stroke-linecap="round"><circle r="${r}" stroke-width="17" pathLength="100" stroke-dasharray="86 3 9 2"/><path d="M${r - 13} -${r * 0.42}A${r} ${r} 0 0 1 ${r * 0.3} ${r * 0.86}" stroke-width="6" opacity=".75"/><circle cx="${r * 0.86}" cy="${r * 0.72}" r="5" fill="${color}" stroke="none"/><circle cx="${r * 1.02}" cy="${r * 0.5}" r="3.5" fill="${color}" stroke="none"/></g>`;
+
+/** The last page of the calendar, with the wedding rings left on it by two cups. */
+export const LAST_DAY = svg(
+  'p-art m-day',
+  '0 0 480 500',
+  `<g transform="rotate(4 240 250)"><path class="p-shade" d="M66 66h380v430H66z"/><rect x="46" y="40" width="380" height="430" rx="18" fill="#fff"/><path d="M46 126V58q0-18 18-18h344q18 0 18 18v68z" fill="#ef5a3e"/><g fill="#2a170e"><rect x="128" y="14" width="20" height="58" rx="10"/><rect x="324" y="14" width="20" height="58" rx="10"/></g><text x="236" y="372" text-anchor="middle" class="m-31">31</text>${RING(196, 372, 62, '#8a5536', 20)}${RING(276, 380, 62, '#5a3422', 160)}</g>`,
+);
+
+/** The ballot of 8 March 2026, going in. */
+export const BALLOT = svg(
+  'p-art m-ballot',
+  '0 0 520 480',
+  `<ellipse class="p-shade" cx="270" cy="462" rx="220" ry="18"/><g transform="rotate(-6 260 150)"><rect x="150" y="20" width="220" height="270" rx="12" fill="#fff"/><rect x="180" y="54" width="120" height="16" rx="8" fill="#eadccb"/><rect x="180" y="84" width="160" height="16" rx="8" fill="#eadccb"/><rect x="180" y="122" width="62" height="62" rx="12" fill="none" stroke="#2a170e" stroke-width="8"/><path d="M192 150l16 18 34-46" fill="none" stroke="#ef5a3e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M50 230h420v218q0 14-14 14H64q-14 0-14-14z" fill="#1f5a46"/><path d="M30 206h460v46H30z" fill="#17483a"/><rect x="130" y="222" width="260" height="14" rx="7" fill="#0c2a21"/>`,
+);
+
+/** The two rings again, on their own. */
+export const RINGS = svg(
+  'p-art m-rings',
+  '0 0 620 400',
+  `${RING(230, 196, 150, '#5a3422', 25)}${RING(400, 204, 150, '#2a170e', 170)}`,
+);

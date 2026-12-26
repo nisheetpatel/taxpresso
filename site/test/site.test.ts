@@ -71,7 +71,9 @@ import { plain } from '../src/seo.ts';
 import { renderThreeA } from '../src/render-three-a.ts';
 import { AMOUNTS, appLang, DEMO, DEMO_SHORT, demoPath, TURN_STEPS } from '../src/demo.ts';
 import { tj } from '../../ui/src/dashboard/i18n-journey.ts';
+import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
+import { renderMarried } from '../src/render-married.ts';
 import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -95,13 +97,14 @@ const strings = (v: unknown): string[] =>
         : [];
 
 /** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
- * pillar 3a page, on that page, and the demo's conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
+ * pillar 3a page and of the couples page, each on its page, and the demo's conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
 const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
 const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
+const COUPLES = /<script type="module" src="\/married\.js(?:\?v=\w+)?"><\/script>/;
 const TALK = /<script type="module" src="\/demo\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|married|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -955,7 +958,7 @@ describe('search', () => {
         expect(body).not.toContain('<');
   });
 
-  it('runs only its own four scripts, and lets nothing load from or talk to another site', async () => {
+  it('runs only its own five scripts, and lets nothing load from or talk to another site', async () => {
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { headers: { headers: { key: string; value: string }[] }[] };
@@ -975,6 +978,8 @@ describe('search', () => {
       expect(PLAYER.test(html), p).toBe(LANGS.some((l) => l.path === p));
       // Only the pillar 3a page has its sums.
       expect(SUMS.test(html), p).toBe(LANGS.some((l) => threeAPath(l.path) === p));
+      // Only the couples page has its glasses.
+      expect(COUPLES.test(html), p).toBe(LANGS.some((l) => marriedPath(l.path) === p));
       // Only the demo page has its conversation, and may show a frame: the site's own.
       const demo = LANGS.some((l) => demoPath(l.path) === p);
       expect(TALK.test(html), p).toBe(demo);
@@ -1122,5 +1127,42 @@ describe('site: the demo page', () => {
     }
     expect(policies('/demo/app/')).toHaveLength(1);
     expect(policies('/demo/app/')[0]).toContain("frame-ancestors 'self'");
+  });
+});
+
+describe('site: the couples page', () => {
+  it('has the same structure in every language as in French, with no en or em dashes', () => {
+    for (const { lang } of LANGS) {
+      expect(shape(MARRIED[lang]), lang).toEqual(shape(MARRIED.fr));
+      for (const s of strings(MARRIED[lang])) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+      for (const s of [MARRIED[lang].shareMore, MARRIED[lang].shareLess])
+        expect(s, lang).toContain('{amount}');
+    }
+  });
+
+  it('shows an answer without its script, and links the law, the vote and the date', () => {
+    for (const { lang } of LANGS) {
+      const html = renderMarried(lang);
+      expect(html, lang).toContain('<strong id="m-amount">CHF\u00a01\u2019131</strong>');
+      expect(html.split('<tr data-canton='), lang).toHaveLength(13);
+      for (const href of Object.values(COUPLE_LINKS(lang)))
+        expect(html, `${lang} ${href}`).toContain(`href="${href}"`);
+      expect(html, lang).toContain(`<p class="t-ours">${MARRIED[lang].opinion}</p>`);
+      expect(html, lang).toMatch(/54[.,]23/);
+    }
+  });
+
+  it('is in every footer and has a short address', async () => {
+    for (const { lang, path: p } of LANGS)
+      expect(render(lang), lang).toContain(`href="${marriedPath(p)}"`);
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as { redirects: { source: string; destination: string }[] };
+    expect(MARRIED_SHORT).toBe(`${BASE_URL}/married`);
+    const rules = vercel.redirects.filter((r) => r.source === '/married{/}?');
+    expect(rules.map((r) => r.destination).sort()).toEqual(
+      LANGS.map((l) => marriedPath(l.path)).sort(),
+    );
+    expect(rules.at(-1)!.destination).toBe('/en/married/');
   });
 });

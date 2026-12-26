@@ -8,7 +8,7 @@ import { GUIDE_IDS, guidePath, guides } from './guides.ts';
 import { LEAK, mug, NO_THANKS, PHONE, STAMPS } from './posters.ts';
 import { esc, footer, head, header, out, rich } from './render.ts';
 import { absoluteUrl, ORGANIZATION, plain } from './seo.ts';
-import { LINKS, THREE_A, THREE_A_SHORT, threeAPath } from './three-a.ts';
+import { LINKS, THREE_A, THREE_A_SCRIPT, THREE_A_SHORT, threeAPath } from './three-a.ts';
 import { EXAMPLE } from './three-a-example.ts';
 
 export function renderThreeA(lang: Lang, cssVersion = ''): string {
@@ -68,7 +68,7 @@ export function renderThreeA(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: threeAPath,
-      calc: true,
+      script: THREE_A_SCRIPT,
       data: [
         {
           '@type': 'WebApplication',
