@@ -691,7 +691,7 @@ function deductions(): FormRubric<VsPageId>[] {
         section: 'capital',
         label: `${who} : 2e pilier (prév. prof.), 3e pilier (A)`,
         what: 'total',
-        person: person,
+        person,
         date: 'Date du paiement',
         source: `${FORM} p. 3 (code ${code})`,
       }),

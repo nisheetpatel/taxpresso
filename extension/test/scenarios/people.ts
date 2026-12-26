@@ -1141,6 +1141,45 @@ export const PEOPLE: Person[] = [
     rough: [salary(52_000), salary(18_000, 'p2')],
   },
 
+  // --- Jura ---------------------------------------------------------------------------------------
+  {
+    id: 'ju-family-part-time',
+    story:
+      'Ayla and Loris Fictif, 4 and 15, Loris at 60 %, a day nanny for the younger, in Delémont.',
+    canton: 'JU',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 15,
+      'child_age:child2': 4,
+      childcare: 'creche_or_daycare',
+      'child_care:child2': 6_500,
+      commune: 'Delémont',
+      'church:p1': 'none',
+      'church:p2': 'none',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+      'work_rate:p1': 100,
+      'work_rate:p2': 60,
+    },
+    rough: [salary(78_000), salary(39_000, 'p2')],
+  },
+  {
+    id: 'ju-retired-moutier',
+    story: 'Odile Exemple, 71, lives alone in Moutier on her AVS and a pension.',
+    canton: 'JU',
+    answers: {
+      civil_status: 'widowed',
+      children: 0,
+      commune: 'Moutier',
+      'church:p1': 'reformed',
+      'income_sources:p1': ['pension'],
+    },
+    rough: [pension(46_000)],
+    neverAsk: [...NO_JOB, ...NO_CHILD],
+  },
+
   // --- Neuchâtel ----------------------------------------------------------------------------------
   {
     id: 'ne-family-creche',
@@ -1526,8 +1565,8 @@ export const PEOPLE: Person[] = [
 
   // --- Outside the cantons Taxpresso prepares ------------------------------------------------------
   {
-    id: 'valais-resident',
-    story: 'Enzo Modèle lives in Sion and has a plain salary.',
+    id: 'solothurn-resident',
+    story: 'Enzo Modèle lives in Olten and has a plain salary.',
     canton: 'other',
     answers: {
       civil_status: 'single',

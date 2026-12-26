@@ -10,6 +10,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { CANTONS } from '../../src/cantons.js';
 import { PEOPLE, type Person } from './people.js';
 import { transcript, walk, type Walk } from './runner.js';
 
@@ -95,10 +96,11 @@ const said = (a: unknown): string =>
 const outsideGeneva = (p: Person) => p.canton !== 'GE';
 
 describe('the catalogue', () => {
-  it('has made-up people in all thirteen cantons, and outside them', () => {
+  it('has made-up people in every canton that works, and outside them', () => {
     expect(new Set(PEOPLE.map((p) => p.id)).size).toBe(PEOPLE.length);
     expect(PEOPLE.length).toBeGreaterThanOrEqual(60);
-    expect(new Set(PEOPLE.map((p) => p.canton)).size).toBe(14);
+    const lived = new Set<string>(PEOPLE.map((p) => p.canton));
+    expect([...lived].sort()).toEqual([...Object.keys(CANTONS), 'other'].sort());
   });
 });
 

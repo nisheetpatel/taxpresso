@@ -34,6 +34,7 @@ const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'ca
       referenceAge: { p1: false },
     },
     ZG: { rent, children: each({ under15: true, minor: true }) },
+    VS: { living: 'alone', children: each({ band: 'under6', under14: true }) },
   };
   const x = cantonal[c.code];
   return x ? { cantonal: x } : {};
