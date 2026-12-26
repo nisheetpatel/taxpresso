@@ -129,6 +129,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -137,7 +138,12 @@ function bernOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_bern', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: guide(1),
     }),
     'be.own_household': {
@@ -146,6 +152,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Keeps their own household alone',
         fr: 'Tient seul son propre ménage',
+        it: 'Tiene da solo una propria economia domestica',
         de: 'Führt alleine einen eigenen Haushalt',
       },
       official: 'Führen Sie alleine einen eigenen Haushalt?',
@@ -154,14 +161,14 @@ function bernOwn(taxYear: number): KeyRegistry {
     'be.church': choice({
       values: ['reformed', 'catholic', 'christ_catholic', 'none'],
       perPerson: true,
-      label: { en: 'Church', fr: 'Église', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Église', it: 'Chiesa', de: 'Konfession' },
       official: 'Konfession',
       source: `${TABLE} sheet Daten Gde (STJ ${taxYear}, church rates); ${FORM} p. 9`,
     }),
     'be.parish': choice({
       values: parishOptions(taxYear).map((o) => o.value),
       perPerson: false,
-      label: { en: 'Parish', fr: 'Paroisse', de: 'Kirchgemeinde' },
+      label: { en: 'Parish', fr: 'Paroisse', it: 'Parrocchia', de: 'Kirchgemeinde' },
       official: 'Kirchgemeinde',
       source: `${TABLE} sheet Daten Gde (STJ ${taxYear}, church rates)`,
     }),
@@ -171,6 +178,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Tariff for married couples and single parents on the last assessment',
         fr: 'Barème des couples mariés et familles monoparentales sur la dernière taxation',
+        it: 'Tariffa per coniugati e famiglie monoparentali nell’ultima decisione di tassazione',
         de: 'Verheiratetentarif auf der letzten Veranlagung',
       },
       official: 'Tarif für Verheiratete und Alleinerziehende (Art. 42 Abs. 1)',
@@ -182,6 +190,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Wealth deduction per child on the last assessment',
         fr: 'Déduction de fortune par enfant sur la dernière taxation',
+        it: 'Deduzione sulla sostanza per figlio nell’ultima decisione di tassazione',
         de: 'Kinderabzug auf dem Vermögen auf der letzten Veranlagung',
       },
       official: 'Kinderabzug (Vermögen)',
@@ -193,6 +202,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Paid to political parties',
         fr: 'Versé aux partis politiques',
+        it: 'Versato a partiti politici',
         de: 'Beiträge an politische Parteien',
       },
       official: 'Mitgliederbeiträge und Zuwendungen an politische Parteien',
@@ -204,6 +214,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderdrittbetreuungskosten',
       },
       official: 'Bezahlte Kinderdrittbetreuungskosten',
@@ -215,6 +226,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Education costs away from home or extra education costs for a child',
         fr: 'Frais de formation hors du domicile ou supplémentaires pour un enfant',
+        it: 'Spese di formazione fuori sede o supplementari per un figlio',
         de: 'Auswärtige oder zusätzliche Ausbildungskosten für ein Kind',
       },
       official: 'Auswärtige bzw. zusätzliche Ausbildungskosten',
@@ -226,6 +238,7 @@ function bernOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Education costs away from home or extra education costs',
         fr: 'Frais de formation hors du domicile ou supplémentaires',
+        it: 'Spese di formazione fuori sede o supplementari',
         de: 'Auswärtige oder zusätzliche Ausbildungskosten',
       },
       official: 'Auswärtige bzw. zusätzliche Ausbildungskosten',

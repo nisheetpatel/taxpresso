@@ -22,6 +22,7 @@ import {
   type LimitApplied,
   type PartYearRun,
   wealthDay,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, SgInputError, subtotals } from './assess.js';
 import { areaByName, churchRate, type Confession, type SgCommune } from './communes.js';
@@ -69,7 +70,6 @@ import type {
 } from './types.js';
 import { sgPeriodParams } from './part-year.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = '\u00a0';
 const MB8_SOURCE = 'sg-2026-guide-merkblatt-unterjaehrig p. 4';
 const FORM = 'sg-2025-form-steuererklaerung';
@@ -135,7 +135,12 @@ function total(tr: Trace, amounts: readonly (Amount | undefined)[]): number {
 }
 
 const given = (value: number) =>
-  t(`As given: ${chf(value)}.`, `Tel que donné${NB}: ${chf(value)}.`);
+  t(
+    `As given: ${chf(value)}.`,
+    `Tel que donné${NB}: ${chf(value)}.`,
+    `Wie angegeben: ${chf(value)}.`,
+    `Come indicato: ${chf(value)}.`,
+  );
 
 interface Salary {
   /** Box 11: box 8 less boxes 9 and 10, to the franc (1.1 or 1.2). */
@@ -184,22 +189,45 @@ function travel(
   const none = (how: Text) => ({ cost: 0, how });
   if (main.length && main.every((e) => e.freeTransport)) {
     notes.add(notes.assumptions, NOTE.freeTransport);
-    return none(t('travel: transport provided', `transport${NB}: fourni par l’employeur`));
+    return none(
+      t(
+        'travel: transport provided',
+        `transport${NB}: fourni par l’employeur`,
+        'Arbeitsweg: Transport wird gestellt',
+        'tragitto: trasporto fornito',
+      ),
+    );
   }
   if (mode?.by === 'home' || mode?.by === 'walk') {
-    return none(t('travel: none', `transport${NB}: aucun`));
+    return none(
+      t('travel: none', `transport${NB}: aucun`, 'Arbeitsweg: keiner', 'tragitto: nessuno'),
+    );
   }
   const v = P.amounts.travel;
   const vehicle = mode?.by === 'car' || mode?.by === 'motorbike';
   if (vehicle && mode.transitUsable === false) {
     if (mode.by === 'motorbike') {
       notes.add(notes.unsupported, NOTE.motorbikeRate);
-      return none(t('travel: not computed', `transport${NB}: non calculé`));
+      return none(
+        t(
+          'travel: not computed',
+          `transport${NB}: non calculé`,
+          'Arbeitsweg: nicht berechnet',
+          'tragitto: non calcolato',
+        ),
+      );
     }
     // No usable public transport: per km, there and back each working day.
     if (!mode.kmOneWay || !mode.days) {
       notes.add(notes.notCounted, NOTE.drivingDetails);
-      return none(t('travel: not counted', `transport${NB}: non compté`));
+      return none(
+        t(
+          'travel: not counted',
+          `transport${NB}: non compté`,
+          'Arbeitsweg: nicht gezählt',
+          'tragitto: non conteggiato',
+        ),
+      );
     }
     const rate = tr.p(v).carPerKm;
     const cost = vehicleCost(mode.kmOneWay, mode.days, rate);
@@ -208,6 +236,8 @@ function travel(
       how: t(
         `travel ${chf(cost)} (car, no usable public transport: ${mode.kmOneWay} km x 2 x ${mode.days} days x CHF ${perKm(rate)})`,
         `transport ${chf(cost)} (voiture, sans transports publics utilisables${NB}: ${mode.kmOneWay} km x 2 x ${mode.days} jours x CHF ${perKm(rate)})`,
+        `Arbeitsweg ${chf(cost)} (Auto, keine nutzbaren öffentlichen Verkehrsmittel: ${mode.kmOneWay} km x 2 x ${mode.days} Tage x CHF ${perKm(rate)})`,
+        `tragitto ${chf(cost)} (auto, senza mezzi pubblici utilizzabili: ${mode.kmOneWay} km x 2 x ${mode.days} giorni x CHF ${perKm(rate)})`,
       ),
     };
   }
@@ -219,17 +249,33 @@ function travel(
       how: t(
         `travel ${chf(year)} (bike, moped or small motorbike with a yellow plate, the flat amount a year)`,
         `transport ${chf(year)} (vélo, cyclomoteur ou petite moto à plaque jaune, le forfait annuel)`,
+        `Arbeitsweg ${chf(year)} (Velo, Mofa oder Kleinmotorrad mit gelbem Kontrollschild, die Jahrespauschale)`,
+        `tragitto ${chf(year)} (bicicletta, ciclomotore o piccola moto con targa gialla, il forfait annuo)`,
       ),
     };
   }
   // Public transport: what it cost; a car or a motorbike when public transport could be used: what
   // public transport would have cost (StV Art. 18 Abs. 1bis lit. a; Steuerbuch StB 39 Nr. 3).
   if (!mode && !p.commuteCost) {
-    return none(t('travel: nothing given', `transport${NB}: rien d’indiqué`));
+    return none(
+      t(
+        'travel: nothing given',
+        `transport${NB}: rien d’indiqué`,
+        'Arbeitsweg: nichts angegeben',
+        'tragitto: nessuna indicazione',
+      ),
+    );
   }
   if (!p.commuteCost) {
     notes.add(notes.notCounted, vehicle ? NOTE.drivingDetails : NOTE.transitDetails);
-    return none(t('travel: not counted', `transport${NB}: non compté`));
+    return none(
+      t(
+        'travel: not counted',
+        `transport${NB}: non compté`,
+        'Arbeitsweg: nicht gezählt',
+        'tragitto: non conteggiato',
+      ),
+    );
   }
   const cost = total(tr, [p.commuteCost]);
   return {
@@ -238,10 +284,14 @@ function travel(
       ? t(
           `travel ${chf(cost)} (what public transport would have cost)`,
           `transport ${chf(cost)} (ce qu’auraient coûté les transports publics)`,
+          `Arbeitsweg ${chf(cost)} (was die öffentlichen Verkehrsmittel gekostet hätten)`,
+          `tragitto ${chf(cost)} (quanto sarebbero costati i mezzi pubblici)`,
         )
       : t(
           `travel ${chf(cost)} (public transport, what it cost)`,
           `transport ${chf(cost)} (transports publics, frais effectifs)`,
+          `Arbeitsweg ${chf(cost)} (öffentlicher Verkehr, was er gekostet hat)`,
+          `tragitto ${chf(cost)} (mezzi pubblici, quanto sono costati)`,
         ),
   };
 }
@@ -274,6 +324,8 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
     t(
       `Gross salary less social and pension fund contributions and buy-ins (salary certificate boxes 8 - 9 - 10 = box 11): ${chf(net)}.`,
       `Salaire brut moins cotisations sociales, cotisations et rachats de prévoyance (certificat de salaire, chiffres 8 - 9 - 10 = chiffre 11)${NB}: ${chf(net)}.`,
+      `Bruttolohn minus Sozialbeiträge, Pensionskassenbeiträge und Einkäufe (Lohnausweis Ziffern 8 - 9 - 10 = Ziffer 11): ${chf(net)}.`,
+      `Salario lordo meno contributi sociali, contributi alla cassa pensione e riscatti (certificato di salario, cifre 8 - 9 - 10 = cifra 11): ${chf(net)}.`,
     );
   if (main.length) {
     items.push(
@@ -299,8 +351,10 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
           ? t(
               `${tv.how.en}; at most ${chf(max)} a year: ${chf(v)}.`,
               `${tv.how.fr}${NB}; au plus ${chf(max)} par an${NB}: ${chf(v)}.`,
+              `${tv.how.de}; höchstens ${chf(max)} pro Jahr: ${chf(v)}.`,
+              `${tv.how.it}; al massimo ${chf(max)} all’anno: ${chf(v)}.`,
             )
-          : t(`${tv.how.en}.`, `${tv.how.fr}.`);
+          : t(`${tv.how.en}.`, `${tv.how.fr}.`, `${tv.how.de}.`, `${tv.how.it}.`);
       items.push(item(PERSON_CODES.travel[id], id, trTravel, -v, how));
     }
 
@@ -333,6 +387,8 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
             t(
               `${days} days of lunch away from home x ${chf(perDay)}${canteen ? ' (half: canteen or meal vouchers, box G)' : ''}, at most ${chf(perYear)} a year: ${chf(meals)}.`,
               `${days} jours de repas hors du domicile x ${chf(perDay)}${canteen ? ` (moitié${NB}: cantine ou bons de repas, case G)` : ''}, au plus ${chf(perYear)} par an${NB}: ${chf(meals)}.`,
+              `${days} Tage mit Mittagessen auswärts x ${chf(perDay)}${canteen ? ' (die Hälfte: Kantine oder Lunch-Checks, Feld G)' : ''}, höchstens ${chf(perYear)} pro Jahr: ${chf(meals)}.`,
+              `${days} giorni di pranzo fuori casa x ${chf(perDay)}${canteen ? ' (la metà: mensa o buoni pasto, casella G)' : ''}, al massimo ${chf(perYear)} all’anno: ${chf(meals)}.`,
             ),
           ),
         );
@@ -367,6 +423,8 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
           t(
             `The actual costs ${chf(actual)} are higher than the flat amount ${chf(flat)}: ${chf(actual)}.`,
             `Les frais effectifs ${chf(actual)} dépassent le forfait ${chf(flat)}${NB}: ${chf(actual)}.`,
+            `Die effektiven Kosten ${chf(actual)} sind höher als die Pauschale ${chf(flat)}: ${chf(actual)}.`,
+            `Le spese effettive ${chf(actual)} superano il forfait ${chf(flat)}: ${chf(actual)}.`,
           ),
         ),
       );
@@ -380,6 +438,8 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
           t(
             `${chf(o.base)} plus 10 % of the net salary ${chf(mainSalary.flatBase)} (gross less AHV and pension fund contributions, without buy-ins), at most ${chf(o.max)}: ${chf(flat)}.${actual ? ` The actual costs given, ${chf(actual)}, are lower.` : ''}`,
             `${chf(o.base)} plus 10${NB}% du salaire net ${chf(mainSalary.flatBase)} (brut moins cotisations AVS et de prévoyance, sans les rachats), au plus ${chf(o.max)}${NB}: ${chf(flat)}.${actual ? ` Les frais effectifs indiqués, ${chf(actual)}, sont inférieurs.` : ''}`,
+            `${chf(o.base)} plus 10 % des Nettolohns ${chf(mainSalary.flatBase)} (brutto minus AHV- und Pensionskassenbeiträge, ohne Einkäufe), höchstens ${chf(o.max)}: ${chf(flat)}.${actual ? ` Die angegebenen tatsächlichen Kosten, ${chf(actual)}, sind tiefer.` : ''}`,
+            `${chf(o.base)} più il 10 % del salario netto ${chf(mainSalary.flatBase)} (lordo meno i contributi AVS e alla cassa pensione, senza i riscatti), al massimo ${chf(o.max)}: ${chf(flat)}.${actual ? ` Le spese effettive indicate, ${chf(actual)}, sono più basse.` : ''}`,
           ),
         ),
       );
@@ -402,10 +462,14 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
             ? t(
                 `The side job’s net income ${chf(sideSalary.net)} is at most ${chf(sp.min)}: its costs up to that amount.`,
                 `Le revenu net de l’activité accessoire ${chf(sideSalary.net)} est au plus ${chf(sp.min)}${NB}: ses frais jusqu’à ce montant.`,
+                `Das Nettoeinkommen aus dem Nebenerwerb ${chf(sideSalary.net)} beträgt höchstens ${chf(sp.min)}: seine Kosten bis zu diesem Betrag.`,
+                `Il reddito netto dell’attività accessoria ${chf(sideSalary.net)} è al massimo ${chf(sp.min)}: le sue spese fino a quell’importo.`,
               )
             : t(
                 `20 % of the side job’s net income ${chf(sideSalary.net)}, at least ${chf(sp.min)}, at most ${chf(sp.max)}: ${chf(flat)}.`,
                 `20${NB}% du revenu net de l’activité accessoire ${chf(sideSalary.net)}, au moins ${chf(sp.min)}, au plus ${chf(sp.max)}${NB}: ${chf(flat)}.`,
+                `20 % des Nettoeinkommens aus dem Nebenerwerb ${chf(sideSalary.net)}, mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}: ${chf(flat)}.`,
+                `20 % del reddito netto dell’attività accessoria ${chf(sideSalary.net)}, almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}: ${chf(flat)}.`,
               ),
         ),
       );
@@ -518,10 +582,14 @@ function personItems(P: SgYearParams, p: PersonInput, items: Item[], notes: Note
             ? t(
                 `Paid ${chf(paid)}; as an employee you may deduct the flat ${chf(flat)} instead (cantonal tax only): ${chf(amount)}.`,
                 `Payé ${chf(paid)}${NB}; comme salarié, vous pouvez déduire le forfait de ${chf(flat)} à la place (impôt cantonal seulement)${NB}: ${chf(amount)}.`,
+                `Bezahlt ${chf(paid)}; als angestellte Person kannst du stattdessen die Pauschale ${chf(flat)} abziehen (nur Kantonssteuer): ${chf(amount)}.`,
+                `Pagato ${chf(paid)}; come dipendente puoi dedurre invece il forfait di ${chf(flat)} (solo imposta cantonale): ${chf(amount)}.`,
               )
             : t(
                 `Paid ${chf(paid)}, at most ${chf(tc.max)}: ${chf(amount)}.`,
                 `Payé ${chf(paid)}, au plus ${chf(tc.max)}${NB}: ${chf(amount)}.`,
+                `Bezahlt ${chf(paid)}, höchstens ${chf(tc.max)}: ${chf(amount)}.`,
+                `Pagato ${chf(paid)}, al massimo ${chf(tc.max)}: ${chf(amount)}.`,
               ),
         ),
       );
@@ -773,6 +841,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
         t(
           `Gross income of the accounts and securities (Form 2): ${chf(movableIncome)}.`,
           `Rendement brut des avoirs et des titres (formulaire 2)${NB}: ${chf(movableIncome)}.`,
+          `Bruttoertrag der Konten und Wertschriften (Formular 2): ${chf(movableIncome)}.`,
+          `Reddito lordo di conti e titoli (modulo 2): ${chf(movableIncome)}.`,
         ),
       ),
     );
@@ -825,6 +895,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Paid ${chf(paid)}, at most the income from securities and accounts plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
             `Payé ${chf(paid)}, au plus le rendement des titres et avoirs plus ${chf(extra)} (${chf(cap)})${NB}: ${chf(ded)}.`,
+            `Bezahlt ${chf(paid)}, höchstens der Ertrag aus Wertschriften und Konten plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
+            `Pagato ${chf(paid)}, al massimo il reddito di titoli e conti più ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
           ),
         ),
       );
@@ -863,6 +935,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
       const capHow = t(
         `${couple ? 'married couple' : 'single taxpayer'} ${chf(couple ? ins.married : ins.other)}${noPension ? ` plus ${chf(couple ? ins.marriedExtra : ins.otherExtra)} (no pension fund or pillar 3a contributions deducted)` : ''}${counted.length ? ` plus ${counted.length} x ${chf(ins.perChild)} for the children` : ''}`,
         `${couple ? 'couple marié' : 'personne seule'} ${chf(couple ? ins.married : ins.other)}${noPension ? ` plus ${chf(couple ? ins.marriedExtra : ins.otherExtra)} (aucune cotisation de prévoyance ni de pilier 3a déduite)` : ''}${counted.length ? ` plus ${counted.length} x ${chf(ins.perChild)} pour les enfants` : ''}`,
+        `${couple ? 'Ehepaar' : 'Alleinstehende'}: ${chf(couple ? ins.married : ins.other)}${noPension ? ` plus ${chf(couple ? ins.marriedExtra : ins.otherExtra)} (keine Beiträge an Pensionskasse oder Säule 3a abgezogen)` : ''}${counted.length ? ` plus ${counted.length} x ${chf(ins.perChild)} für die Kinder` : ''}`,
+        `${couple ? 'coppia sposata' : 'persona sola'}: ${chf(couple ? ins.married : ins.other)}${noPension ? ` più ${chf(couple ? ins.marriedExtra : ins.otherExtra)} (nessun contributo di cassa pensione o pilastro 3a dedotto)` : ''}${counted.length ? ` più ${counted.length} x ${chf(ins.perChild)} per i figli` : ''}`,
       );
       items.push(
         item(
@@ -873,6 +947,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Premiums and savings interest ${chf(paid)}${subsidy ? ` less subsidies ${chf(subsidy)}` : ''}: ${chf(net)}; at most ${capHow.en} = ${chf(cap)}: ${chf(ded)}.`,
             `Primes et intérêts de l’épargne ${chf(paid)}${subsidy ? ` moins subsides ${chf(subsidy)}` : ''}${NB}: ${chf(net)}${NB}; au plus ${capHow.fr} = ${chf(cap)}${NB}: ${chf(ded)}.`,
+            `Prämien und Sparzinsen ${chf(paid)}${subsidy ? ` abzüglich Verbilligungen ${chf(subsidy)}` : ''}: ${chf(net)}; höchstens ${capHow.de} = ${chf(cap)}: ${chf(ded)}.`,
+            `Premi e interessi sui risparmi ${chf(paid)}${subsidy ? ` meno i sussidi ${chf(subsidy)}` : ''}: ${chf(net)}; al massimo ${capHow.it} = ${chf(cap)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -924,6 +1000,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Per child under 14 living with you, what was paid, at most ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
             `Par enfant de moins de 14 ans vivant avec vous, ce qui a été payé, au plus ${chf(cap)}${NB}: ${parts.join(' + ')} = ${chf(ded)}.`,
+            `Pro Kind unter 14, das bei dir lebt, das Bezahlte, höchstens ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
+            `Per ogni figlio di meno di 14 anni che vive con te l’importo pagato, al massimo ${chf(cap)}: ${parts.join(' + ')} = ${chf(ded)}.`,
           ),
         ),
       );
@@ -948,6 +1026,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Paid ${chf(paid)}, at most ${chf(max)}: ${chf(ded)}.`,
             `Payé ${chf(paid)}, au plus ${chf(max)}${NB}: ${chf(ded)}.`,
+            `Bezahlt ${chf(paid)}, höchstens ${chf(max)}: ${chf(ded)}.`,
+            `Pagato ${chf(paid)}, al massimo ${chf(max)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -969,6 +1049,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
         t(
           `Both of you have earned income: ${chf(amount)}.`,
           `Vous avez tous deux un revenu d’activité${NB}: ${chf(amount)}.`,
+          `Beide von euch haben ein Erwerbseinkommen: ${chf(amount)}.`,
+          `Avete entrambi un reddito da attività lucrativa: ${chf(amount)}.`,
         ),
       ),
     );
@@ -982,8 +1064,13 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
       .from(...items)
       .line(
         s.netBase,
-        t('the Nettoeinkommen (20)', 'le revenu net (Nettoeinkommen, 20)'),
-        t('', ''),
+        t(
+          'the Nettoeinkommen (20)',
+          'le revenu net (Nettoeinkommen, 20)',
+          'das Nettoeinkommen (20)',
+          'il reddito netto (Nettoeinkommen, 20)',
+        ),
+        t('', '', '', ''),
       );
   };
   let medical: SgIccResult['medical'] = null;
@@ -1021,12 +1108,16 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
               ...t(
                 'Illness and accident costs you bore (21.1 Krankheits- und Unfallkosten)',
                 'Frais de maladie et d’accident à votre charge (21.1 Krankheits- und Unfallkosten)',
+                'Selbst getragene Krankheits- und Unfallkosten (21.1)',
+                'Spese per malattia e infortunio a tuo carico (21.1 Krankheits- und Unfallkosten)',
               ),
               de: '21.1 Krankheits- und Unfallkosten',
             },
             t(
               `The costs you bore yourself (Form 6): ${chf(costs)}.`,
               `Les frais restés à votre charge (formulaire 6)${NB}: ${chf(costs)}.`,
+              `Die Kosten, die du selbst getragen hast (Formular 6): ${chf(costs)}.`,
+              `Le spese rimaste a tuo carico (modulo 6): ${chf(costs)}.`,
             ),
           ),
         threshold: excess
@@ -1037,12 +1128,16 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
               ...t(
                 'Excess, 2 % of the Nettoeinkommen (21.1 Selbstbehalt)',
                 'Franchise, 2 % du revenu net (21.1 Selbstbehalt)',
+                'Selbstbehalt, 2 % des Nettoeinkommens (21.1)',
+                'Franchigia, 2 % del reddito netto (21.1 Selbstbehalt)',
               ),
               de: '21.1 abzüglich Selbstbehalt 2% des Nettoeinkommens',
             },
             t(
               `${bp / 100} % of the Nettoeinkommen (20.), ${chf(nb.amount)}: ${chf(threshold)}.`,
               `${bp / 100}${NB}% du revenu net (20.), ${chf(nb.amount)}${NB}: ${chf(threshold)}.`,
+              `${bp / 100} % des Nettoeinkommens (20.), ${chf(nb.amount)}: ${chf(threshold)}.`,
+              `${bp / 100} % del reddito netto (20.), ${chf(nb.amount)}: ${chf(threshold)}.`,
             ),
           ),
       };
@@ -1057,6 +1152,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Costs you bore ${chf(costs)} less ${bp / 100} % of the Nettoeinkommen (${chf(nb.amount)}), that is ${chf(threshold)}: ${chf(deduction)}.`,
             `Frais à votre charge ${chf(costs)} moins ${bp / 100}${NB}% du revenu net (${chf(nb.amount)}), soit ${chf(threshold)}${NB}: ${chf(deduction)}.`,
+            `Selbst getragene Kosten ${chf(costs)} minus ${bp / 100} % des Nettoeinkommens (${chf(nb.amount)}), das sind ${chf(threshold)}: ${chf(deduction)}.`,
+            `Spese a tuo carico ${chf(costs)} meno ${bp / 100} % del reddito netto (${chf(nb.amount)}), cioè ${chf(threshold)}: ${chf(deduction)}.`,
           ),
         ),
       );
@@ -1083,6 +1180,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `Donations ${chf(gifts)}, at most ${d.shareBp / 100} % of the Nettoeinkommen (${chf(nb.amount)}), that is ${chf(cap)}: ${chf(deduction)}.`,
             `Dons ${chf(gifts)}, au plus ${d.shareBp / 100}${NB}% du revenu net (${chf(nb.amount)}), soit ${chf(cap)}${NB}: ${chf(deduction)}.`,
+            `Spenden ${chf(gifts)}, höchstens ${d.shareBp / 100} % des Nettoeinkommens (${chf(nb.amount)}), das sind ${chf(cap)}: ${chf(deduction)}.`,
+            `Donazioni ${chf(gifts)}, al massimo ${d.shareBp / 100} % del reddito netto (${chf(nb.amount)}), cioè ${chf(cap)}: ${chf(deduction)}.`,
           ),
         ),
       );
@@ -1107,6 +1206,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `${n} child${n === 1 ? '' : 'ren'} ${stage === 'preschool' ? 'not yet of school age' : 'in school or training'} x ${chf(per)}: ${chf(ded)}.`,
             `${n} enfant${n === 1 ? '' : 's'} ${stage === 'preschool' ? 'pas encore en âge scolaire' : 'à l’école ou en formation'} x ${chf(per)}${NB}: ${chf(ded)}.`,
+            `${n} Kind${n === 1 ? '' : 'er'} ${stage === 'preschool' ? 'noch nicht im Schulalter' : 'in der Schule oder in Ausbildung'} x ${chf(per)}: ${chf(ded)}.`,
+            `${n} figli${n === 1 ? 'o' : ''} ${stage === 'preschool' ? 'non ancora in età scolastica' : 'a scuola o in formazione'} x ${chf(per)}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -1142,6 +1243,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
             t(
               `Per child in school or training, the education costs you paid: ${parts.join('; ')}. Together: ${chf(ded)}.`,
               `Par enfant à l’école ou en formation, les frais de formation payés${NB}: ${parts.join(`${NB}; `)}. Ensemble${NB}: ${chf(ded)}.`,
+              `Pro Kind in Schule oder Ausbildung die Ausbildungskosten, die du bezahlt hast: ${parts.join('; ')}. Zusammen: ${chf(ded)}.`,
+              `Per ogni figlio a scuola o in formazione, le spese di formazione che hai pagato: ${parts.join('; ')}. Insieme: ${chf(ded)}.`,
             ),
           ),
         );
@@ -1160,6 +1263,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
         t(
           `Tax value ${wealthDay(run).en} of the securities and accounts (Form 2): ${chf(movableValue)}.`,
           `Valeur imposable ${wealthDay(run).fr} des titres et avoirs (formulaire 2)${NB}: ${chf(movableValue)}.`,
+          `Steuerwert der Wertschriften und Konten ${wealthDay(run).de} (Formular 2): ${chf(movableValue)}.`,
+          `Valore fiscale di titoli e conti ${wealthDay(run).it} (modulo 2): ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -1192,8 +1297,15 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           ? t(
               `Married couple: 2 x ${chf(free.perTaxpayer)} = ${chf(amount)}.`,
               `Couple marié${NB}: 2 x ${chf(free.perTaxpayer)} = ${chf(amount)}.`,
+              `Ehepaar: 2 x ${chf(free.perTaxpayer)} = ${chf(amount)}.`,
+              `Coppia sposata: 2 x ${chf(free.perTaxpayer)} = ${chf(amount)}.`,
             )
-          : t(`Single taxpayer: ${chf(amount)}.`, `Personne seule${NB}: ${chf(amount)}.`),
+          : t(
+              `Single taxpayer: ${chf(amount)}.`,
+              `Personne seule${NB}: ${chf(amount)}.`,
+              `Alleinstehende Person: ${chf(amount)}.`,
+              `Persona sola: ${chf(amount)}.`,
+            ),
       ),
     );
     const minors = counted.filter((c) => c.minor).length;
@@ -1208,6 +1320,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
           t(
             `${minors} minor child${minors === 1 ? '' : 'ren'} with a child deduction x ${chf(per)}: ${chf(minors * per)}.`,
             `${minors} enfant${minors === 1 ? '' : 's'} mineur${minors === 1 ? '' : 's'} avec déduction pour enfant x ${chf(per)}${NB}: ${chf(minors * per)}.`,
+            `${minors} minderjährige${minors === 1 ? 's Kind' : ' Kinder'} mit Kinderabzug x ${chf(per)}: ${chf(minors * per)}.`,
+            `${minors} figli${minors === 1 ? 'o minorenne' : ' minorenni'} con deduzione per figli x ${chf(per)}: ${chf(minors * per)}.`,
           ),
         ),
       );

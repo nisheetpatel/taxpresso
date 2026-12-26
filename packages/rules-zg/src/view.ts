@@ -14,31 +14,37 @@ const LABEL = {
   icc: {
     en: 'Cantonal and communal tax (Kantons- und Gemeindesteuern)',
     fr: 'Impôts cantonal et communal (Kantons- und Gemeindesteuern)',
+    it: 'Imposte cantonale e comunale (Kantons- und Gemeindesteuern)',
     de: 'Kantons- und Gemeindesteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonal: {
     en: 'Cantonal tax (Kantonssteuer)',
     fr: 'Impôt cantonal (Kantonssteuer)',
+    it: 'Imposta cantonale (Kantonssteuer)',
     de: 'Kantonssteuer',
   },
   communal: {
     en: 'Communal tax (Gemeindesteuer)',
     fr: 'Impôt communal (Gemeindesteuer)',
+    it: 'Imposta comunale (Gemeindesteuer)',
     de: 'Gemeindesteuer',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
   citizens: {
     en: 'Bürgergemeinde tax (Bürgersteuer)',
     fr: 'Impôt de la bourgeoisie (Bürgersteuer)',
+    it: 'Imposta patriziale (Bürgersteuer)',
     de: 'Bürgersteuer',
   },
 } satisfies Record<string, Text>;
@@ -116,7 +122,7 @@ export const view: ResultView<ZgTaxResult> = {
     from: ', from the Bund column of form K',
   },
   mainItems: 'Main items, Kanton column',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     simple: icc.taxes.simple.amount,

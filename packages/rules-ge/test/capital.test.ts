@@ -50,13 +50,21 @@ import {
 
 const chf = (francs: number) => Math.round(francs * 100);
 const amount = (centimes: number): Line =>
-  new Trace().line(centimes, { en: 'amount', fr: 'montant' }, { en: '', fr: '' });
+  new Trace().line(
+    centimes,
+    { en: 'amount', fr: 'montant', de: 'amount', it: 'amount' },
+    { en: '', fr: '', de: '', it: '' },
+  );
 
 /** The rate in % to the hundredth, half up, of `tax` on `capital` (both in centimes). */
 const ratePct = (tax: number, capital: number) =>
   (Math.floor((tax * 10_000) / capital + 0.5) / 100).toFixed(2);
 
-const flat43_69 = { bp: 4369, label: { en: 'average', fr: 'moyenne' }, sources: [] };
+const flat43_69 = {
+  bp: 4369,
+  label: { en: 'average', fr: 'moyenne', de: 'average', it: 'average' },
+  sources: [],
+};
 
 describe('the AFC capital tariff 2025 (ge-2025-source-capital-icc-tariff)', () => {
   // [from, to, rate %], as printed (p. 1 to 4).
@@ -121,7 +129,11 @@ describe('the AFC capital tariff 2026 (ge-2026-source-capital-icc-tariff)', () =
     [9_250_000, 11_189_999, '6.22'],
     [69_790_000, 111_999_999, '6.27'],
   ];
-  const flat43_44 = { bp: 4344, label: { en: 'average', fr: 'moyenne' }, sources: [] };
+  const flat43_44 = {
+    bp: 4344,
+    label: { en: 'average', fr: 'moyenne', de: 'average', it: 'average' },
+    sources: [],
+  };
   it('gives the printed rate at the middle of each range with the 2026 scale', () => {
     for (const [from, to, rate] of rows) {
       const mid = chf((from + to + 1) / 2);

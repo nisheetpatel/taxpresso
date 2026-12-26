@@ -44,8 +44,7 @@ import { barcodeNote, BARCODE_PENDING, fromBarcode, isBarcodeDocument } from './
 import { reviewDocument } from './review.js';
 import { buildStatus, StatusSchema, statusText } from './status.js';
 import { CANTONS } from './cantons.js';
-import { PILLAR3A_2026, PILLAR3A_2026_FACTS } from '@taxpresso/rules-ch';
-import { formatDay } from '@taxpresso/rules-ge';
+import { PILLAR3A_2026, PILLAR3A_2026_FACTS, dayIn } from '@taxpresso/rules-ch';
 import {
   ASSESSMENT_HOUSEHOLD_KEYS,
   PLAN_KEYS,
@@ -1024,7 +1023,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           doc.person ? (WHO[doc.person] ?? doc.person) : undefined,
           doc.taxYear ? String(doc.taxYear) : undefined,
           doc.periodFrom && doc.periodTo
-            ? `${formatDay(doc.periodFrom, 'en')} to ${formatDay(doc.periodTo, 'en')}`
+            ? `${dayIn(doc.periodFrom, 'en')} to ${dayIn(doc.periodTo, 'en')}`
             : undefined,
           doc.issuer,
         ].filter(Boolean);

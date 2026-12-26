@@ -12,6 +12,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { ZugCantonal } from './canton.js';
 import { communeOfAnswer } from './keys.js';
@@ -19,12 +20,13 @@ import { isZgTaxYear } from './params.js';
 import type { Confession } from './types.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Cash, precious metals and vehicles described together, as other assets (the shared reading). */
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 606 (Übrige Vermögenswerte); form K also has 601 for cash and gold and 604 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 606 (Übrige Vermögenswerte)${NB}; le formulaire K a aussi 601 pour les espèces et l’or et 604 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen auf Zeile 606 (Übrige Vermögenswerte) erfasst; das Formular K hat auch 601 für Bargeld und Gold und 604 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono raccolti insieme alla riga 606 (Übrige Vermögenswerte); il modulo K ha anche 601 per contanti e oro e 604 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 export type ZugLedgerInput = CantonLedgerInput<ZugCantonal>;
@@ -41,8 +43,8 @@ export const ZUG_READING: CantonLedgerReading<ZugCantonal> = {
   isTaxYear: isZgTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('170 and 171', '170 et 171'),
-    paid: t('210 and 211', '210 et 211'),
+    received: t('170 and 171', '170 et 171', '170 und 171', '170 e 171'),
+    paid: t('210 and 211', '210 et 211', '210 und 211', '210 e 211'),
   },
   // Unemployment benefits have their own lines (150/151), the other allowances 145/146.
   unemploymentApart: true,

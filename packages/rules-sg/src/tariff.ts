@@ -1,3 +1,4 @@
+import { decimals, type TextLang } from '@taxpresso/rules-ch';
 // St. Gallen's income tariff (StG Art. 50): the einfache Steuer at 100 percent, by brackets, one
 // tariff for everyone. 0 percent for the first bracket, then 4, 6, 8, 9.2 and 9.4 percent for the
 // further amounts the law lists (Abs. 1); above the top amount, 8.5 percent of the whole income
@@ -102,11 +103,11 @@ export function incomeTariffTax(
 }
 
 /** A rate as the tariff prints it, a percentage to four decimals: "4.3600 %" ("4,3600 %"). */
-export function ratePercent(rate: { num: number; den: number }, lang: 'en' | 'fr'): string {
+export function ratePercent(rate: { num: number; den: number }, lang: TextLang): string {
   // num / den as a fraction; x 100 percent; four decimals: x 1,000,000, halves up.
   const units = Math.floor((2 * rate.num * 1_000_000 + rate.den) / (2 * rate.den));
   const s = `${Math.floor(units / 10_000)}.${String(units % 10_000).padStart(4, '0')}`;
-  return `${lang === 'fr' ? s.replace('.', ',') : s}\u00a0%`;
+  return `${decimals(s, lang)}\u00a0%`;
 }
 
 /** The wealth tax (StG Art. 65): per mille of the taxable wealth, francs under 1,000 dropped. */

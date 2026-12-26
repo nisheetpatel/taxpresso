@@ -28,7 +28,7 @@ import type {
   Slot,
   Snapshot,
 } from '@taxpresso/questionnaire';
-import type { ContentLang } from './lang.js';
+import type { UiLang } from './lang.js';
 import { replacedByDocument, roughBasis } from './pages.js';
 import { sourceTaxLawOf } from './source-tax-rules.js';
 import {
@@ -636,6 +636,8 @@ export class Workspace {
           {
             en: `a canton it prepares ${year} returns for (${state.notOffered.name.en} isn't one yet)`,
             fr: `un canton pour lequel il prépare les déclarations ${year} (${state.notOffered.name.fr} n’en fait pas encore partie)`,
+            de: `einen Kanton, für den es Steuererklärungen ${year} vorbereitet (${state.notOffered.name.de} gehört noch nicht dazu)`,
+            it: `un cantone per cui prepara le dichiarazioni ${year} (${state.notOffered.name.it} non è ancora tra questi)`,
           },
         ],
         notes: [],
@@ -650,6 +652,8 @@ export class Workspace {
         {
           en: 'the canton where you lived on 31 December',
           fr: 'le canton où vous habitiez au 31 décembre',
+          de: 'den Kanton, in dem du am 31. Dezember gewohnt hast',
+          it: 'il cantone in cui abitavi il 31 dicembre',
         },
       ],
       notes: [],
@@ -1549,7 +1553,7 @@ export class Workspace {
   }
 
   /** The securities list for the dashboard, from the ledger, with export warnings. */
-  securities(lang: ContentLang): SecuritiesView | undefined {
+  securities(lang: UiLang): SecuritiesView | undefined {
     const s = this.#securities ?? { summary: emptySummary(this.engine.taxYear), unreadable: [] };
     return securitiesView(this.ledger, s.summary, lang, s.unreadable);
   }
@@ -1560,7 +1564,7 @@ export class Workspace {
   }
 
   /** The "Last year" card: last year's main figures and the suggestions still waiting. */
-  lastYear(lang: ContentLang): LastYearView | undefined {
+  lastYear(lang: UiLang): LastYearView | undefined {
     return lastYearView(this.ledger, this.activeDocuments(), this.engine.taxYear, lang);
   }
 

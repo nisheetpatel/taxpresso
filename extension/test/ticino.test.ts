@@ -320,12 +320,12 @@ describe('a Ticino return', () => {
     );
     expect(est.unverified?.join(' ')).toMatch(/Tariffa: la legge tributaria/);
     expect(est.notes.join(' ')).toMatch(/Imposta di culto/);
-    // A German page shows Ticino's content in English, with the Italian terms.
+    // A German page shows Ticino's content in German, with the Italian terms.
     const de = await state('de');
     if (!de.estimate?.computed) throw new Error('not computed');
     expect(de.estimate.rows.map((r) => r.label)).toEqual([
-      'Cantonal and communal tax (imposta cantonale e comunale)',
-      'Federal direct tax (imposta federale diretta)',
+      'Kantons- und Gemeindesteuer (imposta cantonale e comunale)',
+      'Direkte Bundessteuer (imposta federale diretta)',
     ]);
     expect(de.question).toBeNull();
     const fr = await state('fr');

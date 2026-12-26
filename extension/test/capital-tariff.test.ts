@@ -43,10 +43,14 @@ describe.each(TARIFFS)(
       const P = paramsFor(taxYear);
       const differ = rows.flatMap(([from, to, rate]) => {
         const mid = ((from + to + 1) / 2) * 100;
-        const line = new Trace().line(mid, { en: '', fr: '' }, { en: '', fr: '' });
+        const line = new Trace().line(
+          mid,
+          { en: '', fr: '', de: '', it: '' },
+          { en: '', fr: '', de: '', it: '' },
+        );
         const tax = capitalIcc(P, line, 'none', {
           bp: communalBp,
-          label: { en: '', fr: '' },
+          label: { en: '', fr: '', de: '', it: '' },
           sources: [],
         }).tax.amount;
         const pct = (Math.floor((tax * 10_000) / mid + 0.5) / 100).toFixed(2);

@@ -40,6 +40,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { flatShare } from './rules.js';
 import {
@@ -64,7 +65,6 @@ import type {
   Text,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 /** Where the guide says the federal deductions replace the cantonal ones. */
@@ -176,14 +176,20 @@ export const FEDERAL_NOTE = {
   sideJob2025: t(
     'Federal tax not computed: no 2025 document Taxpresso has gives the federal flat deduction of a side job (Auslagen bei Nebenerwerb, 10.6).',
     `Impôt fédéral non calculé${NB}: aucun document 2025 dont dispose Taxpresso ne donne la déduction forfaitaire fédérale d’une activité accessoire (Auslagen bei Nebenerwerb, 10.6).`,
+    'Bundessteuer nicht berechnet: Kein Dokument 2025, das Taxpresso hat, nennt die Pauschale des Bundes für einen Nebenerwerb (Auslagen bei Nebenerwerb, 10.6).',
+    'Imposta federale non calcolata: nessun documento 2025 di cui Taxpresso dispone indica la deduzione forfettaria federale per un’attività accessoria (Auslagen bei Nebenerwerb, 10.6).',
   ),
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
   insurance: t(
     'Insurance premiums, federal tax (14): the Aargau return deducts a flat amount and asks for no premium attestation; the guide says the tax office puts the federal deduction in its place without saying from what. Taxpresso counts the premiums you gave, up to the federal maximum: without your attestation, the federal tax shown is higher than it will be.',
     `Primes d’assurance, impôt fédéral (14)${NB}: la déclaration argovienne déduit un forfait et ne demande pas d’attestation de primes${NB}; le guide dit que l’administration met la déduction fédérale à sa place sans dire d’après quoi. Taxpresso compte les primes indiquées, jusqu’au maximum fédéral${NB}: sans votre attestation, l’impôt fédéral affiché est plus élevé qu’il ne sera.`,
+    'Versicherungsprämien, Bundessteuer (14): Die Aargauer Steuererklärung zieht eine Pauschale ab und verlangt keine Prämienbescheinigung; laut Wegleitung setzt das Steueramt den Bundesabzug an ihre Stelle, ohne zu sagen, woraus. Taxpresso zählt die Prämien, die du angegeben hast, bis zum Höchstbetrag des Bundes: Ohne deine Bescheinigung ist die angezeigte Bundessteuer höher, als sie sein wird.',
+    'Premi assicurativi, imposta federale (14): la dichiarazione argoviese deduce un forfait e non richiede attestazioni dei premi; le istruzioni dicono che l’ufficio di tassazione mette al suo posto la deduzione federale senza dire in base a cosa. Taxpresso conta i premi che hai indicato, fino al massimo federale: senza la tua attestazione, l’imposta federale mostrata è più alta di quanto sarà.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -305,6 +311,8 @@ function federalPerson(
             t(
               `20 % of the side job's salary after social and pension fund contributions (${chf(net)}), at least ${chf(sp.min)}, at most ${chf(sp.max)}, never more than that salary: ${chf(ded)}.`,
               `20${NB}% du salaire de l’activité accessoire après cotisations AVS et 2e pilier (${chf(net)}), au moins ${chf(sp.min)}, au plus ${chf(sp.max)}, jamais plus que ce salaire${NB}: ${chf(ded)}.`,
+              `20 % des Lohns aus dem Nebenerwerb nach Sozial- und Pensionskassenbeiträgen (${chf(net)}), mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}, nie mehr als dieser Lohn: ${chf(ded)}.`,
+              `20 % del salario dell’attività accessoria dopo i contributi sociali e alla cassa pensione (${chf(net)}), almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}, mai più di questo salario: ${chf(ded)}.`,
             ),
           ),
         });
@@ -366,12 +374,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total income, federal tax (Total der Einkünfte)',
           'Total des revenus, impôt fédéral (Total der Einkünfte)',
+          'Total der Einkünfte, direkte Bundessteuer',
+          'Totale dei redditi, imposta federale (Total der Einkünfte)',
         ),
         de: 'Total der Einkünfte, direkte Bundessteuer',
       },
       t(
         `The ${income.length} income lines added up, the same as for the cantonal tax: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu additionnées, comme pour l’impôt cantonal${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen zusammengezählt, dieselben wie für die Kantonssteuer: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito sommate, le stesse dell’imposta cantonale: ${chf(gross)}.`,
       ),
     );
   const totalDeductions = new Trace()
@@ -383,12 +395,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Total deductions, federal tax (Abzüge)',
           'Total des déductions, impôt fédéral (Abzüge)',
+          'Total der Abzüge, direkte Bundessteuer',
+          'Totale delle deduzioni, imposta federale (Abzüge)',
         ),
         de: 'Total der Abzüge, direkte Bundessteuer',
       },
       t(
         `The ${deductions.length} federal deductions before the medical costs and donations added up: ${chf(-ded)}.`,
         `Les ${deductions.length} déductions fédérales avant les frais médicaux et les dons additionnées${NB}: ${chf(-ded)}.`,
+        `Die ${deductions.length} Abzüge des Bundes vor Krankheitskosten und Spenden zusammengezählt: ${chf(-ded)}.`,
+        `Le ${deductions.length} deduzioni federali prima delle spese per malattia e delle donazioni sommate: ${chf(-ded)}.`,
       ),
     );
   const baseIncome = new Trace()
@@ -400,12 +416,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Net income, federal tax (Nettoeinkommen)',
           'Revenu net, impôt fédéral (Nettoeinkommen)',
+          'Nettoeinkommen, direkte Bundessteuer',
+          'Reddito netto, imposta federale (Nettoeinkommen)',
         ),
         de: 'Nettoeinkommen, direkte Bundessteuer',
       },
       t(
         `Total income less the deductions: ${chf(base)}. The medical costs and donations are measured on it.`,
         `Total des revenus moins les déductions${NB}: ${chf(base)}. Les frais médicaux et les dons se mesurent sur lui.`,
+        `Total der Einkünfte minus die Abzüge: ${chf(base)}. Daran werden Krankheitskosten und Spenden gemessen.`,
+        `Totale dei redditi meno le deduzioni: ${chf(base)}. Su questo si misurano le spese per malattia e le donazioni.`,
       ),
     );
   const netIncome = new Trace()
@@ -417,12 +437,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Income after medical costs and donations, federal tax (Reineinkommen)',
           'Revenu après frais médicaux et dons, impôt fédéral (Reineinkommen)',
+          'Reineinkommen nach Krankheitskosten und Spenden, direkte Bundessteuer',
+          'Reddito dopo spese per malattia e donazioni, imposta federale (Reineinkommen)',
         ),
         de: 'Reineinkommen, direkte Bundessteuer',
       },
       t(
         `The net income less the medical costs and donations${extra.length ? '' : ' (none)'}: ${chf(net)}.`,
         `Le revenu net moins les frais médicaux et les dons${extra.length ? '' : ' (aucun)'}${NB}: ${chf(net)}.`,
+        `Das Nettoeinkommen minus Krankheitskosten und Spenden${extra.length ? '' : ' (keine)'}: ${chf(net)}.`,
+        `Il reddito netto meno le spese per malattia e le donazioni${extra.length ? '' : ' (nessuna)'}: ${chf(net)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -434,12 +458,16 @@ export function federalTotals(items: readonly Item[]) {
         ...t(
           'Taxable income, federal tax (steuerbares Einkommen)',
           'Revenu imposable, impôt fédéral (steuerbares Einkommen)',
+          'Steuerbares Einkommen, direkte Bundessteuer',
+          'Reddito imponibile, imposta federale (steuerbares Einkommen)',
         ),
         de: 'Steuerbares Einkommen, direkte Bundessteuer',
       },
       t(
         `Less the child and married couple deductions${social.length ? '' : ' (none)'}, in whole francs, never below zero: ${chf(taxable)}.`,
         `Moins les déductions pour enfants et pour couple marié${social.length ? '' : ' (aucune)'}, en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `Minus Kinderabzug und Verheiratetenabzug${social.length ? '' : ' (keine)'}, in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `Meno le deduzioni per i figli e per coniugi${social.length ? '' : ' (nessuna)'}, in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, totalDeductions, baseIncome, netIncome, taxableIncome };
@@ -449,6 +477,8 @@ export function federalTotals(items: readonly Item[]) {
 const NET_INCOME = t(
   'of the net income before medical costs and donations',
   'du revenu net avant frais médicaux et dons',
+  'des Nettoeinkommens vor Krankheitskosten und Spenden',
+  'del reddito netto prima delle spese per malattia e delle donazioni',
 );
 
 /**
@@ -544,6 +574,8 @@ export function federalReturn(
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }

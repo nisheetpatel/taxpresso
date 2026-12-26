@@ -20,6 +20,7 @@ import {
   type Amount,
   type BusinessInput,
   type CantonReading,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { CommuneSlug } from '../2026/communes.js';
 import { COMMUNES_2026 } from '../2026/communes.js';
@@ -54,10 +55,12 @@ export const GENEVA_READING: CantonReading = {
   isTaxYear,
   commune: (answer) =>
     typeof answer === 'string' && COMMUNES_2026.some((c) => c.slug === answer) ? answer : undefined,
-  alimonyLines: { received: { en: '13.10', fr: '13.10' }, paid: { en: '53.10', fr: '53.10' } },
+  alimonyLines: {
+    received: { en: '13.10', fr: '13.10', de: '13.10', it: '13.10' },
+    paid: { en: '53.10', fr: '53.10', de: '53.10', it: '53.10' },
+  },
 };
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 
 /** The values of the business's accounts and AVS statements, by the field of the engine input. */
@@ -82,65 +85,120 @@ const BUSINESS_VALUES: Readonly<Record<string, keyof BusinessInput>> = {
 /** Why an answer puts a business outside the simple case Taxpresso prepares (SPEC.md section 1). */
 const UNSUPPORTED: Readonly<Record<string, Readonly<Record<string, Text>>>> = {
   'profile.business_form': {
-    partnership: t('a partnership (société de personnes)', 'une société de personnes'),
+    partnership: t(
+      'a partnership (société de personnes)',
+      'une société de personnes',
+      'eine Personengesellschaft (société de personnes)',
+      'una società di persone (société de personnes)',
+    ),
   },
   'profile.business_year': {
     no_closing: t(
       'a first business year that closes next year',
       'un premier exercice clôturé l’année suivante',
+      'ein erstes Geschäftsjahr, das erst im nächsten Jahr abschliesst',
+      'un primo esercizio che si chiude l’anno prossimo',
     ),
     two_closings: t(
       'two business years closing in the same year',
       'deux exercices clôturés la même année',
+      'zwei Geschäftsjahre, die im selben Jahr abschliessen',
+      'due esercizi chiusi nello stesso anno',
     ),
     stopped: t(
       'stopping a business (cessation, liquidation gains)',
       'la cessation d’une activité (bénéfice de liquidation)',
+      'die Aufgabe eines Betriebs (cessation, Liquidationsgewinne)',
+      'la cessazione di un’attività (cessation, utili di liquidazione)',
     ),
   },
   'profile.business_place': {
     other_commune: t(
       'a business in another commune than your home (répartition intercommunale)',
       'une activité dans une autre commune que celle du domicile (répartition intercommunale)',
+      'einen Betrieb in einer anderen Gemeinde als deiner Wohngemeinde (répartition intercommunale)',
+      'un’attività in un comune diverso da quello di domicilio (répartition intercommunale)',
     ),
-    outside_geneva: t('a business outside Geneva', 'une activité hors du canton de Genève'),
+    outside_geneva: t(
+      'a business outside Geneva',
+      'une activité hors du canton de Genève',
+      'einen Betrieb ausserhalb von Genf',
+      'un’attività fuori da Ginevra',
+    ),
   },
   'profile.business_special': {
-    real_estate: t('business real estate', 'un immeuble commercial'),
-    vat: t('VAT (TVA)', 'la TVA'),
+    real_estate: t(
+      'business real estate',
+      'un immeuble commercial',
+      'Geschäftsliegenschaften',
+      'immobili aziendali',
+    ),
+    vat: t('VAT (TVA)', 'la TVA', 'MWST (TVA)', 'IVA (TVA)'),
     transfer: t(
       'a transfer between business and private wealth',
       'un transfert entre fortune commerciale et fortune privée',
+      'eine Übertragung zwischen Geschäfts- und Privatvermögen',
+      'un trasferimento tra sostanza aziendale e sostanza privata',
     ),
     reserves: t(
       'capital gains and hidden reserves (réserves latentes)',
       'des bénéfices en capital et des réserves latentes',
+      'Kapitalgewinne und stille Reserven (réserves latentes)',
+      'utili in capitale e riserve occulte (réserves latentes)',
     ),
-    method_change: t('a change of accounting method', 'un changement de méthode comptable'),
+    method_change: t(
+      'a change of accounting method',
+      'un changement de méthode comptable',
+      'einen Wechsel der Buchführungsmethode',
+      'un cambiamento del metodo contabile',
+    ),
     own_pension: t(
       'a pension fund of the self-employed (32.12, 32.30)',
       'la prévoyance professionnelle de l’exploitant (32.12, 32.30)',
+      'eine Vorsorge der selbständig erwerbenden Person (32.12, 32.30)',
+      'una previdenza professionale dell’indipendente (32.12, 32.30)',
     ),
-    spouse_works: t('a spouse working in the business', 'un conjoint qui collabore à l’activité'),
+    spouse_works: t(
+      'a spouse working in the business',
+      'un conjoint qui collabore à l’activité',
+      'einen im Betrieb mitarbeitenden Ehepartner',
+      'un coniuge che collabora nell’attività',
+    ),
     private_costs: t(
       'private shares and withdrawals in the accounts',
       'des parts privées et prélèvements dans les comptes',
+      'Privatanteile und Bezüge in der Buchhaltung',
+      'quote private e prelevamenti nei conti',
     ),
     avs_provision: t(
       'an AVS provision or refund (12.13, 12.14)',
       'une provision ou un remboursement AVS (12.13, 12.14)',
+      'eine AHV-Rückstellung oder -Rückerstattung (12.13, 12.14)',
+      'un accantonamento o un rimborso AVS (12.13, 12.14)',
     ),
     participations: t(
       'qualified participations, patent box or research deductions (12.18, 12.28, 12.29)',
       'des participations qualifiées, la patent box ou la déduction de recherche (12.18, 12.28, 12.29)',
+      'qualifizierte Beteiligungen, Patentbox oder Forschungsabzüge (12.18, 12.28, 12.29)',
+      'partecipazioni qualificate, patent box o deduzioni per la ricerca (12.18, 12.28, 12.29)',
     ),
-    several: t('more than one business', 'plusieurs activités indépendantes'),
+    several: t(
+      'more than one business',
+      'plusieurs activités indépendantes',
+      'mehr als einen Betrieb',
+      'più di un’attività',
+    ),
   },
 };
 
 const WHO: Record<'p1' | 'p2', Text> = {
-  p1: t('you', 'vous'),
-  p2: t('your spouse or partner', 'votre conjoint ou partenaire'),
+  p1: t('you', 'vous', 'du', 'tu'),
+  p2: t(
+    'your spouse or partner',
+    'votre conjoint ou partenaire',
+    'dein Partner oder deine Partnerin',
+    'il tuo coniuge o partner',
+  ),
 };
 
 /**
@@ -162,7 +220,15 @@ function selfEmployment(
     const sources = answer('profile.income_sources', p.id);
     if (!Array.isArray(sources) || !sources.includes('self_employment')) return p;
     const who = couple ? WHO[p.id] : undefined;
-    const whose = (x: Text) => (who ? t(`${x.en} (${who.en})`, `${x.fr} (${who.fr})`) : x);
+    const whose = (x: Text) =>
+      who
+        ? t(
+            `${x.en} (${who.en})`,
+            `${x.fr} (${who.fr})`,
+            `${x.de} (${who.de})`,
+            `${x.it} (${who.it})`,
+          )
+        : x;
     const reasons: Text[] = [];
     let open = false;
     for (const key of [
@@ -183,6 +249,8 @@ function selfEmployment(
         t(
           'self-employment of a person taxed at source',
           'l’activité indépendante d’une personne imposée à la source',
+          'die selbständige Erwerbstätigkeit einer an der Quelle besteuerten Person',
+          'l’attività indipendente di una persona tassata alla fonte',
         ),
       );
     }
@@ -203,6 +271,8 @@ function selfEmployment(
           t(
             'the questions about your self-employment',
             'les questions sur votre activité indépendante',
+            'die Fragen zu deiner selbständigen Erwerbstätigkeit',
+            'le domande sulla tua attività indipendente',
           ),
         ),
       );
@@ -214,12 +284,21 @@ function selfEmployment(
         .map((f) => f.instance),
     );
     if (accounts.size > 1)
-      reasons.push(t('more than one business', 'plusieurs activités indépendantes'));
+      reasons.push(
+        t(
+          'more than one business',
+          'plusieurs activités indépendantes',
+          'mehr als einen Betrieb',
+          'più di un’attività',
+        ),
+      );
     for (const r of reasons) {
       unsupported.push(
         t(
           `Self-employment${who ? ` of ${who.en}` : ''}: Taxpresso can’t prepare ${r.en} yet, so no tax is computed.`,
           `Activité indépendante${who ? ` (${who.fr})` : ''}${NB}: Taxpresso ne peut pas encore préparer ${r.fr}, aucun impôt n’est donc calculé.`,
+          `Selbständige Erwerbstätigkeit${who ? ` (${who.de})` : ''}: Taxpresso kann ${r.de} noch nicht vorbereiten, deshalb wird keine Steuer berechnet.`,
+          `Attività indipendente${who ? ` (${who.it})` : ''}: Taxpresso non può ancora preparare ${r.it}, quindi non viene calcolata alcuna imposta.`,
         ),
       );
     }
@@ -252,6 +331,8 @@ function selfEmployment(
             t(
               'No business accounts yet: your rough profit is used as an estimate, after your own AVS contributions and without earlier losses or business wealth.',
               `Pas encore de comptes commerciaux${NB}: votre bénéfice approximatif est utilisé comme estimation, après vos cotisations AVS et sans pertes antérieures ni fortune commerciale.`,
+              'Noch keine Geschäftsbuchhaltung: dein ungefährer Gewinn wird als Schätzung verwendet, nach deinen eigenen AHV-Beiträgen und ohne frühere Verluste oder Geschäftsvermögen.',
+              'Non ci sono ancora conti aziendali: il tuo utile approssimativo è usato come stima, dopo i tuoi contributi AVS e senza perdite precedenti né sostanza aziendale.',
             ),
           ),
         );
@@ -290,6 +371,8 @@ function workCommunes(
         t(
           `Where ${who ? `${who.en} work${p.id === 'p2' ? 's' : ''}` : 'you work'} is not answered yet: the salary counts for your commune of residence, all its communal tax at that commune's centimes.`,
           `La commune où ${p.id === 'p2' ? 'votre conjoint ou partenaire travaille' : 'vous travaillez'} n’est pas encore indiquée${NB}: le salaire compte pour votre commune de domicile, tout son impôt communal à ses centimes.`,
+          `Wo ${p.id === 'p2' ? 'dein Partner oder deine Partnerin arbeitet' : 'du arbeitest'}, ist noch nicht beantwortet: der Lohn zählt für deine Wohngemeinde, seine ganze Gemeindesteuer zu den Zusatzrappen dieser Gemeinde.`,
+          `Il luogo in cui ${p.id === 'p2' ? 'lavora il tuo coniuge o partner' : 'lavori'} non è ancora indicato: il salario conta per il tuo comune di domicilio, tutta la sua imposta comunale ai centesimi addizionali di quel comune.`,
         ),
       );
       return p;
@@ -299,6 +382,8 @@ function workCommunes(
         t(
           `Work in more than one Geneva commune${who ? ` (${who.en})` : ''}: the communal tax is then shared between those communes by the income earned in each, which one answer can't say, so no tax is computed.`,
           `Travail dans plusieurs communes genevoises${who ? ` (${who.fr})` : ''}${NB}: l’impôt communal est alors réparti entre ces communes selon le revenu gagné dans chacune, ce qu’une seule réponse ne peut pas dire, aucun impôt n’est donc calculé.`,
+          `Arbeit in mehr als einer Genfer Gemeinde${who ? ` (${who.de})` : ''}: die Gemeindesteuer wird dann nach dem in jeder verdienten Einkommen auf diese Gemeinden aufgeteilt, was eine einzige Antwort nicht sagen kann, deshalb wird keine Steuer berechnet.`,
+          `Lavoro in più comuni ginevrini${who ? ` (${who.it})` : ''}: l’imposta comunale viene allora ripartita tra quei comuni secondo il reddito guadagnato in ciascuno, cosa che una sola risposta non può dire, quindi non viene calcolata alcuna imposta.`,
         ),
       );
       return p;
@@ -361,6 +446,8 @@ export function engineInputFromFacts(
     notes.push({
       en: 'Capital paid by your employer (salary certificate box 4, 11.70) is counted with your salary, as box 8 adds it in. If it replaces regular payments or is a pension benefit, it is taxed otherwise (guide p. 17 and 18): ask the AFC.',
       fr: `Les prestations en capital versées par votre employeur (chiffre 4 du certificat de salaire, 11.70) sont comptées avec votre salaire, comme le chiffre 8 les inclut. Si elles remplacent des prestations périodiques ou relèvent de la prévoyance, elles sont imposées autrement (guide p. 17 et 18)${NB}: demandez à l’AFC.`,
+      de: 'Von deinem Arbeitgeber ausbezahltes Kapital (Lohnausweis Ziffer 4, 11.70) wird mit deinem Lohn gezählt, da Ziffer 8 es einrechnet. Wenn es regelmässige Zahlungen ersetzt oder eine Vorsorgeleistung ist, wird es anders besteuert (Wegleitung S. 17 und 18): frag die AFC.',
+      it: 'Il capitale versato dal tuo datore di lavoro (certificato di salario cifra 4, 11.70) è contato con il tuo salario, dato che la cifra 8 lo include. Se sostituisce pagamenti periodici o è una prestazione previdenziale, è tassato diversamente (guida p. 17 e 18): chiedi all’AFC.',
     });
   }
 
@@ -469,8 +556,18 @@ export function periodFromFacts(
   if (dates.some((d) => typeof d !== 'string')) {
     missing.push(
       kind === 'arrival'
-        ? t('the day you arrived in Switzerland', 'le jour de votre arrivée en Suisse')
-        : t('the day you left Switzerland', 'le jour de votre départ de Suisse'),
+        ? t(
+            'the day you arrived in Switzerland',
+            'le jour de votre arrivée en Suisse',
+            'den Tag deines Zuzugs in die Schweiz',
+            'il giorno del tuo arrivo in Svizzera',
+          )
+        : t(
+            'the day you left Switzerland',
+            'le jour de votre départ de Suisse',
+            'den Tag deines Wegzugs aus der Schweiz',
+            'il giorno della tua partenza dalla Svizzera',
+          ),
     );
     return { people: [...people], missing, unsupported };
   }
@@ -481,10 +578,14 @@ export function periodFromFacts(
         ? t(
             'You and your spouse or partner arrived in Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
             `Vous et votre conjoint ou partenaire êtes arrivés en Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            'Du und dein Partner oder deine Partnerin seid an verschiedenen Tagen in die Schweiz gezogen: die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, deshalb wird keine Steuer berechnet.',
+            'Tu e il tuo coniuge o partner siete arrivati in Svizzera in giorni diversi: i documenti non dicono come viene tassata in quel caso una coppia tassata insieme, quindi non viene calcolata alcuna imposta.',
           )
         : t(
             'You and your spouse or partner left Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
             `Vous et votre conjoint ou partenaire avez quitté la Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            'Du und dein Partner oder deine Partnerin habt die Schweiz an verschiedenen Tagen verlassen: die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, deshalb wird keine Steuer berechnet.',
+            'Tu e il tuo coniuge o partner avete lasciato la Svizzera in giorni diversi: i documenti non dicono come viene tassata in quel caso una coppia tassata insieme, quindi non viene calcolata alcuna imposta.',
           ),
     );
   }
@@ -505,10 +606,14 @@ export function periodFromFacts(
         ? t(
             'A salary certificate starts before the day you arrived: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
             `Un certificat de salaire commence avant le jour de votre arrivée${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            'Ein Lohnausweis beginnt vor dem Tag deines Zuzugs: Lohn für eine Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert, was Taxpresso noch nicht vorbereitet, deshalb wird keine Steuer berechnet.',
+            'Un certificato di salario inizia prima del giorno del tuo arrivo: il salario per un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, cosa che Taxpresso non prepara ancora, quindi non viene calcolata alcuna imposta.',
           )
         : t(
             'A salary certificate ends after the day you left: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
             `Un certificat de salaire se termine après le jour de votre départ${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            'Ein Lohnausweis endet nach dem Tag deines Wegzugs: Lohn für eine Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert, was Taxpresso noch nicht vorbereitet, deshalb wird keine Steuer berechnet.',
+            'Un certificato di salario termina dopo il giorno della tua partenza: il salario per un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, cosa che Taxpresso non prepara ancora, quindi non viene calcolata alcuna imposta.',
           ),
     );
   }
@@ -536,13 +641,13 @@ export function periodFromFacts(
 
 /** The French name of each country asked, as the form's Situation wants it ("nom du pays"). */
 const COUNTRY: Readonly<Record<string, Text>> = {
-  france: t('France', 'France'),
-  italy: t('Italy', 'Italie'),
-  spain: t('Spain', 'Espagne'),
-  portugal: t('Portugal', 'Portugal'),
-  germany: t('Germany', 'Allemagne'),
-  united_kingdom: t('United Kingdom', 'Royaume-Uni'),
-  united_states: t('United States', 'États-Unis'),
+  france: t('France', 'France', 'Frankreich', 'Francia'),
+  italy: t('Italy', 'Italie', 'Italien', 'Italia'),
+  spain: t('Spain', 'Espagne', 'Spanien', 'Spagna'),
+  portugal: t('Portugal', 'Portugal', 'Portugal', 'Portogallo'),
+  germany: t('Germany', 'Allemagne', 'Deutschland', 'Germania'),
+  united_kingdom: t('United Kingdom', 'Royaume-Uni', 'Vereinigtes Königreich', 'Regno Unito'),
+  united_states: t('United States', 'États-Unis', 'Vereinigte Staaten', 'Stati Uniti'),
 };
 
 /** The currency of each country asked: what its documents are printed in, unless they say. */
@@ -611,6 +716,8 @@ export function abroadFromFacts(
         t(
           'the questions about your property abroad',
           'les questions sur votre immeuble à l’étranger',
+          'die Fragen zu deiner Liegenschaft im Ausland',
+          'le domande sul tuo immobile all’estero',
         ),
       ],
     };
@@ -626,6 +733,8 @@ export function abroadFromFacts(
       t(
         'A property abroad of someone taxed at source: the source-tax directives don’t say how it counts (for TOU and the rate), so Taxpresso can’t prepare it yet and no tax is computed.',
         `Un immeuble à l’étranger d’une personne imposée à la source${NB}: les directives de l’impôt à la source ne disent pas comment il compte (pour la TOU et le taux)${NB}; Taxpresso ne peut pas encore le préparer, aucun impôt n’est donc calculé.`,
+        'Eine Liegenschaft im Ausland einer an der Quelle besteuerten Person: die Quellensteuer-Richtlinien sagen nicht, wie sie zählt (für die NOV (TOU) und den Satz), deshalb kann Taxpresso sie noch nicht vorbereiten und es wird keine Steuer berechnet.',
+        'Un immobile all’estero di una persona tassata alla fonte: le direttive sull’imposta alla fonte non dicono come conta (per la TOU e l’aliquota), quindi Taxpresso non può ancora prepararlo e non viene calcolata alcuna imposta.',
       ),
     );
   }
@@ -638,6 +747,8 @@ export function abroadFromFacts(
       t(
         'Self-employment together with a property abroad: the business’s assets and debts would enter the split, which Taxpresso can’t prepare yet, so no tax is computed.',
         `Une activité indépendante avec un immeuble à l’étranger${NB}: les actifs et dettes de l’activité entreraient dans la répartition, que Taxpresso ne sait pas encore préparer${NB}; aucun impôt n’est donc calculé.`,
+        'Selbständige Erwerbstätigkeit zusammen mit einer Liegenschaft im Ausland: die Aktiven und Schulden des Betriebs würden in die Aufteilung einfliessen, was Taxpresso noch nicht vorbereiten kann, deshalb wird keine Steuer berechnet.',
+        'Attività indipendente insieme a un immobile all’estero: gli attivi e i debiti dell’attività entrerebbero nella ripartizione, che Taxpresso non può ancora preparare, quindi non viene calcolata alcuna imposta.',
       ),
     );
   }
@@ -647,6 +758,8 @@ export function abroadFromFacts(
       t(
         'A property abroad in the year you arrived from abroad or left Switzerland: Taxpresso can’t prepare it yet, so no tax is computed.',
         `Un immeuble à l’étranger l’année d’une arrivée de l’étranger ou d’un départ de Suisse${NB}: Taxpresso ne peut pas encore le préparer, aucun impôt n’est donc calculé.`,
+        'Eine Liegenschaft im Ausland in dem Jahr, in dem du aus dem Ausland zugezogen bist oder die Schweiz verlassen hast: Taxpresso kann das noch nicht vorbereiten, deshalb wird keine Steuer berechnet.',
+        'Un immobile all’estero nell’anno in cui sei arrivato dall’estero o hai lasciato la Svizzera: Taxpresso non può ancora prepararlo, quindi non viene calcolata alcuna imposta.',
       ),
     );
   }
@@ -670,6 +783,8 @@ export function abroadFromFacts(
         t(
           `Your property abroad: "${f.value}" is not an amount Taxpresso can read, so it is left out. Correct it.`,
           `Votre immeuble à l’étranger${NB}: «${NB}${f.value}${NB}» n’est pas un montant lisible, il est laissé de côté. Corrigez-le.`,
+          `Deine Liegenschaft im Ausland: "${f.value}" ist kein Betrag, den Taxpresso lesen kann, deshalb wird er weggelassen. Korrigiere ihn.`,
+          `Il tuo immobile all’estero: "${f.value}" non è un importo che Taxpresso può leggere, quindi viene tralasciato. Correggilo.`,
         ),
       );
       return undefined;
@@ -679,6 +794,8 @@ export function abroadFromFacts(
         t(
           `Your property abroad: the currency of "${f.value}" is not known, so it is left out. Say which it is.`,
           `Votre immeuble à l’étranger${NB}: la monnaie de «${NB}${f.value}${NB}» n’est pas connue, il est laissé de côté. Indiquez-la.`,
+          `Deine Liegenschaft im Ausland: die Währung von "${f.value}" ist nicht bekannt, deshalb wird er weggelassen. Sag, welche es ist.`,
+          `Il tuo immobile all’estero: la moneta di "${f.value}" non è nota, quindi viene tralasciato. Indica quale è.`,
         ),
       );
       return undefined;
@@ -689,6 +806,8 @@ export function abroadFromFacts(
         t(
           `Your property abroad: Taxpresso has no official ${taxYear} rate for ${code}, so "${f.value}" is left out. Give the amount in francs at the official rate (ESTV, ICTax).`,
           `Votre immeuble à l’étranger${NB}: Taxpresso n’a pas de cours officiel ${taxYear} pour ${code}, «${NB}${f.value}${NB}» est donc laissé de côté. Indiquez le montant en francs au cours officiel (AFC, ICTax).`,
+          `Deine Liegenschaft im Ausland: Taxpresso hat keinen offiziellen Kurs ${taxYear} für ${code}, deshalb wird "${f.value}" weggelassen. Gib den Betrag in Franken zum offiziellen Kurs an (ESTV, ICTax).`,
+          `Il tuo immobile all’estero: Taxpresso non ha un corso ufficiale ${taxYear} per ${code}, quindi "${f.value}" viene tralasciato. Indica l’importo in franchi al corso ufficiale (AFC, ICTax).`,
         ),
       );
       return undefined;
@@ -776,6 +895,8 @@ export function abroadFromFacts(
       t(
         `Your property abroad: its amounts are converted at the official ${rateYear} rates, as estimates, until the ${taxYear} rates are published (after 31 December).`,
         `Votre immeuble à l’étranger${NB}: ses montants sont convertis aux cours officiels ${rateYear}, comme estimations, jusqu’à la publication des cours ${taxYear} (après le 31 décembre).`,
+        `Deine Liegenschaft im Ausland: ihre Beträge werden als Schätzungen zu den offiziellen Kursen ${rateYear} umgerechnet, bis die Kurse ${taxYear} veröffentlicht sind (nach dem 31. Dezember).`,
+        `Il tuo immobile all’estero: i suoi importi sono convertiti ai corsi ufficiali ${rateYear}, come stime, finché non vengono pubblicati i corsi ${taxYear} (dopo il 31 dicembre).`,
       ),
     );
   }
@@ -787,27 +908,44 @@ const PROPERTY_SPECIAL: Readonly<Record<string, Text>> = {
   moved: t(
     'a property bought or sold during the year, or moved into or out of',
     'un immeuble acheté ou vendu dans l’année, ou dans lequel vous avez emménagé ou duquel vous êtes parti',
+    'eine im Laufe des Jahres gekaufte, verkaufte, bezogene oder verlassene Liegenschaft',
+    'un immobile comprato o venduto durante l’anno, o in cui ti sei trasferito o che hai lasciato',
   ),
   part_let: t(
     'a home partly let or let for holidays',
     'un logement loué en partie ou en location de vacances',
+    'eine teilweise vermietete oder als Ferienwohnung vermietete Wohnung',
+    'un’abitazione in parte locata o affittata per le vacanze',
   ),
-  business: t('a property used for a business', 'un immeuble utilisé pour une activité'),
+  business: t(
+    'a property used for a business',
+    'un immeuble utilisé pour une activité',
+    'eine für einen Betrieb genutzte Liegenschaft',
+    'un immobile usato per un’attività',
+  ),
   works: t(
     'works that add value, demolition or works on a listed building',
     'des travaux à plus-value, une démolition ou des travaux sur un monument historique',
+    'wertvermehrende Arbeiten, einen Abbruch oder Arbeiten an einem denkmalgeschützten Gebäude',
+    'lavori che aumentano il valore, una demolizione o lavori su un edificio protetto',
   ),
   subsidy: t(
     'a subsidy for works or a subsidised home (HLM, HBM, HM, épargne logement)',
     'une subvention pour travaux ou un logement subventionné (HLM, HBM, HM, épargne logement)',
+    'eine Subvention für Arbeiten oder eine subventionierte Wohnung (HLM, HBM, HM, épargne logement)',
+    'un sussidio per lavori o un’abitazione sussidiata (HLM, HBM, HM, épargne logement)',
   ),
   carried: t(
     'costs carried over from earlier years (frais immobiliers reportés)',
     'des frais immobiliers reportés des années précédentes',
+    'aus früheren Jahren vorgetragene Kosten (frais immobiliers reportés)',
+    'spese riportate da anni precedenti (frais immobiliers reportés)',
   ),
   usufruct: t(
     'a usufruct or a right of residence (usufruit, droit d’habitation)',
     'un usufruit ou un droit d’habitation',
+    'eine Nutzniessung oder ein Wohnrecht (usufruit, droit d’habitation)',
+    'un usufrutto o un diritto di abitazione (usufruit, droit d’habitation)',
   ),
 };
 
@@ -862,6 +1000,8 @@ export function propertyFromFacts(
         t(
           'the questions about your property in Geneva',
           'les questions sur votre immeuble à Genève',
+          'die Fragen zu deiner Liegenschaft in Genf',
+          'le domande sul tuo immobile a Ginevra',
         ),
       ],
       mortgage: [],
@@ -881,6 +1021,8 @@ export function propertyFromFacts(
       t(
         'A property in Geneva of someone taxed at source: the source-tax directives make the ordinary taxation afterwards (TOU) compulsory for an owner (ge-2026-source-directives p. 6 and 51), which Taxpresso doesn’t prepare yet with a property, so no tax is computed.',
         `Un immeuble à Genève d’une personne imposée à la source${NB}: les directives de l’impôt à la source rendent la taxation ordinaire ultérieure (TOU) obligatoire pour un propriétaire (ge-2026-source-directives p. 6 et 51), ce que Taxpresso ne prépare pas encore avec un immeuble${NB}; aucun impôt n’est donc calculé.`,
+        'Eine Liegenschaft in Genf einer an der Quelle besteuerten Person: die Quellensteuer-Richtlinien machen die nachträgliche ordentliche Veranlagung (TOU) für Eigentümer obligatorisch (ge-2026-source-directives p. 6 et 51), was Taxpresso mit einer Liegenschaft noch nicht vorbereitet, deshalb wird keine Steuer berechnet.',
+        'Un immobile a Ginevra di una persona tassata alla fonte: le direttive sull’imposta alla fonte rendono obbligatoria la tassazione ordinaria ulteriore (TOU) per un proprietario (ge-2026-source-directives p. 6 e 51), cosa che Taxpresso non prepara ancora con un immobile, quindi non viene calcolata alcuna imposta.',
       ),
     );
   }
@@ -889,6 +1031,8 @@ export function propertyFromFacts(
       t(
         `Your home in Geneva: you started living in it in ${since}, so ${taxYear} is not a whole year in it (the rental value counts from the move). Taxpresso can’t prepare that yet, so no tax is computed.`,
         `Votre logement à Genève${NB}: vous l’occupez depuis ${since}, ${taxYear} n’y est donc pas une année entière (la valeur locative compte dès l’emménagement). Taxpresso ne peut pas encore le préparer, aucun impôt n’est donc calculé.`,
+        `Deine Wohnung in Genf: du wohnst seit ${since} darin, ${taxYear} ist also kein ganzes Jahr darin (der Eigenmietwert zählt ab dem Einzug). Taxpresso kann das noch nicht vorbereiten, deshalb wird keine Steuer berechnet.`,
+        `La tua abitazione a Ginevra: hai iniziato ad abitarci nel ${since}, quindi ${taxYear} non è un anno intero (il valore locativo conta dal trasloco). Taxpresso non può ancora prepararlo, quindi non viene calcolata alcuna imposta.`,
       ),
     );
   }
@@ -979,7 +1123,6 @@ export function propertyFromFacts(
       : plan('plan.mortgage_interest');
     if (interest) out.mortgageInterest = interest;
     if (!statement) {
-      const label = (en: string, fr: string) => ({ en, fr });
       const balance = plan('plan.mortgage_balance');
       const source = `ge-2025-declaration-specimen p. 3, 4 and 19 (E1, 55.20); ge-2025-guide-declaration-pp p. 37`;
       if (balance) {
@@ -991,7 +1134,12 @@ export function propertyFromFacts(
           taxes: ['icc'],
           estimate: true,
           complete: true,
-          label: label('Mortgage, your rough figure', 'Dettes hypothécaires, votre estimation'),
+          label: t(
+            'Mortgage, your rough figure',
+            'Dettes hypothécaires, votre estimation',
+            'Hypothek, deine ungefähre Zahl',
+            'Ipoteca, la tua cifra approssimativa',
+          ),
           source,
         });
       }
@@ -1004,9 +1152,11 @@ export function propertyFromFacts(
           taxes: ['icc', 'ifd'],
           estimate: true,
           complete: true,
-          label: label(
+          label: t(
             'Mortgage interest, your rough figure',
             'Intérêts hypothécaires, votre estimation',
+            'Hypothekarzinsen, deine ungefähre Zahl',
+            'Interessi ipotecari, la tua cifra approssimativa',
           ),
           source,
         });
@@ -1016,6 +1166,8 @@ export function propertyFromFacts(
           t(
             'Your mortgage: no statement and no rough figure yet, so neither the debt nor its interest is counted. The taxes are higher than they will be.',
             `Votre hypothèque${NB}: ni relevé ni montant approximatif pour l’instant, ni la dette ni ses intérêts ne sont donc comptés. Les impôts sont plus élevés qu’ils ne le seront.`,
+            'Deine Hypothek: noch kein Auszug und keine ungefähre Zahl, deshalb werden weder die Schuld noch ihre Zinsen gezählt. Die Steuern sind höher, als sie sein werden.',
+            'La tua ipoteca: non c’è ancora un estratto né un dato approssimativo, quindi non sono conteggiati né il debito né i suoi interessi. Le imposte sono più alte di quanto saranno.',
           ),
         );
       }
@@ -1095,6 +1247,8 @@ export function capitalFromFacts(
     note({
       en: 'Pension capital: no attestation read yet for a lump sum you said you received, so its separate tax is not computed for it.',
       fr: `Prestations en capital${NB}: aucune attestation lue pour un capital que vous avez dit avoir reçu, son impôt séparé n’est donc pas calculé.`,
+      de: 'Kapitalleistungen der Vorsorge: noch keine Bescheinigung für eine Kapitalleistung gelesen, die du laut eigener Angabe erhalten hast, deshalb wird ihre separate Steuer dafür nicht berechnet.',
+      it: 'Prestazioni in capitale: non è ancora stata letta un’attestazione per un capitale che hai detto di aver ricevuto, quindi la sua imposta separata non è calcolata.',
     });
   }
   if (!benefits.length) return undefined;

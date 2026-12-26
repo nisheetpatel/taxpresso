@@ -8,7 +8,7 @@ import type { Amount, HouseholdAmounts, OwnHomeInput, PersonInput, Text } from '
 import type { OwnHomeLaw } from './home.js';
 
 const NB = ' ';
-type Words = Required<Text>;
+type Words = Text;
 const w = (en: string, fr: string, de: string, it: string): Words => ({ en, fr, de, it });
 
 /** "X: Taxpresso can't prepare it yet, so no tax is computed." */

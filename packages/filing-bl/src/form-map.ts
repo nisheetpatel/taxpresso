@@ -25,7 +25,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
-import type { Text } from '@taxpresso/rules-ch';
+import { label, type Text } from '@taxpresso/rules-ch';
 
 export const BL_PAGE_IDS = ['S2', 'S3', 'S4'] as const;
 export type BlPageId = (typeof BL_PAGE_IDS)[number];
@@ -41,7 +41,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -879,6 +879,7 @@ const rubrics = (y: number): FormRubric<BlPageId>[] => [...page2(y), ...page3(y)
 export const BL_FORM_NOTE: Text = {
   en: 'The codes and German terms come from the 2026 Basel-Landschaft return as published on 20 March 2026 (bl-2026-steuererklaerung-form); the return you get in 2027 may differ, so check each line on yours.',
   fr: 'Les codes et les termes allemands viennent de la déclaration 2026 de Bâle-Campagne publiée le 20 mars 2026 (bl-2026-steuererklaerung-form) : celle que vous recevrez en 2027 peut différer, vérifiez donc chaque ligne sur la vôtre.',
+  it: 'I codici e i termini tedeschi provengono dalla dichiarazione 2026 di Basilea Campagna pubblicata il 20 marzo 2026 (bl-2026-steuererklaerung-form): quella che riceverai nel 2027 può essere diversa, quindi controlla ogni riga sulla tua.',
   de: 'Die Ziffern und Begriffe stammen aus der Steuererklärung 2026 von Basel-Landschaft, wie sie am 20. März 2026 veröffentlicht wurde (bl-2026-steuererklaerung-form): Die Steuererklärung, die du 2027 erhältst, kann abweichen, prüfe also jede Zeile auf deiner.',
 };
 

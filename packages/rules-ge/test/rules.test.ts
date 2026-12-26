@@ -440,7 +440,7 @@ describe('the état des titres in the engine', () => {
     taxes: extra.taxes ?? ['icc', 'ifd'],
     estimate: false,
     complete: extra.complete ?? true,
-    label: { en: code, fr: code },
+    label: { en: code, fr: code, de: code, it: code },
     source: 'ge-2025-declaration-specimen p. 21',
   });
   const run = (items: ReturnType<typeof w>[]) => computeReturn({ ...single(), wealthItems: items });

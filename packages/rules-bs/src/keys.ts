@@ -88,6 +88,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -96,7 +97,12 @@ function baselOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_basel', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${GUIDE} p. 8 (Wohnsitzwechsel)`,
     }),
     'bs.work_rate': {
@@ -107,6 +113,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Work rate, in percent of full time',
         fr: 'Taux d’activité, en pour-cent d’un plein temps',
+        it: 'Grado d’occupazione, in percento di un tempo pieno',
         de: 'Beschäftigungsgrad in Prozent',
       },
       official: 'Beschäftigungsgrad / Pensum in Prozent',
@@ -118,6 +125,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Reached the AHV reference age by 31 December',
         fr: 'Âge de référence AVS atteint au 31 décembre',
+        it: 'Età di riferimento AVS raggiunta al 31 dicembre',
         de: 'AHV-Referenzalter am 31. Dezember erreicht',
       },
       official: 'Referenzalter (Art. 21 Abs. 1 AHVG)',
@@ -129,6 +137,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'A single parent living as a couple (Konkubinat)',
         fr: 'Parent seul vivant en couple (Konkubinat)',
+        it: 'Genitore solo che vive in coppia (Konkubinat)',
         de: 'Alleinerziehend im Konkubinat',
       },
       official:
@@ -141,6 +150,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Mainly bears the upkeep of the children in shared custody',
         fr: 'Assume principalement l’entretien des enfants en garde partagée',
+        it: 'Provvede principalmente al mantenimento dei figli in custodia condivisa',
         de: 'Kommt hauptsächlich für den Unterhalt der Kinder in geteilter Obhut auf',
       },
       official: 'zur Hauptsache für den Unterhalt aufkommen',
@@ -152,6 +162,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Under 18 on 31 December',
         fr: 'Moins de 18 ans au 31 décembre',
+        it: 'Meno di 18 anni al 31 dicembre',
         de: 'Am 31. Dezember unter 18',
       },
       official: 'Minderjährige Kinder',
@@ -163,6 +174,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Member of a recognised church',
         fr: 'Membre d’une Église reconnue',
+        it: 'Membro di una Chiesa riconosciuta',
         de: 'Mitglied einer anerkannten Kirche',
       },
       official: 'Kirchensteuer',
@@ -174,6 +186,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kinderbetreuungskosten',
       },
       official: 'Kinderbetreuungskosten',
@@ -185,6 +198,7 @@ function baselOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Paid to political parties',
         fr: 'Versé aux partis politiques',
+        it: 'Versato a partiti politici',
         de: 'Beiträge an politische Parteien',
       },
       official: 'Beiträge an politische Parteien',

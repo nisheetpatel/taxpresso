@@ -36,6 +36,7 @@ import {
   type RuleLimit,
   type PartYear,
   type RuleResult,
+  text as t,
 } from '@taxpresso/rules-ch';
 import {
   ABROAD_NOTE,
@@ -94,14 +95,23 @@ import {
 
 export { EngineInputError };
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = '\u00a0';
 const GUIDE = 'ge-2025-guide-declaration-pp';
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 /** The same codes, in the wealth column (ge-2025-declaration-specimen p. 4, PG4). */
-const WEALTH_LABEL = t('Gross movable wealth (fortune brute mobilière)', 'Fortune brute mobilière');
-const DEBTS_LABEL = t('Private debts (dettes chirographaires)', 'Dettes chirographaires');
+const WEALTH_LABEL = t(
+  'Gross movable wealth (fortune brute mobilière)',
+  'Fortune brute mobilière',
+  'Bewegliches Bruttovermögen (fortune brute mobilière)',
+  'Sostanza mobiliare lorda (fortune brute mobilière)',
+);
+const DEBTS_LABEL = t(
+  'Private debts (dettes chirographaires)',
+  'Dettes chirographaires',
+  'Privatschulden (dettes chirographaires)',
+  'Debiti privati (dettes chirographaires)',
+);
 
 class Notes {
   readonly assumptions: Text[] = [];
@@ -189,8 +199,18 @@ const RUBRIC_OF: Record<FederalConcept, RubricCode> = {
 };
 
 /** The subtotals the federal and cantonal shares are taken of, as the form names them. */
-const SUBTOTAL_9220 = t('the subtotal 92.20', 'du sous-total 92.20');
-const SUBTOTAL_9240 = t('the subtotal 92.40', 'du sous-total 92.40');
+const SUBTOTAL_9220 = t(
+  'the subtotal 92.20',
+  'du sous-total 92.20',
+  'des Zwischentotals 92.20',
+  'del totale parziale 92.20',
+);
+const SUBTOTAL_9240 = t(
+  'the subtotal 92.40',
+  'du sous-total 92.40',
+  'des Zwischentotals 92.40',
+  'del totale parziale 92.40',
+);
 
 /** An item for this rubric and person; its label and rubric source come from the catalogue. */
 function item(
@@ -270,6 +290,8 @@ function personItems(
         t(
           `Box 8 (total gross salary) of ${jobs.length} salary certificate${jobs.length > 1 ? 's' : ''}: ${chf(gross)}.`,
           `Chiffre 8 (salaire brut total) de ${jobs.length} certificat${jobs.length > 1 ? 's' : ''} de salaire${NB}: ${chf(gross)}.`,
+          `Ziffer 8 (Bruttolohn total) aus ${jobs.length} Lohnausweis${jobs.length > 1 ? 'de' : ''}: ${chf(gross)}.`,
+          `Cifra 8 (salario lordo totale) di ${jobs.length} certificat${jobs.length > 1 ? 'i' : 'o'} di salario: ${chf(gross)}.`,
         ),
       ),
     );
@@ -278,23 +300,45 @@ function personItems(
       incomeByCommune[c] = (incomeByCommune[c] ?? 0) + roundFranc(e.gross.value);
     }
   }
-  const simple = (code: RubricCode, amount: Amount | undefined, en: string, fr: string) => {
+  const simple = (code: RubricCode, amount: Amount | undefined, what: Text) => {
     const tr = new Trace();
     const v = total(tr, [amount]);
-    if (v > 0) both(item(code, p.id, tr, v, t(`${en}: ${chf(v)}.`, `${fr}${NB}: ${chf(v)}.`)));
+    if (v > 0)
+      both(
+        item(
+          code,
+          p.id,
+          tr,
+          v,
+          t(
+            `${what.en}: ${chf(v)}.`,
+            `${what.fr}${NB}: ${chf(v)}.`,
+            `${what.de}: ${chf(v)}.`,
+            `${what.it}: ${chf(v)}.`,
+          ),
+        ),
+      );
     return v;
   };
   const replacement = simple(
     '11.50',
     p.replacementIncome,
-    'Benefits not paid through the employer',
-    'Indemnités non versées par l’employeur',
+    t(
+      'Benefits not paid through the employer',
+      'Indemnités non versées par l’employeur',
+      'Leistungen, die nicht über den Arbeitgeber ausbezahlt wurden',
+      'Indennità non versate dal datore di lavoro',
+    ),
   );
   const self = simple(
     '12.01',
     p.selfEmploymentProfit,
-    'Net self-employment income, as given',
-    'Revenu net de l’activité indépendante, tel que donné',
+    t(
+      'Net self-employment income, as given',
+      'Revenu net de l’activité indépendante, tel que donné',
+      'Reingewinn aus selbständiger Erwerbstätigkeit, wie angegeben',
+      'Reddito netto dell’attività indipendente, come indicato',
+    ),
   );
   // Self-employment from the accounts, annexe B (./business.ts): the result (12.01 or 57.10),
   // earlier losses (57.20) and the owner's AVS/AI/APG contributions (32.10, 32.11).
@@ -310,17 +354,43 @@ function personItems(
   simple(
     '17.10',
     p.pensionAvs,
-    'AVS/AI pension, taxed in full',
-    'Rente AVS/AI, imposable en totalité',
+    t(
+      'AVS/AI pension, taxed in full',
+      'Rente AVS/AI, imposable en totalité',
+      'AHV/IV-Rente, voll steuerbar',
+      'Rendita AVS/AI, imponibile per intero',
+    ),
   );
   simple(
     '13.20',
     p.pensionOccupational,
-    'Pension fund pension, taxed in full',
-    'Rente de la prévoyance professionnelle, imposable en totalité',
+    t(
+      'Pension fund pension, taxed in full',
+      'Rente de la prévoyance professionnelle, imposable en totalité',
+      'Pensionskassenrente, voll steuerbar',
+      'Rendita della cassa pensione, imponibile per intero',
+    ),
   );
-  simple('13.40', p.pensionOther, 'Other pension, taxed in full', 'Autre rente, imposable à 100 %');
-  simple('13.10', p.alimonyReceived, 'Alimony received', 'Pension alimentaire reçue');
+  simple(
+    '13.40',
+    p.pensionOther,
+    t(
+      'Other pension, taxed in full',
+      'Autre rente, imposable à 100 %',
+      'Andere Rente, voll steuerbar',
+      'Altra rendita, imponibile per intero',
+    ),
+  );
+  simple(
+    '13.10',
+    p.alimonyReceived,
+    t(
+      'Alimony received',
+      'Pension alimentaire reçue',
+      'Erhaltene Unterhaltsbeiträge',
+      'Alimenti ricevuti',
+    ),
+  );
 
   // Contributions (ICC and IFD alike).
   const sTrace = new Trace();
@@ -338,6 +408,8 @@ function personItems(
         t(
           `Box 9 of the salary certificates: ${chf(social)}.`,
           `Chiffre 9 des certificats de salaire${NB}: ${chf(social)}.`,
+          `Ziffer 9 der Lohnausweise: ${chf(social)}.`,
+          `Cifra 9 dei certificati di salario: ${chf(social)}.`,
         ),
       ),
     );
@@ -357,6 +429,8 @@ function personItems(
         t(
           `Box 10.1 of the salary certificates: ${chf(pensionFund)}.`,
           `Chiffre 10.1 des certificats de salaire${NB}: ${chf(pensionFund)}.`,
+          `Ziffer 10.1 der Lohnausweise: ${chf(pensionFund)}.`,
+          `Cifra 10.1 dei certificati di salario: ${chf(pensionFund)}.`,
         ),
       ),
     );
@@ -373,6 +447,8 @@ function personItems(
         t(
           `Buy-ins (box 10.2 and attestations): ${chf(buyIn)}, deductible in full.`,
           `Rachats (chiffre 10.2 et attestations)${NB}: ${chf(buyIn)}, déductibles en totalité.`,
+          `Einkäufe (Ziffer 10.2 und Bescheinigungen): ${chf(buyIn)}, voll abziehbar.`,
+          `Riscatti (cifra 10.2 e attestazioni): ${chf(buyIn)}, interamente deducibili.`,
         ),
       ),
     );
@@ -429,6 +505,8 @@ function personItems(
         t(
           'Commuting costs (frais de déplacement): no amount given, so none are counted.',
           `Frais de déplacement${NB}: aucun montant indiqué, rien n’est compté.`,
+          'Fahrkosten (frais de déplacement): kein Betrag angegeben, deshalb werden keine gezählt.',
+          'Spese di trasferta (frais de déplacement): nessun importo indicato, quindi non ne viene conteggiata alcuna.',
         ),
       );
     }
@@ -438,6 +516,8 @@ function personItems(
         t(
           'Meals away from home (frais de repas): no number of days given, so none are counted.',
           `Frais de repas${NB}: aucun nombre de jours indiqué, rien n’est compté.`,
+          'Auswärtige Verpflegung (frais de repas): keine Anzahl Tage angegeben, deshalb wird nichts gezählt.',
+          'Pasti fuori casa (frais de repas): nessun numero di giorni indicato, quindi non viene conteggiato nulla.',
         ),
       );
     }
@@ -469,6 +549,8 @@ function personItems(
         t(
           'Professional expenses: your actual costs are higher than the flat deduction, so they are used.',
           `Frais professionnels${NB}: vos frais effectifs dépassent le forfait, ils sont retenus.`,
+          'Berufskosten: deine tatsächlichen Kosten sind höher als der Pauschalabzug, deshalb werden sie verwendet.',
+          'Spese professionali: le tue spese effettive superano la deduzione forfettaria, quindi vengono usate quelle.',
         ),
       );
       if (commuteIcc && way) {
@@ -484,6 +566,8 @@ function personItems(
             t(
               `${way.how.en}, at most ${chf(I.commuteMax.value)} whatever the means of transport: ${chf(commuteIcc)}.`,
               `${way.how.fr}, au plus ${chf(I.commuteMax.value)} quel que soit le moyen de transport${NB}: ${chf(commuteIcc)}.`,
+              `${way.how.de}, höchstens ${chf(I.commuteMax.value)}, egal mit welchem Verkehrsmittel: ${chf(commuteIcc)}.`,
+              `${way.how.it}, al massimo ${chf(I.commuteMax.value)} qualunque sia il mezzo di trasporto: ${chf(commuteIcc)}.`,
             ),
           ),
         );
@@ -499,7 +583,12 @@ function personItems(
             p.id,
             new Trace().with(costTrace),
             -other,
-            t(`Other actual costs: ${chf(other)}.`, `Autres frais effectifs${NB}: ${chf(other)}.`),
+            t(
+              `Other actual costs: ${chf(other)}.`,
+              `Autres frais effectifs${NB}: ${chf(other)}.`,
+              `Andere tatsächliche Kosten: ${chf(other)}.`,
+              `Altre spese effettive: ${chf(other)}.`,
+            ),
           ),
         );
     } else {
@@ -512,6 +601,8 @@ function personItems(
           t(
             `3 % of the salary after social and pension fund contributions (${chf(net)}), to the franc, between ${chf(fl.min)} and ${chf(fl.max)}: ${chf(flat)}.`,
             `3${NB}% du salaire après cotisations AVS et 2e pilier (${chf(net)}), au franc, entre ${chf(fl.min)} et ${chf(fl.max)}${NB}: ${chf(flat)}.`,
+            `3 % des Lohns nach den Sozialversicherungs- und Pensionskassenbeiträgen (${chf(net)}), auf den Franken, zwischen ${chf(fl.min)} und ${chf(fl.max)}: ${chf(flat)}.`,
+            `3 % del salario dopo i contributi sociali e alla cassa pensione (${chf(net)}), al franco, tra ${chf(fl.min)} e ${chf(fl.max)}: ${chf(flat)}.`,
           ),
         ),
       );
@@ -532,6 +623,8 @@ function personItems(
         t(
           'Box F is ticked on a salary certificate: your employer pays the commute, so no commuting deduction.',
           `La case F est cochée sur un certificat de salaire${NB}: l’employeur paie le trajet, pas de déduction pour les déplacements.`,
+          'Auf einem Lohnausweis ist Feld F angekreuzt: dein Arbeitgeber bezahlt den Arbeitsweg, also kein Abzug für die Fahrten.',
+          'La casella F è contrassegnata su un certificato di salario: il tuo datore di lavoro paga il tragitto, quindi nessuna deduzione per le trasferte.',
         ),
       );
     }
@@ -558,6 +651,8 @@ function personItems(
         t(
           `Paid ${chf(training)}, at most ${chf(I.trainingMax.value)}: ${chf(vi)}.`,
           `Payé ${chf(training)}, au plus ${chf(I.trainingMax.value)}${NB}: ${chf(vi)}.`,
+          `Bezahlt ${chf(training)}, höchstens ${chf(I.trainingMax.value)}: ${chf(vi)}.`,
+          `Pagato ${chf(training)}, al massimo ${chf(I.trainingMax.value)}: ${chf(vi)}.`,
         ),
       ),
     );
@@ -701,6 +796,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Gross income of the securities and accounts (état des titres): ${chf(inc)}.`,
           `Rendement brut des titres et comptes (état des titres)${NB}: ${chf(inc)}.`,
+          `Bruttoertrag der Wertschriften und Konten (état des titres): ${chf(inc)}.`,
+          `Reddito lordo dei titoli e dei conti (état des titres): ${chf(inc)}.`,
         ),
       );
       icc.push(it);
@@ -717,6 +814,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
           t(
             `Taxable value on 31 December of the securities and accounts: ${chf(val)}.`,
             `Valeur imposable au 31 décembre des titres et comptes${NB}: ${chf(val)}.`,
+            `Steuerbarer Wert der Wertschriften und Konten am 31. Dezember: ${chf(val)}.`,
+            `Valore imponibile al 31 dicembre dei titoli e dei conti: ${chf(val)}.`,
           ),
           WEALTH_LABEL,
         ),
@@ -732,7 +831,12 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         'household',
         oTrace,
         otherAssets,
-        t(`As given: ${chf(otherAssets)}.`, `Tel que donné${NB}: ${chf(otherAssets)}.`),
+        t(
+          `As given: ${chf(otherAssets)}.`,
+          `Tel que donné${NB}: ${chf(otherAssets)}.`,
+          `Wie angegeben: ${chf(otherAssets)}.`,
+          `Come indicato: ${chf(otherAssets)}.`,
+        ),
       ),
     );
   }
@@ -748,6 +852,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Private debts on 31 December: ${chf(debts)}.`,
           `Dettes privées au 31 décembre${NB}: ${chf(debts)}.`,
+          `Privatschulden am 31. Dezember: ${chf(debts)}.`,
+          `Debiti privati al 31 dicembre: ${chf(debts)}.`,
         ),
         DEBTS_LABEL,
       ),
@@ -768,16 +874,49 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
       person: w.person,
       ...tr.line(amount, w.label, how),
     });
-    const as = t('From the securities list (état des titres)', 'Selon l’état des titres');
+    const as = t(
+      'From the securities list (état des titres)',
+      'Selon l’état des titres',
+      'Aus dem Wertschriftenverzeichnis (état des titres)',
+      'Dall’elenco dei titoli (état des titres)',
+    );
     if (w.part === 'income' && v) {
       wealthIncome += v;
-      const it = line(v, t(`${as.en}: ${chf(v)}.`, `${as.fr}${NB}: ${chf(v)}.`));
+      const it = line(
+        v,
+        t(
+          `${as.en}: ${chf(v)}.`,
+          `${as.fr}${NB}: ${chf(v)}.`,
+          `${as.de}: ${chf(v)}.`,
+          `${as.it}: ${chf(v)}.`,
+        ),
+      );
       if (w.taxes.includes('icc')) icc.push(it);
       if (w.taxes.includes('ifd')) ifd.push(it);
     } else if (w.part === 'wealth' && v) {
-      wealthItems.push(line(v, t(`${as.en}: ${chf(v)}.`, `${as.fr}${NB}: ${chf(v)}.`)));
+      wealthItems.push(
+        line(
+          v,
+          t(
+            `${as.en}: ${chf(v)}.`,
+            `${as.fr}${NB}: ${chf(v)}.`,
+            `${as.de}: ${chf(v)}.`,
+            `${as.it}: ${chf(v)}.`,
+          ),
+        ),
+      );
     } else if (w.part === 'wealth_deduction' && v) {
-      wealthItems.push(line(-v, t(`${as.en}: ${chf(v)}.`, `${as.fr}${NB}: ${chf(v)}.`)));
+      wealthItems.push(
+        line(
+          -v,
+          t(
+            `${as.en}: ${chf(v)}.`,
+            `${as.fr}${NB}: ${chf(v)}.`,
+            `${as.de}: ${chf(v)}.`,
+            `${as.it}: ${chf(v)}.`,
+          ),
+        ),
+      );
     } else if (w.part === 'deduction') {
       // 56.30 and 52.11 count within the insurance limits (52.15, 52.00); 55.10 within the
       // interest limit; the costs (56.20) in full.
@@ -786,7 +925,15 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         interestExtra.push(wealthAmount(w));
         if (w.code === '55.20') mortgage = true;
       } else if (v) {
-        const it = line(-v, t(`${as.en}: ${chf(v)}.`, `${as.fr}${NB}: ${chf(v)}.`));
+        const it = line(
+          -v,
+          t(
+            `${as.en}: ${chf(v)}.`,
+            `${as.fr}${NB}: ${chf(v)}.`,
+            `${as.de}: ${chf(v)}.`,
+            `${as.it}: ${chf(v)}.`,
+          ),
+        );
         if (w.taxes.includes('icc')) icc.push(it);
         if (w.taxes.includes('ifd')) ifd.push(it);
       }
@@ -861,6 +1008,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Subsidy received, declared as income; the full premium is deducted at 52.21: ${chf(subsidy)}.`,
           `Subside reçu, déclaré en revenu${NB}; la prime entière est déduite au 52.21${NB}: ${chf(subsidy)}.`,
+          `Erhaltene Prämienverbilligung, als Einkommen deklariert; die ganze Prämie wird bei 52.21 abgezogen: ${chf(subsidy)}.`,
+          `Sussidio ricevuto, dichiarato come reddito; il premio intero è dedotto al 52.21: ${chf(subsidy)}.`,
         ),
       ),
     );
@@ -886,6 +1035,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
           t(
             `Both spouses work: ${chf(I.twoEarner.value)} off the lower earned income (${chf(lowIcc.earnedIcc)}): ${chf(v)}.`,
             `Les deux conjoints travaillent${NB}: ${chf(I.twoEarner.value)} sur le revenu d’activité le plus bas (${chf(lowIcc.earnedIcc)})${NB}: ${chf(v)}.`,
+            `Beide Ehegatten arbeiten: ${chf(I.twoEarner.value)} vom tieferen Erwerbseinkommen (${chf(lowIcc.earnedIcc)}): ${chf(v)}.`,
+            `Entrambi i coniugi lavorano: ${chf(I.twoEarner.value)} dal reddito da attività più basso (${chf(lowIcc.earnedIcc)}): ${chf(v)}.`,
           ),
         ),
       );
@@ -922,6 +1073,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Premiums ${chf(premiums)}; at most ${chf(cap)} for ${adults.length} adult${adults.length > 1 ? 's' : ''}${kids.length ? ` and ${kids.length} child${kids.length > 1 ? 'ren' : ''}` : ''}: ${chf(v)}.`,
           `Primes ${chf(premiums)}${NB}; au plus ${chf(cap)} pour ${adults.length} adulte${adults.length > 1 ? 's' : ''}${kids.length ? ` et ${kids.length} enfant${kids.length > 1 ? 's' : ''}` : ''}${NB}: ${chf(v)}.`,
+          `Prämien ${chf(premiums)}; höchstens ${chf(cap)} für ${adults.length} Erwachsene${kids.length ? ` und ${kids.length} Kind${kids.length > 1 ? 'er' : ''}` : ''}: ${chf(v)}.`,
+          `Premi ${chf(premiums)}; al massimo ${chf(cap)} per ${adults.length} adult${adults.length > 1 ? 'i' : 'o'}${kids.length ? ` e ${kids.length} figli${kids.length > 1 ? '' : 'o'}` : ''}: ${chf(v)}.`,
         ),
       ),
     );
@@ -949,6 +1102,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Life insurance and savings interest ${chf(life)}; limit ${chf(cap)}: ${chf(v)}.`,
           `Assurance-vie et intérêts d’épargne ${chf(life)}${NB}; limite ${chf(cap)}${NB}: ${chf(v)}.`,
+          `Lebensversicherung und Sparzinsen ${chf(life)}; Grenze ${chf(cap)}: ${chf(v)}.`,
+          `Assicurazione sulla vita e interessi sui risparmi ${chf(life)}; limite ${chf(cap)}: ${chf(v)}.`,
         ),
       ),
     );
@@ -982,6 +1137,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Paid ${chf(alimony)}, deductible in full.`,
           `Versé ${chf(alimony)}, déductible en totalité.`,
+          `Bezahlt ${chf(alimony)}, voll abziehbar.`,
+          `Versato ${chf(alimony)}, interamente deducibile.`,
         ),
       ),
     );
@@ -1004,6 +1161,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
       ? t(
           'Interest on your debts and mortgages (intérêts chirographaires et hypothécaires)',
           'Intérêts chirographaires et hypothécaires',
+          'Zinsen auf deinen Schulden und Hypotheken (intérêts chirographaires et hypothécaires)',
+          'Interessi sui tuoi debiti e ipoteche (intérêts chirographaires et hypothécaires)',
         )
       : undefined;
     icc.push(
@@ -1015,6 +1174,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Interest ${chf(interest)}; at most the income from wealth (${chf(incomeIcc)}) + ${chf(extra)}: ${chf(vi)}.`,
           `Intérêts ${chf(interest)}${NB}; au plus le rendement de la fortune (${chf(incomeIcc)}) + ${chf(extra)}${NB}: ${chf(vi)}.`,
+          `Zinsen ${chf(interest)}; höchstens der Vermögensertrag (${chf(incomeIcc)}) + ${chf(extra)}: ${chf(vi)}.`,
+          `Interessi ${chf(interest)}; al massimo il reddito della sostanza (${chf(incomeIcc)}) + ${chf(extra)}: ${chf(vi)}.`,
         ),
         label,
       ),
@@ -1038,7 +1199,12 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         'household',
         fTrace,
         -fees,
-        t(`As admitted: ${chf(fees)}.`, `Tel qu’admis${NB}: ${chf(fees)}.`),
+        t(
+          `As admitted: ${chf(fees)}.`,
+          `Tel qu’admis${NB}: ${chf(fees)}.`,
+          `Wie anerkannt: ${chf(fees)}.`,
+          `Come ammesso: ${chf(fees)}.`,
+        ),
       ),
     );
 
@@ -1075,6 +1241,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           'Childcare: both spouses must work (or study) for it to be deducted.',
           `Frais de garde${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung: damit sie abgezogen werden kann, müssen beide Ehegatten arbeiten (oder in Ausbildung sein).',
+          'Custodia dei figli: per dedurla, entrambi i coniugi devono lavorare (o studiare).',
         ),
       );
     } else if (careNeedsSplit) {
@@ -1156,6 +1324,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
           t(
             `Donations ${chf(gifts)}; at most 20 % of the subtotal 92.40 (${chf(s.amount)}), ${chf(capI)}: ${chf(vi)}.`,
             `Dons ${chf(gifts)}${NB}; au plus 20${NB}% du sous-total 92.40 (${chf(s.amount)}), ${chf(capI)}${NB}: ${chf(vi)}.`,
+            `Spenden ${chf(gifts)}; höchstens 20 % des Zwischentotals 92.40 (${chf(s.amount)}), ${chf(capI)}: ${chf(vi)}.`,
+            `Donazioni ${chf(gifts)}; al massimo il 20 % del totale parziale 92.40 (${chf(s.amount)}), ${chf(capI)}: ${chf(vi)}.`,
           ),
         ),
       );
@@ -1179,6 +1349,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `Paid ${chf(party)}, at most ${chf(I.partyMax.value)}: ${chf(vi)}.`,
           `Versé ${chf(party)}, au plus ${chf(I.partyMax.value)}${NB}: ${chf(vi)}.`,
+          `Bezahlt ${chf(party)}, höchstens ${chf(I.partyMax.value)}: ${chf(vi)}.`,
+          `Versato ${chf(party)}, al massimo ${chf(I.partyMax.value)}: ${chf(vi)}.`,
         ),
       ),
     );
@@ -1215,6 +1387,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           `${children.length} child${children.length > 1 ? 'ren' : ''} (${parts.join(' + ')}; half for shared custody, less when childcare is deducted): ${chf(v)}.`,
           `${children.length} enfant${children.length > 1 ? 's' : ''} (${parts.join(' + ')}${NB}; moitié en garde alternée, moins quand des frais de garde sont déduits)${NB}: ${chf(v)}.`,
+          `${children.length} Kind${children.length > 1 ? 'er' : ''} (${parts.join(' + ')}; die Hälfte bei alternierender Obhut, weniger, wenn Kinderbetreuung abgezogen wird): ${chf(v)}.`,
+          `${children.length} figli${children.length > 1 ? '' : 'o'} (${parts.join(' + ')}; la metà con custodia alternata, meno quando si deducono le spese di custodia): ${chf(v)}.`,
         ),
       ),
     );
@@ -1240,6 +1414,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
           t(
             `AVS/AI pension and a subtotal 92.40 of ${chf(s.amount)}: ${chf(v)} from the table.`,
             `Rente AVS/AI et un sous-total 92.40 de ${chf(s.amount)}${NB}: ${chf(v)} selon le tableau.`,
+            `AHV/IV-Rente und ein Zwischentotal 92.40 von ${chf(s.amount)}: ${chf(v)} gemäss Tabelle.`,
+            `Rendita AVS/AI e un totale parziale 92.40 di ${chf(s.amount)}: ${chf(v)} secondo la tabella.`,
           ),
         ),
       );
@@ -1327,10 +1503,17 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
     withheld || credit.ia.length
       ? whTrace.line(
           withheld,
-          t('Swiss withholding tax claimed back (impôt anticipé)', 'Impôt anticipé à imputer'),
+          t(
+            'Swiss withholding tax claimed back (impôt anticipé)',
+            'Impôt anticipé à imputer',
+            'Zurückgeforderte Verrechnungssteuer (impôt anticipé)',
+            'Imposta preventiva chiesta in restituzione (impôt anticipé)',
+          ),
           t(
             `35 % withheld on Swiss income, credited against the cantonal and communal tax: ${chf(withheld)}.`,
             `35${NB}% retenus sur les revenus suisses, imputés sur l’impôt cantonal et communal${NB}: ${chf(withheld)}.`,
+            `35 % auf Schweizer Erträgen abgezogen, an die Kantons- und Gemeindesteuer angerechnet: ${chf(withheld)}.`,
+            `35 % trattenuto sui redditi svizzeri, computato sull’imposta cantonale e comunale: ${chf(withheld)}.`,
           ),
         )
       : undefined;
@@ -1342,10 +1525,14 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
         t(
           'Foreign tax credit (imputation d’impôts étrangers, DA-1)',
           'Imputation d’impôts étrangers (DA-1)',
+          'Anrechnung ausländischer Steuern (imputation d’impôts étrangers, DA-1)',
+          'Computo d’imposte estere (imputation d’impôts étrangers, DA-1)',
         ),
         t(
           `Foreign tax withheld that is credited (form DA-1): ${chf(foreign)}.`,
           `Impôts étrangers retenus imputés (formule DA-1)${NB}: ${chf(foreign)}.`,
+          `Abgezogene ausländische Steuer, die angerechnet wird (Formular DA-1): ${chf(foreign)}.`,
+          `Imposta estera trattenuta che viene computata (modulo DA-1): ${chf(foreign)}.`,
         ),
       )
     : undefined;
@@ -1454,6 +1641,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
           t(
             `${lines.map((i) => i.code).join(' + ')}, ${tax}: ${chf(-v)}, to PG3 32.00.`,
             `${lines.map((i) => i.code).join(' + ')}, ${tax}${NB}: ${chf(-v)}, à reporter en PG3 32.00.`,
+            `${lines.map((i) => i.code).join(' + ')}, ${tax}: ${chf(-v)}, nach PG3 32.00.`,
+            `${lines.map((i) => i.code).join(' + ')}, ${tax}: ${chf(-v)}, da riportare in PG3 32.00.`,
           ),
         ),
       );
@@ -1515,6 +1704,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
     t(
       `${w.label.en}: some amounts are not known yet, so this is a floor.`,
       `${w.label.fr}${NB}: certains montants ne sont pas encore connus, c’est un minimum.`,
+      `${w.label.de}: einige Beträge sind noch nicht bekannt, deshalb ist dies ein Mindestbetrag.`,
+      `${w.label.it}: alcuni importi non sono ancora noti, quindi questo è un minimo.`,
     ),
   );
   if (input.people.some((pp) => pp.employments?.some((e) => e.gross.complete === false))) {
@@ -1522,6 +1713,8 @@ function computeWith(input: EngineInput, P: YearParams, part?: PartYearRun): Tax
       t(
         'A salary is known only in part, so the taxes are floors.',
         `Un salaire n’est connu qu’en partie${NB}: les impôts sont des minimums.`,
+        'Ein Lohn ist nur teilweise bekannt, deshalb sind die Steuern Mindestbeträge.',
+        'Un salario è noto solo in parte, quindi le imposte sono importi minimi.',
       ),
     );
   }
@@ -1709,8 +1902,8 @@ const DERIVED = new Set([
 ]);
 
 const WHOSE: Record<string, Text> = {
-  p1: { en: 'A', fr: 'A' },
-  p2: { en: 'B', fr: 'B' },
+  p1: { en: 'A', fr: 'A', de: 'A', it: 'A' },
+  p2: { en: 'B', fr: 'B', de: 'B', it: 'B' },
 };
 
 function estimateNotes(
@@ -1729,6 +1922,8 @@ function estimateNotes(
           given.set(`${line.code}|${line.person}`, {
             en: `${line.code} ${line.label.fr}${who ? ` (${who.en})` : ''}`,
             fr: `${line.code} ${line.label.fr}${who ? ` (${who.fr})` : ''}`,
+            de: `${line.code} ${line.label.fr}${who ? ` (${who.de})` : ''}`,
+            it: `${line.code} ${line.label.fr}${who ? ` (${who.it})` : ''}`,
           });
         }
       } else if (e in ESTIMATE_TEXT) {
@@ -1743,6 +1938,8 @@ function estimateNotes(
       what: t(
         `Figures that are estimates for now: ${list.map((x) => x.en).join(', ')}.`,
         `Montants encore estimés${NB}: ${list.map((x) => x.fr).join(', ')}.`,
+        `Zahlen, die vorerst Schätzungen sind: ${list.map((x) => x.de).join(', ')}.`,
+        `Cifre che per ora sono stime: ${list.map((x) => x.it).join(', ')}.`,
       ),
     });
   }

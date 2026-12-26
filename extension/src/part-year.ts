@@ -86,7 +86,7 @@ function stoppedBy(r: PartYearResult | null, kind: MovedKind, source: string): P
     .filter((u) => year.test(u.en) && !/pension capital/i.test(u.en))
     .map((u) => ({
       id: 'part_year' as const,
-      text: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
+      text: u,
       source,
     }));
 }

@@ -28,13 +28,13 @@ import {
   type BusinessFigure,
   type BusinessInput,
   type BusinessYear,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { YearParams } from './params.js';
 import { RUBRICS, type RubricCode } from './rubrics.js';
 import type { BusinessSheet, EnginePerson, Item, LimitApplied, Text } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
-const NB = ' ';
+const NB = ' ';
 export const INDEP = 'ge-2025-guide-independants';
 const LIPP = 'ge-na-law-lipp';
 
@@ -74,26 +74,38 @@ export const BUSINESS_NOTE = {
   accountsAsGiven: {
     en: 'Self-employment: your business result is taken from your accounts or records as you gave them, line by line (annexe B2). Taxpresso adds them up but doesn’t check your accounts: depreciation, provisions and private shares are yours to get right (ge-2025-guide-independants p. 13 to 21).',
     fr: `Activité indépendante${NB}: le résultat de votre activité est repris de vos comptes ou relevés tels que vous les avez donnés, ligne par ligne (annexe B2). Taxpresso les additionne mais ne vérifie pas vos comptes${NB}: amortissements, provisions et parts privées sont à vous de les établir correctement (ge-2025-guide-independants p. 13 à 21).`,
+    de: 'Selbständige Erwerbstätigkeit: dein Geschäftsergebnis wird Zeile für Zeile so aus deiner Buchhaltung oder deinen Aufzeichnungen übernommen, wie du sie angegeben hast (annexe B2). Taxpresso zählt sie zusammen, prüft aber deine Buchhaltung nicht: für die Richtigkeit von Abschreibungen, Rückstellungen und Privatanteilen bist du verantwortlich (ge-2025-guide-independants p. 13 à 21).',
+    it: 'Attività indipendente: il risultato della tua attività è ripreso dai tuoi conti o registrazioni così come li hai indicati, riga per riga (annexe B2). Taxpresso li somma ma non verifica i tuoi conti: ammortamenti, accantonamenti e quote private spettano a te (ge-2025-guide-independants p. 13 à 21).',
   },
   noAccounts: {
     en: 'Self-employment: your accounts (comptes commerciaux) are not in yet, so your business result is not counted.',
     fr: `Activité indépendante${NB}: vos comptes commerciaux ne sont pas encore là, le résultat de votre activité n’est donc pas compté.`,
+    de: 'Selbständige Erwerbstätigkeit: deine Geschäftsbuchhaltung (comptes commerciaux) liegt noch nicht vor, dein Geschäftsergebnis wird deshalb nicht gezählt.',
+    it: 'Attività indipendente: i tuoi conti commerciali (comptes commerciaux) non ci sono ancora, quindi il risultato della tua attività non è conteggiato.',
   },
   noAvs: {
     en: 'Self-employment: your own AVS/AI/APG contributions (32.10, 32.11) are not in yet, so they are not deducted.',
     fr: `Activité indépendante${NB}: vos propres cotisations AVS/AI, APG (32.10, 32.11) ne sont pas encore là, elles ne sont donc pas déduites.`,
+    de: 'Selbständige Erwerbstätigkeit: deine eigenen AHV/IV/EO-Beiträge (32.10, 32.11) liegen noch nicht vor, sie werden deshalb nicht abgezogen.',
+    it: 'Attività indipendente: i tuoi contributi AVS/AI/IPG personali (32.10, 32.11) non ci sono ancora, quindi non vengono dedotti.',
   },
   noBalance: {
     en: 'Self-employment: no balance sheet given (actifs et passifs, 12.48, 12.49, 57.50), so no business wealth is counted.',
     fr: `Activité indépendante${NB}: aucun bilan donné (actifs et passifs, 12.48, 12.49, 57.50), aucune fortune commerciale n’est donc comptée.`,
+    de: 'Selbständige Erwerbstätigkeit: keine Bilanz angegeben (actifs et passifs, 12.48, 12.49, 57.50), deshalb wird kein Geschäftsvermögen gezählt.',
+    it: 'Attività indipendente: nessun bilancio indicato (actifs et passifs, 12.48, 12.49, 57.50), quindi non viene conteggiata alcuna sostanza aziendale.',
   },
   wealthBase: {
     en: 'Deduction on business wealth (51.60): the law and the guides give half of the wealth "investie" in the business without saying whether its debts come off first. Taxpresso takes half of the business’s equity (12.52: assets less business debts), the smaller of the two readings. Check it with the AFC or GeTax.',
     fr: `Déduction sur la fortune commerciale investie (51.60)${NB}: la loi et les guides donnent la moitié des éléments de fortune investis dans l’exploitation sans dire si ses dettes sont d’abord soustraites. Taxpresso prend la moitié des fonds propres de l’activité (12.52${NB}: actifs moins passifs commerciaux), la plus petite des deux lectures. Vérifiez-le auprès de l’AFC ou avec GeTax.`,
+    de: 'Abzug auf dem Geschäftsvermögen (51.60): Gesetz und Wegleitungen geben die Hälfte des im Betrieb investierten ("investie") Vermögens an, ohne zu sagen, ob dessen Schulden zuerst abgezogen werden. Taxpresso nimmt die Hälfte des Eigenkapitals des Betriebs (12.52: Aktiven minus Geschäftsschulden), die kleinere der beiden Lesarten. Prüfe das bei der AFC oder mit GeTax.',
+    it: 'Deduzione sulla sostanza aziendale (51.60): la legge e le guide indicano la metà della sostanza investita ("investie") nell’azienda senza dire se prima se ne tolgono i debiti. Taxpresso prende la metà del capitale proprio dell’attività (12.52: attivi meno debiti aziendali), la più piccola delle due letture. Verificalo presso l’AFC o con GeTax.',
   },
   lossCarried: {
     en: 'Your income for the year is below zero after your business loss: no income tax. Your assessment (avis de taxation) says how much of the loss you can carry to the next seven years; keep it for next year’s declaration (57.20).',
     fr: `Votre revenu de l’année est négatif après votre perte commerciale${NB}: pas d’impôt sur le revenu. Votre avis de taxation dira quelle part de la perte vous pouvez reporter sur les sept années suivantes${NB}; gardez-le pour la déclaration de l’an prochain (57.20).`,
+    de: 'Dein Einkommen des Jahres ist nach deinem Geschäftsverlust kleiner als null: keine Einkommenssteuer. Deine Veranlagung (avis de taxation) sagt, wie viel vom Verlust du auf die nächsten sieben Jahre vortragen kannst; bewahre sie für die Steuererklärung des nächsten Jahres auf (57.20).',
+    it: 'Il tuo reddito dell’anno è inferiore a zero dopo la tua perdita aziendale: nessuna imposta sul reddito. La tua decisione di tassazione (avis de taxation) dice quanta parte della perdita puoi riportare sui sette anni successivi; conservala per la dichiarazione dell’anno prossimo (57.20).',
   },
 } as const satisfies Record<string, Text>;
 
@@ -145,6 +157,8 @@ export function businessItems(
         t(
           `12.08 + 12.09 + 12.15 + 12.16: ${chf(y.totalRevenue.amount)}.`,
           `12.08 + 12.09 + 12.15 + 12.16${NB}: ${chf(y.totalRevenue.amount)}.`,
+          `12.08 + 12.09 + 12.15 + 12.16: ${chf(y.totalRevenue.amount)}.`,
+          `12.08 + 12.09 + 12.15 + 12.16: ${chf(y.totalRevenue.amount)}.`,
         ),
       ),
     );
@@ -157,6 +171,8 @@ export function businessItems(
         t(
           `12.21 + 12.22 + 12.23 + 12.24 + 12.41 + 12.42: ${chf(y.totalCharges.amount)}.`,
           `12.21 + 12.22 + 12.23 + 12.24 + 12.41 + 12.42${NB}: ${chf(y.totalCharges.amount)}.`,
+          `12.21 + 12.22 + 12.23 + 12.24 + 12.41 + 12.42: ${chf(y.totalCharges.amount)}.`,
+          `12.21 + 12.22 + 12.23 + 12.24 + 12.41 + 12.42: ${chf(y.totalCharges.amount)}.`,
         ),
       ),
     );
@@ -170,6 +186,8 @@ export function businessItems(
         t(
           `The result of the accounts, with no deduction 12.18, 12.28 or 12.29: ${chf(result)}, to PG2 12.00.`,
           `Le résultat des comptes, sans déduction 12.18, 12.28 ou 12.29${NB}: ${chf(result)}, à reporter en PG2 12.00.`,
+          `Das Ergebnis der Buchhaltung, ohne Abzug 12.18, 12.28 oder 12.29: ${chf(result)}, nach PG2 12.00.`,
+          `Il risultato dei conti, senza deduzione 12.18, 12.28 o 12.29: ${chf(result)}, da riportare in PG2 12.00.`,
         ),
       );
       both(it);
@@ -183,6 +201,8 @@ export function businessItems(
         t(
           `The accounts show a loss: ${chf(-result)}, deducted from your other income (PG3 57.00).`,
           `Les comptes présentent une perte${NB}: ${chf(-result)}, déduite de vos autres revenus (PG3 57.00).`,
+          `Die Buchhaltung zeigt einen Verlust: ${chf(-result)}, von deinem übrigen Einkommen abgezogen (PG3 57.00).`,
+          `I conti presentano una perdita: ${chf(-result)}, dedotta dagli altri tuoi redditi (PG3 57.00).`,
         ),
       );
       both(it);
@@ -209,6 +229,8 @@ export function businessItems(
       t(
         `Losses of the seven previous business years (${years}) not deducted yet, as you gave them from your last assessment: ${chf(f.amount)}.`,
         `Pertes des sept exercices précédents (${ans}) pas encore déduites, telles que vous les avez données d’après votre dernier avis de taxation${NB}: ${chf(f.amount)}.`,
+        `Noch nicht abgezogene Verluste der sieben früheren Geschäftsjahre (${years}), wie du sie aus deiner letzten Veranlagung angegeben hast: ${chf(f.amount)}.`,
+        `Perdite dei sette esercizi precedenti (${years}) non ancora dedotte, come le hai indicate in base alla tua ultima decisione di tassazione: ${chf(f.amount)}.`,
       ),
     );
     list.push(it);
@@ -233,6 +255,8 @@ export function businessItems(
           t(
             `57.10 + 57.20: ${chf(v)}, to PG3 57.00.`,
             `57.10 + 57.20${NB}: ${chf(v)}, à reporter en PG3 57.00.`,
+            `57.10 + 57.20: ${chf(v)}, nach PG3 57.00.`,
+            `57.10 + 57.20: ${chf(v)}, da riportare in PG3 57.00.`,
           ),
         ),
       );
@@ -241,18 +265,26 @@ export function businessItems(
 
   // B4, the owner's AVS/AI/APG contributions (p. 22).
   if (!y.hasAvs) notes.notCounted(BUSINESS_NOTE.noAvs);
-  for (const [code, f, en, fr] of [
+  for (const [code, f, what] of [
     [
       '32.10',
       y.avsYear,
-      'Your own AVS/AI/APG contributions for the business year, deducted in full',
-      'Vos cotisations AVS/AI, APG pour l’exercice, déductibles en totalité',
+      t(
+        'Your own AVS/AI/APG contributions for the business year, deducted in full',
+        'Vos cotisations AVS/AI, APG pour l’exercice, déductibles en totalité',
+        'Deine eigenen AHV/IV/EO-Beiträge für das Geschäftsjahr, voll abgezogen',
+        'I tuoi contributi AVS/AI/IPG per l’esercizio, dedotti per intero',
+      ),
     ],
     [
       '32.11',
       y.avsEarlier,
-      'Further contributions paid after final decisions for earlier years, deducted in full',
-      'Cotisations complémentaires payées selon les décisions pour des années antérieures, déductibles en totalité',
+      t(
+        'Further contributions paid after final decisions for earlier years, deducted in full',
+        'Cotisations complémentaires payées selon les décisions pour des années antérieures, déductibles en totalité',
+        'Weitere Beiträge, bezahlt nach definitiven Verfügungen für frühere Jahre, voll abgezogen',
+        'Altri contributi pagati secondo le decisioni definitive per anni precedenti, dedotti per intero',
+      ),
     ],
   ] as const) {
     if (!(f.amount > 0)) continue;
@@ -262,7 +294,12 @@ export function businessItems(
         person,
         traceOf(f).src(`${LIPP} art. 31 let. a`),
         -f.amount,
-        t(`${en}: ${chf(f.amount)}.`, `${fr}${NB}: ${chf(f.amount)}.`),
+        t(
+          `${what.en}: ${chf(f.amount)}.`,
+          `${what.fr}${NB}: ${chf(f.amount)}.`,
+          `${what.de}: ${chf(f.amount)}.`,
+          `${what.it}: ${chf(f.amount)}.`,
+        ),
       ),
     );
   }
@@ -280,6 +317,8 @@ export function businessItems(
       t(
         `12.48 + 12.49, at the close of the business year: ${chf(assets)}, to PG4 12.00.`,
         `12.48 + 12.49, à la clôture de l’exercice${NB}: ${chf(assets)}, à reporter en PG4 12.00.`,
+        `12.48 + 12.49, beim Abschluss des Geschäftsjahres: ${chf(assets)}, nach PG4 12.00.`,
+        `12.48 + 12.49, alla chiusura dell’esercizio: ${chf(assets)}, da riportare in PG4 12.00.`,
       ),
     );
     wealth.push(assetsItem);
@@ -293,6 +332,8 @@ export function businessItems(
         t(
           `Business debts and provisions at the close: ${chf(debts)}, to PG4 57.00.`,
           `Dettes commerciales et provisions à la clôture${NB}: ${chf(debts)}, à reporter en PG4 57.00.`,
+          `Geschäftsschulden und Rückstellungen beim Abschluss: ${chf(debts)}, nach PG4 57.00.`,
+          `Debiti aziendali e accantonamenti alla chiusura: ${chf(debts)}, da riportare in PG4 57.00.`,
         ),
       );
       wealth.push(debtsItem);
@@ -308,6 +349,8 @@ export function businessItems(
         t(
           `12.50 less 57.50: ${equity < 0 ? `a deficit of ${chf(-equity)}` : chf(equity)}.`,
           `12.50 moins 57.50${NB}: ${equity < 0 ? `un découvert de ${chf(-equity)}` : chf(equity)}.`,
+          `12.50 minus 57.50: ${equity < 0 ? `ein Fehlbetrag von ${chf(-equity)}` : chf(equity)}.`,
+          `12.50 meno 57.50: ${equity < 0 ? `uno scoperto di ${chf(-equity)}` : chf(equity)}.`,
         ),
       ),
     );
@@ -326,6 +369,8 @@ export function businessItems(
         t(
           `Half of the business’s equity (${chf(equity)}), to the franc, at most ${chf(p.max)}: ${chf(v)}.`,
           `La moitié des fonds propres de l’activité (${chf(equity)}), au franc, au plus ${chf(p.max)}${NB}: ${chf(v)}.`,
+          `Die Hälfte des Eigenkapitals des Betriebs (${chf(equity)}), auf den Franken, höchstens ${chf(p.max)}: ${chf(v)}.`,
+          `La metà del capitale proprio dell’attività (${chf(equity)}), al franco, al massimo ${chf(p.max)}: ${chf(v)}.`,
         ),
       );
       wealth.push(deduction);

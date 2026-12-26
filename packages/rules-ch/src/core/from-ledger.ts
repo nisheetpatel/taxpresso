@@ -8,6 +8,7 @@
 // what only it asks) and its form's wealth, and words what it can't take on its own lines.
 import type { Fact, FactStatus, FactValue, Owner, VaultDocument } from '@taxpresso/ledger';
 import type { OwnHomeLaw } from '../property/home.js';
+import { pensionFundAssumed } from '../pension/pillar3a.js';
 import { homeFromFacts } from '../property/home-ledger.js';
 import type {
   Amount,
@@ -22,9 +23,9 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { text as t } from './text.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** What a canton's reading of the ledger gives. */
 export interface HouseholdReading {
@@ -42,16 +43,16 @@ export interface HouseholdReading {
 const alimonyReceived = (line: Text): Text => ({
   en: `The alimony or child support you receive (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not in this tax. What you get for yourself and for children who are minors is income for the federal tax (LIFD art. 23 let. f), and it has its line on your form (${line.en}).`,
   fr: `La pension alimentaire ou la contribution d’entretien que vous recevez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas dans cet impôt. Ce que vous recevez pour vous et pour vos enfants mineurs est un revenu pour l’impôt fédéral (LIFD art. 23 let. f), et a sa ligne sur votre formulaire (${line.fr}).`,
-  de: `Die Unterhaltsbeiträge, die du erhältst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist also nicht in dieser Steuer. Was du für dich und für minderjährige Kinder erhältst, ist bei der direkten Bundessteuer Einkommen (LIFD art. 23 let. f) und hat eine Zeile in deinem Formular (${line.de ?? line.en}).`,
-  it: `Gli alimenti che ricevi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono in questa imposta. Quello che ricevi per te e per i figli minorenni è reddito per l’imposta federale (LIFD art. 23 let. f) e ha una riga nel tuo modulo (${line.it ?? line.en}).`,
+  de: `Die Unterhaltsbeiträge, die du erhältst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist also nicht in dieser Steuer. Was du für dich und für minderjährige Kinder erhältst, ist bei der direkten Bundessteuer Einkommen (LIFD art. 23 let. f) und hat eine Zeile in deinem Formular (${line.de}).`,
+  it: `Gli alimenti che ricevi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono in questa imposta. Quello che ricevi per te e per i figli minorenni è reddito per l’imposta federale (LIFD art. 23 let. f) e ha una riga nel tuo modulo (${line.it}).`,
 });
 
 /** Alimony and child support paid: a deduction (ch-na-law-lifd p. 25, art. 33 al. 1 let. c). */
 const alimonyPaid = (line: Text): Text => ({
   en: `The alimony or child support you pay (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not deducted in this tax. The federal tax deducts what you pay a divorced or separated spouse, and the other parent for children who are minors (LIFD art. 33 al. 1 let. c); it has its line on your form (${line.en}).`,
   fr: `La pension alimentaire ou la contribution d’entretien que vous versez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas déduit dans cet impôt. L’impôt fédéral déduit ce que vous versez à un conjoint divorcé ou séparé, et à l’autre parent pour des enfants mineurs (LIFD art. 33 al. 1 let. c)${NB}; cela a sa ligne sur votre formulaire (${line.fr}).`,
-  de: `Die Unterhaltsbeiträge, die du zahlst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist in dieser Steuer also nicht abgezogen. Bei der direkten Bundessteuer abziehbar ist, was du einem geschiedenen oder getrennten Ehegatten zahlst, und dem anderen Elternteil für minderjährige Kinder (LIFD art. 33 al. 1 let. c); in deinem Formular gibt es dafür eine Zeile (${line.de ?? line.en}).`,
-  it: `Gli alimenti che versi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono dedotti in questa imposta. L’imposta federale deduce quello che versi a un coniuge divorziato o separato, e all’altro genitore per i figli minorenni (LIFD art. 33 al. 1 let. c); c’è una riga nel tuo modulo (${line.it ?? line.en}).`,
+  de: `Die Unterhaltsbeiträge, die du zahlst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist in dieser Steuer also nicht abgezogen. Bei der direkten Bundessteuer abziehbar ist, was du einem geschiedenen oder getrennten Ehegatten zahlst, und dem anderen Elternteil für minderjährige Kinder (LIFD art. 33 al. 1 let. c); in deinem Formular gibt es dafür eine Zeile (${line.de}).`,
+  it: `Gli alimenti che versi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono dedotti in questa imposta. L’imposta federale deduce quello che versi a un coniuge divorziato o separato, e all’altro genitore per i figli minorenni (LIFD art. 33 al. 1 let. c); c’è una riga nel tuo modulo (${line.it}).`,
 });
 
 export interface CantonReading {
@@ -142,6 +143,8 @@ export function factsOfYear(
         t(
           'Values from documents of another tax year are left out.',
           `Les montants de documents d’une autre année fiscale sont laissés de côté.`,
+          'Werte aus Dokumenten eines anderen Steuerjahres werden weggelassen.',
+          'I valori di documenti di un altro anno fiscale sono tralasciati.',
         ),
       );
       return false;
@@ -198,6 +201,8 @@ export function householdFromFacts(
         t(
           `Tax year ${taxYear} is not supported.`,
           `L’année fiscale ${taxYear} n’est pas prise en charge.`,
+          `Das Steuerjahr ${taxYear} wird nicht unterstützt.`,
+          `L’anno fiscale ${taxYear} non è supportato.`,
         ),
       ],
       notes,
@@ -218,9 +223,19 @@ export function householdFromFacts(
 
   const status = answer('profile.civil_status');
   const commune = canton.commune(answer('profile.commune'), taxYear);
-  if (status === undefined) missing.push(t('your civil status', 'votre état civil'));
+  if (status === undefined)
+    missing.push(
+      t('your civil status', 'votre état civil', 'dein Zivilstand', 'il tuo stato civile'),
+    );
   if (commune === undefined) {
-    missing.push(t('your commune on 31 December', 'votre commune au 31 décembre'));
+    missing.push(
+      t(
+        'your commune on 31 December',
+        'votre commune au 31 décembre',
+        'deine Gemeinde am 31. Dezember',
+        'il tuo comune al 31 dicembre',
+      ),
+    );
   }
   if (missing.length || commune === undefined) return { input: null, missing, notes, leftOut };
 
@@ -239,6 +254,8 @@ export function householdFromFacts(
       t(
         'Your children live elsewhere: they are not counted as family charges here.',
         `Vos enfants vivent ailleurs${NB}: ils ne sont pas comptés comme charges de famille ici.`,
+        'Deine Kinder leben anderswo: Sie werden hier nicht als Familienlasten gezählt.',
+        'I tuoi figli vivono altrove: qui non sono contati come oneri familiari.',
       ),
     );
   } else {
@@ -298,6 +315,8 @@ export function householdFromFacts(
           t(
             'A salary certificate’s total (box 8) isn’t read: Taxpresso adds up boxes 1 to 7, as box 8 does. Check the total on the certificate.',
             `Le total d’un certificat de salaire (chiffre 8) n’est pas lu${NB}: Taxpresso additionne les chiffres 1 à 7, comme le chiffre 8. Vérifiez le total sur le certificat.`,
+            'Das Total eines Lohnausweises (Ziffer 8) wird nicht gelesen: Taxpresso zählt die Ziffern 1 bis 7 zusammen, wie Ziffer 8. Prüfe das Total auf dem Ausweis.',
+            'Il totale di un certificato di salario (cifra 8) non viene letto: Taxpresso somma le cifre da 1 a 7, come fa la cifra 8. Controlla il totale sul certificato.',
           ),
         );
       }
@@ -330,6 +349,8 @@ export function householdFromFacts(
           t(
             'No salary certificate yet: your rough net salary is used as an estimate.',
             `Pas encore de certificat de salaire${NB}: votre salaire net approximatif est utilisé comme estimation.`,
+            'Noch kein Lohnausweis: Dein ungefährer Nettolohn wird als Schätzung verwendet.',
+            'Ancora nessun certificato di salario: il tuo salario netto approssimativo è usato come stima.',
           ),
         );
       } else if (gross) {
@@ -342,10 +363,13 @@ export function householdFromFacts(
           t(
             'No salary certificate yet: Taxpresso counts about 88 % of your rough gross salary, what it assumes is left after social insurance and your pension fund. The certificate gives the real figure.',
             `Pas encore de certificat de salaire${NB}: Taxpresso compte environ 88${NB}% de votre salaire brut approximatif, ce qui reste selon lui après les assurances sociales et la caisse de pension. Le certificat donne le vrai montant.`,
+            'Noch kein Lohnausweis: Taxpresso rechnet mit rund 88 % deines ungefähren Bruttolohns, dem, was nach seiner Annahme nach den Sozialversicherungen und der Pensionskasse übrig bleibt. Der Lohnausweis gibt die wirkliche Zahl.',
+            'Ancora nessun certificato di salario: Taxpresso conta circa l’88 % del tuo salario lordo approssimativo, cioè quanto suppone che resti dopo le assicurazioni sociali e la cassa pensione. Il certificato dà la cifra reale.',
           ),
         );
       }
     }
+    const roughSalary = !certs.size && employments.length > 0;
     const p: PersonInput = { id, employments };
 
     // Benefits not already paid with the salary (replacement.paid_to_employer).
@@ -366,6 +390,8 @@ export function householdFromFacts(
         t(
           'No benefits attestation yet: your rough benefits are used as an estimate, until the attestation shows their amount and kind.',
           `Pas encore d’attestation d’indemnités${NB}: vos indemnités approximatives sont utilisées comme estimation, jusqu’à ce que l’attestation en montre le montant et le type.`,
+          'Noch keine Bescheinigung über die Taggelder: Deine ungefähren Leistungen werden als Schätzung verwendet, bis die Bescheinigung ihren Betrag und ihre Art zeigt.',
+          'Ancora nessuna attestazione delle indennità: le tue indennità approssimative sono usate come stima, finché l’attestazione non ne mostra l’importo e il tipo.',
         ),
       );
     } else if (canton.unemploymentApart) {
@@ -400,6 +426,8 @@ export function householdFromFacts(
         t(
           'A pension of unknown kind is counted as an other pension (autres rentes).',
           `Une rente de type inconnu est comptée parmi les autres rentes.`,
+          'Eine Rente unbekannter Art wird als übrige Rente (autres rentes) gezählt.',
+          'Una rendita di tipo sconosciuto è contata come altra rendita (autres rentes).',
         ),
       );
     }
@@ -415,6 +443,8 @@ export function householdFromFacts(
         t(
           'No pension attestation yet: your rough pension is used as an estimate, counted in full as an other pension, until the attestation shows its amount and kind.',
           `Pas encore d’attestation de rente${NB}: votre rente approximative est utilisée comme estimation, comptée en entier parmi les autres rentes, jusqu’à ce que l’attestation en montre le montant et le type.`,
+          'Noch keine Rentenbescheinigung: Deine ungefähre Rente wird als Schätzung verwendet, voll als übrige Rente gezählt, bis die Bescheinigung ihren Betrag und ihre Art zeigt.',
+          'Ancora nessuna attestazione della rendita: la tua rendita approssimativa è usata come stima, contata per intero come altra rendita, finché l’attestazione non ne mostra l’importo e il tipo.',
         ),
       );
     }
@@ -471,6 +501,17 @@ export function householdFromFacts(
     if (buyIn) p.pensionBuyIn = buyIn;
     const fund = of('plan.has_pension_fund', id)[0]?.value;
     if (typeof fund === 'boolean') p.hasPensionFund = fund;
+    // From a rough salary, nothing says it: the plans' assumption, so both count the same tax. With
+    // a certificate, its box 10.1 does.
+    else if (roughSalary) {
+      const sources = of('profile.income_sources', id)[0]?.value;
+      const moved = answer('profile.moved');
+      p.hasPensionFund = pensionFundAssumed({
+        sources: Array.isArray(sources) ? sources.map(String) : undefined,
+        grossCentimes: rough('plan.gross_salary', id)?.value,
+        partYear: moved === 'from_abroad' || moved === 'leaving_switzerland',
+      });
+    }
     return p;
   });
 

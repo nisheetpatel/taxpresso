@@ -180,7 +180,11 @@ describe('citations of rules-ch', () => {
       const tr = new Trace();
       const way = commuteBase(F, { commuteMode: { by: 'bike' } }, tr)!;
       lines.push(...sources(commuteCosts(F, { commuteMode: { by: 'bike' } }, way, tr)));
-      const taxable = new Trace().line(8_000_000, { en: '', fr: '' }, { en: '', fr: '' });
+      const taxable = new Trace().line(
+        8_000_000,
+        { en: '', fr: '', de: '', it: '' },
+        { en: '', fr: '', de: '', it: '' },
+      );
       const tax = ifdTax(F, taxable, 'parental', 2);
       for (const l of [tax.scaleIncome, tax.scaleTax, tax.childReduction, tax.tax]) {
         lines.push(...l.sources);

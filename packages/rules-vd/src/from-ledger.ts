@@ -13,6 +13,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { VaudCantonal } from './canton.js';
 import { communeByName } from './communes.js';
@@ -20,7 +21,6 @@ import { communeOfAnswer, partOfAnswer } from './keys.js';
 import { isVdTaxYear } from './params.js';
 
 const NB = '\u00a0';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 export type VaudLedgerInput = CantonLedgerInput<VaudCantonal>;
 
@@ -31,6 +31,8 @@ export type VaudLedgerInput = CantonLedgerInput<VaudCantonal>;
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 445 (Autre fortune); the form also has 420 for cash, gold, precious metals and crypto-assets and 430 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 445 (Autre fortune)${NB}; le formulaire a aussi 420 pour le numéraire, l’or, les autres métaux précieux et les crypto-monnaies et 430 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen in Zeile 445 erfasst (Autre fortune); das Formular hat auch 420 für Bargeld, Gold, Edelmetalle und Kryptowerte und 430 für Fahrzeuge: Das steuerbare Vermögen ist gleich.',
+  'Il contante, i metalli preziosi e i veicoli che hai descritto sono presi insieme alla riga 445 (Autre fortune); il modulo ha anche la 420 per contante, oro, metalli preziosi e cripto-attività e la 430 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 /** Vaud's reading of the ledger: its communes and lines, and its own answers. */
@@ -38,8 +40,8 @@ export const VAUD_READING: CantonLedgerReading<VaudCantonal> = {
   isTaxYear: isVdTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('280', '280'),
-    paid: t('630', '630'),
+    received: t('280', '280', '280', '280'),
+    paid: t('630', '630', '630', '630'),
   },
   unemploymentApart: true,
   // Code 200: unemployment and the allowances for military service (APG) paid directly; 210: the

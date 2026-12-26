@@ -90,7 +90,6 @@ export function atSourceLines(
         : pg(lang, exact ? 'tax.owe' : 'tax.oweAbout', { amount: money(b) });
   return [
     `${withheld} ${rest}`,
-    ...(law && a.roughGross ? [tst(lang, 'tax.roughGross', law)] : []),
     ...(law && a.churchLeftOut ? [tst(lang, 'tax.churchLeftOut', law)] : []),
   ];
 }
@@ -148,6 +147,9 @@ export function restsOn(state: State, pages: PagesFields, lang: Language): strin
 /** Why the canton's engine computes no tax for this household, when that is so. */
 export const stoppedBy = (state: State): string[] => state.estimate?.stopped ?? [];
 
+/** What the engine still has to be told before there is a tax, when only that is missing. */
+export const askedBy = (state: State): string[] => state.estimate?.asks ?? [];
+
 /** The big card on "Your tax". */
 export function TaxCard(p: PageProps): JSX.Element {
   const { state, pages, lang } = p;
@@ -170,6 +172,9 @@ export function TaxCard(p: PageProps): JSX.Element {
   ).length;
   // Situations the canton's engine can't compute yet: the reason, never "add an income".
   const stopped = stoppedBy(state);
+  // Only an answer is missing: its question follows the card; skipped for good, the reason says it.
+  const asked = askedBy(state);
+  const follows = pages.groups.detail.some((q) => !q.answered);
   // The breakdown only next to a figure: never "Computed, CHF 0.00" with nothing counted.
   const breakdown = Boolean(figure && est?.computed);
   return (
@@ -226,11 +231,21 @@ export function TaxCard(p: PageProps): JSX.Element {
                   ? pg(lang, toRead === 1 ? 'tax.toReadOne' : 'tax.toRead')
                   : stopped.length
                     ? pg(lang, 'tax.stopped')
-                    : est && !est.computed && est.missing.length && state.journey.hasFigures
-                      ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
-                      : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
+                    : asked.length
+                      ? pg(lang, follows ? 'tax.asks' : 'tax.asksHere')
+                      : est && !est.computed && est.missing.length && state.journey.hasFigures
+                        ? pg(lang, 'tax.needs', { what: est.missing.join(', ') })
+                        : pg(lang, over ? 'tax.over' : 'tax.noIncome')}
             </p>
-            {over || held ? null : stopped.length && !toRead ? (
+            {held ? null : asked.length && !toRead ? (
+              follows ? null : (
+                asked.map((what) => (
+                  <p key={what} class="hero-line">
+                    {what}
+                  </p>
+                ))
+              )
+            ) : over ? null : stopped.length && !toRead ? (
               <>
                 {stopped.map((why) => (
                   <p key={why} class="hero-line">
@@ -348,7 +363,9 @@ export function TaxStrip({
                   ? 'strip.held'
                   : stoppedBy(state).length
                     ? 'tax.stopped'
-                    : 'tax.noIncome',
+                    : askedBy(state).length
+                      ? 'strip.asks'
+                      : 'tax.noIncome',
               )}
             </span>
           )}
@@ -367,9 +384,8 @@ export function TaxStrip({
 
 type Fact = State['journey']['about'][number];
 
-/** A fact's own words in the page's language: German and Italian fall back to English. */
-const inLang = (words: Fact['text'], lang: Language): string =>
-  words ? (lang === 'de' || lang === 'it' ? (words[lang] ?? words.en) : words[lang]) : '';
+/** A fact's own words in the page's language. */
+const inLang = (words: Fact['text'], lang: Language): string => words?.[lang] ?? '';
 
 function vars(v: JourneyVars, lang: Language): Record<string, string | number> {
   return {

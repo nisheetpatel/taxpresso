@@ -13,36 +13,43 @@ const LABEL = {
   icc: {
     en: 'State, communal and church tax (Staats-, Gemeinde- und Kirchensteuer)',
     fr: 'Impôts cantonal, communal et ecclésiastique (Staats-, Gemeinde- und Kirchensteuer)',
+    it: 'Imposte cantonale, comunale e di culto (Staats-, Gemeinde- und Kirchensteuer)',
     de: 'Staats-, Gemeinde- und Kirchensteuer',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonalIncome: {
     en: 'State tax on income (Staatssteuer vom Einkommen)',
     fr: 'Impôt cantonal sur le revenu (Staatssteuer vom Einkommen)',
+    it: 'Imposta cantonale sul reddito (Staatssteuer vom Einkommen)',
     de: 'Staatssteuer vom Einkommen',
   },
   communalIncome: {
     en: 'Communal tax on income (Gemeindesteuer vom Einkommen)',
     fr: 'Impôt communal sur le revenu (Gemeindesteuer vom Einkommen)',
+    it: 'Imposta comunale sul reddito (Gemeindesteuer vom Einkommen)',
     de: 'Gemeindesteuer vom Einkommen',
   },
   cantonalWealth: {
     en: 'State tax on wealth (Staatssteuer vom Vermögen)',
     fr: 'Impôt cantonal sur la fortune (Staatssteuer vom Vermögen)',
+    it: 'Imposta cantonale sulla sostanza (Staatssteuer vom Vermögen)',
     de: 'Staatssteuer vom Vermögen',
   },
   communalWealth: {
     en: 'Communal tax on wealth (Gemeindesteuer vom Vermögen)',
     fr: 'Impôt communal sur la fortune (Gemeindesteuer vom Vermögen)',
+    it: 'Imposta comunale sulla sostanza (Gemeindesteuer vom Vermögen)',
     de: 'Gemeindesteuer vom Vermögen',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt ecclésiastique (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
 } satisfies Record<string, Text>;
@@ -113,7 +120,7 @@ export const view: ResultView<BlTaxResult> = {
     from: ', from the Bundessteuer column of the Basel-Landschaft return',
   },
   mainItems: 'Main items, Staatssteuer column',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     cantonalIncome: icc.taxes.cantonalIncome.amount,

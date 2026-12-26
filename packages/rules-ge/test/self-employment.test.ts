@@ -584,7 +584,12 @@ describe('the rules of the simple case', () => {
   });
 
   it('fails closed beyond the simple case: no tax at all, and why', () => {
-    const why = { en: 'Self-employment: a partnership.', fr: 'Activité indépendante : société.' };
+    const why = {
+      en: 'Self-employment: a partnership.',
+      fr: 'Activité indépendante : société.',
+      de: 'Self-employment: a partnership.',
+      it: 'Self-employment: a partnership.',
+    };
     const r = computeReturn({ ...lea(2026), unsupported: [why] });
     expect(r.icc).toBeNull();
     expect(r.ifd).toBeNull();

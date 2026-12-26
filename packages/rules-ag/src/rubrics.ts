@@ -16,7 +16,7 @@
 // ones (ag-2025-guide-wegleitung p. 42, Direkte Bundessteuer). The federal tax (./ifd.ts) puts each
 // federal deduction on the line of the same concept, and the married couple deduction, which the
 // cantonal tax doesn't have, on a line of its own (FEDERAL_RUBRICS).
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const GUIDE = 'ag-2025-guide-wegleitung';
 
@@ -26,7 +26,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, where: string): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${GUIDE} ${where}`,
 });
 
@@ -230,6 +230,7 @@ export const RUBRICS = {
     label: {
       en: 'Tax-free amount (steuerfreier Betrag)',
       fr: 'Montant exonéré (steuerfreier Betrag)',
+      it: 'Importo esente (steuerfreier Betrag)',
       de: 'Steuerfreier Betrag',
     },
     source: 'ag-na-law-steuergesetz § 54 Abs. 1 lit. a and b (p. 32)',
@@ -238,6 +239,7 @@ export const RUBRICS = {
     label: {
       en: 'Tax-free amount per child (steuerfreier Betrag für Kinder)',
       fr: 'Montant exonéré par enfant (steuerfreier Betrag für Kinder)',
+      it: 'Importo esente per figlio (steuerfreier Betrag für Kinder)',
       de: 'Steuerfreier Betrag für Kinder',
     },
     source: 'ag-na-law-steuergesetz § 54 Abs. 1 lit. c (p. 32)',
@@ -305,6 +307,7 @@ export const FEDERAL_RUBRICS = {
     label: {
       en: 'Married couple deduction, federal tax (Abzug für Verheiratete, direkte Bundessteuer)',
       fr: 'Déduction pour couple marié, impôt fédéral (Abzug für Verheiratete, direkte Bundessteuer)',
+      it: 'Deduzione per coniugi, imposta federale (Abzug für Verheiratete, direkte Bundessteuer)',
       de: 'Abzug für Verheiratete (direkte Bundessteuer)',
     },
     source: `${GUIDE} p. 42 (Direkte Bundessteuer); ch-2026-ifd-instructions-personnes-physiques p. 9 (chiffre 23)`,

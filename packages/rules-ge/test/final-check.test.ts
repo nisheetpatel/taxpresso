@@ -244,6 +244,8 @@ describe('final check: Dupont', () => {
     expect(check.fix[0]!.title).toEqual({
       en: 'Some of Geneva’s 2026 amounts are not published yet',
       fr: 'Certains montants genevois 2026 ne sont pas encore publiés',
+      de: 'Einige Beträge von Genf für 2026 sind noch nicht veröffentlicht',
+      it: 'Alcuni importi 2026 di Ginevra non sono ancora pubblicati',
     });
     expect(check.fix[0]!.detail.en).toMatch(
       /the limit for health insurance premiums \(52\.21\) and the amounts for meals \(31\.60\)/,
@@ -258,9 +260,9 @@ describe('final check: Dupont', () => {
       id: 'duplicate:d_a:d_b',
       rule: 'duplicate',
       documents: ['d_a', 'd_b'],
-      title: { en: 'Twice', fr: 'Deux fois' },
-      detail: { en: 'd', fr: 'd' },
-      todo: { en: 't', fr: 't' },
+      title: { en: 'Twice', fr: 'Deux fois', de: 'Twice', it: 'Twice' },
+      detail: { en: 'd', fr: 'd', de: 'd', it: 'd' },
+      todo: { en: 't', fr: 't', de: 't', it: 't' },
       resolved: { note: 'Two invoices', at: '2027-01-02T00:00:00.000Z' },
     };
     const open: ConsistencyCheck = {
@@ -268,9 +270,24 @@ describe('final check: Dupont', () => {
       rule: 'salary_period',
       documents: ['d_cert'],
       person: 'p2',
-      title: { en: 'A salary certificate for part of the year', fr: 'Un certificat partiel' },
-      detail: { en: 'It covers March to December.', fr: 'Il couvre mars à décembre.' },
-      todo: { en: 'Say why in a note.', fr: 'Dites pourquoi.' },
+      title: {
+        en: 'A salary certificate for part of the year',
+        fr: 'Un certificat partiel',
+        de: 'A salary certificate for part of the year',
+        it: 'A salary certificate for part of the year',
+      },
+      detail: {
+        en: 'It covers March to December.',
+        fr: 'Il couvre mars à décembre.',
+        de: 'It covers March to December.',
+        it: 'It covers March to December.',
+      },
+      todo: {
+        en: 'Say why in a note.',
+        fr: 'Dites pourquoi.',
+        de: 'Say why in a note.',
+        it: 'Say why in a note.',
+      },
       source: 'std-lohnausweis-wegleitung-2026-fr p. 8 (Cm 8)',
     };
     const check = finalCheck(
@@ -283,7 +300,12 @@ describe('final check: Dupont', () => {
         requirements: [
           {
             id: 'health:household',
-            label: { en: 'Health insurance attestation', fr: 'Attestation d’assurance-maladie' },
+            label: {
+              en: 'Health insurance attestation',
+              fr: 'Attestation d’assurance-maladie',
+              de: 'Health insurance attestation',
+              it: 'Health insurance attestation',
+            },
             person: 'household',
             optional: false,
             status: 'missing',
@@ -293,7 +315,12 @@ describe('final check: Dupont', () => {
           },
           {
             id: 'bank:p1',
-            label: { en: 'Bank statement', fr: 'Relevé bancaire' },
+            label: {
+              en: 'Bank statement',
+              fr: 'Relevé bancaire',
+              de: 'Bank statement',
+              it: 'Bank statement',
+            },
             person: 'p1',
             optional: true,
             status: 'missing',
@@ -302,7 +329,12 @@ describe('final check: Dupont', () => {
           },
           {
             id: 'gift:household',
-            label: { en: 'Donation receipt', fr: 'Reçu de don' },
+            label: {
+              en: 'Donation receipt',
+              fr: 'Reçu de don',
+              de: 'Donation receipt',
+              it: 'Donation receipt',
+            },
             person: 'household',
             optional: true,
             status: 'waived',
@@ -315,41 +347,71 @@ describe('final check: Dupont', () => {
           {
             id: 'f_childcare',
             status: 'estimate',
-            label: { en: 'Childcare costs', fr: 'Frais de garde' },
+            label: {
+              en: 'Childcare costs',
+              fr: 'Frais de garde',
+              de: 'Childcare costs',
+              it: 'Childcare costs',
+            },
             code: '59.10',
             person: 'household',
             amount: chf(15_000),
-            final: { en: 'The crèche’s attestation.', fr: 'L’attestation de la crèche.' },
+            final: {
+              en: 'The crèche’s attestation.',
+              fr: 'L’attestation de la crèche.',
+              de: 'The crèche’s attestation.',
+              it: 'The crèche’s attestation.',
+            },
           },
           {
             id: 'f_social_b',
             status: 'extracted',
-            label: { en: 'Social contributions', fr: 'Cotisations sociales' },
+            label: {
+              en: 'Social contributions',
+              fr: 'Cotisations sociales',
+              de: 'Social contributions',
+              it: 'Social contributions',
+            },
             code: '41.10',
             person: 'p2',
             amount: chf(1_990),
             document: 'certificat-marie.pdf',
             page: 1,
-            final: { en: 'Your OK.', fr: 'Votre accord.' },
+            final: { en: 'Your OK.', fr: 'Votre accord.', de: 'Your OK.', it: 'Your OK.' },
           },
           {
             id: 'f_3a',
             status: 'extracted',
-            label: { en: 'Pillar 3a paid', fr: '3e pilier A versé' },
+            label: {
+              en: 'Pillar 3a paid',
+              fr: '3e pilier A versé',
+              de: 'Pillar 3a paid',
+              it: 'Pillar 3a paid',
+            },
             code: '31.40',
             person: 'p1',
             amount: chf(7_258),
             document: '3a.pdf',
-            final: { en: 'Your OK.', fr: 'Votre accord.' },
+            final: { en: 'Your OK.', fr: 'Votre accord.', de: 'Your OK.', it: 'Your OK.' },
           },
           {
             id: 'f_premiums',
             status: 'estimate',
-            label: { en: 'Health premiums', fr: 'Primes d’assurance-maladie' },
+            label: {
+              en: 'Health premiums',
+              fr: 'Primes d’assurance-maladie',
+              de: 'Health premiums',
+              it: 'Health premiums',
+            },
             code: '52.21',
             person: 'household',
             amount: chf(16_000),
-            final: { en: 'Your insurer’s attestation.', fr: 'L’attestation de votre assureur.' },
+            final: {
+              en: 'Your insurer’s attestation.',
+              fr: 'L’attestation de votre assureur.',
+              de: 'Your insurer’s attestation.',
+              it: 'Your insurer’s attestation.',
+            },
             bestFigure: 'The insurer’s yearly letter is lost; 12 x 1’333.',
           },
         ],
@@ -404,7 +466,14 @@ describe('final check: Dupont', () => {
     const check = finalCheck(
       clear(dupont(2025), {
         result: null,
-        missing: [{ en: 'your commune on 31 December', fr: 'votre commune au 31 décembre' }],
+        missing: [
+          {
+            en: 'your commune on 31 December',
+            fr: 'votre commune au 31 décembre',
+            de: 'your commune on 31 December',
+            it: 'your commune on 31 December',
+          },
+        ],
       }),
     );
     expect(check.verdict).toBe('not_ready');

@@ -17,9 +17,9 @@ export function whyOpen(why: TouOpen, place: Text): Words {
     case 'not_published':
       return w(
         `Only the tax office can say whether yours counts: ask it (${place.en}).`,
-        `Seule l’administration fiscale peut dire si cela compte pour vous${NB}: demandez-lui (${place.fr ?? place.en}).`,
-        `Nur das Steueramt kann sagen, ob es bei dir zählt: Frag dort nach (${place.de ?? place.en}).`,
-        `Solo l’ufficio delle imposte può dire se conta nel tuo caso: chiedi lì (${place.it ?? place.en}).`,
+        `Seule l’administration fiscale peut dire si cela compte pour vous${NB}: demandez-lui (${place.fr}).`,
+        `Nur das Steueramt kann sagen, ob es bei dir zählt: Frag dort nach (${place.de}).`,
+        `Solo l’ufficio delle imposte può dire se conta nel tuo caso: chiedi lì (${place.it}).`,
       );
     case 'home_value':
       return w(
@@ -60,23 +60,23 @@ export function whyOpen(why: TouOpen, place: Text): Words {
 }
 
 /** What settles the tax withheld while how the pay came is open. */
-export function whatSettles(needs: readonly PayNeed[]): Words {
+export function whatSettles(needs: readonly PayNeed[], year: number): Words {
   const months = needs.includes('months');
   const extra = needs.includes('extra_pay');
   if (months && extra) {
     return w(
-      'Two short answers settle most of it: the months you work this year, and a 13th salary or a bonus.',
-      `Deux réponses courtes règlent l’essentiel${NB}: les mois travaillés cette année, et un 13e salaire ou un bonus.`,
-      'Zwei kurze Antworten klären das meiste: wie viele Monate du dieses Jahr arbeitest, und ob es einen 13. Monatslohn oder einen Bonus gibt.',
-      'Due brevi risposte chiariscono quasi tutto: i mesi di lavoro di quest’anno, e una tredicesima o un bonus.',
+      `Two short answers settle most of it: the months of work in ${year}, and a 13th salary or a bonus.`,
+      `Deux réponses courtes règlent l’essentiel${NB}: les mois travaillés en ${year}, et un 13e salaire ou un bonus.`,
+      `Zwei kurze Antworten klären das meiste: die Monate Arbeit im Jahr ${year}, und ob es einen 13. Monatslohn oder einen Bonus gab.`,
+      `Due brevi risposte chiariscono quasi tutto: i mesi di lavoro nel ${year}, e una tredicesima o un bonus.`,
     );
   }
   if (months) {
     return w(
-      'One short answer settles it: how many months you work this year.',
-      `Une réponse courte règle la question${NB}: le nombre de mois travaillés cette année.`,
-      'Eine kurze Antwort klärt es: wie viele Monate du dieses Jahr arbeitest.',
-      'Una breve risposta chiarisce tutto: quanti mesi lavori quest’anno.',
+      `One short answer settles it: the months of work in ${year}.`,
+      `Une réponse courte règle la question${NB}: le nombre de mois travaillés en ${year}.`,
+      `Eine kurze Antwort klärt es: die Monate Arbeit im Jahr ${year}.`,
+      `Una breve risposta chiarisce tutto: i mesi di lavoro nel ${year}.`,
     );
   }
   if (extra) {
@@ -121,8 +121,8 @@ export function openRange(open: NonNullable<TouView['open']>, short: string): st
   const side = (c: number) =>
     c >= 0 ? `about ${about(c)} back` : `about ${about(-c)} more to pay`;
   return high === undefined
-    ? `Too close to call: ${side(low)} with ${short} if the pay was the same every month${open.needs.includes('months') ? ' all year' : ''}, and better than that otherwise`
-    : `Too close to call: from ${side(low)} to ${side(high)} with ${short}`;
+    ? `Not settled yet: ${side(low)} with ${short} if the pay was the same every month${open.needs.includes('months') ? ' all year' : ''}, and better than that otherwise`
+    : `Not settled yet: from ${side(low)} to ${side(high)} with ${short}`;
 }
 
 /** The last day to ask for it, in the chat's words: a date, or the day they deregister. */
@@ -221,7 +221,7 @@ export function comparisonText(tou: TouView, st: SourceTax | undefined, short: s
       ? `It ${side === 'back' ? 'gives something back' : 'costs more'} either way, by the estimate: only how much is open.`
       : "No verdict: say it is open, never that it pays or doesn't.";
     lines.push(
-      `- ${openRange(tou.open, short)}.${planned} ${verdict} ${whatSettles(tou.open.needs).en}`,
+      `- ${openRange(tou.open, short)}.${planned} ${verdict} ${whatSettles(tou.open.needs, tou.taxYear).en}`,
     );
   } else if (tou.differenceCentimes !== undefined) {
     const d = tou.differenceCentimes;
@@ -235,7 +235,7 @@ export function comparisonText(tou: TouView, st: SourceTax | undefined, short: s
     const them = person === 'p1' ? 'they' : 'the spouse or partner';
     if (ask.includes('months') && pay?.months === undefined) {
       lines.push(
-        `- Ask (short, one at a time): how many months ${them} work this year (set_fact plan.months_worked, person ${person}, 1 to 12).`,
+        `- Ask (short, one at a time): how many months of work ${them} had in ${tou.taxYear} (set_fact plan.months_worked, person ${person}, 1 to 12).`,
       );
     }
     if (ask.includes('extra_pay') && pay?.extra === undefined) {

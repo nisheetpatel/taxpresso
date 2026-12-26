@@ -191,9 +191,9 @@ export function carriedOf(ws: Workspace, lang: Lang): CarriedAnswer[] {
         return [
           {
             id,
-            label: def.label[lang] ?? def.label.en,
+            label: def.label[lang],
             ...(both && (f.person === 'p1' || f.person === 'p2')
-              ? { who: engine.file.people[f.person][lang] ?? engine.file.people[f.person].en }
+              ? { who: engine.file.people[f.person][lang] }
               : {}),
             says,
           },

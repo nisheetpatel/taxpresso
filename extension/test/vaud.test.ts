@@ -300,14 +300,14 @@ describe('a Vaud return', () => {
     ]);
     expect(est.unverified?.length).toBeGreaterThan(0);
     expect(est.lastYear).toEqual([]);
-    // A German page reads Vaud's content in English (its form is French), with the French terms.
+    // A German page reads Vaud's content in German, with the French terms of its form.
     const de = await state('de');
     expect(de.canton).toMatchObject({ code: 'VD', name: 'Waadt' });
     const estDe = de.estimate;
     if (!estDe?.computed) throw new Error('not computed');
     expect(estDe.rows.map((r) => r.label)).toEqual([
-      'Cantonal and communal tax (impôt cantonal et communal)',
-      'Federal direct tax (impôt fédéral direct)',
+      'Kantons- und Gemeindesteuer (impôt cantonal et communal)',
+      'Direkte Bundessteuer (impôt fédéral direct)',
     ]);
   });
 

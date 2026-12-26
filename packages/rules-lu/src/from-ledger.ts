@@ -13,6 +13,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { LucerneCantonal } from './canton.js';
 import { communeOfAnswer, CONFESSIONS } from './keys.js';
@@ -20,12 +21,13 @@ import { isLuTaxYear } from './params.js';
 import type { Confession } from './types.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Cash, precious metals and vehicles described together, as other assets (the shared reading). */
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 416 (Übrige Vermögenswerte); the return also has 404 for cash and gold and 412 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 416 (Übrige Vermögenswerte)${NB}; la déclaration a aussi 404 pour les espèces et l’or et 412 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen auf Zeile 416 (Übrige Vermögenswerte) erfasst; die Steuererklärung hat auch 404 für Bargeld und Gold und 412 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono raccolti insieme alla riga 416 (Übrige Vermögenswerte); la dichiarazione ha anche 404 per contanti e oro e 412 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 export type LucerneLedgerInput = CantonLedgerInput<LucerneCantonal>;
@@ -38,8 +40,8 @@ export const LUCERNE_READING: CantonLedgerReading<LucerneCantonal> = {
   isTaxYear: isLuTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('160 and 161', '160 et 161'),
-    paid: t('254 and 255', '254 et 255'),
+    received: t('160 and 161', '160 et 161', '160 und 161', '160 e 161'),
+    paid: t('254 and 255', '254 et 255', '254 und 255', '254 e 255'),
   },
   // Daily allowances and unemployment benefits share 140/141 (lu-2025-guide-wegleitung p. 22).
   cantonal({ input, answer, amount }) {

@@ -25,10 +25,10 @@
 // spelled out fails closed (the caller says so in plain words).
 import { chf, federalScaleTax, Trace } from '../core/calc.js';
 import type { Cited } from '../core/cited.js';
-import type { IfdScale, Line, Text } from '../core/types.js';
+import type { IfdScale, Line } from '../core/types.js';
 import type { IfdParams } from '../ifd/params.js';
+import { text as t } from '../core/text.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = '\u00a0';
 
 /**
@@ -156,10 +156,14 @@ export function ifdTaxAtRate(
     t(
       'Worldwide income for the federal rate (revenu déterminant le taux)',
       'Revenu déterminant le taux, impôt fédéral',
+      'Weltweites Einkommen für den Bundessteuersatz (revenu déterminant le taux)',
+      'Reddito mondiale per l’aliquota federale (revenu déterminant le taux)',
     ),
     t(
       `${chf(rateIncome.amount)}, your whole income, with the fraction under CHF 100 dropped: ${chf(scaleIncome)}.`,
       `${chf(rateIncome.amount)}, l’ensemble de votre revenu, sans la fraction inférieure à CHF 100${NB}: ${chf(scaleIncome)}.`,
+      `${chf(rateIncome.amount)}, dein gesamtes Einkommen, ohne den Bruchteil unter CHF 100: ${chf(scaleIncome)}.`,
+      `${chf(rateIncome.amount)}, il tuo reddito complessivo, senza la frazione inferiore a CHF 100: ${chf(scaleIncome)}.`,
     ),
   );
   const stTrace = new Trace().from(scaleIncomeLine);
@@ -170,16 +174,33 @@ export function ifdTaxAtRate(
   const scaleTax = Math.floor(raw / rounding.taxStep) * rounding.taxStep;
   const scaleTaxLine = stTrace.line(
     scaleTax,
-    t('Federal tax on the whole income, by the scale', 'Impôt fédéral sur le revenu entier'),
+    t(
+      'Federal tax on the whole income, by the scale',
+      'Impôt fédéral sur le revenu entier',
+      'Bundessteuer auf dem gesamten Einkommen, nach Tarif',
+      'Imposta federale sul reddito complessivo, secondo la tariffa',
+    ),
     t(
       `The ${scale === 'single' ? 'single' : 'married'} scale at ${chf(scaleIncome)}: ${chf(raw)}, rounded down to 5 centimes: ${chf(scaleTax)}.`,
       `Le barème ${scale === 'single' ? 'de base' : 'des personnes mariées'} à ${chf(scaleIncome)}${NB}: ${chf(raw)}, ramené aux 5 centimes inférieurs${NB}: ${chf(scaleTax)}.`,
+      `Der ${scale === 'single' ? 'Tarif für Alleinstehende' : 'Tarif für Verheiratete'} bei ${chf(scaleIncome)}: ${chf(raw)}, auf 5 Rappen abgerundet: ${chf(scaleTax)}.`,
+      `La tariffa ${scale === 'single' ? 'per persone sole' : 'per coniugati'} a ${chf(scaleIncome)}: ${chf(raw)}, arrotondata ai 5 centesimi inferiori: ${chf(scaleTax)}.`,
     ),
   );
   const childReduction = new Trace().line(
     0,
-    t('Reduction per child', 'Réduction par enfant'),
-    t('No child: no reduction.', `Pas d’enfant${NB}: pas de réduction.`),
+    t(
+      'Reduction per child',
+      'Réduction par enfant',
+      'Ermässigung pro Kind',
+      'Riduzione per figlio',
+    ),
+    t(
+      'No child: no reduction.',
+      `Pas d’enfant${NB}: pas de réduction.`,
+      'Kein Kind: keine Ermässigung.',
+      'Nessun figlio: nessuna riduzione.',
+    ),
   );
   const atTrace = new Trace().from(scaleTaxLine, taxable).src(ABROAD_RULES.rate);
   atTrace.p(F.rounding);
@@ -190,10 +211,14 @@ export function ifdTaxAtRate(
     t(
       'Federal tax on the income taxed in Switzerland, at the rate of the whole income',
       'Impôt fédéral sur le revenu imposable en Suisse, au taux du revenu entier',
+      'Bundessteuer auf dem in der Schweiz besteuerten Einkommen, zum Satz des gesamten Einkommens',
+      'Imposta federale sul reddito tassato in Svizzera, all’aliquota del reddito complessivo',
     ),
     t(
       `${chf(here)} taxed in Switzerland x ${chf(scaleTax)} / ${chf(scaleIncome)}, rounded down to 5 centimes: ${chf(atRate)}.`,
       `${chf(here)} imposable en Suisse x ${chf(scaleTax)} / ${chf(scaleIncome)}, ramené aux 5 centimes inférieurs${NB}: ${chf(atRate)}.`,
+      `${chf(here)} in der Schweiz besteuert x ${chf(scaleTax)} / ${chf(scaleIncome)}, auf 5 Rappen abgerundet: ${chf(atRate)}.`,
+      `${chf(here)} tassati in Svizzera x ${chf(scaleTax)} / ${chf(scaleIncome)}, arrotondato ai 5 centesimi inferiori: ${chf(atRate)}.`,
     ),
   );
   const minTrace = new Trace().from(atRateLine);
@@ -201,15 +226,24 @@ export function ifdTaxAtRate(
   const tax = atRate < minimum ? 0 : atRate;
   const taxLine = minTrace.line(
     tax,
-    t('Federal direct tax (IFD)', 'Impôt fédéral direct (IFD)'),
+    t(
+      'Federal direct tax (IFD)',
+      'Impôt fédéral direct (IFD)',
+      'Direkte Bundessteuer (IFD)',
+      'Imposta federale diretta (IFD)',
+    ),
     atRate < minimum
       ? t(
           `${chf(atRate)} is under ${chf(minimum)}: not collected.`,
           `${chf(atRate)} est inférieur à ${chf(minimum)}${NB}: pas perçu.`,
+          `${chf(atRate)} liegt unter ${chf(minimum)}: wird nicht erhoben.`,
+          `${chf(atRate)} è inferiore a ${chf(minimum)}: non viene riscossa.`,
         )
       : t(
           `At the rate of your whole income: ${chf(tax)}.`,
           `Au taux de l’ensemble de votre revenu${NB}: ${chf(tax)}.`,
+          `Zum Satz deines gesamten Einkommens: ${chf(tax)}.`,
+          `All’aliquota del tuo reddito complessivo: ${chf(tax)}.`,
         ),
   );
   return {

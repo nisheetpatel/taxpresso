@@ -41,6 +41,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { FEDERAL_RUBRICS, PERSON_CODES, type FederalCode } from './rubrics.js';
 import type {
@@ -55,7 +56,6 @@ import type {
   Text,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
 const SHEET = 'lu-2025-form-ergaenzungsblatt-dbst p. 1';
@@ -104,6 +104,8 @@ export const FEDERAL_NOTE = {
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -281,6 +283,8 @@ export function federalTotals(items: readonly Item[]) {
     t(
       `The Nettoeinkommen of Ziffer 310 with the cantonal travel costs and insurance deduction added back: ${chf(s7)}.`,
       `Le revenu net de la Ziffer 310 avec les frais de déplacement et la déduction d’assurance cantonaux rajoutés${NB}: ${chf(s7)}.`,
+      `Das Nettoeinkommen der Ziffer 310 mit den wieder hinzugezählten kantonalen Fahrtkosten und dem kantonalen Versicherungsabzug: ${chf(s7)}.`,
+      `Il reddito netto (Nettoeinkommen) della Ziffer 310 con le spese di trasferta e la deduzione assicurativa cantonali riaggiunte: ${chf(s7)}.`,
     ),
   );
   const incomeAfterDeductions = line(
@@ -290,6 +294,8 @@ export function federalTotals(items: readonly Item[]) {
     t(
       `${chf(s7)} less the federal travel costs and insurance deduction (${chf(-sum(replaced))}): ${chf(s12)}.`,
       `${chf(s7)} moins les frais de déplacement et la déduction d’assurance fédéraux (${chf(-sum(replaced))})${NB}: ${chf(s12)}.`,
+      `${chf(s7)} minus die Fahrtkosten und den Versicherungsabzug des Bundes (${chf(-sum(replaced))}): ${chf(s12)}.`,
+      `${chf(s7)} meno le spese di trasferta e la deduzione assicurativa federali (${chf(-sum(replaced))}): ${chf(s12)}.`,
     ),
   );
   const netIncome = line(
@@ -299,6 +305,8 @@ export function federalTotals(items: readonly Item[]) {
     t(
       `${chf(s12)} less the medical costs, donations, parties, two-earner and childcare deductions (${chf(-sum(additional))}): ${chf(s19)}.`,
       `${chf(s12)} moins les frais médicaux, dons, partis, double activité et frais de garde (${chf(-sum(additional))})${NB}: ${chf(s19)}.`,
+      `${chf(s12)} minus die Abzüge für Krankheitskosten, Spenden, Parteien, Zweiverdiener und Kinderbetreuung (${chf(-sum(additional))}): ${chf(s19)}.`,
+      `${chf(s12)} meno le deduzioni per spese di malattia, donazioni, partiti, doppio reddito e custodia dei figli (${chf(-sum(additional))}): ${chf(s19)}.`,
     ),
   );
   const taxableIncome = line(
@@ -308,6 +316,8 @@ export function federalTotals(items: readonly Item[]) {
     t(
       `${chf(s19)} less the child and married couple deductions (${chf(-sum(social))}), in whole francs, never below zero: ${chf(taxable)}.`,
       `${chf(s19)} moins les déductions pour enfants et pour couple marié (${chf(-sum(social))}), en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+      `${chf(s19)} minus die Kinderabzüge und den Abzug für Ehepaare (${chf(-sum(social))}), in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+      `${chf(s19)} meno le deduzioni per figli e per coniugi (${chf(-sum(social))}), in franchi interi, mai sotto zero: ${chf(taxable)}.`,
     ),
   );
   return { subtotal, incomeAfterDeductions, netIncome, taxableIncome };
@@ -317,6 +327,8 @@ export function federalTotals(items: readonly Item[]) {
 const LINE_12 = t(
   'of the Nettoeinkommen of the Ergänzungsblatt (Ziffer 12)',
   'du revenu net de l’Ergänzungsblatt (Ziffer 12)',
+  'des Nettoeinkommens des Ergänzungsblatts (Ziffer 12)',
+  'del reddito netto (Nettoeinkommen) dell’Ergänzungsblatt (Ziffer 12)',
 );
 
 /**
@@ -352,6 +364,8 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
       t(
         `The Nettoeinkommen of the return (Ziffer 310): ${chf(net310.amount)}.`,
         `Le revenu net de la déclaration (Ziffer 310)${NB}: ${chf(net310.amount)}.`,
+        `Das Nettoeinkommen der Steuererklärung (Ziffer 310): ${chf(net310.amount)}.`,
+        `Il reddito netto (Nettoeinkommen) della dichiarazione (Ziffer 310): ${chf(net310.amount)}.`,
       ),
     ),
   );
@@ -368,6 +382,8 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
         t(
           `The cantonal deduction of Ziffer ${from}, added back: ${chf(v)}.`,
           `La déduction cantonale de la Ziffer ${from}, rajoutée${NB}: ${chf(v)}.`,
+          `Der kantonale Abzug der Ziffer ${from}, wieder hinzugezählt: ${chf(v)}.`,
+          `La deduzione cantonale della Ziffer ${from}, riaggiunta: ${chf(v)}.`,
         ),
       ),
     );
@@ -459,6 +475,8 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }
@@ -487,12 +505,16 @@ export function federalReturn(f: FederalInput): { ifd: LuIfdResult | null; notes
         ...t(
           'Total income, federal tax (Total der Einkünfte, 301)',
           'Total des revenus, impôt fédéral (Total der Einkünfte, 301)',
+          'Total der Einkünfte, Bundessteuer (301)',
+          'Totale dei redditi, imposta federale (Total der Einkünfte, 301)',
         ),
         de: 'Total der Einkünfte (301), direkte Bundessteuer',
       },
       t(
         `The same income as for the cantonal tax (Wegleitung 2025, p. 54): ${chf(icc.grossIncome.amount)}.`,
         `Les mêmes revenus que pour l’impôt cantonal (Wegleitung 2025, p. 54)${NB}: ${chf(icc.grossIncome.amount)}.`,
+        `Dieselben Einkünfte wie für die Kantonssteuer (Wegleitung 2025, S. 54): ${chf(icc.grossIncome.amount)}.`,
+        `Gli stessi redditi dell’imposta cantonale (Wegleitung 2025, p. 54): ${chf(icc.grossIncome.amount)}.`,
       ),
     );
   const scaleSources = f.childSources.length

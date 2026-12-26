@@ -4,13 +4,14 @@
 import './documents.css';
 import { documentsOf } from './cited';
 import { SourceList } from './Sources';
+import { formLang, type OfficialLang } from './form-lang';
 import type { Language } from './i18n';
 import { showOfficial, td } from './i18n-docs';
 import { chfColumn } from './money';
 import type { State } from './types';
 import type { AssessmentCard } from './types-docs';
 
-function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
+function One({ a, lang, form }: { a: AssessmentCard; lang: Language; form: OfficialLang }) {
   return (
     <section class="card dc-assessment" aria-labelledby={`as-${a.docId}`}>
       <div class="section-head">
@@ -63,7 +64,7 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
                   <th scope="row">
                     <span class="dc-gloss">{i.label}</span>
                     {showOfficial(i.label, i.official) ? (
-                      <span class="dc-official" lang="fr">
+                      <span class="dc-official" lang={form}>
                         {i.official}
                       </span>
                     ) : null}
@@ -105,7 +106,7 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
               <li key={t.key}>
                 {t.label}
                 {showOfficial(t.label, t.official) ? (
-                  <span class="dc-official" lang="fr">
+                  <span class="dc-official" lang={form}>
                     {' '}
                     ({t.official})
                   </span>
@@ -132,7 +133,7 @@ export function Assessment({ state, lang }: { state: State; lang: Language }) {
   return (
     <>
       {state.assessments.map((a) => (
-        <One key={a.docId} a={a} lang={lang} />
+        <One key={a.docId} a={a} lang={lang} form={formLang(state.canton?.code)} />
       ))}
     </>
   );

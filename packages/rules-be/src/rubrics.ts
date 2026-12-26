@@ -8,7 +8,7 @@
 //   ("Vom System automatisch berücksichtigte Abzüge": the Allgemeiner Abzug, the two-earner
 //   deduction...), listed as TaxMe's summary lists them (p. 9 of the specimen).
 // The 2026 form is not published yet (docs/sources/be/NOTES.md, Gaps).
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'be-2025-steuererklaerung-formulare-de';
 
@@ -18,7 +18,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, page: number, more = ''): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${FORM} p. ${page}${more}`,
 });
 const AUTO = 'be-na-deductions-abzuege-freigrenzen sheet 2022-2027 (rows 26 to 44)';
@@ -222,7 +222,7 @@ export const RUBRICS = {
 } as const satisfies Record<string, Rubric>;
 
 function label(de: string, en: string, fr: string): Text {
-  return { en: `${en} (${de})`, fr: `${fr} (${de})`, de };
+  return printed(de, 'de', en, fr);
 }
 
 export type RubricCode = keyof typeof RUBRICS;

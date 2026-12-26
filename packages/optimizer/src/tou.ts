@@ -211,6 +211,7 @@ export type TouFacts = Record<
 >;
 
 export interface TouResult {
+  taxYear: number;
   /** Someone in the household is taxed at source. */
   applies: boolean;
   /** What TOU is for this household; only when it applies. */
@@ -426,6 +427,7 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   const deadline = input.deadline?.date ?? touDeadline(input.taxYear);
   const compulsory = worst(reasons).status;
   const result: TouResult = {
+    taxYear: input.taxYear,
     applies: atSource.length > 0,
     compulsory,
     reasons,

@@ -144,8 +144,8 @@ export interface Journey {
     id: string;
     who?: 'p1' | 'p2' | 'both';
     vars: JourneyVars;
-    text?: { en: string; fr: string; de?: string; it?: string };
-    why?: { en: string; fr: string; de?: string; it?: string };
+    text?: { en: string; fr: string; de: string; it: string };
+    why?: { en: string; fr: string; de: string; it: string };
     source?: string;
     sources?: OfficialSource[];
     estimate?: true;
@@ -187,8 +187,6 @@ export interface AtSource {
   passed?: true;
   /** Centimes: the tax less the tax withheld; below 0, back to you. */
   balanceCentimes?: number;
-  /** The tax rests on a rough gross salary: the balance is likely better than shown. */
-  roughGross?: true;
   /** Church tax is in the tax withheld and not in the tax: whoever pays it has more to pay. */
   churchLeftOut?: true;
 }

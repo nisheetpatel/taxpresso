@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { assumedPremiums, householdFromFacts, type CantonReading } from '../src/index.js';
 
-const t = (en: string) => ({ en, fr: en });
+const t = (en: string) => ({ en, fr: en, de: en, it: en });
 
 /** A canton's reading with nothing of its own: one commune, the tax year 2026. */
 const reading = (unemploymentApart = false): CantonReading => ({

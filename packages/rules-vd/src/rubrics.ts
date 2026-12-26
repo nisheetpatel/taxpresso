@@ -5,7 +5,7 @@
 // household's. Code 410 and 610 have an income and a wealth column: the income line is in the
 // income items, the wealth line in the wealth items. The 2026 return is not published yet
 // (docs/sources/vd/NOTES.md, Gaps).
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'vd-2025-form-21010 p. 2';
 
@@ -15,7 +15,7 @@ export interface Rubric {
 }
 
 const r = (fr: string, en: string, page: 2 | 3, guide: number): Rubric => ({
-  label: { en: `${en} (${fr})`, fr },
+  label: printed(fr, 'fr', en, fr),
   source: `${FORM} (form page ${page}); vd-2025-guide p. ${guide}`,
 });
 
@@ -108,7 +108,7 @@ export const WEALTH_RUBRICS = {
  */
 const WORKSHEET = 'vd-2025-guide p. 65';
 const w = (fr: string, en: string, pages: string): Rubric => ({
-  label: { en: `${en} (${fr})`, fr },
+  label: printed(fr, 'fr', en, fr),
   source: `${WORKSHEET}; vd-2025-guide ${pages}`,
 });
 

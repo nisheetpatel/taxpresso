@@ -18,6 +18,7 @@
 // with their totals on the main form (PG2 15.00, PG3 58.00, PG4 15.00) and 97.00, the share not
 // taxed in Geneva; a mortgage on E1 (55.20); property in another canton, D3 and D4 (subsidised
 // housing, the detail of upkeep invoices) are not supported.
+import { label } from '@taxpresso/rules-ch';
 import type {
   FormColumn,
   FormMap,
@@ -57,6 +58,8 @@ const CODE = /^\d{2}\.\d{2}$/;
 /** French typography: a no-break space before a colon. */
 const frTypo = (s: string) => s.replace(/ ?: /g, '\u00a0: ');
 
+const g = (en: string, fr: string): Gloss => ({ ...label(en, fr), fr: frTypo(fr) });
+
 /** A rubric maker for one section of one page, with that section's defaults. */
 function on(page: FormPageId, pdfPage: number, section: string, defaults: Options) {
   return (key: string, label: string, en: string, fr: string, options: Options = {}) => {
@@ -68,7 +71,7 @@ function on(page: FormPageId, pdfPage: number, section: string, defaults: Option
       section,
       person: o.person ?? 'household',
       label,
-      gloss: { en, fr: frTypo(fr) },
+      gloss: g(en, fr),
       nature: o.nature ?? 'income',
       role: o.role ?? 'input',
       format: o.format ?? 'money',
@@ -96,8 +99,6 @@ const TITRES: readonly FormColumn[] = [
   'fees',
   'savings_interest',
 ];
-
-const g = (en: string, fr: string): Gloss => ({ en, fr: frTypo(fr) });
 
 // --- Main form: PG1 to PG4 -------------------------------------------------------------------
 

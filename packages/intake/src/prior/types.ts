@@ -80,6 +80,8 @@ export interface PriorWarning {
   code: string;
   en: string;
   fr: string;
+  de: string;
+  it: string;
   page?: number;
 }
 

@@ -87,10 +87,8 @@ export type RubricFormat = 'money' | 'money_cents' | 'count' | 'percent' | 'date
 export interface Gloss {
   en: string;
   fr: string;
-  /** German, for a canton whose form is in German (Zurich): optional, English otherwise. */
-  de?: string;
-  /** Italian, for a canton whose form is in Italian (Ticino): optional, English otherwise. */
-  it?: string;
+  de: string;
+  it: string;
 }
 
 /** A field written on each line of a repeating rubric (an employer's name, a creditor). */

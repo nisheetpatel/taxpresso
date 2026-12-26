@@ -46,3 +46,28 @@ export const LPP_ENTRY_SALARY: Cited<number> = {
   value: 2_268_000,
   source: 'ch-na-law-lpp p. 1 (art. 2 al. 1), p. 3 (art. 7 al. 1)',
 };
+
+/**
+ * Whether someone has a pension fund, while neither they nor a salary certificate say: most
+ * employees do, the self-employed without a salary usually don't, and at or under the entry salary
+ * it isn't compulsory. Only a whole year's salary compares with the entry salary: with benefits or a
+ * pension besides, or part of a year, it was earned in less (ch-na-law-lpp p. 2, art. 2 al. 2: the
+ * salary is then the one of a whole year).
+ */
+export function pensionFundAssumed(p: {
+  /** The answer to the income question; undefined while it isn't answered. */
+  sources?: readonly string[] | undefined;
+  /** The year's gross salary, in centimes. */
+  grossCentimes?: number | undefined;
+  /** They worked here for part of the year only. */
+  partYear: boolean;
+}): boolean {
+  const has = (source: string) => p.sources?.includes(source) === true;
+  if (has('self_employment') && !has('salary')) return false;
+  const wholeYear = !p.partYear && !has('replacement_income') && !has('pension');
+  const small =
+    p.grossCentimes !== undefined &&
+    p.grossCentimes > 0 &&
+    p.grossCentimes <= LPP_ENTRY_SALARY.value;
+  return !(wholeYear && small);
+}

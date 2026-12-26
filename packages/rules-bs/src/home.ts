@@ -63,6 +63,8 @@ function rentalValues(home: OwnHomeInput) {
     return tr.line(value, LABEL, {
       en: `${rate} % of the Steuerwert ${chf(base)}, ${chf(share)}${value < share ? `, at most ${chf(max)}` : ''}: ${chf(value)}.`,
       fr: `${rate}${NB}% de la valeur (Steuerwert) ${chf(base)}, ${chf(share)}${value < share ? `, au plus ${chf(max)}` : ''}${NB}: ${chf(value)}.`,
+      de: `${rate} % des Steuerwerts ${chf(base)}, ${chf(share)}${value < share ? `, höchstens ${chf(max)}` : ''}: ${chf(value)}.`,
+      it: `${rate} % del valore fiscale (Steuerwert) ${chf(base)}, ${chf(share)}${value < share ? `, al massimo ${chf(max)}` : ''}: ${chf(value)}.`,
     });
   };
   return { icc: line('icc'), ifd: line('ifd') };

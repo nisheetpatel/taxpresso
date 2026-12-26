@@ -146,6 +146,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Commune de domicile',
@@ -154,20 +155,25 @@ function frOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_fr', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `fr-na-law-lico art. 9 al. 2 and 3 (p. 3); ${GUIDE} p. 4`,
     }),
     'fr.church': choice({
       values: CONFESSIONS,
       perPerson: true,
-      label: { en: 'Church', fr: 'Confession', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Confession', it: 'Confessione', de: 'Konfession' },
       official: 'Confession',
       source: `${GUIDE} p. 46 (B. Impôt communal et ecclésiastique); ${table}`,
     }),
     'fr.parish': choice({
       values: parishOptions(year).map((o) => o.value),
       perPerson: false,
-      label: { en: 'Parish', fr: 'Paroisse', de: 'Pfarrei' },
+      label: { en: 'Parish', fr: 'Paroisse', it: 'Parrocchia', de: 'Pfarrei' },
       official: 'Paroisse',
       source: `${GUIDE} p. 46 (B. Impôt communal et ecclésiastique); ${table}`,
     }),
@@ -177,6 +183,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Age at the end of the year',
         fr: 'Âge à la fin de l’année',
+        it: 'Età alla fine dell’anno',
         de: 'Alter Ende Jahr',
       },
       official: 'Caisse-maladie et accidents (4.110), frais de garde (4.380)',
@@ -190,6 +197,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Betreuungskosten',
       },
       official: 'Frais de garde des enfants',
@@ -203,6 +211,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Health premium subsidy received',
         fr: 'Réduction de primes reçue',
+        it: 'Riduzione dei premi ricevuta',
         de: 'Erhaltene Prämienverbilligung',
       },
       official: 'Subventions versées par l’ECAS (réduction de primes)',
@@ -216,6 +225,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Life and other insurance premiums',
         fr: 'Primes d’assurances-vie et autres',
+        it: 'Premi di assicurazioni sulla vita e altre',
         de: 'Prämien für Lebens- und andere Versicherungen',
       },
       official: 'Autres primes et cotisations (3e pilier b)',
@@ -229,6 +239,7 @@ function frOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Interest on savings',
         fr: 'Intérêts de capitaux d’épargne',
+        it: 'Interessi su capitali di risparmio',
         de: 'Zinsen auf Sparkapitalien',
       },
       official: 'Déduction des intérêts de capitaux d’épargne',

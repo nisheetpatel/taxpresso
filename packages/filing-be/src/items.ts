@@ -33,6 +33,8 @@ export const BE_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'taxable, cantonal and communal tax (TaxMe’s summary)',
         fr: 'imposable, impôts cantonal et communal (récapitulatif TaxMe)',
+        de: 'steuerbar, Kantons- und Gemeindesteuer (TaxMe-Zusammenzug)',
+        it: 'imponibile, imposta cantonale e comunale (riepilogo TaxMe)',
       },
     },
     ifd: {
@@ -40,22 +42,43 @@ export const BE_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'taxable, federal tax (TaxMe’s summary)',
         fr: 'imposable, impôt fédéral direct (récapitulatif TaxMe)',
+        de: 'steuerbar, Bundessteuer (TaxMe-Zusammenzug)',
+        it: 'imponibile, imposta federale diretta (riepilogo TaxMe)',
       },
     },
     wealth: {
       label: 'Steuerwert am 31.12.',
-      gloss: { en: 'tax value on 31 December', fr: 'valeur fiscale au 31 décembre' },
+      gloss: {
+        en: 'tax value on 31 December',
+        fr: 'valeur fiscale au 31 décembre',
+        de: 'Steuerwert am 31. Dezember',
+        it: 'valore fiscale al 31 dicembre',
+      },
     },
     amount: {
       label: 'Betrag',
-      gloss: { en: 'amount, in whole francs', fr: 'montant, en francs entiers' },
+      gloss: {
+        en: 'amount, in whole francs',
+        fr: 'montant, en francs entiers',
+        de: 'Betrag, in ganzen Franken',
+        it: 'importo, in franchi interi',
+      },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Mann', gloss: { en: 'person 1', fr: 'personne 1' } },
-    B: { label: 'Frau', gloss: { en: 'person 2', fr: 'personne 2' } },
-    children: { label: 'Kinder', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Mann',
+      gloss: { en: 'person 1', fr: 'personne 1', de: 'Person 1', it: 'persona 1' },
+    },
+    B: {
+      label: 'Frau',
+      gloss: { en: 'person 2', fr: 'personne 2', de: 'Person 2', it: 'persona 2' },
+    },
+    children: {
+      label: 'Kinder',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

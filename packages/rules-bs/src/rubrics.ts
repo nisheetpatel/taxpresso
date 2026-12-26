@@ -5,7 +5,7 @@
 // prints the same lines on the same pages). Most income and deduction lines have a code for each
 // person (100 for person 1, 105 for person 2); the others are the household's. The 2026 forms are
 // not published yet (docs/sources/bs/NOTES.md, Gaps).
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const FORM = 'bs-2025-form-hauptformular';
 
@@ -15,7 +15,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, page: 2 | 3 | 4, guide: number): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${FORM} p. ${page} (form page ${page}); bs-2025-guide-wegleitung p. ${guide}`,
 });
 

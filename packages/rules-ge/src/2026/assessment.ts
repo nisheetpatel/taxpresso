@@ -170,18 +170,26 @@ export function assessmentText(days: number): Record<string, Text> {
     noDate: {
       en: 'Taxpresso doesn’t know the date of your assessment yet, so it shows no deadline. Read the deadline to object printed on your assessment.',
       fr: 'Taxpresso ne connaît pas encore la date de votre taxation et n’affiche donc aucun délai. Lisez le délai de réclamation imprimé sur votre avis de taxation.',
+      de: 'Taxpresso kennt das Datum deiner Veranlagung noch nicht und zeigt deshalb keine Frist. Lies die Einsprachefrist, die auf deiner Veranlagung steht.',
+      it: 'Taxpresso non conosce ancora la data della tua decisione di tassazione, quindi non mostra alcun termine. Leggi il termine di reclamo stampato sulla tua decisione di tassazione.',
     },
     counting: {
       en: `Counted from the date of your assessment: ${days} days, starting the next day; a last day on a Saturday or Sunday moves to the Monday. A public holiday, or getting the letter after that date, can only move the real deadline later, never earlier. The deadline printed on your assessment always wins.`,
       fr: `Compté depuis la date de votre taxation${nb}: ${days} jours, à partir du lendemain${nb}; un dernier jour tombant un samedi ou un dimanche passe au lundi. Un jour férié, ou un courrier reçu après cette date, ne peut que repousser le vrai délai, jamais l’avancer. Le délai imprimé sur votre avis de taxation fait foi.`,
+      de: `Gerechnet ab dem Datum deiner Veranlagung: ${days} Tage, ab dem folgenden Tag; ein letzter Tag an einem Samstag oder Sonntag verschiebt sich auf den Montag. Ein Feiertag oder der Erhalt des Schreibens nach diesem Datum kann die tatsächliche Frist nur nach hinten verschieben, nie nach vorne. Die auf deiner Veranlagung gedruckte Frist geht immer vor.`,
+      it: `Calcolato dalla data della tua decisione di tassazione: ${days} giorni, a partire dal giorno successivo; se l’ultimo giorno cade di sabato o domenica, passa al lunedì. Un giorno festivo, o la ricezione della lettera dopo quella data, può solo posticipare il termine effettivo, mai anticiparlo. Il termine stampato sulla tua decisione di tassazione prevale sempre.`,
     },
     notAMistake: {
       en: 'A difference is not always a mistake: the tax office applies the limits the law sets for some deductions. Read the explanation on your assessment first.',
       fr: `Une différence n’est pas forcément une erreur${nb}: l’administration applique les plafonds que la loi fixe pour certaines déductions. Lisez d’abord les explications de votre avis de taxation.`,
+      de: 'Eine Abweichung ist nicht immer ein Fehler: das Steueramt wendet die Höchstbeträge an, die das Gesetz für manche Abzüge festlegt. Lies zuerst die Erläuterung auf deiner Veranlagung.',
+      it: 'Una differenza non è sempre un errore: l’ufficio di tassazione applica i limiti che la legge fissa per alcune deduzioni. Leggi prima la spiegazione sulla tua decisione di tassazione.',
     },
     never: {
       en: 'If you disagree, you send the objection (réclamation) yourself, in writing, before the deadline. Taxpresso never sends it for you.',
       fr: 'Si vous n’êtes pas d’accord, vous envoyez vous-même la réclamation, par écrit, avant la fin du délai. Taxpresso ne l’envoie jamais à votre place.',
+      de: 'Wenn du nicht einverstanden bist, schickst du die Einsprache (réclamation) selbst, schriftlich, vor Ablauf der Frist. Taxpresso schickt sie nie für dich.',
+      it: 'Se non sei d’accordo, invii tu il reclamo (réclamation), per iscritto, prima della scadenza. Taxpresso non lo invia mai al posto tuo.',
     },
   };
 }

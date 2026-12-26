@@ -14,7 +14,7 @@ const messages = {
     paid: 'Paid into pillar 3a in {year}: {amount}.',
     paidOf: 'Paid into pillar 3a in {year}, {who}: {amount}.',
     missed:
-      'Paid less than you could into pillar 3a in {year}? It isn’t lost: you can make it up until {until}. First pay in the full amount of the year you’re in (OPP 3, art. 7a).',
+      'Paid less than you could into pillar 3a in {year}? It isn’t lost: you can make it up until {until}. First pay in the full amount of the year you’re in (OPP\u00a03, art.\u00a07a).',
   },
   fr: {
     label: 'Année fiscale',
@@ -24,7 +24,7 @@ const messages = {
       'L’année {year} est terminée. Ce que vous versez maintenant au 3e pilier A ou à la caisse de pension compte pour {plans}.',
     paid: `Versé au 3e pilier A en {year}${NB}: {amount}.`,
     paidOf: `Versé au 3e pilier A en {year}, {who}${NB}: {amount}.`,
-    missed: `Vous avez versé moins que possible au 3e pilier A en {year}${NB}? Ce n’est pas perdu${NB}: vous pouvez le rattraper jusqu’en {until}. Versez d’abord le maximum de l’année en cours (OPP 3, art. 7a).`,
+    missed: `Vous avez versé moins que possible au 3e pilier A en {year}${NB}? Ce n’est pas perdu${NB}: vous pouvez le rattraper jusqu’en {until}. Versez d’abord le maximum de l’année en cours (OPP\u00a03, art.\u00a07a).`,
   },
   de: {
     label: 'Steuerjahr',
@@ -35,7 +35,7 @@ const messages = {
     paid: '{year} in die Säule 3a eingezahlt: {amount}.',
     paidOf: '{year} in die Säule 3a eingezahlt, {who}: {amount}.',
     missed:
-      'Im Jahr {year} weniger in die Säule 3a eingezahlt als möglich? Das ist nicht verloren: Du kannst es bis {until} nachholen. Zahle zuerst das Maximum des laufenden Jahres ein (BVV 3, Art. 7a).',
+      'Im Jahr {year} weniger in die Säule 3a eingezahlt als möglich? Das ist nicht verloren: Du kannst es bis {until} nachholen. Zahle zuerst das Maximum des laufenden Jahres ein (BVV\u00a03, Art.\u00a07a).',
   },
   it: {
     label: 'Anno fiscale',
@@ -46,7 +46,7 @@ const messages = {
     paid: 'Versato nel pilastro 3a nel {year}: {amount}.',
     paidOf: 'Versato nel pilastro 3a nel {year}, {who}: {amount}.',
     missed:
-      'Nel {year} hai versato nel pilastro 3a meno del possibile? Non è perso: puoi recuperarlo fino al {until}. Versa prima il massimo dell’anno in corso (OPP 3, art. 7a).',
+      'Nel {year} hai versato nel pilastro 3a meno del possibile? Non è perso: puoi recuperarlo fino al {until}. Versa prima il massimo dell’anno in corso (OPP\u00a03, art.\u00a07a).',
   },
 } as const;
 

@@ -15,6 +15,8 @@ export interface BrokerWarning {
   code: string;
   en: string;
   fr: string;
+  de: string;
+  it: string;
   /** Line in the file, when it helps to find the row. */
   line?: number;
 }

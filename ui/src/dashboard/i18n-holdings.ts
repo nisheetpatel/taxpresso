@@ -10,7 +10,7 @@ export const messages = {
     official: 'état des titres',
     lines: '{n} lines',
     linesOne: '1 line',
-    lead: 'Everything you held on 31 December, in the order of the official form, with what the Swiss withholding tax gives you back.',
+    lead: 'Everything you held on 31 December, with what the Swiss withholding tax gives you back.',
     back: 'You get back',
     backLead:
       'Swiss withholding tax (impôt anticipé): 35{nb}% of {subject} of income subject to it.',
@@ -67,7 +67,7 @@ export const messages = {
     official: 'état des titres',
     lines: '{n} lignes',
     linesOne: '1 ligne',
-    lead: 'Tout ce que vous déteniez au 31 décembre, dans l’ordre du formulaire officiel, avec ce que l’impôt anticipé vous rend.',
+    lead: 'Tout ce que vous déteniez au 31 décembre, avec ce que l’impôt anticipé vous rend.',
     back: 'Vous récupérez',
     backLead: `Impôt anticipé${NB}: 35{nb}% de {subject} de rendements qui y sont soumis.`,
     backSoFar: `Pour l’instant${NB}: un montant manque plus bas.`,
@@ -121,7 +121,7 @@ export const messages = {
     official: 'état des titres',
     lines: '{n} Zeilen',
     linesOne: '1 Zeile',
-    lead: 'Alles, was du am 31. Dezember besessen hast, in der Reihenfolge des offiziellen Formulars, mit dem, was dir die Verrechnungssteuer zurückgibt.',
+    lead: 'Alles, was du am 31. Dezember besessen hast, mit dem, was dir die Verrechnungssteuer zurückgibt.',
     back: 'Du erhältst zurück',
     backLead:
       'Verrechnungssteuer (impôt anticipé): 35{nb}% von {subject} Erträgen, die ihr unterliegen.',
@@ -179,7 +179,7 @@ export const messages = {
     official: 'état des titres',
     lines: '{n} righe',
     linesOne: '1 riga',
-    lead: 'Tutto quello che possedevi al 31 dicembre, nell’ordine del modulo ufficiale, con quello che ti restituisce l’imposta preventiva svizzera.',
+    lead: 'Tutto quello che possedevi al 31 dicembre, con quello che ti restituisce l’imposta preventiva svizzera.',
     back: 'Recuperi',
     backLead:
       'Imposta preventiva svizzera (impôt anticipé): il 35{nb}% di {subject} di redditi soggetti a questa imposta.',

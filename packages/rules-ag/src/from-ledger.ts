@@ -13,6 +13,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { AargauCantonal } from './canton.js';
 import type { Confession } from './communes.js';
@@ -21,12 +22,13 @@ import { isAgTaxYear } from './params.js';
 import type { ChildBand } from './types.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Cash, precious metals and vehicles described together, as other assets (the shared reading). */
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 20.6 (Übrige Vermögenswerte); the return also has 20.2 for cash and gold and 20.5 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 20.6 (Übrige Vermögenswerte)${NB}; la déclaration a aussi 20.2 pour les espèces et l’or et 20.5 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen auf Ziffer 20.6 (Übrige Vermögenswerte) genommen; die Steuererklärung hat auch 20.2 für Bargeld und Gold und 20.5 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono presi insieme alla riga 20.6 (Übrige Vermögenswerte); la dichiarazione ha anche la 20.2 per contanti e oro e la 20.5 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 export type AargauLedgerInput = CantonLedgerInput<AargauCantonal>;
@@ -49,8 +51,8 @@ export const AARGAU_READING: CantonLedgerReading<AargauCantonal> = {
   isTaxYear: isAgTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('5.1 and 5.2', '5.1 et 5.2'),
-    paid: t('12.1 and 12.2', '12.1 et 12.2'),
+    received: t('5.1 and 5.2', '5.1 et 5.2', '5.1 und 5.2', '5.1 e 5.2'),
+    paid: t('12.1 and 12.2', '12.1 et 12.2', '12.1 und 12.2', '12.1 e 12.2'),
   },
   // Unemployment benefits (3, Leistungen der Arbeitslosenversicherung) have their own line; the
   // other daily allowances theirs.

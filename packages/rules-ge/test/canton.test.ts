@@ -119,7 +119,7 @@ const HOUSEHOLDS: EngineInput[] = [
         taxes: ['icc', 'ifd'],
         estimate: false,
         complete: true,
-        label: { en: 'Securities', fr: 'Titres' },
+        label: { en: 'Securities', fr: 'Titres', de: 'Securities', it: 'Securities' },
         source: 'ge-2025-guide-declaration-pp p. 41',
       },
     ],

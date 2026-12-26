@@ -16,31 +16,37 @@ const LABEL = {
   icc: {
     en: 'Cantonal, communal and church tax (Kantons-, Gemeinde- und Kirchensteuern)',
     fr: 'Impôts cantonal, communal et paroissial (Kantons-, Gemeinde- und Kirchensteuern)',
+    it: 'Imposte cantonale, comunale e di culto (Kantons-, Gemeinde- und Kirchensteuern)',
     de: 'Kantons-, Gemeinde- und Kirchensteuern',
   },
   ifd: {
     en: 'Federal direct tax (direkte Bundessteuer)',
     fr: 'Impôt fédéral direct (direkte Bundessteuer)',
+    it: 'Imposta federale diretta (direkte Bundessteuer)',
     de: 'Direkte Bundessteuer',
   },
   cantonal: {
     en: 'Cantonal tax (Kantonssteuer)',
     fr: 'Impôt cantonal (Kantonssteuer)',
+    it: 'Imposta cantonale (Kantonssteuer)',
     de: 'Kantonssteuer',
   },
   communal: {
     en: 'Communal tax (Gemeindesteuer)',
     fr: 'Impôt communal (Gemeindesteuer)',
+    it: 'Imposta comunale (Gemeindesteuer)',
     de: 'Gemeindesteuer',
   },
   church: {
     en: 'Church tax (Kirchensteuer)',
     fr: 'Impôt paroissial (Kirchensteuer)',
+    it: 'Imposta di culto (Kirchensteuer)',
     de: 'Kirchensteuer',
   },
   wealthCap: {
     en: 'Cut by the maximum burden (Höchstbelastung)',
     fr: 'Réduction pour charge maximale (Höchstbelastung)',
+    it: 'Riduzione per l’onere massimo (Höchstbelastung)',
     de: 'Kürzung durch die Höchstbelastung',
   },
 } satisfies Record<string, Text>;
@@ -113,7 +119,7 @@ export const view: ResultView<BeTaxResult> = {
     from: ", from TaxMe's federal summary of the Bern return",
   },
   mainItems: 'Main items, cantonal column',
-  term: (i) => i.label.de ?? i.label.en,
+  term: (i) => i.label.de,
   structured: (icc) => ({
     total: icc.taxes.total.amount,
     simpleTax: icc.taxes.simple.amount,

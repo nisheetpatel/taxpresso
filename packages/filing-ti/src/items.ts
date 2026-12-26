@@ -45,6 +45,8 @@ export const TI_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'income, one column for the cantonal, communal and federal tax',
         fr: 'revenus, une seule colonne pour l’impôt cantonal, communal et fédéral',
+        de: 'Einkommen, eine Spalte für Kantons-, Gemeinde- und Bundessteuer',
+        it: 'redditi, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
     amount: {
@@ -52,18 +54,39 @@ export const TI_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'deductions, one column for the cantonal, communal and federal tax',
         fr: 'déductions, une seule colonne pour l’impôt cantonal, communal et fédéral',
+        de: 'Abzüge, eine Spalte für Kantons-, Gemeinde- und Bundessteuer',
+        it: 'deduzioni, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
     wealth: {
       label: 'Valore fiscale al 31 dicembre',
-      gloss: { en: 'tax value on 31 December', fr: 'valeur fiscale au 31 décembre' },
+      gloss: {
+        en: 'tax value on 31 December',
+        fr: 'valeur fiscale au 31 décembre',
+        de: 'Steuerwert am 31. Dezember',
+        it: 'valore fiscale al 31 dicembre',
+      },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Contribuente', gloss: { en: 'taxpayer', fr: 'contribuable' } },
-    B: { label: 'Coniuge/partner registrato', gloss: { en: 'spouse', fr: 'conjoint' } },
-    children: { label: 'Figli', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Contribuente',
+      gloss: {
+        en: 'taxpayer',
+        fr: 'contribuable',
+        de: 'steuerpflichtige Person',
+        it: 'contribuente',
+      },
+    },
+    B: {
+      label: 'Coniuge/partner registrato',
+      gloss: { en: 'spouse', fr: 'conjoint', de: 'Ehegatte', it: 'coniuge' },
+    },
+    children: {
+      label: 'Figli',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

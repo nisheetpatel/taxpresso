@@ -261,11 +261,10 @@ describe('a pillar 3a paid out at retirement (Favre)', () => {
     ]);
     const de = await estimate('de');
     expect(capitalRows(de).map((r) => r.amount)).toEqual([274_900, 33_885]);
-    // Geneva's content reads in English on German and Italian pages (extension/src/lang.ts).
     const it = await estimate('it');
     expect(capitalRows(it).map((r) => [r.label, r.amount])).toEqual([
-      ['Pension capital, cantonal and communal tax (not in the total)', 274_900],
-      ['Pension capital, federal direct tax (not in the total)', 33_885],
+      ['Prestazioni in capitale, imposta cantonale e comunale (non compresa nel totale)', 274_900],
+      ['Prestazioni in capitale, imposta federale diretta (non compresa nel totale)', 33_885],
     ]);
   });
 

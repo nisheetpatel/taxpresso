@@ -149,7 +149,7 @@ for (const c of ENTRIES) {
     });
 
     it('refuses a year of arrival or departure, a new building and what the answers put outside', () => {
-      const reason = { en: 'Outside.', fr: 'Dehors.' };
+      const reason = { en: 'Outside.', fr: 'Dehors.', de: 'Outside.', it: 'Outside.' };
       for (const [input, why] of [
         [
           { ...withHome(single), period: { kind: 'arrival', date: '2026-07-01' } },

@@ -13,26 +13,38 @@ const LABEL = {
   icc: {
     en: 'Cantonal and communal tax (impôt cantonal et communal)',
     fr: 'Impôt cantonal et communal',
+    de: 'Kantons- und Gemeindesteuer (impôt cantonal et communal)',
+    it: 'Imposta cantonale e comunale (impôt cantonal et communal)',
   },
   ifd: {
     en: 'Federal direct tax (impôt fédéral direct)',
     fr: 'Impôt fédéral direct',
+    de: 'Direkte Bundessteuer (impôt fédéral direct)',
+    it: 'Imposta federale diretta (impôt fédéral direct)',
   },
   cantonalIncome: {
     en: 'Cantonal tax on income (impôt cantonal sur le revenu)',
     fr: 'Impôt cantonal sur le revenu',
+    de: 'Kantonale Einkommenssteuer (impôt cantonal sur le revenu)',
+    it: 'Imposta cantonale sul reddito (impôt cantonal sur le revenu)',
   },
   communalIncome: {
     en: 'Communal tax on income (impôt communal sur le revenu)',
     fr: 'Impôt communal sur le revenu',
+    de: 'Kommunale Einkommenssteuer (impôt communal sur le revenu)',
+    it: 'Imposta comunale sul reddito (impôt communal sur le revenu)',
   },
   cantonalWealth: {
     en: 'Cantonal tax on wealth (impôt cantonal sur la fortune)',
     fr: 'Impôt cantonal sur la fortune',
+    de: 'Kantonale Vermögenssteuer (impôt cantonal sur la fortune)',
+    it: 'Imposta cantonale sulla sostanza (impôt cantonal sur la fortune)',
   },
   communalWealth: {
     en: 'Communal tax on wealth (impôt communal sur la fortune)',
     fr: 'Impôt communal sur la fortune',
+    de: 'Kommunale Vermögenssteuer (impôt communal sur la fortune)',
+    it: 'Imposta comunale sulla sostanza (impôt communal sur la fortune)',
   },
 } satisfies Record<string, Text>;
 

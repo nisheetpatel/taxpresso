@@ -47,6 +47,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { federalRubric, INCOME } from './rubrics.js';
 import { flatShare } from './rules.js';
@@ -62,7 +63,6 @@ import type {
   VdIfdResult,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const WORKSHEET = 'vd-2025-guide p. 65';
 const CIRCULAR30 = 'ch-na-circulaire-30-epoux-famille';
@@ -200,14 +200,20 @@ export const FEDERAL_NOTE = {
   sideJob2025: t(
     'Federal tax not computed: no 2025 document Taxpresso has gives the federal flat deduction of a side job (frais pour activité salariée accessoire, code 165).',
     `Impôt fédéral non calculé${NB}: aucun document 2025 dont dispose Taxpresso ne donne la déduction forfaitaire fédérale d’une activité salariée accessoire (code 165).`,
+    'Bundessteuer nicht berechnet: Kein Dokument 2025, das Taxpresso hat, gibt den Pauschalabzug des Bundes für einen Nebenerwerb an (frais pour activité salariée accessoire, code 165).',
+    'Imposta federale non calcolata: nessun documento 2025 di cui Taxpresso dispone indica la deduzione forfettaria federale per un’attività accessoria (frais pour activité salariée accessoire, code 165).',
   ),
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
   rounding: t(
     'Federal tax: the guide’s worksheet (p. 65) adds back the franchise of the medical costs, the revenu intermédiaire II x 5/95, and caps the donations at 20 % of the revenu intermédiaire I without saying how they are rounded. Taxpresso rounds both to the franc.',
     `Impôt fédéral${NB}: la feuille de calcul du guide (p. 65) ajoute la franchise des frais médicaux, le revenu intermédiaire II x 5/95, et plafonne les dons à 20${NB}% du revenu intermédiaire I sans dire comment ils sont arrondis. Taxpresso les arrondit au franc.`,
+    'Bundessteuer: Das Berechnungsblatt der Wegleitung (p. 65) rechnet den Selbstbehalt der Krankheitskosten wieder auf, das revenu intermédiaire II x 5/95, und begrenzt die Spenden auf 20 % des revenu intermédiaire I, ohne zu sagen, wie diese gerundet werden. Taxpresso rundet beide auf den Franken.',
+    'Imposta federale: il foglio di calcolo della guida (p. 65) riaggiunge la franchigia delle spese mediche, il revenu intermédiaire II x 5/95, e limita le donazioni al 20 % del revenu intermédiaire I senza dire come si arrotondano. Taxpresso arrotonda entrambi al franco.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -326,6 +332,8 @@ function federalPerson(
             t(
               `20 % of the side job’s salary after social and pension fund contributions (${chf(net)}), at least ${chf(sp.min)}, at most ${chf(sp.max)}, never more than that salary: ${chf(ded)}.`,
               `20${NB}% du salaire de l’activité accessoire après cotisations AVS et 2e pilier (${chf(net)}), au moins ${chf(sp.min)}, au plus ${chf(sp.max)}, jamais plus que ce salaire${NB}: ${chf(ded)}.`,
+              `20 % des Lohns aus dem Nebenerwerb nach Sozial- und Pensionskassenbeiträgen (${chf(net)}), mindestens ${chf(sp.min)}, höchstens ${chf(sp.max)}, nie mehr als dieser Lohn: ${chf(ded)}.`,
+              `20 % del salario dell’attività accessoria dopo i contributi sociali e di cassa pensione (${chf(net)}), almeno ${chf(sp.min)}, al massimo ${chf(sp.max)}, mai più di quel salario: ${chf(ded)}.`,
             ),
           ),
         });
@@ -381,10 +389,17 @@ export function federalTotals(items: readonly Item[]) {
     .from(...income)
     .line(
       gross,
-      t('Total income, federal tax', 'Total des revenus, impôt fédéral direct'),
+      t(
+        'Total income, federal tax',
+        'Total des revenus, impôt fédéral direct',
+        'Total der Einkünfte, Bundessteuer',
+        'Totale dei redditi, imposta federale',
+      ),
       t(
         `The ${income.length} income lines of the return added up, the same as for the cantonal tax: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu de la déclaration additionnées, comme pour l’impôt cantonal${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen der Steuererklärung zusammengezählt, gleich wie bei der Kantonssteuer: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito della dichiarazione sommate, come per l’imposta cantonale: ${chf(gross)}.`,
       ),
     );
   const intermediateIncome1 = new Trace()
@@ -395,10 +410,14 @@ export function federalTotals(items: readonly Item[]) {
       t(
         'Intermediate income I, federal tax (revenu intermédiaire I)',
         'Revenu intermédiaire I, impôt fédéral direct',
+        'Zwischeneinkommen I, Bundessteuer (revenu intermédiaire I)',
+        'Reddito intermedio I, imposta federale (revenu intermédiaire I)',
       ),
       t(
         `Total income less the ${before.length} federal deductions down to the medical costs (710), in full: ${chf(i1)}.`,
         `Total des revenus moins les ${before.length} déductions fédérales jusqu’aux frais médicaux (710), entiers${NB}: ${chf(i1)}.`,
+        `Total der Einkünfte abzüglich der ${before.length} Bundesabzüge bis zu den Krankheitskosten (710), voll: ${chf(i1)}.`,
+        `Totale dei redditi meno le ${before.length} deduzioni federali fino alle spese mediche (710), per intero: ${chf(i1)}.`,
       ),
     );
   const intermediateIncome2 = new Trace()
@@ -409,10 +428,14 @@ export function federalTotals(items: readonly Item[]) {
       t(
         'Intermediate income II, federal tax (revenu intermédiaire II, 730)',
         'Revenu intermédiaire II, impôt fédéral direct (730)',
+        'Zwischeneinkommen II, Bundessteuer (revenu intermédiaire II, 730)',
+        'Reddito intermedio II, imposta federale (revenu intermédiaire II, 730)',
       ),
       t(
         `Intermediate income I less the donations (${chf(-sum(gifts))}): ${chf(i2)}.`,
         `Revenu intermédiaire I moins les dons (${chf(-sum(gifts))})${NB}: ${chf(i2)}.`,
+        `Zwischeneinkommen I abzüglich Spenden (${chf(-sum(gifts))}): ${chf(i2)}.`,
+        `Reddito intermedio I meno le donazioni (${chf(-sum(gifts))}): ${chf(i2)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -423,10 +446,14 @@ export function federalTotals(items: readonly Item[]) {
       t(
         'Net income before the social deductions, federal tax',
         'Revenu avant les déductions sociales, impôt fédéral direct',
+        'Nettoeinkommen vor den Sozialabzügen, Bundessteuer',
+        'Reddito netto prima delle deduzioni sociali, imposta federale',
       ),
       t(
         `Intermediate income II plus the franchise of the medical costs (${chf(sum(franchise))}): ${chf(net)}.`,
         `Revenu intermédiaire II plus la franchise des frais médicaux (${chf(sum(franchise))})${NB}: ${chf(net)}.`,
+        `Zwischeneinkommen II plus Selbstbehalt der Krankheitskosten (${chf(sum(franchise))}): ${chf(net)}.`,
+        `Reddito intermedio II più la franchigia delle spese mediche (${chf(sum(franchise))}): ${chf(net)}.`,
       ),
     );
   const socialDeductions = new Trace()
@@ -434,10 +461,17 @@ export function federalTotals(items: readonly Item[]) {
     .from(...social)
     .line(
       soc,
-      t('Social deductions, federal tax', 'Déductions sociales, impôt fédéral direct'),
+      t(
+        'Social deductions, federal tax',
+        'Déductions sociales, impôt fédéral direct',
+        'Sozialabzüge, Bundessteuer',
+        'Deduzioni sociali, imposta federale',
+      ),
       t(
         `The ${social.length} social deductions added up${social.length ? '' : ' (none)'}: ${chf(-soc)}.`,
         `Les ${social.length} déductions sociales additionnées${social.length ? '' : ' (aucune)'}${NB}: ${chf(-soc)}.`,
+        `Die ${social.length} Sozialabzüge zusammengezählt${social.length ? '' : ' (keine)'}: ${chf(-soc)}.`,
+        `Le ${social.length} deduzioni sociali sommate${social.length ? '' : ' (nessuna)'}: ${chf(-soc)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -445,10 +479,17 @@ export function federalTotals(items: readonly Item[]) {
     .from(netIncome, socialDeductions)
     .line(
       taxable,
-      t('Taxable income, federal tax (revenu imposable)', 'Revenu imposable, impôt fédéral direct'),
+      t(
+        'Taxable income, federal tax (revenu imposable)',
+        'Revenu imposable, impôt fédéral direct',
+        'Steuerbares Einkommen, Bundessteuer (revenu imposable)',
+        'Reddito imponibile, imposta federale (revenu imposable)',
+      ),
       t(
         `Less the social deductions, in whole francs, never below zero: ${chf(taxable)}.`,
         `Moins les déductions sociales, en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `Abzüglich der Sozialabzüge, in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `Meno le deduzioni sociali, in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return {
@@ -492,6 +533,8 @@ function medicalFranchise(
       t(
         'Medical costs (federal tax): below the franchise, nothing to deduct.',
         `Frais médicaux (impôt fédéral)${NB}: sous la franchise, rien à déduire.`,
+        'Krankheitskosten (Bundessteuer): unter dem Selbstbehalt, nichts abzuziehen.',
+        'Spese mediche (imposta federale): sotto la franchigia, niente da dedurre.',
       ),
     );
   }
@@ -506,6 +549,8 @@ function medicalFranchise(
       t(
         `Intermediate income II ${chf(ii.amount)} x 5/95, to the franc, at most the medical costs deducted (${chf(costs)}): ${chf(franchise)}, added back. The medical costs count above 5 % of the income after them.`,
         `Revenu intermédiaire II ${chf(ii.amount)} x 5/95, au franc, au plus les frais médicaux déduits (${chf(costs)})${NB}: ${chf(franchise)}, ajoutés. Les frais médicaux comptent au-delà de 5${NB}% du revenu après leur déduction.`,
+        `Zwischeneinkommen II ${chf(ii.amount)} x 5/95, auf den Franken, höchstens die abgezogenen Krankheitskosten (${chf(costs)}): ${chf(franchise)}, wieder aufgerechnet. Die Krankheitskosten zählen, soweit sie 5 % des Einkommens nach ihnen übersteigen.`,
+        `Reddito intermedio II ${chf(ii.amount)} x 5/95, al franco, al massimo le spese mediche dedotte (${chf(costs)}): ${chf(franchise)}, riaggiunti. Le spese mediche contano oltre il 5 % del reddito dopo di esse.`,
       ),
     ),
   };
@@ -600,6 +645,8 @@ export function federalReturn(
         t(
           'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
           `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+          'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+          'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
         ),
       );
     }
@@ -631,6 +678,8 @@ export function federalReturn(
         t(
           `Medical costs you paid, in full: ${chf(medical)}. Their franchise is added back below.`,
           `Frais médicaux à votre charge, entiers${NB}: ${chf(medical)}. Leur franchise est ajoutée plus bas.`,
+          `Von dir bezahlte Krankheitskosten, voll: ${chf(medical)}. Deren Selbstbehalt wird weiter unten wieder aufgerechnet.`,
+          `Spese mediche pagate da te, per intero: ${chf(medical)}. La loro franchigia è riaggiunta più sotto.`,
         ),
       ),
     };
@@ -683,6 +732,8 @@ export function federalReturn(
           t(
             `${chf(gifts)}, at least ${chf(d.min)} in the year, at most 20 % of the intermediate income I (${chf(i1.amount)}), ${chf(cap)}: ${chf(v)}.`,
             `${chf(gifts)}, au moins ${chf(d.min)} dans l’année, au plus 20${NB}% du revenu intermédiaire I (${chf(i1.amount)}), ${chf(cap)}${NB}: ${chf(v)}.`,
+            `${chf(gifts)}, mindestens ${chf(d.min)} im Jahr, höchstens 20 % des Zwischeneinkommens I (${chf(i1.amount)}), ${chf(cap)}: ${chf(v)}.`,
+            `${chf(gifts)}, almeno ${chf(d.min)} nell’anno, al massimo 20 % del reddito intermedio I (${chf(i1.amount)}), ${chf(cap)}: ${chf(v)}.`,
           ),
         ),
       });
@@ -692,6 +743,8 @@ export function federalReturn(
         t(
           `Donations under ${chf(d.min)} in the year are not deducted for the federal tax.`,
           `Les dons de moins de ${chf(d.min)} dans l’année ne sont pas déduits pour l’impôt fédéral.`,
+          `Spenden unter ${chf(d.min)} im Jahr werden bei der Bundessteuer nicht abgezogen.`,
+          `Le donazioni inferiori a ${chf(d.min)} nell’anno non sono dedotte per l’imposta federale.`,
         ),
       );
     }

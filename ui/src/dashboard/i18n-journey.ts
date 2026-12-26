@@ -38,6 +38,7 @@ export const messages = {
     'line.tax.computedCapital': '{amount}, and {capital} apart on your pension capital',
     'line.tax.waiting': 'Appears once Taxpresso knows an income',
     'line.tax.stopped': 'Not worked out for your situation yet',
+    'line.tax.asks': 'Appears after one more answer',
     'line.tax.check': 'Appears once you settle what’s to check',
     'line.save.total': 'You could save about {amount} before 31 December',
     'line.save.tou': 'Decide on TOU by {date}',
@@ -80,7 +81,7 @@ export const messages = {
       'TOU (taxation ordinaire ultérieure) is compulsory for you: announce it with the DRIS/TOU form from your e-démarches tax space by {date}, then you file an ordinary declaration.',
     'fact.tou_chosen_request':
       'You chose to ask for TOU: send the DRIS/TOU form from your e-démarches tax space by {date}. Taxpresso doesn’t send it for you.',
-    'fact.tou_chosen_decline': 'You chose no TOU this year: the tax taken at source stays final.',
+    'fact.tou_chosen_decline': 'You chose no TOU: the tax taken at source stays final.',
     'fact.tou_passed':
       'The deadline to ask for TOU ({date}) has passed: the tax taken at source stays final.',
     'fact.tou_mixed':
@@ -117,6 +118,7 @@ export const messages = {
     'line.tax.computedCapital': '{amount}, et {capital} à part sur votre capital de prévoyance',
     'line.tax.waiting': 'Apparaît dès que Taxpresso connaît un revenu',
     'line.tax.stopped': 'Pas encore calculé pour votre situation',
+    'line.tax.asks': 'Apparaît après encore une réponse',
     'line.tax.check': 'Apparaît dès que le point à vérifier est réglé',
     'line.save.total': 'Vous pourriez économiser environ {amount} avant le 31 décembre',
     'line.save.tou': 'Décider de la TOU d’ici au {date}',
@@ -155,7 +157,7 @@ export const messages = {
     'fact.tou_already.both': `Vous êtes tous les deux imposés à la source et déjà en TOU (taxation ordinaire ultérieure)${NB}: vous remplissez une déclaration ordinaire. Rien à décider.`,
     'fact.tou_compulsory': `La TOU (taxation ordinaire ultérieure) est obligatoire pour vous${NB}: annoncez-la avec le formulaire DRIS/TOU de votre espace e-démarches d’ici au {date}, puis vous remplissez une déclaration ordinaire.`,
     'fact.tou_chosen_request': `Vous avez choisi de demander la TOU${NB}: envoyez le formulaire DRIS/TOU de votre espace e-démarches d’ici au {date}. Taxpresso ne l’envoie pas pour vous.`,
-    'fact.tou_chosen_decline': `Vous avez choisi de ne pas demander la TOU cette année${NB}: l’impôt retenu à la source reste définitif.`,
+    'fact.tou_chosen_decline': `Vous avez choisi de ne pas demander la TOU${NB}: l’impôt retenu à la source reste définitif.`,
     'fact.tou_passed': `Le délai pour demander la TOU ({date}) est passé${NB}: l’impôt retenu à la source reste définitif.`,
     'fact.tou_mixed': `Un seul de vous deux est imposé à la source. Taxpresso ne peut pas comparer la TOU pour vous${NB}: demandez à l’administration fiscale (AFC).`,
     change: 'Modifier les chiffres',
@@ -189,6 +191,7 @@ export const messages = {
     'line.tax.computedCapital': '{amount}, und {capital} separat auf deinem Vorsorgekapital',
     'line.tax.waiting': 'Erscheint, sobald Taxpresso ein Einkommen kennt',
     'line.tax.stopped': 'Für deine Situation noch nicht berechnet',
+    'line.tax.asks': 'Erscheint nach einer weiteren Antwort',
     'line.tax.check': 'Erscheint, sobald der Punkt zum Prüfen geklärt ist',
     'line.save.total': 'Du könntest vor dem 31. Dezember etwa {amount} sparen',
     'line.save.tou': 'Bis {date} über die TOU entscheiden',
@@ -235,7 +238,7 @@ export const messages = {
     'fact.tou_chosen_request':
       'Du hast gewählt, die TOU zu beantragen: Schick das Formular DRIS/TOU aus deinem e-démarches-Steuerbereich bis {date}. Taxpresso schickt es nicht für dich.',
     'fact.tou_chosen_decline':
-      'Du hast gewählt, dieses Jahr keine TOU zu beantragen: Die Quellensteuer bleibt endgültig.',
+      'Du hast gewählt, keine TOU zu beantragen: Die Quellensteuer bleibt endgültig.',
     'fact.tou_passed':
       'Die Frist für die TOU ({date}) ist vorbei: Die Quellensteuer bleibt endgültig.',
     'fact.tou_mixed':
@@ -272,6 +275,7 @@ export const messages = {
     'line.tax.computedCapital': '{amount}, e {capital} a parte sul tuo capitale di previdenza',
     'line.tax.waiting': 'Appare quando Taxpresso conosce un reddito',
     'line.tax.stopped': 'Non ancora calcolata per la tua situazione',
+    'line.tax.asks': 'Compare dopo ancora una risposta',
     'line.tax.check': 'Appare quando il punto da controllare è chiarito',
     'line.save.total': 'Potresti risparmiare circa {amount} prima del 31 dicembre',
     'line.save.tou': 'Decidi sulla TOU entro il {date}',
@@ -317,7 +321,7 @@ export const messages = {
     'fact.tou_chosen_request':
       'Hai scelto di chiedere la TOU: invia il modulo DRIS/TOU dal tuo spazio e-démarches entro il {date}. Taxpresso non lo invia per te.',
     'fact.tou_chosen_decline':
-      'Hai scelto di non chiedere la TOU quest’anno: l’imposta trattenuta alla fonte resta definitiva.',
+      'Hai scelto di non chiedere la TOU: l’imposta trattenuta alla fonte resta definitiva.',
     'fact.tou_passed':
       'Il termine per chiedere la TOU ({date}) è passato: l’imposta trattenuta alla fonte resta definitiva.',
     'fact.tou_mixed':

@@ -98,6 +98,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -106,13 +107,18 @@ function luOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_lu', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${guide(y)} p. 7 (Beendigung der Steuerpflicht), p. 8 (Beginn der Steuerpflicht)`,
     }),
     'lu.church': choice({
       values: CONFESSIONS,
       perPerson: true,
-      label: { en: 'Confession', fr: 'Confession', de: 'Konfession' },
+      label: { en: 'Confession', fr: 'Confession', it: 'Confessione', de: 'Konfession' },
       official: 'Konfession',
       source: `${church}; ${TABLE}`,
     }),
@@ -122,6 +128,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Child’s confession',
         fr: 'Confession de l’enfant',
+        it: 'Confessione del figlio',
         de: 'Konfession des Kindes',
       },
       official: 'Konfession (Kinder, Ziffer 3)',
@@ -133,6 +140,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Lives in your household',
         fr: 'Vit dans votre ménage',
+        it: 'Vive nella tua economia domestica',
         de: 'Lebt in deinem Haushalt',
       },
       official: 'In Ihrem Haushalt?',
@@ -144,6 +152,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Under 14 at the end of the year',
         fr: 'Moins de 14 ans à la fin de l’année',
+        it: 'Meno di 14 anni alla fine dell’anno',
         de: 'Ende Jahr jünger als 14 Jahre',
       },
       official: 'Abzug für Eigenbetreuung (353), Fremdbetreuungskosten (360)',
@@ -155,6 +164,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Stays away from home for their education',
         fr: 'Séjourne hors du domicile pour sa formation',
+        it: 'Soggiorna fuori casa per la sua formazione',
         de: 'Ständiger Aufenthalt am auswärtigen Ausbildungsort',
       },
       official: 'Kinderabzug bei ständigem Aufenthalt am auswärtigen Ausbildungsort (352)',
@@ -166,6 +176,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'The family tariff is yours (shared custody, no child support)',
         fr: 'Le barème des familles vous revient (garde partagée, sans contribution)',
+        it: 'La tariffa per famiglie spetta a te (custodia alternata, senza alimenti)',
         de: 'Der Familientarif steht dir zu (geteilte Obhut, ohne Unterhaltsbeiträge)',
       },
       official: 'Familientarif (§ 57 Abs. 2)',
@@ -177,6 +188,7 @@ function luOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Fremdbetreuungskosten',
       },
       official: 'Fremdbetreuungskosten (360, Formular U/F)',

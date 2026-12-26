@@ -7,8 +7,8 @@ import type { Param } from './cited.js';
 import { medicalDeduction, mealsDeduction } from './rules.js';
 import type { Amount, LimitApplied, Line, Text } from './types.js';
 import type { MealAmounts } from '../ifd/2025.js';
+import { text as t } from './text.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = '\u00a0';
 
 /** A deduction as a shared rule computes it: the canton gives it its form's code and label. */
@@ -67,6 +67,8 @@ export function mealsHow(m: MealAmounts, v: number, days: number, canteen: boole
   return t(
     `${days} days of lunch away from home x ${chf(perDay)}${canteen ? ' (half: your employer pays part of it, box G)' : ''}, at most ${chf(perYear)} a year: ${chf(v)}.`,
     `${days} jours de repas hors du domicile x ${chf(perDay)}${canteen ? ' (moitié${NB}: l’employeur en paie une partie, case G)' : ''}, au plus ${chf(perYear)} par an${NB}: ${chf(v)}.`,
+    `${days} Tage Mittagessen auswärts x ${chf(perDay)}${canteen ? ' (die Hälfte: dein Arbeitgeber bezahlt einen Teil, Feld G)' : ''}, höchstens ${chf(perYear)} pro Jahr: ${chf(v)}.`,
+    `${days} giorni di pranzo fuori casa x ${chf(perDay)}${canteen ? ' (la metà: il datore di lavoro ne paga una parte, casella G)' : ''}, al massimo ${chf(perYear)} all’anno: ${chf(v)}.`,
   );
 }
 
@@ -127,6 +129,8 @@ export function medicalCosts(
         how: t(
           `Costs ${chf(costs)} less ${rate / 100} % of ${base.name.en} (${chf(base.line.amount)}), that is ${chf(floor)}: ${chf(v)}.`,
           `Frais ${chf(costs)} moins ${String(rate / 100).replace('.', ',')}${NB}% ${base.name.fr} (${chf(base.line.amount)}), soit ${chf(floor)}${NB}: ${chf(v)}.`,
+          `Kosten ${chf(costs)} abzüglich ${rate / 100} % von ${base.name.de} (${chf(base.line.amount)}), das sind ${chf(floor)}: ${chf(v)}.`,
+          `Spese ${chf(costs)} meno ${rate / 100} % di ${base.name.it} (${chf(base.line.amount)}), cioè ${chf(floor)}: ${chf(v)}.`,
         ),
       },
       limits,
@@ -139,6 +143,8 @@ export function medicalCosts(
       t(
         `Medical costs (${tax}): below the threshold, nothing to deduct.`,
         `Frais médicaux (${tax})${NB}: sous le seuil, rien à déduire.`,
+        `Krankheitskosten (${tax}): unter der Schwelle, nichts abzuziehen.`,
+        `Spese mediche (${tax}): sotto la soglia, niente da dedurre.`,
       ),
     ],
     unverified: [],

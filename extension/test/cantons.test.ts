@@ -262,14 +262,35 @@ describe('the canton registry', () => {
     ]);
     expect(r.ledgerKeys['salary.gross']?.type).toBe('money');
     const joined = mergeKeys([
-      { k: { type: 'enum', values: ['a'], perPerson: false, label: { en: 'K', fr: 'K' } } },
-      { k: { type: 'enum', values: ['b'], perPerson: false, label: { en: 'K', fr: 'K' } } },
+      {
+        k: {
+          type: 'enum',
+          values: ['a'],
+          perPerson: false,
+          label: { en: 'K', fr: 'K', de: 'K', it: 'K' },
+        },
+      },
+      {
+        k: {
+          type: 'enum',
+          values: ['b'],
+          perPerson: false,
+          label: { en: 'K', fr: 'K', de: 'K', it: 'K' },
+        },
+      },
     ]);
     expect(joined.k?.values).toEqual(['a', 'b']);
     expect(() =>
       mergeKeys([
-        { k: { type: 'enum', values: ['a'], perPerson: false, label: { en: 'K', fr: 'K' } } },
-        { k: { type: 'money', perPerson: false, label: { en: 'K', fr: 'K' } } },
+        {
+          k: {
+            type: 'enum',
+            values: ['a'],
+            perPerson: false,
+            label: { en: 'K', fr: 'K', de: 'K', it: 'K' },
+          },
+        },
+        { k: { type: 'money', perPerson: false, label: { en: 'K', fr: 'K', de: 'K', it: 'K' } } },
       ]),
     ).toThrow(/differs between cantons/);
   });

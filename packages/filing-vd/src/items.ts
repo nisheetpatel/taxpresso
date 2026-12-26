@@ -47,36 +47,71 @@ export const VD_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'income column of the return (cantonal and communal tax)',
         fr: 'colonne du revenu de la déclaration (impôt cantonal et communal)',
+        de: 'Einkommensspalte der Steuererklärung (Kantons- und Gemeindesteuer)',
+        it: 'colonna del reddito della dichiarazione d’imposta (imposta cantonale e comunale)',
       },
     },
     wealth: {
       label: 'Fortune au 31.12.',
-      gloss: { en: 'wealth on 31 December', fr: 'fortune au 31 décembre' },
+      gloss: {
+        en: 'wealth on 31 December',
+        fr: 'fortune au 31 décembre',
+        de: 'Vermögen am 31. Dezember',
+        it: 'sostanza al 31 dicembre',
+      },
     },
     ifd: {
       label: 'Impôt fédéral direct',
       gloss: {
         en: 'federal tax, the guide’s worksheet: to check',
         fr: 'impôt fédéral direct, feuille de calcul du guide : à vérifier',
+        de: 'direkte Bundessteuer, Berechnungsblatt der Wegleitung: zu prüfen',
+        it: 'imposta federale diretta, foglio di calcolo della guida: da controllare',
       },
     },
     amount: {
       label: 'Montant',
-      gloss: { en: 'amount, in whole francs', fr: 'montant, en francs entiers' },
+      gloss: {
+        en: 'amount, in whole francs',
+        fr: 'montant, en francs entiers',
+        de: 'Betrag, in ganzen Franken',
+        it: 'importo, in franchi interi',
+      },
     },
     value: {
       label: 'Au 31.12.',
       gloss: {
         en: 'value or debt on 31 December (the annex’s wealth column)',
         fr: 'valeur ou dette au 31 décembre (colonne de fortune de l’annexe)',
+        de: 'Wert oder Schuld am 31. Dezember (Vermögensspalte der Beilage)',
+        it: 'valore o debito al 31 dicembre (colonna della sostanza dell’allegato)',
       },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Contribuable 1', gloss: { en: 'taxpayer 1', fr: 'contribuable 1' } },
-    B: { label: 'Contribuable 2', gloss: { en: 'taxpayer 2', fr: 'contribuable 2' } },
-    children: { label: 'Enfants', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Contribuable 1',
+      gloss: {
+        en: 'taxpayer 1',
+        fr: 'contribuable 1',
+        de: 'steuerpflichtige Person 1',
+        it: 'contribuente 1',
+      },
+    },
+    B: {
+      label: 'Contribuable 2',
+      gloss: {
+        en: 'taxpayer 2',
+        fr: 'contribuable 2',
+        de: 'steuerpflichtige Person 2',
+        it: 'contribuente 2',
+      },
+    },
+    children: {
+      label: 'Enfants',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

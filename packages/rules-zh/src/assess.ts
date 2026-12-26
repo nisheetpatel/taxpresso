@@ -27,6 +27,7 @@ import {
   type Cited,
   type PartYear,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { pick } from './communes.js';
 import { billRounding, churchSplit, multipliers, personalTax } from './law.js';
@@ -47,7 +48,6 @@ import type {
 
 export class ZhInputError extends Error {}
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const FORM = 'zh-2025-form-steuererklaerung-hauptformular';
 
@@ -79,7 +79,7 @@ export function asItem(item: Item | ItemAmount): Item {
     person: item.person,
     amount: item.amount,
     label: r.label,
-    how: t('As given.', 'Tel que donné.'),
+    how: t('As given.', 'Tel que donné.', 'Wie angegeben.', 'Come indicato.'),
     sources: [r.source],
   };
 }
@@ -120,10 +120,17 @@ export function incomeTotals(items: readonly Item[]): IncomeTotals {
     .from(...income)
     .line(
       gross,
-      t('Total income (Total der Einkünfte, 199)', 'Total des revenus (Total der Einkünfte, 199)'),
+      t(
+        'Total income (Total der Einkünfte, 199)',
+        'Total des revenus (Total der Einkünfte, 199)',
+        'Total der Einkünfte (199)',
+        'Totale dei redditi (Total der Einkünfte, 199)',
+      ),
       t(
         `The ${income.length} income lines added up: ${chf(gross)}.`,
         `Les ${income.length} lignes de revenu additionnées${NB}: ${chf(gross)}.`,
+        `Die ${income.length} Einkommenszeilen zusammengezählt: ${chf(gross)}.`,
+        `Le ${income.length} righe di reddito sommate: ${chf(gross)}.`,
       ),
     );
   const totalDeductions = new Trace()
@@ -131,10 +138,17 @@ export function incomeTotals(items: readonly Item[]): IncomeTotals {
     .from(...deductions)
     .line(
       ded,
-      t('Total deductions (Total der Abzüge, 299)', 'Total des déductions (Total der Abzüge, 299)'),
+      t(
+        'Total deductions (Total der Abzüge, 299)',
+        'Total des déductions (Total der Abzüge, 299)',
+        'Total der Abzüge (299)',
+        'Totale delle deduzioni (Total der Abzüge, 299)',
+      ),
       t(
         `The ${deductions.length} deductions added up: ${chf(-ded)}.`,
         `Les ${deductions.length} déductions additionnées${NB}: ${chf(-ded)}.`,
+        `Die ${deductions.length} Abzüge zusammengezählt: ${chf(-ded)}.`,
+        `Le ${deductions.length} deduzioni sommate: ${chf(-ded)}.`,
       ),
     );
   const subtotal310 = new Trace()
@@ -142,10 +156,17 @@ export function incomeTotals(items: readonly Item[]): IncomeTotals {
     .from(grossIncome, totalDeductions)
     .line(
       s310,
-      t('Net income (Nettoeinkommen, 310)', 'Revenu net (Nettoeinkommen, 310)'),
+      t(
+        'Net income (Nettoeinkommen, 310)',
+        'Revenu net (Nettoeinkommen, 310)',
+        'Nettoeinkommen (310)',
+        'Reddito netto (Nettoeinkommen, 310)',
+      ),
       t(
         `Total income less total deductions: ${chf(s310)}.`,
         `Total des revenus moins total des déductions${NB}: ${chf(s310)}.`,
+        `Total der Einkünfte minus Total der Abzüge: ${chf(s310)}.`,
+        `Totale dei redditi meno il totale delle deduzioni: ${chf(s310)}.`,
       ),
     );
   const netIncome = new Trace()
@@ -156,10 +177,14 @@ export function incomeTotals(items: readonly Item[]): IncomeTotals {
       t(
         'Income after medical costs and donations (Reineinkommen, 350)',
         'Revenu après frais médicaux et dons (Reineinkommen, 350)',
+        'Reineinkommen (350)',
+        'Reddito dopo spese di malattia e donazioni (Reineinkommen, 350)',
       ),
       t(
         `Line 310 less medical costs and donations${extra.length ? '' : ' (none)'}: ${chf(net)}.`,
         `Ligne 310 moins frais médicaux et dons${extra.length ? '' : ' (aucun)'}${NB}: ${chf(net)}.`,
+        `Zeile 310 minus Krankheitskosten und Spenden${extra.length ? '' : ' (keine)'}: ${chf(net)}.`,
+        `Riga 310 meno spese di malattia e donazioni${extra.length ? '' : ' (nessuna)'}: ${chf(net)}.`,
       ),
     );
   const taxableIncome = new Trace()
@@ -170,10 +195,14 @@ export function incomeTotals(items: readonly Item[]): IncomeTotals {
       t(
         'Taxable income (steuerbares Einkommen, 390)',
         'Revenu imposable (steuerbares Einkommen, 390)',
+        'Steuerbares Einkommen (390)',
+        'Reddito imponibile (steuerbares Einkommen, 390)',
       ),
       t(
         `Line 350 less the child deductions${social.length ? '' : ' (none)'}, in whole francs, never below zero: ${chf(taxable)}.`,
         `Ligne 350 moins les déductions pour enfants${social.length ? '' : ' (aucune)'}, en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `Zeile 350 minus Kinderabzüge${social.length ? '' : ' (keine)'}, in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `Riga 350 meno le deduzioni per figli${social.length ? '' : ' (nessuna)'}, in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   return { grossIncome, totalDeductions, subtotal310, netIncome, taxableIncome };
@@ -205,7 +234,7 @@ function tariffLine(
     ? forDaysTax(tariffFraction(tariff, taxed), tariff.denominator, py, rounding.simpleTax, 'down')
     : Math.floor(tariffFraction(tariff, taxed) / (tariff.denominator * rounding.simpleTax)) *
       rounding.simpleTax;
-  const days = py ? daysText(py) : t('', '');
+  const days = py ? daysText(py) : t('', '', '', '');
   const top = stepsTotal(tariff);
   const per = chf(unit).replace(/\.00$/, '');
   return tr.line(
@@ -214,6 +243,8 @@ function tariffLine(
     t(
       `The ${tariffName.en} applied to ${what.en} of ${chf(base.amount)}, taken as ${chf(taxed)} (rounded down to ${per}), step by step${taxed > top * 100 ? `, the part above ${chf(top * 100)} at the top rate` : ''}${days.en}, in whole francs: ${chf(amount)}.`,
       `Le ${tariffName.fr} appliqué ${what.fr} de ${chf(base.amount)}, pris pour ${chf(taxed)} (arrondi vers le bas à ${per}), tranche par tranche${taxed > top * 100 ? `, la part au-delà de ${chf(top * 100)} au taux maximal` : ''}${days.fr}, en francs entiers${NB}: ${chf(amount)}.`,
+      `Der ${tariffName.de} auf ${what.de} von ${chf(base.amount)}, gerechnet als ${chf(taxed)} (auf ${per} abgerundet), Stufe für Stufe${taxed > top * 100 ? `, der Teil über ${chf(top * 100)} zum höchsten Satz` : ''}${days.de}, in ganzen Franken: ${chf(amount)}.`,
+      `La ${tariffName.it} applicata ${what.it} di ${chf(base.amount)}, preso come ${chf(taxed)} (arrotondato per difetto a ${per}), scaglione per scaglione${taxed > top * 100 ? `, la parte oltre ${chf(top * 100)} all’aliquota massima` : ''}${days.it}, in franchi interi: ${chf(amount)}.`,
     ),
   );
 }
@@ -252,9 +283,14 @@ function churchRate(
 }
 
 const CONFESSION: Record<Exclude<Confession, 'none'>, Text> = {
-  reformed: t('Reformed', 'réformée'),
-  catholic: t('Catholic', 'catholique'),
-  christ_catholic: t('Christ Catholic', 'catholique-chrétienne'),
+  reformed: t('Reformed', 'réformée', 'reformiert', 'riformata'),
+  catholic: t('Catholic', 'catholique', 'katholisch', 'cattolica'),
+  christ_catholic: t(
+    'Christ Catholic',
+    'catholique-chrétienne',
+    'christkatholisch',
+    'cattolica cristiana',
+  ),
 };
 
 export function assess(input: ZhAssessInput): ZhIccResult {
@@ -272,8 +308,18 @@ export function assess(input: ZhAssessInput): ZhIccResult {
   const married = input.tariff === 'married';
   const tariffSources = input.tariffSources ?? [];
   const tariffName = married
-    ? t('married tariff (Verheiratetentarif)', 'barème des personnes mariées (Verheiratetentarif)')
-    : t('basic tariff (Grundtarif)', 'barème de base (Grundtarif)');
+    ? t(
+        'married tariff (Verheiratetentarif)',
+        'barème des personnes mariées (Verheiratetentarif)',
+        'Verheiratetentarif',
+        'tariffa per coniugati (Verheiratetentarif)',
+      )
+    : t(
+        'basic tariff (Grundtarif)',
+        'barème de base (Grundtarif)',
+        'Grundtarif',
+        'tariffa di base (Grundtarif)',
+      );
 
   // Wealth.
   const assets = wealthItems.filter((i) => ASSETS.has(i.code));
@@ -292,10 +338,14 @@ export function assess(input: ZhAssessInput): ZhIccResult {
       t(
         'Total assets (Total der Vermögenswerte, 460)',
         'Total de la fortune (Total der Vermögenswerte, 460)',
+        'Total der Vermögenswerte (460)',
+        'Totale della sostanza (Total der Vermögenswerte, 460)',
       ),
       t(
         `The ${assets.length} asset${assets.length === 1 ? '' : 's'} added up: ${chf(gross)}.`,
         `Éléments de fortune additionnés (${assets.length})${NB}: ${chf(gross)}.`,
+        `Zusammengezählt (${assets.length} Vermögenswert${assets.length === 1 ? '' : 'e'}): ${chf(gross)}.`,
+        `Somma di ${assets.length} element${assets.length === 1 ? 'o' : 'i'} della sostanza: ${chf(gross)}.`,
       ),
     );
   const taxableWealth = new Trace()
@@ -306,10 +356,14 @@ export function assess(input: ZhAssessInput): ZhIccResult {
       t(
         'Taxable wealth (steuerbares Vermögen, 490)',
         'Fortune imposable (steuerbares Vermögen, 490)',
+        'Steuerbares Vermögen (490)',
+        'Sostanza imponibile (steuerbares Vermögen, 490)',
       ),
       t(
         `Total assets less debts (${chf(-sum(debts))}), in whole francs, never below zero: ${chf(taxableWealthAmount)}.`,
         `Total de la fortune moins les dettes (${chf(-sum(debts))}), en francs entiers, jamais négatif${NB}: ${chf(taxableWealthAmount)}.`,
+        `Total der Vermögenswerte minus Schulden (${chf(-sum(debts))}), in ganzen Franken, nie unter null: ${chf(taxableWealthAmount)}.`,
+        `Totale della sostanza meno i debiti (${chf(-sum(debts))}), in franchi interi, mai sotto zero: ${chf(taxableWealthAmount)}.`,
       ),
     );
 
@@ -321,6 +375,8 @@ export function assess(input: ZhAssessInput): ZhIccResult {
   const incomeLabel = t(
     'Simple tax on income (einfache Staatssteuer, Einkommen)',
     'Impôt simple sur le revenu (einfache Staatssteuer, Einkommen)',
+    'Einfache Staatssteuer auf dem Einkommen',
+    'Imposta semplice sul reddito (einfache Staatssteuer, Einkommen)',
   );
   const simpleIncome = run
     ? yearRateLine({
@@ -347,7 +403,12 @@ export function assess(input: ZhAssessInput): ZhIccResult {
         totals.taxableIncome,
         rounding.income,
         incomeLabel,
-        t('the taxable income', 'au revenu imposable'),
+        t(
+          'the taxable income',
+          'au revenu imposable',
+          'das steuerbare Einkommen',
+          'al reddito imponibile',
+        ),
         tariffName,
         tariffSources,
       );
@@ -358,8 +419,15 @@ export function assess(input: ZhAssessInput): ZhIccResult {
     t(
       'Simple tax on wealth (einfache Staatssteuer, Vermögen)',
       'Impôt simple sur la fortune (einfache Staatssteuer, Vermögen)',
+      'Einfache Staatssteuer auf dem Vermögen',
+      'Imposta semplice sulla sostanza (einfache Staatssteuer, Vermögen)',
     ),
-    t('the taxable wealth', 'à la fortune imposable'),
+    t(
+      'the taxable wealth',
+      'à la fortune imposable',
+      'das steuerbare Vermögen',
+      'alla sostanza imponibile',
+    ),
     tariffName,
     [...tariffSources, ...(py ? [ZH_PART_YEAR.sources.wealth] : [])],
     py,
@@ -370,10 +438,17 @@ export function assess(input: ZhAssessInput): ZhIccResult {
     .from(simpleIncome, simpleWealth)
     .line(
       simpleAmount,
-      t('Simple tax (einfache Staatssteuer)', 'Impôt simple (einfache Staatssteuer)'),
+      t(
+        'Simple tax (einfache Staatssteuer)',
+        'Impôt simple (einfache Staatssteuer)',
+        'Einfache Staatssteuer',
+        'Imposta semplice (einfache Staatssteuer)',
+      ),
       t(
         `Income ${chf(simpleIncome.amount)} + wealth ${chf(simpleWealth.amount)} = ${chf(simpleAmount)}. The canton, the commune and the churches each levy a percentage of it.`,
         `Revenu ${chf(simpleIncome.amount)} + fortune ${chf(simpleWealth.amount)} = ${chf(simpleAmount)}. Le canton, la commune et les Églises en prélèvent chacun un pourcentage.`,
+        `Einkommen ${chf(simpleIncome.amount)} + Vermögen ${chf(simpleWealth.amount)} = ${chf(simpleAmount)}. Der Kanton, die Gemeinde und die Kirchen erheben je einen Prozentsatz davon.`,
+        `Reddito ${chf(simpleIncome.amount)} + sostanza ${chf(simpleWealth.amount)} = ${chf(simpleAmount)}. Il Cantone, il comune e le Chiese ne prelevano ciascuno una percentuale.`,
       ),
     );
 
@@ -383,20 +458,34 @@ export function assess(input: ZhAssessInput): ZhIccResult {
   const cantonalAmount = scaled(cantonalRate * 100);
   const cantonal = ctTrace.line(
     cantonalAmount,
-    t('Cantonal tax (Staatssteuer)', 'Impôt cantonal (Staatssteuer)'),
+    t(
+      'Cantonal tax (Staatssteuer)',
+      'Impôt cantonal (Staatssteuer)',
+      'Staatssteuer',
+      'Imposta cantonale (Staatssteuer)',
+    ),
     t(
       `${chf(simpleAmount)} x ${pct(cantonalRate)} (Staatssteuerfuss ${input.taxYear}), to 5 centimes: ${chf(cantonalAmount)}.`,
       `${chf(simpleAmount)} x ${pct(cantonalRate)} (Staatssteuerfuss ${input.taxYear}), à 5 centimes près${NB}: ${chf(cantonalAmount)}.`,
+      `${chf(simpleAmount)} x ${pct(cantonalRate)} (Staatssteuerfuss ${input.taxYear}), auf 5 Rappen: ${chf(cantonalAmount)}.`,
+      `${chf(simpleAmount)} x ${pct(cantonalRate)} (Staatssteuerfuss ${input.taxYear}), a 5 centesimi: ${chf(cantonalAmount)}.`,
     ),
   );
   const cmTrace = new Trace().from(simple).src(P.communes.source, billRounding().source);
   const communalAmount = scaled(C.rate * 100);
   const communal = cmTrace.line(
     communalAmount,
-    t(`Communal tax of ${C.name} (Gemeindesteuer)`, `Impôt communal de ${C.name} (Gemeindesteuer)`),
+    t(
+      `Communal tax of ${C.name} (Gemeindesteuer)`,
+      `Impôt communal de ${C.name} (Gemeindesteuer)`,
+      `Gemeindesteuer von ${C.name}`,
+      `Imposta comunale di ${C.name} (Gemeindesteuer)`,
+    ),
     t(
       `${chf(simpleAmount)} x ${pct(C.rate)} (Gemeindesteuerfuss without church tax), to 5 centimes: ${chf(communalAmount)}.`,
       `${chf(simpleAmount)} x ${pct(C.rate)} (Gemeindesteuerfuss sans impôt ecclésiastique), à 5 centimes près${NB}: ${chf(communalAmount)}.`,
+      `${chf(simpleAmount)} x ${pct(C.rate)} (Gemeindesteuerfuss ohne Kirchensteuer), auf 5 Rappen: ${chf(communalAmount)}.`,
+      `${chf(simpleAmount)} x ${pct(C.rate)} (Gemeindesteuerfuss senza imposta di culto), a 5 centesimi: ${chf(communalAmount)}.`,
     ),
   );
 
@@ -418,17 +507,34 @@ export function assess(input: ZhAssessInput): ZhIccResult {
       const name = CONFESSION[m];
       parts.push(
         split === 10_000
-          ? t(`${name.en} ${pct(rate)}`, `${name.fr} ${pct(rate)}`)
-          : t(`half of ${name.en} ${pct(rate)}`, `la moitié de ${name.fr} ${pct(rate)}`),
+          ? t(
+              `${name.en} ${pct(rate)}`,
+              `${name.fr} ${pct(rate)}`,
+              `${name.de} ${pct(rate)}`,
+              `${name.it} ${pct(rate)}`,
+            )
+          : t(
+              `half of ${name.en} ${pct(rate)}`,
+              `la moitié de ${name.fr} ${pct(rate)}`,
+              `die Hälfte von ${name.de} ${pct(rate)}`,
+              `la metà di ${name.it} ${pct(rate)}`,
+            ),
       );
     }
     const amount = scaled(bp);
     church = chTrace.line(
       amount,
-      t('Church tax (Kirchensteuer)', 'Impôt ecclésiastique (Kirchensteuer)'),
+      t(
+        'Church tax (Kirchensteuer)',
+        'Impôt ecclésiastique (Kirchensteuer)',
+        'Kirchensteuer',
+        'Imposta di culto (Kirchensteuer)',
+      ),
       t(
         `${chf(simpleAmount)} x ${parts.map((p) => p.en).join(' + ')} = ${pct(bp / 100)}, to 5 centimes: ${chf(amount)}.`,
         `${chf(simpleAmount)} x ${parts.map((p) => p.fr).join(' + ')} = ${pct(bp / 100)}, à 5 centimes près${NB}: ${chf(amount)}.`,
+        `${chf(simpleAmount)} x ${parts.map((p) => p.de).join(' + ')} = ${pct(bp / 100)}, auf 5 Rappen: ${chf(amount)}.`,
+        `${chf(simpleAmount)} x ${parts.map((p) => p.it).join(' + ')} = ${pct(bp / 100)}, a 5 centesimi: ${chf(amount)}.`,
       ),
     );
   }
@@ -439,13 +545,20 @@ export function assess(input: ZhAssessInput): ZhIccResult {
     ? forDaysTax(perPerson * input.adults, 1, py, rounding.tax, 'near')
     : perPerson * input.adults;
   if (py) ptTrace.src(ZH_PERSONAL_TAX_DAYS);
-  const ptDays = py ? daysText(py) : t('', '');
+  const ptDays = py ? daysText(py) : t('', '', '', '');
   const personal = ptTrace.line(
     ptAmount,
-    t('Personal tax (Personalsteuer)', 'Taxe personnelle (Personalsteuer)'),
+    t(
+      'Personal tax (Personalsteuer)',
+      'Taxe personnelle (Personalsteuer)',
+      'Personalsteuer',
+      'Imposta personale (Personalsteuer)',
+    ),
     t(
       `${chf(perPerson)} a year for each taxpayer of age${input.adults === 2 ? ', and spouses each owe it' : ''}${ptDays.en}: ${chf(ptAmount)}.`,
       `${chf(perPerson)} par an et par contribuable majeur${input.adults === 2 ? ', due par chacun des époux' : ''}${ptDays.fr}${NB}: ${chf(ptAmount)}.`,
+      `${chf(perPerson)} pro Jahr für jede volljährige steuerpflichtige Person${input.adults === 2 ? ', und beide Ehegatten schulden sie' : ''}${ptDays.de}: ${chf(ptAmount)}.`,
+      `${chf(perPerson)} all’anno per ogni contribuente maggiorenne${input.adults === 2 ? ', e la deve ciascuno dei coniugi' : ''}${ptDays.it}: ${chf(ptAmount)}.`,
     ),
   );
 
@@ -458,10 +571,14 @@ export function assess(input: ZhAssessInput): ZhIccResult {
       t(
         'Cantonal and communal tax (Staats- und Gemeindesteuern)',
         'Impôt cantonal et communal (Staats- und Gemeindesteuern)',
+        'Staats- und Gemeindesteuern',
+        'Imposta cantonale e comunale (Staats- und Gemeindesteuern)',
       ),
       t(
         `Cantonal ${chf(cantonalAmount)} + communal ${chf(communalAmount)}${church ? ` + church ${chf(church.amount)}` : ''} + personal tax ${chf(ptAmount)} = ${chf(totalAmount)}.`,
         `Cantonal ${chf(cantonalAmount)} + communal ${chf(communalAmount)}${church ? ` + ecclésiastique ${chf(church.amount)}` : ''} + taxe personnelle ${chf(ptAmount)} = ${chf(totalAmount)}.`,
+        `Kanton ${chf(cantonalAmount)} + Gemeinde ${chf(communalAmount)}${church ? ` + Kirche ${chf(church.amount)}` : ''} + Personalsteuer ${chf(ptAmount)} = ${chf(totalAmount)}.`,
+        `Cantonale ${chf(cantonalAmount)} + comunale ${chf(communalAmount)}${church ? ` + Chiesa ${chf(church.amount)}` : ''} + imposta personale ${chf(ptAmount)} = ${chf(totalAmount)}.`,
       ),
     );
 

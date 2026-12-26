@@ -6,7 +6,7 @@
 // the form has a line per person (100 and 101, 208t and 209t). The two lines of the
 // Wertschriftenverzeichnis's summary the return takes are "WV4" (Zwischentotal Bruttoerträge) and
 // "WV6" (Vermögensverwaltungskosten); the return's Ziffer 150 is their difference.
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const GUIDE = 'lu-2025-guide-wegleitung';
 
@@ -16,7 +16,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, page: number, more = ''): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${GUIDE} p. ${page}${more}`,
 });
 
@@ -308,7 +308,7 @@ export const WEALTH_RUBRICS = {
  */
 const SHEET = 'lu-2025-form-ergaenzungsblatt-dbst';
 const e = (de: string, en: string, fr: string): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${SHEET} p. 1`,
 });
 export const FEDERAL_RUBRICS = {

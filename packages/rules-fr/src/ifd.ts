@@ -40,6 +40,7 @@ import {
   type LimitApplied,
   type RuleResult,
   type PartYearRun,
+  text as t,
 } from '@taxpresso/rules-ch';
 import { DEDUCTIONS, FEDERAL_RUBRICS, INCOME, RUBRICS, type RubricCode } from './rubrics.js';
 import type {
@@ -54,7 +55,6 @@ import type {
   Text,
 } from './types.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 const GUIDE = 'fr-2025-guide-instructions-generales';
 /** The chapter's opening: no federal return, the authority derives the federal income. */
@@ -122,14 +122,20 @@ export const FEDERAL_NOTE = {
   elsewhere: t(
     'Federal tax not computed: a child who does not live with you is not supported yet for the federal tax.',
     `Impôt fédéral non calculé${NB}: un enfant qui ne vit pas avec vous n’est pas encore pris en charge pour l’impôt fédéral.`,
+    'Bundessteuer nicht berechnet: Ein Kind, das nicht bei dir lebt, wird für die Bundessteuer noch nicht unterstützt.',
+    'Imposta federale non calcolata: un figlio che non vive con te non è ancora supportato per l’imposta federale.',
   ),
   oldPensions: t(
     'Federal tax: pension fund pensions are counted in full. One that began before 2002 and rests on a pension scheme that existed at the end of 1986 is taxed at 60 or 80 % for the federal tax (guide p. 47, code 3.120): tell the tax office if yours is one.',
     `Impôt fédéral${NB}: les rentes de la prévoyance professionnelle sont comptées en entier. Une rente qui a commencé avant 2002 et repose sur un rapport de prévoyance existant fin 1986 est imposée à 60 ou 80${NB}% pour l’impôt fédéral (guide p. 47, code 3.120)${NB}: signalez-le au Service cantonal des contributions si c’est votre cas.`,
+    'Bundessteuer: Renten der Pensionskasse werden voll gezählt. Eine Rente, die vor 2002 begonnen hat und auf einem Vorsorgeverhältnis beruht, das Ende 1986 bestand, wird bei der Bundessteuer zu 60 oder 80 % besteuert (Wegleitung S. 47, Code 3.120): Melde es dem Steueramt, wenn deine eine solche ist.',
+    'Imposta federale: le rendite della cassa pensione sono contate per intero. Una rendita iniziata prima del 2002 e basata su un rapporto di previdenza esistente alla fine del 1986 è tassata al 60 o 80 % per l’imposta federale (guide p. 47, codice 3.120): segnalalo all’ufficio di tassazione se la tua è una di queste.',
   ),
   childcareWork: t(
     'Childcare, federal tax: both spouses must work (or study) for it to be deducted.',
     `Frais de garde, impôt fédéral${NB}: les deux conjoints doivent travailler (ou être en formation) pour les déduire.`,
+    'Kinderbetreuung, direkte Bundessteuer: Beide Ehegatten müssen arbeiten (oder in Ausbildung sein), damit sie abgezogen wird.',
+    'Custodia dei figli, imposta federale: entrambi i coniugi devono lavorare (o studiare) perché sia dedotta.',
   ),
 } as const satisfies Record<string, Text>;
 
@@ -214,6 +220,8 @@ const EARNING_COSTS = new Set(['2.110', '2.120', '2.130', '2.140', '4.130', '4.1
 const BASE_NAME = t(
   'of the net income for the federal tax (code 4.910)',
   'du revenu net pour l’impôt fédéral (code 4.910)',
+  'des Nettoeinkommens für die Bundessteuer (Code 4.910)',
+  'del reddito netto per l’imposta federale (codice 4.910)',
 );
 
 /**
@@ -250,6 +258,8 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
           t(
             `As on the return: ${chf(i.amount)}.`,
             `Comme dans la déclaration${NB}: ${chf(i.amount)}.`,
+            `Wie in der Steuererklärung: ${chf(i.amount)}.`,
+            `Come nella dichiarazione: ${chf(i.amount)}.`,
           ),
         ),
     });
@@ -379,6 +389,8 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
                 t(
                   `Paid ${chf(paid)}; per child under 14 living with you, at most ${chf(F.childcareMax.value)}: ${parts.join(' + ')} = ${chf(counted)}.`,
                   `Payé ${chf(paid)}${NB}; par enfant de moins de 14 ans vivant avec vous, au plus ${chf(F.childcareMax.value)}${NB}: ${parts.join(' + ')} = ${chf(counted)}.`,
+                  `Bezahlt ${chf(paid)}; pro Kind unter 14 Jahren, das bei dir lebt, höchstens ${chf(F.childcareMax.value)}: ${parts.join(' + ')} = ${chf(counted)}.`,
+                  `Pagato ${chf(paid)}; per ogni figlio sotto i 14 anni che vive con te, al massimo ${chf(F.childcareMax.value)}: ${parts.join(' + ')} = ${chf(counted)}.`,
                 ),
               ),
           });
@@ -405,10 +417,17 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
     .src(FEDERAL_CHAPTER)
     .line(
       form.grossIncome.amount,
-      t('Total income, federal tax', 'Total des revenus, impôt fédéral direct'),
+      t(
+        'Total income, federal tax',
+        'Total des revenus, impôt fédéral direct',
+        'Total der Einkünfte, Bundessteuer',
+        'Totale dei redditi, imposta federale',
+      ),
       t(
         `The same income as on the return: ${chf(form.grossIncome.amount)}.`,
         `Les mêmes revenus que dans la déclaration${NB}: ${chf(form.grossIncome.amount)}.`,
+        `Dieselben Einkünfte wie in der Steuererklärung: ${chf(form.grossIncome.amount)}.`,
+        `Gli stessi redditi della dichiarazione: ${chf(form.grossIncome.amount)}.`,
       ),
     );
   const before = sum(items);
@@ -420,10 +439,14 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
       t(
         'Net income for the federal tax (revenu net, 4.910)',
         'Revenu net pour l’impôt fédéral direct (4.910)',
+        'Nettoeinkommen für die Bundessteuer (4.910)',
+        'Reddito netto per l’imposta federale (revenu net, 4.910)',
       ),
       t(
         `Total income less the costs and general deductions of the federal tax: ${chf(before)}.`,
         `Total des revenus moins les frais et déductions générales de l’impôt fédéral${NB}: ${chf(before)}.`,
+        `Total der Einkünfte minus Kosten und allgemeine Abzüge der Bundessteuer: ${chf(before)}.`,
+        `Totale dei redditi meno le spese e le deduzioni generali dell’imposta federale: ${chf(before)}.`,
       ),
     );
 
@@ -462,10 +485,14 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
       t(
         'Net income after medical costs and donations, federal tax',
         'Revenu net après frais médicaux et dons, impôt fédéral direct',
+        'Nettoeinkommen nach Krankheitskosten und Spenden, Bundessteuer',
+        'Reddito netto dopo spese di malattia e donazioni, imposta federale',
       ),
       t(
         `${chf(before)} less the medical costs and donations (${chf(-sum(after))}): ${chf(net)}.`,
         `${chf(before)} moins les frais médicaux et les dons (${chf(-sum(after))})${NB}: ${chf(net)}.`,
+        `${chf(before)} minus Krankheitskosten und Spenden (${chf(-sum(after))}): ${chf(net)}.`,
+        `${chf(before)} meno le spese di malattia e le donazioni (${chf(-sum(after))}): ${chf(net)}.`,
       ),
     );
 
@@ -488,10 +515,14 @@ export function federalReturn(f: FederalInput): { ifd: FrIfdResult | null; notes
       t(
         'Taxable income, federal tax (revenu imposable IFD)',
         'Revenu imposable, impôt fédéral direct',
+        'Steuerbares Einkommen, Bundessteuer',
+        'Reddito imponibile, imposta federale (revenu imposable IFD)',
       ),
       t(
         `${chf(net)} less the child and married couple deductions (${chf(-sum(social))}), in whole francs, never below zero: ${chf(taxable)}.`,
         `${chf(net)} moins les déductions pour enfants et pour époux (${chf(-sum(social))}), en francs entiers, jamais négatif${NB}: ${chf(taxable)}.`,
+        `${chf(net)} minus Kinderabzüge und Abzug für Ehepaare (${chf(-sum(social))}), in ganzen Franken, nie unter null: ${chf(taxable)}.`,
+        `${chf(net)} meno le deduzioni per figli e per coniugi (${chf(-sum(social))}), in franchi interi, mai sotto zero: ${chf(taxable)}.`,
       ),
     );
   const scaleSources = f.childSources.length

@@ -78,7 +78,7 @@ describe('Ticino’s form map', () => {
       const rubric = FORM_TI_2026.rubrics.find((x) => x.key === code);
       expect(rubric, code).toMatchObject({ page, person: page === 'M4-1' ? 'A' : 'B' });
       // The same line of Modulo 4 as rules-ti's label: led by the same cifra.
-      expect(rubric!.label.split(' ')[0]!.replace(/\.$/, ''), code).toBe(r.label.it!.split(' ')[0]);
+      expect(rubric!.label.split(' ')[0]!.replace(/\.$/, ''), code).toBe(r.label.it.split(' ')[0]);
     }
     expect(TI_MODULO4_TOTAL).toEqual({ p1: '438', p2: '488' });
   });

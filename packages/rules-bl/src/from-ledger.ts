@@ -13,6 +13,7 @@ import {
   type CantonLedgerReading,
   type MovableWealth,
   type Text,
+  text as t,
 } from '@taxpresso/rules-ch';
 import type { BaselLandCantonal } from './canton.js';
 import { communeOfAnswer } from './keys.js';
@@ -20,12 +21,13 @@ import { isBlTaxYear } from './params.js';
 import type { Confession } from './types.js';
 
 const NB = ' ';
-const t = (en: string, fr: string): Text => ({ en, fr });
 
 /** Cash, precious metals and vehicles described together, as other assets (the shared reading). */
 export const NOTE_VALUABLES: Text = t(
   'Cash, precious metals and vehicles you described are taken together on line 825 (Übrige Vermögenswerte); the return also has 805 for cash and gold and 815 for vehicles: the taxable wealth is the same.',
   `Les espèces, métaux précieux et véhicules décrits sont pris ensemble à la ligne 825 (Übrige Vermögenswerte)${NB}; la déclaration a aussi 805 pour les espèces et l’or et 815 pour les véhicules${NB}: la fortune imposable est la même.`,
+  'Bargeld, Edelmetalle und Fahrzeuge, die du beschrieben hast, werden zusammen auf Ziffer 825 (Übrige Vermögenswerte) genommen; die Steuererklärung hat auch 805 für Bargeld und Gold und 815 für Fahrzeuge: Das steuerbare Vermögen ist dasselbe.',
+  'Contanti, metalli preziosi e veicoli che hai descritto sono presi insieme alla riga 825 (Übrige Vermögenswerte); la dichiarazione ha anche la 805 per contanti e oro e la 815 per i veicoli: la sostanza imponibile è la stessa.',
 );
 
 export type BaselLandLedgerInput = CantonLedgerInput<BaselLandCantonal>;
@@ -43,8 +45,8 @@ export const BASEL_LAND_READING: CantonLedgerReading<BaselLandCantonal> = {
   isTaxYear: isBlTaxYear,
   commune: (answer, year) => communeOfAnswer(year, answer),
   alimonyLines: {
-    received: t('310 and 320', '310 et 320'),
-    paid: t('570 and 575', '570 et 575'),
+    received: t('310 and 320', '310 et 320', '310 und 320', '310 e 320'),
+    paid: t('570 and 575', '570 et 575', '570 und 575', '570 e 575'),
   },
   // Unemployment benefits and the other allowances share 260/270; the engine adds them up.
   unemploymentApart: true,

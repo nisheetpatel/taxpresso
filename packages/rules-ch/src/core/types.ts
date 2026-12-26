@@ -8,14 +8,13 @@
 import type { FactValue } from '@taxpresso/ledger';
 
 /**
- * Plain words for the user, in English and French; official terms appear in parentheses. German
- * where a canton gives it (Zurich's form terms); elsewhere the English text stands in.
+ * Plain words for the user in the dashboard's four languages; official terms appear in parentheses.
  */
 export interface Text {
   en: string;
   fr: string;
-  de?: string;
-  it?: string;
+  de: string;
+  it: string;
 }
 
 export type EnginePerson = 'p1' | 'p2';

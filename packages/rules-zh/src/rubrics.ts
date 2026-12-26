@@ -3,7 +3,7 @@
 // 300 (2025) 12.25, zh-2025-form-steuererklaerung-hauptformular): p. 2 income, p. 3 deductions,
 // p. 4 wealth. The full-year 2026 form is not published yet (docs/sources/zh/NOTES.md, Gaps);
 // the 2026 forms published so far carry the same codes (zh-2026-guide-unterjaehrig p. 37).
-import { roundFranc } from '@taxpresso/rules-ch';
+import { printed, roundFranc } from '@taxpresso/rules-ch';
 import type { EnginePerson, Text } from './types.js';
 
 const FORM = 'zh-2025-form-steuererklaerung-hauptformular';
@@ -20,7 +20,7 @@ const german = (de: string, en: string) => {
 };
 
 const r = (de: string, en: string, fr: string, page: number): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de: german(de, en) },
+  label: { ...printed(de, 'de', en, fr), de: german(de, en) },
   source: `${FORM} p. ${page}`,
 });
 

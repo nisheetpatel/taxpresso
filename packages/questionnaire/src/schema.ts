@@ -5,12 +5,12 @@
 import { DOCUMENT_KINDS } from '@taxpresso/ledger';
 import * as z from 'zod/v4';
 
-/** Plain words in English and French; German and Italian where the file gives them. */
+/** Plain words in the dashboard's four languages. */
 export const Text = z.object({
   en: z.string().min(1),
   fr: z.string().min(1),
-  de: z.string().min(1).optional(),
-  it: z.string().min(1).optional(),
+  de: z.string().min(1),
+  it: z.string().min(1),
 });
 export type Text = z.infer<typeof Text>;
 
@@ -312,7 +312,7 @@ function cantonLists(file: QuestionnaireFile): Record<string, Text> | undefined 
   if (!q?.options) return undefined;
   const names = q.options.filter((o) => !o.notSupported).map((o) => o.chip ?? o.label);
   const list = (lang: 'en' | 'fr' | 'de' | 'it', join: keyof typeof JOIN) => {
-    const words = names.map((n) => (lang === 'de' || lang === 'it' ? (n[lang] ?? n.en) : n[lang]));
+    const words = names.map((n) => n[lang]);
     return words.length > 1
       ? `${words.slice(0, -1).join(', ')} ${JOIN[join][lang]} ${words.at(-1)}`
       : words.join('');
@@ -421,19 +421,9 @@ function markNotOffered(file: QuestionnaireFile, offered: readonly string[]): vo
   for (const o of q.options) {
     if (o.value === 'other' || o.notSupported || offered.includes(o.value)) continue;
     const name = o.chip ?? o.label;
-    const fill = (lang: 'en' | 'fr' | 'de' | 'it') =>
-      (lang === 'de' || lang === 'it' ? (template[lang] ?? template.en) : template[lang])
-        .replaceAll(
-          '{canton}',
-          lang === 'de' || lang === 'it' ? (name[lang] ?? name.en) : name[lang],
-        )
-        .replaceAll('{year}', String(file.taxYear));
-    o.notSupported = {
-      en: fill('en'),
-      fr: fill('fr'),
-      ...(template.de ? { de: fill('de') } : {}),
-      ...(template.it ? { it: fill('it') } : {}),
-    };
+    const fill = (lang: keyof Text) =>
+      template[lang].replaceAll('{canton}', name[lang]).replaceAll('{year}', String(file.taxYear));
+    o.notSupported = { en: fill('en'), fr: fill('fr'), de: fill('de'), it: fill('it') };
   }
 }
 

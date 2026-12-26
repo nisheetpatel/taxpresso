@@ -27,12 +27,9 @@ import {
 
 export type Lang = 'en' | 'fr' | 'de' | 'it';
 
-/** A text in the language asked for; English where a text has no German or Italian yet. */
-export function say(
-  text: { en: string; fr: string; de?: string | undefined; it?: string | undefined },
-  lang: Lang,
-): string {
-  return lang === 'de' || lang === 'it' ? (text[lang] ?? text.en) : text[lang];
+/** A text in the language asked for. */
+export function say(text: Text, lang: Lang): string {
+  return text[lang];
 }
 
 export interface CommuneOption {

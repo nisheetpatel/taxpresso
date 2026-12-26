@@ -15,7 +15,11 @@ import {
 } from '../src/index.js';
 
 const line = (francs: number): Line =>
-  new Trace().line(francs * 100, { en: 'x', fr: 'x' }, { en: 'x', fr: 'x' });
+  new Trace().line(
+    francs * 100,
+    { en: 'x', fr: 'x', de: 'x', it: 'x' },
+    { en: 'x', fr: 'x', de: 'x', it: 'x' },
+  );
 
 describe('a part year for the federal tax', () => {
   it('converts to a year and reduces in proportion, x 360 / days', () => {

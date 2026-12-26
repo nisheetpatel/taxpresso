@@ -47,6 +47,8 @@ function propertyTax(home: OwnHomeInput, taxYear: number, commune: string | numb
     owed: {
       en: 'owed by whoever owns the home on 31 December',
       fr: 'dû par le propriétaire au 31 décembre',
+      de: 'geschuldet von der Person, der das Zuhause am 31. Dezember gehört',
+      it: 'dovuta da chi è proprietario dell’abitazione al 31 dicembre',
     },
   });
 }

@@ -125,6 +125,8 @@ const CLAUDE = {
   notRead: {
     en: 'bank.pdf: not read yet. Ask Claude to read it, or enter its figures.',
     fr: 'bank.pdf : pas encore lu. Demandez à Claude de le lire, ou saisissez ses montants.',
+    de: 'bank.pdf: noch nicht gelesen. Bitte Claude, es zu lesen, oder gib die Zahlen selbst ein.',
+    it: 'bank.pdf: non ancora letto. Chiedi a Claude di leggerlo, oppure inserisci i suoi importi.',
   },
   schema: [
     '"description":"Documents Claude has not read yet."',

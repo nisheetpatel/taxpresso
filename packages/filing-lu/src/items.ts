@@ -27,25 +27,43 @@ export const LU_COPY_LABELS: CopyLabels = {
       gloss: {
         en: 'the return’s column (cantonal, communal and federal tax)',
         fr: 'la colonne de la déclaration (impôts cantonal, communal et fédéral)',
+        de: 'die Spalte der Steuererklärung (Kantons-, Gemeinde- und Bundessteuer)',
+        it: 'la colonna della dichiarazione d’imposta (imposte cantonale, comunale e federale)',
       },
     },
     wealth: {
       label: 'Steuerwert am 31.12.',
-      gloss: { en: 'value on 31 December', fr: 'valeur au 31 décembre' },
+      gloss: {
+        en: 'value on 31 December',
+        fr: 'valeur au 31 décembre',
+        de: 'Wert am 31. Dezember',
+        it: 'valore al 31 dicembre',
+      },
     },
     ifd: {
       label: 'Direkte Bundessteuer',
       gloss: {
         en: 'federal tax, the Ergänzungsblatt: to check',
         fr: 'impôt fédéral, l’Ergänzungsblatt : à vérifier',
+        de: 'Bundessteuer, das Ergänzungsblatt: zu prüfen',
+        it: 'imposta federale, l’Ergänzungsblatt: da controllare',
       },
     },
   },
   parts: {
     ...PART_LABELS,
-    A: { label: 'Person 1', gloss: { en: 'person 1', fr: 'personne 1' } },
-    B: { label: 'Person 2', gloss: { en: 'person 2', fr: 'personne 2' } },
-    children: { label: 'Kinder', gloss: { en: 'children', fr: 'enfants' } },
+    A: {
+      label: 'Person 1',
+      gloss: { en: 'person 1', fr: 'personne 1', de: 'Person 1', it: 'persona 1' },
+    },
+    B: {
+      label: 'Person 2',
+      gloss: { en: 'person 2', fr: 'personne 2', de: 'Person 2', it: 'persona 2' },
+    },
+    children: {
+      label: 'Kinder',
+      gloss: { en: 'children', fr: 'enfants', de: 'Kinder', it: 'figli' },
+    },
   },
 };
 

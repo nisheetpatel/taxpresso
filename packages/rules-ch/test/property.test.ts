@@ -16,7 +16,12 @@ import {
 const lock = JSON.parse(
   readFileSync(new URL('../../../docs/sources/lock.json', import.meta.url), 'utf8'),
 ) as Record<string, { status: string }>;
-const base = { en: 'the rental value', fr: 'de la valeur locative' };
+const base = {
+  en: 'the rental value',
+  fr: 'de la valeur locative',
+  de: 'the rental value',
+  it: 'the rental value',
+};
 
 describe('a property in Switzerland, the shared federal rules', () => {
   it('cites a document of the library, with its article, page or part, for every rule', () => {

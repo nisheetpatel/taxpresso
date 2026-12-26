@@ -88,6 +88,7 @@ function blOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Commune on 31 December',
         fr: 'Commune de domicile au 31 décembre',
+        it: 'Comune al 31 dicembre',
         de: 'Wohngemeinde am 31. Dezember',
       },
       official: 'Gemeinde',
@@ -96,7 +97,12 @@ function blOwn(taxYear: number): KeyRegistry {
     'profile.moved': choice({
       values: ['no', 'within_bl', 'from_other_canton', 'from_abroad', 'leaving_switzerland'],
       perPerson: false,
-      label: { en: 'Moves in the year', fr: 'Déménagements dans l’année', de: 'Umzüge im Jahr' },
+      label: {
+        en: 'Moves in the year',
+        fr: 'Déménagements dans l’année',
+        it: 'Traslochi nell’anno',
+        de: 'Umzüge im Jahr',
+      },
       source: `${guide(y)} p. 3 and 4`,
     }),
     'bl.pension_kind': choice({
@@ -105,6 +111,7 @@ function blOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Kind of AHV or IV pension',
         fr: 'Type de rente AVS ou AI',
+        it: 'Tipo di rendita AVS o AI',
         de: 'Art der AHV- oder IV-Rente',
       },
       official: 'Abzug für AHV-Rentnerinnen/Rentner (770), für IV-Rentnerinnen/Rentner (771)',
@@ -116,6 +123,7 @@ function blOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Child’s own taxable income above the tax-free amount',
         fr: 'Revenu imposable propre de l’enfant au-dessus du montant exonéré',
+        it: 'Reddito imponibile proprio del figlio sopra l’importo esente',
         de: 'Eigenes steuerbares Einkommen des Kindes über dem steuerfreien Betrag',
       },
       official: 'stb. Einkommen vorhanden?',
@@ -127,6 +135,7 @@ function blOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Mainly bears the upkeep of the children in shared custody',
         fr: 'Assume l’essentiel de l’entretien des enfants en garde partagée',
+        it: 'Provvede in prevalenza al mantenimento dei figli in custodia condivisa',
         de: 'Bestreitet den Unterhalt der Kinder in gemeinsamer Sorge zur Hauptsache',
       },
       official: 'Kinder, deren Unterhalt Sie zur Hauptsache bestreiten',
@@ -135,7 +144,7 @@ function blOwn(taxYear: number): KeyRegistry {
     'bl.church': choice({
       values: ['catholic', 'reformed', 'christ_catholic', 'none'],
       perPerson: true,
-      label: { en: 'Church', fr: 'Église', de: 'Konfession' },
+      label: { en: 'Church', fr: 'Église', it: 'Chiesa', de: 'Konfession' },
       official: 'Konfession',
       source: `bl-2026-communal-steuerfuesse (Kirchensteuer: Röm.-kath., Evang.-ref. und Christ.kath. Kirche); bl-na-steuerbuch p. 229 (36 Nr. 1)`,
     }),
@@ -145,6 +154,7 @@ function blOwn(taxYear: number): KeyRegistry {
       label: {
         en: 'Childcare paid for this child',
         fr: 'Frais de garde payés pour cet enfant',
+        it: 'Spese di custodia pagate per questo figlio',
         de: 'Für dieses Kind bezahlte Kosten der Kinderbetreuung durch Dritte',
       },
       official: 'Kinderbetreuung durch Dritte',

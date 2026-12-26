@@ -3,7 +3,12 @@
 // pension, or earned nothing, sees no room and no saving. For someone whose only income was benefits
 // replacing pay, the federal ordinance doesn't say, and the cantons' own documents do or don't.
 import type { No3aReason, PersonInput, Pillar3aResult } from '@taxpresso/optimizer';
-import { LPP_ENTRY_SALARY, PILLAR3A_WHO, type SupportedCanton } from '@taxpresso/rules-ch';
+import {
+  LPP_ENTRY_SALARY,
+  PILLAR3A_WHO,
+  pensionFundAssumed,
+  type SupportedCanton,
+} from '@taxpresso/rules-ch';
 
 /**
  * The cantons whose documents say that benefits replacing pay for a while (daily allowances of the
@@ -65,21 +70,10 @@ export function pillar3aRight(
   if (no3a) return { hasPensionFund: p.fund === true, no3a };
   if (p.fund !== undefined) return { hasPensionFund: p.fund };
   if (p.contributes) return { hasPensionFund: true };
-  // Most employees have one, the self-employed without a salary usually not.
-  if (has('self_employment') && !has('salary')) return { hasPensionFund: false };
-  // At or under the entry salary the pension fund isn't compulsory. Only a whole year's salary
-  // compares with it: with benefits or a pension besides, or part of a year, it was earned in less
-  // (ch-na-law-lpp p. 2, art. 2 al. 2: the salary is then the one of a whole year).
-  const wholeYear = !p.partYear && !has('replacement_income') && !has('pension');
-  if (
-    wholeYear &&
-    p.grossCentimes !== undefined &&
-    p.grossCentimes > 0 &&
-    p.grossCentimes <= LPP_ENTRY_SALARY.value
-  ) {
-    return { hasPensionFund: false, noFundAssumed: true };
-  }
-  return { hasPensionFund: true };
+  if (pensionFundAssumed(p)) return { hasPensionFund: true };
+  // Assumed from a small salary: the limit says what it rests on.
+  const ownWorkOnly = has('self_employment') && !has('salary');
+  return { hasPensionFund: false, ...(ownWorkOnly ? {} : { noFundAssumed: true }) };
 }
 
 const WHO: Record<string, string> = { p1: 'you', p2: 'your spouse or partner' };

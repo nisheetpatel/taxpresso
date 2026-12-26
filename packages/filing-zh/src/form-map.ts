@@ -31,6 +31,7 @@ import type {
   FormRubric,
   Gloss,
 } from '@taxpresso/filing-ge';
+import { label } from '@taxpresso/rules-ch';
 
 export const ZH_PAGE_IDS = ['S2', 'LV', 'BA1', 'BA2', 'VP', 'S3', 'S4'] as const;
 export type ZhPageId = (typeof ZH_PAGE_IDS)[number];
@@ -46,7 +47,7 @@ type Options = Partial<
 const frTypo = (s: string) => s.replace(/ ?: /g, '\u00a0: ').replace(/ %/g, '\u00a0%');
 
 const g = (en: string, fr: string, de?: string): Gloss => ({
-  en,
+  ...label(en, fr),
   fr: frTypo(fr),
   ...(de ? { de } : {}),
 });
@@ -997,6 +998,7 @@ export const FORM_ZH_2026: FormMap<ZhPageId> = {
   note: {
     en: 'Codes and labels from the 2025 Zurich return; the 2026 main form is not published yet, so check each code on yours. The Berufsauslagen and Versicherungsprämien forms are 2026’s.',
     fr: 'Codes et libellés de la déclaration zurichoise 2025 ; le formulaire principal 2026 n’est pas encore publié, vérifiez donc chaque code sur le vôtre. Les formulaires Berufsauslagen et Versicherungsprämien sont ceux de 2026.',
+    it: 'Codici e denominazioni della dichiarazione zurighese 2025; il modulo principale 2026 non è ancora pubblicato, quindi controlla ogni codice sul tuo. I moduli Berufsauslagen e Versicherungsprämien sono quelli del 2026.',
     de: 'Ziffern und Bezeichnungen aus der Zürcher Steuererklärung 2025; das Hauptformular 2026 ist noch nicht veröffentlicht, prüfe also jede Ziffer auf deinem. Die Formulare Berufsauslagen und Versicherungsprämien sind die von 2026.',
   },
   pages: pages(2026),

@@ -1,13 +1,16 @@
 // The income is given and the tax still can't be worked out, or only in part (../src/estimate.ts,
 // stoppedReasons and boundOf). Never "no income figure yet", never the income asked for again; a
 // tax with something left out says whether it is a ceiling or a floor, and what is missing.
+import { asksOnly } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
-import { boundOf } from '../src/estimate.js';
+import { boundOf, estimateView } from '../src/estimate.js';
+import { journey } from '../src/journey.js';
+import { makeUiDir, makeWorkspace } from './helpers.js';
 import { PEOPLE } from './scenarios/people.js';
 import { walk } from './scenarios/runner.js';
 
 const person = (id: string) => PEOPLE.find((p) => p.id === id)!;
-const text = { en: 'x', fr: 'x' };
+const text = { en: 'x', fr: 'x', de: 'x', it: 'x' };
 
 describe('a tax that can’t be worked out although the income is given', () => {
   it('says which part and why, in the status and the next step', async () => {
@@ -23,6 +26,56 @@ describe('a tax that can’t be worked out although the income is given', () => 
     const w = await walk({ ...person('ti-widowed-this-year'), rough: [] });
     expect(w.next.id).toBe('income');
     expect(w.status).toContain('no income figure yet');
+  });
+});
+
+describe('a tax that only waits for an answer', () => {
+  it('says so, in Ticino without the work rate: the question goes on, nothing is unsupported', async () => {
+    const ws = await makeWorkspace(await makeUiDir());
+    for (const [id, value] of Object.entries({
+      canton: 'TI',
+      civil_status: 'single',
+      children: 0,
+      commune: 'Lugano',
+      moved: 'no',
+      'income_sources:p1': ['salary'],
+      'employers:p1': 1,
+      'residence:p1': 'swiss',
+    }))
+      await ws.answer(id, value, 'dashboard');
+    const { document } = await ws.addDocument(
+      new TextEncoder().encode('%PDF-1.7 synthetic certificate'),
+      'certificate.pdf',
+      'dashboard',
+    );
+    await ws.proposeExtraction(
+      document.id,
+      { kind: 'salary_certificate', taxYear: 2026, person: 'p1' },
+      [
+        { key: 'salary.gross', value: "90'000.00", page: 1 },
+        { key: 'salary.net', value: "80'000.00", page: 1 },
+      ],
+    );
+    await ws.confirmDocument(document.id, 'dashboard');
+    const e = estimateView(ws, 'en');
+    expect(e).not.toHaveProperty('stopped');
+    expect(e).toMatchObject({ asks: [expect.stringMatching(/^Say how much you work/)] });
+    const j = journey(ws);
+    expect(j.next.id).toBe('questions');
+    expect(j.stages.find((s) => s.id === 'tax')?.status).toBe('asks');
+    await ws.answer('work_rate:p1', 100, 'dashboard');
+    const done = estimateView(ws, 'en');
+    expect(done).not.toHaveProperty('asks');
+    expect(done.computed && done.total).toBeGreaterThan(0);
+  });
+
+  it('is told from its reasons: each one starts with "Say" or "Give"', () => {
+    const t = (en: string) => ({ ...text, en });
+    expect(asksOnly([t('Say how old each child was.'), t('Give the gross income.')])).toBe(true);
+    expect(
+      asksOnly([t('Say how old each child was.'), t('Self-employment is not supported.')]),
+    ).toBe(false);
+    expect(asksOnly([])).toBe(false);
   });
 });
 

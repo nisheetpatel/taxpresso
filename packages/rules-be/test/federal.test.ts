@@ -292,8 +292,8 @@ describe('TaxMe’s federal summary of the specimen (be-2025-steuererklaerung-fo
     code,
     person,
     amount: chf(francs),
-    label: { en: code, fr: code },
-    how: { en: '', fr: '' },
+    label: { en: code, fr: code, de: code, it: code },
+    how: { en: '', fr: '', de: '', it: '' },
     sources: [],
   });
   // The column "Steuerbar", as printed.

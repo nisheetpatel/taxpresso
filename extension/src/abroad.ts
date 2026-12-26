@@ -68,7 +68,7 @@ export function abroadFacts(ws: Workspace): AbroadFact[] {
   if (stopped.length) {
     return stopped.map((u) => ({
       id: 'abroad' as const,
-      text: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
+      text: u,
       source: 'ge-na-law-lipp art. 5 al. 3 and 4; ch-na-law-lifd art. 6 al. 3',
     }));
   }

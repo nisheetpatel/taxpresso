@@ -2,11 +2,10 @@
 // per document with its values, the "Check this" items, and the assessment against what was
 // declared. Derived from the workspace on every read; nothing here is stored.
 import type { Fact, Owner } from '@taxpresso/ledger';
-import type { ContentLang as Lang } from './lang.js';
+import { say, type UiLang as Lang } from './lang.js';
 import {
   ASSESSMENT_ITEMS_2026,
   assessmentText,
-  formatDay,
   OBJECTION_2026,
   type DocumentKey2026,
 } from '@taxpresso/rules-ge';
@@ -14,6 +13,7 @@ import { ENUM_LABELS, fieldsOf, formValue } from './extraction.js';
 import { KIND_LABELS } from './kinds.js';
 import { isPriorOrProfile } from './prior.js';
 import type { Workspace } from './workspace.js';
+import { dayIn } from '@taxpresso/rules-ch';
 
 export interface CardValue {
   factId: string;
@@ -49,7 +49,17 @@ const STATEMENT_ITEM_KEYS = [
   'liabilities.interest_chf',
 ];
 
-const YES_NO = { en: ['Yes', 'No'], fr: ['Oui', 'Non'] } as const;
+const YES_NO = {
+  en: ['Yes', 'No'],
+  fr: ['Oui', 'Non'],
+  de: ['Ja', 'Nein'],
+  it: ['Sì', 'No'],
+} as const;
+
+const enumText = (fact: Fact, lang: Lang) => {
+  const text = ENUM_LABELS[fact.key]?.[String(fact.value)];
+  return text && say(text, lang);
+};
 
 function cardValue(ws: Workspace, fact: Fact, lang: Lang): CardValue {
   const def = ws.keys[fact.key]!;
@@ -57,9 +67,9 @@ function cardValue(ws: Workspace, fact: Fact, lang: Lang): CardValue {
     def.type === 'boolean'
       ? YES_NO[lang][fact.value ? 0 : 1]
       : def.type === 'enum'
-        ? (ENUM_LABELS[fact.key]?.[String(fact.value)]?.[lang] ?? String(fact.value))
+        ? (enumText(fact, lang) ?? String(fact.value))
         : def.type === 'date'
-          ? formatDay(String(fact.value), lang)
+          ? dayIn(String(fact.value), lang)
           : def.type === 'money'
             ? undefined
             : String(fact.value);
@@ -68,7 +78,7 @@ function cardValue(ws: Workspace, fact: Fact, lang: Lang): CardValue {
     factId: fact.id,
     key: fact.key,
     person: fact.person,
-    label: def.label[lang],
+    label: say(def.label, lang),
     ...(def.official ? { official: def.official } : {}),
     ...(def.box ? { box: def.box } : {}),
     ...(fact.source.page ? { page: fact.source.page } : {}),
@@ -133,16 +143,16 @@ export function documentCards(ws: Workspace, lang: Lang) {
       return {
         docId: doc.id,
         filename: doc.filename,
-        ...(doc.kind ? { kind: doc.kind, kindLabel: KIND_LABELS[doc.kind][lang] } : {}),
+        ...(doc.kind ? { kind: doc.kind, kindLabel: say(KIND_LABELS[doc.kind], lang) } : {}),
         ...(doc.kindSource ? { kindSource: doc.kindSource } : {}),
         ...(doc.person ? { person: doc.person } : {}),
         ...(couple && (doc.person === 'p1' || doc.person === 'p2')
-          ? { who: people[doc.person][lang] }
+          ? { who: say(people[doc.person], lang) }
           : {}),
         ...(doc.taxYear ? { taxYear: doc.taxYear } : {}),
         ...(doc.issuer ? { issuer: doc.issuer } : {}),
         ...(doc.periodFrom && doc.periodTo
-          ? { period: { from: formatDay(doc.periodFrom, lang), to: formatDay(doc.periodTo, lang) } }
+          ? { period: { from: dayIn(doc.periodFrom, lang), to: dayIn(doc.periodTo, lang) } }
           : {}),
         read: doc.parse.method !== 'none',
         enterable,
@@ -161,9 +171,9 @@ export function documentChecks(ws: Workspace, lang: Lang) {
   return ws.checks().map((c) => ({
     id: c.id,
     rule: c.rule,
-    title: c.title[lang],
-    detail: c.detail[lang],
-    todo: c.todo[lang],
+    title: say(c.title, lang),
+    detail: say(c.detail, lang),
+    todo: say(c.todo, lang),
     documents: c.documents.map((id) => ({ id, filename: names.get(id) ?? id })),
     ...(c.source ? { source: c.source } : {}),
     ...(c.resolved ? { resolved: c.resolved } : {}),
@@ -171,8 +181,18 @@ export function documentChecks(ws: Workspace, lang: Lang) {
 }
 
 const TAX_LABEL = {
-  icc: { en: 'Cantonal and communal tax (ICC)', fr: 'Impôt cantonal et communal (ICC)' },
-  ifd: { en: 'Federal direct tax (IFD)', fr: 'Impôt fédéral direct (IFD)' },
+  icc: {
+    en: 'Cantonal and communal tax (ICC)',
+    fr: 'Impôt cantonal et communal (ICC)',
+    de: 'Kantons- und Gemeindesteuer (ICC)',
+    it: 'Imposta cantonale e comunale (ICC)',
+  },
+  ifd: {
+    en: 'Federal direct tax (IFD)',
+    fr: 'Impôt fédéral direct (IFD)',
+    de: 'Direkte Bundessteuer (IFD)',
+    it: 'Imposta federale diretta (IFD)',
+  },
 } as const;
 
 /** "Your assessment": assessed against declared, and the deadline to object with its law. */
@@ -181,16 +201,19 @@ export function assessmentCards(ws: Workspace, lang: Lang) {
   const text = assessmentText(OBJECTION_2026.icc.days.value);
   const label = (key: string) => {
     const def = ws.keys[key as DocumentKey2026];
-    return { label: def?.label[lang] ?? key, ...(def?.official ? { official: def.official } : {}) };
+    return {
+      label: def ? say(def.label, lang) : key,
+      ...(def?.official ? { official: def.official } : {}),
+    };
   };
   return ws.assessments().map((a) => ({
     docId: a.docId,
     filename: names.get(a.docId) ?? a.docId,
-    taxes: a.taxes.map((t) => TAX_LABEL[t][lang]),
-    ...(a.notificationDate ? { notificationDate: formatDay(a.notificationDate, lang) } : {}),
+    taxes: a.taxes.map((t) => say(TAX_LABEL[t], lang)),
+    ...(a.notificationDate ? { notificationDate: dayIn(a.notificationDate, lang) } : {}),
     deadlines: a.deadlines.map((d) => ({
-      tax: TAX_LABEL[d.tax][lang],
-      date: formatDay(d.date, lang),
+      tax: say(TAX_LABEL[d.tax], lang),
+      date: dayIn(d.date, lang),
       iso: d.date,
       movedFromWeekend: d.movedFromWeekend,
       law: d.law,
@@ -200,19 +223,20 @@ export function assessmentCards(ws: Workspace, lang: Lang) {
     items: a.items.map((i) => {
       const declared = ASSESSMENT_ITEMS_2026.find((x) => x.assessed === i.key)?.declared[0];
       const own = label(i.key);
+      const named = declared && ws.keys[declared];
       return {
         ...i,
         ...own,
-        label: (declared && ws.keys[declared]?.label[lang]) ?? own.label,
+        label: named ? say(named.label, lang) : own.label,
       };
     }),
     totals: a.totals.map((t) => ({ ...t, ...label(t.key) })),
     unconfirmed: a.unconfirmed,
     text: {
-      noDate: text.noDate![lang],
-      counting: text.counting![lang],
-      notAMistake: text.notAMistake![lang],
-      never: text.never![lang],
+      noDate: say(text.noDate!, lang),
+      counting: say(text.counting!, lang),
+      notAMistake: say(text.notAMistake!, lang),
+      never: say(text.never!, lang),
     },
   }));
 }

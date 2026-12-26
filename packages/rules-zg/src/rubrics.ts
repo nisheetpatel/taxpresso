@@ -6,7 +6,7 @@
 // with a code for each person: 100 for person 1, 101 for person 2, and so on. The cantonal and the
 // federal tax share the form's lines, each in its column (Kanton, Bund); the cantonal column comes
 // from ./compute.ts, the federal one from ./ifd.ts, with 401 the federal column's only.
-import type { Text } from '@taxpresso/rules-ch';
+import { printed, type Text } from '@taxpresso/rules-ch';
 
 const GUIDE = 'zg-2025-guide-wegleitung';
 
@@ -16,7 +16,7 @@ export interface Rubric {
 }
 
 const r = (de: string, en: string, fr: string, form: 17 | 18 | 19, guide: string): Rubric => ({
-  label: { en: `${en} (${de})`, fr: `${fr} (${de})`, de },
+  label: printed(de, 'de', en, fr),
   source: `${GUIDE} p. ${form} (Mustersteuererklärung, Formular K), p. ${guide}`,
 });
 

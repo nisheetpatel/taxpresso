@@ -23,6 +23,8 @@ import {
   type HomeTerms,
   type OwnHomeInput,
   type OwnHomeLaw,
+  decimals,
+  type TextLang,
 } from '@taxpresso/rules-ch';
 import { RENTAL_FORMER_2026, RENTAL_GROUPS_2026, RENTAL_RATES_2026 } from './2026/rental-rates.js';
 import { communeByName } from './communes.js';
@@ -107,15 +109,16 @@ function rentalValues(home: OwnHomeInput, taxYear: number, commune: string | num
     if (l.rate !== 1000) tr.src(RENTAL_RATES_2026.source);
     const cut = tr.p(OWN_USE_CUT);
     const v = l.current - l.cut;
-    const rate = (fr: boolean) =>
+    const valued = { en: 'valued in', fr: 'estimé en', de: 'geschätzt', it: 'stima del' };
+    const rate = (lang: TextLang) =>
       l.rate === 1000
         ? ''
-        : fr
-          ? ` x ${(l.rate / 10).toFixed(1).replace('.', ',')}${NB}% (Mietwertansatz, estimé en ${l.valued}) = ${chf(l.current)}`
-          : ` x ${(l.rate / 10).toFixed(1)} % (Mietwertansatz, valued in ${l.valued}) = ${chf(l.current)}`;
+        : ` x ${decimals((l.rate / 10).toFixed(1), lang)}${lang === 'fr' ? NB : ' '}% (Mietwertansatz, ${valued[lang]} ${l.valued}) = ${chf(l.current)}`;
     return tr.line(v, LABEL, {
-      en: `The Mietwert of your valuation notice, ${chf(l.notice)}${rate(false)}, less ${percent(cut, 'en')} as you live there, ${chf(l.cut)}: ${chf(v)}.`,
-      fr: `Le Mietwert de votre estimation, ${chf(l.notice)}${rate(true)}, moins ${percent(cut, 'fr')} car vous y habitez, ${chf(l.cut)}${NB}: ${chf(v)}.`,
+      en: `The Mietwert of your valuation notice, ${chf(l.notice)}${rate('en')}, less ${percent(cut, 'en')} as you live there, ${chf(l.cut)}: ${chf(v)}.`,
+      fr: `Le Mietwert de votre estimation, ${chf(l.notice)}${rate('fr')}, moins ${percent(cut, 'fr')} car vous y habitez, ${chf(l.cut)}${NB}: ${chf(v)}.`,
+      de: `Der Mietwert deiner Schatzungsanzeige, ${chf(l.notice)}${rate('de')}, abzüglich ${percent(cut, 'de')}, da du dort wohnst, ${chf(l.cut)}: ${chf(v)}.`,
+      it: `Il Mietwert della tua decisione di stima, ${chf(l.notice)}${rate('it')}, meno il ${percent(cut, 'it')} perché ci abiti, ${chf(l.cut)}: ${chf(v)}.`,
     });
   };
   return {

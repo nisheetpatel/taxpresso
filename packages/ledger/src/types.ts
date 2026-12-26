@@ -142,11 +142,11 @@ export type RequirementStatus = 'missing' | 'satisfied' | 'estimated' | 'waived'
 
 export interface Requirement {
   id: string;
-  label: { en: string; fr: string };
+  label: { en: string; fr: string; de: string; it: string };
   /** Why it is needed, from the question or rule that created it. */
-  reason: { en: string; fr: string };
+  reason: { en: string; fr: string; de: string; it: string };
   /** What the document is, in plain words. */
-  explain?: { en: string; fr: string };
+  explain?: { en: string; fr: string; de: string; it: string };
   expects: { kinds: DocumentKind[]; count: number } | { factKey: string };
   person: Owner;
   status: RequirementStatus;
@@ -156,7 +156,7 @@ export interface Requirement {
   /** Official source for the requirement, e.g. "ge-2025-guide-declaration-pp p. 10". */
   source?: string;
   /** An official page that explains the document, for the user (from the questionnaire). */
-  learnMore?: { url: string; label: { en: string; fr: string } };
+  learnMore?: { url: string; label: { en: string; fr: string; de: string; it: string } };
 }
 
 export interface Decision {

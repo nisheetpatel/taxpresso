@@ -1,6 +1,6 @@
 import { Ledger, type VaultDocument } from '@taxpresso/ledger';
 import { describe, expect, it } from 'vitest';
-import { consistencyChecks, formatChf, formatDay, KEYS_2026, sameIssuer } from '../src/index.js';
+import { consistencyChecks, formatChf, KEYS_2026, sameIssuer } from '../src/index.js';
 
 let n = 0;
 function doc(fields: Partial<VaultDocument>): VaultDocument {
@@ -236,9 +236,7 @@ describe('consistency checks (SPEC.md 5.8)', () => {
 });
 
 describe('formatting', () => {
-  it('writes dates and amounts in plain words', () => {
-    expect(formatDay('2026-03-01', 'fr')).toBe('1er mars 2026');
-    expect(formatDay('2026-12-31', 'en')).toBe('31 December 2026');
+  it('writes amounts in plain words', () => {
     expect(formatChf(123_456_789)).toBe('CHF 1’234’567.89');
     expect(formatChf(5)).toBe('CHF 0.05');
     expect(sameIssuer('Caisse AVS Genève', 'caisse avs geneve')).toBe(true);

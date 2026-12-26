@@ -25,8 +25,8 @@ import { IFD_UPKEEP_FLAT } from '../abroad/property.js';
 import { chf, percent, roundFranc, Trace } from '../core/calc.js';
 import type { Cited } from '../core/cited.js';
 import type { Line, Text } from '../core/types.js';
+import { text as t } from '../core/text.js';
 
-const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
 
 /** Where each federal rule on a property in Switzerland is written: manifest id plus place. */
@@ -132,15 +132,21 @@ export function federalUpkeep(input: {
       ? t(
           'No actual costs given, and the building’s age is not known: no upkeep deduction.',
           `Aucun frais effectif indiqué, et l’âge du bâtiment n’est pas connu${NB}: pas de déduction d’entretien.`,
+          'Keine effektiven Kosten angegeben, und das Alter des Gebäudes ist nicht bekannt: kein Unterhaltsabzug.',
+          'Nessuna spesa effettiva indicata e l’età dell’edificio non è nota: nessuna deduzione per la manutenzione.',
         )
       : used === 'actual'
         ? t(
             `Actual upkeep costs ${chf(actual)}${flatAmount !== undefined ? `, more than the flat ${percent(bp!, 'en')} of ${input.base.en} (${chf(flatAmount)})` : ''}: ${chf(amount)}.`,
             `Frais d’entretien effectifs ${chf(actual)}${flatAmount !== undefined ? `, plus que le forfait de ${percent(bp!, 'fr')} ${input.base.fr} (${chf(flatAmount)})` : ''}${NB}: ${chf(amount)}.`,
+            `Effektive Unterhaltskosten ${chf(actual)}${flatAmount !== undefined ? `, mehr als die Pauschale von ${percent(bp!, 'de')} ${input.base.de} (${chf(flatAmount)})` : ''}: ${chf(amount)}.`,
+            `Spese di manutenzione effettive ${chf(actual)}${flatAmount !== undefined ? `, più del forfait del ${percent(bp!, 'it')} ${input.base.it} (${chf(flatAmount)})` : ''}: ${chf(amount)}.`,
           )
         : t(
             `The flat ${percent(bp!, 'en')} of ${input.base.en} (${age(false)}), at least the actual costs (${chf(actual)}): ${chf(amount)}.`,
             `Le forfait de ${percent(bp!, 'fr')} ${input.base.fr} (${age(true)}), au moins les frais effectifs (${chf(actual)})${NB}: ${chf(amount)}.`,
+            `Die Pauschale von ${percent(bp!, 'de')} von ${input.base.de} (${age(false)}), mindestens die effektiven Kosten (${chf(actual)}): ${chf(amount)}.`,
+            `Il forfait del ${percent(bp!, 'it')} di ${input.base.it} (${age(false)}), almeno le spese effettive (${chf(actual)}): ${chf(amount)}.`,
           );
   return {
     amount,
