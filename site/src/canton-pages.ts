@@ -574,7 +574,7 @@ const it: CantonPagesCopy = {
       shares:
         'In alcuni comuni il cantone preleva tutta l’imposta. Negli altri ne preleva la sua quota ({base}), e il comune aggiunge la propria aliquota ({term}), in percentuale dell’imposta calcolata secondo la legge.',
       indexed:
-        'I comuni hanno tutti la stessa scala. Ognuno fissa la propria aliquota ({term}): più è alta, più imposta comunale paghi. Decide anche quanto la scala segue i prezzi (indexation): più è alta, meno paghi.',
+        'I comuni hanno tutti la stessa tariffa. Ognuno fissa la propria aliquota ({term}): più è alta, più imposta comunale paghi. Decide anche quanto la tariffa segue i prezzi (indexation): più è alta, meno paghi.',
     },
     church:
       'Se fai parte di una chiesa riconosciuta, questa preleva la propria imposta di culto: anche la sua aliquota è nella tabella.',

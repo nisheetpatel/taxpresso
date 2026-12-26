@@ -49,7 +49,7 @@ node scripts/fetch-sources.mjs   # dev tool, needs network: official documents i
 node scripts/record-upgrade.mjs <unzipped mcpb> <version>   # before a release: records a folder as the released version writes it into test/fixtures/upgrades, so the upgrade test keeps opening it
 node scripts/estv-golden.mjs     # dev tool, needs network: records the federal calculator's figures for made-up Geneva cases into test/golden/estv (--check: what changed)
 node scripts/ge-afc-golden.mjs   # dev tool, needs network: the same from the Geneva AFC's estimator into test/golden/afc (stops before its instalments step)
-node scripts/estv-cantons-golden.mjs   # dev tool, needs network: the federal calculator's commune multipliers and cases for the eleven other cantons into test/golden/estv
+node scripts/estv-cantons-golden.mjs   # dev tool, needs network: the federal calculator's commune multipliers and cases for the other cantons into test/golden/estv
 node scripts/estv-capital-golden.mjs   # dev tool, needs network: the federal calculator's tax on lump sums from pension funds and pillar 3a, into test/golden/estv
 ```
 
