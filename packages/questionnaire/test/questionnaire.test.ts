@@ -449,7 +449,11 @@ describe('Geneva questionnaire 2026', () => {
     expect(ledger.get('profile.commune')?.value).toBe('chene-bougeries');
     expect(() => e.answer(ledger, 'children', 13, USER)).toThrow(QuestionnaireError);
     expect(() => e.answer(ledger, 'children', '2.5', USER)).toThrow(/whole number/);
+    // Before the number of children, it may still apply: kept. Without children it doesn't.
+    e.answer(ledger, 'childcare', 'none', USER);
+    e.answer(ledger, 'children', 0, USER);
     expect(() => e.answer(ledger, 'childcare', 'none', USER)).toThrow(/doesn't apply/);
+    expect(() => e.answer(ledger, 'income_sources:p2', ['salary'], USER)).not.toThrow();
   });
 
   it('asks skipped questions last', () => {

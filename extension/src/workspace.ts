@@ -402,7 +402,7 @@ export class Workspace {
   }
 
   /**
-   * Loads what is in the folder, and loads it again when another app changed it (Claude and ChatGPT
+   * Loads what is in the folder, and loads it again when another app changed it (two apps
    * open at once: each has its own copy of Taxpresso). A missing folder is an empty return. Call
    * it before reading anything here.
    */

@@ -17,7 +17,7 @@ import { BARCODE_PENDING, isBarcodeDocument } from './barcode.js';
 import { isPrepared, type Workspace } from './workspace.js';
 import { payingYear } from './year-over.js';
 import { DEFAULT_TAX_YEAR, TaxYears } from './years.js';
-import { journey, journeyText, nextText, STAGES } from './journey.js';
+import { journey, journeyText, nextText, questionCount, STAGES, waitedFor } from './journey.js';
 
 export const StatusSchema = z.object({
   product: z.literal('Taxpresso'),
@@ -63,7 +63,11 @@ export const StatusSchema = z.object({
   }),
   progress: z.object({
     questionsAnswered: z.number().int(),
-    questionsOpen: z.number().int(),
+    questionsOpen: z.number().int().describe('The ones the tax waits for.'),
+    questionsOptional: z
+      .number()
+      .int()
+      .describe('Offered, never needed: special cases, deductions, plans.'),
     documents: z.number().int(),
     documentsToIdentify: z.number().int(),
     documentsToRead: z.number().int().describe(`Documents ${ASSISTANT} has not read yet.`),
@@ -175,7 +179,8 @@ export function buildStatus(
   const years = opts.years ?? TaxYears.of(ws);
   const snap = ws.snapshot();
   const answered = snap.slots.filter((s) => s.value !== undefined).length;
-  const open = snap.slots.length - answered;
+  const asked = snap.slots.filter((s) => s.value === undefined);
+  const open = asked.filter(waitedFor).length;
   const requirements = ws.requirements();
   const missing = requirements
     .filter((r) => r.status === 'missing' && !r.optional)
@@ -253,6 +258,7 @@ export function buildStatus(
     progress: {
       questionsAnswered: answered,
       questionsOpen: open,
+      questionsOptional: asked.length - open,
       documents: documents.length,
       documentsToIdentify: toIdentify,
       documentsToRead: toRead,
@@ -371,7 +377,7 @@ export function statusText(s: Status): string {
         ]
       : []),
     `Household: ${s.household.started ? s.household.summary.join(', ') || 'started' : 'not started'}`,
-    `Questions: ${s.progress.questionsAnswered} answered, ${s.progress.questionsOpen} to go`,
+    `Questions: ${questionCount(s.progress.questionsAnswered, s.progress.questionsOpen, s.progress.questionsOptional)}`,
     `Documents: ${s.progress.documents}${s.progress.documentsToIdentify ? ` (${s.progress.documentsToIdentify} to identify)` : ''}${s.progress.documentsFromBarcode ? `, ${s.progress.documentsFromBarcode} read from the barcode` : ''}${s.progress.documentsWaitingForWhose ? ` (${s.progress.documentsWaitingForWhose} waiting for the user to say whose it is)` : ''}${s.progress.documentsToRead ? `, ${s.progress.documentsToRead} not read yet` : ''}`,
     ...(s.progress.valuesToConfirm
       ? [`Values that need the user's OK: ${s.progress.valuesToConfirm}`]

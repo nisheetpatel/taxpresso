@@ -36,6 +36,7 @@ import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { dayText } from '@taxpresso/questionnaire';
 import { departureDay, movedKind } from './moved.js';
+import { ownSources } from './own-sources.js';
 import { ownedProperty } from './property.js';
 import { hasOfficialStatus } from './official-status.js';
 import { backToSource, type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
@@ -677,11 +678,12 @@ export function decidedText(ws: Workspace, choice: string): string {
  */
 export function planningView(ws: Workspace): PlanningView | null {
   return ws.memo('plan.view', `${decisionsKey(ws)}|${ws.today()}`, () => {
-    if (!ws.yearOver()) return planningViewOf(ws);
+    const canton = ws.canton().canton?.code ?? 'GE';
+    if (!ws.yearOver()) return ownSources(planningViewOf(ws), canton);
     const tou = touView(ws);
     const open = tou.applies || atSourceElsewhere(ws);
     if (!open || ws.today() > tou.deadline) return null;
-    const view = planningViewOf(ws);
+    const view = ownSources(planningViewOf(ws), canton);
     return { ...view, lpp: notAnymore(view.lpp), catchUp: notAnymore(view.catchUp) };
   });
 }

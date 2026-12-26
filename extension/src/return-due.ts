@@ -120,10 +120,10 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   } else if (due.kind === 'last_known') {
     text = join(
       {
-        en: `Your ${y} return is due around ${days.en}: that was the day for ${due.of}. The date printed on it counts.`,
-        fr: `Votre déclaration ${y} est à rendre vers le ${days.fr}${NB}: c’était le délai pour ${due.of}. La date imprimée dessus fait foi.`,
-        de: `Deine Steuererklärung ${y} ist um den ${days.de} fällig: So war es für ${due.of}. Es gilt das Datum, das darauf gedruckt ist.`,
-        it: `La tua dichiarazione ${y} va consegnata intorno al ${days.it}: era il termine per il ${due.of}. Vale la data stampata sul modulo.`,
+        en: `Your ${y} return is due around ${days.en}: that was the day for ${due.of}. If your return shows another date, that one counts.`,
+        fr: `Votre déclaration ${y} est à rendre vers le ${days.fr}${NB}: c’était le délai pour ${due.of}. Si votre déclaration indique une autre date, c’est elle qui compte.`,
+        de: `Deine Steuererklärung ${y} ist um den ${days.de} fällig: So war es für ${due.of}. Steht auf deiner Steuererklärung ein anderes Datum, gilt dieses.`,
+        it: `La tua dichiarazione ${y} va consegnata intorno al ${days.it}: era il termine per il ${due.of}. Se sulla tua dichiarazione c’è un’altra data, vale quella.`,
       },
       GIVEN[canton] ?? longer,
     );

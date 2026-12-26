@@ -11,7 +11,9 @@ export const LPP_BUYIN_FACTS = {
   threeYearRule: 'ch-na-law-lpp p. 66 (art. 79b al. 3); ge-2025-guide-declaration-pp p. 18',
   /** A home-ownership withdrawal (EPL) must be paid back before a voluntary buy-in. */
   homeWithdrawalFirst: 'ch-na-law-lpp p. 66 (art. 79b al. 3)',
-  paidInYear: 'ge-2025-guide-declaration-pp p. 18',
+  /** The tax year is the calendar year, and what is paid in it is deducted from its income. */
+  paidInYear:
+    'ch-na-law-lifd p. 25 (art. 33 al. 1 let. d), p. 33 (art. 40 al. 1); ge-2025-guide-declaration-pp p. 18',
   deductible: 'ch-na-law-lifd p. 25 (art. 33 al. 1 let. d); ge-na-law-lipp art. 31 let. b',
   /** Form 21EDP and the rubric codes 31.30 (you) and 41.30 (spouse). */
   attestation: 'ge-2025-guide-declaration-pp p. 10, p. 18',

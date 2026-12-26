@@ -42,7 +42,7 @@ describe('when the return is due', () => {
   it('says that the day is last year’s where the canton hasn’t given this year’s', async () => {
     const zug = await seen([['canton', 'ZG']]);
     expect(zug.en).toMatch(
-      /around 30 April 2027: that was the day for 2025\. The date printed on it counts\./,
+      /around 30 April 2027: that was the day for 2025\. If your return shows another date, that one counts\./,
     );
   });
 

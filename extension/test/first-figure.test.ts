@@ -227,6 +227,23 @@ describe('the age of each child, asked once', () => {
     expect(ws.estimate().result?.unsupported.map((m) => m.en)).toEqual([]);
   });
 
+  // People say "a girl of 12" in their first message, long before the question comes.
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI'] as const)(
+    'said before its question comes, is kept and counted in %s',
+    async (canton) => {
+      const early = await household(canton, 'married', 1, 'salary');
+      expect(open(early)).not.toContain('child_age:child1');
+      await early.answer('child_age:child1', 16, 'chat');
+      expect(notes(early)).not.toMatch(/No ages yet/);
+      const late = await household(canton, 'married', 1, 'salary');
+      await late.answer('children_custody', 'with_household', 'chat');
+      await late.answer('child_age:child1', 16, 'chat');
+      expect(early.estimate().result!.total).toBe(late.estimate().result!.total);
+      await early.answer('children_custody', 'with_household', 'chat');
+      expect(open(early)).not.toContain('child_age:child1');
+    },
+  );
+
   it('at 4 in St Gallen, school starts by birthday: asked', async () => {
     const { ws } = await settled('SG', 4);
     expect(open(ws)).toContain('child_stage:child1');
@@ -262,5 +279,34 @@ describe('the age of each child, asked once', () => {
     await ws.answer('children_custody', 'with_household', 'chat');
     await ws.answer('child_age:child1', 16, 'chat');
     expect(ws.estimate().result!.total).toBe(old);
+  });
+});
+
+describe('an answer that comes before its question', () => {
+  it('waits for the canton where only the canton knows the question', async () => {
+    const ws = await makeWorkspace();
+    await expect(ws.answer('commune', 'Zug', 'chat')).rejects.toThrow(
+      /commune comes after canton: save that one first/,
+    );
+  });
+
+  it('is refused once another answer rules it out', async () => {
+    const ws = await household('ZG', 'married', 0, 'salary');
+    await expect(ws.answer('child_age:child1', 7, 'chat')).rejects.toThrow(
+      /child_age:child1 comes after children: save that one first/,
+    );
+    await expect(ws.answer('children_custody', 'shared', 'chat')).rejects.toThrow(
+      /Question children_custody doesn't apply now/,
+    );
+  });
+
+  it('counts for nothing if its question never comes', async () => {
+    const ws = await household('ZG', 'married', 1, 'salary');
+    const before = ws.estimate().result!.total;
+    await ws.answer('child_age:child1', 10, 'chat');
+    await ws.answer('children', 0, 'chat');
+    const none = await household('ZG', 'married', 0, 'salary');
+    expect(ws.estimate().result!.total).toBe(none.estimate().result!.total);
+    expect(before).not.toBe(none.estimate().result!.total);
   });
 });

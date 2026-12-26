@@ -42,6 +42,7 @@ import { securitiesStatusText } from './securities.js';
 import { barcodeNote, BARCODE_PENDING, fromBarcode, isBarcodeDocument } from './barcode.js';
 import { reviewDocument } from './review.js';
 import { buildStatus, StatusSchema, statusText } from './status.js';
+import { questionCount, waitedFor } from './journey.js';
 import { CANTONS, readsBusiness } from './cantons.js';
 import { PILLAR3A_2026, PILLAR3A_2026_FACTS, dayIn } from '@taxpresso/rules-ch';
 import {
@@ -79,7 +80,7 @@ const WHO: Record<string, string> = { p1: 'you', p2: 'your spouse or partner' };
 const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleString('en-US')}`;
 const ASSUMPTION_TEXT: Record<string, string> = {
   flat_deductions_only:
-    'Childcare and other costs not given yet are not counted, and health premiums are an average until the real ones are in, so the real saving may be a little different.',
+    'Deductions the user hasn’t mentioned yet are not counted, and health premiums are an average until the real ones are in, so the real saving may be a little different.',
   home_commune_rate: 'All income is taken as earned in the home commune.',
   work_commune_split:
     'A salary earned in another commune shares the communal part with it, by gross income: no document says which income measures the share.',
@@ -320,6 +321,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         questions: z.array(QuestionOut),
         answered: z.number(),
         open: z.number(),
+        needed: z.number().describe('Of the open ones, those the tax waits for.'),
       }),
       annotations: { title: 'Get the next questions', ...RO },
     },
@@ -330,6 +332,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       const snap = ws.snapshot();
       const first = ws.next();
       const open = snap.slots.filter((s) => s.value === undefined);
+      const needed = open.filter(waitedFor).length;
       // Questions the user skipped come back last, as in the dashboard (skip_question).
       const rest = open.filter((s) => s.id !== first?.id);
       const later = (s: Slot) => ws.skipped.includes(s.id);
@@ -352,11 +355,11 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         ? '\n\nTaxpresso takes taxpayer A of last year’s declaration (contribuable A) as the user and B as their spouse or partner. If the user is B, tell them the suggestions for "you" and "your partner" are swapped, and check each one with them.'
         : '';
       const text = questions.length
-        ? `${yearOf(ws)}${answered} answered, ${open.length} to go.\n\n${questions.map((q) => questionText(q, ws.engine.file.place?.en, ws.canton().canton?.communeHint)).join('\n\n')}${swap}`
+        ? `${yearOf(ws)}${questionCount(answered, needed, open.length - needed)}.\n\n${questions.map((q) => questionText(q, ws.engine.file.place?.en, ws.canton().canton?.communeHint)).join('\n\n')}${swap}`
         : 'All questions are answered. Call get_status for the next step.';
       return {
         content: [{ type: 'text', text }],
-        structuredContent: { questions, answered, open: open.length },
+        structuredContent: { questions, answered, open: open.length, needed },
       };
     },
   );
@@ -685,9 +688,20 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         const sources = answers.get(`profile.income_sources|${p.person}`);
         return Array.isArray(sources) && sources.includes('self_employment');
       });
+      // Asked once: a profit already said, or read from the accounts, is known.
+      const ask = self.filter(
+        (p) =>
+          !ws.ledger
+            .view()
+            .some(
+              (f) =>
+                f.person === p.person &&
+                (f.key === 'plan.business_profit' || f.key === 'business.turnover'),
+            ),
+      );
       if (readsBusiness(canton) && self.length) {
         lines.push(
-          `Self-employed (${self.map((p) => WHO[p.person]).join(', ')}): without a pension fund the limit is 20 % of what every activity earns, the business's profit after the person's own AVS contributions included (${PILLAR3A_2026.source}). Once the year's accounts are read, Taxpresso takes the profit from them. Before that, ask in plain words roughly what profit (bénéfice net) the business will make this year, after their own AVS contributions, and save it with set_fact (plan.business_profit).`,
+          `Self-employed (${self.map((p) => WHO[p.person]).join(', ')}): without a pension fund the limit is 20 % of what every activity earns, the business's profit after the person's own AVS contributions included (${PILLAR3A_2026.source}). Once the year's accounts are read, Taxpresso takes the profit from them.${ask.length ? ` Before that, ask in plain words roughly what profit (bénéfice net) the business of ${ask.map((p) => WHO[p.person]).join(' and ')} will make this year, after their own AVS contributions, and save it with set_fact (plan.business_profit).` : ''}`,
         );
       }
       // What the saving assumes: nothing to say when there is none.

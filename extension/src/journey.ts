@@ -444,6 +444,10 @@ export const waitedFor = (slot: Slot): boolean =>
   slot.question.group === 'detail' ||
   (slot.question.group === 'special' && slot.question.when !== undefined);
 
+/** How many questions are left, said the same way everywhere: those the tax waits for, and the rest. */
+export const questionCount = (answered: number, open: number, optional: number): string =>
+  `${answered} answered, ${open} to go${optional ? `, ${optional} optional (offered, never needed)` : ''}`;
+
 export function journey(ws: Workspace): Journey {
   const snap = ws.snapshot();
   const answered = snap.slots.filter((s) => s.value !== undefined).length;
