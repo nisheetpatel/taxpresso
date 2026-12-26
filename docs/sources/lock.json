@@ -6543,5 +6543,25 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T06:00:50.707Z",
     "status": "ok"
+  },
+  "lu-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+    "file": "lu/files/lu-2026-source-tariff-ascii.zip",
+    "bytes": 314018,
+    "sha256": "ba3c9173941e14f769b12611592921ecc44ad7b52c2072338e1875afccf9b2e9",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:03:35.199Z",
+    "status": "ok"
+  },
+  "lu-2026-other-schatzungsanzeige-broschuere": {
+    "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+    "final_url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+    "file": "lu/files/lu-2026-other-schatzungsanzeige-broschuere.pdf",
+    "bytes": 300381,
+    "sha256": "73a9e8d7ed3a3189f183141352697f40928dd64d87de850b78e5bd6d7f8bf609",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T06:03:35.262Z",
+    "status": "ok"
   }
 }

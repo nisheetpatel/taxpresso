@@ -7601,6 +7601,22 @@
       "notes": "123 pages. Version id 4405. Version 4359 covered 1 January to 31 May 2025. Still has the old flat rule for life annuities, see NOTES."
     },
     {
+      "id": "lu-2026-source-tariff-ascii",
+      "canton": "LU",
+      "doc_type": "source_tax",
+      "title": "Quellensteuertarife 2026 des Kantons Luzern, Datei für Lohnprogramme (tar26lu)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+      "format": "zip",
+      "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+      "published": "2025-12-01",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+      "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model, with a minimum tax."
+    },
+    {
       "id": "lu-2026-source-tax-tarif-a-b-mit-kirche",
       "canton": "LU",
       "doc_type": "source_tax",
@@ -7823,6 +7839,22 @@
       "priority": "useful",
       "why_needed": "Cantonal source tax ordinance: who must file a return, NOV conditions, rectification.",
       "notes": "12 pages. Version id 3670, current as of 2026-10-13."
+    },
+    {
+      "id": "lu-2026-other-schatzungsanzeige-broschuere",
+      "canton": "LU",
+      "doc_type": "other",
+      "title": "Informationen zur Schatzungsanzeige, Informationsbroschüre (V4 01/2026)",
+      "tax_year": 2026,
+      "language": "de",
+      "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+      "format": "pdf",
+      "publisher": "Dienststelle Steuern des Kantons Luzern, Abteilung Immobilienbewertung",
+      "published": "2026-01",
+      "verified_on": "2026-12-26",
+      "priority": "useful",
+      "why_needed": "What a home owner reads on the valuation notice (Schatzungsanzeige): the Katasterwert and the Mietwert on its first page, and that the notice's values go into the Liegenschaftenverzeichnis.",
+      "notes": "4 pages (the last one blank). For notices made with the method in force since 1 January 2022. Linked from https://steuern.lu.ch/schatzungswesen."
     },
     {
       "id": "lu-2026-other-steuerbuch-band2",

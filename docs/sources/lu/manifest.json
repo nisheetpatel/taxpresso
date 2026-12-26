@@ -574,5 +574,37 @@
     "priority": "useful",
     "why_needed": "Directives on source tax and procedure: PC forms and barcode rules for third-party software (§ 145 Nr. 1), eFiling (§ 145 Nr. 1a), filing deadline and extensions (§ 145 Nr. 2), reminders (§ 145 Nr. 3), NOV (§ 152 Nr. 2).",
     "notes": "180 pages. The procedure chapters carry validity date 01.01.2024 and predate eSteuern.LU (eFiling chapter still names the downloadable software and a 120 hour correction window); see NOTES."
+  },
+  {
+    "id": "lu-2026-other-schatzungsanzeige-broschuere",
+    "canton": "LU",
+    "doc_type": "other",
+    "title": "Informationen zur Schatzungsanzeige, Informationsbroschüre (V4 01/2026)",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf",
+    "format": "pdf",
+    "publisher": "Dienststelle Steuern des Kantons Luzern, Abteilung Immobilienbewertung",
+    "published": "2026-01",
+    "verified_on": "2026-12-26",
+    "priority": "useful",
+    "why_needed": "What a home owner reads on the valuation notice (Schatzungsanzeige): the Katasterwert and the Mietwert on its first page, and that the notice's values go into the Liegenschaftenverzeichnis.",
+    "notes": "4 pages (the last one blank). For notices made with the method in force since 1 January 2022. Linked from https://steuern.lu.ch/schatzungswesen."
+  },
+  {
+    "id": "lu-2026-source-tariff-ascii",
+    "canton": "LU",
+    "doc_type": "source_tax",
+    "title": "Quellensteuertarife 2026 des Kantons Luzern, Datei für Lohnprogramme (tar26lu)",
+    "tax_year": 2026,
+    "language": "de",
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26lu.zip",
+    "format": "zip",
+    "publisher": "Eidgenössische Steuerverwaltung (ESTV)",
+    "published": "2025-12-01",
+    "verified_on": "2026-12-26",
+    "priority": "core",
+    "why_needed": "Every 2026 source-tax tariff of the canton, with and without church tax: what an estimate of the tax withheld is read from.",
+    "notes": "Fixed-width records, format in ch-na-is-recordformat-salaires. Monthly model, with a minimum tax."
   }
 ]
