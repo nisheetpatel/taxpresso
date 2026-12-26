@@ -112,6 +112,11 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://zg.ch/de/news/2025/November/steuergesetzaenderung-mehrwert-fuer-alle-angenommen',
     pdf: false,
   },
+  'zg-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons Zug, Datei für Lohnprogramme (tar26zg)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip',
+    pdf: false,
+  },
   'zg-2026-source-tax-merkblatt-pauschalabzuege': {
     title:
       'Übersicht über die Grundlagen für die Berechnung der Quellensteuertarife der Bundes-, Kantons- & Gemeindesteuer',
@@ -150,6 +155,21 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://wissen.zg.ch/steuerbuch',
     pdf: false,
   },
+  'zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft': {
+    title: '19.2.4 Pauschalabzug Gebäudeunterhaltskosten (Steuerbuch)',
+    url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten',
+    pdf: false,
+  },
+  'zg-na-deductions-steuerbuch-schuldzinsen': {
+    title: '20.1.5 Beschränkung des privaten Schuldzinsabzuges (Steuerbuch)',
+    url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges',
+    pdf: false,
+  },
+  'zg-na-deductions-steuerbuch-unternutzung': {
+    title: '19.2.11 Unternutzungsabzug (Steuerbuch)',
+    url: 'https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug',
+    pdf: false,
+  },
   'zg-na-efiling-etax-einreichen': {
     title: '3. Steuererklärung einreichen',
     url: 'https://zg.ch/de/steuern-finanzen/steuern/etax/etax-einreichen',
@@ -165,6 +185,12 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://zg.ch/de/steuern-finanzen/steuern/natuerliche-personen/fristerstreckung-steuererklaerung',
     pdf: false,
   },
+  'zg-na-guide-immobilienbesteuerung': {
+    title:
+      'Wegleitung Immobilienbesteuerung: Festsetzung der Vermögenssteuer und Eigenmietwerte, Stand Oktober 2013',
+    url: 'https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf',
+    pdf: true,
+  },
   'zg-na-law-verordnung-steuergesetz': {
     title: 'Verordnung zum Steuergesetz (BGS 632.11), Stand 1. Januar 2022',
     url: 'https://bgs.zg.ch/api/de/versions/2286/pdf_file',
@@ -176,6 +202,16 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://bgs.zg.ch/api/de/versions/2686/pdf_file',
     pdf: true,
   },
+  'zg-na-other-berechnungshilfe-efh': {
+    title: 'Berechnungshilfe Einfamilienhaus (EFH), Erwerb 1988 und später',
+    url: 'https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx',
+    pdf: false,
+  },
+  'zg-na-other-berechnungshilfe-stwe': {
+    title: 'Berechnungshilfe Stockwerkeigentum (StwE), Erwerb 1988 und später',
+    url: 'https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx',
+    pdf: false,
+  },
   'zg-na-source-tax-neuberechnung-antrag': {
     title: 'Antrag auf Neuberechnung der Quellensteuer',
     url: 'https://cdn.zg.ch/dam/jcr:1d78153a-7849-4c69-9093-8e80e9b2c600/2026_form_255_%20def.26.11.25.pdf',
@@ -185,6 +221,11 @@ export const ZG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: 'Antrag auf nachträgliche ordentliche Veranlagung (NOV)',
     url: 'https://cdn.zg.ch/dam/jcr:8c0b5334-bfc5-4d82-906f-27473b70777d/2026_form_250_NOV_Antrag_def.26.11.25.pdf',
     pdf: true,
+  },
+  'zg-na-source-tax-quasi-berechnung': {
+    title: 'NOV Berechnungstabelle für Quasi-Ansässige (Ausgabe 2027)',
+    url: 'https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx',
+    pdf: false,
   },
   'zg-na-tariff-steuern-berechnen': {
     title: 'Steuern für natürliche Personen berechnen',

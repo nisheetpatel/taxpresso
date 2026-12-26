@@ -84,6 +84,11 @@ export const AG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/merkblaetter-zu-steuern-natuerliche-personen/aus-weiterbildungs-und-umschulungskosten-2026.pdf',
     pdf: true,
   },
+  'ag-2026-law-grundstueckbewertung-vbg': {
+    title: 'Verordnung über die Bewertung der Grundstücke (VBG, SAR 651.217)',
+    url: 'https://gesetzessammlungen.ag.ch/api/de/versions/3694/pdf_file',
+    pdf: true,
+  },
   'ag-2026-law-quellensteuerverordnung': {
     title: 'Verordnung über die Quellensteuer (QStV-AG)',
     url: 'https://gesetzessammlungen.ag.ch/api/de/versions/3911/pdf_file',
@@ -98,6 +103,11 @@ export const AG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: 'Verordnung über elektronische Verfahren im Steuerbereich (VeVSt)',
     url: 'https://gesetzessammlungen.ag.ch/api/de/versions/3872/pdf_file',
     pdf: true,
+  },
+  'ag-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons Aargau, Datei für Lohnprogramme (tar26ag)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ag.zip',
+    pdf: false,
   },
   'ag-2026-source-tax-tarif-mit-kirchensteuer': {
     title: 'Quellensteuer 2026 Monatstarif mit Kirchensteuer (Y)',

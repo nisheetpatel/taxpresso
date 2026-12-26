@@ -64,6 +64,11 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf',
     pdf: true,
   },
+  'vd-2025-guide-propriete-immobiliere': {
+    title: 'Instructions complémentaires concernant la propriété immobilière 2025 (21004)',
+    url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf',
+    pdf: true,
+  },
   'vd-2025-law-impot-annuel': {
     title: "Loi du 1er octobre 2024 sur l'impôt 2025 (BLV 642.00.011024.1)",
     url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/2253963/pdf?type=PDF_RENDU',
@@ -156,6 +161,17 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/0fb0ca28-b0f4-40db-b178-de8719767ef5/pdf?type=PDF_RENDU',
     pdf: true,
   },
+  'vd-2026-law-rvloc': {
+    title: 'Règlement sur la détermination de la valeur locative (RVLoc, BLV 642.11.9.1)',
+    url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/f8771981-382e-4e38-adb5-e2256942fa73/pdf?type=PDF_RENDU',
+    pdf: true,
+  },
+  'vd-2026-source-tariff-ascii': {
+    title:
+      "Barèmes 2026 de l'impôt à la source du canton de Vaud, fichier pour logiciels de salaires (tar26vd)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26vd.zip',
+    pdf: false,
+  },
   'vd-2026-source-tax': {
     title: "Barèmes et instructions concernant l'imposition à la source pour l'année 2026",
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21034-10_Employeurs_2026.pdf',
@@ -188,6 +204,11 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Bar%C3%A8mes_Revenu_2026.pdf',
     pdf: true,
   },
+  'vd-2026-vaudtax-aide': {
+    title: 'Aide prestation VaudTax 2026',
+    url: 'https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/remplir-ma-declaration-dimpot/prestation-vaudtax/aide-prestation-vaudtax-2026',
+    pdf: false,
+  },
   'vd-na-arretes-imposition': {
     title: "Arrêtés d'imposition",
     url: 'https://publication.vd.ch/publications/dgaic/aide-memoire/finances-communales/arretes-dimposition',
@@ -204,9 +225,20 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Directive_ACI_FM-LHand.pdf',
     pdf: true,
   },
+  'vd-na-law-lefi': {
+    title: "Loi sur l'estimation fiscale des immeubles (LEFI, BLV 642.21)",
+    url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/136b37bc-693e-4b43-85c6-0c2e55726aee/pdf?type=PDF_RENDU',
+    pdf: true,
+  },
   'vd-na-law-licom': {
     title: 'Loi du 5 décembre 1956 sur les impôts communaux (LICom, BLV 650.11)',
     url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/0848120c-c688-409b-9bf7-fe174efd0bfc/pdf?type=PDF_RENDU',
+    pdf: true,
+  },
+  'vd-na-law-rdfip': {
+    title:
+      'Règlement sur la déduction des frais relatifs aux immeubles privés (RDFIP, BLV 642.11.2)',
+    url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/05122019-1054-1580-1234-540445783965/pdf?type=PDF_RENDU',
     pdf: true,
   },
   'vd-na-law-rdve': {
@@ -218,6 +250,12 @@ export const VD_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'vd-na-law-rifam': {
     title: 'Règlement du 6 avril 2011 sur l’imposition de la famille (RIFam, BLV 642.11.3)',
     url: 'https://prestations.vd.ch/pub/blv-publication/api/actes/e3bdeafc-c047-494d-b959-11a2eba919ec/pdf?type=PDF_RENDU',
+    pdf: true,
+  },
+  'vd-na-report-excedent-frais-energie': {
+    title:
+      "Report de l'excédent des frais destinés à économiser l'énergie et à ménager l'environnement et de démolition, illustrations",
+    url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/Report_de_l%E2%80%99exc%C3%A9dent.pdf',
     pdf: true,
   },
   'vd-na-software-notice': {

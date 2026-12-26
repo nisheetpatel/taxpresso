@@ -207,9 +207,25 @@ export const FR_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://opendata.fr.ch/api/explore/v2.1/catalog/datasets/18_03_coefficients_impots_reformes/exports/csv?refine=annee:2026&delimiter=%3B',
     pdf: false,
   },
+  'fr-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton de Fribourg, fichier pour programmes de salaires (tar26fr)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26fr.zip',
+    pdf: false,
+  },
   'fr-2026-source-tax-ordonnance': {
     title: "Ordonnance relative à la perception de l'impôt à la source (RSF 631.32), version 2026",
     url: 'https://bdlf.fr.ch/api/fr/versions/8651/pdf_file',
+    pdf: true,
+  },
+  'fr-2026-tou-demande-non-resident': {
+    title: 'Demande de taxation ordinaire ultérieure pour non-résident suisse, année fiscale 2026',
+    url: 'https://www.fr.ch/document/610391',
+    pdf: true,
+  },
+  'fr-2026-tou-demande-resident': {
+    title: 'Demande de taxation ordinaire ultérieure pour résident suisse, année fiscale 2026',
+    url: 'https://www.fr.ch/document/610386',
     pdf: true,
   },
   'fr-na-coefficients-communaux-taux': {
@@ -231,6 +247,18 @@ export const FR_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title:
       'Ordonnance DFIN du 14 décembre 2006 sur la déduction des frais professionnels des personnes exerçant une activité lucrative dépendante (RSF 631.411)',
     url: 'https://bdlf.fr.ch/api/fr/versions/7574/pdf_file',
+    pdf: true,
+  },
+  'fr-na-deductions-notice-frais-immeubles': {
+    title:
+      "Notice spéciale pour la déduction des frais effectifs relatifs aux immeubles privés et des investissements destinés à économiser l'énergie et à ménager l'environnement (dès 2023)",
+    url: 'https://www.fr.ch/document/115151',
+    pdf: true,
+  },
+  'fr-na-deductions-ordonnance-immeubles-631-421': {
+    title:
+      'Ordonnance DFIN du 11 décembre 2019 sur la déduction des frais relatifs aux immeubles privés (RSF 631.421)',
+    url: 'https://bdlf.fr.ch/api/fr/versions/8652/pdf_file',
     pdf: true,
   },
   'fr-na-deductions-primes-assurance': {
@@ -255,10 +283,28 @@ export const FR_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.fr.ch/document/549436',
     pdf: true,
   },
+  'fr-na-form-questionnaire-valeur-locative': {
+    title:
+      "Questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles",
+    url: 'https://www.fr.ch/document/381941',
+    pdf: true,
+  },
+  'fr-na-guide-estimation-immeubles': {
+    title:
+      "Instructions spéciales sur la manière de remplir le questionnaire pour l'estimation des valeurs locatives et fiscales des immeubles non agricoles, édition 2023",
+    url: 'https://www.fr.ch/document/115171',
+    pdf: true,
+  },
   'fr-na-impot-source': {
     title: 'Impôt à la source',
     url: 'https://www.fr.ch/impots/impot-a-la-source',
     pdf: false,
+  },
+  'fr-na-law-arrete-immeubles-631-33': {
+    title:
+      "Arrêté du 9 avril 1992 concernant l'imposition des immeubles non agricoles (RSF 631.33)",
+    url: 'https://bdlf.fr.ch/api/fr/versions/8434/pdf_file',
+    pdf: true,
   },
   'fr-na-law-lico': {
     title: 'Loi du 10 mai 1963 sur les impôts communaux (LICo, RSF 632.1)',

@@ -96,6 +96,11 @@ export const SG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2026-uj/Formular_8_NP_2026_UJ.pdf',
     pdf: true,
   },
+  'sg-2026-law-grundstueckschaetzung-vgs': {
+    title: 'Verordnung über die Durchführung der Grundstückschätzung (VGS, sGS 814.11)',
+    url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/2204/pdf_file',
+    pdf: true,
+  },
   'sg-2026-law-steuergesetz': {
     title: 'Steuergesetz vom 9. April 1998 (sGS 811.1), Stand 1. Januar 2026',
     url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/3822/pdf_file',
@@ -105,6 +110,11 @@ export const SG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     title: '15. Nachtrag zum Steuerbuch, Stand 1. Januar 2026 (Liste geänderte und neue Weisungen)',
     url: 'https://www.sg.ch/steuern-finanzen/steuern/steuerbuch/_jcr_content/Par/sgch_downloadlist_co/DownloadListPar/sgch_download.ocFile/Liste%20ge%C3%A4nderte%20und%20neue%20Weisungen%20Stand%2001.01.2026.pdf',
     pdf: true,
+  },
+  'sg-2026-source-tariff-ascii': {
+    title: 'Quellensteuertarife 2026 des Kantons St. Gallen, Datei für Lohnprogramme (tar26sg)',
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26sg.zip',
+    pdf: false,
   },
   'sg-2026-source-tax-tarif-a': {
     title:
@@ -166,6 +176,11 @@ export const SG_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
   'sg-na-form-ausbildungs-kinderbetreuungskosten': {
     title: 'Ausbildungskosten Kinder / Kinderbetreuungskosten (Formular 10)',
     url: 'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/jahresunabhaengige-formulare/formulare/Formular_10_eForm.pdf',
+    pdf: true,
+  },
+  'sg-na-law-grundstueckschaetzung-ggs': {
+    title: 'Gesetz über die Durchführung der Grundstückschätzung (GGS, sGS 814.1)',
+    url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/332/pdf_file',
     pdf: true,
   },
   'sg-na-law-steuerverordnung': {
