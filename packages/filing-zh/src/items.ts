@@ -13,7 +13,13 @@ import {
 } from '@taxpresso/filing-ge';
 import type { FactStatus } from '@taxpresso/ledger';
 import type { Line } from '@taxpresso/rules-ch';
-import { INCOME, VERSICHERUNG, type Item, type ZhTaxResult } from '@taxpresso/rules-zh';
+import {
+  INCOME,
+  LIEGENSCHAFTEN,
+  VERSICHERUNG,
+  type Item,
+  type ZhTaxResult,
+} from '@taxpresso/rules-zh';
 
 /** How the Zurich return heads its columns (zh-2025-form-steuererklaerung-hauptformular p. 2 to 4). */
 export const ZH_COPY_LABELS: CopyLabels = {
@@ -38,8 +44,12 @@ export const ZH_COPY_LABELS: CopyLabels = {
   },
 };
 
-/** Part A of the Versicherungsprämien form: one column, the same for both taxes. */
+/**
+ * One column, the same for both taxes: part A of the Versicherungsprämien form, and the property
+ * list (Liegenschaftenverzeichnis), whose upkeep is the canton's (packages/rules-zh, home.ts).
+ */
 const PAID = new Set<string>([
+  ...Object.values(LIEGENSCHAFTEN),
   VERSICHERUNG.health,
   VERSICHERUNG.accident,
   VERSICHERUNG.life,
@@ -63,13 +73,26 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
+/**
+ * Lines that can be below zero, and keep their sign: the home (188 and its property list) when its
+ * upkeep is above its rental value, and the totals it leads to.
+ */
+const SIGNED = new Set<string>([
+  '188',
+  LIEGENSCHAFTEN.net,
+  LIEGENSCHAFTEN.netTotal,
+  '199',
+  '310',
+  '350',
+]);
+
 /** One value: in the given column, or in the line's only column (income, part A, wealth). */
 function one(c: Cell, column?: FormColumn): FormItem {
   return {
     code: c.code,
     person: c.person,
     ...(column ? { column } : {}),
-    amount: Math.abs(c.amount),
+    amount: SIGNED.has(c.code) ? c.amount : Math.abs(c.amount),
     status: statusOf(c.line),
     source: sourceOf(c.line),
   };
@@ -169,6 +192,7 @@ export function zurichFormItems(r: ZhTaxResult): FormItem[] {
   // The wealth page, only when there is wealth to declare.
   if (icc.wealth.grossWealth.amount > 0) {
     for (const c of cells(icc.wealth.items)) out.push(one(c, 'wealth'));
+    for (const c of partCells(icc.wealth.items)) out.push(one(c));
     const w = (code: string, l: Line): FormItem => ({
       code,
       person: 'household',
@@ -198,6 +222,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'lpp.buyin': '280',
   'health.premiums': VERSICHERUNG.health,
   'health.subsidy': VERSICHERUNG.subsidy,
+  'property.tax_value': LIEGENSCHAFTEN.value,
+  'property.rental_value': LIEGENSCHAFTEN.rental,
+  'property.upkeep': LIEGENSCHAFTEN.actual,
   'debt.interest': '250',
   'debt.balance': '470',
   'childcare.costs': '376',

@@ -120,12 +120,37 @@ describe('rough benefits and pensions in the shared reading', () => {
     expect(people[0]!.unemploymentBenefits).toBeUndefined();
   });
 
-  it('keeps the rough salary as it was: an employment of its own, an estimate', () => {
+  it('takes 12 % off a rough gross salary, the share the savings plans assume', () => {
     const salary = fact('plan.gross_salary', 'p1', 9_000_000, 'estimate');
     const { people, notes } = read([salary]);
     expect(people[0]!.employments).toEqual([
-      { gross: { value: 9_000_000, status: 'estimate', facts: [salary.id] } },
+      {
+        gross: { value: 9_000_000, status: 'estimate', facts: [salary.id] },
+        socialContributions: { value: 1_080_000, status: 'estimate', facts: [salary.id] },
+      },
     ]);
+    expect(notes[0]).toMatch(/88 % of your rough gross salary/);
     expect(notes).toEqual([expect.stringMatching(/^No salary certificate yet/)]);
+  });
+
+  it('counts a rough net salary as it is, and what a gross one leaves out as its contributions', () => {
+    const net = fact('plan.net_salary', 'p1', 8_100_000, 'estimate');
+    const alone = read([net]);
+    expect(alone.people[0]!.employments).toEqual([
+      { gross: { value: 8_100_000, status: 'estimate', facts: [net.id] } },
+    ]);
+    expect(alone.notes).toEqual([expect.stringMatching(/your rough net salary/)]);
+    const gross = fact('plan.gross_salary', 'p1', 9_000_000, 'estimate');
+    expect(read([gross, net]).people[0]!.employments).toEqual([
+      {
+        gross: { value: 9_000_000, status: 'estimate', facts: [gross.id] },
+        socialContributions: { value: 900_000, status: 'estimate', facts: [net.id] },
+      },
+    ]);
+    // A net above the gross is a slip: the net counts alone.
+    const more = fact('plan.gross_salary', 'p1', 8_000_000, 'estimate');
+    expect(read([more, net]).people[0]!.employments).toEqual([
+      { gross: { value: 8_100_000, status: 'estimate', facts: [net.id] } },
+    ]);
   });
 });

@@ -39,7 +39,7 @@ export function taxFigure(
     prefix:
       est.bound === 'most'
         ? th(lang, 'atMost')
-        : est.bound === 'least' || !est.complete
+        : est.bound === 'least'
           ? pg(lang, 'tax.atLeast')
           : exact
             ? ''

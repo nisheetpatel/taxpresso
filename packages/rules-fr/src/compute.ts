@@ -20,10 +20,13 @@ import {
   type PartYearRun,
   yearShare,
   wealthDay,
+  homeLimits,
+  ownHome,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, FrInputError, FrUnsupported, subtotals } from './assess.js';
 import { parishOf, type FrParish } from './communes.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { FR_HOME } from './home.js';
 import { federalLines, federalReturn, type FederalChild } from './ifd.js';
 import {
   childrenAtCharge,
@@ -781,12 +784,28 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
     }
   }
 
-  // Private debt interest (4.210): up to the gross income from wealth plus a fixed amount.
+  // The home its owners live in (./home.ts): 3.310 its rental value and its value, 4.310 its upkeep.
+  // Its lines are the same in both taxes, so the federal tax takes these (./ifd.ts).
+  const home = input.home ? ownHome(FR_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    const { rental, upkeep } = home.icc;
+    const on = (code: '3.310' | '4.310', l: Line) =>
+      item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how);
+    if (rental) items.push(on('3.310', rental));
+    if (upkeep) items.push(on('4.310', upkeep));
+    notes.limits.push(
+      ...homeLimits(home, 'icc', '4.310').map((l) => ({ ...l, tax: 'both' as const })),
+    );
+  }
+
+  // Private debt interest (4.210): up to the gross income from wealth, the rental value included,
+  // plus a fixed amount.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, '4.210', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -1044,6 +1063,11 @@ export function computeReturn(input: FrEngineInput, run?: PartYearRun<FrTaxResul
     if (value > 0) wealthItems.push(wealthItem(code, tr, sign * value, given(value)));
   };
   asset('3.230', [hh.cash], 1);
+  if (home?.value) {
+    const { value } = home;
+    const tr = new Trace().from(value).src(...value.sources);
+    wealthItems.push(wealthItem('3.310', tr, value.amount, value.how));
+  }
   asset('3.510', [hh.vehicles], 1);
   asset('3.520', [hh.lifeInsuranceValue], 1);
   asset('3.530', [hh.otherAssets], 1);

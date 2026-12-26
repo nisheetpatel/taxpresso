@@ -154,6 +154,7 @@ const GIVEN: Readonly<Record<string, readonly [string, string]>> = {
   childcare: ['Childcare paid', 'Frais de garde payés'],
   medical: ['Medical costs', 'Frais médicaux'],
   donations: ['Donations', 'Dons'],
+  home_upkeep: ['Your home’s actual upkeep costs', 'Vos frais d’entretien effectifs du logement'],
 };
 
 /** The gloss in English and French with the official term, and the official term alone. */
@@ -267,6 +268,7 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
     result?.ifd?.items.find((i) => i.facts?.includes(f.id))?.code;
   const rough: Readonly<Record<string, (f: Fact) => { final: Text; code?: string }>> = {
     'plan.gross_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
+    'plan.net_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
     'plan.pension_income': (f) => ({ final: texts.pension, code: itemCode(f) }),
     'plan.replacement_income': (f) => ({ final: texts.benefits, code: itemCode(f) }),
   };

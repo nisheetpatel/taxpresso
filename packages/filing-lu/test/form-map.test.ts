@@ -42,7 +42,11 @@ describe('the Lucerne form map', () => {
       const seen = new Set<string>();
       for (const r of form.rubrics) {
         const where = `${r.page} ${r.key}`;
-        expect(r.code, where).toMatch(/^(\d{3}t?|\d{1,2})$/);
+        if (r.key !== 'L-schatzungsjahr') {
+          expect(r.code, where).toMatch(
+            r.page === 'L' ? /^(A1|A10|A|B1|B2|C)$/ : /^(\d{3}t?|\d{1,2})$/,
+          );
+        }
         expect(r.label, where).toBeTruthy();
         expect(r.gloss.en && r.gloss.fr, where).toBeTruthy();
         expect(`${r.label} ${r.gloss.en} ${r.gloss.fr}`, where).not.toMatch(/[–—]/);
@@ -85,7 +89,10 @@ describe('the Lucerne form map', () => {
     expect(at('E13')[0]!.code).toBe('13');
     expect(at('E23')[0]!.role).toBe('total');
     expect(at('E4')[0]!.supported).toBe(false);
-    expect(at('420')[0]!.supported).toBe(false);
+    // The home its owners live in: form L, carried to 190 and 420.
+    expect([at('190')[0]!.role, at('420')[0]!.role]).toEqual(['report', 'report']);
+    expect(at('420')[0]!.supported).toBe(true);
+    expect(at('L-A10')[0]!).toMatchObject({ page: 'L', code: 'A10', nature: 'deduction' });
     expect(at('110')[0]!.supported).toBe(false);
   });
 

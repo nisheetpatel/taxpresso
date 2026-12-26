@@ -152,3 +152,54 @@ describe('the values to type on the Fribourg return', () => {
     expect(filing.formValues!(rules.computeReturn(BERSET)).length).toBeGreaterThan(20);
   });
 });
+
+describe('the home its owners live in, on annex 04', () => {
+  const owner = (upkeep?: number) => {
+    const p = panel({
+      ...BERSET,
+      taxYear: 2026,
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1994,
+        taxValue: chf(498_000),
+        rentalValue: chf(24_276),
+        ...(upkeep ? { upkeep: chf(upkeep) } : {}),
+      },
+    });
+    expect(p.result.unsupported).toEqual([]);
+    expect(p.built.unplaced).toEqual([]);
+    return p;
+  };
+
+  it('its rental value and its value, carried to 3.310, and its upkeep on 4.310', () => {
+    const { built, row } = owner();
+    expect(built.sections.map((s) => s.page)).toContain('A04');
+    expect(copies(row('A04', 'A04-R'))).toEqual(['24276']);
+    expect(copies(row('A04', 'A04-F'))).toEqual(['498000']);
+    expect(row('VII', '3.310').map((r) => `${r.columns[0]!.label} ${r.copy}`)).toEqual([
+      'Revenu 24276',
+      'Fortune 498000',
+    ]);
+    expect(copies(row('VIII', '4.310'))).toEqual(['4855']);
+  });
+
+  it('keeps the sign of a net wealth below zero', () => {
+    const { result, items } = panel({
+      ...BERSET,
+      taxYear: 2026,
+      household: { ...BERSET.household, debts: chf(900_000) },
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1994,
+        taxValue: chf(498_000),
+        rentalValue: chf(24_276),
+      },
+    });
+    // 498,000 + 240,000 - 900,000.
+    expect(result.icc?.wealth.netWealth.amount).toBe(-16_200_000);
+    const net = items.find((i) => i.code === '6.910' && i.column === 'wealth');
+    expect(net?.amount).toBe(-16_200_000);
+  });
+});

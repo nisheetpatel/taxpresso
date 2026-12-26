@@ -17,7 +17,7 @@ const lock = JSON.parse(
 ) as Record<string, { status: string }>;
 
 const MAIN = new Set(['P2', 'P3']);
-const ANNEXES = new Set(['P4', 'A01', 'A02', 'A03', 'A04', 'A05']);
+const ANNEXES = new Set(['P4', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07']);
 const DASHES = /[–—]/;
 
 /** A document of the library with its page first, then every manifest id cited is an ok entry. */
@@ -209,6 +209,9 @@ describe('the Vaud form map', () => {
     expect(at('A01', '410')).toMatchObject({ role: 'total', columns: ['amount', 'value'] });
     expect(at('A02', '610')).toMatchObject({ role: 'total', columns: ['amount', 'value'] });
     expect(at('A02', '435')).toMatchObject({ role: 'total', columns: ['value'] });
+    for (const code of ['500', '540']) {
+      expect(at('A07', code), code).toMatchObject({ role: 'total', columns: ['amount'] });
+    }
     for (const code of ['710', '620', '720']) {
       expect(at('A05', code), code).toMatchObject({ role: 'total', columns: ['amount'] });
     }
@@ -248,7 +251,7 @@ describe('the Vaud form map', () => {
   it('lists what Taxpresso doesn’t prepare, marked unsupported', () => {
     const out = [
       ['P2', ['110', '120', '180', '185', '186', '190', '220', '260', '330', '340']],
-      ['P3', ['425', '450', '460', '465', '495', '500', '510', '530', '540', '615', '640', '680']],
+      ['P3', ['425', '450', '460', '465', '495', '510', '530', '615', '640', '680']],
       ['IFD', ['110', '120', '180', '185', '186', '190', '220', '260', '330', '445', '495']],
     ] as const;
     for (const [page, codes] of out) {

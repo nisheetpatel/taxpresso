@@ -17,6 +17,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf, type Confession } from './communes.js';
+import { AG_HOME_KEYS } from './home.js';
 import { agParamsFor } from './params.js';
 
 const LAW = 'ag-na-law-steuergesetz';
@@ -238,6 +239,7 @@ export function agKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...agTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...AG_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

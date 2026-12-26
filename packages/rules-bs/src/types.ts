@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { BsTaxYear } from './params.js';
 
@@ -192,6 +194,8 @@ export interface BsEngineInput {
    * child's are declared with the parents (bs-2025-guide-wegleitung p. 7).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 479 its net income, 821 its value. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -297,6 +301,10 @@ export interface BsTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

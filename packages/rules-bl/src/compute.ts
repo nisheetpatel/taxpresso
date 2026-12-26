@@ -17,9 +17,14 @@ import {
   type PartYearRun,
   yearShare,
   wealthDay,
+  homeLimits,
+  ownHome,
+  type HomeFigures,
 } from '@taxpresso/rules-ch';
 import { assess, BlInputError, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { mortgageApart } from './debts.js';
+import { BL_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import {
   childcareShared,
@@ -727,25 +732,38 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
   householdGiven('320', [hh.childSupportReceived], 1);
   householdGiven('380', [hh.otherIncome], 1);
 
-  // Private debt interest (555): up to the gross income from wealth plus a fixed amount.
+  // The home its owners live in (./home.ts): 400 its rental value, 415 its upkeep, 831 and 841 its
+  // land and its building.
+  const home = input.home ? ownHome(BL_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '415'));
+  }
+
+  // Private debt interest (555): up to the gross income from wealth, the rental value included, plus
+  // a fixed amount.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, '555', 'household', paid, cap, ded);
     if (ded > 0) {
       items.push(
-        item(
-          '555',
-          'household',
-          tr,
-          -ded,
-          t(
-            `Paid ${chf(paid)}, at most the gross income from wealth plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
-            `Payé ${chf(paid)}, au plus le rendement brut de la fortune plus ${chf(extra)} (${chf(cap)})${NB}: ${chf(ded)}.`,
+        ...mortgageApart(
+          item(
+            '555',
+            'household',
+            tr,
+            -ded,
+            t(
+              `Paid ${chf(paid)}, at most the gross income from wealth plus ${chf(extra)} (${chf(cap)}): ${chf(ded)}.`,
+              `Payé ${chf(paid)}, au plus le rendement brut de la fortune plus ${chf(extra)} (${chf(cap)})${NB}: ${chf(ded)}.`,
+            ),
           ),
+          home && input.home?.mortgage?.debtInterest,
         ),
       );
     }
@@ -937,7 +955,7 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     }
   }
 
-  // Wealth (800 to 891), then the allowance (900 or 905).
+  // Wealth (800 to 891, the mortgage on 890), then the allowance (900 or 905).
   const wealthItems: Item[] = [];
   if (movableValue > 0) {
     wealthItems.push(
@@ -962,7 +980,26 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
   asset('810', [hh.lifeInsuranceValue], 1);
   asset('815', [hh.vehicles], 1);
   asset('825', [hh.otherAssets], 1);
+  if (home?.value) {
+    const { value, landValue = 0 } = home;
+    const part = (code: '831' | '841', amount: number) => {
+      const tr = new Trace().from(value).src(...value.sources);
+      if (amount > 0) wealthItems.push(wealthItem(code, tr, amount, value.how));
+    };
+    part('831', landValue);
+    part('841', value.amount - landValue);
+  }
   asset('891', [hh.debts], -1);
+  if (home && input.home?.mortgage?.debts) {
+    const debts = wealthItems.findIndex((i) => i.code === '891');
+    if (debts >= 0) {
+      wealthItems.splice(
+        debts,
+        1,
+        ...mortgageApart(wealthItems[debts]!, input.home.mortgage.debts),
+      );
+    }
+  }
   {
     const tr = new Trace().src(...fam.sources, wealthAllowance(y).source);
     const free = tr.p(A.wealthFree);
@@ -1101,11 +1138,14 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
       input,
       ...(run ? { run } : {}),
       couple,
-      incomeItems: items.filter((i) => INCOME.has(i.code)),
+      incomeItems: [
+        ...items.filter((i) => INCOME.has(i.code) && !HOME_CODES.has(i.code)),
+        ...(home ? homeItems(home, 'ifd') : []),
+      ],
       inFull: items.filter((i) => IN_FULL.has(i.code)),
       children: federalChildren,
       childSources,
-      wealthIncome: movableIncome,
+      wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
     },
     people.map((p) => ({
       input: p,
@@ -1122,8 +1162,20 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
     ifd,
     total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
     unverifiedRules: [...unverified, ...federal.notes.unverified],
-    limits: bothTaxes(notes.limits, federal.notes.limits),
+    limits: bothTaxes(notes.limits, [
+      ...federal.notes.limits,
+      ...(home && ifd ? homeLimits(home, 'ifd', '415') : []),
+    ]),
   };
+}
+
+/** The home's income and upkeep in one tax, on their lines (400, 415). */
+const HOME_CODES = new Set(['400', '415']);
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const { rental, upkeep } = home[tax];
+  const on = (code: '400' | '415', l: Line | undefined) =>
+    l ? [item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how)] : [];
+  return [...on('400', rental), ...on('415', upkeep)];
 }
 
 /** ESTV circular 30 on the taxation of spouses and the family: separated parents, the scales. */

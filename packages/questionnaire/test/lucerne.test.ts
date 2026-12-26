@@ -82,7 +82,10 @@ describe('Lucerne questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = luQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions
+      .map((q) => q.id)
+      .filter((id) => !id.startsWith('swiss_property') && !id.startsWith('home_'));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -194,7 +197,9 @@ describe('Lucerne questionnaire 2026', () => {
     }
     // Every document cites the Lucerne guide, by the page of the PDF.
     for (const r of file.requirements) {
-      expect(r.source, r.id).toMatch(/^lu-2026-guide-wegleitung p\. \d+(, p\. \d+)*$/);
+      expect(r.source, r.id).toMatch(
+        /^lu-2026-(guide-wegleitung|other-schatzungsanzeige-broschuere) p\. \d+(, p\. \d+)*$/,
+      );
     }
     // Informal German: no "Sie" addressed to the user in Taxpresso's text.
     const de = JSON.stringify(file.questions.map((q) => [q.text, q.help, q.explain]));

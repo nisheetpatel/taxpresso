@@ -7,6 +7,8 @@
 // your OK"; estimates are flagged "Estimate". Each canton reads its own answers (the commune and
 // what only it asks) and its form's wealth, and words what it can't take on its own lines.
 import type { Fact, FactStatus, FactValue, Owner, VaultDocument } from '@taxpresso/ledger';
+import type { OwnHomeLaw } from '../property/home.js';
+import { homeFromFacts } from '../property/home-ledger.js';
 import type {
   Amount,
   ChildInput,
@@ -74,6 +76,11 @@ export interface CantonReading {
    * the day is read, and asked for when it isn't answered.
    */
   partYear?: boolean;
+  /**
+   * What the canton's documents say about the home its owners live in (../property/home.ts): the
+   * answers and documents about it are read, and asked for while they are open.
+   */
+  home?: OwnHomeLaw;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -108,6 +115,17 @@ export function amountOf(facts: readonly Fact[]): Amount | undefined {
   };
 }
 
+/** Two amounts together, with the least sure status. */
+function plus(a: Amount | undefined, b: Amount): Amount {
+  if (!a) return b;
+  return {
+    value: a.value + b.value,
+    status: worst([a.status ?? 'stated', b.status ?? 'stated']),
+    facts: [...(a.facts ?? []), ...(b.facts ?? [])],
+    ...(a.complete === false || b.complete === false ? { complete: false } : {}),
+  };
+}
+
 /** The ledger facts that count for the tax year: values from documents of another year are left out. */
 export function factsOfYear(
   taxYear: number,
@@ -131,6 +149,13 @@ export function factsOfYear(
     return true;
   });
 }
+
+/**
+ * Share of a gross salary assumed to remain after social insurance and pension fund contributions,
+ * when only the gross is known. A product assumption the user sees and can replace with their net
+ * salary; not a tax constant.
+ */
+export const NET_SHARE_OF_GROSS_BP = 8800;
 
 export function householdFromFacts(
   taxYear: number,
@@ -263,22 +288,37 @@ export function householdFromFacts(
       if (tick('salary.free_transport', doc)) e.freeTransport = true;
       return e;
     });
-    // Before the salary certificate is in: the user's rough figure, as an estimate.
+    // Before the salary certificate is in: the user's rough figure, as an estimate. A salary is taxed
+    // after its social insurance and pension fund contributions: a net figure is taken as it is, a
+    // gross one at the share the savings plans assume, so the first tax is the one the plans start
+    // from.
     if (!employments.length) {
       const gross = rough('plan.gross_salary', id);
-      if (gross) {
-        employments.push({ gross });
-        // With alimony received and not counted, the tax can come out either way.
+      const net = rough('plan.net_salary', id);
+      if (net) {
+        const off = gross ? gross.value - net.value : 0;
+        employments.push(
+          gross && off >= 0
+            ? { gross, socialContributions: { ...net, value: off } }
+            : { gross: net },
+        );
         note(
-          receivesAlimony
-            ? t(
-                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions.',
-                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier.`,
-              )
-            : t(
-                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
-                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
-              ),
+          t(
+            'No salary certificate yet: your rough net salary is used as an estimate.',
+            `Pas encore de certificat de salaire${NB}: votre salaire net approximatif est utilisé comme estimation.`,
+          ),
+        );
+      } else if (gross) {
+        const left = Math.round((gross.value * NET_SHARE_OF_GROSS_BP) / 10_000);
+        employments.push({
+          gross,
+          socialContributions: { ...gross, value: gross.value - left },
+        });
+        note(
+          t(
+            'No salary certificate yet: Taxpresso counts about 88 % of your rough gross salary, what it assumes is left after social insurance and your pension fund. The certificate gives the real figure.',
+            `Pas encore de certificat de salaire${NB}: Taxpresso compte environ 88${NB}% de votre salaire brut approximatif, ce qui reste selon lui après les assurances sociales et la caisse de pension. Le certificat donne le vrai montant.`,
+          ),
         );
       }
     }
@@ -667,15 +707,35 @@ export function cantonInputFromFacts<Cantonal extends object>(
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
   const amount = (key: string, person: Owner = 'household') =>
     amountOf(facts.filter((f) => f.key === key && f.person === person));
+  const own = canton.home
+    ? homeFromFacts({
+        taxYear,
+        law: canton.home,
+        facts: factsOfYear(taxYear, facts, documents, note),
+        all: facts,
+        documents,
+        people: input.people,
+        sum: amountOf,
+      })
+    : undefined;
+  if (own?.missing.length) {
+    return { input: null, missing: [...missing, ...own.missing], notes, leftOut };
+  }
   const cantonal = canton.cantonal({ taxYear, input, answer, amount, note });
   for (const n of wealth.notes ?? []) note(n);
   const household = { ...input.household, ...wealth.household };
+  // The user's rough mortgage, with the debts already read, while its statement isn't in.
+  for (const k of ['debts', 'debtInterest'] as const) {
+    const more = own?.mortgage?.[k];
+    if (more) household[k] = plus(household[k], more);
+  }
   return {
     input: {
       ...input,
       household,
       ...(wealth.movable?.length ? { movable: wealth.movable } : {}),
       ...(cantonal !== undefined && Object.keys(cantonal).length ? { cantonal } : {}),
+      ...(own?.home ? { home: own.home } : {}),
     },
     missing,
     notes,

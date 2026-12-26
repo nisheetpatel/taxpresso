@@ -240,7 +240,11 @@ describe('engine input from the ledger', () => {
       value: 9_000_000,
       status: 'estimate',
     });
-    expect(notes[0]!.en).toMatch(/rough salary/);
+    expect(input!.people[0]!.employments![0]!.socialContributions).toMatchObject({
+      value: 1_080_000,
+      status: 'estimate',
+    });
+    expect(notes[0]!.en).toMatch(/88 % of your rough gross salary/);
   });
 });
 

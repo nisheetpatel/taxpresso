@@ -1,6 +1,7 @@
 // A property in Geneva, the simple case (SPEC.md section 1): Geneva asks what it needs to know,
-// plain facts, and says plainly what it can't prepare; every other canton still says real estate
-// isn't supported. Read in the questionnaires themselves, so a canton added later is checked too.
+// plain facts, and says plainly what it can't prepare. The other cantons ask the shared questions on
+// the home their owners live in (./home.test.ts). Read in the questionnaires themselves, so a canton
+// added later is checked too.
 import { describe, expect, it } from 'vitest';
 import * as Q from '../src/index.js';
 import type { QuestionnaireFile } from '../src/index.js';
@@ -105,31 +106,12 @@ describe('a property in Geneva in the questionnaires', () => {
     expect(moved(2025)).toBe('Bought, sold, moved in or moved out during 2025');
   });
 
-  it('is still not supported in every other canton', () => {
+  it('a property let, in its own commune or another, is asked about in Geneva only', () => {
     expect(others.length).toBeGreaterThanOrEqual(10);
     for (const [canton, file] of others) {
-      expect(
-        special(file).find((o) => o.value === 'real_estate')?.notSupported?.en,
-        canton,
-      ).toBeTruthy();
-      expect(
-        file.questions.some((q) => q.key.startsWith('profile.swiss_property')),
-        canton,
-      ).toBe(false);
-      expect(
-        file.requirements.some((r) =>
-          r.expects.kinds.some((k) =>
-            [
-              'property_values',
-              'property_rent_statement',
-              'property_upkeep_invoices',
-              'ppe_charges_statement',
-              'mortgage_statement',
-            ].includes(k),
-          ),
-        ),
-        canton,
-      ).toBe(false);
+      const kinds = file.requirements.flatMap((r) => r.expects.kinds as string[]);
+      expect(kinds, canton).not.toContain('property_rent_statement');
+      expect(file.questions.map((q) => q.key)).not.toContain('profile.swiss_property_since');
     }
   });
 });

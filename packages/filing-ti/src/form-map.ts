@@ -30,7 +30,7 @@
 // Not mapped: page 1 (personal details, children, the refund of the withholding tax), the
 // information lines of page 4 (abroad, capital benefits), and the securities list (Modulo 2) behind
 // 4.1 and 29.1: the line gets the total it carries. What Taxpresso doesn't prepare (self-employment,
-// board fees, property, lottery winnings, capital payments, disability costs, permanent charges and
+// board fees, property but the home its owners live in, lottery winnings, capital payments, disability costs, permanent charges and
 // annuities paid, children in education, dependants, shift work, weekly stays, a side job's actual
 // costs) is listed, marked unsupported.
 import type {
@@ -43,20 +43,21 @@ import type {
 } from '@taxpresso/filing-ge';
 import type { Text } from '@taxpresso/rules-ch';
 
-/** Modulo 4 (taxpayer, spouse), Modulo 6, Modulo 5, then Modulo 1's pages 2, 3 and 4. */
-export const TI_PAGE_IDS = ['M4-1', 'M4-2', 'M6', 'M5', 'P2', 'P3', 'P4'] as const;
+/** Modulo 4 (taxpayer, spouse), Moduli 6, 7 and 5, then Modulo 1's pages 2, 3 and 4. */
+export const TI_PAGE_IDS = ['M4-1', 'M4-2', 'M6', 'M7', 'M5', 'P2', 'P3', 'P4'] as const;
 export type TiPageId = (typeof TI_PAGE_IDS)[number];
 
 const FORM = 'ti-2025-form-modulo-1-de';
 const M4 = 'ti-2025-form-modulo-4';
 const M5 = 'ti-2025-form-modulo-5';
 const M6 = 'ti-2025-form-modulo-6';
+const M7 = 'ti-2025-form-modulo-7';
 const GUIDE = 'ti-2025-guide-istruzioni-pf-pdf';
 
 /** Modulo 4's total for each person, which page 3 carries to 9.1 and 9.2. */
 export const TI_MODULO4_TOTAL = { p1: '438', p2: '488' } as const;
 
-/** Taxpresso's keys for the lines of Modulo 5 and 6 that carry no number. */
+/** Taxpresso's keys for the lines of Moduli 5, 6 and 7 that carry no number. */
 export const TI_FORM_KEYS = {
   premiums: 'M6-A',
   premiumsMax: 'M6-B',
@@ -65,6 +66,14 @@ export const TI_FORM_KEYS = {
   childcareTotal: 'M6-cure-tot',
   medicalCosts: 'M6-malattia',
   medicalThreshold: 'M6-franchigia',
+  estimate: 'M7-stima',
+  rental: 'M7-locativo',
+  rentalGross: 'M7-lordo',
+  upkeepFlat: 'M7-forfait',
+  upkeepCosts: 'M7-spese',
+  propertyTax: 'M7-imposta',
+  upkeepActual: 'M7-effettive',
+  rentalNet: 'M7-netto',
   debts: 'M5-A-debiti',
   interest: 'M5-A-interessi',
   donations: 'M5-liberalita',
@@ -373,6 +382,81 @@ function modulo6(): FormRubric<TiPageId>[] {
   ];
 }
 
+// ---- Modulo 7: the home its owners live in -------------------------------------------------------
+
+function modulo7(): FormRubric<TiPageId>[] {
+  const front = (section: string, guide: string) =>
+    on('M7', `${M7} p. 1`, section, { nature: 'income', columns: INCOME, unnumbered: true, guide });
+  const estimate = front('stima', '34');
+  const income = front('redditi', '18');
+  const costs = front('spese', '19');
+  const list = on('M7', `${M7} p. 2`, 'distinta', { unnumbered: true, guide: '19' });
+  const K = TI_FORM_KEYS;
+  return [
+    estimate(
+      K.estimate,
+      '',
+      'Totale valore stima ufficiale',
+      'The official value of your home on 31 December, from the valuation decision, carried to page 4, 30',
+      'Valeur officielle de votre logement au 31 décembre, de la décision d’estimation, reportée en page 4, 30',
+      { nature: 'wealth', columns: WEALTH },
+    ),
+    income(
+      K.rental,
+      '',
+      'Valore locativo, abitazione primaria',
+      'Rental value of the home you live in, 90 % of the income value (reddito) on the calculation sheet, carried to page 2, 5.1',
+      'Valeur locative du logement que vous habitez, 90 % du revenu (reddito) de la feuille de calcul, reportée en page 2, 5.1',
+    ),
+    income(
+      K.rentalGross,
+      '',
+      'Reddito immobiliare lordo',
+      'Gross income from your home, carried to page 2, 5.4',
+      'Rendement brut de votre logement, reporté en page 2, 5.4',
+      TOTAL,
+    ),
+    list(
+      K.upkeepCosts,
+      '',
+      'Distinta delle spese di manutenzione effettive',
+      'The upkeep you paid, one line per invoice with its date, payee and description',
+      'Les frais payés, une ligne par facture avec sa date, son bénéficiaire et sa description',
+    ),
+    list(
+      K.propertyTax,
+      '',
+      'Imposta immobiliare comunale',
+      'The communal property tax, one more line of the list, from its bill',
+      'L’impôt immobilier communal, une ligne de plus de la liste, selon sa facture',
+    ),
+    list(
+      K.upkeepActual,
+      '',
+      'Totale spese di manutenzione effettive',
+      'Total of the actual costs, carried to the front, point 5, and to page 2, 5.5',
+      'Total des frais effectifs, reporté au recto, point 5, et en page 2, 5.5',
+      TOTAL,
+    ),
+    costs(
+      K.upkeepFlat,
+      '',
+      'Deduzione forfettaria',
+      'The flat deduction, 10 % or 20 % of the rental value, carried to page 2, 5.5',
+      'La déduction forfaitaire, 10 % ou 20 % de la valeur locative, reportée en page 2, 5.5',
+      { nature: 'deduction', columns: DEDUCTION },
+    ),
+    costs(
+      K.rentalNet,
+      '',
+      'Reddito immobiliare netto',
+      'Net income from your home, carried to page 2, 5.6',
+      'Rendement net de votre logement, reporté en page 2, 5.6',
+      TOTAL,
+    ),
+  ];
+}
+
 // ---- Modulo 5: elenco debiti, liberalità e versamenti a partiti politici ------------------------
 
 function modulo5(): FormRubric<TiPageId>[] {
@@ -424,7 +508,7 @@ function page2(): FormRubric<TiPageId>[] {
   const self = p2('indipendente', { ...OUT, guide: '14' });
   const pensions = p2('pensioni', { guide: '16' });
   const wealth = p2('mobiliare', { guide: '17' });
-  const property = p2('immobiliare', { ...OUT, guide: '18 and 19' });
+  const property = p2('immobiliare', { guide: '18 and 19' });
   const other = p2('altri', { guide: '21' });
   const capital = p2('capitale', { ...OUT, guide: '22' });
   return [
@@ -551,19 +635,44 @@ function page2(): FormRubric<TiPageId>[] {
       OUT,
     ),
     property(
+      '5.1',
+      '5.1',
+      'Valore locativo dell’abitazione primaria (Modulo 7)',
+      'Rental value of the home you live in',
+      'Valeur locative du logement que vous habitez',
+    ),
+    property(
+      '5.2',
+      '5.2',
+      'Valore locativo delle abitazioni secondarie (Modulo 7)',
+      'Rental value of other homes',
+      'Valeur locative des résidences secondaires',
+      OUT,
+    ),
+    property('5.3', '5.3', 'Affitti (Modulo 7)', 'Rents received', 'Loyers encaissés', OUT),
+    property(
       '5.4',
       '5.4',
       'Reddito immobiliare lordo (Modulo 7)',
       'Income from property, gross',
       'Rendement immobilier brut',
+      TOTAL,
     ),
     property(
       '5.5',
       '5.5',
       'Spese di gestione e manutenzione di immobili (Modulo 7)',
-      'Property costs',
-      'Frais d’entretien des immeubles',
+      'Upkeep of your home, the flat deduction or the actual costs',
+      'Entretien de votre logement, au forfait ou au coût réel',
       { nature: 'deduction' },
+    ),
+    property(
+      '5.6',
+      '5.6',
+      'Reddito immobiliare netto (Modulo 7)',
+      'Income from property, net: 5.4 less 5.5',
+      'Rendement immobilier net : 5.4 moins 5.5',
+      TOTAL,
     ),
     property(
       '5.7',
@@ -571,6 +680,7 @@ function page2(): FormRubric<TiPageId>[] {
       'Altri redditi immobiliari',
       'Other income from property',
       'Autres revenus immobiliers',
+      OUT,
     ),
     other(
       '6.1',
@@ -913,7 +1023,7 @@ function page4(): FormRubric<TiPageId>[] {
   const p4 = (section: string, more: Options = {}) =>
     on('P4', `${FORM} p. 4`, section, { nature: 'wealth', columns: WEALTH, ...more });
   const movable = p4('mobiliare', { guide: '33 and 34' });
-  const property = p4('immobiliare', { ...OUT, guide: '35' });
+  const property = p4('immobiliare', { guide: '34 and 35' });
   const business = p4('aziendale', { ...OUT, guide: '35' });
   const debts = p4('debiti', { guide: '36' });
   const social = p4('sociali', { ...COMPUTED, guide: '36' });
@@ -954,7 +1064,21 @@ function page4(): FormRubric<TiPageId>[] {
       'Other movable assets (boats, collections...), without household goods',
       'Autres éléments de fortune mobilière (bateaux, collections...), sans le mobilier de ménage',
     ),
-    property('30.1', '30.1', 'Sostanza immobiliare (Modulo 7)', 'Property', 'Immeubles'),
+    property(
+      '30',
+      '30.',
+      'Sostanza immobiliare, valore di stima ufficiale (Modulo 7)',
+      'The official value of your home',
+      'Valeur officielle de votre logement',
+    ),
+    property(
+      '30.1',
+      '30.1',
+      'Controvalore del capitale investito negli immobili (Modulo 7)',
+      'Works that improve a home and are not in its value yet',
+      'Travaux à plus-value pas encore compris dans la valeur',
+      OUT,
+    ),
     business(
       '31.1',
       '31.1',
@@ -1111,6 +1235,33 @@ function pages(y: number): FormPage<TiPageId>[] {
         ),
       ],
       source: `${M6} p. 1 and 2 (Modulo 6)`,
+    },
+    {
+      id: 'M7',
+      title: `Immobili, determinazione della sostanza e del reddito immobiliare, Modulo 7 ${y}`,
+      gloss: g(
+        'The home you own and live in (Modulo 7): behind 5.1 to 5.6 and 30',
+        'Le logement dont vous êtes propriétaire et que vous habitez (Modulo 7) : derrière 5.1 à 5.6 et 30',
+      ),
+      pdfPage: 1,
+      supported: true,
+      sections: [
+        section('stima', '2. Stima ufficiale', 'The official value', 'La valeur officielle'),
+        section('redditi', '4. Redditi', 'The rental value', 'La valeur locative'),
+        section(
+          'distinta',
+          'Distinta delle spese di manutenzione effettive (pagina 2)',
+          'The list of the actual costs',
+          'La liste des frais effectifs',
+        ),
+        section(
+          'spese',
+          '5. e 6. Spese di gestione, amministrazione e manutenzione, reddito netto',
+          'Upkeep and the net income',
+          'Entretien et rendement net',
+        ),
+      ],
+      source: `${M7} p. 1 and 2 (Modulo 7)`,
     },
     {
       id: 'M5',
@@ -1290,6 +1441,7 @@ const rubrics = (): FormRubric<TiPageId>[] => [
   ...modulo4(1),
   ...modulo4(2),
   ...modulo6(),
+  ...modulo7(),
   ...modulo5(),
   ...page2(),
   ...page3(),
@@ -1298,10 +1450,10 @@ const rubrics = (): FormRubric<TiPageId>[] => [
 
 /** Shown with tax year 2026: its codes come from the 2025 forms. */
 export const TI_FORM_NOTE: Text = {
-  en: 'The line numbers and Italian terms come from Ticino’s 2025 forms, Modulo 1 (its German translation, ti-2025-form-modulo-1-de) and Moduli 4, 5 and 6: no 2026 return is published yet, so check each line in eTax PF 2026 or on the forms you get in 2027.',
-  fr: 'Les numéros de ligne et les termes italiens viennent des formulaires tessinois 2025, Modulo 1 (sa traduction allemande, ti-2025-form-modulo-1-de) et Moduli 4, 5 et 6 : aucune déclaration 2026 n’est encore publiée, vérifiez donc chaque ligne dans eTax PF 2026 ou sur les formulaires que vous recevrez en 2027.',
-  de: 'Die Ziffern und italienischen Begriffe stammen aus den Tessiner Formularen 2025, Modulo 1 (seine deutsche Übersetzung, ti-2025-form-modulo-1-de) und Moduli 4, 5 und 6: Eine Steuererklärung 2026 ist noch nicht veröffentlicht, prüfe also jede Zeile in eTax PF 2026 oder auf den Formularen, die du 2027 erhältst.',
-  it: 'I numeri delle cifre e i termini vengono dai moduli ticinesi 2025, Modulo 1 (la sua traduzione tedesca, ti-2025-form-modulo-1-de) e Moduli 4, 5 e 6: la dichiarazione 2026 non è ancora pubblicata, quindi controlla ogni cifra in eTax PF 2026 o sui moduli che riceverai nel 2027.',
+  en: 'The line numbers and Italian terms come from Ticino’s 2025 forms, Modulo 1 (its German translation, ti-2025-form-modulo-1-de) and Moduli 4, 5, 6 and 7: no 2026 return is published yet, so check each line in eTax PF 2026 or on the forms you get in 2027.',
+  fr: 'Les numéros de ligne et les termes italiens viennent des formulaires tessinois 2025, Modulo 1 (sa traduction allemande, ti-2025-form-modulo-1-de) et Moduli 4, 5, 6 et 7 : aucune déclaration 2026 n’est encore publiée, vérifiez donc chaque ligne dans eTax PF 2026 ou sur les formulaires que vous recevrez en 2027.',
+  de: 'Die Ziffern und italienischen Begriffe stammen aus den Tessiner Formularen 2025, Modulo 1 (seine deutsche Übersetzung, ti-2025-form-modulo-1-de) und Moduli 4, 5, 6 und 7: Eine Steuererklärung 2026 ist noch nicht veröffentlicht, prüfe also jede Zeile in eTax PF 2026 oder auf den Formularen, die du 2027 erhältst.',
+  it: 'I numeri delle cifre e i termini vengono dai moduli ticinesi 2025, Modulo 1 (la sua traduzione tedesca, ti-2025-form-modulo-1-de) e Moduli 4, 5, 6 e 7: la dichiarazione 2026 non è ancora pubblicata, quindi controlla ogni cifra in eTax PF 2026 o sui moduli che riceverai nel 2027.',
 };
 
 export const FORM_TI_2025: FormMap<TiPageId> = {

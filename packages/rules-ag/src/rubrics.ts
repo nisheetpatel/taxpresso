@@ -93,6 +93,19 @@ export const RUBRICS = {
     'p. 19 (5.2)',
   ),
   '5.5': r('Übrige Einkünfte', 'Other taxable income', 'Autres revenus imposables', 'p. 19 (5.5)'),
+  // The home its owners live in (./home.ts): its rental value, and the upkeep taken from it.
+  '6.1': r(
+    'Eigenmietwert Eigenheim',
+    'Rental value of your home',
+    'Valeur locative de votre logement',
+    'p. 20 (6.1)',
+  ),
+  '6.5': r(
+    'Liegenschaftsunterhalt',
+    'Upkeep of your home',
+    'Entretien de votre logement',
+    'p. 21 (6.5–6.7)',
+  ),
   // Abzüge.
   '10.1': r(
     'Fahrtkosten zwischen Wohn- und Arbeitsstätte',
@@ -211,6 +224,7 @@ export const RUBRICS = {
   ),
   '20.5': r('Private Fahrzeuge', 'Private vehicles', 'Véhicules privés', 'p. 39 (20.5)'),
   '20.6': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 'p. 39 (20.6)'),
+  '21': r('Liegenschaften, Steuerwert', 'Your home', 'Votre logement', 'p. 40 (21.)'),
   '34': r('Total der Schulden', 'Debts', 'Dettes', 'p. 41 (34.)'),
   steuerfrei: {
     label: {
@@ -248,6 +262,8 @@ export const RUBRIC_ORDER: readonly RubricCode[] = [
   '5.1',
   '5.2',
   '5.5',
+  '6.1',
+  '6.5',
   '10.1',
   '10.2',
   '10.3',
@@ -273,6 +289,7 @@ export const RUBRIC_ORDER: readonly RubricCode[] = [
   '20.3',
   '20.5',
   '20.6',
+  '21',
   '34',
   'steuerfrei',
   'steuerfrei-kinder',
@@ -315,9 +332,13 @@ export const INCOME = new Set<string>([
   '5.1',
   '5.2',
   '5.5',
+  '6.1',
 ]);
-/** The deductions 10 to 18 (StG §§ 35 to 40a): from the Einkünfte to the Reineinkommen. */
+/** The home's upkeep (StG § 39 Abs. 2 to 6): the first deduction of the order. */
+export const UPKEEP_CODE = '6.5';
+/** The deductions 6.5 and 10 to 18 (StG §§ 35 to 40a): from the Einkünfte to the Reineinkommen. */
 export const DEDUCTIONS = new Set<string>([
+  '6.5',
   '10.1',
   '10.2',
   '10.3',
@@ -344,6 +365,6 @@ export const LOW_INCOME = new Set<string>(['24']);
 /** The federal tax's social deductions (./ifd.ts): the children and married couples. */
 export const FEDERAL_SOCIAL = new Set<string>(['19.1', 'bund-ehepaar']);
 /** Vermögenswerte, Schulden and the steuerfreie Beträge (§ 54). */
-export const ASSETS = new Set<string>(['20.1', '20.2', '20.3', '20.5', '20.6']);
+export const ASSETS = new Set<string>(['20.1', '20.2', '20.3', '20.5', '20.6', '21']);
 export const DEBTS = new Set<string>(['34']);
 export const WEALTH_FREE = new Set<string>(['steuerfrei', 'steuerfrei-kinder']);

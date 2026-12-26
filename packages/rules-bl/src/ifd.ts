@@ -46,6 +46,7 @@ import {
   type PartYearRun,
 } from '@taxpresso/rules-ch';
 import { sideJobFlat } from './rules.js';
+import { mortgageApart } from './debts.js';
 import {
   DEDUCTIONS,
   FEDERAL_SOCIAL,
@@ -586,7 +587,14 @@ export function federalReturn(
   if (interest > 0) {
     const federal = debtInterest(F, interest, f.wealthIncome, diTrace);
     apply(notes, federal, 'household');
-    if (federal.deduction) items.push(deductionItem(federal.deduction, 'household'));
+    if (federal.deduction) {
+      items.push(
+        ...mortgageApart(
+          deductionItem(federal.deduction, 'household'),
+          f.input.home?.mortgage?.debtInterest,
+        ),
+      );
+    }
   }
 
   // Childcare (LIFD art. 33 al. 3): children under 14 living with you; spouses must both work.

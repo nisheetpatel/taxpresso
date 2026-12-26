@@ -25,6 +25,7 @@ export const LU_TERMS: CantonTerms = {
     childcare: 'Fremdbetreuungskosten',
     medical: 'Krankheits-, Unfall- und behinderungsbedingte Kosten',
     donations: 'Freiwillige Zuwendungen',
+    home_upkeep: 'Unterhalts- und Verwaltungskosten',
   },
   taxes: {
     icc: 'Staats- und Gemeindesteuern',

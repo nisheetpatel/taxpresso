@@ -71,7 +71,11 @@ export function aargauFormItems(r: AgTaxResult): FormItem[] {
   const income = icc.items.filter((i) => INCOME.has(i.code));
   const deductions = icc.items.filter((i) => !INCOME.has(i.code));
   for (const i of income) out.push(one(i.code, i.person, i, 'amount'));
-  out.push(one('einkuenfte', 'household', icc.grossIncome, 'amount'));
+  // With a home, the guide doesn't say whether this total is before or after its upkeep (6.4, 6.8 on
+  // p. 19): left to the form.
+  if (!icc.items.some((i) => i.code === '6.5')) {
+    out.push(one('einkuenfte', 'household', icc.grossIncome, 'amount'));
+  }
   for (const i of deductions) out.push(one(i.code, i.person, i, 'amount'));
   out.push(
     one('reineinkommen', 'household', icc.netIncome, 'amount'),
@@ -105,6 +109,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'childcare.costs': '15.0',
   'medical.costs': '17.1',
   'donation.amount': '15.3',
+  'property.rental_value': '6.1',
+  'property.upkeep': '6.5',
+  'property.tax_value': '21',
 };
 
 /** The same line for both persons: the form has one line per person, with the same code. */

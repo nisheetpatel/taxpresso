@@ -10,6 +10,8 @@ import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  homeFields,
+  homeReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -22,6 +24,7 @@ import {
 import { LuInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
+import { LU_HOME } from './home.js';
 import { luKeys } from './keys.js';
 import { LU_TAX_YEARS, luParamsFor, type LuTaxYear } from './params.js';
 import type { ChildInput, LuEngineInput, LuTaxResult, MovableOwner, PersonInput } from './types.js';
@@ -132,6 +135,7 @@ export function lucerneInput(input: HouseholdInput<LucerneCantonal>): LuEngineIn
     ...(c.church ? { church: c.church } : {}),
     ...(household ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -160,6 +164,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -172,8 +177,11 @@ export const rules: CantonRules<LucerneCantonal, LuTaxResult> = {
   taxYears: LU_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, LU_PART_YEAR, (h, run) => computeReturn(lucerneInput(h), run)),
+    homeReturn(input, LU_HOME, (x) =>
+      partYearReturn(x, LU_PART_YEAR, (h, run) => computeReturn(lucerneInput(h), run)),
+    ),
   partYear: LU_PART_YEAR,
+  home: LU_HOME,
   keys: (taxYear) => {
     luParamsFor(taxYear);
     return luKeys(taxYear);

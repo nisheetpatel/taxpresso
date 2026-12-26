@@ -239,6 +239,67 @@ describe('the next step and the stages', () => {
     expect(status.nextStep).toMatch(/If not, move on: their documents come after 31 December/);
   });
 
+  it('show no tax while the income someone said they have is still unknown', async () => {
+    const call = await connect();
+    for (const [id, value] of KELLER) await ws.answer(id, value, 'chat');
+    await answerTheRest();
+    // Something is known, and it isn't what they live on: no "about CHF 0" from their savings.
+    const { document } = await ws.addDocument(
+      Buffer.from('%PDF-1.7 synthetic bank attestation'),
+      'bank.pdf',
+      'dashboard',
+    );
+    await ws.proposeExtraction(
+      document.id,
+      { kind: 'bank_attestation', person: 'household', issuer: 'Banque Exemple', taxYear: 2026 },
+      [
+        { key: 'bank.balance', value: "400'000.00", page: 1 },
+        { key: 'bank.interest_gross', value: '250.00', page: 1 },
+      ],
+    );
+    await ws.confirmDocument(document.id, 'dashboard');
+    const s = await state();
+    expect(s.journey.hasFigures).toBe(false);
+    expect(s.journey.stages.find((x) => x.id === 'tax')).toMatchObject({ status: 'waiting' });
+    const status = structured<Status>(await call('get_status'));
+    expect(status.next).toMatchObject({ id: 'income', stage: 'tax' });
+    // compute_tax says it first, before any figure.
+    expect(text(await call('compute_tax')).split('\n')[1]).toMatch(
+      /^Not their tax yet: no figure of what they earn is in\. Don't give these amounts/,
+    );
+  });
+
+  it('wait for no figure that has no place to go: alimony is said apart', async () => {
+    const call = await connect();
+    for (const [id, value] of KELLER)
+      await ws.answer(id, id === 'income_sources:p2' ? ['alimony'] : value, 'chat').catch(() => {});
+    await answerTheRest();
+    await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 95_000 });
+    const s = await state();
+    expect(s.journey.hasFigures).toBe(true);
+    expect(JSON.stringify(s.estimate)).not.toContain('partner’s income isn’t in yet');
+  });
+
+  it('say "at least", and why, while one of two incomes is unknown', async () => {
+    const call = await connect();
+    for (const [id, value] of KELLER) await ws.answer(id, value, 'chat');
+    await answerTheRest();
+    await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 95_000 });
+    let s = await state();
+    expect(s.journey.hasFigures).toBe(true);
+    expect(s.estimate).toMatchObject({
+      computed: true,
+      complete: false,
+      bound: 'least',
+      leftOut: ['Your partner’s income isn’t in yet, so this tax leaves it out.'],
+    });
+    expect(text(await call('compute_tax'))).toMatch(/Your partner’s income isn’t in yet/);
+    await call('set_fact', { key: 'plan.gross_salary', person: 'p2', value: 82_000 });
+    s = await state();
+    expect(s.estimate).not.toHaveProperty('leftOut');
+    expect(s.estimate).toMatchObject({ complete: true });
+  });
+
   it('keep the minus sign of a negative total in the values to type', async () => {
     const call = await connect();
     for (const [id, value] of KELLER) await ws.answer(id, value, 'chat');

@@ -955,7 +955,7 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2026, S. 32: Zusätzliche Abzüge'
         it: 'Guida fiscale di Lucerna 2026, p. 32: spese di malattia e donazioni'
 
-  # What Taxpresso can't prepare for Lucerne yet: property (Ziffer 190, 420, form L), inheritances
+  # What Taxpresso can't prepare for Lucerne yet: property but the home below, inheritances
   # and gifts, income from abroad, capital benefits from pension schemes (taxed apart, StG § 58).
   # eSteuern.LU is the canton's online return (lu-2025-efiling-merkblatt-esteuern).
   - use: special
@@ -974,13 +974,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaften)',
-            fr: 'Les immeubles (Liegenschaften)',
-            de: 'Liegenschaften',
-            it: 'Gli immobili (Liegenschaften)',
           }
       - value: inheritance_or_gift
         label:
@@ -1044,6 +1037,87 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
           }
+
+  # The home they own and live in (Formular L; lu-2026-guide-wegleitung p. 18, 24 to 26): both values
+  # are on the valuation notice; Taxpresso applies the Mietwertansatz, the 30 % and the 75 %
+  # (packages/rules-lu, home.ts), so the year of the valuation is asked.
+  - use: swiss_property
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=24'
+      label:
+        en: 'Lucerne tax guide 2026, p. 24: property (190)'
+        fr: 'Guide fiscal de Lucerne 2026, p. 24 : Immeubles (190)'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 24: Liegenschaften (190)'
+        it: 'Guida fiscale di Lucerna 2026, p. 24: immobili (190)'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=24'
+      label:
+        en: 'Lucerne tax guide 2026, p. 24: property (190)'
+        fr: 'Guide fiscal de Lucerne 2026, p. 24 : Immeubles (190)'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 24: Liegenschaften (190)'
+        it: 'Guida fiscale di Lucerna 2026, p. 24: immobili (190)'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=26'
+      label:
+        en: 'Lucerne tax guide 2026, p. 26: the flat deduction'
+        fr: 'Guide fiscal de Lucerne 2026, p. 26 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 26: Pauschalabzug'
+        it: 'Guida fiscale di Lucerna 2026, p. 26: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=24'
+      label:
+        en: 'Lucerne tax guide 2026, p. 24: property (190)'
+        fr: 'Guide fiscal de Lucerne 2026, p. 24 : Immeubles (190)'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 24: Liegenschaften (190)'
+        it: 'Guida fiscale di Lucerna 2026, p. 24: immobili (190)'
+
+  - id: home_valued
+    key: lu.home_valued
+    group: special
+    type: number
+    min: 1900
+    max: 2026
+    when:
+      all:
+        - { key: profile.special, includes: real_estate }
+        - { key: profile.swiss_property, in: [own_house, own_flat] }
+    explain:
+      en: 'Lucerne brings an older rental value (Mietwert) up to date with a rate per commune and year (Mietwertansatz). From 2017 on, the value on your notice counts as it is.'
+      fr: 'Lucerne met à jour une valeur locative (Mietwert) plus ancienne avec un taux par commune et par année (Mietwertansatz). Dès 2017, la valeur de votre avis compte telle quelle.'
+      de: 'Luzern passt einen älteren Mietwert mit einem Ansatz je Gemeinde und Jahr an (Mietwertansatz). Ab 2017 zählt der Wert auf deiner Schatzungsanzeige unverändert.'
+      it: 'Lucerna aggiorna un valore locativo (Mietwert) più vecchio con un tasso per Comune e anno (Mietwertansatz). Dal 2017 il valore del tuo avviso conta così com’è.'
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=56'
+      label:
+        en: 'Lucerne tax guide 2026, p. 56: the Mietwertansätze'
+        fr: 'Guide fiscal de Lucerne 2026, p. 56 : Les Mietwertansätze'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 56: Mietwertansätze 2026'
+        it: 'Guida fiscale di Lucerna 2026, p. 56: i Mietwertansätze'
+    text:
+      en: 'In which year was your home last valued from scratch?'
+      fr: 'En quelle année votre logement a-t-il été estimé à neuf pour la dernière fois ?'
+      de: 'In welchem Jahr wurde dein Zuhause letztmals von Grund auf neu geschätzt?'
+      it: 'In che anno la tua abitazione è stata stimata da zero l’ultima volta?'
+    help:
+      en: 'On your valuation notice (Schatzungsanzeige) it is “Wertbasis (letzte NS)”. If the notice is from 2022 or later and doesn’t say it, give the year of the notice.'
+      fr: 'Sur votre avis d’estimation (Schatzungsanzeige), c’est « Wertbasis (letzte NS) ». Si l’avis date de 2022 ou après et ne l’indique pas, donnez l’année de l’avis.'
+      de: 'Auf der Schatzungsanzeige steht es unter «Wertbasis (letzte NS)». Ist die Anzeige von 2022 oder später und steht es nicht darauf, gib das Jahr der Anzeige an.'
+      it: 'Sul tuo avviso di stima (Schatzungsanzeige) è «Wertbasis (letzte NS)». Se l’avviso è del 2022 o successivo e non lo indica, dai l’anno dell’avviso.'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=29'
+      label:
+        en: 'Lucerne tax guide 2026, p. 29: debt interest'
+        fr: 'Guide fiscal de Lucerne 2026, p. 29 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
+        it: 'Guida fiscale di Lucerna 2026, p. 29: interessi passivi'
 
 # The documents, with the page of the Lucerne guide for 2025 (lu-2026-guide-wegleitung p. 37 lists
 # the attachments).
@@ -1167,6 +1241,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
         it: 'Guida fiscale di Lucerna 2026, p. 29: interessi passivi'
     source: 'lu-2026-guide-wegleitung p. 37, p. 29'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its valuation notice (Schatzungsanzeige)'
+      fr: 'Votre logement : son avis d’estimation (Schatzungsanzeige)'
+      de: 'Dein Zuhause: die Schatzungsanzeige'
+      it: 'La tua abitazione: l’avviso di stima (Schatzungsanzeige)'
+    explain:
+      en: 'Its first page gives both figures you need: the rental value (Mietwert) and the value for the wealth tax (Katasterwert). It holds until a new one comes. Give them as printed: Taxpresso takes off the 30 % and the 25 % for the home you live in.'
+      fr: 'Sa première page donne les deux montants qu’il vous faut : la valeur locative (Mietwert) et la valeur pour l’impôt sur la fortune (Katasterwert). Il vaut jusqu’au suivant. Donnez-les tels quels : Taxpresso déduit les 30 % et les 25 % pour le logement que vous habitez.'
+      de: 'Auf der ersten Seite stehen beide Zahlen, die du brauchst: der Mietwert und der Katasterwert für die Vermögenssteuer. Sie gilt, bis eine neue kommt. Gib sie an, wie sie gedruckt sind: Die 30 % und die 25 % für das Zuhause, in dem du wohnst, zieht Taxpresso ab.'
+      it: 'La prima pagina dà i due importi che ti servono: il valore locativo (Mietwert) e il valore per l’imposta sulla sostanza (Katasterwert). Vale finché non ne arriva uno nuovo. Indicali così come sono: Taxpresso toglie il 30 % e il 25 % per l’abitazione in cui vivi.'
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/KundenUndPartner/2026/Informationen_Neuerungen_Schatzungswesen_def_26.pdf#page=2'
+      label:
+        en: 'Lucerne’s leaflet on the valuation notice, p. 2, in German'
+        fr: 'Brochure lucernoise sur l’avis d’estimation, p. 2, en allemand'
+        de: 'Informationen zur Schatzungsanzeige, S. 2'
+        it: 'Opuscolo lucernese sull’avviso di stima, p. 2, in tedesco'
+    reason:
+      en: 'From the canton’s tax office (Dienststelle Steuern).'
+      fr: 'De l’administration fiscale du canton (Dienststelle Steuern).'
+      de: 'Von der Dienststelle Steuern des Kantons.'
+      it: 'Dall’amministrazione fiscale del Cantone (Dienststelle Steuern).'
+    source: 'lu-2026-other-schatzungsanzeige-broschuere p. 2'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=26'
+      label:
+        en: 'Lucerne tax guide 2026, p. 26: the flat deduction'
+        fr: 'Guide fiscal de Lucerne 2026, p. 26 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 26: Pauschalabzug'
+        it: 'Guida fiscale di Lucerna 2026, p. 26: deduzione forfettaria'
+    source: 'lu-2026-guide-wegleitung p. 26'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=26'
+      label:
+        en: 'Lucerne tax guide 2026, p. 26: the flat deduction'
+        fr: 'Guide fiscal de Lucerne 2026, p. 26 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 26: Pauschalabzug'
+        it: 'Guida fiscale di Lucerna 2026, p. 26: deduzione forfettaria'
+    source: 'lu-2026-guide-wegleitung p. 26'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Steuerformulare/2026/Wegleitung930109LU2026HApdfDEF.pdf#page=29'
+      label:
+        en: 'Lucerne tax guide 2026, p. 29: debt interest'
+        fr: 'Guide fiscal de Lucerne 2026, p. 29 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 29: Schuldzinsen'
+        it: 'Guida fiscale di Lucerna 2026, p. 29: interessi passivi'
+    source: 'lu-2026-guide-wegleitung p. 29'
 
   - use: alimony
     learnMore:

@@ -97,7 +97,6 @@ describe('a property abroad in the questionnaires', () => {
     expect(others.length).toBeGreaterThanOrEqual(10);
     for (const [canton, file] of others) {
       const options = special(file);
-      expect(options.find((o) => o.value === 'real_estate')?.notSupported?.en, canton).toBeTruthy();
       expect(
         options.find((o) => o.value === 'foreign_income')?.notSupported?.en,
         canton,

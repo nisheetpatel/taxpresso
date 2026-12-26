@@ -16,9 +16,11 @@ import {
   type ViewLine,
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
+import { INCOME_KEYS } from './income-known.js';
 import { contentLang, say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
 import { partYearGuide } from './part-year.js';
+import { homeHint } from './property.js';
 
 const WHO: Record<string, Text> = {
   p1: { en: 'you', fr: 'vous', de: 'du', it: 'tu' },
@@ -125,6 +127,8 @@ function current(ws: Workspace) {
 export function hasFigures(ws: Workspace): boolean {
   const r = ws.estimate().result;
   if (!r) return false;
+  // Not while what they live on is unknown: their home or their bank isn't their tax.
+  if (ws.incomeKnown().none) return (r.capital?.amount.amount ?? 0) > 0;
   return (
     (r.icc?.grossIncome.amount ?? 0) > 0 ||
     (r.ifd?.grossIncome.amount ?? 0) > 0 ||
@@ -133,20 +137,6 @@ export function hasFigures(ws: Workspace): boolean {
     (r.capital?.amount.amount ?? 0) > 0
   );
 }
-
-/** The income someone gave: rough yearly figures, or a document's own (salary, benefits, pension). */
-const INCOME_KEYS: ReadonlySet<string> = new Set([
-  'plan.gross_salary',
-  'plan.net_salary',
-  'plan.pension_income',
-  'plan.replacement_income',
-  'plan.business_profit',
-  'salary.gross',
-  'salary.net',
-  'pension.amount',
-  'replacement.amount',
-  'business.turnover',
-]);
 
 /**
  * Why no tax is shown although the household gave its income: what the canton's engine can't work
@@ -221,6 +211,14 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   say.push(
     `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} Say so once, with those rules.` : ''}`,
   );
+  if (ws.incomeKnown().none && !hasFigures(ws)) {
+    const next = ws.yearOver()
+      ? 'Ask for the document that says it (the salary certificate, the pension or benefits attestation).'
+      : 'Ask roughly what they earn this year and save it with set_fact (plan.gross_salary, an estimate); a document says it better once it is in.';
+    say.push(
+      `Not their tax yet: no figure of what they earn is in. Don't give these amounts. ${next}`,
+    );
+  }
   if (icc) {
     // A church tax left out (floor) is said below, never "nobody is a member".
     const lines = view.cantonal(icc);
@@ -249,6 +247,14 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   if (property) {
     say.push(
       `Property in Geneva (annexe D): its tax value and ${property.use === 'let' ? 'its rents' : 'rental value'} are the AFC’s or the user’s documents’ for the year (the user’s rough figures count as estimates); Taxpresso applies the abattement, the flat or actual upkeep for each tax (the higher one) and checks the taux d’effort.${property.iic ? ` The impôt immobilier complémentaire (IIC), ${chf(property.iic.amount)}, is a tax of its own, not in the total.` : ''} Give these figures as they are; never state a tax value, a rental value or a rate from your own knowledge.`,
+    );
+  }
+  // The home its owners live in, in the other cantons (rules-ch, property/home.ts).
+  const home = r.home;
+  if (home) {
+    const law = ws.canton().canton?.rules.home;
+    say.push(
+      `The home they own and live in: its value for the wealth tax${law?.rentalValues || law?.rentalShare ? ' is their papers’, and Taxpresso works its rental value out by the canton’s own rules' : ' and its rental value are their papers’'} (the user’s rough figures count as estimates). Taxpresso deducts the flat or the actual upkeep, and the mortgage interest within its limit.${home.propertyTax ? ` The yearly property tax, ${chf(home.propertyTax.amount)}, is a tax of its own, billed apart and not in the total.` : ''} Give these figures as they are; never state a value or a rate from your own knowledge.${homeHint(ws)}`,
     );
   }
   // A year of arrival from abroad or of departure abroad: the period, at a full year's rate.

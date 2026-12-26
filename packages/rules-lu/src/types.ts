@@ -12,7 +12,10 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
+import type { FormularL } from './home.js';
 import type { LuTaxYear } from './params.js';
 
 export type {
@@ -191,6 +194,8 @@ export interface LuEngineInput {
    * minor child's are declared by the parents (lu-2025-guide-wegleitung p. 15 and 19).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 190 its rental value less its upkeep, 420 its value. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -217,6 +222,8 @@ export interface CommuneRef {
 /** The state, communal and church tax (Staats-, Gemeinde- und Kirchensteuern), named `icc`. */
 export interface LuIccResult {
   items: Item[];
+  /** The home's part A of Formular L, as the form takes it (./home.ts). */
+  formularL?: FormularL;
   /** 301: Total der Einkünfte. */
   grossIncome: Line;
   /** 302: Total der Abzüge (negative). */
@@ -297,6 +304,10 @@ export interface LuTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

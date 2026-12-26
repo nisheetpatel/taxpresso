@@ -1524,8 +1524,8 @@ questions:
       de: 'In CHF, 0, wenn nichts. Eine Partei zählt, wenn sie im Parteienregister eingetragen ist, in einem kantonalen Parlament sitzt oder bei den letzten Wahlen in einem Kanton genug Stimmen erreicht hat; Spenden an Kandidierende, Wahlkampf- oder Initiativkomitees oder Gewerkschaften zählen nicht.'
       it: 'In CHF, 0 se niente. Un partito conta se è iscritto nel registro dei partiti (Parteienregister), siede in un parlamento cantonale o ha ottenuto abbastanza voti alle ultime elezioni di un Cantone; le donazioni a candidati, a comitati elettorali o d’iniziativa, o a sindacati non contano.'
 
-  # What Taxpresso can't prepare for Bern yet: property (form 7, be-2025-wegleitung-np-de p. 156,
-  # Seite 147), inheritances and gifts (form 8, p. 126 and 127, Seite 117 and 118), income from
+  # What Taxpresso can't prepare for Bern yet: property but the home below (form 7,
+  # be-2025-wegleitung-np-de p. 156, Seite 147), inheritances and gifts (form 8, p. 126 and 127, Seite 117 and 118), income from
   # abroad, capital payments (Kapitalleistungen, p. 117, Seite 108). TaxMe-Online, in BE-Login, is
   # the canton's online return (be-2025-info-np-jan2026-de p. 3).
   - use: special
@@ -1544,13 +1544,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Formular 7, Grundstücke)',
-            fr: 'Les immeubles (formulaire 7, Grundstücke)',
-            de: 'Grundstücke (Formular 7)',
-            it: 'Gli immobili (Formular 7, Grundstücke)',
           }
       - value: inheritance_or_gift
         label:
@@ -1614,6 +1607,53 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistung)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistung)',
           }
+
+  # The home they own and live in (form 7; be-2025-wegleitung-np-de p. 156 to 176): both rental values are on
+  # the Mietwertblatt, the property tax is worked out (packages/rules-be, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=156'
+      label:
+        en: 'Bern tax guide 2025, p. 156: property'
+        fr: 'Guide fiscal bernois 2025, p. 156 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 156: Grundstücke und Liegenschaften'
+        it: 'Guida fiscale di Berna 2025, p. 156: immobili'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=156'
+      label:
+        en: 'Bern tax guide 2025, p. 156: property'
+        fr: 'Guide fiscal bernois 2025, p. 156 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 156: Grundstücke und Liegenschaften'
+        it: 'Guida fiscale di Berna 2025, p. 156: immobili'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=173'
+      label:
+        en: 'Bern tax guide 2025, p. 173: the flat deduction'
+        fr: 'Guide fiscal bernois 2025, p. 173 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 173: Pauschalabzug'
+        it: 'Guida fiscale di Berna 2025, p. 173: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=156'
+      label:
+        en: 'Bern tax guide 2025, p. 156: property'
+        fr: 'Guide fiscal bernois 2025, p. 156 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 156: Grundstücke und Liegenschaften'
+        it: 'Guida fiscale di Berna 2025, p. 156: immobili'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=183'
+      label:
+        en: 'Bern tax guide 2025, p. 183: debt interest'
+        fr: 'Guide fiscal bernois 2025, p. 183 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 183: Schuldzinsen'
+        it: 'Guida fiscale di Berna 2025, p. 183: interessi passivi'
 
 # The documents, with the page of the Bern guide (be-2025-wegleitung-np-de, contents p. 2 to 9).
 requirements:
@@ -1744,6 +1784,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 183: Schuldzinsen'
         it: 'Guida fiscale di Berna 2025, p. 183: interessi passivi'
     source: 'be-2025-wegleitung-np-de p. 182, p. 183'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: the sheet with both rental values (Mietwertblatt) and its amtlicher Wert'
+      fr: 'Votre logement : la feuille avec les deux valeurs locatives (Mietwertblatt) et son amtlicher Wert'
+      de: 'Dein Zuhause: das Mietwertblatt und der amtliche Wert'
+      it: 'La tua abitazione: il foglio con i due valori locativi (Mietwertblatt) e il suo amtlicher Wert'
+    explain:
+      en: 'The tax office gives your home two rental values, one for the canton (Mietwert Kanton) and one for the federal tax (Mietwert Bund), and a value for the wealth tax (amtlicher Wert). They hold until it sends new ones. TaxMe-Online also shows them.'
+      fr: 'L’Intendance des impôts donne à votre logement deux valeurs locatives, une pour le canton (Mietwert Kanton) et une pour l’impôt fédéral (Mietwert Bund), et une valeur pour l’impôt sur la fortune (amtlicher Wert). Elles valent jusqu’à ce qu’elle en envoie de nouvelles. TaxMe-Online les affiche aussi.'
+      de: 'Die Steuerverwaltung gibt deinem Zuhause zwei Mietwerte, einen für den Kanton und einen für die direkte Bundessteuer (Bund), und einen Wert für die Vermögenssteuer (amtlicher Wert). Sie gelten, bis sie neue schickt. TaxMe-Online zeigt sie auch.'
+      it: 'L’amministrazione fiscale dà alla tua abitazione due valori locativi, uno per il Cantone (Mietwert Kanton) e uno per l’imposta federale (Mietwert Bund), e un valore per l’imposta sulla sostanza (amtlicher Wert). Valgono finché non ne invia di nuovi. Li mostra anche TaxMe-Online.'
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=160'
+      label:
+        en: 'Bern tax guide 2025, p. 160: the rental values'
+        fr: 'Guide fiscal bernois 2025, p. 160 : Valeurs locatives'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 160: Mietwert'
+        it: 'Guida fiscale di Berna 2025, p. 160: valori locativi'
+    reason:
+      en: 'From the Bern tax administration (Steuerverwaltung).'
+      fr: 'De l’Intendance des impôts (Steuerverwaltung).'
+      de: 'Von der Steuerverwaltung des Kantons Bern.'
+      it: 'Dall’amministrazione fiscale di Berna (Steuerverwaltung).'
+    source: 'be-2025-wegleitung-np-de p. 157, p. 160'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=173'
+      label:
+        en: 'Bern tax guide 2025, p. 173: the flat deduction'
+        fr: 'Guide fiscal bernois 2025, p. 173 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 173: Pauschalabzug'
+        it: 'Guida fiscale di Berna 2025, p. 173: deduzione forfettaria'
+    source: 'be-2025-wegleitung-np-de p. 172, p. 173, p. 174, p. 175'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=173'
+      label:
+        en: 'Bern tax guide 2025, p. 173: the flat deduction'
+        fr: 'Guide fiscal bernois 2025, p. 173 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 173: Pauschalabzug'
+        it: 'Guida fiscale di Berna 2025, p. 173: deduzione forfettaria'
+    source: 'be-2025-wegleitung-np-de p. 172, p. 173, p. 174, p. 175'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=183'
+      label:
+        en: 'Bern tax guide 2025, p. 183: debt interest'
+        fr: 'Guide fiscal bernois 2025, p. 183 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 183: Schuldzinsen'
+        it: 'Guida fiscale di Berna 2025, p. 183: interessi passivi'
+    source: 'be-2025-wegleitung-np-de p. 183'
 
   - use: alimony
     learnMore:

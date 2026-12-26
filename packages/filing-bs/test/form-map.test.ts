@@ -54,8 +54,6 @@ describe('the Basel-Stadt form map', () => {
   it('has a place for every line the Basel-Stadt engine computes, and form B’s and W’s lines', () => {
     const keys = new Set(FORM_BS_2026.rubrics.filter((r) => r.supported).map((r) => r.key));
     for (const code of [...Object.keys(RUBRICS), ...Object.keys(WEALTH_RUBRICS)]) {
-      // 479 and 821: property, not supported (the engine leaves them out).
-      if (code === '479' || code === '821') continue;
       expect(keys, code).toContain(code);
     }
     for (const lines of [FORM_B.p1, FORM_B.p2]) {

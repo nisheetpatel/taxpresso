@@ -22,6 +22,7 @@ export {
 } from './params.js';
 export type { ZhAmounts } from './amounts.js';
 export { ZH_PART_YEAR, zhPeriodParams } from './part-year.js';
+export { LIEGENSCHAFTEN, ZH_FEDERAL_FLAT, ZH_HOME } from './home.js';
 export {
   communeByBfs,
   communeByName,

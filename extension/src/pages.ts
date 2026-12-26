@@ -28,7 +28,9 @@ export const ROUGH_INCOME = [
 ] as const satisfies readonly { kind: string; key: PlanKey; field: string }[];
 
 export type RoughKind = (typeof ROUGH_INCOME)[number]['kind'];
-const ROUGH_KEYS: ReadonlySet<string> = new Set(ROUGH_INCOME.map((r) => r.key));
+/** The keys a rough income is saved under: a net salary has no field, the chat saves it. */
+const ROUGH_KEYS = [...ROUGH_INCOME.map((r) => r.key), 'plan.net_salary'] as const;
+const isRough = (key: string) => (ROUGH_KEYS as readonly string[]).includes(key);
 
 /** How sure the tax is, in words on the "how sure" bar: Rough estimate, Getting close, Exact. */
 export type Confidence = 'rough' | 'close' | 'exact';
@@ -57,9 +59,9 @@ export interface RoughBasis {
  * when no rough income figure is given (Workspace notes it before each change).
  */
 export function roughBasis(ws: Workspace): RoughBasis | undefined {
-  const given = ROUGH_INCOME.flatMap((r) =>
+  const given = ROUGH_KEYS.flatMap((key) =>
     (['p1', 'p2'] as const).flatMap((p) => {
-      const fact = ws.ledger.get(r.key, p);
+      const fact = ws.ledger.get(key, p);
       return fact && typeof fact.value === 'number' && fact.value > 0 ? [fact] : [];
     }),
   );
@@ -100,7 +102,7 @@ export function confidenceOf(ws: Workspace, j: Journey, inputs = taxInputs(ws)):
   // check on an income document to be settled.
   const tax = j.stages.find((s) => s.id === 'tax');
   if (!tax || (tax.status !== 'estimate' && tax.status !== 'computed')) return null;
-  const rough = ws.countedFacts().some((f) => ROUGH_KEYS.has(f.key) && inputs.used.has(f.id));
+  const rough = ws.countedFacts().some((f) => isRough(f.key) && inputs.used.has(f.id));
   if (rough) return 'rough';
   // What the breakdown flags as an estimate, the bar never calls exact (SPEC.md section 9): the
   // tax stage is "estimate" for every reason the result gives, an input or Geneva's 2026 amounts

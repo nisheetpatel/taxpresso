@@ -120,6 +120,28 @@ function form4Total(person: 'p1' | 'p2', lines: readonly Item[]): FormItem {
   };
 }
 
+/** The home on Formular 7: the notice's figures, the 30 % off, and the upkeep chosen. */
+function form7(r: SgTaxResult): FormItem[] {
+  const h = r.home;
+  if (!h) return [];
+  const { rental, letter = 0, upkeep, used, propertyTax = 0 } = h.icc;
+  const at = (code: string, l: Line, amount: number, column?: FormItem['column']): FormItem => ({
+    ...one(code, 'household', l),
+    amount,
+    ...(column ? { column } : {}),
+  });
+  const costs = upkeep ? -upkeep.amount : 0;
+  return [
+    ...(h.value ? [at('f7-steuerwert', h.value, h.value.amount, 'wealth')] : []),
+    ...(rental
+      ? [at('f7-eigenmietwert', rental, letter), at('f7-abzug30', rental, letter - rental.amount)]
+      : []),
+    ...(upkeep && used === 'flat' ? [at('f7-pauschal', upkeep, costs)] : []),
+    ...(upkeep && used === 'actual' ? [at('f7-kosten', upkeep, costs - propertyTax)] : []),
+    ...(h.propertyTax && propertyTax ? [at('f7-grundsteuer', h.propertyTax, propertyTax)] : []),
+  ];
+}
+
 /** Every value St. Gallen's engine gives for the return, as form items, in the form's order. */
 export function stGallenFormItems(r: SgTaxResult): FormItem[] {
   const icc = r.icc;
@@ -133,6 +155,9 @@ export function stGallenFormItems(r: SgTaxResult): FormItem[] {
     for (const i of lines) out.push(one(i.code, i.person, i));
     out.push(form4Total(person, lines));
   }
+
+  // Formular 7, the home its owners live in: page 2's 712, page 3's 716 and page 4's 710 carry it.
+  out.push(...form7(r));
 
   // Page 2: the income, and its total 168.
   for (const i of icc.items) if (INCOME.has(i.code)) out.push(one(i.code, i.person, i));
@@ -181,6 +206,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'childcare.costs': '258',
   'medical.costs': '650',
   'donation.amount': '244',
+  'property.rental_value': 'f7-eigenmietwert',
+  'property.upkeep': 'f7-kosten',
+  'property.tax_value': 'f7-steuerwert',
 };
 
 export function stGallenLineOf(key: string, person: string): string | undefined {

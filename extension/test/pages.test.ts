@@ -542,7 +542,8 @@ describe('rough income', () => {
     const said = ws.estimate().result!.total!;
     // The certificate replaces the rough salary on its own: what the rough numbers said is noted,
     // in the year's folder, never in the ledger, so no engine reads it.
-    await document(ws, 'salary_certificate', 'p1', [['salary.gross', "80'000.00"]], false);
+    // Below the 88 % of the rough gross that were counted, so the tax goes down.
+    await document(ws, 'salary_certificate', 'p1', [['salary.gross', "70'000.00"]], false);
     expect(ws.roughTaxNoted()).toBe(said);
     expect(ws.ledger.view().some((f) => f.value === said)).toBe(false);
     expect(JSON.parse(await readFile(path.join(ws.vault.dir, 'rough.json'), 'utf8'))).toEqual({
@@ -566,6 +567,17 @@ describe('rough income', () => {
     const again = new Workspace(ws.config, new CantonRegistry(ws.taxYear));
     await again.ready();
     expect((await state(again)).rough.moved).toBe(now - said);
+  });
+
+  it('calls the tax rough on a net salary alone, and says how far the certificate moved it', async () => {
+    const ws = await workspace();
+    await answerAll(ws, MARTIN);
+    await ws.setPlan('p1', 'plan.net_salary', 80_000, 'chat');
+    expect((await state(ws)).confidence).toBe('rough');
+    const said = ws.estimate().result!.total!;
+    await document(ws, 'salary_certificate', 'p1', [['salary.gross', "70'000.00"]], false);
+    const s = await state(ws);
+    expect([s.confidence, s.rough.moved]).toEqual(['close', ws.estimate().result!.total! - said]);
   });
 
   it('notes nothing when a rough figure is taken back, or no rough figure was counted', async () => {

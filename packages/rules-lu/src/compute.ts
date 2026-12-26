@@ -8,20 +8,24 @@
 import {
   answered,
   chf,
+  daysText,
+  forDays,
+  homeLimits,
+  homeNet,
+  ownHome,
+  PART_YEAR_MAXIMUM_DAYS,
   pillar3a as federalPillar3a,
   roundFranc,
   Trace,
+  wealthDay,
+  yearShare,
   type Amount,
   type LimitApplied,
   type PartYearRun,
-  daysText,
-  forDays,
-  PART_YEAR_MAXIMUM_DAYS,
-  yearShare,
-  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, LuInputError, LuUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
+import { formularL, LU_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import { familyTariff, sharedChildren } from './law.js';
 import { luParamsFor, type LuYearParams } from './params.js';
@@ -79,6 +83,7 @@ const BOTH_TAXES = new Set<string>([
   '237',
   '248',
   '249',
+  '190',
   '252',
   '260',
   '261',
@@ -693,12 +698,23 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
   householdGiven('161', [hh.childSupportReceived], 1);
   householdGiven('166', [hh.otherIncome], 1);
 
-  // Private debt interest (252): up to the income from wealth plus CHF 50,000.
+  // The home its owners live in (190, 420; ./home.ts, Formular L): both taxes take the same figures.
+  const home = input.home ? ownHome(LU_HOME, input.home, input.taxYear, input.commune) : undefined;
+  const net = home && homeNet(home.icc);
+  if (home && net) {
+    items.push(item('190', 'household', net.trace, net.amount, net.how));
+    const both = homeLimits(home, 'icc', '190').map((l) => ({ ...l, tax: 'both' as const }));
+    notes.limits.push(...both);
+  }
+
+  // Private debt interest (252): up to the income from wealth, the rental value included, plus
+  // CHF 50,000.
   if (hh.debtInterest) {
     const tr = new Trace().with(incomeTr);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    tr.from(home?.icc.rental);
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     notes.limit('debt_interest', A.debtInterestExtra, '252', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -1064,6 +1080,10 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
   asset('410', [hh.lifeInsuranceValue], 1);
   asset('412', [hh.vehicles], 1);
   asset('416', [hh.otherAssets], 1);
+  if (home?.value) {
+    const tr = new Trace().from(home.value).src(...home.value.sources);
+    wealthItems.push(item('420', 'household', tr, home.value.amount, home.value.how));
+  }
   asset('462', [hh.debts], -1);
   {
     const tr = new Trace();
@@ -1155,8 +1175,9 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
   const byForm = (x: Item, z: Item) => order.indexOf(x.code) - order.indexOf(z.code);
   items.sort(byForm);
   wealthItems.sort(byForm);
+  const partA = input.home && formularL(input.home, input.taxYear, input.commune);
   try {
-    const icc = assess({
+    const assessed = assess({
       taxYear: y,
       commune: input.commune,
       tariff,
@@ -1166,6 +1187,7 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
       incomeItems: items,
       wealthItems,
     });
+    const icc = partA ? { ...assessed, formularL: partA } : assessed;
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.incomeCap || icc.taxes.wealthCap) unverified.push(NOTE.capShare);
     if (run && icc.taxes.wealthCap) unverified.push(PART_YEAR_MAXIMUM_DAYS);

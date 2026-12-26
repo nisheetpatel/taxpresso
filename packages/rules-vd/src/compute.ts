@@ -14,6 +14,9 @@ import {
   yearShare,
   type Amount,
   type LimitApplied,
+  homeLimits,
+  ownHome,
+  type HomeFigures,
   type PartYearRun,
   wealthDay,
 } from '@taxpresso/rules-ch';
@@ -29,6 +32,7 @@ import {
 } from './assess.js';
 import { communeRate } from './communes.js';
 import { ESTIMATE_TEXT, NOTE, personalTaxNote } from './explain.js';
+import { annex07, VD_HOME } from './home.js';
 import { federalReturn, type FederalChild } from './ifd.js';
 import { familySituation, parts, personalTax, sharedChildren } from './law.js';
 import { vdParamsFor, type VdYearParams } from './params.js';
@@ -541,6 +545,14 @@ function family(
   };
 }
 
+/** The home's two lines in one tax: its rental value (500) and its upkeep (540). */
+function homeItems(home: HomeFigures, tax: 'icc' | 'ifd'): Item[] {
+  const { rental, upkeep } = home[tax];
+  const one = (code: '500' | '540', l: Line): Item =>
+    item(code, 'household', new Trace().from(l).src(...l.sources), l.amount, l.how);
+  return [...(rental ? [one('500', rental)] : []), ...(upkeep ? [one('540', upkeep)] : [])];
+}
+
 /**
  * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
  * its yearly amounts reduced and its tax at the rate of the year already computed.
@@ -795,12 +807,20 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
   }
   householdGiven('490', [hh.bankFees], -1);
 
-  // Private debt interest (610): up to the gross income from wealth plus a fixed amount.
+  // The home its owners live in (annex 07, ./home.ts): 500 its rental value, 540 its upkeep.
+  const home = input.home ? ownHome(VD_HOME, input.home, input.taxYear, input.commune) : undefined;
+  if (home) {
+    items.push(...homeItems(home, 'icc'));
+    notes.limits.push(...homeLimits(home, 'icc', '540'));
+  }
+
+  // Private debt interest (610): up to the gross income from wealth (the home's rental value
+  // included) plus a fixed amount.
   if (hh.debtInterest) {
-    const tr = new Trace().with(incomeTr);
+    const tr = new Trace().with(incomeTr).from(home?.icc.rental);
     const paid = total(tr, [hh.debtInterest]);
     const extra = tr.p(A.debtInterestExtra);
-    const cap = movableIncome + extra;
+    const cap = movableIncome + (home?.gross.icc ?? 0) + extra;
     const ded = Math.min(paid, cap);
     if (paid > 0) {
       notes.limit('debt_interest', A.debtInterestExtra, 'cap', '610', 'household', paid, cap, ded);
@@ -916,16 +936,30 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
 
   // 650, then the housing deduction (660): the rent counted above 20 % of 650.
   const net = subtotals(items).net;
-  if (input.rent === undefined) notes.add(notes.unsupported, NOTE.rent);
+  // For a home of their own, figure 10 of annex 07 takes the rent's place (vd-2025-guide p. 44).
+  const owned = home?.icc.rental;
+  if (input.rent === undefined && !home) notes.add(notes.unsupported, NOTE.rent);
   else {
-    const tr = new Trace();
-    const rent = total(tr, [input.rent]);
+    const tr = new Trace().from(owned);
+    const rent = home ? (owned?.amount ?? 0) : total(tr, [input.rent]);
     // The box before 660: the yearly net rent.
-    const rentLine = asDeclared(
-      '660',
-      [input.rent],
-      t('Yearly net rent (loyer annuel net)', 'Loyer annuel net'),
-    );
+    const rentLine = owned
+      ? tr.line(
+          rent,
+          t(
+            'Rental value of your home, in the box for the yearly net rent (loyer annuel net)',
+            'Valeur locative de votre logement, dans la case du loyer annuel net',
+          ),
+          t(
+            `Figure 10 of annex 07: ${chf(rent)}.`,
+            `Chiffre 10 de l’annexe 07${NB}: ${chf(rent)}.`,
+          ),
+        )
+      : asDeclared(
+          '660',
+          home ? [] : [input.rent],
+          t('Yearly net rent (loyer annuel net)', 'Loyer annuel net'),
+        );
     if (rentLine) declared.rent = rentLine;
     if (run) shareOfYear('660', run);
     const h = tr.p(A.housing);
@@ -955,8 +989,8 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
           tr,
           -ded,
           t(
-            `Rent ${chf(rent)}, counted up to ${chf(low)}, less 20 % of the net income ${chf(net)} (${chf(shareFranc(net, h.incomeShareBp))}), at most ${chf(h.max)}: ${chf(ded)}.`,
-            `Loyer ${chf(rent)}, pris en compte jusqu’à ${chf(low)}, moins 20${NB}% du revenu net ${chf(net)} (${chf(shareFranc(net, h.incomeShareBp))}), au plus ${chf(h.max)}${NB}: ${chf(ded)}.`,
+            `${owned ? 'Rental value of your home' : 'Rent'} ${chf(rent)}, counted up to ${chf(low)}, less 20 % of the net income ${chf(net)} (${chf(shareFranc(net, h.incomeShareBp))}), at most ${chf(h.max)}: ${chf(ded)}.`,
+            `${owned ? 'Valeur locative de votre logement' : 'Loyer'} ${chf(rent)}, pris en compte jusqu’à ${chf(low)}, moins 20${NB}% du revenu net ${chf(net)} (${chf(shareFranc(net, h.incomeShareBp))}), au plus ${chf(h.max)}${NB}: ${chf(ded)}.`,
           ),
         ),
       );
@@ -1150,6 +1184,16 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
     }
   } else if (!input.furnitureWithin) notes.add(notes.assumptions, NOTE.furnitureNotGiven);
   asset('445', [hh.otherAssets], 1);
+  if (home?.value) {
+    wealthItems.push(
+      wealthItem(
+        '500',
+        new Trace().from(home.value).src(...home.value.sources),
+        home.value.amount,
+        home.value.how,
+      ),
+    );
+  }
   asset('610', [hh.debts], -1);
 
   const cantonalLines: Line[] = [...items, ...wealthItems];
@@ -1190,6 +1234,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
   items.sort(byForm);
   const wealthOrder = Object.keys(WEALTH_RUBRICS).sort();
   wealthItems.sort((x, y) => wealthOrder.indexOf(x.code) - wealthOrder.indexOf(y.code));
+  const annex = input.home && annex07(input.home, input.taxYear, input.commune);
   try {
     const icc: VdIccResult = {
       ...assess({
@@ -1203,6 +1248,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
         ...(run ? { run } : {}),
       }),
       declared,
+      ...(annex ? { annex07: annex } : {}),
     };
     if (partsOf(fam.family) !== icc.parts) throw new Error('parts');
     const unverified = [NOTE.rounding, ...notes.unverified];
@@ -1224,8 +1270,14 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
         input,
         ...(run ? { run } : {}),
         couple,
-        incomeItems: items.filter((i) => INCOME.has(i.code)),
-        inFull: items.filter((i) => IN_FULL.has(i.code)),
+        incomeItems: [
+          ...items.filter((i) => INCOME.has(i.code) && i.code !== '500'),
+          ...(home ? homeItems(home, 'ifd').filter((i) => i.code === '500') : []),
+        ],
+        inFull: [
+          ...items.filter((i) => IN_FULL.has(i.code)),
+          ...(home ? homeItems(home, 'ifd').filter((i) => i.code === '540') : []),
+        ],
         children: fam.counted.map((c): FederalChild => ({
           weight: c.weight,
           livesWithYou: c.livesWithYou,
@@ -1233,7 +1285,7 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
           ...(c.child.childcare ? { childcare: c.child.childcare } : {}),
         })),
         childSources: federalChildSources,
-        wealthIncome: movableIncome,
+        wealthIncome: movableIncome + (home?.gross.ifd ?? 0),
       },
       people.map((p) => ({
         input: p,
@@ -1251,7 +1303,10 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
       ifd,
       total: ifd ? icc.taxes.total.amount + ifd.tax.amount : null,
       unverifiedRules: [...unverified, ...federal.notes.unverified],
-      limits: bothTaxes(notes.limits, federal.notes.limits),
+      limits: bothTaxes(notes.limits, [
+        ...federal.notes.limits,
+        ...(home && ifd ? homeLimits(home, 'ifd', '540') : []),
+      ]),
     };
   } catch (e) {
     if (!(e instanceof VdUnsupported)) throw e;

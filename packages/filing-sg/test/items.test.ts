@@ -251,3 +251,47 @@ describe('the values to type on St. Gallen’s return', () => {
     expect(filing.formValues!(rules.computeReturn(KELLER)).length).toBeGreaterThan(20);
   });
 });
+
+describe('the home its owners live in, on Formular 7', () => {
+  const home = { kind: 'house', owner: 'household', built: 1978 } as const;
+  const h = (upkeep?: number): HouseholdInput<StGallenCantonal> => ({
+    ...KELLER,
+    commune: 'St. Gallen',
+    household: { ...KELLER.household, debts: chf(300_000), debtInterest: chf(4_500) },
+    home: {
+      ...home,
+      taxValue: chf(460_000),
+      rentalValue: chf(24_000),
+      ...(upkeep ? { upkeep: chf(upkeep) } : {}),
+    },
+  });
+
+  it('the full rental value, the 30 % off, the flat deduction, carried to the return', () => {
+    const { built, row, one } = panel(h());
+    expect(built.unplaced).toEqual([]);
+    expect(built.sections.map((s) => s.page)).toEqual(['F4-1', 'F4-2', 'F7', 'S2', 'S3', 'S4']);
+    expect(
+      ['f7-steuerwert', 'f7-eigenmietwert', 'f7-abzug30', 'f7-pauschal'].map(
+        (k) => one('F7', k).copy,
+      ),
+    ).toEqual(['460000', '24000', '7200', '3360']);
+    expect(row('F7', 'f7-kosten')).toHaveLength(0);
+    expect(row('F7', 'f7-grundsteuer')).toHaveLength(0);
+    expect([one('S2', '712').copy, one('S3', '716').copy, one('S4', '710').copy]).toEqual([
+      '16800',
+      '3360',
+      '460000',
+    ]);
+  });
+
+  it('the actual costs, the Grundsteuer on a line of its own', () => {
+    const { row, one } = panel(h(6_000));
+    expect(row('F7', 'f7-pauschal')).toHaveLength(0);
+    expect([one('F7', 'f7-kosten').copy, one('F7', 'f7-grundsteuer').copy]).toEqual([
+      '6000',
+      '368',
+    ]);
+    expect(one('S3', '716').copy).toBe('6368');
+    expect(stGallenLineOf('property.upkeep', 'household')).toBe('f7-kosten');
+  });
+});

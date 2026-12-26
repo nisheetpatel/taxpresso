@@ -9,8 +9,10 @@ import type {
   CommuteMode,
   EnginePerson,
   IfdResult,
+  HomeResult,
   LimitApplied,
   Line,
+  OwnHomeInput,
   PartYearRates,
   Text,
 } from '@taxpresso/rules-ch';
@@ -172,6 +174,8 @@ export interface ZhEngineInput {
   };
   /** Accounts and securities (Wertschriftenverzeichnis): 400 value on 31 December, 150 income. */
   movable?: readonly { owner: ItemPerson; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 188 its net rental value, 421 its value. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -274,4 +278,8 @@ export interface ZhTaxResult {
   limits: LimitApplied[];
   /** Part of the year only: the period and the income for the rate (./part-year.ts). */
   partYear?: PartYearRates;
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
 }

@@ -160,3 +160,60 @@ describe('the values to type on the Basel-Stadt return', () => {
     expect(baselFormItems(q)).toEqual([]);
   });
 });
+
+describe('the home its owners live in, on form L', () => {
+  const owner = (upkeep?: number) => {
+    const r = rules.computeReturn({
+      ...COUPLE,
+      household: { ...COUPLE.household, debts: amt(500_000) },
+      home: {
+        kind: 'house',
+        owner: 'household',
+        built: 1990,
+        taxValue: amt(800_000),
+        ...(upkeep ? { upkeep: amt(upkeep) } : {}),
+      },
+    });
+    const items = baselFormItems(r);
+    const built = buildCopyPanel({
+      form: baselFormMap(2026),
+      items,
+      lang: 'en',
+      labels: BS_COPY_LABELS,
+    });
+    expect(built.unplaced).toEqual([]);
+    expect(built.sections.map((s) => s.page)).toContain('L');
+    return (code: string) => find(items, code).map((i) => [i.column, i.amount! / 100]);
+  };
+
+  it('each tax’s rental value, its flat upkeep and the total carried to 479 and 821', () => {
+    const at = owner();
+    expect(at('L-821')).toEqual([['wealth', 800_000]]);
+    expect(at('L-440')).toEqual([
+      ['icc', 24_000],
+      ['ifd', 32_000],
+    ]);
+    expect(at('L-450')).toEqual([
+      ['icc', 4_800],
+      ['ifd', 6_400],
+    ]);
+    for (const code of ['L-479', '479']) {
+      expect(at(code)).toEqual([
+        ['icc', 19_200],
+        ['ifd', 25_600],
+      ]);
+    }
+    expect(at('821')).toEqual([['wealth', 800_000]]);
+  });
+
+  it('actual costs above the rental value: a loss in one column, an income in the other', () => {
+    const at = owner(28_000);
+    expect(at('L-450')).toEqual([]);
+    expect(at('L-460')).toEqual([[undefined, 28_000]]);
+    // 24,000 - 28,000 and 32,000 - 28,000: the same figure but for its sign.
+    expect(at('479')).toEqual([
+      ['icc', -4_000],
+      ['ifd', 4_000],
+    ]);
+  });
+});

@@ -43,6 +43,7 @@ import {
   cantonInputFromFacts,
   isSupportedCanton,
   KEYS_CANTON_2026,
+  type OwnHomeLaw,
   KEYS_HOUSEHOLD_2026,
   SUPPORTED_CANTONS,
   type CantonAnswer,
@@ -237,6 +238,8 @@ export interface CantonEntry {
      * rules compute one. Geneva's has its own (./part-year.ts); absent elsewhere: no tax then.
      */
     partYear?: Pick<PartYearLaw, 'name' | 'rateTerm' | 'sources'>;
+    /** The home its owners live in: the canton's law, where its rules compute it. */
+    home?: OwnHomeLaw;
   };
   /**
    * The tax years Taxpresso prepares for the canton (docs/design/tax-years.md): only years its
@@ -303,7 +306,11 @@ export function sharedLedger<Cantonal extends object>(
       ctx.taxYear,
       ctx.facts,
       ctx.documents,
-      { ...reading, partYear: rules.partYear !== undefined },
+      {
+        ...reading,
+        partYear: rules.partYear !== undefined,
+        ...(rules.home ? { home: rules.home } : {}),
+      },
       movableWealth(ctx.taxYear, ctx.people, ctx.facts, ctx.documents, valuables),
     );
   return {

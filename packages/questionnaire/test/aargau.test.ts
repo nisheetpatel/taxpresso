@@ -74,7 +74,8 @@ describe('Aargau questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the guide’s order', () => {
     const file = agQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
     expect(ids).toEqual([
       'canton',
       'civil_status',

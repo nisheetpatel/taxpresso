@@ -12,6 +12,8 @@
 //   half of p. 2.
 // - vd-2025-annexes-04-05: annex 04 (professional costs) for contribuable 1 on p. 1, contribuable 2
 //   on p. 2; annex 05 (medical costs on p. 1, the detail of 620 and the donations on p. 2).
+// - vd-2025-annexe-07: annex 07 (property), the right half of p. 1 for a home its owner lives in
+//   (immeuble 1), and of p. 2 for its rental value, interest and upkeep carried to 500 and 540.
 // - vd-2025-guide: the guide, which explains each code ("p." is the PDF page; the guide prints the
 //   same numbers), and its worksheet for the federal tax, p. 65 ("Les contribuables n'ont pas
 //   l'obligation de remplir un formulaire particulier pour l'impôt fédéral direct", p. 62).
@@ -40,8 +42,8 @@
 // paper the guide asks you to fill the annexes first and carry their totals (vd-2025-guide p. 13).
 // Not mapped: the form's page 1 (personal and professional details, signature, IBAN), annex 04's
 // periods and annex 05's bills, payments and donations line by line (their totals are), annex
-// 01-1 and annex 07 (property). Lines Taxpresso doesn't prepare (self-employment, property,
-// successions, lottery winnings, 110, 120, 220, 260, 330, 340, 640, 680...) are listed and marked
+// 01-1 and annex 07's invoices one by one. Lines Taxpresso doesn't prepare (self-employment,
+// business property, successions, lottery winnings, 110, 120, 220, 260, 330, 340, 640, 680...) are listed and marked
 // unsupported.
 import type {
   FormColumn,
@@ -53,13 +55,25 @@ import type {
 } from '@taxpresso/filing-ge';
 import type { Text } from '@taxpresso/rules-ch';
 
-export const VD_PAGE_IDS = ['P2', 'P3', 'P4', 'A01', 'A02', 'A03', 'A04', 'A05', 'IFD'] as const;
+export const VD_PAGE_IDS = [
+  'P2',
+  'P3',
+  'P4',
+  'A01',
+  'A02',
+  'A03',
+  'A04',
+  'A05',
+  'A07',
+  'IFD',
+] as const;
 export type VdPageId = (typeof VD_PAGE_IDS)[number];
 
 const FORM = 'vd-2025-form-21010';
 const ANNEX01 = 'vd-2025-annexe-01';
 const ANNEX0203 = 'vd-2025-annexes-02-03';
 const ANNEX0405 = 'vd-2025-annexes-04-05';
+const ANNEX07 = 'vd-2025-annexe-07';
 const GUIDE = 'vd-2025-guide';
 
 /** Where each page is printed. */
@@ -76,6 +90,8 @@ const AT = {
   A04: `${ANNEX0405} p. 1 (annexe 04, contribuable 1) and p. 2 (contribuable 2)`,
   A05: `${ANNEX0405} p. 1 (annexe 05)`,
   A05v: `${ANNEX0405} p. 2 (annexe 05)`,
+  A07: `${ANNEX07} p. 1`,
+  A07v: `${ANNEX07} p. 2`,
   IFD: `${GUIDE} p. 65`,
 } as const;
 
@@ -511,9 +527,9 @@ const P3 = [
   property(
     '500',
     'Immeubles privés',
-    'Private property (annex 07)',
-    'Immeubles privés (annexe 07)',
-    { columns: BOTH_COLUMNS, guide: 41 },
+    'Your home: its rental value (Revenu) and its estimation fiscale (Fortune), from annex 07',
+    'Votre logement : sa valeur locative (Revenu) et son estimation fiscale (Fortune), de l’annexe 07',
+    { supported: true, columns: BOTH_COLUMNS, guide: 41 },
   ),
   property('510', 'Immeubles commerciaux', 'Business property', 'Immeubles commerciaux', {
     nature: 'wealth',
@@ -530,9 +546,9 @@ const P3 = [
   property(
     '540',
     'Frais d’entretien d’immeubles privés et investissements destinés à économiser l’énergie et à ménager l’environnement',
-    'Property upkeep costs',
-    'Frais d’entretien d’immeubles',
-    { ...MINUS, guide: 41 },
+    'The upkeep of your home, flat or actual, from annex 07',
+    'L’entretien de votre logement, forfaitaire ou effectif, de l’annexe 07',
+    { ...MINUS, supported: true, guide: 41 },
   ),
   debts(
     '610',
@@ -999,6 +1015,112 @@ function annex05(year: number) {
   ];
 }
 
+// ---- Annex 07: immeubles, the home its owners live in (immeuble 1) -------------------------------
+
+const a07 = (section: string, more: Options = {}) =>
+  on('A07', AT.A07, section, { nature: 'info', columns: AMOUNT, uncoded: true, ...more });
+const about = a07('renseignements');
+const figure = a07('valeur-locative', { role: 'computed' });
+const carried = a07('rendement', { at: AT.A07v });
+const A07 = [
+  about(
+    'a07-estimation',
+    'Estimation fiscale de votre part de propriété',
+    'The estimation fiscale of your home, from the extract of the land register',
+    'L’estimation fiscale de votre logement, selon l’extrait du Registre foncier',
+  ),
+  figure(
+    'a07-surface',
+    '1. Surface du logement',
+    'The living area of your home',
+    'La surface de votre logement',
+    { role: 'input', format: 'text' },
+  ),
+  figure(
+    'a07-1',
+    '1. Valeur locative de base (Tableau 1)',
+    'The yearly rent of that surface, from table 1',
+    'Le loyer annuel de cette surface, selon le tableau 1',
+  ),
+  figure(
+    'a07-annee',
+    '2. Année de construction ou rénovation lourde ou transformation importante du bâtiment',
+    'The year your home was built, or last renovated heavily',
+    'L’année de construction ou de la dernière rénovation lourde',
+    { role: 'input', format: 'text' },
+  ),
+  figure(
+    'a07-2',
+    '2. Coefficient lié à l’âge du bâtiment (Tableau 2)',
+    'After the coefficient of that year',
+    'Après le coefficient de cette année',
+  ),
+  figure(
+    'a07-3',
+    '3. Coefficient communal (Tableau 3)',
+    'After your commune’s coefficient',
+    'Après le coefficient de votre commune',
+  ),
+  figure(
+    'a07-4',
+    '4. Type d’habitation',
+    'After the coefficient of the kind of home: 0.9 for grouped housing, 1.0 for a detached house',
+    'Après le coefficient du type d’habitation : 0,9 pour une habitation groupée, 1,0 pour une maison individuelle',
+  ),
+  figure(
+    'a07-7',
+    '7. Valeur locative avant indexation',
+    'The rental value before the year’s index',
+    'La valeur locative avant l’indexation',
+  ),
+  figure(
+    'a07-8',
+    '8. Taux d’adaptation / valeur locative indexée',
+    'The rental value at the year’s index',
+    'La valeur locative indexée de l’année',
+  ),
+  figure(
+    'a07-9',
+    '9. Valeur locative pour l’impôt fédéral direct',
+    'The rental value for the federal tax',
+    'La valeur locative pour l’impôt fédéral direct',
+  ),
+  figure(
+    'a07-10',
+    '10. Valeur locative déterminante pour l’impôt cantonal et communal',
+    'The rental value for the cantonal and communal tax, carried to the back',
+    'La valeur locative pour l’impôt cantonal et communal, reportée au verso',
+  ),
+  carried(
+    '500',
+    'Rendement locatif brut total à reporter sous code 500 de la déclaration d’impôt',
+    'Your home’s rental value, carried to 500',
+    'La valeur locative de votre logement, reportée sous le code 500',
+    { ...TOTAL, nature: 'income', uncoded: false },
+  ),
+  carried(
+    'a07-forfait',
+    'Système forfaitaire simplifié (exclusivement pour les immeubles privés)',
+    'Upkeep, the flat deduction',
+    'Entretien, déduction forfaitaire',
+    MINUS,
+  ),
+  carried(
+    'a07-effectifs',
+    'OU : État détaillé des frais d’entretien effectifs',
+    'Upkeep, your actual costs: list the invoices, the insurance and the property tax (impôt foncier)',
+    'Entretien, vos frais effectifs : énumérez les factures, les assurances et l’impôt foncier',
+    MINUS,
+  ),
+  carried(
+    '540',
+    'Total à reporter sous code 540 de la déclaration d’impôt pour un immeuble privé',
+    'The upkeep, carried to 540',
+    'L’entretien, reporté sous le code 540',
+    { ...TOTAL, ...MINUS, uncoded: false },
+  ),
+];
+
 // ---- The guide's worksheet for the federal tax (IFD) --------------------------------------------
 
 /**
@@ -1176,18 +1298,24 @@ const IFD = [
     ...MINUS,
     guide: 63,
   }),
-  ifdOut('500', 'Immeubles privés', 'Private property', 'Immeubles privés', { guide: 63 }),
+  ifd(
+    '500',
+    'Immeubles privés',
+    'Your home’s rental value, the federal one (annex 07, figure 9)',
+    'La valeur locative de votre logement, la fédérale (annexe 07, chiffre 9)',
+    { guide: 63 },
+  ),
   ifdOut(
     '530',
     'Droit d’habitation gratuit, sous-location',
     'A free right to live in a home, subletting',
     'Droit d’habitation gratuit, sous-location',
   ),
-  ifdOut(
+  ifd(
     '540',
     'Frais d’entretien d’immeubles privés',
-    'Property upkeep costs',
-    'Frais d’entretien d’immeubles',
+    'The upkeep of your home, flat or actual, on the federal figure',
+    'L’entretien de votre logement, forfaitaire ou effectif, sur le chiffre fédéral',
     { ...MINUS, guide: 63 },
   ),
   ifd(
@@ -1378,8 +1506,8 @@ function pages(year: number): FormPage<VdPageId>[] {
         section(
           'immeubles',
           'Immeubles, terrains et forêts (annexe 07)',
-          'Property (not supported)',
-          'Immeubles (non pris en charge)',
+          'Property: your home',
+          'Immeubles : votre logement',
         ),
         section(
           'dettes',
@@ -1592,6 +1720,29 @@ function pages(year: number): FormPage<VdPageId>[] {
       ],
     ),
     page(
+      'A07',
+      `Annexe 07 ${year}, immeubles`,
+      'Annex 07: your home (immeuble 1), its rental value and its upkeep',
+      'Annexe 07 : votre logement (immeuble 1), sa valeur locative et son entretien',
+      1,
+      AT.A07,
+      [
+        section(
+          'renseignements',
+          'Renseignements généraux',
+          'About your home',
+          'Votre logement en général',
+        ),
+        section('valeur-locative', 'Valeur locative', 'Rental value', 'Valeur locative'),
+        section(
+          'rendement',
+          'Revenus immobiliers bruts et frais d’entretien',
+          'Income and upkeep, carried to 500 and 540',
+          'Revenu et entretien, reportés sous les codes 500 et 540',
+        ),
+      ],
+    ),
+    page(
       'IFD',
       `Impôt fédéral direct ${year}, détermination du revenu imposable`,
       'The guide’s worksheet for the federal tax: no form to file, VaudTax works it out; check its lines',
@@ -1611,7 +1762,7 @@ function pages(year: number): FormPage<VdPageId>[] {
 }
 
 function rubrics(year: number): FormRubric<VdPageId>[] {
-  return [...P2, ...P3, ...P4, ...A01, ...A02, ...A03, ...A04, ...annex05(year), ...IFD];
+  return [...P2, ...P3, ...P4, ...A01, ...A02, ...A03, ...A04, ...annex05(year), ...A07, ...IFD];
 }
 
 /**

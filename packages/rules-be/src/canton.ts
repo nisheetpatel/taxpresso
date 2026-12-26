@@ -9,6 +9,8 @@ import type { DocumentKind } from '@taxpresso/ledger';
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  homeFields,
+  homeReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -21,6 +23,7 @@ import {
 import { BeInputError } from './assess.js';
 import { communesFor, foldName } from './communes.js';
 import { computeReturn } from './compute.js';
+import { BE_HOME } from './home.js';
 import { bernKeys } from './keys.js';
 import { BE_TAX_YEARS, beParamsFor, type BeTaxYear } from './params.js';
 import type { BeEngineInput, BeTaxResult, ChildInput, MovableOwner, PersonInput } from './types.js';
@@ -114,6 +117,7 @@ export function bernInput(input: HouseholdInput<BernCantonal>): BeEngineInput {
     ...(c.church ? { church: c.church } : {}),
     ...(household ? { household } : {}),
     ...(movable ? { movable } : {}),
+    ...(input.home ? { home: input.home } : {}),
   };
 }
 
@@ -145,6 +149,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(true),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -157,7 +162,10 @@ export const rules: CantonRules<BernCantonal, BeTaxResult> = {
   taxYears: BE_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, BE_PART_YEAR, (h, run) => computeReturn(bernInput(h), run)),
+    homeReturn(input, BE_HOME, (x) =>
+      partYearReturn(x, BE_PART_YEAR, (h, run) => computeReturn(bernInput(h), run)),
+    ),
+  home: BE_HOME,
   partYear: BE_PART_YEAR,
   keys: (taxYear) => {
     beParamsFor(taxYear);

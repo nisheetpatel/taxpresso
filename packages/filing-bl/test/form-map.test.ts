@@ -81,7 +81,9 @@ describe('the Basel-Landschaft form map', () => {
     );
     expect(at('790').columns).toEqual(['icc', 'ifd']);
     expect(at('800').columns).toEqual(['wealth']);
-    expect(at('831').supported).toBe(false);
+    // The home its owners live in; nothing outside the canton.
+    expect(['400', '415', '550', '831', '841', '890'].every((c) => at(c).supported)).toBe(true);
+    expect(['405', '410', '420', '851'].some((c) => at(c).supported)).toBe(false);
   });
 
   it('flags 2026 as provisional: the return of 20 March 2026, before the one mailed in 2027', () => {

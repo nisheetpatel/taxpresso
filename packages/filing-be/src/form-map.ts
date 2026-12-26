@@ -1,6 +1,6 @@
 // The Bern return for individuals (Steuererklärung, Natürliche Personen) as printed, in the order you
 // fill it in: form 1 (where pillar 3a and pension fund buy-ins are declared), forms 2 to 6 with the
-// lines Taxpresso fills, form 8 (not supported), then TaxMe's two summaries (Zusammenzug), the
+// lines Taxpresso fills, form 7 for the home its owners live in, form 8 (not supported), then TaxMe's two summaries (Zusammenzug), the
 // cantonal and communal one (ZK) and the federal one (ZB), to check what TaxMe works out.
 //
 // Source (docs/sources/be/manifest.json): be-2025-steuererklaerung-formulare-de, the 2025 return
@@ -25,9 +25,13 @@
 // of the summaries carry TaxMe's "Steuerbar" column: role 'computed' (TaxMe works them out, you check
 // they match), the totals role 'total'.
 //
+// Form 7 (Grundstücke) isn't in the specimen, whose taxpayer has no home: its sections and fields are
+// the guide's (contents, p. 9; p. 156 to 176), and so are the summaries' lines for a home. TaxMe may
+// lay them out otherwise: the page says it.
+//
 // Not mapped: the personal details, the children's names and the per-child rows of 2.1 (the
 // amounts are given for all children together), the securities list itself (its totals 31 and 32
-// are), and what Taxpresso doesn't prepare (property, self-employment, partnerships, gifts and
+// are), and what Taxpresso doesn't prepare (other property, self-employment, partnerships, gifts and
 // inheritances, capital payments, lottery winnings, 5.2, 5.5, 6.3, withholding tax refunds): listed,
 // marked unsupported.
 import type {
@@ -40,7 +44,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import type { Text } from '@taxpresso/rules-ch';
 
-export const BE_PAGE_IDS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F8', 'ZK', 'ZB'] as const;
+export const BE_PAGE_IDS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'ZK', 'ZB'] as const;
 export type BePageId = (typeof BE_PAGE_IDS)[number];
 
 const FORM = 'be-2025-steuererklaerung-formulare-de';
@@ -60,8 +64,8 @@ type Options = Partial<
   guide?: number | readonly number[];
   /** Another source, after the form's page (an official table). */
   also?: string;
-  /** The specimen's page, when not the section's (the summary's p. 10). */
-  pdfPage?: number;
+  /** The specimen's page, when not the section's (the summary's p. 10); false: not in it. */
+  pdfPage?: number | false;
 };
 
 /** French typography: a no-break space before a colon, a semicolon and a percent sign. */
@@ -94,7 +98,7 @@ function on(page: BePageId, pdfPage: number, section: string, defaults: Options)
       ...(o.parts ? { parts: o.parts } : {}),
       supported: o.supported ?? true,
       source: [
-        `${FORM} p. ${o.pdfPage ?? pdfPage}`,
+        ...(o.pdfPage === false ? [] : [`${FORM} p. ${o.pdfPage ?? pdfPage}`]),
         ...pages.map(guide),
         ...(o.also ? [o.also] : []),
       ].join('; '),
@@ -123,7 +127,7 @@ const F1 = [
     'Eigentum, Nutzniessung oder Wohnrecht an Liegenschaften oder anderen Grundstücken (Formular 7)',
     'Property you own or have the use of (form 7)',
     'Immeubles en propriété, usufruit ou droit d’habitation (formule 7)',
-    { ...OUT, ...TICK, guide: 147 },
+    { ...TICK, guide: 147 },
   ),
   which(
     'f1-gesellschaften',
@@ -517,6 +521,55 @@ const F6 = [
   ),
 ];
 
+// ---- Formular 7: Grundstücke im Privatvermögen (the home its owners live in) -------------------
+
+const f7 = (section: string, more: Options) =>
+  on('F7', 7, section, { code: section, pdfPage: false, ...more });
+const homeIncome = f7('7.1', { nature: 'income', guide: 151 });
+const homeCosts = f7('7.2', { nature: 'deduction' });
+const F7 = [
+  f7('7.0', { nature: 'wealth', columns: WEALTH, guide: 148 })(
+    '7.0',
+    'Amtlicher Wert',
+    'The value of your home for the wealth tax, set by the tax office: often filled in for you',
+    'La valeur de votre logement pour l’impôt sur la fortune, fixée par l’office des impôts : souvent déjà remplie',
+  ),
+  homeIncome(
+    '7.1',
+    'Mietwert (Kanton)',
+    'The rental value of your home for the canton’s tax, from your Mietwertblatt: often filled in for you',
+    'La valeur locative de votre logement pour l’impôt cantonal, selon votre Mietwertblatt : souvent déjà remplie',
+  ),
+  homeIncome(
+    'f7-mietwert-bund',
+    'Mietwert (Bund)',
+    'The rental value for the federal tax: TaxMe counts it by itself',
+    'La valeur locative pour l’impôt fédéral : TaxMe la reprend d’elle-même',
+    { role: 'computed' },
+  ),
+  homeCosts(
+    'f7-pauschal',
+    'Pauschalabzug Grundstückskosten',
+    'The flat deduction for the upkeep of your home: choose it, TaxMe works it out',
+    'Le forfait pour l’entretien de votre logement : choisissez-le, TaxMe le calcule',
+    { ...TICK, guide: [163, 164] },
+  ),
+  homeCosts(
+    '7.2',
+    'Tatsächliche Unterhaltskosten',
+    'The upkeep costs you were billed in the year, without the property tax: type each kind on its line',
+    'Les frais d’entretien facturés dans l’année, sans la taxe immobilière : inscrivez chaque genre sur sa ligne',
+    { role: 'total', guide: [163, 166] },
+  ),
+  homeCosts(
+    'f7-liegenschaftssteuer',
+    'Liegenschaftssteuern',
+    'Your commune’s property tax for the year: check it against its bill',
+    'La taxe immobilière de votre commune pour l’année : comparez-la avec sa facture',
+    { guide: 165 },
+  ),
+];
+
 // ---- Formular 8: Beteiligungen, Erbschaften, Schenkungen (not supported) -----------------------
 
 const f8 = (section: string, seite: number) =>
@@ -648,6 +701,20 @@ function summaryLines(page: 'ZK' | 'ZB') {
         'Net income from securities and accounts: the income less the costs',
         'Rendement net des titres et avoirs : le rendement moins les frais',
         { code: '3.0' },
+      ),
+      income(
+        '7.1',
+        `Mietwert (${page === 'ZK' ? 'Kanton' : 'Bund'})`,
+        'The rental value of your home. TaxMe may print it with its costs, on one line',
+        'La valeur locative de votre logement. TaxMe peut l’imprimer avec ses frais, sur une ligne',
+        { code: '7.1', pdfPage: false, guide: 151 },
+      ),
+      income(
+        '7.2',
+        'Grundstückskosten',
+        'The upkeep of your home, as deducted',
+        'L’entretien de votre logement, tel que déduit',
+        { code: '7.2', pdfPage: false, guide: [163, 164, 165] },
       ),
       total('einkuenfte', 'income')(
         'total-einkuenfte',
@@ -859,6 +926,11 @@ function zk(): FormRubric<BePageId>[] {
       'Assurances de capitaux et de rentes, valeur fiscale',
       { code: '4.2', pdfPage: 4, guide: 171 },
     ),
+    wealth('7.0', 'Amtlicher Wert', 'Your home', 'Votre logement', {
+      code: '7.0',
+      pdfPage: false,
+      guide: 148,
+    }),
     wealthTotal('total-vermoegen', 'Total Vermögen', 'Total wealth', 'Total de la fortune'),
     less('4.3-schulden', 'Schulden', 'Debts', 'Dettes', { code: '4.3', pdfPage: 4, guide: 173 }),
     less(
@@ -1162,6 +1234,28 @@ function pages(taxYear: number): FormPage<BePageId>[] {
       source: `${FORM} p. 6`,
     },
     {
+      id: 'F7',
+      title: form(7),
+      gloss: g(
+        'The home you own and live in',
+        'Le logement dont vous êtes propriétaire et où vous habitez',
+      ),
+      // Not in the specimen return: the guide's contents, p. 9.
+      pdfPage: 0,
+      supported: true,
+      sections: [
+        section(
+          '7.0',
+          'Grundstücke im Privatvermögen',
+          'Your property',
+          'Immeubles de la fortune privée',
+        ),
+        section('7.1', 'Einkünfte', 'Its income', 'Ses revenus'),
+        section('7.2', 'Grundstückskosten', 'Its costs', 'Ses frais'),
+      ],
+      source: `${GUIDE} p. 9 and 156 to 176`,
+    },
+    {
       id: 'F8',
       title: form(8),
       gloss: g(
@@ -1237,7 +1331,7 @@ function pages(taxYear: number): FormPage<BePageId>[] {
 }
 
 function rubrics(): FormRubric<BePageId>[] {
-  return [...F1, ...F2, ...F3, ...F4, ...F5, ...F6, ...F8, ...zk(), ...zb()];
+  return [...F1, ...F2, ...F3, ...F4, ...F5, ...F6, ...F7, ...F8, ...zk(), ...zb()];
 }
 
 /**

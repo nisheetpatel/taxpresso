@@ -46,11 +46,12 @@ import type {
 import type { Text } from '@taxpresso/rules-ch';
 
 /** Form 4 Person 1 and Person 2, then the return's pages 2, 3 and 4 ("Seite"). */
-export const SG_PAGE_IDS = ['F4-1', 'F4-2', 'S2', 'S3', 'S4'] as const;
+export const SG_PAGE_IDS = ['F4-1', 'F4-2', 'F7', 'S2', 'S3', 'S4'] as const;
 export type SgPageId = (typeof SG_PAGE_IDS)[number];
 
 const FORM = 'sg-2025-form-steuererklaerung';
 const FORM4 = 'sg-2025-form-berufskosten';
+const FORM7 = 'sg-2025-form-liegenschaften';
 const GUIDE = 'sg-2025-guide-wegleitung';
 
 /** Form 4's total for each person, which page 3 carries to 10.1 and 10.2. */
@@ -62,6 +63,8 @@ type Options = Partial<
   guide?: string;
   /** The form prints the line without its Ziffer (Form 4's subtotal 406): cited, not in the label. */
   unnumbered?: boolean;
+  /** Formular 7's lines have no code: cited by its part (A, B, C). */
+  codeless?: boolean;
 };
 
 /** French typography: a no-break space before a colon and a percent sign. */
@@ -95,20 +98,75 @@ function on(page: SgPageId, at: string, section: string, defaults: Options) {
     const o = { ...defaults, ...options };
     return {
       key,
-      code: key,
+      ...(o.codeless ? {} : { code: key }),
       page,
       section,
       person: o.person ?? 'household',
-      label: o.unnumbered ? label : `${ziffer} ${label}`,
+      label: o.unnumbered || o.codeless ? label : `${ziffer} ${label}`,
       gloss: g(en, fr),
       nature: o.nature ?? 'deduction',
       role: o.role ?? 'input',
       format: o.format ?? 'money',
       columns: o.columns ?? DEDUCTION,
       supported: o.supported ?? true,
-      source: `${at} (Ziffer ${ziffer.replace(/\.$/, '')})${o.guide !== undefined ? `; ${GUIDE} p. ${o.guide}` : ''}`,
+      source: `${at} (${o.codeless ? 'Teil' : 'Ziffer'} ${ziffer.replace(/\.$/, '')})${o.guide !== undefined ? `; ${GUIDE} p. ${o.guide}` : ''}`,
     };
   };
+}
+
+// ---- Formular 7: the home its owners live in ---------------------------------------------------
+
+/** Its lines have no code of their own: the totals carry the return's. */
+function form7(): FormRubric<SgPageId>[] {
+  const line = (
+    section: string,
+    letter: string,
+    more: Options & { guide: string },
+    page: 1 | 2 = 1,
+  ) => {
+    const make = on('F7', `${FORM7} p. ${page}`, section, { ...more, codeless: true });
+    return (key: string, label: string, en: string, fr: string) => make(key, letter, label, en, fr);
+  };
+  const rental = (more: Options = {}) =>
+    line('ertraege', 'B', { nature: 'income', columns: INCOME, guide: '44', ...more });
+  return [
+    line('steuerwert', 'A', { nature: 'wealth', columns: WEALTH, guide: '44' })(
+      'f7-steuerwert',
+      'Steuerwert',
+      'The Verkehrswert of your valuation notice',
+      'Le Verkehrswert de votre estimation',
+    ),
+    rental()(
+      'f7-eigenmietwert',
+      'Eigenmietwert',
+      'The full rental value (Mietwert) of your valuation notice',
+      'La valeur locative entière (Mietwert) de votre estimation',
+    ),
+    rental({ nature: 'deduction' })(
+      'f7-abzug30',
+      'abzüglich 30%',
+      'The 30 % off for the home you live in all year',
+      'Les 30 % de moins pour le logement que vous habitez toute l’année',
+    ),
+    line('unterhalt', 'C', { guide: '45' })(
+      'f7-pauschal',
+      'Pauschalabzug 20% der Erträge (B)',
+      'The flat deduction, when it is the better choice',
+      'Le forfait, quand c’est le meilleur choix',
+    ),
+    line('unterhalt', 'C', { guide: '45 and 46' }, 2)(
+      'f7-kosten',
+      'Tatsächliche Kosten',
+      'The upkeep you were billed in the year: list each invoice on the back',
+      'L’entretien facturé dans l’année : inscrivez chaque facture au verso',
+    ),
+    line('unterhalt', 'C', { guide: '46' }, 2)(
+      'f7-grundsteuer',
+      'Grundsteuer',
+      'Your commune’s property tax for the year, one more line on the back: check it against its bill',
+      'L’impôt foncier de votre commune pour l’année, une ligne de plus au verso : comparez-le avec sa facture',
+    ),
+  ];
 }
 
 // ---- Formular 4: Berufskosten Person 1 (front) and Person 2 (back) ------------------------------
@@ -452,12 +510,12 @@ function page2(): FormRubric<SgPageId>[] {
       'Imposition partielle du rendement des participations qualifiées, la réduction',
       { ...OUT, guide: '20' },
     ),
-    s2('liegenschaften', { ...OUT, guide: '20' })(
+    s2('liegenschaften', { role: 'report', guide: '20' })(
       '712',
       '5.',
       'Ertrag aus Liegenschaften',
-      'Income from property (Formular 7)',
-      'Rendement des immeubles (formulaire 7)',
+      'The rental value of your home, carried from Formular 7',
+      'La valeur locative de votre logement, reportée du formulaire 7',
     ),
     more(
       '154',
@@ -623,12 +681,12 @@ function page3(): FormRubric<SgPageId>[] {
       'Insurance premiums and savings interest (Form 6: what you paid, at most the maximum)',
       'Primes d’assurance et intérêts d’épargne (formulaire 6 : ce que vous avez payé, au plus le maximum)',
     ),
-    s3('liegenschaften', { ...OUT, guide: '27' })(
+    s3('liegenschaften', { role: 'report', guide: '27' })(
       '716',
       '15.',
       'Unterhalts- und Verwaltungskosten für Liegenschaften',
-      'Upkeep and management costs of property (Formular 7)',
-      'Frais d’entretien et de gestion des immeubles (formulaire 7)',
+      'The upkeep of your home, flat or actual, carried from Formular 7',
+      'L’entretien de votre logement, forfait ou frais effectifs, reporté du formulaire 7',
     ),
     further(
       '220',
@@ -839,12 +897,12 @@ function page4(): FormRubric<SgPageId>[] {
       'Autres éléments de fortune (bateaux, chevaux, collections), sans le mobilier de ménage',
       { guide: '33' },
     ),
-    s4('liegenschaften', { ...OUT, guide: '33' })(
+    s4('liegenschaften', { role: 'report', guide: '33' })(
       '710',
       '31.',
       'Liegenschaften',
-      'Property (Formular 7)',
-      'Immeubles (formulaire 7)',
+      'The value of your home, carried from Formular 7',
+      'La valeur de votre logement, reportée du formulaire 7',
     ),
     business(
       '314',
@@ -994,6 +1052,27 @@ function pages(y: number): FormPage<SgPageId>[] {
   return [
     form4Page(1, y),
     form4Page(2, y),
+    {
+      id: 'F7',
+      title: `Liegenschaften, Formular 7 ${y}`,
+      gloss: g(
+        'The home you own and live in (Formular 7): its totals go to 5., 15. and 31.',
+        'Le logement dont vous êtes propriétaire et où vous habitez (formulaire 7) : ses totaux vont en 5., 15. et 31.',
+      ),
+      pdfPage: 1,
+      supported: true,
+      sections: [
+        section(
+          'steuerwert',
+          'A. Angaben zur Liegenschaft / Steuerwert',
+          'The property and its value',
+          'L’immeuble et sa valeur',
+        ),
+        section('ertraege', 'B. Erträge', 'Its rental value', 'Sa valeur locative'),
+        section('unterhalt', 'C. Unterhalts- und Verwaltungskosten', 'Its upkeep', 'Son entretien'),
+      ],
+      source: `${FORM7} p. 1 and 2 (Formular 7, Liegenschaften)`,
+    },
     {
       id: 'S2',
       title: `Einkünfte im In- und Ausland ${y}`,
@@ -1160,6 +1239,7 @@ function pages(y: number): FormPage<SgPageId>[] {
 const rubrics = (): FormRubric<SgPageId>[] => [
   ...form4(1),
   ...form4(2),
+  ...form7(),
   ...page2(),
   ...page3(),
   ...page4(),

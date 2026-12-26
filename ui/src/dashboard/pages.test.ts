@@ -886,6 +886,21 @@ describe('the number', () => {
     expect(card).toContain(why);
   });
 
+  it('says "about" when the tax can still go up and come down', () => {
+    // An amount is known in part (up) and the mortgage isn't in (down): neither bound holds.
+    const state = household({
+      estimate: {
+        ...household().estimate!,
+        computed: true,
+        complete: false,
+        leftOut: ['Mortgage.'],
+      },
+    });
+    const card = plain(textOf(expand(TaxCard(props(state)))));
+    expect(card).toContain('about CHF');
+    expect(card).not.toContain('at least');
+  });
+
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
     expect(told).toMatch(/From what you said: about CHF 95.000 in salary, just you, Carouge\./);

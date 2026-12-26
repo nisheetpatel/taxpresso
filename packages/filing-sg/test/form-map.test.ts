@@ -26,9 +26,13 @@ function expectCited(source: string, what: string, first: RegExp) {
   }
 }
 
+/** Formular 7's lines have no code of their own: they are checked apart. */
+const coded = (r: { page: string }) => r.page !== 'F7';
+
 const LINE =
   /^sg-2025-form-(steuererklaerung p\. [234]|berufskosten p\. [12]) \(Ziffer \d+(\.\d+)?\)/;
-const PAGE = /^sg-2025-form-(steuererklaerung p\. [234]|berufskosten p\. [12]) \(Formular [14], /;
+const PAGE =
+  /^sg-2025-form-(steuererklaerung p\. [234]|berufskosten p\. [12]|liegenschaften p\. 1 and 2) \(Formular [147], /;
 
 /** The codes of a page, in the order printed. */
 const codes = (page: string) =>
@@ -49,7 +53,7 @@ describe('St. Gallen’s form map', () => {
 
     it(`${form.taxYear}: every line labelled, glossed, placed and cited, no em dash`, () => {
       const seen = new Set<string>();
-      for (const r of form.rubrics) {
+      for (const r of form.rubrics.filter(coded)) {
         const where = `${r.page} ${r.key}`;
         expect(r.code, where).toBe(r.key);
         expect(r.key, where).toMatch(/^\d{3}$/);
@@ -111,6 +115,23 @@ describe('St. Gallen’s form map', () => {
     );
   });
 
+  it('lays out Formular 7 for the home, whose totals go to 5., 15. and 31.', () => {
+    const lines = FORM_SG_2026.rubrics.filter((r) => r.page === 'F7');
+    expect(lines.map((r) => [r.section, r.label])).toEqual([
+      ['steuerwert', 'Steuerwert'],
+      ['ertraege', 'Eigenmietwert'],
+      ['ertraege', 'abzüglich 30%'],
+      ['unterhalt', 'Pauschalabzug 20% der Erträge (B)'],
+      ['unterhalt', 'Tatsächliche Kosten'],
+      ['unterhalt', 'Grundsteuer'],
+    ]);
+    for (const r of lines) {
+      expect(r.code, r.key).toBeUndefined();
+      expect(r.gloss.en && r.gloss.fr, r.key).toBeTruthy();
+      expect(r.source, r.key).toMatch(/^sg-2025-form-liegenschaften p\. [12] \(Teil [ABC]\); /);
+    }
+  });
+
   it('gives each person their own side of Form 4, and carries its total to 10.1 and 10.2', () => {
     for (const r of FORM_SG_2026.rubrics) {
       if (r.page === 'F4-1') expect(r.person, r.key).toBe('A');
@@ -141,7 +162,7 @@ describe('St. Gallen’s form map', () => {
   });
 
   it('puts every line in the return’s one column, wealth in its own', () => {
-    for (const r of FORM_SG_2026.rubrics) {
+    for (const r of FORM_SG_2026.rubrics.filter(coded)) {
       const want = r.page === 'S2' ? ['icc_ifd'] : r.page === 'S4' ? ['wealth'] : ['amount'];
       expect(r.columns, `${r.page} ${r.key}`).toEqual(want);
       expect(r.columns, `${r.page} ${r.key}`).not.toContain('ifd');
@@ -157,10 +178,10 @@ describe('St. Gallen’s form map', () => {
         ...['F4-1 412', 'F4-1 426', 'F4-1 428', 'F4-1 434'],
         ...['F4-2 462', 'F4-2 476', 'F4-2 478', 'F4-2 484'],
         ...['S2 108', 'S2 110', 'S2 112', 'S2 114', 'S2 120', 'S2 122', 'S2 142'],
-        ...['S2 147', 'S2 149', 'S2 150', 'S2 712', 'S2 158', 'S2 164'],
+        ...['S2 147', 'S2 149', 'S2 150', 'S2 158', 'S2 164'],
         ...['S2 290', 'S2 291', 'S2 292'],
-        ...['S3 204', 'S3 716', 'S3 222', 'S3 235', 'S3 264'],
-        ...['S4 308', 'S4 710', 'S4 314', 'S4 316', 'S4 318', 'S4 506', 'S4 950'],
+        ...['S3 204', 'S3 222', 'S3 235', 'S3 264'],
+        ...['S4 308', 'S4 314', 'S4 316', 'S4 318', 'S4 506', 'S4 950'],
       ].sort(),
     );
   });

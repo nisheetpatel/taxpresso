@@ -56,6 +56,17 @@ function panel(input: HouseholdInput<ZurichCantonal>) {
   return { result, items, built, rows, row };
 }
 
+const HOME: HouseholdInput<ZurichCantonal> = {
+  ...MUSTER,
+  home: {
+    kind: 'house',
+    owner: 'household',
+    built: 2018,
+    taxValue: chf(900_000),
+    rentalValue: chf(24_000),
+  },
+};
+
 const value = (rs: readonly CopyRow[]) => rs.map((r) => r.copy);
 
 describe('the values to type on the Zurich return', () => {
@@ -132,5 +143,32 @@ describe('the values to type on the Zurich return', () => {
     expect(zurichLineOf('pillar3a.paid', 'p1')).toBe('260');
     expect(zurichLineOf('health.premiums', 'household')).toBe('601');
     expect(zurichLineOf('profile.commune', 'household')).toBeUndefined();
+  });
+});
+
+describe('the home its owners live in', () => {
+  it('lays out the property list and carries it to 188 and 421', () => {
+    const { row, built } = panel(HOME);
+    expect(built.unplaced).toEqual([]);
+    expect(built.sections.map((s) => s.page)).toContain('LV');
+    // The value, the rental value, the flat 20 % and what is left, once for both taxes.
+    expect(value(row('LV', '5541'))).toEqual(['900000']);
+    expect(value(row('LV', '5701'))).toEqual(['24000']);
+    expect(value(row('LV', '5731'))).toEqual(['4800']);
+    expect(row('LV', '5741')).toEqual([]);
+    expect(value(row('LV', '3953'))).toEqual(['19200']);
+    expect(value(row('S2', '188'))).toEqual(['19200']);
+    expect(value(row('S4', '421'))).toEqual(['900000']);
+    expect(zurichLineOf('property.tax_value', 'household')).toBe('5541');
+  });
+
+  it('a loss when the upkeep is above the rental value, with its sign', () => {
+    const { row } = panel({ ...HOME, home: { ...HOME.home!, upkeep: chf(30_000) } });
+    expect(value(row('LV', '3953'))).toEqual(['-6000']);
+    expect(value(row('S2', '188'))).toEqual(['-6000']);
+  });
+
+  it('no property list without one', () => {
+    expect(panel(MUSTER).built.sections.map((s) => s.page)).not.toContain('LV');
   });
 });

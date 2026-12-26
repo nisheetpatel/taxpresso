@@ -1,8 +1,9 @@
-// A property in Geneva (SPEC.md section 1, the owner's decision of 14 October 2026): what the
-// extension says about it beside the engine. Simple first (docs/design/simple.md): no card and no
-// field of its own; the facts are sentences in "About you" (journey.ts), the documents go through
-// the documents flow, and the figures come from documents or from the user's own words.
-import type { Text } from '@taxpresso/rules-ch';
+// A property in Geneva (SPEC.md section 1, the owner's decision of 14 October 2026), and in the other
+// cantons the home its owners live in (rules-ch, property/home.ts): what the extension says about it
+// beside the engine. Simple first (docs/design/simple.md): no card and no field of its own; the
+// facts are sentences in "About you" (journey.ts), the documents go through the documents flow, and
+// the figures come from documents or from the user's own words.
+import type { OwnHomeLaw, Text } from '@taxpresso/rules-ch';
 import type { TaxResult } from '@taxpresso/rules-ge';
 import { PROPERTY_KINDS } from './kinds.js';
 import type { Workspace } from './workspace.js';
@@ -23,6 +24,31 @@ export function ownsPropertyInGeneva(ws: Workspace): boolean {
     return typeof what !== 'string' || !OUTSIDE.has(what);
   }
   return ws.activeDocuments().some((d) => d.kind !== undefined && PROPERTY_KINDS.has(d.kind));
+}
+
+/** The home answers of a canton other than Geneva that aren't the home its owners live in. */
+const NOT_THE_HOME = new Set(['let', 'other_canton', 'several', 'abroad', 'other']);
+
+/**
+ * The household said it owns real estate, in a canton whose rules compute the home its owners live
+ * in, and that home is what it owns or is still to be answered; or it has one of its documents.
+ */
+export function ownsHome(ws: Workspace): boolean {
+  if (!homeLaw(ws)) return false;
+  const answers = ws.snapshot().answers;
+  const special = answers.get('profile.special|household');
+  if (Array.isArray(special) && special.includes('real_estate')) {
+    const what = answers.get('profile.swiss_property|household');
+    return typeof what !== 'string' || !NOT_THE_HOME.has(what);
+  }
+  return ws.activeDocuments().some((d) => d.kind !== undefined && PROPERTY_KINDS.has(d.kind));
+}
+
+/** A property the household's canton computes: in Geneva, or the home its owners live in. */
+export const ownsProperty = (ws: Workspace): boolean => ownsPropertyInGeneva(ws) || ownsHome(ws);
+
+function homeLaw(ws: Workspace): OwnHomeLaw | undefined {
+  return ws.canton().canton?.rules.home;
 }
 
 /**
@@ -63,6 +89,7 @@ const francs = (centimes: number) =>
  * prepare it, that it can't, with the engine's own reason behind "Why?". Nothing without one.
  */
 export function propertyFacts(ws: Workspace): PropertyFact[] {
+  if (ownsHome(ws)) return homeFacts(ws);
   if (!ownsPropertyInGeneva(ws)) return [];
   const r = ws.estimate().result as TaxResult | null;
   // Outside the simple case (fail closed): the engine's reason, in its words.
@@ -176,11 +203,137 @@ export function propertyFacts(ws: Workspace): PropertyFact[] {
 }
 
 /**
+ * "About you" for a household that owns the home it lives in, outside Geneva: where it goes on the
+ * form, and behind "Why?" its figures; or, outside the simple case, that Taxpresso can't prepare it,
+ * with the reason behind "Why?".
+ */
+function homeFacts(ws: Workspace): PropertyFact[] {
+  const law = homeLaw(ws)!;
+  const r = ws.estimate().result;
+  const source = `${law.sources.rental}; ${law.sources.value}`;
+  if (r?.homeRefused?.length) {
+    return r.homeRefused.map((u) => ({
+      id: 'property' as const,
+      text: {
+        en: 'Taxpresso can’t prepare your home yet.',
+        fr: 'Taxpresso ne peut pas encore préparer votre logement.',
+        de: 'Taxpresso kann dein Zuhause noch nicht vorbereiten.',
+        it: 'Taxpresso non può ancora preparare la tua abitazione.',
+      },
+      why: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
+      source,
+    }));
+  }
+  const home = r?.home;
+  if (!home) return [];
+  const { value } = home;
+  const icc = home.icc.rental;
+  const ifd = home.ifd.rental;
+  const two = icc && ifd && icc.amount !== ifd.amount;
+  const why = (words: {
+    value: string;
+    rental: string;
+    and: string;
+    ifd: string;
+    from: string;
+  }) => {
+    const parts = [
+      value ? `${words.value} ${francs(value.amount)}` : '',
+      icc
+        ? `${words.rental} ${francs(icc.amount)}${two ? ` (${words.ifd} ${francs(ifd.amount)})` : ''}`
+        : '',
+    ].filter(Boolean);
+    if (!parts.length) return '';
+    const said = parts.join(words.and);
+    return `${said.charAt(0).toUpperCase()}${said.slice(1)}. ${words.from}`;
+  };
+  const { rental, value: worth } = law.terms;
+  const worked = law.rentalValues !== undefined;
+  const whyText = {
+    en: why({
+      value: `its value for the wealth tax (${worth})`,
+      rental: `its rental value (${rental})`,
+      and: ' and ',
+      ifd: 'for the federal tax',
+      from: worked
+        ? 'Taxpresso works the rental value out by the canton’s own rules.'
+        : 'They come from your papers.',
+    }),
+    fr: why({
+      value: `sa valeur pour l’impôt sur la fortune (${worth})`,
+      rental: `sa valeur locative (${rental})`,
+      and: ' et ',
+      ifd: 'pour l’impôt fédéral',
+      from: worked
+        ? 'Taxpresso calcule la valeur locative selon les règles du canton.'
+        : 'Ces chiffres viennent de vos papiers.',
+    }),
+    de: why({
+      value: `sein Wert für die Vermögenssteuer (${worth})`,
+      rental: `sein Eigenmietwert (${rental})`,
+      and: ' und ',
+      ifd: 'für die direkte Bundessteuer',
+      from: worked
+        ? 'Den Eigenmietwert rechnet Taxpresso nach den Regeln des Kantons aus.'
+        : 'Die Zahlen stammen aus deinen Unterlagen.',
+    }),
+    it: why({
+      value: `il suo valore per l’imposta sulla sostanza (${worth})`,
+      rental: `il suo valore locativo (${rental})`,
+      and: ' e ',
+      ifd: 'per l’imposta federale',
+      from: worked
+        ? 'Taxpresso calcola il valore locativo secondo le regole del Cantone.'
+        : 'Le cifre vengono dai tuoi documenti.',
+    }),
+  };
+  const estimate = [value, icc].some((l) => l?.estimates?.includes('input-estimate') || l?.needsOk);
+  return [
+    {
+      id: 'property',
+      text: {
+        en: `Your home is declared on ${law.form.en}.`,
+        fr: `Votre logement se déclare dans ${law.form.fr}.`,
+        de: `Dein Zuhause deklarierst du ${law.form.de}.`,
+        it: `La tua abitazione si dichiara ${law.form.it}.`,
+      },
+      ...(whyText.en ? { why: whyText } : {}),
+      source,
+      ...(estimate ? { estimate: true as const } : {}),
+    },
+  ];
+}
+
+/** What the assistant asks for a home whose figures aren't in yet, outside Geneva. */
+export function homeHint(ws: Workspace): string {
+  const law = homeLaw(ws)!;
+  const r = ws.estimate().result;
+  const home = r?.home;
+  if (r?.homeRefused?.length || (home?.value && home.icc.rental && home.ifd.rental)) return '';
+  const loan = ws.snapshot().answers.get('profile.swiss_property_loan|household') === true;
+  const worked = law.rentalValues !== undefined;
+  const values = worked
+    ? 'its value'
+    : `its value and its rental value${law.federalValue ? ' (for the canton’s tax and for the federal tax)' : ''}`;
+  const share = law.rentalShare
+    ? ` The rental value to save is ${law.rentalShare.of.en}, not the lower one of their last return: Taxpresso takes the share off itself.`
+    : '';
+  const keys = [
+    'plan.property_value',
+    ...(worked ? [] : ['plan.property_rental_value']),
+    ...(!worked && law.federalValue ? ['plan.property_rental_value_federal'] : []),
+    ...(loan ? ['plan.mortgage_balance', 'plan.mortgage_interest'] : []),
+  ].join(', ');
+  return ` Their home’s figures come from its documents: ${law.letter.en}${loan ? ', and the mortgage statement' : ''}. Until they are in, ask roughly what their papers or last tax assessment give as ${values}${loan ? ', and roughly what they owe on the mortgage and its interest this year' : ''}, and save them with set_fact (${keys}, in francs): Taxpresso uses them as estimates.${share} Never ask for a rate or a flat deduction: Taxpresso works them out.`;
+}
+
+/**
  * What Claude asks for a property in Geneva whose figures aren't in yet: in plain words, saved as
  * estimates until its documents are in (docs/design/simple.md: never a technical figure). Empty
  * when the property's value is known or there is none.
  */
 export function propertyHint(ws: Workspace): string {
+  if (ownsHome(ws)) return homeHint(ws);
   if (!ownsPropertyInGeneva(ws)) return '';
   const r = ws.estimate().result as TaxResult | null;
   if (r?.property?.wealth.length) return '';
@@ -192,6 +345,13 @@ export function propertyHint(ws: Workspace): string {
 
 /** What Claude reads in a property's documents (the reading step). */
 export function propertyReadingHint(ws: Workspace): string {
+  if (ownsHome(ws)) {
+    const law = homeLaw(ws)!;
+    const rental = law.rentalValues
+      ? ''
+      : ` and the rental value (${law.terms.rental})${law.federalValue ? ', the canton’s and the federal tax’s apart' : ''}`;
+    return ` The home’s documents: from the letter, the value for the wealth tax (${law.terms.value})${rental}, as printed; from upkeep invoices and the owners’ association’s statement, only the deductible upkeep (repairs that keep the value, energy saving, building insurance, the renovation fund; never heating, hot water or works that add value).`;
+  }
   if (!ownsPropertyInGeneva(ws)) return '';
   return ' The property in Geneva’s documents: from the AFC’s letter or avis de taxation immobilier, the tax value and the rental value for the year as printed (before any abattement); from upkeep invoices and the PPE charges statement, only the deductible upkeep (repairs that keep the value, energy saving, building insurance, the renovation fund, the impôt immobilier complémentaire billed; never heating, hot water or works that add value).';
 }

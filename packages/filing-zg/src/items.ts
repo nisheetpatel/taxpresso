@@ -49,13 +49,18 @@ const sourceOf = (l: Line) => ({
 
 type Cell = { code: string; person: Item['person']; amount: number; line: Line };
 
+/** The totals a home can take below zero: its upkeep above its rental value, its mortgage. */
+const SIGNED = new Set(['181', 'LV-181', '190', '285', '287', '299', '660']);
+
+const shown = (c: Cell) => (SIGNED.has(c.code) ? c.amount : Math.abs(c.amount));
+
 /** One value: in the given column, or in the line's columns (both, or its only one). */
 function one(c: Cell, column?: FormColumn): FormItem {
   return {
     code: c.code,
     person: c.person,
     ...(column ? { column } : {}),
-    amount: Math.abs(c.amount),
+    amount: shown(c),
     status: statusOf(c.line),
     source: sourceOf(c.line),
   };
@@ -67,7 +72,7 @@ function one(c: Cell, column?: FormColumn): FormItem {
  * tax) stays in its column.
  */
 function columns(icc: Cell | undefined, ifd: Cell | undefined): FormItem[] {
-  if (icc && ifd && Math.abs(icc.amount) === Math.abs(ifd.amount)) {
+  if (icc && ifd && shown(icc) === shown(ifd)) {
     const both = one(icc);
     return [
       { ...both, status: statusOf(icc.line) === statusOf(ifd.line) ? both.status : 'estimate' },
@@ -111,6 +116,23 @@ export function zugFormItems(r: ZgTaxResult): FormItem[] {
   if (!icc) return [];
   const ifd = r.ifd;
   const out: FormItem[] = [];
+  // Form LV: the home its owners live in; 181 and 610 carry its totals.
+  if (r.home) {
+    const { value, icc: canton, ifd: federal } = r.home;
+    const at = (code: string, l: Line | undefined) => (l ? household(code, l) : undefined);
+    const net = (items: readonly Item[] | undefined) =>
+      at(
+        'LV-181',
+        items?.find((i) => i.code === '181'),
+      );
+    if (value) out.push(one(household('LV-610', value), 'wealth'));
+    out.push(
+      ...columns(at('LV-mietwert', canton.rental), at('LV-mietwert', federal.rental)),
+      ...columns(at('LV-unterhalt', canton.upkeep), at('LV-unterhalt', federal.upkeep)),
+      ...columns(net(icc.items), net(ifd?.items)),
+    );
+  }
+
   // Income: the same amount in both columns of page 2, and its total 190.
   const income = icc.items.filter((i) => INCOME.has(i.code));
   for (const c of cells(income)) out.push(one(c));
@@ -171,6 +193,9 @@ const LINE_OF_KEY: Record<string, string | readonly [string, string]> = {
   'health.premiums': '230',
   'debt.interest': '205',
   'debt.balance': '640',
+  'property.rental_value': 'LV-mietwert',
+  'property.upkeep': 'LV-unterhalt',
+  'property.tax_value': 'LV-610',
   'childcare.costs': '253',
   'medical.costs': '295',
   'donation.amount': '296',

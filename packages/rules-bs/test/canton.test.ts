@@ -5,6 +5,7 @@
 import {
   ATTESTATION_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
+  homeFields,
   SALARY_CERTIFICATE_FIELDS_2026,
   type HouseholdInput,
 } from '@taxpresso/rules-ch';
@@ -355,9 +356,11 @@ describe('Basel-Stadt through the canton interface', () => {
     expect(rules.keys(2026)['profile.commune']?.values).toEqual(['basel', 'riehen', 'bettingen']);
     expect(rules.documents(2025)).toEqual([
       { kind: 'salary_certificate', keys: SALARY_CERTIFICATE_FIELDS_2026 },
-      ...Object.entries({ ...ATTESTATION_FIELDS_2026, ...DOCUMENT_FIELDS_WEALTH_2026 }).map(
-        ([kind, keys]) => ({ kind, keys }),
-      ),
+      ...Object.entries({
+        ...ATTESTATION_FIELDS_2026,
+        ...DOCUMENT_FIELDS_WEALTH_2026,
+        ...homeFields(false),
+      }).map(([kind, keys]) => ({ kind, keys })),
     ]);
     expect(rules.sourcesIndex).toBe('docs/sources/bs');
   });

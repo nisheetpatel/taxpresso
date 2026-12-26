@@ -18,6 +18,7 @@ export const BE_TERMS: CantonTerms = {
     pillar3a: 'Beiträge Säule 3a',
     training: 'Berufsorientierte Aus- und Weiterbildungskosten',
     debt_interest: 'Schuldzinsen',
+    home_upkeep: 'Grundstückskosten',
     insurance: 'Versicherungsprämien und Zinsen auf Sparkapitalien',
     party: 'Mitgliederbeiträge und Zuwendungen an politische Parteien',
     childcare: 'Kinderdrittbetreuungskosten',

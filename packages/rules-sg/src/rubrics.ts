@@ -268,6 +268,16 @@ export const RUBRICS = {
     2,
     '25',
   ),
+  // The home its owners live in (./home.ts, Formular 7): its rental value and its upkeep.
+  '712': r('5.', 'Ertrag aus Liegenschaften', 'Your home', 'Votre logement', 2, '42 to 45'),
+  '716': r(
+    '15.',
+    'Unterhalts- und Verwaltungskosten für Liegenschaften',
+    'Upkeep of your home',
+    'Entretien de votre logement',
+    3,
+    '45 and 46',
+  ),
   // Deductions (Abzüge), form page 3.
   '500': r('11.', 'Schuldzinsen', 'Private debt interest', 'Intérêts des dettes privées', 3, '25'),
   '200': r(
@@ -417,6 +427,7 @@ export const WEALTH_RUBRICS = {
   ),
   '306': r('30.4', 'Motorfahrzeuge', 'Vehicles', 'Véhicules', 4, '33'),
   '310': r('30.6', 'Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 4, '33'),
+  '710': r('31.', 'Liegenschaften', 'Your home', 'Votre logement', 4, '44'),
   '504': r('34.1', 'Privatschulden', 'Private debts', 'Dettes privées', 4, '34'),
   '330': r(
     '36.1',
@@ -504,6 +515,7 @@ export const ORDER: readonly string[] = [
   '138',
   '140',
   '146',
+  '712',
   '154',
   '156',
   '162',
@@ -527,6 +539,7 @@ export const ORDER: readonly string[] = [
   '218',
   '219',
   '600',
+  '716',
   '220',
   '258',
   '555',
@@ -545,6 +558,7 @@ export const WEALTH_ORDER: readonly string[] = [
   '304',
   '306',
   '310',
+  '710',
   '504',
   '330',
   '332',
@@ -571,9 +585,9 @@ export const PERSON_CODES = {
 } as const satisfies Record<string, { p1: RubricCode; p2: RubricCode }>;
 
 /** Income lines (Einkünfte): their total is 168 (Ziffer 7). */
-export const INCOME = new Set<string>(ORDER.slice(0, 16));
+export const INCOME = new Set<string>(ORDER.slice(0, 17));
 /** Deductions 10 to 17: 168 less them is the Nettoeinkommen, 234 (Ziffer 20). */
-export const DEDUCTIONS = new Set<string>(ORDER.slice(16, 42));
+export const DEDUCTIONS = new Set<string>(ORDER.slice(17, 44));
 /** Deductions from the Nettoeinkommen, 21.1 to 21.3: 234 less them is the Reineinkommen, 248. */
 export const NET_DEDUCTIONS = new Set<string>(['240', '244']);
 /** Social deductions (Sozialabzüge), 23.1 to 23.3: 248 less them is the taxable income, 268. */
@@ -581,6 +595,6 @@ export const SOCIAL = new Set<string>(['252', '254', '256']);
 /** The federal social deductions: the Reineinkommen (22.) less them is the federal taxable income. */
 export const FEDERAL_SOCIAL = new Set<string>(['23.1-23.3', 'Ehepaare']);
 /** Wealth: assets, debts, then the social deductions. */
-export const ASSETS = new Set<string>(['300', '302', '304', '306', '310']);
+export const ASSETS = new Set<string>(['300', '302', '304', '306', '310', '710']);
 export const DEBTS = new Set<string>(['504']);
 export const ALLOWANCES = new Set<string>(['330', '332', '334']);

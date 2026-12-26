@@ -1,7 +1,7 @@
 // The Basel-Stadt return for individuals (Steuererklärung für natürliche Personen, Kantonale Steuern
 // und direkte Bundessteuer) as printed, in the order the guide says to fill it in
 // (bs-2025-guide-wegleitung p. 5: the auxiliary forms first, then pages 2, 3 and 4 of the main
-// form): the securities list's totals (form W, page 4), the professional costs of each person (form
+// form): the securities list's totals (form W, page 4), the home (form L), the professional costs of each person (form
 // B), the illness costs (form K), the donations and party payments (form Z), the childcare (form F),
 // then the income page, the deductions page with the income calculation, and the wealth page. Every
 // line with its code and its German label as printed; the gloss says what it is in plain words. The
@@ -14,6 +14,8 @@
 // - bs-2025-form-b-berufskosten: form B, p. 1 person 1, p. 2 person 2;
 // - bs-2025-form-kzf-krankheit-zuwendung-betreuung: form K p. 1, forms Z and F p. 2;
 // - bs-2025-form-w-wertschriftenverzeichnis: form W, p. 4 (the income and wealth calculation);
+// - bs-2026-form-l-liegenschaftenverzeichnis: form L, p. 1 the value, p. 2 the income, already out
+//   for 2026, the first year Taxpresso prepares a home for;
 // - bs-2025-guide-wegleitung: the guide, which explains each line by its code.
 //
 // A line printed on an auxiliary form and carried to the main form has a key of its own on the
@@ -22,7 +24,7 @@
 //
 // Not mapped yet: the personal details (p. 1), the securities list itself (form W pages 1 to 3: its
 // totals are), the per-child rows of form F (the total is), the debts list (form S: its total is
-// 870), and what Taxpresso doesn't prepare (self-employment, property, capital payments, inheritances,
+// 870), and what Taxpresso doesn't prepare (self-employment, other property, capital payments, inheritances,
 // lottery winnings, support of relatives): listed, marked unsupported.
 import type {
   FormColumn,
@@ -34,13 +36,14 @@ import type {
   Gloss,
 } from '@taxpresso/filing-ge';
 
-export const BS_PAGE_IDS = ['W', 'B1', 'B2', 'K', 'Z', 'F', 'H2', 'H3', 'H4'] as const;
+export const BS_PAGE_IDS = ['W', 'L', 'B1', 'B2', 'K', 'Z', 'F', 'H2', 'H3', 'H4'] as const;
 export type BsPageId = (typeof BS_PAGE_IDS)[number];
 
 const MAIN = 'bs-2025-form-hauptformular';
 const FORM_B = 'bs-2025-form-b-berufskosten';
 const FORM_KZF = 'bs-2025-form-kzf-krankheit-zuwendung-betreuung';
 const FORM_W = 'bs-2025-form-w-wertschriftenverzeichnis';
+const FORM_L = 'bs-2026-form-l-liegenschaftenverzeichnis';
 const GUIDE = 'bs-2025-guide-wegleitung';
 
 type Options = Partial<
@@ -154,6 +157,48 @@ const W = [
     'The mean of the market value and the yield value (line 16): 800 takes the lower of 11 and 16',
     'La moyenne de la valeur vénale et de la valeur de rendement (ligne 16) : le 800 prend la plus basse des lignes 11 et 16',
     { code: '16', role: 'computed' },
+  ),
+];
+
+// ---- Formular L: the home its owners live in, one property ----------------------------------------
+
+const lValue = on('L', FORM_L, 1, 'steuerwert', { nature: 'wealth', columns: WEALTH });
+const lIncome = on('L', FORM_L, 2, 'einkuenfte', { columns: BOTH });
+const L = [
+  lValue(
+    'L-821',
+    'Steuerwert, selbst genutzt, gemäss Bewertungsverfügung',
+    'The home’s value on your valuation notice (Bewertungsverfügung)',
+    'La valeur du logement sur votre avis d’estimation (Bewertungsverfügung)',
+    { code: '821' },
+  ),
+  lIncome(
+    'L-440',
+    'Eigenmietwert EFH / STW',
+    'Rental value of the home, 3 % of the Steuerwert for the canton and 4 % for the federal tax',
+    'Valeur locative du logement, 3 % du Steuerwert pour le canton et 4 % pour l’impôt fédéral',
+    { code: '440' },
+  ),
+  lIncome(
+    'L-450',
+    'Liegenschaftskosten pauschal',
+    'Upkeep, the flat rate',
+    'Entretien, au forfait',
+    { code: '450', nature: 'deduction' },
+  ),
+  lIncome(
+    'L-460',
+    'Liegenschaftskosten effektiv, Aufstellung',
+    'Upkeep, the actual costs (with a list)',
+    'Entretien, au coût réel (avec une liste)',
+    { code: '460', nature: 'deduction' },
+  ),
+  lIncome(
+    'L-479',
+    'Total Einkünfte aus Liegenschaften',
+    'Net income of the home, carried to page 2, 479',
+    'Revenu net du logement, reporté en page 2, 479',
+    { code: '479', role: 'total' },
   ),
 ];
 
@@ -505,10 +550,13 @@ const H2 = [
     'Rendement des avoirs et titres, reporté du formulaire W (ligne 10)',
     { role: 'report' },
   ),
-  assets('479', 'Liegenschaften', 'Income from property', 'Revenu des immeubles', {
-    ...OUT,
-    guide: 28,
-  }),
+  assets(
+    '479',
+    'Liegenschaften',
+    'Net income of your home, carried from form L',
+    'Revenu net de votre logement, reporté du formulaire L',
+    { role: 'report', guide: 28 },
+  ),
   assets(
     '489',
     'Unverteilte Erbschaften',
@@ -802,7 +850,13 @@ const H4 = [
     'Assurances sur la vie, valeur de rachat (attestation de l’assureur)',
     { guide: 41 },
   ),
-  priv('821', 'Liegenschaften', 'Property', 'Immeubles', { ...OUT, guide: 41 }),
+  priv(
+    '821',
+    'Liegenschaften',
+    'Your home, carried from form L',
+    'Votre logement, reporté du formulaire L',
+    { role: 'report', guide: 41 },
+  ),
   priv(
     '830',
     'Anteile an unverteilten Erbschaften',
@@ -918,6 +972,21 @@ function pages(taxYear: number): FormPage<BsPageId>[] {
         section('vermoegen', 'Berechnung Vermögen', 'Wealth calculation', 'Calcul de la fortune'),
       ],
       source: `${FORM_W} p. 4`,
+    },
+    {
+      id: 'L',
+      title: `Liegenschaftenverzeichnis ${year}`,
+      gloss: g(
+        'Property list (form L): the home you own and live in',
+        'État des immeubles (formulaire L) : le logement dont vous êtes propriétaire et que vous habitez',
+      ),
+      pdfPage: 1,
+      supported: true,
+      sections: [
+        section('steuerwert', 'A. Steuerwert der Liegenschaften', 'Value', 'Valeur'),
+        section('einkuenfte', 'B. Einkünfte aus Liegenschaften', 'Income', 'Revenu'),
+      ],
+      source: `${FORM_L} p. 1`,
     },
     {
       id: 'B1',
@@ -1078,6 +1147,7 @@ function pages(taxYear: number): FormPage<BsPageId>[] {
 function rubrics(): FormRubric<BsPageId>[] {
   return [
     ...W,
+    ...L,
     ...berufskosten('B1'),
     ...berufskosten('B2'),
     ...K,

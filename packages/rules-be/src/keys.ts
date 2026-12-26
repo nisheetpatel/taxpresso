@@ -17,6 +17,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor } from './communes.js';
+import { BE_HOME_KEYS } from './home.js';
 import { beParamsFor } from './params.js';
 
 const GUIDE = 'be-2025-wegleitung-np-de';
@@ -262,6 +263,7 @@ export function bernKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...bernTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...BE_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

@@ -18,6 +18,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf, type SgCommune } from './communes.js';
 import { communeAtYearEnd } from './law.js';
+import { SG_HOME_KEYS } from './home.js';
 import { sgParamsFor } from './params.js';
 
 /** The guide: the 2025 one for both years, the 2026 guide is not published yet. */
@@ -258,6 +259,7 @@ export function sgKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...sgTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...SG_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

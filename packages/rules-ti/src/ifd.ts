@@ -90,6 +90,8 @@ const ORDER_IFD: readonly string[] = [
   '3.5',
   '3.6',
   '4.1',
+  '5.1',
+  '5.5',
   '6.3',
   ...['p1', 'p2'].flatMap((p) =>
     (['transit', 'vehicle', 'bike', 'meals', 'otherFlat', 'otherActual', 'sideFlat'] as const).map(

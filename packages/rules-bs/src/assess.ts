@@ -21,6 +21,7 @@ import {
   forDaysTax,
   yearRateLine,
   type PartYearRun,
+  type BracketScale,
 } from '@taxpresso/rules-ch';
 import { communeByName, type BsCommune } from './communes.js';
 import { NOTE } from './explain.js';
@@ -75,6 +76,12 @@ export interface BsAssessInput {
   familySources?: readonly string[];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /**
+   * The year's income from wealth, for StG § 52: the least it can be read as (after its costs, a
+   * home's upkeep and the debts' interest) and the most (before them). Without it, a wealth tax
+   * above 5 per mille is not computed.
+   */
+  wealthYield?: { least: number; most: number };
   /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
   run?: PartYearRun<BsTaxResult>;
 }
@@ -114,6 +121,27 @@ function only(items: readonly Item[], groups: readonly Set<string>[], what: stri
   if (unknown.length) {
     throw new BsInputError(`Not ${what}: ${unknown.map((i) => i.code).join(', ')}.`);
   }
+}
+
+/**
+ * StG § 52 gives no reduction, however it is read: the wealth tax and the income tax on the income
+ * from wealth stay within half that income. The income tax on it is at most the tariff's rate for the
+ * highest franc taxed; with the least income, which is the hardest to stay within, every other
+ * reading stays within too. A commune's tax and the canton's share add up to less than the 100 %
+ * taken here.
+ */
+function yieldCovers(
+  wealthTax: number,
+  income: BsAssessInput['wealthYield'],
+  taxable: number,
+  scale: BracketScale,
+  yieldShareBp: number,
+): boolean {
+  if (!income || income.least <= 0) return false;
+  const top = Math.max(taxable, income.most);
+  const rate = scale.brackets.find(([upTo]) => top <= upTo * 100)![1];
+  const share = yieldShareBp - (rate * 10_000) / scale.denominator;
+  return wealthTax * 10_000 <= income.least * share;
 }
 
 /** The commune of a year, or an input error. */
@@ -323,7 +351,10 @@ export function assess(input: BsAssessInput): BsIccResult {
   const wealthYear = tariffTax(wealthScale, taxableWealthAmount, wealthStep);
   // StG § 52 can only lower a wealth tax above 5 per mille of the taxable wealth.
   const lowYield = trWealth.p(lowYieldRule(input.taxYear));
-  if (wealthYear * 10_000 > wealthRounded * lowYield.floorBp) {
+  if (
+    wealthYear * 10_000 > wealthRounded * lowYield.floorBp &&
+    !yieldCovers(wealthYear, input.wealthYield, taxableAmount, incomeScale, lowYield.yieldShareBp)
+  ) {
     throw new BsUnsupported(NOTE.lowYield);
   }
   // For part of a year, the tax for its days only (StG § 53 Abs. 3).

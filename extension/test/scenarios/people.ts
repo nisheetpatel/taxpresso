@@ -600,6 +600,34 @@ export const PEOPLE: Person[] = [
 
   // --- Zurich -------------------------------------------------------------------------------------
   {
+    id: 'zh-owner-house',
+    story:
+      'Marta and Jonas Beispiel own the house they live in, in Wädenswil, built in 1994, with a mortgage. The commune’s new valuation hasn’t come yet.',
+    canton: 'ZH',
+    answers: {
+      civil_status: 'married',
+      children: 0,
+      commune: 'Wädenswil',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+      special: ['real_estate'],
+      swiss_property: 'own_house',
+      swiss_property_owner: 'both',
+      swiss_property_built: 1994,
+      swiss_property_special: [],
+      swiss_property_loan: true,
+    },
+    rough: [
+      salary(105_000),
+      salary(50_000, 'p2'),
+      { key: 'plan.property_value', value: 900_000 },
+      { key: 'plan.property_rental_value', value: 21_000 },
+      { key: 'plan.mortgage_balance', value: 560_000 },
+      { key: 'plan.mortgage_interest', value: 9_800 },
+    ],
+    neverAsk: NO_CHILD,
+  },
+  {
     id: 'zh-arrived-from-abroad',
     story:
       'Carla Exemple moved from Argentina to Zürich in April with a B permit; it is her first year in Switzerland.',
@@ -779,6 +807,37 @@ export const PEOPLE: Person[] = [
 
   // --- Bern ---------------------------------------------------------------------------------------
   {
+    id: 'be-owner-flat',
+    story:
+      'Rahel and Urs Muster own the flat they live in, in Köniz, built in 2019, with a mortgage. The Mietwertblatt is still to find.',
+    canton: 'BE',
+    answers: {
+      civil_status: 'married',
+      children: 0,
+      commune: 'Köniz',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+      'church:p1': 'none',
+      'church:p2': 'reformed',
+      special: ['real_estate'],
+      swiss_property: 'own_flat',
+      swiss_property_owner: 'both',
+      swiss_property_built: 2019,
+      swiss_property_special: [],
+      swiss_property_loan: true,
+    },
+    rough: [
+      salary(98_000),
+      salary(62_000, 'p2'),
+      { key: 'plan.property_value', value: 510_000 },
+      { key: 'plan.property_rental_value', value: 15_000 },
+      { key: 'plan.property_rental_value_federal', value: 19_000 },
+      { key: 'plan.mortgage_balance', value: 480_000 },
+      { key: 'plan.mortgage_interest', value: 8_100 },
+    ],
+    neverAsk: NO_CHILD,
+  },
+  {
     id: 'be-part-time-teacher',
     story: 'Rahel Specimen teaches at 70 % in Köniz, single, own flat, reformed.',
     canton: 'BE',
@@ -901,18 +960,32 @@ export const PEOPLE: Person[] = [
   },
   {
     id: 'vd-owner',
-    story: 'Abel Specimen owns the house he lives in, in Morges.',
+    story:
+      'Abel Specimen owns the house he lives in, in Morges, built in 1972, with a mortgage. He has no papers yet.',
     canton: 'VD',
     answers: {
       civil_status: 'single',
       children: 0,
       commune: 'Morges',
       'income_sources:p1': ['salary'],
-      rent: 0,
       special: ['real_estate'],
+      swiss_property: 'own_house',
+      swiss_property_owner: 'p1',
+      swiss_property_built: 1972,
+      swiss_property_special: [],
+      swiss_property_loan: true,
+      home_surface: 128,
+      home_type: 'detached',
+      home_renovated: 'no',
     },
-    rough: [salary(115_000)],
-    neverAsk: NO_CHILD,
+    rough: [
+      salary(115_000),
+      { key: 'plan.property_value', value: 720_000 },
+      { key: 'plan.mortgage_balance', value: 430_000 },
+      { key: 'plan.mortgage_interest', value: 7_200 },
+    ],
+    // The rent is asked of tenants only.
+    neverAsk: [...NO_CHILD, 'rent'],
   },
 
   // --- Basel-Stadt and Basel-Landschaft -----------------------------------------------------------

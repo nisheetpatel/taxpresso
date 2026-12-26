@@ -17,7 +17,8 @@ const lock = JSON.parse(
 ) as Record<string, { status: string }>;
 
 const SPECIMEN = 'be-2025-steuererklaerung-formulare-de';
-const FORMS = new Set(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F8']);
+const GUIDE = 'be-2025-wegleitung-np-de';
+const FORMS = new Set(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8']);
 
 /** The specimen's page first, then every manifest id cited is an ok entry of the library. */
 function expectCited(source: string, what: string) {
@@ -45,6 +46,10 @@ describe('the Bern form map', () => {
       for (const p of form.pages) {
         expect(p.title, p.id).toMatch(new RegExp(String(form.taxYear)));
         expect(p.gloss.en && p.gloss.fr, p.id).toBeTruthy();
+        if (p.id === 'F7') {
+          expect(p.source).toBe(`${GUIDE} p. 9 and 156 to 176`);
+          continue;
+        }
         expect(p.source, p.id).toBe(`${SPECIMEN} p. ${p.pdfPage}`);
         expectCited(p.source, p.id);
       }
@@ -67,7 +72,12 @@ describe('the Bern form map', () => {
           page.sections.map((s) => s.id),
           where,
         ).toContain(r.section);
-        expectCited(r.source, where);
+        // The home's lines are the guide's: the specimen has none (form 7).
+        if (/^7\.\d$/.test(r.code ?? '') && r.page !== 'F1') {
+          expect(r.source, where).toMatch(new RegExp(`^${GUIDE} p\\. \\d+ \\(Seite \\d+\\)`));
+        } else {
+          expectCited(r.source, where);
+        }
         // One place per key on a page; a person's amounts are parts of one line (Mann, Frau).
         expect(r.person, where).toBe('household');
         if (r.parts) expect(r.parts, where).toEqual(['A', 'B']);

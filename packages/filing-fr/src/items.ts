@@ -1,6 +1,6 @@
 // The values to type on the Fribourg return, from Fribourg's engine (@taxpresso/rules-fr): every line
 // of the return it computes, deductions as positive amounts, each person's on their part; the totals
-// of annex 01 and annex 02, which carry to 3.210 and 4.210; the net income (4.910), the income after
+// of annex 01, annex 02 and annex 04, which carry to 3.210, 4.210 and 3.310; the net income (4.910), the income after
 // the social deductions and the net wealth (6.910), and the taxable income and wealth (7.910). In
 // whole francs. The return has no federal part: the tax office derives the federal tax, so no value
 // of it is typed. Pure: the copy panel (@taxpresso/filing-ge, buildCopyPanel) places them on the form
@@ -56,13 +56,16 @@ const sourceOf = (l: Line) => ({
   rule: l.sources.join('; '),
 });
 
+/** The totals a home can take below zero: its upkeep above its rental value, its mortgage. */
+const SIGNED = new Set(['4.910', '6.910']);
+
 /** One value, in its column. */
 function one(code: string, person: Item['person'], line: Line, column: FormColumn): FormItem {
   return {
     code,
     person,
     column,
-    amount: Math.abs(line.amount),
+    amount: SIGNED.has(code) ? line.amount : Math.abs(line.amount),
     status: statusOf(line),
     source: sourceOf(line),
   };
@@ -103,6 +106,12 @@ export function fribourgFormItems(r: FrTaxResult): FormItem[] {
   if (interest.length) out.push(sum('A02-I', 'household', interest, R));
   if (debts.length) out.push(sum('A02-D', 'household', debts, W));
 
+  // Annex 04: the home its owners live in, which carries to 3.310.
+  const home = f.items.filter((i) => i.code === '3.310');
+  const homeValue = f.wealth.items.filter((i) => i.code === '3.310');
+  if (home.length) out.push(sum('A04-R', 'household', home, R));
+  if (homeValue.length) out.push(sum('A04-F', 'household', homeValue, W));
+
   // The lines of the return, income and deductions, each person's on their part.
   for (const i of f.items) out.push(one(i.code, i.person, i, R));
   out.push(one('4.910', 'household', f.netIncome, R), one('6.910', 'household', f.socialIncome, R));
@@ -135,6 +144,9 @@ const LINE_OF_KEY: Record<string, string> = {
   'health.subsidy': '4.110',
   'debt.interest': '4.210',
   'debt.balance': '4.210',
+  'property.rental_value': 'A04-R',
+  'property.tax_value': 'A04-F',
+  'property.upkeep': '4.310',
   'childcare.costs': '4.380',
   'medical.costs': '5.110',
   'donation.amount': '5.120',

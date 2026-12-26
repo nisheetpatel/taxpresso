@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// Turns the communal coefficients of Vaud's rental value (valeur locative) into
+// packages/rules-vd/src/2026/rental-coefficients.ts: for each commune of the year's rate table, the
+// coefficient in hundredths (0.72 -> 72).
+//
+// Input: docs/sources/vd/files/vd-2026-law-rvloc.pdf (the regulation RVLoc, table 3a, p. 6 to 10,
+// two columns of names and coefficients), downloaded by scripts/fetch-sources.mjs. Its sha256 must
+// match docs/sources/lock.json. A row marked "(jusqu'au ...)" is a commune that has since merged and
+// is left out. The table is older than some names: ALIASES says which row is whose. A commune
+// without a row, or with two, stops the script.
+//
+// Usage:
+//   node scripts/vd-rental-values.mjs            write the file
+//   node scripts/vd-rental-values.mjs --check    fail if the data differs from the document
+//
+// Dev tool. It never runs inside the extension, and the extension never reads these files.
+
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as prettier from 'prettier';
+
+const YEAR = 2026;
+const ID = `vd-${YEAR}-law-rvloc`;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const check = process.argv.includes('--check');
+
+/** The year's name (rate table) -> the name in table 3a, where the two differ. */
+const ALIASES = {
+  'Arzier-Le Muids': 'Arzier',
+  Bussigny: 'Bussigny-près-Lausanne',
+  Crans: 'Crans-près-Céligny',
+  'St-Saphorin (Lavaux)': 'Saint-Saphorin (Lavaux)',
+};
+
+const fold = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+
+const lock = JSON.parse(await readFile(path.join(root, 'docs', 'sources', 'lock.json'), 'utf8'));
+const file = path.join(root, 'docs', 'sources', 'vd', 'files', `${ID}.pdf`);
+const buf = await readFile(file).catch(() => {
+  throw new Error(`${ID}: run node scripts/fetch-sources.mjs --canton vd first.`);
+});
+if (lock[ID]?.sha256 !== createHash('sha256').update(buf).digest('hex')) {
+  throw new Error(`${ID}: the file differs from docs/sources/lock.json. Re-fetch, then re-check.`);
+}
+
+const require = createRequire(path.join(root, 'packages', 'intake', 'package.json'));
+const { getResolvedPDFJS } = await import(pathToFileURL(require.resolve('unpdf')).href);
+const pdfjs = await getResolvedPDFJS();
+const doc = await pdfjs.getDocument({ data: new Uint8Array(buf), useSystemFonts: false }).promise;
+
+const rows = new Map();
+for (let n = 6; n <= doc.numPages; n++) {
+  const content = await (await doc.getPage(n)).getTextContent();
+  const lines = [];
+  for (const it of content.items) {
+    if (!('str' in it) || !it.str.trim()) continue;
+    const y = it.transform[5];
+    let line = lines.find((l) => Math.abs(l.y - y) <= 2);
+    if (!line) lines.push((line = { y, cells: [] }));
+    line.cells.push({ x: it.transform[4], text: it.str });
+  }
+  for (const line of lines) {
+    const text = line.cells
+      .sort((a, b) => a.x - b.x)
+      .map((c) => c.text)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      // "0 . 89": two rows print their coefficient in three pieces.
+      .replace(/\b([01]) ?\. ?(\d{2})\b/g, '$1.$2');
+    // "Name (note) 0.72 Name (note) 1.03"
+    for (const m of text.matchAll(/([^\d()]+?)\s*((?:\([^)]*\)\s*)*)([01]\.\d{2})(?!\d)/g)) {
+      const notes = m[2];
+      if (/jusqu/.test(notes)) continue;
+      const place = /\((Cossonay|Lavaux)\)/.exec(notes);
+      const name = `${m[1].trim()}${place ? ` (${place[1]})` : ''}`;
+      const key = fold(name);
+      if (rows.has(key)) throw new Error(`${ID} p. ${n}: ${name} is there twice.`);
+      rows.set(key, { name, value: Math.round(Number(m[3]) * 100), page: n });
+    }
+  }
+}
+
+const communes = [
+  ...(
+    await readFile(path.join(root, `packages/rules-vd/src/${YEAR}/communes.ts`), 'utf8')
+  ).matchAll(/\n {4}\{\s*name: (?:'([^']*)'|"([^"]*)")/g),
+].map((m) => m[1] ?? m[2]);
+const out = [];
+const missing = [];
+const used = new Set();
+for (const name of communes) {
+  const key = fold(ALIASES[name] ?? name);
+  const row = rows.get(key);
+  if (!row) missing.push(name);
+  else {
+    used.add(key);
+    out.push([name, row.value]);
+  }
+}
+const left = [...rows].filter(([k]) => !used.has(k)).map(([, r]) => r.name);
+if (missing.length) {
+  throw new Error(`No coefficient for ${missing.join(', ')}. Rows left: ${left.join(', ')}.`);
+}
+console.log(
+  `${communes.length} communes; rows of the table that are no commune of ${YEAR}: ${left.join(', ') || 'none'}.`,
+);
+
+const target = path.join(root, `packages/rules-vd/src/${YEAR}/rental-coefficients.ts`);
+const ts = await prettier.format(
+  `// Vaud's communal coefficients of the rental value (valeur locative), tax year ${YEAR}, in\n` +
+    `// hundredths (0.72 -> 72), by the commune's name in ./communes.ts.\n` +
+    `// Generated by scripts/vd-rental-values.mjs from ${ID} (table 3a, p. 6 to 10); do not\n` +
+    `// edit, re-run the script.\n` +
+    `import type { Cited } from '@taxpresso/rules-ch';\n\n` +
+    `export const RENTAL_COEFFICIENTS_${YEAR}: Cited<Readonly<Record<string, number>>> = {\n` +
+    `  source: '${ID} p. 6 to 10 (tableau 3a, coefficient communal)',\n` +
+    `  value: ${JSON.stringify(Object.fromEntries(out))},\n};\n`,
+  { ...(await prettier.resolveConfig(target)), parser: 'typescript' },
+);
+if (check) {
+  if ((await readFile(target, 'utf8').catch(() => '')) !== ts) {
+    console.error(`${path.relative(root, target)} differs from ${ID}.`);
+    process.exit(1);
+  }
+} else await writeFile(target, ts);

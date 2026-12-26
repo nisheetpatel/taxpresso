@@ -46,6 +46,7 @@ export const RUBRICS = {
   '270': r('Autres rentes et pensions', 'Other pensions', 2, 28),
   '280': r('Pensions alimentaires obtenues', 'Alimony and child support received', 2, 28),
   '410': r('Titres et autres placements, rendement', 'Income from accounts and securities', 3, 32),
+  '500': r('Immeubles privés', 'Your home, rental value', 3, 41),
   // Deductions down to the net income (650), form pages 2 and 3.
   '140': r('Frais de transport', 'Travel to work', 2, 19),
   '150': r('Repas pris hors du domicile', 'Lunch away from home', 2, 21),
@@ -62,6 +63,7 @@ export const RUBRICS = {
   '320': r('Rachats d’années d’assurance (2e pilier)', 'Pension fund buy-ins paid directly', 2, 31),
   '480': r('Déduction des intérêts de capitaux d’épargne', 'Interest on savings', 3, 40),
   '490': r('Frais d’administration de titres', 'Costs of keeping securities', 3, 40),
+  '540': r('Frais d’entretien d’immeubles privés', 'Upkeep of your home', 3, 41),
   '610': r('Intérêts des dettes privées', 'Private debt interest', 3, 41),
   '618': r('Frais de perfectionnement et de formation', 'Professional training', 3, 42),
   '620': r('Versements à des partis politiques', 'Payments to political parties', 3, 43),
@@ -94,6 +96,7 @@ export const WEALTH_RUBRICS = {
   '435': r('Assurances sur la vie, valeur de rachat', 'Life insurance, surrender value', 3, 39),
   '440': r('Objets mobiliers', 'Household contents', 3, 39),
   '445': r('Autre fortune', 'Other assets', 3, 39),
+  '500': r('Immeubles privés', 'Your home, official value', 3, 41),
   '610': r('Dettes privées', 'Private debts', 3, 41),
 } as const satisfies Record<string, Rubric>;
 
@@ -161,6 +164,7 @@ export const INCOME = new Set<string>([
   '270',
   '280',
   '410',
+  '500',
 ]);
 /** Costs and general deductions, down to the net income (650 = codes 400 to 640, and 670). */
 export const DEDUCTIONS = new Set<string>([
@@ -174,6 +178,7 @@ export const DEDUCTIONS = new Set<string>([
   '320',
   '480',
   '490',
+  '540',
   '610',
   '618',
   '620',
@@ -185,5 +190,5 @@ export const SOCIAL = new Set<string>(['660', '695']);
 /** From the intermediate income (700) to the subtotal (730) and the taxable income (800). */
 export const SPECIAL = new Set<string>(['710', '720', '725']);
 /** Wealth: assets, then debts. */
-export const ASSETS = new Set<string>(['410', '420', '430', '435', '440', '445']);
+export const ASSETS = new Set<string>(['410', '420', '430', '435', '440', '445', '500']);
 export const DEBTS = new Set<string>(['610']);

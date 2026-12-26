@@ -782,13 +782,6 @@ questions:
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
           }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaftenverzeichnis)',
-            fr: 'Les immeubles (Liegenschaftenverzeichnis)',
-            de: 'Liegenschaften (Liegenschaftenverzeichnis)',
-            it: 'Gli immobili (Liegenschaftenverzeichnis)',
-          }
       - value: inheritance_or_gift
         label:
           {
@@ -851,6 +844,46 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistung)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistung)',
           }
+
+  # The home they own and live in (Liegenschaftenverzeichnis, StA Form. 350): zh-2025-guide-natuerliche-
+  # personen p. 28 and 29; the values: zh-2026-guide-unterjaehrig p. 29 (packages/rules-zh, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=28'
+      label:
+        en: 'Zurich tax guide 2025, p. 28: property'
+        fr: 'Guide fiscal zurichois 2025, p. 28 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 28: Liegenschaften'
+        it: 'Guida fiscale di Zurigo 2025, p. 28: immobili'
+
+  - use: swiss_property_owner
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf#page=9'
+      label:
+        en: 'Zurich leaflet on upkeep costs, p. 9: the flat deduction'
+        fr: 'Notice zurichoise sur les frais d’entretien, p. 9 : Le forfait'
+        de: 'Merkblatt Liegenschaftsunterhalt, S. 9: Pauschalabzug'
+        it: 'Promemoria di Zurigo sulla manutenzione, p. 9: l’importo forfettario'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=28'
+      label:
+        en: 'Zurich tax guide 2025, p. 28: property'
+        fr: 'Guide fiscal zurichois 2025, p. 28 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 28: Liegenschaften'
+        it: 'Guida fiscale di Zurigo 2025, p. 28: immobili'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=14'
+      label:
+        en: 'Zurich tax guide 2025, p. 14: debt interest'
+        fr: 'Guide fiscal zurichois 2025, p. 14 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 14: Schuldzinsen'
+        it: 'Guida fiscale di Zurigo 2025, p. 14: interessi passivi'
 
 # The documents, with the page of the Zurich guide (zh-2025-guide-natuerliche-personen index, p. 2).
 requirements:
@@ -965,6 +998,61 @@ requirements:
     source: 'zh-2025-guide-natuerliche-personen p. 19'
 
   - use: loan_interest
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=14'
+      label:
+        en: 'Zurich tax guide 2025, p. 14: debt interest'
+        fr: 'Guide fiscal zurichois 2025, p. 14 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 14: Schuldzinsen'
+        it: 'Guida fiscale di Zurigo 2025, p. 14: interessi passivi'
+    source: 'zh-2025-guide-natuerliche-personen p. 14'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: your commune’s new valuation (Liegenschaftenneubewertung 2026)'
+      fr: 'Votre logement : la nouvelle estimation de votre commune (Liegenschaftenneubewertung 2026)'
+      de: 'Dein Zuhause: die Liegenschaftenneubewertung 2026 deiner Gemeinde'
+      it: 'La tua abitazione: la nuova stima del tuo Comune (Liegenschaftenneubewertung 2026)'
+    explain:
+      en: 'Every home in the canton was valued anew for 2026. Your commune’s tax office sends you the valuation: it gives the value for the wealth tax and the rental value (Eigenmietwert). File it with your return. Last year’s value no longer counts.'
+      fr: 'Tous les logements du canton ont été réévalués pour 2026. L’office d’impôt de votre commune vous envoie l’estimation : elle donne la valeur pour l’impôt sur la fortune et la valeur locative (Eigenmietwert). Joignez-la à votre déclaration. La valeur de l’an dernier ne compte plus.'
+      de: 'Alle Liegenschaften im Kanton wurden für 2026 neu bewertet. Das Steueramt deiner Gemeinde schickt dir die Bewertung: Sie zeigt den Vermögenssteuerwert und den Eigenmietwert. Reich sie mit der Steuererklärung ein. Der letztjährige Wert gilt nicht mehr.'
+      it: 'Tutte le abitazioni del Cantone sono state rivalutate per il 2026. L’ufficio imposte del tuo Comune ti invia la stima: indica il valore per l’imposta sulla sostanza e il valore locativo (Eigenmietwert). Allegala alla dichiarazione. Il valore dell’anno scorso non conta più.'
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen-uj/305%20Wegleitung%20ZH%202026%20UJ%20bf.pdf#page=29'
+      label:
+        en: 'Zurich tax guide 2026 (part of a year), p. 29: the new valuation'
+        fr: 'Guide fiscal zurichois 2026 (partie de l’année), p. 29 : La nouvelle estimation'
+        de: 'Wegleitung 2026 (unterjährig), S. 29: Liegenschaftenneubewertung per 1.1.2026'
+        it: 'Guida fiscale di Zurigo 2026 (parte dell’anno), p. 29: la nuova stima'
+    reason:
+      en: 'From your commune’s tax office.'
+      fr: 'De l’office d’impôt de votre commune.'
+      de: 'Vom Steueramt deiner Gemeinde.'
+      it: 'Dall’ufficio imposte del tuo Comune.'
+    source: 'zh-2026-guide-unterjaehrig p. 8, 27 and 29'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf#page=9'
+      label:
+        en: 'Zurich leaflet on upkeep costs, p. 9: the flat deduction'
+        fr: 'Notice zurichoise sur les frais d’entretien, p. 9 : Le forfait'
+        de: 'Merkblatt Liegenschaftsunterhalt, S. 9: Pauschalabzug'
+        it: 'Promemoria di Zurigo sulla manutenzione, p. 9: l’importo forfettario'
+    source: 'zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3 p. 9 and 10'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-30-3/zstb-nr-30-3.pdf#page=9'
+      label:
+        en: 'Zurich leaflet on upkeep costs, p. 9: the flat deduction'
+        fr: 'Notice zurichoise sur les frais d’entretien, p. 9 : Le forfait'
+        de: 'Merkblatt Liegenschaftsunterhalt, S. 9: Pauschalabzug'
+        it: 'Promemoria di Zurigo sulla manutenzione, p. 9: l’importo forfettario'
+    source: 'zh-na-deductions-merkblatt-liegenschaftsunterhalt-zstb-30-3 p. 9 and 10'
+
+  - use: property_mortgage
     learnMore:
       url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=14'
       label:

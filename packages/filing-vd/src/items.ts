@@ -14,8 +14,10 @@
 //   subsidies and the subsidies;
 // - the totals the annexes and page 4 carry to a code, where the engine's amount is the annex's
 //   total: 410 (annex 01), the debts of 610 and 435 (annex 02), 140, 150 and 160 per taxpayer
-//   (annex 04), 710, 620 and 720 (annex 05), 280 and 630 (page 4). Not 610's interest nor 618:
+//   (annex 04), 710, 620 and 720 (annex 05), 280 and 630 (page 4), 500 and 540 (annex 07). Not 610's interest nor 618:
 //   the annexes carry what you paid, the engine gives the deduction after its cap;
+// - annex 07 for the home its owners live in: the surface, the year, each figure of its rental
+//   value as the annex works it out (VdIccResult.annex07), and its estimation fiscale;
 // - on the IFD page, the federal result on the worksheet's lines (vd-2025-guide p. 65), each
 //   amount as written next to its printed sign, the persons' amounts of a line added up by the copy
 //   panel (the worksheet has one column), and its three printed totals.
@@ -82,7 +84,19 @@ export const VD_COPY_LABELS: CopyLabels = {
  * The annexes' and page 4's totals that carry the engine's amount to a code: the income lines'
  * (in 'amount') and the wealth lines' (in 'value').
  */
-const ANNEX_INCOME = new Set(['410', '140', '150', '160', '620', '710', '720', '280', '630']);
+const ANNEX_INCOME = new Set([
+  '410',
+  '140',
+  '150',
+  '160',
+  '620',
+  '710',
+  '720',
+  '280',
+  '630',
+  '500',
+  '540',
+]);
 const ANNEX_WEALTH = new Set(['410', '435', '610']);
 
 /** Where the parts are printed (810): a digit, a comma, two digits (form page 3). */
@@ -170,6 +184,47 @@ export function vaudFormItems(r: VdTaxResult): FormItem[] {
   for (const i of icc.items) {
     if (ANNEX_INCOME.has(i.code)) out.push(written(i.code, i.person, i, 'amount'));
   }
+  // Annex 07: the home, figure by figure (whole francs), then the totals carried to 500 and 540.
+  const rental = r.home?.icc.rental;
+  const a = icc.annex07;
+  if (a && rental) {
+    const text = (key: string, value: string) =>
+      out.push({
+        code: key,
+        person: 'household',
+        column: 'amount',
+        text: value,
+        status: statusOf(rental),
+        source: sourceOf(rental),
+      });
+    const francs = (key: string, value: number) =>
+      out.push({
+        code: key,
+        person: 'household',
+        column: 'amount',
+        amount: value * 100,
+        status: statusOf(rental),
+        source: sourceOf(rental),
+      });
+    const f = a.figures;
+    text('a07-surface', `${a.m2} m²`);
+    text('a07-annee', String(a.year));
+    francs('a07-1', f.base);
+    francs('a07-2', f.aged);
+    francs('a07-3', f.placed);
+    francs('a07-4', f.typed);
+    francs('a07-7', f.typed);
+    francs('a07-8', f.indexed);
+    francs('a07-9', f.ifd);
+    francs('a07-10', f.icc);
+    const upkeep = r.home?.icc.upkeep;
+    if (upkeep) {
+      const key = r.home?.icc.used === 'actual' ? 'a07-effectifs' : 'a07-forfait';
+      out.push(written(key, 'household', upkeep, 'amount'));
+    }
+  }
+  if (r.home?.value) out.push(written('a07-estimation', 'household', r.home.value, 'amount'));
+
   if (hasWealth) {
     for (const i of wealthItems) {
       if (ANNEX_WEALTH.has(i.code)) out.push(written(i.code, i.person, i, 'value'));
@@ -207,6 +262,10 @@ const LINE_OF_KEY: Record<string, string> = {
   'lpp.buyin': '320',
   'health.premiums': '300',
   'health.subsidy': '300',
+  'property.tax_value': '500',
+  'property.upkeep': '540',
+  'vd.home_surface': 'a07-surface',
+  'vd.home_renovated_year': 'a07-annee',
   'debt.interest': '610',
   'debt.balance': '610',
   'childcare.costs': '670',

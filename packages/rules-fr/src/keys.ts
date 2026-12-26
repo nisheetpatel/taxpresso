@@ -19,6 +19,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor, type Church } from './communes.js';
+import { FR_HOME_KEYS } from './home.js';
 import { frParamsFor } from './params.js';
 
 /** The guide: the 2025 one for both years, the 2026 guide is not published yet. */
@@ -261,6 +262,7 @@ export function frKeys(taxYear: number): KeyRegistry {
     ...KEYS_SALARY_CERTIFICATE_2026,
     ...frTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
+    ...FR_HOME_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

@@ -1300,7 +1300,7 @@ questions:
         de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen und Unterhaltsbeiträge'
         it: 'Guida fiscale di Argovia 2025, p. 25: interessi passivi e alimenti'
 
-  # What Taxpresso can't prepare for Aargau yet: property (6, 21), inheritances and gifts, income from
+  # What Taxpresso can't prepare for Aargau yet: property but the home below, inheritances and gifts, income from
   # abroad, capital payments (StG § 45). eTAX AARGAU is the canton's online return
   # (ag-na-efiling-etax-aargau).
   - use: special
@@ -1319,13 +1319,6 @@ questions:
             fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo immobili, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Liegenschaften)',
-            fr: 'Les immeubles (Liegenschaften)',
-            de: 'Liegenschaften',
-            it: 'Gli immobili (Liegenschaften)',
           }
       - value: inheritance_or_gift
         label:
@@ -1389,6 +1382,53 @@ questions:
             de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
           }
+
+  # The home they own and live in (6.1, 6.5 to 6.7, 21; ag-2025-guide-wegleitung p. 19 to 21, 40 and
+  # 42): both values are on the notice of the valuation of 2025 (packages/rules-ag, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=19'
+      label:
+        en: 'Aargau tax guide 2025, p. 19: property'
+        fr: 'Guide fiscal argovien 2025, p. 19 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 19: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Argovia 2025, p. 19: immobili'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=19'
+      label:
+        en: 'Aargau tax guide 2025, p. 19: property'
+        fr: 'Guide fiscal argovien 2025, p. 19 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 19: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Argovia 2025, p. 19: immobili'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=21'
+      label:
+        en: 'Aargau tax guide 2025, p. 21: the flat deduction'
+        fr: 'Guide fiscal argovien 2025, p. 21 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Argovia 2025, p. 21: deduzione forfettaria'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=19'
+      label:
+        en: 'Aargau tax guide 2025, p. 19: property'
+        fr: 'Guide fiscal argovien 2025, p. 19 : Immeubles'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 19: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Argovia 2025, p. 19: immobili'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=25'
+      label:
+        en: 'Aargau tax guide 2025, p. 25: debt interest'
+        fr: 'Guide fiscal argovien 2025, p. 25 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
+        it: 'Guida fiscale di Argovia 2025, p. 25: interessi passivi'
 
 # The documents, with the page of the Aargau guide for 2025 (ag-2025-guide-wegleitung p. 8 and 9
 # list what to have at hand; eTAX AARGAU flags the receipts each line needs,
@@ -1521,6 +1561,61 @@ requirements:
     source: 'ag-2025-guide-wegleitung p. 28'
 
   - use: loan_interest
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=25'
+      label:
+        en: 'Aargau tax guide 2025, p. 25: debt interest'
+        fr: 'Guide fiscal argovien 2025, p. 25 : Intérêts passifs'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 25: Schuldzinsen'
+        it: 'Guida fiscale di Argovia 2025, p. 25: interessi passivi'
+    source: 'ag-2025-guide-wegleitung p. 25'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: your valuation notice (Eröffnung der allgemeinen Neubewertung der Liegenschaften)'
+      fr: 'Votre logement : votre décision d’estimation (Eröffnung der allgemeinen Neubewertung der Liegenschaften)'
+      de: 'Dein Zuhause: die Eröffnung der allgemeinen Neubewertung der Liegenschaften'
+      it: 'La tua abitazione: la decisione di stima (Eröffnung der allgemeinen Neubewertung der Liegenschaften)'
+    explain:
+      en: 'Every home in the canton was valued anew on 1 January 2025. The notice you got then gives both figures you need: the rental value (Eigenmietwert) and the value for the wealth tax (Steuerwert). They hold until your home is valued again, for example after a renovation.'
+      fr: 'Tous les logements du canton ont été réévalués au 1er janvier 2025. La décision reçue alors donne les deux montants qu’il vous faut : la valeur locative (Eigenmietwert) et la valeur pour l’impôt sur la fortune (Steuerwert). Ils valent jusqu’à une nouvelle estimation, par exemple après une rénovation.'
+      de: 'Alle Liegenschaften im Kanton wurden auf den 1. Januar 2025 neu bewertet. Die Verfügung von damals zeigt beide Zahlen, die du brauchst: den Eigenmietwert und den Steuerwert für die Vermögenssteuer. Sie gelten, bis dein Zuhause neu geschätzt wird, zum Beispiel nach einer Renovation.'
+      it: 'Tutte le abitazioni del Cantone sono state rivalutate al 1° gennaio 2025. La decisione ricevuta allora dà i due importi che ti servono: il valore locativo (Eigenmietwert) e il valore per l’imposta sulla sostanza (Steuerwert). Valgono fino a una nuova stima, per esempio dopo una ristrutturazione.'
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=20'
+      label:
+        en: 'Aargau tax guide 2025, p. 20: the rental value'
+        fr: 'Guide fiscal argovien 2025, p. 20 : Valeur locative'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 20: Eigenmietwert Eigenheim'
+        it: 'Guida fiscale di Argovia 2025, p. 20: valore locativo'
+    reason:
+      en: 'From the canton’s property valuation (Grundstückschätzung).'
+      fr: 'De l’estimation cantonale des immeubles (Grundstückschätzung).'
+      de: 'Von der kantonalen Grundstückschätzung.'
+      it: 'Dalla stima cantonale degli immobili (Grundstückschätzung).'
+    source: 'ag-2025-guide-wegleitung p. 20, p. 40'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=21'
+      label:
+        en: 'Aargau tax guide 2025, p. 21: the flat deduction'
+        fr: 'Guide fiscal argovien 2025, p. 21 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Argovia 2025, p. 21: deduzione forfettaria'
+    source: 'ag-2025-guide-wegleitung p. 21'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=21'
+      label:
+        en: 'Aargau tax guide 2025, p. 21: the flat deduction'
+        fr: 'Guide fiscal argovien 2025, p. 21 : Le forfait'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 21: Liegenschaftsunterhalt'
+        it: 'Guida fiscale di Argovia 2025, p. 21: deduzione forfettaria'
+    source: 'ag-2025-guide-wegleitung p. 21'
+
+  - use: property_mortgage
     learnMore:
       url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=25'
       label:

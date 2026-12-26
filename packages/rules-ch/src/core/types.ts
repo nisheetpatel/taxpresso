@@ -5,6 +5,7 @@
 // The household input (HouseholdInput) is the union of the facts the cantons' engines read: a field
 // that only one canton reads says so, and an adapter refuses a fact its canton does not read
 // (packages/rules-<c>/src/canton.ts), so nothing given is silently left out.
+import type { FactValue } from '@taxpresso/ledger';
 
 /**
  * Plain words for the user, in English and French; official terms appear in parentheses. German
@@ -278,6 +279,77 @@ export interface PeriodInput {
 }
 
 /**
+ * The home its owners live in, the simple case (../property/home.ts): one house or flat in the
+ * household's commune, lived in all year, owned by one spouse or by both. The values are the ones
+ * its papers give; what isn't known is left out.
+ */
+export interface OwnHomeInput {
+  kind: 'house' | 'flat';
+  /** p1, p2 or both spouses ('household'). */
+  owner: EnginePerson | 'household';
+  /** The calendar year the building was finished: it sets the flat upkeep rate. */
+  built?: number;
+  /** Its value for the wealth tax, as the canton or the commune sets it. */
+  taxValue?: Amount;
+  /** The land's value, where the canton gives it apart from the building's (Basel-Landschaft). */
+  landValue?: Amount;
+  /** Its rental value for the canton's tax (and the federal tax, where the canton sets one value). */
+  rentalValue?: Amount;
+  /** Its rental value for the federal tax, where the canton gives another one. */
+  rentalValueFederal?: Amount;
+  /** The actual upkeep costs of the year. */
+  upkeep?: Amount;
+  /**
+   * Flat or actual, for both taxes, where the canton's form takes one choice (OwnHomeLaw.oneChoice):
+   * set by homeReturn, which computes both and keeps the lower tax. Never an answer of the user.
+   */
+  upkeepChoice?: 'flat' | 'actual';
+  /**
+   * The mortgage's part of the household's debts and their interest, already in both, for the forms
+   * with a line of its own (Basel-Landschaft).
+   */
+  mortgage?: { debts?: Amount; debtInterest?: Amount };
+  /** A mortgage whose balance and interest aren't known yet: the taxes are a ceiling. */
+  mortgageUnknown?: boolean;
+  /**
+   * What the canton's own way of working out the rental value needs besides (Vaud: the surface, the
+   * year it dates from), keyed by the canton's law (OwnHomeLaw.answers).
+   */
+  facts?: Readonly<Record<string, FactValue>>;
+  /** Why the answers put it outside the simple case (../property/home-ledger.ts): no tax then. */
+  refused?: readonly Text[];
+}
+
+/** One tax on the home its owners live in. */
+export interface HomeTax {
+  /** The rental value taxed (gross, before the upkeep). */
+  rental?: Line;
+  /** What the letter says, in centimes, where only a share of it is taxed (St. Gallen, Lucerne). */
+  letter?: number;
+  /** The upkeep deduction, negative as deductions are: the higher of the flat rate and the costs. */
+  upkeep?: Line;
+  /** The yearly property tax counted in `upkeep`, in centimes, where it is deducted. */
+  propertyTax?: number;
+  used: 'flat' | 'actual' | 'none';
+}
+
+/** The home its owners live in, as the taxes were computed. */
+export interface HomeResult {
+  kind: OwnHomeInput['kind'];
+  owner: OwnHomeInput['owner'];
+  /** Its value for the wealth tax. */
+  value?: Line;
+  /** The letter's full value, where the wealth tax takes a share of it (Lucerne). */
+  valueLetter?: number;
+  /** The land's part of `value`, where the canton gives it apart (Basel-Landschaft). */
+  landValue?: number;
+  icc: HomeTax;
+  ifd: HomeTax;
+  /** A yearly tax on the property itself, billed apart: not in the total. */
+  propertyTax?: Line;
+}
+
+/**
  * The household for one tax year, as every canton's engine reads it (CantonRules.computeReturn).
  * What only one canton asks for (Geneva: splitting, the état des titres; Zurich: the commune's
  * part, the church tax) is under `cantonal`, typed by that canton.
@@ -309,6 +381,11 @@ export interface HouseholdInput<Cantonal = unknown> {
   cantonal?: Cantonal;
   /** Part of the year only: arrived from abroad or left. Absent: here the whole year. */
   period?: PeriodInput;
+  /**
+   * The home its owners live in, in a canton other than Geneva whose rules read one
+   * (CantonRules.home). Geneva's engine reads its own (rules-ge, SwissPropertyInput).
+   */
+  home?: OwnHomeInput;
 }
 
 /** A computed figure with its explanation. */
@@ -527,4 +604,8 @@ export interface TaxResult<Icc extends CantonalResult = CantonalResult> {
   limits?: LimitApplied[];
   /** Part of the year only: the period and the income for the rate. Absent for a whole year. */
   partYear?: PartYearRates;
+  /** The home its owners live in, where the canton's rules compute one. */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
 }

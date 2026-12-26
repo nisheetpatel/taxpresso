@@ -11,7 +11,10 @@ export const ABROAD_KINDS: ReadonlySet<DocumentKind> = new Set<DocumentKind>([
   'foreign_property_rent_statement',
 ]);
 
-/** The documents of a property in Geneva: offered only to a household that has one. */
+/**
+ * The documents of a property in the household's canton (Geneva; the home its owners live in
+ * elsewhere): offered only to a household that has one.
+ */
 export const PROPERTY_KINDS: ReadonlySet<DocumentKind> = new Set<DocumentKind>([
   'property_values',
   'property_rent_statement',
@@ -200,10 +203,10 @@ export const KIND_LABELS: Record<DocumentKind, { en: string; fr: string; de: str
     // rental value, or the avis de taxation immobilier; the management account of a property let;
     // the upkeep invoices; the PPE charges statement; the mortgage statement.
     property_values: {
-      en: 'Property in Geneva: the AFC’s letter with its tax value and rental value (or avis de taxation immobilier)',
-      fr: 'Immeuble à Genève : courrier de l’AFC (valeur fiscale, valeur locative) ou avis de taxation immobilier',
-      de: 'Liegenschaft in Genf: Schreiben der AFC mit Steuerwert und Eigenmietwert (oder avis de taxation immobilier)',
-      it: 'Immobile a Ginevra: lettera dell’AFC con valore fiscale e valore locativo (o avis de taxation immobilier)',
+      en: 'Property: the letter with its tax value and rental value (Geneva: from the AFC, or the avis de taxation immobilier)',
+      fr: 'Immeuble : courrier avec sa valeur fiscale et sa valeur locative (Genève : de l’AFC, ou avis de taxation immobilier)',
+      de: 'Liegenschaft: Schreiben mit Steuerwert und Eigenmietwert (Genf: von der AFC, oder avis de taxation immobilier)',
+      it: 'Immobile: lettera con valore fiscale e valore locativo (Ginevra: dell’AFC, o avis de taxation immobilier)',
     },
     property_rent_statement: {
       en: 'Property let in Geneva: management account (compte de gestion)',

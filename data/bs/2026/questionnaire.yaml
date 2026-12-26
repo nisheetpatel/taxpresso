@@ -1010,10 +1010,10 @@ questions:
       de: 'In CHF, für deinen Haushalt zusammen, 0, wenn nichts. Auf dem Formular Z: Beiträge an politische Parteien.'
       it: 'In CHF, per tutta la tua economia domestica, 0 se niente. Sul modulo Z: Beiträge an politische Parteien.'
 
-  # What Taxpresso can't prepare for Basel-Stadt yet: property (form L, Liegenschaftenverzeichnis;
-  # line 479), inheritances and gifts (form W, page 1; form E), income from abroad, capital
-  # payments (Kapitalleistungen aus Vorsorge, page 1, section 4). BalTax Online is the canton's
-  # official software (bs-2025-efiling-baltax-tipps p. 1).
+  # What Taxpresso can't prepare for Basel-Stadt yet: property but the home below (form L,
+  # Liegenschaftenverzeichnis; line 479), inheritances and gifts (form W, page 1; form E), income
+  # from abroad, capital payments (Kapitalleistungen aus Vorsorge, page 1, section 4). BalTax Online
+  # is the canton's official software (bs-2025-efiling-baltax-tipps p. 1).
   - use: special
     learnMore:
       url: 'https://media.bs.ch/original_file/909f72222b7511334f4dc4d1b9aeb74a9f5cc54c/15500-fw-np-ste-25-05-wegleitung-bf-1.pdf#page=28'
@@ -1030,13 +1030,6 @@ questions:
             fr: 'Je possède un bien immobilier, en Suisse ou à l’étranger',
             de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
             it: 'Possiedo un immobile, in Svizzera o all’estero',
-          }
-        notSupported:
-          {
-            en: 'Real estate (Formular L, Liegenschaftenverzeichnis)',
-            fr: 'Les immeubles (Formular L, Liegenschaftenverzeichnis)',
-            de: 'Liegenschaften (Formular L, Liegenschaftenverzeichnis)',
-            it: 'Gli immobili (Formular L, Liegenschaftenverzeichnis)',
           }
       - value: inheritance_or_gift
         label:
@@ -1100,6 +1093,53 @@ questions:
             de: 'Eine Kapitalleistung aus Vorsorge',
             it: 'Un prelievo di capitale di previdenza (Kapitalleistung aus Vorsorge)',
           }
+
+  # The home they own and live in (Formular L; bs-2026-guide-wegleitung-b p. 28 and 29): the Steuerwert
+  # is on the valuation notice, the rental value is worked out from it (packages/rules-bs, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: property, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Immeubles, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: immobili, in tedesco'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: property, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Immeubles, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: immobili, in tedesco'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: the flat deduction, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Le forfait, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Pauschalabzug'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: deduzione forfettaria, in tedesco'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: property, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Immeubles, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Einkünfte aus Liegenschaften'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: immobili, in tedesco'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=32'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 32: debt interest, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 32 : Intérêts passifs, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 32: Schuldzinsen'
+        it: 'Guida fiscale di Basilea Città 2026, p. 32: interessi passivi, in tedesco'
 
 # The documents, with the page of the Basel-Stadt guide (bs-2025-guide-wegleitung).
 requirements:
@@ -1238,6 +1278,61 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 32: Schuldzinsen'
         it: 'Guida fiscale di Basilea Città 2025, p. 32: interessi passivi, in tedesco'
     source: 'bs-2025-guide-wegleitung p. 32; bs-2025-form-s-schuldenverzeichnis p. 1'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: the tax office’s valuation notice (Bewertungsverfügung)'
+      fr: 'Votre logement : l’avis d’estimation de l’administration fiscale (Bewertungsverfügung)'
+      de: 'Dein Zuhause: die Bewertungsverfügung der Steuerverwaltung'
+      it: 'La tua abitazione: la decisione di stima dell’amministrazione fiscale (Bewertungsverfügung)'
+    explain:
+      en: 'It gives the value of your home for the wealth tax (Steuerwert). It holds until the tax office sends a new one. Taxpresso works the rental value (Eigenmietwert) out from it: 3 % for the canton’s tax and 4 % for the federal tax in 2026.'
+      fr: 'Il donne la valeur de votre logement pour l’impôt sur la fortune (Steuerwert). Il vaut jusqu’à ce que l’administration fiscale en envoie un nouveau. Taxpresso en tire la valeur locative (Eigenmietwert) : 3 % pour l’impôt cantonal et 4 % pour l’impôt fédéral en 2026.'
+      de: 'Sie zeigt den Vermögenssteuerwert deines Zuhauses (Steuerwert). Sie gilt, bis die Steuerverwaltung eine neue schickt. Taxpresso rechnet daraus den Eigenmietwert: 2026 sind es 3 % beim Kanton und 4 % beim Bund.'
+      it: 'Dà il valore della tua abitazione per l’imposta sulla sostanza (Steuerwert). Vale finché l’amministrazione fiscale non ne invia una nuova. Taxpresso ne ricava il valore locativo (Eigenmietwert): nel 2026 il 3 % per l’imposta cantonale e il 4 % per l’imposta federale.'
+    learnMore:
+      url: 'https://media.bs.ch/original_file/80feb9c4a93dbb36305bda4336c069b815bc2065/15010-fw-np-ste-26-01-liegenschaftenverzeichnis-ansichtsexem.pdf#page=1'
+      label:
+        en: 'Basel-Stadt form L 2026, p. 1: the value of your home, in German'
+        fr: 'Formulaire L de Bâle-Ville 2026, p. 1 : la valeur de votre logement, en allemand'
+        de: 'Formular L 2026, S. 1: Steuerwert der Liegenschaften'
+        it: 'Modulo L di Basilea Città 2026, p. 1: il valore della tua abitazione, in tedesco'
+    reason:
+      en: 'From the tax administration of Basel-Stadt (Steuerverwaltung).'
+      fr: 'De l’administration fiscale de Bâle-Ville (Steuerverwaltung).'
+      de: 'Von der Steuerverwaltung Basel-Stadt.'
+      it: 'Dall’amministrazione fiscale di Basilea Città (Steuerverwaltung).'
+    source: 'bs-2026-form-l-liegenschaftenverzeichnis p. 1'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: the flat deduction, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Le forfait, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Pauschalabzug'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: deduzione forfettaria, in tedesco'
+    source: 'bs-2026-guide-wegleitung-b p. 28, p. 29'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=28'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 28: the flat deduction, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 28 : Le forfait, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 28: Pauschalabzug'
+        it: 'Guida fiscale di Basilea Città 2026, p. 28: deduzione forfettaria, in tedesco'
+    source: 'bs-2026-guide-wegleitung-b p. 28, p. 29'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=32'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 32: debt interest, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 32 : Intérêts passifs, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 32: Schuldzinsen'
+        it: 'Guida fiscale di Basilea Città 2026, p. 32: interessi passivi, in tedesco'
+    source: 'bs-2026-guide-wegleitung-b p. 32'
 
   - use: alimony
     learnMore:

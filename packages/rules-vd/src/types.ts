@@ -12,7 +12,10 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
+import type { Annex07 } from './home.js';
 import type { VdTaxYear } from './params.js';
 
 export type {
@@ -131,7 +134,7 @@ export interface VdEngineInput {
   mainUpkeep?: boolean;
   /**
    * 660: the yearly net rent of your main home, without charges (loyer annuel net). Zero when you
-   * pay none. Owners: not supported (the rental value comes from annex 07).
+   * pay none. For a home of their own, its rental value is taken instead (annex 07, figure 10).
    */
   rent?: Amount;
   /** 440: the fire insurance value of your household contents (valeur d'assurance incendie). */
@@ -197,6 +200,8 @@ export interface VdEngineInput {
    * child's are declared by the parent (vd-2025-guide p. 37).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts, annex 07): 500 its rental value and value, 540 its upkeep. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -267,6 +272,8 @@ export interface VdIccResult {
     premiums?: Line;
     subsidy?: Line;
   };
+  /** The home its owners live in: annex 07's own figures for its rental value (./home.ts). */
+  annex07?: Annex07;
   wealth: {
     items: Item[];
     /** The assets added up. */
@@ -308,6 +315,10 @@ export interface VdTaxResult {
   incomplete: Text[];
   /** What lowers the tax and isn't in it yet (an unpublished 2026 amount): the tax is a ceiling. */
   ceiling?: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

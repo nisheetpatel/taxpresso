@@ -22,6 +22,7 @@ export const VD_TERMS: CantonTerms = {
     pillar3a: 'Prévoyance individuelle liée (3e pilier A)',
     training: 'Frais de perfectionnement et de formation',
     debt_interest: 'Intérêts des dettes privées',
+    home_upkeep: 'Frais d’entretien d’immeubles privés',
     insurance: 'Assurances maladie et accidents, assurances sur la vie',
     savings_interest: 'Intérêts de capitaux d’épargne',
     party: 'Versements à des partis politiques',

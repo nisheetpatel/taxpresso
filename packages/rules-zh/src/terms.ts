@@ -26,6 +26,7 @@ export const ZH_TERMS: CantonTerms = {
     childcare: 'fremdbetreute Kinder',
     medical: 'Krankheits- und Unfallkosten',
     donations: 'Gemeinnützige Zuwendungen',
+    home_upkeep: 'Unterhalts- und Verwaltungskosten',
   },
   taxes: { icc: 'Staatssteuer', ifd: 'Bundessteuer', both: 'Staats- und Bundessteuer' },
   salaryCertificate: 'Lohnausweis',

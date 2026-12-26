@@ -1,6 +1,7 @@
 // The Lucerne return (Steuererklärung Natürliche Personen, Kantons-, Gemeinde-, direkte
 // Bundessteuer) as printed, in the order the guide advises to fill it in: the helper forms first
-// (form B, Berufsauslagen; the securities list, Wertschriften- und Guthabenverzeichnis), then the
+// (form B, Berufsauslagen; the securities list, Wertschriften- und Guthabenverzeichnis; form L,
+// Liegenschaftenverzeichnis, for the home its owners live in), then the
 // return's page 2 (Einkünfte), page 3 (Abzüge, Einkommensberechnung) and page 4 (Vermögen), each in
 // its one column, "CHF ohne Rappen" (lu-2025-guide-wegleitung p. 10, the same in 2026: "füllen Sie mit Vorteil
 // zunächst die Hilfsformulare aus ... Erst jetzt beginnen Sie mit dem Ausfüllen der
@@ -38,7 +39,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import type { Text } from '@taxpresso/rules-ch';
 
-export const LU_PAGE_IDS = ['B', 'WV', 'S2', 'S3', 'S4', 'EB'] as const;
+export const LU_PAGE_IDS = ['B', 'WV', 'L', 'S2', 'S3', 'S4', 'EB'] as const;
 export type LuPageId = (typeof LU_PAGE_IDS)[number];
 
 type Options = Partial<
@@ -46,7 +47,7 @@ type Options = Partial<
     FormRubric<LuPageId>,
     'code' | 'person' | 'nature' | 'role' | 'format' | 'columns' | 'supported'
   >
-> & { guide?: string };
+> & { guide?: string; /** A line the form prints without a number. */ codeless?: boolean };
 
 /** French typography: a no-break space before a colon and a percent sign. */
 const frTypo = (s: string) => s.replace(/ ?: /g, ' : ').replace(/ %/g, ' %');
@@ -76,6 +77,7 @@ const COMPUTED = { role: 'computed' as const };
 const printed = (y: number): Record<LuPageId, string> => ({
   B: `${guide(y)} p. 16 (Beispiel, Formular B Berufsauslagen)`,
   WV: `${guide(y)} p. 14 (Beispiel, Wertschriften- und Guthabenverzeichnis)`,
+  L: `${guide(y)} p. 18 (Beispiel, Formular L Liegenschaftenverzeichnis)`,
   S2: `${guide(y)} p. 15 (Beispiel, Steuererklärung Seite 2)`,
   S3: `${guide(y)} p. 17 (Beispiel, Steuererklärung Seite 3)`,
   S4: `${guide(y)} p. 19 (Beispiel, Steuererklärung Seite 4)`,
@@ -88,7 +90,7 @@ function on(y: number, page: LuPageId, section: string, defaults: Options) {
     const o = { ...defaults, ...options };
     const rubric: FormRubric<LuPageId> = {
       key,
-      code: o.code ?? key,
+      ...(o.codeless ? {} : { code: o.code ?? key }),
       page,
       section,
       person: o.person ?? 'household',
@@ -223,6 +225,84 @@ function formB(y: number): FormRubric<LuPageId>[] {
 
 // ---- Wertschriften- und Guthabenverzeichnis: its summary -----------------------------------------
 
+// ---- Formular L: Liegenschaftenverzeichnis, the home its owners live in -----------------------------
+
+function formL(y: number): FormRubric<LuPageId>[] {
+  const about = on(y, 'L', 'angaben', { nature: 'info', format: 'text', guide: '56' });
+  const income = on(y, 'L', 'ertraege', { nature: 'income', guide: '24' });
+  const upkeep = on(y, 'L', 'unterhalt', { guide: '26' });
+  const value = on(y, 'L', 'steuerwert', { nature: 'wealth', columns: WEALTH, guide: '36' });
+  return [
+    about(
+      'L-schatzungsjahr',
+      'Schatzungsjahr',
+      'The year of the last full valuation, Wertbasis (letzte NS) on your notice',
+      'L’année de la dernière estimation complète, Wertbasis (letzte NS) sur votre avis',
+      { codeless: true },
+    ),
+    income(
+      'L-schatzung',
+      'Mietwert gem. Schatzung',
+      'The Mietwert of your valuation notice',
+      'Le Mietwert de votre avis d’estimation',
+      { code: 'A1' },
+    ),
+    income(
+      'L-ansatz',
+      'Mietwertansatz',
+      'The year’s share of it, from the guide’s table',
+      'La part de l’année, selon le tableau du guide',
+      { code: 'A1', format: 'text', guide: '56 and 57' },
+    ),
+    income(
+      'L-A1',
+      'Aktueller Mietwert der selbstgenutzten Wohnung oder Liegenschaft am Wohnort',
+      'The rental value of the year',
+      'La valeur locative de l’année',
+      { code: 'A1' },
+    ),
+    income(
+      'L-A10',
+      'Reduktion Mietwert (30% von A1, A2 und A4)',
+      'The 30 % off for the home you live in',
+      'Les 30 % de moins pour le logement que vous habitez',
+      { code: 'A10', nature: 'deduction' },
+    ),
+    income('L-A', 'Total Erträge', 'The rental value taxed', 'La valeur locative imposée', {
+      code: 'A',
+      ...TOTAL,
+    }),
+    upkeep(
+      'L-B1',
+      'Pauschalabzug',
+      'The flat deduction (tick 10 % or 20 %), when it is the better choice',
+      'Le forfait (cochez 10 % ou 20 %), quand c’est le meilleur choix',
+      { code: 'B1' },
+    ),
+    upkeep(
+      'L-B2',
+      'Tatsächliche Unterhalts- und Verwaltungskosten',
+      'The upkeep you were billed in the year, with a list of the invoices',
+      'L’entretien facturé dans l’année, avec une liste des factures',
+      { code: 'B2' },
+    ),
+    value(
+      'L-kataster',
+      'Katasterwert ganze Liegenschaft',
+      'The Katasterwert of your valuation notice',
+      'Le Katasterwert de votre avis d’estimation',
+      { code: 'C' },
+    ),
+    value(
+      'L-C',
+      'Total Steuerwert (Anteil eigene Wohnung x 75%)',
+      '75 % of it, as you live there',
+      '75 % de ce montant, car vous y habitez',
+      { code: 'C', ...TOTAL },
+    ),
+  ];
+}
+
 function securities(y: number): FormRubric<LuPageId>[] {
   const wv = on(y, 'WV', 'zusammenfassung', { guide: '38 to 41' });
   return [
@@ -251,7 +331,7 @@ function page2(y: number): FormRubric<LuPageId>[] {
   const social = on(y, 'S2', 'versicherungen', { nature: 'income', guide: '22' });
   const wv = on(y, 'S2', 'wertschriften', { nature: 'income', guide: '23' });
   const other = on(y, 'S2', 'uebrige', { nature: 'income', guide: '23' });
-  const property = on(y, 'S2', 'liegenschaften', { nature: 'income', ...OUT, guide: '24' });
+  const property = on(y, 'S2', 'liegenschaften', { nature: 'income', ...REPORT, guide: '24' });
   const total = on(y, 'S2', 'total', { nature: 'income', ...TOTAL, guide: '21' });
   const pair = (
     make: ReturnType<typeof on>,
@@ -373,8 +453,8 @@ function page2(y: number): FormRubric<LuPageId>[] {
     property(
       '190',
       'Nettoeinkünfte aus Liegenschaften',
-      'Net income from property',
-      'Revenu net des immeubles',
+      'Your home: its rental value less its upkeep, carried from form L',
+      'Votre logement : sa valeur locative moins son entretien, reportée du formulaire L',
     ),
     total(
       '199',
@@ -633,7 +713,7 @@ function page3(y: number): FormRubric<LuPageId>[] {
 function page4(y: number): FormRubric<LuPageId>[] {
   const w = { nature: 'wealth' as const, columns: WEALTH };
   const movable = on(y, 'S4', 'beweglich', { ...w, guide: '35' });
-  const property = on(y, 'S4', 'liegenschaften', { ...w, ...OUT, guide: '36' });
+  const property = on(y, 'S4', 'liegenschaften', { ...w, ...REPORT, guide: '36' });
   const business = on(y, 'S4', 'geschaeft', { ...w, ...OUT, guide: '36' });
   const total = on(y, 'S4', 'total', { ...w, ...TOTAL, guide: '36' });
   const debts = on(y, 'S4', 'schulden', { ...w, ...REPORT, guide: '36' });
@@ -669,7 +749,12 @@ function page4(y: number): FormRubric<LuPageId>[] {
       OUT,
     ),
     movable('416', 'Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune'),
-    property('420', 'Liegenschaften', 'Property', 'Immeubles'),
+    property(
+      '420',
+      'Liegenschaften',
+      'The value of your home, carried from form L',
+      'La valeur de votre logement, reportée du formulaire L',
+    ),
     business(
       '430',
       'Bewegliches Betriebsvermögen, Person 1',
@@ -963,6 +1048,23 @@ function pages(y: number): FormPage<LuPageId>[] {
       source: printed(y).WV,
     },
     {
+      id: 'L',
+      title: `Liegenschaftenverzeichnis, Formular L ${y}`,
+      gloss: g(
+        'The home you own and live in (form L, one page per property): its totals go to 190 and 420',
+        'Le logement dont vous êtes propriétaire et où vous habitez (formulaire L, une page par immeuble) : ses totaux vont en 190 et 420',
+      ),
+      pdfPage: 18,
+      supported: true,
+      sections: [
+        section('angaben', 'Angaben zur Liegenschaft', 'The property', 'L’immeuble'),
+        section('ertraege', 'A. Erträge', 'Its rental value', 'Sa valeur locative'),
+        section('unterhalt', 'B. Unterhalts- und Verwaltungskosten', 'Its upkeep', 'Son entretien'),
+        section('steuerwert', 'C. Steuerwert', 'Its value', 'Sa valeur'),
+      ],
+      source: printed(y).L,
+    },
+    {
       id: 'S2',
       title: `Einkünfte im In- und Ausland ${y}`,
       gloss: g(
@@ -1116,6 +1218,7 @@ function pages(y: number): FormPage<LuPageId>[] {
 const rubrics = (y: number): FormRubric<LuPageId>[] => [
   ...formB(y),
   ...securities(y),
+  ...formL(y),
   ...page2(y),
   ...page3(y),
   ...page4(y),

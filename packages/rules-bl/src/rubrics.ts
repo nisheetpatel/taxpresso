@@ -113,6 +113,14 @@ export const RUBRICS = {
     '17',
   ),
   '380': income('Übrige Einkünfte', 'Other income', 'Autres revenus', '18'),
+  // The home its owners live in (./home.ts): its rental value, less its upkeep.
+  '400': income('Eigenmietwert', 'Your home', 'Votre logement', '20'),
+  '415': income(
+    'Liegenschaftsunterhalt',
+    'Upkeep of your home',
+    'Entretien de votre logement',
+    '22',
+  ),
   // Deductions (Abzüge), form page 3.
   '500': deduction(
     'Fahrtkosten, Person 1',
@@ -162,6 +170,7 @@ export const RUBRICS = {
     'Frais de l’activité accessoire, personne 2',
     '28',
   ),
+  '550': deduction('Private Hypothekarzinsen', 'Mortgage interest', 'Intérêts hypothécaires', '29'),
   '555': deduction(
     'Private übrige Schuldzinsen',
     'Private debt interest',
@@ -299,6 +308,9 @@ export const WEALTH_RUBRICS = {
   ),
   '815': r('Motorfahrzeuge', 'Vehicles', 'Véhicules', 4, '40'),
   '825': r('Übrige Vermögenswerte', 'Other assets', 'Autres éléments de fortune', 4, '40'),
+  '831': r('Bodenwert', 'Your home, the land', 'Votre logement, le terrain', 4, '41'),
+  '841': r('Gebäudewert', 'Your home, the building', 'Votre logement, le bâtiment', 4, '41'),
+  '890': r('Private Hypotheken', 'Mortgages', 'Hypothèques', 4, '42'),
   '891': r('Private übrige Schulden', 'Private debts', 'Dettes privées', 4, '42'),
   '900': r(
     'Steuerfreier Betrag, Ehepaare und Einelternfamilien',
@@ -361,6 +373,8 @@ export const INCOME = new Set<string>([
   '310',
   '320',
   '380',
+  '400',
+  '415',
 ]);
 /** Deductions 500 to 738: 499 less them is the net income before the social deductions. */
 export const DEDUCTIONS = new Set<string>([
@@ -372,6 +386,7 @@ export const DEDUCTIONS = new Set<string>([
   '525',
   '530',
   '535',
+  '550',
   '555',
   '570',
   '575',
@@ -395,6 +410,6 @@ export const SOCIAL = new Set<string>(['770', '771']);
 /** Social deductions of the federal column (./ifd.ts): the children and married couples. */
 export const FEDERAL_SOCIAL = new Set<string>(['750', '775']);
 /** Wealth: assets, debts, then the allowance. */
-export const ASSETS = new Set<string>(['800', '805', '810', '815', '825']);
-export const DEBTS = new Set<string>(['891']);
+export const ASSETS = new Set<string>(['800', '805', '810', '815', '825', '831', '841']);
+export const DEBTS = new Set<string>(['890', '891']);
 export const ALLOWANCES = new Set<string>(['900', '905']);

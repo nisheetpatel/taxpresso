@@ -3,12 +3,14 @@
 // packages/rules-be/src/<year>/communes.ts: for each commune its BFS number, its name, its
 // Steueranlage for natural persons and the church tax rates (Kirchensteuersätze) of each part of the
 // commune, all as fractions of the einfache Steuer, stored in ten-thousandths (1.54 -> 15400).
+// Also src/<year>/property-tax.ts, for PROPERTY_YEARS: each commune's yearly property tax
+// (Liegenschaftssteuersatz), in hundredths of a per mille of the amtlicher Wert (1.2 -> 120).
 //
 // Input: docs/sources/be/files/be-na-communal-steueranlagen-1983-2026.xlsx (sheet "Daten Gde",
 // one row per commune and year, or per part of a commune where the church parishes differ),
 // downloaded by scripts/fetch-sources.mjs. Its sha256 must match docs/sources/lock.json. Columns,
 // read from the sheet's own header (row 8): A STJ, B BFS-Nr., C Gde Name, D Anlage Gde NP,
-// H reformiert, I römisch-katholisch, J christ-katholisch, M provisorisch/definitiv.
+// F LSt (Liegenschaftssteuer), H reformiert, I römisch-katholisch, J christ-katholisch, M provisorisch/definitiv.
 // Cross-check: the finance administration's printed table of the same year (document 556.6,
 // be-<year>-steueranlagen-gemeinden-de, table 2.1) must give, for every commune, the same
 // Steueranlage for natural persons and the same church tax rates, part for part. Its text is read
@@ -29,6 +31,8 @@ import { inflateRawSync } from 'node:zlib';
 import * as prettier from 'prettier';
 
 const YEARS = [2025, 2026];
+/** The years whose property tax the engine reads (packages/rules-be, home.ts). */
+const PROPERTY_YEARS = [2026];
 const XLSX = 'be-na-communal-steueranlagen-1983-2026';
 const SHEET = 'Daten Gde';
 const PDF = (year) => `be-${year}-steueranlagen-gemeinden-de`;
@@ -133,6 +137,15 @@ function tenThousandths(value, where) {
   return scaled;
 }
 
+/** A property tax rate in per mille, at most the law's 1.5 (be-2026-stg-de Art. 261 Abs. 2, p. 130). */
+function hundredths(value, where) {
+  const scaled = tenThousandths(value, where) / 100;
+  if (!Number.isInteger(scaled) || scaled > 150) {
+    throw new Error(`${where}: not a property tax rate: ${value}`);
+  }
+  return scaled;
+}
+
 /** Lower case, letters and digits only, accents folded: "Horrenbach­Buchen" = "Horrenbach-Buchen". */
 const fold = (s) =>
   s
@@ -157,6 +170,7 @@ function communesFor(rows, year) {
     const part = {
       label: cells.C.trim(),
       rate: tenThousandths(cells.D, `${where} D`),
+      property: hundredths(cells.F, `${where} F`),
       reformed: tenThousandths(cells.H, `${where} H`),
       catholic: tenThousandths(cells.I, `${where} I`),
       christCatholic: tenThousandths(cells.J, `${where} J`),
@@ -172,6 +186,8 @@ function communesFor(rows, year) {
     const rates = new Set(parts.map((p) => p.rate));
     if (rates.size !== 1)
       throw new Error(`${year} BFS ${bfs}: parts with different Steueranlagen.`);
+    if (new Set(parts.map((p) => p.property)).size !== 1)
+      throw new Error(`${year} BFS ${bfs}: parts with different property taxes.`);
     // One row: its label is the commune's name, as printed ("Evilard (Leubringen)"). Several rows:
     // "Lyss (Busswil BE)" and "Lyss (Lyss)", "Fraubrunnen" and "Fraubrunnen (Etzelkof/Mülchi)",
     // "Reichenbach-1" and "Reichenbach-9": the commune's name, then the part's.
@@ -187,6 +203,7 @@ function communesFor(rows, year) {
       bfs,
       name,
       rate: parts[0].rate,
+      property: parts[0].property,
       parts: parts.map((p) => ({
         name: parts.length === 1 ? name : partName(p.label),
         reformed: p.reformed,
@@ -268,6 +285,7 @@ function printedTable(pages, year) {
         current = {
           name: name.replace(/\*+$/, ''),
           rate: tenThousandths(rates[0].text, `${PDF(year)} ${name}`),
+          property: hundredths(rates[2].text, `${PDF(year)} ${name}`),
           parts: [{ name: name.replace(/\*+$/, ''), triple }],
         };
         table.set(fold(current.name), current);
@@ -325,6 +343,15 @@ const CONFLICTS = [
   { year: 2026, bfs: 540, part: 'Scheunen', church: 'reformed', xlsx: 2180, printed: 1850 },
 ];
 
+/** The same for the property tax, in hundredths of a per mille: 2026, read on 2026-12-26. */
+const PROPERTY_CONFLICTS = [
+  { year: 2026, bfs: 362, xlsx: 120, printed: 110 }, // Ittigen
+  { year: 2026, bfs: 541, xlsx: 50, printed: 100 }, // Iffwil
+  { year: 2026, bfs: 603, xlsx: 130, printed: 120 }, // Biglen
+  { year: 2026, bfs: 696, xlsx: 140, printed: 110 }, // Loveresse
+  { year: 2026, bfs: 841, xlsx: 100, printed: 80 }, // Gsteig
+];
+
 /**
  * The xlsx and the printed table must agree, commune by commune and part by part (sets of church
  * rates: the two documents name the parts differently). A known conflict must still be exactly as
@@ -350,6 +377,14 @@ function crossCheck(communes, table, year) {
     }
     if (printed.rate !== c.rate) {
       problems.push(`${c.name}: Steueranlage ${c.rate} in the xlsx, ${printed.rate} printed.`);
+    }
+    const known = PROPERTY_CONFLICTS.find((x) => x.year === year && x.bfs === c.bfs);
+    if (known && known.xlsx === c.property && known.printed === printed.property) {
+      c.property = null;
+    } else if (PROPERTY_YEARS.includes(year) && (known || printed.property !== c.property)) {
+      problems.push(
+        `${c.name}: property tax ${c.property} in the xlsx, ${printed.property} printed.`,
+      );
     }
     for (const conflict of CONFLICTS.filter((x) => x.year === year && x.bfs === c.bfs)) {
       const i = CHURCHES.indexOf(conflict.church);
@@ -401,6 +436,22 @@ function source(year, communes, pages) {
   );
 }
 
+function propertySource(year, communes, pages) {
+  const table = Object.fromEntries(communes.map((c) => [c.bfs, c.property]));
+  return (
+    `// Bern's communes for tax year ${year}: the yearly property tax (Liegenschaftssteuer) by BFS number,\n` +
+    `// in hundredths of a per mille of the amtlicher Wert (1.2 -> 120); null where the two official\n` +
+    `// documents differ.\n` +
+    `// Generated by scripts/be-communes.mjs from ${XLSX}\n` +
+    `// (sheet ${SHEET}), checked against ${PDF(year)} (table 2.1);\n` +
+    `// do not edit, re-run the script.\n` +
+    `import type { Cited } from '@taxpresso/rules-ch';\n\n` +
+    `export const PROPERTY_TAX_${year}: Cited<Readonly<Record<string, number | null>>> = {\n` +
+    `  source: '${XLSX} sheet ${SHEET} (STJ ${year}: column F, LSt); ${PDF(year)} p. ${pages[0]} to ${pages.at(-1)} (table 2.1, Liegenschaftssteuersatz)',\n` +
+    `  value: ${JSON.stringify(table)},\n};\n`
+  );
+}
+
 const lock = JSON.parse(await readFile(path.join(root, 'docs', 'sources', 'lock.json'), 'utf8'));
 const rows = sheetRows(unzip(await verified(XLSX, 'xlsx', lock)), SHEET);
 const require = createRequire(path.join(root, 'packages', 'intake', 'package.json'));
@@ -414,23 +465,29 @@ for (const year of YEARS) {
   if (problems.length) {
     throw new Error(`${year}: ${XLSX} and ${PDF(year)} differ:\n  ${problems.join('\n  ')}`);
   }
-  const out = path.join(root, 'packages', 'rules-be', 'src', String(year), 'communes.ts');
-  const ts = await prettier.format(source(year, communes.map(parishesOf), table.pages), {
-    ...(await prettier.resolveConfig(out)),
-    parser: 'typescript',
-  });
-  if (check) {
-    const current = await readFile(out, 'utf8').catch(() => '');
-    if (current !== ts) {
-      differs = true;
-      console.error(`${path.relative(root, out)} differs from ${XLSX}.`);
-    } else
-      console.log(`${path.relative(root, out)}: same as ${XLSX} (${communes.length} communes).`);
-  } else {
-    await writeFile(out, ts);
-    console.log(
-      `${path.relative(root, out)}: ${communes.length} communes, checked against ${PDF(year)}.`,
-    );
+  const files = { 'communes.ts': source(year, communes.map(parishesOf), table.pages) };
+  if (PROPERTY_YEARS.includes(year)) {
+    files['property-tax.ts'] = propertySource(year, communes, table.pages);
+  }
+  for (const [name, text] of Object.entries(files)) {
+    const out = path.join(root, 'packages', 'rules-be', 'src', String(year), name);
+    const ts = await prettier.format(text, {
+      ...(await prettier.resolveConfig(out)),
+      parser: 'typescript',
+    });
+    if (check) {
+      const current = await readFile(out, 'utf8').catch(() => '');
+      if (current !== ts) {
+        differs = true;
+        console.error(`${path.relative(root, out)} differs from ${XLSX}.`);
+      } else
+        console.log(`${path.relative(root, out)}: same as ${XLSX} (${communes.length} communes).`);
+    } else {
+      await writeFile(out, ts);
+      console.log(
+        `${path.relative(root, out)}: ${communes.length} communes, checked against ${PDF(year)}.`,
+      );
+    }
   }
 }
 if (differs) process.exit(1);

@@ -14,9 +14,10 @@
 // Page 1 (the personal details, the children, the people you support) is not mapped: Taxpresso fills
 // none of its amounts. Not mapped either: the forms that feed lines (Berufsauslagen BA for 201/202,
 // Versicherungsprämien VZ for 230, KDBK for 253, Gemeinnützige Zuwendungen GZ for 296, the
-// securities list WV for 160 and 600): the line gets the amount they carry. What Taxpresso doesn't
-// prepare (self-employment, property, capital payments, the support deduction, several cantons) is
-// listed, marked unsupported.
+// securities list WV for 160 and 600): the line gets the amount they carry. The property form LV is
+// (zg-2025-form-liegenschaftenverzeichnis-lvz p. 2), for the home its owners live in: 181 and 610
+// carry its totals. What Taxpresso doesn't prepare (self-employment, other property, capital
+// payments, the support deduction, several cantons) is listed, marked unsupported.
 import type {
   FormColumn,
   FormMap,
@@ -27,7 +28,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import type { Text } from '@taxpresso/rules-ch';
 
-export const ZG_PAGE_IDS = ['K2', 'K3', 'K4'] as const;
+export const ZG_PAGE_IDS = ['LV', 'K2', 'K3', 'K4'] as const;
 export type ZgPageId = (typeof ZG_PAGE_IDS)[number];
 
 type Options = Partial<
@@ -47,6 +48,7 @@ const g = (en: string, fr: string, de?: string): Gloss => ({
 });
 
 const GUIDE = 'zg-2025-guide-wegleitung';
+const FORM_LV = 'zg-2025-form-liegenschaftenverzeichnis-lvz';
 
 const BOTH: readonly FormColumn[] = ['icc', 'ifd'];
 const CANTON: readonly FormColumn[] = ['icc'];
@@ -77,6 +79,49 @@ function on(page: ZgPageId, pdfPage: number, section: string, defaults: Options)
     };
     return rubric;
   };
+}
+
+// ---- Formular LV: the home its owners live in, one property -------------------------------------
+
+/** The property form's lines (it prints no codes), carried to 181 and 610 by its summary LVZ. */
+function homePage(): FormRubric<ZgPageId>[] {
+  const lv = (section: string, more: Options = {}) => {
+    const line = on('LV', 2, section, more);
+    return (...a: Parameters<typeof line>): FormRubric<ZgPageId> => ({
+      ...line(a[0], a[1], a[2], a[3], { code: '', ...a[4] }),
+      source: `${FORM_LV} p. 2`,
+    });
+  };
+  const value = lv('grundangaben', { nature: 'wealth', columns: WEALTH });
+  const income = lv('mietwerte');
+  return [
+    value(
+      'LV-610',
+      'Steuerwert 31.12.',
+      'The home’s value for the wealth tax, carried to 610',
+      'Valeur du logement pour l’impôt sur la fortune, reportée au 610',
+    ),
+    income(
+      'LV-mietwert',
+      'Von Eigentümer / Eigentümerin und den Angehörigen genutzte Räumlichkeiten: Mietwert',
+      'Rental value of the home you live in',
+      'Valeur locative du logement que vous habitez',
+    ),
+    income(
+      'LV-unterhalt',
+      'Abzug für den Unterhalt: pauschal oder effektiv',
+      'Upkeep, the flat rate (tick “pauschal”) or the actual costs (tick “effektiv”, with the list)',
+      'Entretien, au forfait (cocher « pauschal ») ou au coût réel (cocher « effektiv », avec la liste)',
+      { nature: 'deduction' },
+    ),
+    income(
+      'LV-181',
+      'Nettoertrag, auf Liegenschaftenverzeichnis (LVZ) übertragen',
+      'Net income of the home, carried to 181',
+      'Revenu net du logement, reporté au 181',
+      { role: 'total' },
+    ),
+  ];
 }
 
 // ---- Seite 2: Einkünfte im In- und Ausland -----------------------------------------------------
@@ -280,8 +325,9 @@ function page2(): FormRubric<ZgPageId>[] {
     property(
       '181',
       'Ertrag/Nutzniessung private Liegenschaften (LVZ)',
-      'Income from private property',
-      'Rendement des immeubles privés',
+      'Net income of your home, carried from form LV',
+      'Revenu net de votre logement, reporté du formulaire LV',
+      { supported: true, role: 'report' },
     ),
     property(
       '183',
@@ -612,8 +658,9 @@ function page4(): FormRubric<ZgPageId>[] {
     property(
       '610',
       'Steuerwert private Liegenschaften (LVZ)',
-      'Private property, tax value',
-      'Immeubles privés, valeur fiscale',
+      'Your home’s value for the wealth tax, carried from form LV',
+      'Valeur de votre logement pour l’impôt sur la fortune, reportée du formulaire LV',
+      { supported: true, role: 'report' },
     ),
     business(
       '620',
@@ -719,6 +766,26 @@ const section = (id: string, title: string, en: string, fr: string) => ({
 
 function pages(y: number): FormPage<ZgPageId>[] {
   return [
+    {
+      id: 'LV',
+      title: `Liegenschaftenverzeichnis ${y}`,
+      gloss: g(
+        'Property form (form LV): the home you own and live in',
+        'État des immeubles (formulaire LV) : le logement dont vous êtes propriétaire et que vous habitez',
+      ),
+      pdfPage: 2,
+      supported: true,
+      sections: [
+        section('grundangaben', 'Grundangaben zur Liegenschaft', 'The home', 'Le logement'),
+        section(
+          'mietwerte',
+          'Deklaration der Mietwerte, Mietzinserträge und Nutzniessung',
+          'Rental value and upkeep',
+          'Valeur locative et entretien',
+        ),
+      ],
+      source: `${FORM_LV} p. 2`,
+    },
     {
       id: 'K2',
       title: `Einkünfte im In- und Ausland ${y}`,
@@ -847,7 +914,7 @@ function pages(y: number): FormPage<ZgPageId>[] {
   ];
 }
 
-const rubrics = (): FormRubric<ZgPageId>[] => [...page2(), ...page3(), ...page4()];
+const rubrics = (): FormRubric<ZgPageId>[] => [...homePage(), ...page2(), ...page3(), ...page4()];
 
 /** Shown with tax year 2026: its codes come from the 2025 form K. */
 export const ZG_FORM_NOTE: Text = {

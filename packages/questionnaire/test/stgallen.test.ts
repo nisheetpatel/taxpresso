@@ -82,7 +82,8 @@ describe('St. Gallen questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = sgQuestionnaire2026();
-    const ids = file.questions.map((q) => q.id);
+    // The home its owners live in is ./home.test.ts's.
+    const ids = file.questions.map((q) => q.id).filter((id) => !id.startsWith('swiss_property'));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -135,7 +136,8 @@ describe('St. Gallen questionnaire 2026', () => {
     ]);
     // Every shared question and document is taken (in the return's order, not the shared file's).
     expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
-    expect(file.requirements.map((r) => r.id)).toEqual(
+    // The home its owners live in is ./home.test.ts's.
+    expect(file.requirements.map((r) => r.id).filter((id) => !/^property_/.test(id))).toEqual(
       sharedQuestionnaire2026().requirements.map((r) => r.id),
     );
     // No "over 2 hours" choice on the way to work: only Geneva's meal rule needs it.

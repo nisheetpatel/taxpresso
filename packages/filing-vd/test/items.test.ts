@@ -3,7 +3,7 @@
 // annexes' totals, and the federal worksheet to check. Synthetic households only: those of
 // packages/rules-vd/test/households.test.ts (H1 to H4), whose lines are derived by hand there.
 import { buildCopyPanel, type FormMap } from '@taxpresso/filing-ge';
-import { computeReturn, type VdEngineInput, type VdTaxResult } from '@taxpresso/rules-vd';
+import { computeReturn, rules, type VdEngineInput, type VdTaxResult } from '@taxpresso/rules-vd';
 import { describe, expect, it } from 'vitest';
 import { VD_COPY_LABELS, vaudFormItems, vaudFormMap } from '../src/index.js';
 
@@ -124,8 +124,7 @@ const H4: VdEngineInput = {
   movable: [{ owner: 'p1', value: amt(1_800_000), income: amt(27_000) }],
 };
 
-function panel(input: VdEngineInput) {
-  const result = computeReturn(input);
+function panel(input: VdEngineInput, result: VdTaxResult = computeReturn(input)) {
   expect(result.unsupported).toEqual([]);
   const form: FormMap<string> = vaudFormMap(input.taxYear);
   const items = vaudFormItems(result);
@@ -441,5 +440,42 @@ describe('the values to type on the Vaud return', () => {
     const items = vaudFormItems({ ...result, ifd: null });
     expect(items.filter((i) => i.column === 'ifd')).toEqual([]);
     expect(items.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the home its owners live in, on annex 07', () => {
+  // packages/rules-vd/test/home.test.ts has the figures by hand: 85 m² of 1990, a flat in Lausanne.
+  const { rent, ...rest } = H1;
+  const h = {
+    ...rest,
+    taxYear: 2026 as const,
+    cantonal: { rent },
+    household: { ...H1.household, debts: amt(300_000), debtInterest: amt(4_000) },
+    home: {
+      kind: 'flat',
+      owner: 'p1',
+      built: 1990,
+      taxValue: amt(620_000),
+      facts: { surface: 85, renovated: 'no' },
+    },
+  } as const;
+  const q = panel(h, rules.computeReturn(h));
+
+  it('gives each figure of the annex, its totals and the codes they carry to', () => {
+    expect(q.built.unplaced).toEqual([]);
+    const a = (key: string) => q.value('A07', key, 'amount');
+    expect(
+      ['a07-1', 'a07-2', 'a07-3', 'a07-4', 'a07-7', 'a07-8', 'a07-9', 'a07-10'].map(a),
+    ).toEqual(['13919', '13362', '13629', '12266', '12266', '16191', '14572', '10524']);
+    expect(a('a07-surface')).toBe('85 m²');
+    expect(a('a07-annee')).toBe('1990');
+    expect(a('a07-estimation')).toBe('620000');
+    expect([a('500'), a('a07-forfait'), a('540')]).toEqual(['10524', '3157', '3157']);
+    expect(q.value('P3', '500', 'icc')).toBe('10524');
+    expect(q.value('P3', '500', 'wealth')).toBe('620000');
+    expect(q.value('P3', '540', 'icc')).toBe('3157');
+    expect(q.value('P3', '660-loyer', 'amount')).toBe('10524');
+    expect(q.value('IFD', '500', 'ifd')).toBe('14572');
+    expect(q.value('IFD', '540', 'ifd')).toBe('2914');
   });
 });

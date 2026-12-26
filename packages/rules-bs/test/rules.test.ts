@@ -107,6 +107,34 @@ describe('StG § 52: wealth with a low yield', () => {
   });
 });
 
+describe('StG § 52: when the income from wealth rules the reduction out', () => {
+  // The wealth tax of 345,000, 1,742.50, above 5 per mille. Half the income less 21 % of it, 29 %,
+  // covers it from 6,008.65 of income on: 1,742.50 / 0.29.
+  const at = (least: number, most = least, income = 50_000) =>
+    assess({
+      taxYear: 2026,
+      commune: 'Basel',
+      incomeTariff: 'A',
+      wealthTariff: 'A',
+      lowIncomeFamily: false,
+      incomeItems: [line('100', income)],
+      wealthItems: [line('835', 420_000), line('891', -75_000)],
+      wealthYield: { least: chf(least), most: chf(most) },
+    }).taxes.wealthTariffTax.amount;
+
+  it('computes when no reading gives a reduction', () => {
+    expect(at(6_009)).toBe(chf(1_742.5));
+  });
+
+  it('and not below, nor when the income reaches the next rate', () => {
+    expect(() => at(6_008)).toThrow(BsUnsupported);
+    // 27.25 % from 212,500 on: 1,742.50 / 0.2275 = 7,659.34.
+    expect(() => at(7_659, 7_659, 220_000)).toThrow(BsUnsupported);
+    expect(at(7_660, 7_660, 220_000)).toBe(chf(1_742.5));
+    expect(() => at(7_659, 220_000)).toThrow(BsUnsupported);
+  });
+});
+
 describe('the questions the tax rests on, and the cases the documents leave open', () => {
   const employee = (more: Partial<PersonInput> = {}): PersonInput => ({
     id: 'p1',

@@ -160,6 +160,14 @@ packages/rules-lu/test/estv-golden.test.ts compares rules-lu with what the Feder
 - Not checked by the calculator: the maximum burden (§ 62), which no case in the city can reach (at most 3.41 units at a top rate of 5.8 % per unit); a family of several confessions (§ 240 Abs. 2); wealth that is not a whole CHF 1,000; the deductions.
 - For the owner: the canton changes this table during the year without changing its address. `node scripts/fetch-sources.mjs --check --canton lu` reports it (the html pages it also lists change with every download).
 
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+- The rule: the tax on the income of the period at the rate of a full year's (lu-2026-law-steuergesetz § 54 Abs. 4 and 5, p. 29), the social deductions in proportion (§ 42 Abs. 4, p. 24), wealth on the last day, its tax for the days (§ 55 Abs. 1 and 3, p. 29). In detail, deduction by deduction and with worked examples: lu-2026-deductions-steuerbuch-band1 p. 217 to 219 and 223; in short: lu-2026-guide-merkblatt-unterjaehrig. Code: packages/rules-lu, part-year.ts; the Steuerbuch's example of an arrival on 1 May is a test.
+- The tax-free wealth stays whole, as in the Steuerbuch's example of p. 223: the tax is what goes by the days. The Merkblatt (p. 2) says "Freibeträge" are given in proportion, in its part on income; read with the Steuerbuch, that isn't the tax-free wealth.
+- The Personalsteuer is owed by whoever is taxable in the canton at the end of the year (§ 230 Abs. 1, p. 94): CHF 50 whole after an arrival, nothing after a departure before 31 December.
+- The flat work costs go by the time worked, in whole months rounded up (Steuerbuch p. 106). The day the job began isn't asked: every month of the period counts, and the result says so.
+- The degressive deduction (§ 42 Abs. 1 lit. e and f) depends on the income: for the period it is the full year's in proportion.
+- The rate to five decimals of a percent, as lu-2026-tariff-berechnungstabelle-einkommen prints it. Not said: the maximum burden on wealth (§ 62) for part of a year; taken in proportion with the tax it limits, and flagged when it applies.
+
 ## Re-check of 26 December 2026
 - Every document of the folder was downloaded again and compared: the texts are the same. New on the canton's pages, and not for 2026: the 2027 units of the communes and the 2027 source-tax tariffs. The regular 2026 guide was already in the folder (lu-2026-guide-wegleitung). Still not published: the blank 2026 forms and the 2026 Ergänzungsblatt Direkte Bundessteuer; the canton's page of guides (https://steuern.lu.ch/publikationen/nav_wegleitungen) lists neither, and still links the 2025 NOV sheet (lu-2025-source-tax-merkblatt-nov).
 
@@ -177,6 +185,7 @@ One home in the canton, lived in all year.
 - Property tax: none is levied on a private home. The law has only a Minimalsteuer on the real estate of companies (lu-2026-law-steuergesetz p. 48). The Steuerbuch still names a "Liegenschaftssteuer" among the deductible costs (p. 127 and 147, from a case of 1988).
 - Form and codes: Formular L, one page per property and a summary (filled example: lu-2026-guide-wegleitung p. 18): A 1 the rental value, A 10 the 30 %, B 1 flat rate or B 2 and B 3 actual costs, C the tax value; then the net income to Ziffer 190 and the tax value to Ziffer 420. Interest and debts in Formular S, to Ziffern 252 and 462 (p. 29 and 36).
 - Federal tax: the same rental value and the same flat rate. The guide's page of differences (p. 54) names two for the home, both above: the hardship cut doesn't count, the under-use does. On the federal sheet the cut is added back on line 4 "Mietwertreduktion" (lu-2025-form-ergaenzungsblatt-dbst p. 1). That sheet has no line for the under-use deduction, and no document says where it goes.
+- In the code (packages/rules-lu, home.ts; the Mietwertansätze in 2026/rental-rates.ts, written by scripts/lu-rental-values.mjs): the example of p. 18 comes out to the franc. The list of communes still names Honau (group 5), part of Root (group 3) since: for a home in Root valued before 2017 the result says to check the rate. Neither cut is counted: a note says so.
 - Not published: the blank Formular L (Gaps above). Its lines are readable in the guide's example, whose form still carries the 2025 code (p. 18).
 
 ## Taxed at source, tax year 2026 (added 2026-12-26)
@@ -188,11 +197,3 @@ The rules common to all cantons are in ch/NOTES.md. Lucerne's own:
 - Afterwards: the commune's tax office sends the return (lu-na-source-tax-nov); every salary certificate goes with it (lu-2025-source-tax-merkblatt-nov p. 2). The tax withheld is counted without interest, as declared by the employer. The tariffs contain the weighted average of the communes' taxes of the year before (lu-2026-law-steuergesetz § 103 Abs. 4, p. 51), which the ordinary assessment replaces with the commune's own.
 - 2026 tariffs: lu-2026-source-tariff-ascii (monthly model, church tax Y and N, with a minimum tax).
 - Not published: a 2026 edition of the NOV sheet. Its amounts are therefore the 2025 ones.
-
-## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
-- The rule: the tax on the income of the period at the rate of a full year's (lu-2026-law-steuergesetz § 54 Abs. 4 and 5, p. 29), the social deductions in proportion (§ 42 Abs. 4, p. 24), wealth on the last day, its tax for the days (§ 55 Abs. 1 and 3, p. 29). In detail, deduction by deduction and with worked examples: lu-2026-deductions-steuerbuch-band1 p. 217 to 219 and 223; in short: lu-2026-guide-merkblatt-unterjaehrig. Code: packages/rules-lu, part-year.ts; the Steuerbuch's example of an arrival on 1 May is a test.
-- The tax-free wealth stays whole, as in the Steuerbuch's example of p. 223: the tax is what goes by the days. The Merkblatt (p. 2) says "Freibeträge" are given in proportion, in its part on income; read with the Steuerbuch, that isn't the tax-free wealth.
-- The Personalsteuer is owed by whoever is taxable in the canton at the end of the year (§ 230 Abs. 1, p. 94): CHF 50 whole after an arrival, nothing after a departure before 31 December.
-- The flat work costs go by the time worked, in whole months rounded up (Steuerbuch p. 106). The day the job began isn't asked: every month of the period counts, and the result says so.
-- The degressive deduction (§ 42 Abs. 1 lit. e and f) depends on the income: for the period it is the full year's in proportion.
-- The rate to five decimals of a percent, as lu-2026-tariff-berechnungstabelle-einkommen prints it. Not said: the maximum burden on wealth (§ 62) for part of a year; taken in proportion with the tax it limits, and flagged when it applies.

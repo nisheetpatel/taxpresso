@@ -12,6 +12,8 @@ import type {
   Line,
   Text,
   PartYearRates,
+  HomeResult,
+  OwnHomeInput,
 } from '@taxpresso/rules-ch';
 import type { Confession } from './communes.js';
 import type { AgTaxYear } from './params.js';
@@ -194,6 +196,8 @@ export interface AgEngineInput {
    * are declared by the parents (ag-2025-guide-wegleitung p. 44).
    */
   movable?: readonly { owner: MovableOwner; value?: Amount; income?: Amount }[];
+  /** The home its owners live in (./home.ts): 6.1 its rental value, 6.5 its upkeep, 21 its value. */
+  home?: OwnHomeInput;
 }
 
 export interface Item extends Line {
@@ -290,6 +294,10 @@ export interface AgTaxResult {
   incomplete: Text[];
   /** A tax the documents don't settle (the church's), left out: the total is at least this. */
   floor?: Text[];
+  /** The home its owners live in: its lines in each tax (packages/rules-ch, homeReturn). */
+  home?: HomeResult;
+  /** Why that home isn't prepared, when it is outside the simple case: also in `unsupported`. */
+  homeRefused?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

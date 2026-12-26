@@ -340,18 +340,15 @@ describe('a Zug return', () => {
       ['commune', 'Unterägeri'],
       ['moved', 'no'],
     ]);
-    // The rent, the parish and the Bürgergemeinde.
-    expect(ws.next()?.id).toBe('rent');
-    const q = await call('next_questions');
-    expect(texts(q)).toMatch(/Mietzinsabzug/);
-    await answer([
-      ['rent', 21_600],
-      ['church:p1', 'reformed'],
-    ]);
+    // The parish and the Bürgergemeinde; the rent, once the home is known (an owner has none).
+    expect(ws.next()?.id).toBe('church:p1');
+    await answer([['church:p1', 'reformed']]);
     expect(ws.next()?.id).toBe('citizen_of:p1');
     await answer([['citizen_of:p1', 'Oberägeri']]);
     expect(ws.ledger.get('zg.citizen_of', 'p1')?.value).toBe('oberageri');
     expect(ws.ledger.get('zg.main_care')?.value).toBe(true);
+    expect(ws.snapshot().slots.map((s) => s.id)).toContain('rent');
+    await answer([['rent', 21_600]]);
     expect(ws.ledger.get('zg.rent')?.value).toBe(2_160_000);
   });
 

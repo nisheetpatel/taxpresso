@@ -712,6 +712,126 @@ questions:
       it: 'Le monete o i token che possedevi al 31 dicembre fanno parte della tua sostanza, come i soldi in banca.'
 
   - use: special
+    options:
+      - value: real_estate
+        label:
+          {
+            en: 'I own real estate, in Switzerland or abroad',
+            fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger',
+            de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland',
+            it: 'Possiedo un immobile, in Svizzera o all’estero',
+          }
+      - value: inheritance_or_gift
+        label:
+          {
+            en: 'I received an inheritance or a large gift',
+            fr: 'J’ai reçu un héritage ou une donation importante',
+            de: 'Ich habe eine Erbschaft oder eine grosse Schenkung erhalten',
+            it: 'Ho ricevuto un’eredità o una donazione importante',
+          }
+        notSupported:
+          {
+            en: 'An inheritance or a gift',
+            fr: 'Un héritage ou une donation',
+            de: 'Eine Erbschaft oder Schenkung',
+            it: 'Un’eredità o una donazione',
+          }
+      - value: foreign_income
+        label:
+          {
+            en: 'I had income from abroad (salary, pension, rent)',
+            fr: 'J’ai eu des revenus de l’étranger (salaire, rente, loyer)',
+            de: 'Ich hatte Einkünfte aus dem Ausland (Lohn, Rente, Miete)',
+            it: 'Ho avuto redditi dall’estero (salario, rendita, affitto)',
+          }
+        notSupported:
+          {
+            en: 'Income from abroad',
+            fr: 'Des revenus de l’étranger',
+            de: 'Einkünfte aus dem Ausland',
+            it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+      - value: pension_capital
+        label:
+          {
+            en: 'I withdrew pension capital (2nd or 3rd pillar)',
+            fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)',
+            de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
+            it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
+          }
+        notSupported:
+          {
+            en: 'A pension capital withdrawal',
+            fr: 'Un retrait de capital de prévoyance',
+            de: 'Ein Kapitalbezug aus der Vorsorge',
+            it: 'Un prelievo di capitale di previdenza',
+          }
+
+  # The home they own and live in (Modulo 7; ti-2025-guide-istruzioni-pf-pdf p. 18, 19 and 34): the
+  # valuation decision gives the valore di stima and, on its calculation sheet, the income value
+  # (reddito), of which Taxpresso takes 90 %; it works out the imposta immobiliare (packages/rules-ti,
+  # home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=18'
+      label:
+        en: 'Ticino tax instructions 2025, p. 18: income from property, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 18 : Rendement des immeubles, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 18: Einkünfte aus Liegenschaften, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 18: reddito immobiliare'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=18'
+      label:
+        en: 'Ticino tax instructions 2025, p. 18: income from property, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 18 : Rendement des immeubles, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 18: Einkünfte aus Liegenschaften, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 18: reddito immobiliare'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=19'
+      label:
+        en: 'Ticino tax instructions 2025, p. 19: the flat deduction or the actual costs, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 19 : Forfait ou frais effectifs, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 19: Pauschalabzug oder effektive Kosten, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 19: deduzione forfettaria o spese effettive'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=18'
+      label:
+        en: 'Ticino tax instructions 2025, p. 18: income from property, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 18 : Rendement des immeubles, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 18: Einkünfte aus Liegenschaften, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 18: reddito immobiliare'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=27'
+      label:
+        en: 'Ticino tax instructions 2025, p. 27: private debt interest, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 27 : Intérêts passifs privés, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 27: private Schuldzinsen, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 27: interessi passivi privati'
 
 requirements:
   - use: salary_certificate
@@ -830,6 +950,61 @@ requirements:
       label:
         en: 'Ticino tax instructions 2025, p. 27: private debt interest, in Italian'
         fr: 'Instructions fiscales du Tessin 2025, p. 27 : Intérêts de dettes privées, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 27: private Schuldzinsen, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 27: interessi passivi privati'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 27, p. 36'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its valuation decision (decisione di stima) and calculation sheet'
+      fr: 'Votre logement : la décision d’estimation (decisione di stima) et sa feuille de calcul'
+      de: 'Dein Zuhause: der Schätzungsentscheid (decisione di stima) mit Berechnungsblatt'
+      it: 'La tua abitazione: la decisione di stima con la scheda di calcolo'
+    explain:
+      en: 'The canton’s valuation decision gives the value of your home (valore di stima). Its calculation sheet (scheda di calcolo) gives an income value (reddito): give that figure as it is, Taxpresso takes the 90 % the canton uses as your rental value. Both hold until a new decision comes.'
+      fr: 'La décision d’estimation du canton donne la valeur de votre logement (valore di stima). Sa feuille de calcul (scheda di calcolo) donne un revenu (reddito) : donnez ce montant tel quel, Taxpresso prend les 90 % que le canton retient comme valeur locative. Les deux valent jusqu’à la décision suivante.'
+      de: 'Der Schätzungsentscheid des Kantons zeigt den Wert deines Zuhauses (valore di stima). Auf dem Berechnungsblatt (scheda di calcolo) steht ein Ertragswert (reddito): Gib ihn so an, wie er dort steht. Taxpresso nimmt die 90 %, die der Kanton als Eigenmietwert ansetzt. Beide gelten, bis ein neuer Entscheid kommt.'
+      it: 'La decisione di stima del Cantone dà il valore della tua abitazione (valore di stima). La scheda di calcolo dà un reddito: indica quell’importo così com’è, Taxpresso prende il 90 % che il Cantone usa come valore locativo. Valgono entrambi finché non arriva una nuova decisione.'
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=18'
+      label:
+        en: 'Ticino tax instructions 2025, p. 18: the rental value, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 18 : Valeur locative, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 18: Eigenmietwert, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 18: valore locativo abitazione primaria'
+    reason:
+      en: 'From the canton’s valuation office (Ufficio di stima).'
+      fr: 'De l’office cantonal des estimations (Ufficio di stima).'
+      de: 'Vom Schätzungsamt des Kantons (Ufficio di stima).'
+      it: 'Dall’Ufficio di stima del Cantone.'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 18, p. 34'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=19'
+      label:
+        en: 'Ticino tax instructions 2025, p. 19: the flat deduction or the actual costs, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 19 : Forfait ou frais effectifs, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 19: Pauschalabzug oder effektive Kosten, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 19: deduzione forfettaria o spese effettive'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 19'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=19'
+      label:
+        en: 'Ticino tax instructions 2025, p. 19: the flat deduction or the actual costs, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 19 : Forfait ou frais effectifs, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 19: Pauschalabzug oder effektive Kosten, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 19: deduzione forfettaria o spese effettive'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 19'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=27'
+      label:
+        en: 'Ticino tax instructions 2025, p. 27: private debt interest, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 27 : Intérêts passifs privés, en italien'
         de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 27: private Schuldzinsen, auf Italienisch'
         it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 27: interessi passivi privati'
     source: 'ti-2025-guide-istruzioni-pf-pdf p. 27, p. 36'
