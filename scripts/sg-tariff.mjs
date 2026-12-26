@@ -12,7 +12,8 @@
 //   percentages, must equal what packages/rules-sg/src/tariff.ts computes with INCOME_<year>.
 //
 // The PDF's sha256 must match docs/sources/lock.json. It is read with unpdf (packages/intake's
-// dependency). The TypeScript modules are read with Node's type stripping (they import types only).
+// dependency). The TypeScript modules are read with Node's type stripping; their imports say .js,
+// so a hook finds the .ts beside it.
 //
 // Usage:
 //   node scripts/sg-tariff.mjs --check
@@ -21,7 +22,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -148,6 +149,15 @@ const { getResolvedPDFJS } = await import(pathToFileURL(require.resolve('unpdf')
 const pdfjs = await getResolvedPDFJS();
 const lock = JSON.parse(await readFile(path.join(root, 'docs', 'sources', 'lock.json'), 'utf8'));
 const src = path.join(root, 'packages', 'rules-sg', 'src');
+registerHooks({
+  resolve(specifier, context, next) {
+    const ours = context.parentURL?.includes('/packages/') && context.parentURL.endsWith('.ts');
+    return next(
+      ours && /^\.\.?\//.test(specifier) ? specifier.replace(/\.js$/, '.ts') : specifier,
+      context,
+    );
+  },
+});
 const tariff = await import(pathToFileURL(path.join(src, 'tariff.ts')).href);
 
 /** The rate as the table prints it: four decimals of a percent, halves up, without the sign. */

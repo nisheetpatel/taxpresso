@@ -16,7 +16,7 @@ import { decimals, type TextLang } from '@taxpresso/rules-ch';
 // module the taxable income already rounded down to CHF 100 (law.ts, tariffRounding).
 //
 // Exact integers throughout: a rate in tenths of a percent times francs is tenths of centimes.
-// No imports of values: scripts/sg-tariff.mjs reads this module with Node's type stripping.
+// scripts/sg-tariff.mjs reads this module with Node's type stripping, its imports included.
 
 export interface IncomeTariff {
   /**
