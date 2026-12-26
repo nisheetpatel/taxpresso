@@ -72,9 +72,7 @@
       "key": "profile.income_sources",
       "person": "p1",
       "taxYear": 2026,
-      "value": [
-        "salary"
-      ],
+      "value": ["salary"],
       "status": "stated",
       "source": {
         "method": "user",
