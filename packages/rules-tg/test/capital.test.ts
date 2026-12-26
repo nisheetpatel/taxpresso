@@ -102,5 +102,5 @@ it('each church takes half in a mixed marriage (StV § 56)', () => {
 it('after a move to another commune, the one where it fell due taxes it: not computed', () => {
   const r = taxed([benefit('p1', 'pillar2', 250_000)], {}, { moved: 'within_canton' });
   expect(r.capital?.icc ?? null).toBeNull();
-  expect(r.unsupported.map((t) => t.en).join(' ')).toMatch(/StG § 11 Abs\. 3/);
+  expect(r.unsupported.map((t) => t.en).join(' ')).toMatch(/StV § 54b, StG § 11 Abs\. 3/);
 });

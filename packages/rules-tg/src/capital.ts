@@ -4,11 +4,11 @@
 // StG § 39 (p. 23) and StP 39 Nr. 2: taxed apart, a full year's tax, without the social deductions.
 // The einfache Steuer is one rate: 2.0 % for spouses in ungetrennter Ehe (§ 39 Abs. 2) and, in the tax
 // office's practice, for single people under the conditions of the Vollsplitting (§ 37 Abs. 2), 2.4 %
-// for everyone else. All the lump sums of the year count together, both spouses' too, and
-// the canton, the commune and the churches levy their multipliers on it. Like every taxable income it
-// is taxed in whole hundreds of francs (the annex of the tax law; the federal calculator does the
-// same). The commune where you lived
-// when it fell due taxes it (§ 11 Abs. 3; StP 39 Nr. 1 ch. 5).
+// for everyone else. All the lump sums of the year count together, both spouses' too, and the canton,
+// the commune and the churches levy their multipliers on it. Like every taxable income it is taxed in
+// whole hundreds of francs (the annex of the tax law; the federal calculator does the same). The
+// commune where you lived when it fell due taxes it (§ 11 Abs. 3, which StV § 54b applies between
+// communes; StP 39 Nr. 1 ch. 5).
 import {
   capitalKeys,
   chf,
@@ -52,7 +52,7 @@ export const TG_LUMP_SUM: LumpSumLaw<ThurgauCantonal, TgTaxResult> = {
   },
   together: 'couple',
   source: `${LAW} § 39 (p. 23); ${PRACTICE}`,
-  within: { refused: LUMP_SUM_REFUSED.dueCommune('StG § 11 Abs. 3') },
+  within: { refused: LUMP_SUM_REFUSED.dueCommune('StV § 54b, StG § 11 Abs. 3') },
   answers: ['children', 'sharedCare', 'church'],
   tax({ taxYear, input, icc, amount }): LumpSumWorked {
     const P = tgParamsFor(taxYear);
