@@ -2,7 +2,7 @@
 // of the row that starts at this monthly pay, read off the page named (its page in the file). Every
 // row printed in the booklets of the library was compared once with the official files, and all
 // agree; these are two of each. The library has no printed table for Lucerne's C and H, St. Gallen's
-// B, C and H, and Zug's B, C, H and everything with church tax: only their official files.
+// B, C and H, Zug's B, C, H and everything with church tax, and Valais: only their official files.
 import { describe, expect, it } from 'vitest';
 import type { SourceTaxCanton } from '../../src/index.js';
 import { cantonSourceTax, TARIFF_DATA } from '../../src/source-tax/tables.js';
