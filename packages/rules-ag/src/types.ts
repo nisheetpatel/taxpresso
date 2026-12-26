@@ -11,6 +11,7 @@ import type {
   LimitApplied,
   Line,
   Text,
+  PartYearRates,
 } from '@taxpresso/rules-ch';
 import type { Confession } from './communes.js';
 import type { AgTaxYear } from './params.js';
@@ -295,4 +296,6 @@ export interface AgTaxResult {
   unverifiedRules: Text[];
   /** Every cap, threshold, minimum or flat-or-actual choice a rule applied, in both taxes. */
   limits: LimitApplied[];
+  /** Part of the year only: the period and the income for the rate (./part-year.ts). */
+  partYear?: PartYearRates;
 }

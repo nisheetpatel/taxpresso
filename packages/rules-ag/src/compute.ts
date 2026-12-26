@@ -12,6 +12,8 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  yearShare,
 } from '@taxpresso/rules-ch';
 import {
   AgInputError,
@@ -48,6 +50,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { agPeriodParams, AG_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -513,8 +516,12 @@ const BAND_TEXT: Record<ChildBand, Text> = {
   adult: t('of age, in education', 'majeur, en formation'),
 };
 
-export function computeReturn(input: AgEngineInput): AgTaxResult {
-  const P = agParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResult>): AgTaxResult {
+  const P = run ? agPeriodParams(agParamsFor(input.taxYear), run.py) : agParamsFor(input.taxYear);
   const A = P.amounts;
   const commune = communeOf(input.taxYear, input.commune);
   const notes = new Notes();
@@ -720,7 +727,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
         parts.push(chf(Math.min(paid, cap)));
       }
       if (ded > 0) {
-        notes.add(notes.assumptions, NOTE.childcareYear);
+        if (!run) notes.add(notes.assumptions, NOTE.childcareYear);
         items.push(
           item(
             '15.0',
@@ -851,7 +858,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     const tr = new Trace().src(...childSources);
     const per = tr.p(A.child);
     const amounts = counted.map((ch) => per[ch.band]);
-    const ded = amounts.reduce((s, a) => s + a, 0);
+    const ded = roundFranc(amounts.reduce((s, a) => s + a, 0));
     items.push(
       item(
         '19.1',
@@ -866,9 +873,14 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     );
   }
 
-  // Low incomes (24): by the step of the Reineinkommen less the Sozialabzüge.
+  // Low incomes (24): by the step of the Reineinkommen less the Sozialabzüge. For part of a year,
+  // the full year's in proportion to the days (§ 42 Abs. 3).
   let lowIncomeStep: { taxableThere: number; above: number } | undefined;
-  {
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '24');
+    const s = yearShare(full, run.py, AG_PART_YEAR.sources.social);
+    if (s) items.push(item('24', 'household', s.trace, s.amount, s.how));
+  } else {
     const after = items.reduce((s, i) => s + i.amount, 0);
     const tr = new Trace().from(...items);
     const steps = tr.p(A.lowIncome);
@@ -1028,6 +1040,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
         : {}),
       ...(maxBurdenBase ? { maxBurdenBase } : {}),
       ...(lowIncomeStep ? { lowIncomeStep } : {}),
+      ...(run ? { run } : {}),
       incomeItems: items,
       wealthItems,
     });
@@ -1067,6 +1080,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: items.filter((i) => INCOME.has(i.code)),
         inFull: items.filter((i) => IN_FULL.has(i.code)),
