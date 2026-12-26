@@ -88,10 +88,15 @@ describe('Lucerne questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the order of the return', () => {
     const file = luQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's, a
+    // lump sum ./lump-sums.test.ts's.
     const ids = file.questions
       .map((q) => q.id)
-      .filter((id) => !/^(swiss_property|business_)/.test(id) && !id.startsWith('home_'));
+      .filter(
+        (id) =>
+          !/^(swiss_property|business_|pension_capital|capital_)/.test(id) &&
+          !id.startsWith('home_'),
+      );
     expect(ids).toEqual([
       'canton',
       'civil_status',

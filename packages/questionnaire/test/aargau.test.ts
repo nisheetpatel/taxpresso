@@ -80,10 +80,11 @@ describe('Aargau questionnaire 2026', () => {
 
   it('takes the questions every canton shares, in the guide’s order', () => {
     const file = agQuestionnaire2026();
-    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's.
+    // The home its owners live in is ./home.test.ts's, a business ./business.test.ts's, a
+    // lump sum ./lump-sums.test.ts's.
     const ids = file.questions
       .map((q) => q.id)
-      .filter((id) => !/^(swiss_property|business_)/.test(id));
+      .filter((id) => !/^(swiss_property|business_|pension_capital|capital_)/.test(id));
     expect(ids).toEqual([
       'canton',
       'civil_status',
@@ -397,10 +398,5 @@ describe('Aargau questionnaire 2026', () => {
     e.answer(ledger, 'moved', 'from_other_canton', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.slotId)).not.toContain('moved');
     expect(() => e.answer(ledger, 'moved', 'within_bern', USER)).toThrow(QuestionnaireError);
-    // A lump sum of pension capital, taxed apart from the income, is not covered either.
-    e.answer(ledger, 'special', ['pension_capital'], USER);
-    expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toContain(
-      'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
-    );
   });
 });

@@ -9,11 +9,13 @@
 import type { Fact, FactStatus, FactValue, Owner, VaultDocument } from '@taxpresso/ledger';
 import type { SelfEmploymentLaw } from '../business/in-canton.js';
 import { businessFromFacts } from '../business/ledger.js';
+import { capitalFromFacts } from '../capital/ledger.js';
 import type { OwnHomeLaw } from '../property/home.js';
 import { pensionFundAssumed } from '../pension/pillar3a.js';
 import { homeFromFacts } from '../property/home-ledger.js';
 import type {
   Amount,
+  CapitalInput,
   ChildInput,
   EmploymentInput,
   EnginePerson,
@@ -89,6 +91,11 @@ export interface CantonReading {
    * (../business/in-canton.ts). Without it, no business is read.
    */
   business?: SelfEmploymentLaw;
+  /**
+   * The canton's rules tax lump sums from the 2nd pillar and pillar 3a (../capital/in-canton.ts):
+   * their attestations and the answers about them are read. Without it, none is.
+   */
+  lumpSum?: boolean;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -736,6 +743,8 @@ export interface CantonLedgerReading<Cantonal extends object> extends CantonRead
   homeAtSourceOpen?: boolean;
   /** The canton's own part of the household input; undefined or empty when there is none. */
   cantonal(answers: CantonAnswers): Cantonal | undefined;
+  /** Ticino: what its tax on a lump sum needs of each person (CapitalInput.annuitant). */
+  annuitant?(answers: CantonAnswers): CapitalInput['annuitant'];
 }
 
 export interface CantonLedgerInput<Cantonal> {
@@ -777,6 +786,7 @@ export function cantonInputFromFacts<Cantonal extends object>(
   }
   const input = part?.period ? { ...read, people: part.people, period: part.period } : read;
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
+  const people = input.people.map((p) => p.id);
   const answer = (key: string, person: Owner = 'household') =>
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
   const amount = (key: string, person: Owner = 'household') =>
@@ -805,7 +815,12 @@ export function cantonInputFromFacts<Cantonal extends object>(
   if (own?.missing.length) {
     return { input: null, missing: [...missing, ...own.missing], notes, leftOut };
   }
-  const cantonal = canton.cantonal({ taxYear, input, answer, amount, note });
+  const answers: CantonAnswers = { taxYear, input, answer, amount, note };
+  const cantonal = canton.cantonal(answers);
+  const lumpSums = canton.lumpSum
+    ? capitalFromFacts(taxYear, facts, documents, people, notes)
+    : undefined;
+  const annuitant = lumpSums ? canton.annuitant?.(answers) : undefined;
   for (const n of wealth.notes ?? []) note(n);
   const household = { ...input.household, ...wealth.household };
   // The user's rough mortgage, with the debts already read, while its statement isn't in.
@@ -821,6 +836,7 @@ export function cantonInputFromFacts<Cantonal extends object>(
       ...(wealth.movable?.length ? { movable: wealth.movable } : {}),
       ...(cantonal !== undefined && Object.keys(cantonal).length ? { cantonal } : {}),
       ...(own?.home ? { home: own.home } : {}),
+      ...(lumpSums ? { capital: { ...lumpSums, ...(annuitant ? { annuitant } : {}) } } : {}),
     },
     missing,
     notes,

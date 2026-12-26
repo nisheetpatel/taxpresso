@@ -1397,10 +1397,8 @@ describe('only what applies', () => {
         },
       });
     const page = (needsTou: boolean) => textOf(expand(PayLess(props(withSmaller(needsTou)))));
-    expect(page(false)).toMatch(
-      /Paying in less counts too: CHF.1’000 saves about CHF.290, CHF.3’000 saves about CHF.860\./,
-    );
-    expect(page(true)).not.toContain('Paying in less');
+    expect(page(false)).toMatch(/Pay in less \(CHF\)\s*1’000\s*3’000\s*Save about\s*290\s*860/);
+    expect(page(true)).not.toContain('Pay in less');
   });
 
   it('Pay less says why there is no 3a saving, once, and what a saving needs at source', () => {

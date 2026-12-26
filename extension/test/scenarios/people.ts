@@ -1273,8 +1273,20 @@ export const PEOPLE: Person[] = [
       commune: 'Wettingen',
       'income_sources:p1': ['salary'],
       special: ['pension_capital'],
+      'pension_capital:p1': ['pillar3a'],
     },
     rough: [salary(99_000)],
+    papers: [
+      {
+        kind: 'pillar3a_capital_attestation',
+        person: 'p1',
+        values: {
+          'capital.amount': "115'000.00",
+          'capital.date': '30.06.2026',
+          'capital.reason': 'retirement',
+        },
+      },
+    ],
     neverAsk: NO_CHILD,
   },
 

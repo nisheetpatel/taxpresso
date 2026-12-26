@@ -2,10 +2,15 @@
 // the form map of the year (./form-map.ts), the values to type from Zurich's engine (./items.ts),
 // the column headings, and what Claude says about typing them. The check of the official PDF is
 // Geneva's only for now.
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import { ZH_FORM_NOTE, type ZhTaxResult } from '@taxpresso/rules-zh';
-import { zurichFormMap } from './form-map.js';
+import { ZH_LUMP_SUMS, zurichFormMap } from './form-map.js';
 import { ZH_COPY_LABELS, zurichFormItems, zurichLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -25,7 +30,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => zurichLineOf('salary.gross', person)!,
   // The form's codes and terms are the 2025 form's until the 2026 one is published.
   formNote: () => ZH_FORM_NOTE,
-  formValues: (result) => zurichFormItems(result as ZhTaxResult),
+  formValues: (result) => [
+    ...zurichFormItems(result as ZhTaxResult),
+    ...lumpSumFormItems(result, ZH_LUMP_SUMS),
+  ],
   labels: ZH_COPY_LABELS,
   words: {
     amounts: ' (CHF ohne Rappen)',

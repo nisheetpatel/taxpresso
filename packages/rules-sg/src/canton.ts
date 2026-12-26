@@ -11,9 +11,11 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   homeReturn,
+  lumpSumReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -27,6 +29,7 @@ import { SgInputError } from './assess.js';
 import { communesFor, slugOf, type Confession } from './communes.js';
 import { computeReturn } from './compute.js';
 import { SG_BUSINESS } from './business.js';
+import { SG_LUMP_SUM } from './capital.js';
 import { SG_HOME } from './home.js';
 import { sgKeys } from './keys.js';
 import { SG_TAX_YEARS, sgParamsFor, type SgTaxYear } from './params.js';
@@ -167,6 +170,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -179,14 +183,17 @@ export const rules: CantonRules<StGallenCantonal, SgTaxResult> = {
   taxYears: SG_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, SG_BUSINESS, (own) =>
-      homeReturn(own, SG_HOME, (x) =>
-        partYearReturn(x, SG_PART_YEAR, (h, run) => computeReturn(stGallenInput(h), run)),
+    lumpSumReturn(input, SG_LUMP_SUM, (all) =>
+      businessReturn(all, SG_BUSINESS, (own) =>
+        homeReturn(own, SG_HOME, (x) =>
+          partYearReturn(x, SG_PART_YEAR, (h, run) => computeReturn(stGallenInput(h), run)),
+        ),
       ),
     ),
   partYear: SG_PART_YEAR,
   home: SG_HOME,
   business: SG_BUSINESS,
+  lumpSum: SG_LUMP_SUM,
   keys: (taxYear) => {
     sgParamsFor(taxYear);
     return sgKeys(taxYear);

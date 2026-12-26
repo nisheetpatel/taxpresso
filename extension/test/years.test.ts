@@ -320,7 +320,7 @@ describe('a Geneva return for 2025, in the chat and the dashboard', () => {
     // Questions and answers name the year when it is not the default one.
     const first = text(await call('next_questions'));
     expect(first).toMatch(/^Tax year 2025: 0 answered/);
-    expect(first).toMatch(/EN: Where did you live on 31 December 2025\?/);
+    expect(first).toMatch(/\[canton\] Where did you live on 31 December 2025\?/);
     expect(text(await call('answer_question', { id: 'canton', value: 'GE' }))).toMatch(
       /^Tax year 2025: Saved: Canton of Geneva\./,
     );

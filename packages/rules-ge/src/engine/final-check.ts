@@ -157,6 +157,22 @@ export interface FinalCheckCanton {
   documents?: Readonly<Record<string, OfficialDocument>>;
   /** What the canton's documents say about a year of arrival or departure. */
   partYear?: PartYearWords;
+  /** The lump sums from the 2nd pillar and pillar 3a on the canton's return. */
+  lumpSums?: FinalCheckLumpSums;
+}
+
+/** The lump sums on the return of a canton other than Geneva (extension/src/lump-sums.ts). */
+export interface FinalCheckLumpSums {
+  /** What the form or its guide calls them ("Kapitalleistungen aus Vorsorge"). */
+  term: string;
+  /** The code printed for an item's line; '' when the form prints none. */
+  code(line: string): string;
+  /** The form asks only for a tick and the attestation, not the amount. */
+  tick(line: string): boolean;
+  /** Who is taxed on one sum: a couple together, or each person on their own. */
+  together: 'couple' | 'person';
+  /** The form's page and the canton's law, before the federal ones. */
+  sources: string;
 }
 
 type PartYearWords = Pick<PartYearLaw, 'rateTerm' | 'sources'>;
@@ -659,12 +675,25 @@ function capitalItems(input: FinalCheckInput): FinalCheckItem[] {
           ` Die Steuer darauf: Kanton und Gemeinde ${chf(c.icc.tax.amount)}, Bund ${chf(c.ifd.tax.amount)}, zusammen ${chf(c.total.amount)}.`,
           ` La relativa imposta: cantonale e comunale ${chf(c.icc.tax.amount)}, federale ${chf(c.ifd.tax.amount)}, ${chf(c.total.amount)} in totale.`,
         )
-      : t(
-          ' Its tax is not computed: see above.',
-          ` Son impôt n’est pas calculé${NB}: voir plus haut.`,
-          ' Die Steuer darauf ist nicht berechnet: siehe oben.',
-          ' La relativa imposta non è calcolata: vedi sopra.',
-        );
+      : c.ifd
+        ? t(
+            ` The federal tax on it: ${chf(c.ifd.tax.amount)}. The cantonal and communal one is not computed: see above.`,
+            ` L’impôt fédéral${NB}: ${chf(c.ifd.tax.amount)}. L’impôt cantonal et communal n’est pas calculé${NB}: voir plus haut.`,
+            ` Die Bundessteuer darauf: ${chf(c.ifd.tax.amount)}. Die Kantons- und Gemeindesteuer ist nicht berechnet: siehe oben.`,
+            ` L’imposta federale: ${chf(c.ifd.tax.amount)}. Quella cantonale e comunale non è calcolata: vedi sopra.`,
+          )
+        : t(
+            ' Its tax is not computed: see above.',
+            ` Son impôt n’est pas calculé${NB}: voir plus haut.`,
+            ' Die Steuer darauf ist nicht berechnet: siehe oben.',
+            ' La relativa imposta non è calcolata: vedi sopra.',
+          );
+  const own = input.canton?.lumpSums;
+  if (own) {
+    out.push(lumpSumItem(c, own, taxes, links, input.taxYear));
+    if (c.secondPillar) out.push(buyInsItem(links, '', own));
+    return out;
+  }
   out.push({
     id: 'capital:taxed_apart',
     kind: 'capital',
@@ -692,33 +721,112 @@ function capitalItems(input: FinalCheckInput): FinalCheckItem[] {
       `ge-2025-guide-declaration-pp p. 13; ge-na-law-lipp art. 45; ch-na-law-lifd art. 38 (p. 32)${input.taxYear >= 2026 ? '; ch-2026-ifd-instructions-personnes-physiques p. 9' : ''}`,
     ),
   });
-  if (c.secondPillar) {
-    out.push({
-      id: 'capital:buy_ins',
-      kind: 'capital',
-      code: '98.12',
-      title: t(
-        'Buy-ins of the three years before a 2nd pillar lump sum',
-        'Rachats des trois années avant un capital du 2e pilier',
-        'Einkäufe der drei Jahre vor einer Kapitalleistung aus der 2. Säule',
-        'Riscatti dei tre anni precedenti un capitale del 2° pilastro',
-      ),
-      detail: t(
-        'Benefits that come from a buy-in can’t be paid as a lump sum for three years. If you bought into your pension fund in the three years before, the tax office can take back those buy-ins’ deductions (rappel d’impôt).',
-        `Les prestations qui résultent d’un rachat ne peuvent pas être versées en capital pendant trois ans. Si vous avez fait un rachat dans votre caisse de pension pendant les trois années précédentes, l’administration peut reprendre la déduction de ces rachats (rappel d’impôt).`,
-        'Leistungen aus einem Einkauf dürfen während drei Jahren nicht als Kapital ausbezahlt werden. Wenn du dich in den drei Jahren davor in deine Pensionskasse eingekauft hast, kann das Steueramt die Abzüge für diese Einkäufe wieder aufrechnen (rappel d’impôt).',
-        'Le prestazioni risultanti da un riscatto non possono essere versate sotto forma di capitale per tre anni. Se hai fatto un riscatto nella tua cassa pensione nei tre anni precedenti, l’ufficio di tassazione può riprendere le deduzioni di quei riscatti (rappel d’impôt).',
-      ),
-      todo: t(
-        'If you made such a buy-in, ask the AFC what it means for you.',
-        'Si vous avez fait un tel rachat, demandez à l’AFC ce que cela implique pour vous.',
-        'Wenn du einen solchen Einkauf gemacht hast, frag die AFC, was das für dich bedeutet.',
-        'Se hai fatto un riscatto di questo tipo, chiedi all’AFC cosa comporta per te.',
-      ),
-      sources: links('ge-2025-guide-declaration-pp p. 18; ch-na-law-lpp art. 79b al. 3 (p. 66)'),
-    });
-  }
+  if (c.secondPillar) out.push(buyInsItem(links, '98.12'));
   return out;
+}
+
+type Links = (source: string) => FinalCheckItem['sources'];
+
+/** The buy-ins of the three years before a 2nd pillar lump sum (LPP art. 79b al. 3). */
+function buyInsItem(links: Links, code: string, own?: FinalCheckLumpSums): FinalCheckItem {
+  return {
+    id: 'capital:buy_ins',
+    kind: 'capital',
+    ...(code ? { code } : {}),
+    title: t(
+      'Buy-ins of the three years before a 2nd pillar lump sum',
+      'Rachats des trois années avant un capital du 2e pilier',
+      'Einkäufe der drei Jahre vor einer Kapitalleistung aus der 2. Säule',
+      'Riscatti dei tre anni precedenti un capitale del 2° pilastro',
+    ),
+    detail: t(
+      `Benefits that come from a buy-in can’t be paid as a lump sum for three years. If you bought into your pension fund in the three years before, the tax office can take back those buy-ins’ deductions${own ? '' : ' (rappel d’impôt)'}.`,
+      `Les prestations qui résultent d’un rachat ne peuvent pas être versées en capital pendant trois ans. Si vous avez fait un rachat dans votre caisse de pension pendant les trois années précédentes, l’administration peut reprendre la déduction de ces rachats${own ? '' : ' (rappel d’impôt)'}.`,
+      `Leistungen aus einem Einkauf dürfen während drei Jahren nicht als Kapital ausbezahlt werden. Wenn du dich in den drei Jahren davor in deine Pensionskasse eingekauft hast, kann das Steueramt die Abzüge für diese Einkäufe wieder aufrechnen${own ? '' : ' (rappel d’impôt)'}.`,
+      `Le prestazioni risultanti da un riscatto non possono essere versate sotto forma di capitale per tre anni. Se hai fatto un riscatto nella tua cassa pensione nei tre anni precedenti, l’ufficio di tassazione può riprendere le deduzioni di quei riscatti${own ? '' : ' (rappel d’impôt)'}.`,
+    ),
+    todo: own
+      ? t(
+          'If you made such a buy-in, ask your tax office what it means for you.',
+          'Si vous avez fait un tel rachat, demandez à votre office d’impôt ce que cela implique pour vous.',
+          'Wenn du einen solchen Einkauf gemacht hast, frag dein Steueramt, was das für dich bedeutet.',
+          'Se hai fatto un riscatto di questo tipo, chiedi al tuo ufficio di tassazione cosa comporta per te.',
+        )
+      : t(
+          'If you made such a buy-in, ask the AFC what it means for you.',
+          'Si vous avez fait un tel rachat, demandez à l’AFC ce que cela implique pour vous.',
+          'Wenn du einen solchen Einkauf gemacht hast, frag die AFC, was das für dich bedeutet.',
+          'Se hai fatto un riscatto di questo tipo, chiedi all’AFC cosa comporta per te.',
+        ),
+    sources: links(
+      `${own ? '' : 'ge-2025-guide-declaration-pp p. 18; '}ch-na-law-lpp art. 79b al. 3 (p. 66)`,
+    ),
+  };
+}
+
+/** The lump sums on another canton's return: its own line, its own law, and both taxes. */
+function lumpSumItem(
+  c: CapitalTax,
+  own: FinalCheckLumpSums,
+  taxes: Text,
+  links: Links,
+  taxYear: number,
+): FinalCheckItem {
+  const lines = [...new Set(c.items.map((i) => i.code))];
+  const codes = lines
+    .map((l) => own.code(l))
+    .filter(Boolean)
+    .sort();
+  const tick = lines.some((l) => own.tick(l));
+  const at = codes.join(', ');
+  const { term } = own;
+  const all =
+    own.together === 'couple'
+      ? t(
+          'every lump sum of the year together',
+          'tous les capitaux de l’année ensemble',
+          'alle Kapitalleistungen des Jahres zusammen',
+          'tutti i capitali dell’anno insieme',
+        )
+      : t(
+          'all the lump sums one person received in the year together',
+          'tous les capitaux qu’une personne a reçus dans l’année ensemble',
+          'alle Kapitalleistungen des Jahres einer Person zusammen',
+          'tutti i capitali che una persona ha ricevuto nell’anno insieme',
+        );
+  return {
+    id: 'capital:taxed_apart',
+    kind: 'capital',
+    ...(codes.length === 1 ? { code: at } : {}),
+    title: t(
+      `Pension capital, taxed apart (${term})`,
+      `Capital de prévoyance, imposé à part (${term})`,
+      `Vorsorgekapital, separat besteuert (${term})`,
+      `Capitale di previdenza, tassato a parte (${term})`,
+    ),
+    detail: t(
+      `${chf(c.amount.amount)} received this year, taxed apart from the rest of your income, ${all.en}.${taxes.en}`,
+      `${chf(c.amount.amount)} reçus cette année, imposés à part du reste de vos revenus, ${all.fr}.${taxes.fr}`,
+      `${chf(c.amount.amount)} dieses Jahr erhalten, separat vom übrigen Einkommen besteuert, ${all.de}.${taxes.de}`,
+      `${chf(c.amount.amount)} ricevuti quest’anno, tassati a parte dal resto del tuo reddito, ${all.it}.${taxes.it}`,
+    ),
+    todo: tick
+      ? t(
+          `Tick “${term}”${at ? ` (${at})` : ''} on the form and attach each attestation.`,
+          `Cochez «${NB}${term}${NB}»${at ? ` (${at})` : ''} dans la déclaration et joignez chaque attestation.`,
+          `Kreuze im Formular «${term}»${at ? ` (${at})` : ''} an und lege jede Bescheinigung bei.`,
+          `Spunta «${term}»${at ? ` (${at})` : ''} nel modulo e allega ogni attestazione.`,
+        )
+      : t(
+          `Declare the amount ${at ? `on line ${at}` : `under “${term}”`} and attach each attestation.`,
+          `Déclarez le montant ${at ? `à la ligne ${at}` : `sous «${NB}${term}${NB}»`} et joignez chaque attestation.`,
+          `Deklariere den Betrag ${at ? `auf der Zeile ${at}` : `unter «${term}»`} und lege jede Bescheinigung bei.`,
+          `Dichiara l’importo ${at ? `alla riga ${at}` : `sotto «${term}»`} e allega ogni attestazione.`,
+        ),
+    sources: links(
+      `${own.sources}; ch-na-law-lifd art. 38 (p. 32)${taxYear >= 2026 ? '; ch-2026-ifd-instructions-personnes-physiques p. 9' : ''}`,
+    ),
+  };
 }
 
 /**

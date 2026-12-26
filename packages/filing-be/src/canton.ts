@@ -9,10 +9,15 @@
 // under "Abzüge / Beiträge 2. Säule / Säule 3a" (be-2025-wegleitung-np-de p. 198, Seite 189). Who
 // is who: the guide's words for spouses cover registered partners (be-2025-wegleitung-np-de p. 10,
 // Seite 1), who file one return as a married couple (p. 21, Seite 12).
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { BeTaxResult } from '@taxpresso/rules-be';
 import type { CantonFiling } from '@taxpresso/rules-ch';
-import { BE_FORM_NOTE, bernFormMap } from './form-map.js';
+import { BE_LUMP_SUMS, BE_FORM_NOTE, bernFormMap } from './form-map.js';
 import { BE_COPY_LABELS, bernFormItems, bernLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -35,7 +40,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => bernLineOf('salary.gross', person)!,
   // The form's section numbers and terms are the 2025 return's until the 2026 forms are published.
   formNote: () => BE_FORM_NOTE,
-  formValues: (result) => bernFormItems(result as BeTaxResult),
+  formValues: (result) => [
+    ...bernFormItems(result as BeTaxResult),
+    ...lumpSumFormItems(result, BE_LUMP_SUMS),
+  ],
   labels: BE_COPY_LABELS,
   words: {
     amounts: ' (in Franken)',

@@ -2097,8 +2097,8 @@ describe('offline end to end', { timeout: 240_000 }, () => {
       assert.deepEqual(tax.structuredContent.capital, {
         amount: 36_000_000,
         items: [
-          { code: '98.12', person: 'p1', amount: 30_000_000 },
-          { code: '98.12', person: 'p2', amount: 6_000_000 },
+          { code: '98.12', pillar: 'pillar2', person: 'p1', amount: 30_000_000 },
+          { code: '98.12', pillar: 'pillar3a', person: 'p2', amount: 6_000_000 },
         ],
         icc: 1_591_890,
         ifd: 653_600,
@@ -2114,6 +2114,24 @@ describe('offline end to end', { timeout: 240_000 }, () => {
       const check = await ge.callTool({ name: 'final_check', arguments: {} });
       const ids = check.structuredContent.know.map((i) => i.id);
       assert.ok(ids.includes('capital:taxed_apart') && ids.includes('capital:buy_ins'), ids.join());
+
+      // The same couple in Zurich: its own law and its own form line, the federal tax unchanged.
+      for (const [id, value] of [
+        ['canton', 'ZH'],
+        ['commune', 'Winterthur'],
+      ]) {
+        const res = await ge.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const zurich = await ge.callTool({ name: 'compute_tax', arguments: {} });
+      const capital = zurich.structuredContent.capital;
+      assert.deepEqual(
+        capital.items.map((i) => i.code),
+        ['510', '510'],
+      );
+      assert.equal(capital.ifd, 653_600);
+      assert.ok(capital.icc > 0 && capital.icc !== 1_591_890, String(capital.icc));
+      assert.equal(capital.total, capital.icc + capital.ifd);
     } finally {
       await ge.close();
     }

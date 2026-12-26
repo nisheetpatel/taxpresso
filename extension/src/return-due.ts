@@ -5,6 +5,7 @@
 import { dayText } from '@taxpresso/questionnaire';
 import { filingDeadline, type SupportedCanton, type Text } from '@taxpresso/rules-ch';
 import { movedKind } from './moved.js';
+import { touOptional, touView } from './planning.js';
 import type { Workspace } from './workspace.js';
 
 type Four = Required<Text>;
@@ -57,14 +58,27 @@ const GENEVA_WHY: Four = {
   it: 'È la data generale della guida ginevrina; la tua è sulla lettera ricevuta con la dichiarazione. Più tempo si chiede su ge.ch o per telefono, a pagamento.',
 };
 
+/** Taxed at source, there is a return only when it is compulsory or asked for: until we know. */
+const AT_SOURCE: Four = {
+  en: 'If tax is taken from your pay at source (with a B or L permit, for example), you may have no return to file: Taxpresso tells you once it knows your permit.',
+  fr: `Si l’impôt est retenu à la source sur votre salaire (avec un permis B ou L, par exemple), vous n’avez peut-être pas de déclaration à rendre${NB}: Taxpresso vous le dit dès qu’il connaît votre permis.`,
+  de: 'Wird dir die Steuer an der Quelle vom Lohn abgezogen (zum Beispiel mit Ausweis B oder L), musst du vielleicht gar keine Steuererklärung einreichen: Taxpresso sagt es dir, sobald dein Ausweis bekannt ist.',
+  it: 'Se l’imposta è trattenuta alla fonte dal tuo salario (per esempio con un permesso B o L), forse non devi consegnare una dichiarazione: Taxpresso te lo dice appena conosce il tuo permesso.',
+};
+
 /** When this return is, or was, due. Nothing without a canton. */
 export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   const canton = ws.canton().canton?.code;
   if (!canton) return undefined;
-  const { answers } = ws.snapshot();
+  const { answers, slots, waiting } = ws.snapshot();
   const moved = movedKind(answers.get('profile.moved|household'));
   // Leaving Switzerland, it is due before they leave (./part-year.ts says so).
   if (moved === 'departure') return undefined;
+  // Taxed at source and free to ask for a return or not: none is due (the plans say how to ask).
+  if (touOptional(touView(ws))) return undefined;
+  const permitOpen = [...slots, ...waiting].some(
+    (s) => s.question.key === 'profile.residence' && s.value === undefined,
+  );
   const y = ws.taxYear;
   const due = filingDeadline(canton, y, {
     arrival: moved === 'arrival',
@@ -140,7 +154,7 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   }
   return {
     id: 'return_due',
-    text,
+    text: permitOpen ? join(text, AT_SOURCE) : text,
     ...(canton === 'GE' ? { why: GENEVA_WHY } : {}),
     source: due.source,
   };

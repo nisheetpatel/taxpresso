@@ -16,8 +16,9 @@
 // Versicherungsprämien VZ for 230, KDBK for 253, Gemeinnützige Zuwendungen GZ for 296, the
 // securities list WV for 160 and 600): the line gets the amount they carry. The property form LV is
 // (zg-2025-form-liegenschaftenverzeichnis-lvz p. 2), for the home its owners live in: 181 and 610
-// carry its totals. What Taxpresso doesn't prepare (self-employment, other property, capital
-// payments, the support deduction, several cantons) is listed, marked unsupported.
+// carry its totals. What Taxpresso doesn't prepare (self-employment, other property, the
+// support deduction, several cantons) is listed, marked unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -911,13 +912,31 @@ function pages(y: number): FormPage<ZgPageId>[] {
           'Montants exonérés',
         ),
         section('steuerbar', 'Steuerbares Gesamtvermögen', 'Taxable wealth', 'Fortune imposable'),
+        lumpSumSection(
+          'kapital',
+          'Deklaration für allfällige Sondersteuern / Kapitalleistungen aus Vorsorge',
+        ),
       ],
       source: `${GUIDE} p. 19 (Mustersteuererklärung, Formular K, Seite 4)`,
     },
   ];
 }
 
-const rubrics = (): FormRubric<ZgPageId>[] => [...homePage(), ...page2(), ...page3(), ...page4()];
+const rubrics = (): FormRubric<ZgPageId>[] => [
+  ...homePage(),
+  ...page2(),
+  ...page3(),
+  ...page4(),
+  lumpSumRubric({
+    key: 'S4-kapital',
+    page: 'K4',
+    section: 'kapital',
+    label: 'Gesamtbetrag',
+    what: 'total',
+    date: 'Auszahlungsdatum',
+    source: `${GUIDE} p. 19 (Mustersteuererklärung, Formular K), p. 46; zg-2025-form-steuererklaerung-k p. 4`,
+  }),
+];
 
 /** Shown with tax year 2026: its codes come from the 2025 form K. */
 export const ZG_FORM_NOTE: Text = {
@@ -950,3 +969,8 @@ export function zugFormMap(taxYear: number): FormMap<ZgPageId> {
   if (taxYear === 2026) return FORM_ZG_2026;
   throw new Error(`No Zug form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one amount for the year at the end of page 4. */
+export const ZG_LUMP_SUMS = (): readonly LumpSumPlace[] => [
+  { code: 'S4-kapital', person: 'household' },
+];

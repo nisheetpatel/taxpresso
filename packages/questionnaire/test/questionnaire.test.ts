@@ -5,16 +5,9 @@ import { COMMUNES_2026, KEYS_2026 as GENEVA_KEYS, paramsFor } from '@taxpresso/r
 import { describe, expect, it } from 'vitest';
 import {
   agQuestionnaire2026,
-  beQuestionnaire2026,
-  blQuestionnaire2026,
   bsQuestionnaire2026,
-  frQuestionnaire2026,
   geQuestionnaire,
   geQuestionnaire2026,
-  luQuestionnaire2026,
-  sgQuestionnaire2026,
-  tiQuestionnaire2026,
-  vdQuestionnaire2026,
   LearnMore,
   NBSP,
   parseQuestionnaire,
@@ -637,32 +630,6 @@ describe('pension capital (prestations en capital, 98.12)', () => {
         'ch-na-law-lifd art. 129 al. 1 let. b and al. 2 (p. 69); ge-2025-guide-declaration-pp p. 13',
       );
     }
-  });
-
-  it('stays not supported in every other canton', () => {
-    for (const [canton, file] of [
-      ['ZH', zhQuestionnaire2026()],
-      ['BE', beQuestionnaire2026()],
-      ['BL', blQuestionnaire2026()],
-      ['VD', vdQuestionnaire2026()],
-      ['BS', bsQuestionnaire2026()],
-      ['ZG', zgQuestionnaire2026()],
-      ['LU', luQuestionnaire2026()],
-      ['SG', sgQuestionnaire2026()],
-      ['FR', frQuestionnaire2026()],
-      ['TI', tiQuestionnaire2026()],
-      ['shared', sharedQuestionnaire2026()],
-    ] as const) {
-      const special = file.questions.find((q) => q.id === 'special')!;
-      const option = special.options!.find((o) => o.value === 'pension_capital')!;
-      expect(option.notSupported, canton).toBeDefined();
-      expect(
-        file.questions.some((q) => q.id.startsWith('pension_capital')),
-        canton,
-      ).toBe(false);
-    }
-    const ge = geQuestionnaire2026().questions.find((q) => q.id === 'special')!;
-    expect(ge.options!.find((o) => o.value === 'pension_capital')!.notSupported).toBeUndefined();
   });
 });
 

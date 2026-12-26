@@ -20,6 +20,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
 import { LU_BUSINESS_KEYS } from './business.js';
+import { LU_LUMP_SUM_KEYS } from './capital.js';
 import { LU_HOME_KEYS } from './home.js';
 import { luParamsFor, type LuTaxYear } from './params.js';
 
@@ -242,6 +243,7 @@ export function luKeys(taxYear: number): KeyRegistry {
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...LU_HOME_KEYS,
     ...LU_BUSINESS_KEYS,
+    ...LU_LUMP_SUM_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

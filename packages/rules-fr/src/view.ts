@@ -4,7 +4,15 @@
 // office derives from the return, with the official French terms of the Fribourg return. Fribourg
 // is bilingual: the taxes' names are in German too. The extension's generic views (compute_tax,
 // the estimate card, the final check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { FR_LUMP_SUM } from './capital.js';
 import { pc } from './assess.js';
 import { allLines } from './compute.js';
 import type { FrTaxResult } from './types.js';
@@ -103,7 +111,7 @@ function lines(r: FrTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<FrTaxResult> = {
+const own: ResultView<FrTaxResult> = {
   canton: 'FR',
   preview: true,
   german: true,
@@ -192,3 +200,6 @@ export const view: ResultView<FrTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<FrTaxResult> = lumpSumView(own, FR_LUMP_SUM);

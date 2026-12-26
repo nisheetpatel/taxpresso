@@ -20,6 +20,7 @@ import {
 import type { Slot } from '@taxpresso/questionnaire';
 import { INCOME_KEYS } from './income-known.js';
 import { say, type UiLang } from './lang.js';
+import { askRoughLumpSum, lumpSumCode, PILLAR_WORDS } from './lump-sums.js';
 import type { Workspace } from './workspace.js';
 import { isRough } from './pages.js';
 import { partYearGuide } from './part-year.js';
@@ -96,12 +97,19 @@ function lastYearText(x: YearComparisonRow): string {
   return `${x.code} ${x.official} (${PERSON[x.person].en}): ${cols}${x.lastYearNeedsOk ? ' [last year read, not checked by the user]' : ''}${x.thisYearProvisional ? ' [this year not final]' : ''}`;
 }
 
+/** The lump sums counted, each with the code its form prints ('' when it prints none). */
+const lumpSumItems = (ws: Workspace, capital: CapitalTax | undefined) =>
+  (capital?.items ?? []).map((i) => ({
+    ...i,
+    code: lumpSumCode(ws.canton().canton, ws.taxYear, i.code),
+  }));
+
 /** The tax on pension capital, for Claude: the amount, each tax, and that it is apart. */
-function capitalText(c: CapitalView, capital: CapitalTax): string {
-  const each = capital.items
+function capitalText(ws: Workspace, c: CapitalView, capital: CapitalTax): string {
+  const each = lumpSumItems(ws, capital)
     .map(
       (i) =>
-        `${i.code} (${WHO[i.person]?.en ?? i.person}) ${chf(i.amount)}${i.needsOk ? " [needs the user's OK]" : ''}`,
+        `${PILLAR_WORDS[i.pillar].en}${i.code ? `, form line ${i.code}` : ''} (${WHO[i.person]?.en ?? i.person}) ${chf(i.amount)}${i.estimates?.length ? ' [estimate]' : ''}${i.needsOk ? " [needs the user's OK]" : ''}`,
     )
     .join('; ');
   const taxes = [
@@ -110,7 +118,7 @@ function capitalText(c: CapitalView, capital: CapitalTax): string {
   ]
     .filter(Boolean)
     .join(', ');
-  return `${c.amount.label.en}: ${chf(c.amount.line.amount)} (${each}). A tax of its own, apart from the tax on income, at a fifth of the scale, never in the total${taxes ? `: ${taxes}` : ': not computed (see "Not computed")'}${c.total ? `; together ${chf(c.total.line.amount)}` : ''}.`;
+  return `${c.amount.label.en}: ${chf(c.amount.line.amount)} (${each}). A tax of its own, apart from the tax on income${ws.canton().canton?.code === 'GE' ? ', at a fifth of the scale' : ''}, never in the total${taxes ? `: ${taxes}` : ': not computed (see "Not computed")'}${c.total ? `; together ${chf(c.total.line.amount)}` : ''}.`;
 }
 
 /**
@@ -262,7 +270,9 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
       say.push(`answer_question takes these already, in any order: ${open.map(takes).join('; ')}.`);
   }
   const capital = view.capital?.(r);
-  if (capital && r.capital) say.push(capitalText(capital, r.capital), capitalGuide(ws));
+  if (capital && r.capital) say.push(capitalText(ws, capital, r.capital), capitalGuide(ws));
+  const lumpSum = askRoughLumpSum(ws);
+  if (lumpSum) say.push(lumpSum);
   // A home or land abroad (Geneva, annexe D): exempt here, counted for the rate.
   if ((r as { abroad?: unknown }).abroad) {
     say.push(
@@ -359,8 +369,9 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
       ? {
           capital: {
             amount: capital.amount.line.amount,
-            items: r.capital.items.map((i) => ({
+            items: lumpSumItems(ws, r.capital).map((i) => ({
               code: i.code,
+              pillar: i.pillar,
               person: i.person,
               amount: i.amount,
             })),
@@ -402,18 +413,18 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
     const all = [
       ...(icc ? [...icc.items, ...wealth] : []),
       ...(ifd ? ifd.items.map((i) => ({ ...i, code: `${view.ifdCode} ${i.code}` })) : []),
-      ...(r.capital?.items ?? []),
+      ...lumpSumItems(ws, r.capital),
     ];
     if (r.capital) {
-      (structured.detail as Record<string, unknown>).capitalItems = r.capital.items.map((i) =>
-        itemOut(view, i),
+      (structured.detail as Record<string, unknown>).capitalItems = lumpSumItems(ws, r.capital).map(
+        (i) => itemOut(view, i),
       );
     }
     say.push(
       `Detail, each item with how it was computed and its source${view.detailNote}. Explain a figure from these, in the user's language, with its official term and code:`,
       ...all.map(
         (i) =>
-          `- ${i.code} ${view.term(i)} (${WHO[i.person]?.en ?? i.person}): ${chf(i.amount)}. ${i.how.en} [${i.sources.join('; ')}]`,
+          `- ${i.code ? `${i.code} ` : ''}${view.term(i)} (${WHO[i.person]?.en ?? i.person}): ${chf(i.amount)}. ${i.how.en} [${i.sources.join('; ')}]`,
       ),
       ...lines
         .filter((l) => view.detailLines.test(l.id))
@@ -473,8 +484,8 @@ export function estimateView(ws: Workspace, lang: UiLang) {
       ifd: ifd?.taxableIncome.amount ?? null,
       wealth: icc?.wealth.taxableWealth.amount ?? null,
     },
-    // The form's main lines, then each lump sum of pension capital (98.12).
-    items: [...(icc ? mainItems(icc.items, 8) : []), ...(r.capital?.items ?? [])].map((i) => ({
+    // The form's main lines, then each lump sum of pension capital (Geneva: 98.12).
+    items: [...(icc ? mainItems(icc.items, 8) : []), ...lumpSumItems(ws, r.capital)].map((i) => ({
       code: i.code,
       label: say(i.label, l),
       who: i.person !== 'household' && couple ? say(WHO[i.person] ?? WHO.household!, l) : '',

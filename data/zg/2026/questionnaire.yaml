@@ -1096,13 +1096,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistungen aus Vorsorge)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistungen aus Vorsorge)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-zg, capital.ts):
+  # zg-2025-guide-wegleitung p. 46
+  - use: pension_capital
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=46'
+      label:
+        en: 'Zug tax guide 2025, p. 46: lump sums from pension provision'
+        fr: 'Guide fiscal de Zoug 2025, p. 46 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 46: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Zugo 2025, p. 46: prestazioni in capitale della previdenza'
 
   # The home they own and live in (form LV, 181 and 610; zg-2025-guide-wegleitung p. 29 to 31, 43 and
   # 44): last year’s two values, which the guide takes over when nothing that adds value was done
@@ -1425,6 +1429,26 @@ requirements:
         de: 'Einfache Aufstellung für Selbständige, Kanton Zug, S. 1: Eigene AHV-Beiträge'
         it: 'Modulo di Zugo per registrazioni semplici, p. 1: i tuoi contributi AVS'
     source: 'zg-na-form-einfache-aufstellung-selbstaendige p. 1'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=46'
+      label:
+        en: 'Zug tax guide 2025, p. 46: lump sums from pension provision'
+        fr: 'Guide fiscal de Zoug 2025, p. 46 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 46: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Zugo 2025, p. 46: prestazioni in capitale della previdenza'
+    source: 'zg-2025-guide-wegleitung p. 46'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf#page=46'
+      label:
+        en: 'Zug tax guide 2025, p. 46: lump sums from pension provision'
+        fr: 'Guide fiscal de Zoug 2025, p. 46 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 46: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Zugo 2025, p. 46: prestazioni in capitale della previdenza'
+    source: 'zg-2025-guide-wegleitung p. 46'
 
   - use: alimony
     learnMore:

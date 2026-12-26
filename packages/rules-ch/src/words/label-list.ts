@@ -38,6 +38,15 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
       'Eine Wohnung, die ihr selbst nutzt oder für euch oder eure Angehörigen zur Verfügung haltet: ihr Wert, Eigenmietwert und Unterhalt',
       'Un’abitazione che occupate o tenete a disposizione vostra o dei familiari: il suo valore, il valore locativo e la manutenzione',
     ],
+  'A lump sum from the 2nd pillar or pillar 3a, not taxed yet: tick it, and add its attestation': [
+    'Eine noch nicht besteuerte Kapitalleistung aus der 2. Säule oder der Säule 3a: ankreuzen und ihre Bescheinigung beilegen',
+    'Una prestazione in capitale del 2° pilastro o del pilastro 3a non ancora tassata: spunta la casella e allega la sua attestazione',
+  ],
+  'A lump sum from the 2nd pillar or pillar 3a, one line per payment: taxed apart from your income':
+    [
+      'Eine Kapitalleistung aus der 2. Säule oder der Säule 3a, eine Zeile pro Auszahlung: getrennt von deinem Einkommen besteuert',
+      'Una prestazione in capitale del 2° pilastro o del pilastro 3a, una riga per versamento: tassata a parte dal tuo reddito',
+    ],
   'A person in need you support': [
     'Eine von dir unterstützte bedürftige Person',
     'Persona bisognosa a carico',
@@ -610,14 +619,6 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Aufrechnung der kantonalen Fahrkosten',
     'Spese di trasporto cantonali riaggiunte',
   ],
-  'Capital benefits from pension schemes received in the year (information only, taxed apart)': [
-    'Im Jahr bezogene Kapitalleistungen aus der Vorsorge (nur zur Information, separat besteuert)',
-    'Prestazioni in capitale della previdenza ricevute nell’anno (solo per informazione, tassate separatamente)',
-  ],
-  'Capital benefits, information only': [
-    'Kapitalleistungen, nur zur Information',
-    'Prestazioni in capitale, solo per informazione',
-  ],
   'Capital in partnerships': [
     'Kapital in Personengesellschaften',
     'Capitale in società di persone',
@@ -625,10 +626,6 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Capital indemnities taxed separately': [
     'Getrennt besteuerte Kapitalentschädigungen',
     'Indennità in capitale tassate separatamente',
-  ],
-  'Capital payments from pension schemes, taxed apart': [
-    'Kapitalleistungen aus der Vorsorge, separat besteuert',
-    'Prestazioni in capitale della previdenza, tassate separatamente',
   ],
   'Capital payments, such as a severance payment (box 4)': [
     'Kapitalleistungen, zum Beispiel eine Abgangsentschädigung (Ziffer 4)',
@@ -2313,21 +2310,18 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Deduzione supplementare per redditi modesti, a scaglioni',
   ],
   'Lump sums': ['Kapitalzahlungen', 'Versamenti in capitale'],
-  'Lump sums (not supported)': [
-    'Kapitalleistungen (nicht unterstützt)',
-    'Prestazioni in capitale (non supportate)',
-  ],
   'Lump sums for recurring payments': [
     'Kapitalabfindungen für wiederkehrende Leistungen',
     'Liquidazioni in capitale per prestazioni periodiche',
   ],
-  'Lump sums from a pension or insurance not taxed yet, or tax-free': [
-    'Noch nicht besteuerte oder steuerfreie Kapitalleistungen aus Vorsorge oder Versicherung',
-    'Prestazioni in capitale della previdenza o di assicurazioni non ancora tassate o esenti',
-  ],
-  'Lump sums from a pension, pillar 3a, life insurance or a liquidation profit': [
-    'Kapitalleistungen aus Vorsorge, Säule 3a, Lebensversicherung oder Liquidationsgewinn',
-    'Prestazioni in capitale della previdenza, del pilastro 3a, di assicurazioni sulla vita o utile di liquidazione',
+  'Lump sums from a pension fund or a vested benefits account (2nd pillar): taxed apart from your income':
+    [
+      'Kapitalleistungen aus einer Pensionskasse oder einem Freizügigkeitskonto (2. Säule): getrennt von deinem Einkommen besteuert',
+      'Prestazioni in capitale di una cassa pensione o di un conto di libero passaggio (2° pilastro): tassate a parte dal tuo reddito',
+    ],
+  'Lump sums from pillar 3a: taxed apart from your income': [
+    'Kapitalleistungen aus der Säule 3a: getrennt von deinem Einkommen besteuert',
+    'Prestazioni in capitale del pilastro 3a: tassate a parte dal tuo reddito',
   ],
   'Lump sums from your pension fund or pillar 3a (taxed separately)': [
     'Kapitalleistungen aus Pensionskasse oder Säule 3a (getrennt besteuert)',
@@ -2337,6 +2331,11 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Kapitalabfindungen anstelle wiederkehrender Leistungen',
     'Prestazioni in capitale al posto di prestazioni periodiche',
   ],
+  'Lump sums of the year from the 2nd pillar and pillar 3a, added up: taxed apart from your income':
+    [
+      'Kapitalleistungen des Jahres aus der 2. Säule und der Säule 3a, zusammengezählt: getrennt von deinem Einkommen besteuert',
+      'Prestazioni in capitale dell’anno del 2° pilastro e del pilastro 3a, sommate: tassate a parte dal tuo reddito',
+    ],
   'Lump sums paid for recurring benefits': [
     'Kapitalabfindungen für wiederkehrende Leistungen',
     'Versamenti in capitale per prestazioni periodiche',
@@ -2348,6 +2347,10 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Lump sums replacing regular payments (not supported)': [
     'Kapitalabfindungen für wiederkehrende Leistungen (nicht unterstützt)',
     'Capitali che sostituiscono prestazioni periodiche (non supportati)',
+  ],
+  'Lump sums, taxed apart': [
+    'Kapitalleistungen, getrennt besteuert',
+    'Prestazioni in capitale, tassate a parte',
   ],
   'Lunch away from home': ['Auswärtiges Mittagessen', 'Pranzo fuori casa'],
   'Lunch away from home (A), each period on its line, added up; carried to 150': [
@@ -2882,6 +2885,7 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
     'Weitere von dir unterstützte Personen (680)',
     'Altre persone a carico (680)',
   ],
+  'Other details': ['Weitere Angaben', 'Altre indicazioni'],
   'Other details and signatures': [
     'Weitere Angaben und Unterschriften',
     'Altre indicazioni e firme',
@@ -5635,6 +5639,14 @@ export const LABELS: Readonly<Record<string, readonly [de: string, it: string]>>
   'Your dependent children, students or apprentices: one line per child': [
     'Deine unterhaltsberechtigten Kinder, Studierenden oder Lernenden: eine Zeile pro Kind',
     'I tuoi figli a carico, studenti o apprendisti: una riga per figlio',
+  ],
+  'Your details (main form, page 1)': [
+    'Deine Angaben (Hauptformular, Seite 1)',
+    'I tuoi dati (modulo principale, pagina 1)',
+  ],
+  'Your details (page 1 of the return)': [
+    'Deine Angaben (Seite 1 der Steuererklärung)',
+    'I tuoi dati (pagina 1 della dichiarazione)',
   ],
   'Your donations to tax-exempt organisations with their seat in Switzerland, each on its line with its date, added up':
     [

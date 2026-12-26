@@ -43,6 +43,10 @@ export const SG_COPY_LABELS: CopyLabels = {
         it: 'redditi per la durata dell’assoggettamento, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
+    value: {
+      label: 'Betrag',
+      gloss: { en: 'amount', fr: 'montant', de: 'Betrag', it: 'importo' },
+    },
     amount: {
       label: 'Abzüge für die Dauer der Steuerpflicht',
       gloss: {

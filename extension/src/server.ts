@@ -16,6 +16,7 @@ import { KIND_LABELS } from './kinds.js';
 import { registerHoldingTools } from './holdings-tools.js';
 import { registerParityTools } from './parity-tools.js';
 import { pillar3aRightText } from './pillar3a-right.js';
+import { isRoughLumpSum, lumpSumAnswerHint } from './lump-sums.js';
 import {
   cantonAssumptionText,
   leftOn,
@@ -43,7 +44,7 @@ import { barcodeNote, BARCODE_PENDING, fromBarcode, isBarcodeDocument } from './
 import { reviewDocument } from './review.js';
 import { buildStatus, StatusSchema, statusText } from './status.js';
 import { questionCount, waitedFor } from './journey.js';
-import { CANTONS, readsBusiness } from './cantons.js';
+import { CANTONS, FORM_LANGUAGE, readsBusiness } from './cantons.js';
 import { PILLAR3A_2026, PILLAR3A_2026_FACTS, dayIn } from '@taxpresso/rules-ch';
 import {
   ASSESSMENT_HOUSEHOLD_KEYS,
@@ -92,22 +93,26 @@ const ASSUMPTION_TEXT: Record<string, string> = {
     'Whether they are married or have children is not answered yet: counted as single, without children. Ask it (next_questions) before relying on the figure.',
 };
 
+/** A question's words: English, and the language of the canton's forms once it is known. */
+const Said = z.object({
+  en: z.string(),
+  fr: z.string().optional(),
+  de: z.string().optional(),
+  it: z.string().optional(),
+});
+
 const QuestionOut = z.object({
   id: z.string(),
   person: z.string(),
   type: z.string(),
-  text: z.object({ en: z.string(), fr: z.string() }),
-  help: z.object({ en: z.string(), fr: z.string() }).optional(),
-  explain: z.object({ en: z.string(), fr: z.string() }).optional(),
+  text: Said,
+  help: Said.optional(),
+  explain: Said.optional(),
   /** An official page on the topic, to give the user; label in English. */
   learnMore: z.object({ url: z.string(), label: z.string() }).optional(),
   /** A page of the Taxpresso project, such as the vote for the next canton; label in English. */
   link: z.object({ url: z.string(), label: z.string() }).optional(),
-  options: z
-    .array(
-      z.object({ value: z.string(), en: z.string(), fr: z.string(), notSupported: z.boolean() }),
-    )
-    .optional(),
+  options: z.array(Said.extend({ value: z.string(), notSupported: z.boolean() })).optional(),
   min: z.number().optional(),
   max: z.number().optional(),
   /** A date question: the first and last day it takes, YYYY-MM-DD. */
@@ -116,7 +121,7 @@ const QuestionOut = z.object({
   suggested: z
     .object({
       value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
-      text: z.object({ en: z.string(), fr: z.string() }),
+      text: Said,
       from: z.string(),
     })
     .optional()
@@ -140,17 +145,24 @@ function suggestionSource(ws: Workspace, slot: Slot): string {
 
 function questionOut(ws: Workspace, slot: Slot): QuestionOut {
   const en: RenderedQuestion = ws.render(slot, 'en');
-  const fr: RenderedQuestion = ws.render(slot, 'fr');
+  const canton = ws.canton().canton;
+  const lang = canton && FORM_LANGUAGE[canton.code];
+  const own: RenderedQuestion | undefined = lang && ws.render(slot, lang);
+  /** In English, and as the canton's form says it. */
+  const said = (english: string, local: string | undefined): z.infer<typeof Said> => ({
+    en: english,
+    ...(lang && local ? { [lang]: local } : {}),
+  });
   // A commune question's own choices besides the communes (outside the canton), never the list.
-  const own = new Set((slot.question.options ?? []).map((o) => o.value));
-  const listed = (o: { value: string }) => en.type !== 'commune' || own.has(o.value);
+  const choices = new Set((slot.question.options ?? []).map((o) => o.value));
+  const listed = (o: { value: string }) => en.type !== 'commune' || choices.has(o.value);
   return {
     id: slot.id,
     person: slot.person,
     type: en.type,
-    text: { en: en.text, fr: fr.text },
-    ...(en.help && fr.help ? { help: { en: en.help, fr: fr.help } } : {}),
-    ...(en.explain && fr.explain ? { explain: { en: en.explain, fr: fr.explain } } : {}),
+    text: said(en.text, own?.text),
+    ...(en.help ? { help: said(en.help, own?.help) } : {}),
+    ...(en.explain ? { explain: said(en.explain, own?.explain) } : {}),
     ...(en.learnMore ? { learnMore: en.learnMore } : {}),
     ...(en.link ? { link: en.link } : {}),
     ...(en.options && (en.type !== 'commune' || en.options.some(listed))
@@ -158,8 +170,7 @@ function questionOut(ws: Workspace, slot: Slot): QuestionOut {
           options: en.options
             .map((o, i) => ({
               value: o.value,
-              en: o.label,
-              fr: fr.options?.[i]?.label ?? o.label,
+              ...said(o.label, own?.options?.[i]?.label),
               notSupported: o.notSupported,
             }))
             .filter(listed),
@@ -172,10 +183,10 @@ function questionOut(ws: Workspace, slot: Slot): QuestionOut {
       ? {
           suggested: {
             value: slot.suggested,
-            text: {
-              en: ws.engine.describe(slot, 'en', slot.suggested),
-              fr: ws.engine.describe(slot, 'fr', slot.suggested),
-            },
+            text: said(
+              ws.engine.describe(slot, 'en', slot.suggested),
+              lang && ws.engine.describe(slot, lang, slot.suggested),
+            ),
             from: suggestionSource(ws, slot),
           },
         }
@@ -232,8 +243,10 @@ function questionText(q: QuestionOut, place = 'Geneva', hint = ''): string {
                   .join('; ')}`;
   const who = q.person === 'p2' ? ` (about ${WHO.p2})` : '';
   return [
-    `[${q.id}]${who} ${q.text.fr}`,
-    `EN: ${q.text.en}`,
+    `[${q.id}]${who} ${q.text.en}`,
+    ...(['fr', 'de', 'it'] as const).flatMap((l) =>
+      q.text[l] ? [`${l.toUpperCase()}: ${q.text[l]}`] : [],
+    ),
     ...(q.help ? [`Help: ${q.help.en}`] : []),
     ...(q.explain ? [`If the user asks what this means: ${q.explain.en}`] : []),
     ...(q.learnMore ? [`Official page (${q.learnMore.label}): ${q.learnMore.url}`] : []),
@@ -881,7 +894,9 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           // A property in Geneva's rough figures, or rough benefits or pensions: estimates for the
           // return until their documents are in.
           const property = /^plan\.(property|mortgage)_/.test(key);
-          const income = key === 'plan.replacement_income' || key === 'plan.pension_income';
+          const lumpSum = isRoughLumpSum(key);
+          const income =
+            lumpSum || key === 'plan.replacement_income' || key === 'plan.pension_income';
           return {
             content: [
               {
@@ -889,7 +904,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
                 text: abroad
                   ? 'Saved as an estimate: Taxpresso converts it at the official rate. Call compute_tax for the updated tax.'
                   : property || income
-                    ? 'Saved as an estimate until its document is in. Call compute_tax for the updated tax.'
+                    ? `Saved as an estimate until its document is in.${lumpSum && value !== 0 ? lumpSumAnswerHint(ws, key, person ?? 'p1') : ''} Call compute_tax for the updated tax.`
                     : `Saved${typeof value === 'number' && key !== 'plan.months_worked' ? ' as an estimate' : ''}. Call list_optimizations for the updated figures.`,
               },
             ],

@@ -4,7 +4,15 @@
 // own on request) and the federal tax the tax office derives from the same return, with the official
 // German terms of the St. Gallen return. The extension's generic views (compute_tax, the estimate
 // card, the final check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { SG_LUMP_SUM } from './capital.js';
 import { pc } from './assess.js';
 import { allLines } from './compute.js';
 import type { SgTaxResult } from './types.js';
@@ -97,7 +105,7 @@ function lines(r: SgTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<SgTaxResult> = {
+const own: ResultView<SgTaxResult> = {
   canton: 'SG',
   preview: true,
   german: true,
@@ -175,3 +183,6 @@ export const view: ResultView<SgTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<SgTaxResult> = lumpSumView(own, SG_LUMP_SUM);

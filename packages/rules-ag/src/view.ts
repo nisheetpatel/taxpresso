@@ -5,7 +5,15 @@
 // rules since the Aargau return has no federal column (./ifd.ts), with the official German terms of
 // the Aargau guide. The extension's generic views (compute_tax, the estimate card, the final check,
 // the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { AG_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { AgTaxResult } from './types.js';
 
@@ -96,7 +104,7 @@ function lines(r: AgTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<AgTaxResult> = {
+const own: ResultView<AgTaxResult> = {
   canton: 'AG',
   preview: true,
   german: true,
@@ -170,3 +178,6 @@ export const view: ResultView<AgTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<AgTaxResult> = lumpSumView(own, AG_LUMP_SUM);

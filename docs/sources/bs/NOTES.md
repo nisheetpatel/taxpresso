@@ -103,7 +103,7 @@ Found while reading the downloaded documents for the cantonal and communal incom
 - Single parents pay wealth tax by tariff A (bs-na-law-stg § 50, p. 21; guide p. 9) while their income tax is by tariff B (§ 36 al. 2). Tariff B in § 36 al. 2 does not exclude a cohabiting parent, while the deduction for single parents (765) and the wealth allowance of 150,000 do (form p. 1, section 3; guide p. 39 and 43; StV § 42): rules-bs does not compute a single parent living in a cohabiting couple (Konkubinat, with the partner support deduction 757).
 - Church tax: the recognised churches levy it on their members (bs-na-law-stg § 2a, p. 1); the library has its rate only in the guides to the source tax (8 % of the cantonal income taxes, bs-2025-source-tax-wegleitung p. 12), not the churches' own rules for ordinary taxation. rules-bs does not compute it and says so (see "Checked against the federal calculator" below).
 - No document of the library gives the communes' federal numbers (BFS); rules-bs finds Basel, Riehen and Bettingen by name.
-- Not covered by rules-bs: property (479, 821, the rental value), self-employment, capital benefits taxed apart (§ 39), the support deduction (755) and the partner support (757), disability costs and their flat amounts, vehicles and collections (the guide exempts vehicles of daily use, p. 40), lottery winnings, weekly stays away from home and part-year liability. The federal tax of the Bund column is computed since the wiring (next section).
+- Not covered by rules-bs: property (479, 821, the rental value), self-employment, capital benefits taxed apart (§ 39) (since computed for the simple case, 2026: "Lump sums from the 2nd pillar and pillar 3a" below), the support deduction (755) and the partner support (757), disability costs and their flat amounts, vehicles and collections (the guide exempts vehicles of daily use, p. 40), lottery winnings, weekly stays away from home and part-year liability. The federal tax of the Bund column is computed since the wiring (next section).
 
 ## Checked against the federal calculator (packages/rules-bs/test/estv-golden.test.ts, 2026-11-25)
 
@@ -187,3 +187,12 @@ The rules common to all cantons are in ch/NOTES.md (same heading). One sole prop
 - Losses of the seven previous business years: line 650 (p. 35; StG § 30, bs-na-law-stg p. 13).
 - Wealth: 840 the assets of the balance sheet, 841 less the book value of property; business debts on line 872 through form S (p. 42; StG, bs-na-law-stg p. 22).
 - Pillar 3a without a pension fund: 20 % of the balance after the own contributions, 36,288 for 2025, none with a loss (p. 34).
+
+## Lump sums from the 2nd pillar and pillar 3a, tax year 2026 (added 2026-12-26)
+The rules common to all cantons, and what is refused everywhere, are in ch/NOTES.md (same heading). packages/rules-bs, capital.ts.
+- The rule: StG § 39 (bs-na-law-stg p. 18), repeated with the same tariff by the 2026 guide (bs-2026-guide-wegleitung-b p. 18): 3 % on the first CHF 25,000, 4 % on the next 25,000, 6 % on the next 50,000, 8 % above; apart from the other income, without the general or the social deductions, a person's lump sums of the year added up, two spouses' not.
+- In the city the canton takes the whole tax; in Riehen and Bettingen the canton takes its share and the commune its Steuerfuss, as for the income tax (§ 2 and § 228).
+- Not computed, as for the income tax: the church tax (bs-2026-guide-wegleitung-b; said with the result). The federal calculator shows none on a lump sum either.
+- Form: a page of its own, Ziffer 4 of the guide (p. 18). No code of the form is printed for it, so Taxpresso shows none.
+- Refused: a move between the city, Riehen and Bettingen in the year. The guide taxes a lump sum where you lived when it was paid (p. 8).
+- Compared with the federal calculator (test/golden/estv/capital-bs-2026.json, 72 cases in Basel, Riehen and Bettingen; extension/test/capital-golden.test.ts): the same sum within 1 franc for amounts in whole CHF 100. Two differences: the calculator splits the city's tax in two halves (canton and commune) where the canton levies it all; and it drops what is under CHF 100, which the law says of the income tariffs only (§ 36 Abs. 3), not of § 39: up to CHF 7.92 more here (CHF 123,456 in Basel: 6,626.50 here, 6,622 there).

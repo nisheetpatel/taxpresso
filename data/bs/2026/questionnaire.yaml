@@ -1142,13 +1142,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. oder 3. Säule)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistung aus Vorsorge)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistung aus Vorsorge)',
-            de: 'Eine Kapitalleistung aus Vorsorge',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistung aus Vorsorge)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-bs, capital.ts):
+  # bs-2026-guide-wegleitung-b p. 18
+  - use: pension_capital
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=18'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 18: lump sums from pension provision, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 18 : Prestations en capital de la prévoyance, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 18: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Città 2026, p. 18: prestazioni in capitale della previdenza, in tedesco'
 
   # The home they own and live in (Formular L; bs-2026-guide-wegleitung-b p. 28 and 29): the Steuerwert
   # is on the valuation notice, the rental value is worked out from it (packages/rules-bs, home.ts).
@@ -1445,6 +1449,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 21: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Basilea Città 2025, p. 21: i tuoi contributi AVS, in tedesco'
     source: 'bs-2025-guide-wegleitung p. 21'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=18'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 18: lump sums from pension provision, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 18 : Prestations en capital de la prévoyance, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 18: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Città 2026, p. 18: prestazioni in capitale della previdenza, in tedesco'
+    source: 'bs-2026-guide-wegleitung-b p. 18'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://media.bs.ch/original_file/d2ea08f7875b1987c47f5323b96446582a81f30c/15500-fw-np-ste-26-01-b-wegleitung-bf.pdf#page=18'
+      label:
+        en: 'Basel-Stadt tax guide 2026, p. 18: lump sums from pension provision, in German'
+        fr: 'Guide fiscal de Bâle-Ville 2026, p. 18 : Prestations en capital de la prévoyance, en allemand'
+        de: 'Wegleitung zur Steuererklärung 2026, S. 18: Kapitalleistungen aus Vorsorge'
+        it: 'Guida fiscale di Basilea Città 2026, p. 18: prestazioni in capitale della previdenza, in tedesco'
+    source: 'bs-2026-guide-wegleitung-b p. 18'
 
   - use: alimony
     learnMore:

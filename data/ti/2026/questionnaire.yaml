@@ -823,12 +823,121 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-ti, capital.ts):
+  # ti-2025-guide-istruzioni-pf-pdf p. 37
+  - use: pension_capital
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=37'
+      label:
+        en: 'Ticino tax instructions 2025, p. 37: lump sums from pension provision, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 37 : Prestations en capital de la prévoyance, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 37: Kapitalleistungen aus Vorsorge, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 37: prestazioni in capitale della previdenza'
+
+  # The canton's rate goes by the yearly annuity the lump sum is worth, which its table gives by the
+  # age and the sex of the person who received it (ti-2026-law-lt-640-100 art. 38, p. 19;
+  # ti-na-circolare-3-2009-prestazioni-capitale p. 6 and 15). Asked of each person who received one:
+  # the tax waits for the answer only when it changes the rate (packages/rules-ti, capital.ts).
+  - id: capital_age
+    key: ti.capital_age
+    group: special
+    type: number
+    perPerson: true
+    min: 0
+    max: 120
+    when: { key: profile.pension_capital, includesAny: [pillar2, pillar3a] }
+    explain:
+      en: 'Ticino converts a lump sum into a yearly annuity (prestazione annua corrispondente) to find its rate, between 2 and 3 %. The older you are, the higher the annuity.'
+      fr: 'Le Tessin convertit un capital en rente annuelle (prestazione annua corrispondente) pour trouver son taux, entre 2 et 3 %. Plus vous êtes âgé(e), plus la rente est élevée.'
+      de: 'Das Tessin rechnet eine Kapitalleistung in eine jährliche Rente um (prestazione annua corrispondente), um ihren Satz zu finden, zwischen 2 und 3 %. Je älter du bist, desto höher die Rente.'
+      it: 'Il Ticino converte un capitale in una rendita annua (prestazione annua corrispondente) per trovare la sua aliquota, tra il 2 e il 3 %. Più sei in là con gli anni, più la rendita è alta.'
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=37'
+      label:
+        en: 'Ticino tax instructions 2025, p. 37: lump sums from pension provision, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 37 : Prestations en capital de la prévoyance, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 37: Kapitalleistungen aus Vorsorge, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 37: prestazioni in capitale della previdenza'
+    text:
+      p1:
+        en: 'How old were you when the lump sum was paid?'
+        fr: 'Quel âge aviez-vous quand le capital a été versé ?'
+        de: 'Wie alt warst du, als das Kapital ausbezahlt wurde?'
+        it: 'Quanti anni avevi quando il capitale è stato versato?'
+      p2:
+        en: 'How old was your spouse or partner when the lump sum was paid?'
+        fr: 'Quel âge avait votre conjoint ou partenaire quand le capital a été versé ?'
+        de: 'Wie alt war dein Partner oder deine Partnerin, als das Kapital ausbezahlt wurde?'
+        it: 'Quanti anni aveva il tuo coniuge o partner quando il capitale è stato versato?'
+    help:
+      en: 'In whole years. Several lump sums: the age at the last one.'
+      fr: 'En années entières. Plusieurs capitaux : l’âge au dernier versement.'
+      de: 'In ganzen Jahren. Bei mehreren Auszahlungen: das Alter bei der letzten.'
+      it: 'In anni interi. Più capitali: l’età all’ultimo versamento.'
+    chip:
+      one:
+        {
+          en: 'Lump sum at age 1',
+          fr: 'Capital à 1 an',
+          de: 'Kapital mit 1',
+          it: 'Capitale a 1 anno',
+        }
+      other:
+        {
+          en: 'Lump sum at age {n}',
+          fr: 'Capital à {n} ans',
+          de: 'Kapital mit {n}',
+          it: 'Capitale a {n} anni',
+        }
+
+  - id: capital_column
+    key: ti.capital_column
+    group: special
+    type: choice
+    perPerson: true
+    when: { key: profile.pension_capital, includesAny: [pillar2, pillar3a] }
+    explain:
+      en: 'The canton’s table has one column for men and one for women, because it counts on how long an annuity would be paid.'
+      fr: 'La table du canton a une colonne pour les hommes et une pour les femmes, parce qu’elle tient compte de la durée probable d’une rente.'
+      de: 'Die Tabelle des Kantons hat eine Spalte für Männer und eine für Frauen, weil sie berücksichtigt, wie lange eine Rente voraussichtlich bezahlt würde.'
+      it: 'La tabella del Cantone ha una colonna per gli uomini e una per le donne, perché tiene conto di quanto a lungo una rendita verrebbe probabilmente versata.'
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=37'
+      label:
+        en: 'Ticino tax instructions 2025, p. 37: lump sums from pension provision, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 37 : Prestations en capital de la prévoyance, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 37: Kapitalleistungen aus Vorsorge, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 37: prestazioni in capitale della previdenza'
+    text:
+      p1:
+        en: 'Which column of the canton’s annuity table applies to you?'
+        fr: 'Quelle colonne de la table des rentes du canton s’applique à vous ?'
+        de: 'Welche Spalte der Rententabelle des Kantons gilt für dich?'
+        it: 'Quale colonna della tabella delle rendite del Cantone vale per te?'
+      p2:
+        en: 'Which column of the canton’s annuity table applies to your spouse or partner?'
+        fr: 'Quelle colonne de la table des rentes du canton s’applique à votre conjoint ou partenaire ?'
+        de: 'Welche Spalte der Rententabelle des Kantons gilt für deinen Partner oder deine Partnerin?'
+        it: 'Quale colonna della tabella delle rendite del Cantone vale per il tuo coniuge o partner?'
+    options:
+      - value: women
+        label: { en: 'Women', fr: 'Femmes', de: 'Frauen', it: 'Donne' }
+        chip:
           {
-            en: 'A pension capital withdrawal',
-            fr: 'Un retrait de capital de prévoyance',
-            de: 'Ein Kapitalbezug aus der Vorsorge',
-            it: 'Un prelievo di capitale di previdenza',
+            en: 'Annuity table: women',
+            fr: 'Table des rentes : femmes',
+            de: 'Rententabelle: Frauen',
+            it: 'Tabella delle rendite: donne',
+          }
+      - value: men
+        label: { en: 'Men', fr: 'Hommes', de: 'Männer', it: 'Uomini' }
+        chip:
+          {
+            en: 'Annuity table: men',
+            fr: 'Table des rentes : hommes',
+            de: 'Rententabelle: Männer',
+            it: 'Tabella delle rendite: uomini',
           }
 
   # The home they own and live in (Modulo 7; ti-2025-guide-istruzioni-pf-pdf p. 18, 19 and 34): the
@@ -1111,6 +1220,26 @@ requirements:
         de: 'Modulo 10 des Kantons Tessin 2025, S. 2: Eigene AHV-Beiträge, auf Italienisch'
         it: 'Modulo 10, 2025, p. 2: i tuoi contributi AVS'
     source: 'ti-2025-form-modulo-10 p. 2'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=37'
+      label:
+        en: 'Ticino tax instructions 2025, p. 37: lump sums from pension provision, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 37 : Prestations en capital de la prévoyance, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 37: Kapitalleistungen aus Vorsorge, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 37: prestazioni in capitale della previdenza'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 37'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf#page=37'
+      label:
+        en: 'Ticino tax instructions 2025, p. 37: lump sums from pension provision, in Italian'
+        fr: 'Instructions fiscales du Tessin 2025, p. 37 : Prestations en capital de la prévoyance, en italien'
+        de: 'Wegleitung zur Steuererklärung 2025 des Kantons Tessin, S. 37: Kapitalleistungen aus Vorsorge, auf Italienisch'
+        it: 'Istruzioni per la dichiarazione d’imposta 2025, p. 37: prestazioni in capitale della previdenza'
+    source: 'ti-2025-guide-istruzioni-pf-pdf p. 37'
 
   - use: alimony
     learnMore:

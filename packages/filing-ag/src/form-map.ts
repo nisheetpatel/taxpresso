@@ -17,6 +17,7 @@
 // p. 1 and 2). The map is flagged provisional for both years, and the gloss says so where a
 // document gives another number. The return has one column: the federal tax is worked out by the
 // tax office from it (ag-2025-guide-wegleitung p. 42), so nothing federal is typed.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -27,7 +28,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import { label, type Text } from '@taxpresso/rules-ch';
 
-export const AG_PAGE_IDS = ['EK', 'AB', 'SO', 'VM'] as const;
+export const AG_PAGE_IDS = ['WA', 'EK', 'AB', 'SO', 'VM'] as const;
 export type AgPageId = (typeof AG_PAGE_IDS)[number];
 
 const GUIDE = 'ag-2025-guide-wegleitung';
@@ -632,6 +633,15 @@ const section = (id: string, title: string, en: string, fr: string) => ({
 function pages(y: number): FormPage<AgPageId>[] {
   return [
     {
+      id: 'WA',
+      title: `Weitere Angaben ${y}`,
+      gloss: g('Other details', 'Autres indications'),
+      pdfPage: 12,
+      supported: true,
+      sections: [lumpSumSection('kapital', 'Kapitalzahlungen aus Vorsorge und Versicherung')],
+      source: `${GUIDE} p. 12`,
+    },
+    {
       id: 'EK',
       title: `Einkünfte im In- und Ausland ${y}`,
       gloss: g('Income in Switzerland and abroad', 'Revenus en Suisse et à l’étranger'),
@@ -789,6 +799,14 @@ export const AG_FORM_NOTE: Text = {
 };
 
 const rubrics = (): FormRubric<AgPageId>[] => [
+  lumpSumRubric({
+    key: 'kapital',
+    page: 'WA',
+    section: 'kapital',
+    label: 'Kapitalzahlungen aus Vorsorge und Versicherung',
+    what: 'total',
+    source: `${GUIDE} p. 12`,
+  }),
   ...income(),
   ...deductions(),
   ...social(),
@@ -826,3 +844,8 @@ export function aargauFormMap(taxYear: number): FormMap<AgPageId> {
   if (taxYear === 2026) return FORM_AG_2026;
   throw new Error(`No Aargau form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one amount for the year. */
+export const AG_LUMP_SUMS = (): readonly LumpSumPlace[] => [
+  { code: 'kapital', person: 'household' },
+];

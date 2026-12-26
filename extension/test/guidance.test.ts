@@ -409,7 +409,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    guidance: 'get_status: a lump sum’s figures come from its attestation, never asked',
+    guidance: 'get_status: a lump sum’s final figures come from its attestation',
     pattern: /institution's attestation: its amount, date and reason \(motif du versement\)/,
     when: async () => {
       const h = await household();

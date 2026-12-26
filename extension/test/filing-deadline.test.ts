@@ -8,10 +8,22 @@ import { connect } from './source-tax-households.js';
 
 type Answers = readonly [id: string, value: unknown][];
 
-async function seen(answers: Answers, today = '2026-12-26') {
+/** Someone who works in Zurich, with the permit and the yearly pay given. */
+const atWork = (residence: string): Answers => [
+  ['canton', 'ZH'],
+  ['commune', 'Uster'],
+  ['civil_status', 'single'],
+  ['children', 0],
+  ['moved', 'no'],
+  ['income_sources:p1', ['salary']],
+  ['residence:p1', residence],
+];
+
+async function seen(answers: Answers, today = '2026-12-26', gross?: number) {
   const t = await connect({ today: () => today });
   try {
     for (const [id, value] of answers) await t.call('answer_question', { id, value });
+    if (gross !== undefined) await t.fact('plan.gross_salary', gross);
     const status = (await t.call('get_status')).text;
     const said = async (lang: string) => (await t.state(lang)).filingDeadline;
     return {
@@ -65,6 +77,24 @@ describe('when the return is due', () => {
     ]);
     expect(gone.line).toBeUndefined();
     expect(gone.en).toBeUndefined();
+  });
+
+  it('says that someone taxed at source may have no return to file, until the permit is known', async () => {
+    const open = await seen([['canton', 'ZH']]);
+    expect(open.en).toMatch(/If tax is taken from your pay at source .* no return to file/);
+    expect(open.line).toContain('no return to file');
+    const swiss = await seen(atWork('swiss'), undefined, 80_000);
+    expect(swiss.en).toMatch(/due by 31 March 2027/);
+    expect(swiss.en).not.toContain('at source');
+  });
+
+  it('gives no day to someone taxed at source whose return is only a choice', async () => {
+    const choice = await seen(atWork('permit_other'), undefined, 80_000);
+    expect(choice.line).toBeUndefined();
+    expect(choice.en).toBeUndefined();
+    // Above CHF 120,000 it is compulsory (LIFD art. 89 al. 1 let. a): a return like any other.
+    const compulsory = await seen(atWork('permit_other'), undefined, 140_000);
+    expect(compulsory.en).toMatch(/due by 31 March 2027/);
   });
 
   it('once the year is over, is among the facts instead of a line of its own', async () => {

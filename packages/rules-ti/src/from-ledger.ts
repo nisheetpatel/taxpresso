@@ -2,13 +2,15 @@
 // rules-ch's (core/from-ledger.ts, cantonInputFromFacts); Ticino gives it its commune (by name: the
 // official table of multipliers has no BFS number), its return's lines, and what only Ticino asks
 // (./canton.ts, TicinoCantonal): each person's work rate and whether they worked the whole year (and
-// the months when not), whether each child was under 18, the childcare paid for each child, and a
-// divorce, separation or death of a spouse during the year. Accounts, securities and the other
+// the months when not), whether each child was under 18, the childcare paid for each child, a
+// divorce, separation or death of a spouse during the year, and the age and sex of whoever received
+// a lump sum from their 2nd pillar or pillar 3a. Accounts, securities and the other
 // movable wealth come from the caller, already read.
 import type { Fact, VaultDocument } from '@taxpresso/ledger';
 import {
   cantonInputFromFacts,
   type Amount,
+  type CapitalInput,
   type CantonLedgerInput,
   type CantonLedgerReading,
   type MovableWealth,
@@ -83,6 +85,20 @@ export const TICINO_READING: CantonLedgerReading<TicinoCantonal> = {
     if (['widowed', 'divorced', 'separated'].includes(input.civilStatus)) {
       const changed = answer('ti.status_change');
       if (typeof changed === 'boolean') out.changedThisYear = changed;
+    }
+    return out;
+  },
+  // A lump sum's rate goes by the age and sex of the person who received it (./capital.ts).
+  annuitant({ input, answer }) {
+    const out: NonNullable<CapitalInput['annuitant']> = {};
+    for (const { id } of input.people) {
+      const age = answer('ti.capital_age', id);
+      const column = answer('ti.capital_column', id);
+      if (typeof age === 'number' || column === 'men' || column === 'women')
+        out[id] = {
+          ...(typeof age === 'number' ? { age } : {}),
+          ...(column === 'men' || column === 'women' ? { column } : {}),
+        };
     }
     return out;
   },

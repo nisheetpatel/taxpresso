@@ -186,14 +186,14 @@ describe('a pillar 3a paid out at retirement (Favre)', () => {
     // 29 x 6.60 = 1'694.35, a fifth 338.87 -> 338.85. Together 3'087.85.
     expect(out.capital).toEqual({
       amount: 8_500_000,
-      items: [{ code: '98.12', person: 'p1', amount: 8_500_000 }],
+      items: [{ code: '98.12', pillar: 'pillar3a', person: 'p1', amount: 8_500_000 }],
       icc: 274_900,
       ifd: 33_885,
       total: 308_785,
     });
     const text = texts(res);
     expect(text).toMatch(
-      /Pension capital of the year \(prestations en capital du 2e et 3e pilier A, 98\.12\): CHF 85’000\.00 \(98\.12 \(you\) CHF 85’000\.00\)\. A tax of its own, apart from the tax on income, at a fifth of the scale, never in the total: cantonal and communal CHF 2’749\.00, federal CHF 338\.85; together CHF 3’087\.85\./,
+      /Pension capital of the year \(prestations en capital du 2e et 3e pilier A, 98\.12\): CHF 85’000\.00 \(pillar 3a, form line 98\.12 \(you\) CHF 85’000\.00\)\. A tax of its own, apart from the tax on income, at a fifth of the scale, never in the total: cantonal and communal CHF 2’749\.00, federal CHF 338\.85; together CHF 3’087\.85\./,
     );
     // Nothing assumed: the reason was read on the attestation.
     expect(text).not.toMatch(/motif du versement/);
@@ -410,8 +410,8 @@ describe('two lump sums of a married couple in the same year (Rochat)', () => {
     expect(out.capital).toEqual({
       amount: 36_000_000,
       items: [
-        { code: '98.12', person: 'p1', amount: 30_000_000 },
-        { code: '98.12', person: 'p2', amount: 6_000_000 },
+        { code: '98.12', pillar: 'pillar2', person: 'p1', amount: 30_000_000 },
+        { code: '98.12', pillar: 'pillar3a', person: 'p2', amount: 6_000_000 },
       ],
       icc: 1_591_890,
       ifd: 653_600,
@@ -456,6 +456,20 @@ describe('what fails closed', () => {
     expect(check.fix.some((i) => i.kind === 'not_computed')).toBe(true);
   });
 
+  it('a year they moved here from another canton: the canton of the payment day taxes it', async () => {
+    await favre();
+    await answer([['moved', 'from_other_canton']]);
+    await confirmed('pillar3a_capital_attestation', 'p1', favreAttestation());
+    const res = await call('compute_tax');
+    expect((res.structuredContent as { capital: unknown }).capital).toMatchObject({
+      amount: 8_500_000,
+      icc: null,
+      ifd: null,
+      total: null,
+    });
+    expect(texts(res)).toContain('LHID art. 4b al. 1');
+  });
+
   it('another reason on the attestation: not computed either', async () => {
     await favre();
     await confirmed('pillar3a_capital_attestation', 'p1', favreAttestation(2026, 'other'));
@@ -475,41 +489,23 @@ describe('what fails closed', () => {
     ).toBe(true);
   });
 
-  it('another canton keeps it not supported, and never leaves it out silently', async () => {
-    await answer([
-      ['canton', 'ZH'],
-      ['civil_status', 'single'],
-      ['children', 0],
-    ]);
-    const special = ws()
-      .snapshot()
-      .slots.find((s) => s.question.id === 'special')!
-      .question.options!.find((o) => o.value === 'pension_capital')!;
-    expect(special.notSupported).toBeDefined();
-    // Zurich's return doesn't read the attestation's values: refused, with a reason.
-    const { document } = await ws().addDocument(
-      Buffer.from('%PDF-1.7 synthetic 3a capital, Zurich'),
-      'capital-zh.pdf',
-      'dashboard',
-    );
-    await expect(
-      ws().proposeExtraction(document.id, { kind: 'pillar3a_capital_attestation', taxYear: 2026 }, [
-        { key: 'capital.amount', value: "40'000.00", page: 1 },
-      ]),
-    ).rejects.toThrow(/not a value Taxpresso reads in this canton yet/);
-  });
-
-  it('a return moved to another canton after its attestation: said, never left out', async () => {
+  // The other cantons' own walk: ./capital-cantons.test.ts.
+  it('a return moved to another canton after its attestation: that canton taxes it', async () => {
     await favre();
     await confirmed('pillar3a_capital_attestation', 'p1', favreAttestation());
     await answer([
       ['canton', 'ZH'],
       ['commune', 'Winterthur'],
     ]);
-    const res = await call('compute_tax');
-    expect(texts(res)).toMatch(
-      /Tax on pension capital \(a lump sum from the 2nd pillar or pillar 3a\) not computed: Taxpresso computes it for Geneva only so far/,
-    );
+    const out = (await call('compute_tax')).structuredContent as {
+      capital: { amount: number; items: { code: string }[]; icc: number; ifd: number };
+    };
+    expect(out.capital.amount).toBe(8_500_000);
+    expect(out.capital.items.map((i) => i.code)).toEqual(['510']);
+    // The federal tax is the same in every canton; Zurich's own replaces Geneva's.
+    expect(out.capital.ifd).toBe(33_885);
+    expect(out.capital.icc).toBeGreaterThan(0);
+    expect(out.capital.icc).not.toBe(274_900);
   });
 });
 
@@ -533,7 +529,7 @@ describe('the 2025 return (the 2025 rules, the 2025 form)', () => {
     // has its own), IFD 2025 1’698.00 / 5 = 339.60.
     expect(out.capital).toEqual({
       amount: 8_500_000,
-      items: [{ code: '98.12', person: 'p1', amount: 8_500_000 }],
+      items: [{ code: '98.12', pillar: 'pillar3a', person: 'p1', amount: 8_500_000 }],
       icc: 275_280,
       ifd: 33_960,
       total: 309_240,

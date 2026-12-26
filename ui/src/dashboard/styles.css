@@ -713,7 +713,7 @@ details[open] > summary::after {
 
 .disclosure > summary {
   min-height: 52px;
-  padding: 0 16px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -809,9 +809,11 @@ details[open] > summary::after {
   color: var(--ink);
 }
 
+/* A sentence where the amount would be: it wraps, an amount never does. */
 .strip-none {
   font-size: 14px;
   font-weight: 400;
+  white-space: normal;
   color: var(--muted);
 }
 
@@ -1375,6 +1377,9 @@ input.date {
   font-size: 15px;
   font-weight: 500;
   text-align: left;
+  /* A long German word breaks rather than leave the button. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .option[aria-pressed='true'] {
@@ -1642,6 +1647,35 @@ input.date {
   margin: 0;
   color: var(--savings);
   font-size: 15px;
+  font-weight: 600;
+}
+
+/* What a smaller 3a payment saves: paid in above, saved below. */
+.smaller {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--good-tint);
+  border-radius: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.smaller th,
+.smaller td {
+  padding: 8px 12px 2px;
+  text-align: right;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.smaller th {
+  text-align: left;
+}
+.smaller .smaller-saves th,
+.smaller .smaller-saves td {
+  padding: 2px 12px 8px;
+}
+.smaller .smaller-saves td {
+  color: var(--savings);
   font-weight: 600;
 }
 

@@ -37,6 +37,8 @@ describe('Zug’s form K map', () => {
         const where = `${r.page} ${r.key}`;
         // The property form prints no codes.
         if (r.page === 'LV') expect(r.code, where).toBe('');
+        // Nor does the box for the lump sums at the end of page 4.
+        else if (r.key === 'S4-kapital') expect(r.code, where).toBeUndefined();
         else expect(r.code, where).toMatch(/^\d{3}(a|-1)?$/);
         expect(r.label, where).toBeTruthy();
         expect(r.gloss.en && r.gloss.fr, where).toBeTruthy();

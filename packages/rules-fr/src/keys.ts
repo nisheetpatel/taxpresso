@@ -21,6 +21,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { communesFor, type Church } from './communes.js';
 import { FR_BUSINESS_KEYS } from './business.js';
+import { FR_LUMP_SUM_KEYS } from './capital.js';
 import { FR_HOME_KEYS } from './home.js';
 import { frParamsFor } from './params.js';
 
@@ -278,6 +279,7 @@ export function frKeys(taxYear: number): KeyRegistry {
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...FR_HOME_KEYS,
     ...FR_BUSINESS_KEYS,
+    ...FR_LUMP_SUM_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

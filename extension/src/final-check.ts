@@ -24,6 +24,7 @@ import { CANTONS, type CantonEntry } from './cantons.js';
 import { named } from './config.js';
 import { ENUM_LABELS } from './extraction.js';
 import { holdings } from './holdings.js';
+import { lumpSumCheckWords, lumpSumCode } from './lump-sums.js';
 import { declarationCheckReady, declarationCheckView } from './reconcile.js';
 import type { Workspace } from './workspace.js';
 import { TaxYears } from './years.js';
@@ -53,6 +54,12 @@ const FINAL_PENSION = t(
   `Votre certificat de rente${NB}: il remplace ce montant approximatif.`,
   'Deine Rentenbescheinigung (certificat de rente): sie ersetzt diese ungefähre Zahl.',
   'Il tuo certificato di rendita (certificat de rente): sostituisce questo dato approssimativo.',
+);
+const FINAL_LUMP_SUM = t(
+  'Its attestation (attestation de prestation en capital): it replaces this rough figure.',
+  `Son attestation de prestation en capital${NB}: elle remplace ce montant approximatif.`,
+  'Die Bescheinigung über die Kapitalleistung: sie ersetzt diese ungefähre Zahl.',
+  'La sua attestazione di prestazione in capitale: sostituisce questo dato approssimativo.',
 );
 const FINAL_BENEFITS = t(
   'Your benefits attestation (attestation d’indemnités): it replaces this rough figure.',
@@ -215,8 +222,13 @@ const g = (en: string, fr: string, term: string): Text => ({
  * The final check's words for a canton's own form (docs/design/cantons.md): its labels, the terms
  * of what was given, its two taxes, and its name and software from the registry.
  */
-export function cantonCheckWords(canton: CantonEntry, terms: CantonTerms): FinalCheckCanton {
+export function cantonCheckWords(
+  canton: CantonEntry,
+  terms: CantonTerms,
+  taxYear: number,
+): FinalCheckCanton {
   const sw = canton.software;
+  const lumpSums = lumpSumCheckWords(canton, taxYear);
   return {
     label: (code) => terms.label(code),
     given: (l: LimitApplied) => {
@@ -245,6 +257,7 @@ export function cantonCheckWords(canton: CantonEntry, terms: CantonTerms): Final
     },
     documents: terms.documents,
     ...(canton.rules.partYear ? { partYear: canton.rules.partYear } : {}),
+    ...(lumpSums ? { lumpSums } : {}),
   };
 }
 
@@ -313,11 +326,19 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
   const itemCode = (f: Fact) =>
     result?.icc?.items.find((i) => i.facts?.includes(f.id))?.code ??
     result?.ifd?.items.find((i) => i.facts?.includes(f.id))?.code;
+  const lumpSumItem = (f: Fact) =>
+    lumpSumCode(
+      canton,
+      taxYear,
+      result?.capital?.items.find((i) => i.facts?.includes(f.id))?.code ?? '',
+    );
   const rough: Readonly<Record<string, (f: Fact) => { final: Text; code?: string }>> = {
     'plan.gross_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
     'plan.net_salary': (f) => ({ final: texts.salary, code: canton.filing.salaryLine(f.person) }),
     'plan.pension_income': (f) => ({ final: texts.pension, code: itemCode(f) }),
     'plan.replacement_income': (f) => ({ final: texts.benefits, code: itemCode(f) }),
+    'plan.capital_pillar2': (f) => ({ final: FINAL_LUMP_SUM, code: lumpSumItem(f) }),
+    'plan.capital_pillar3a': (f) => ({ final: FINAL_LUMP_SUM, code: lumpSumItem(f) }),
   };
   for (const f of ws.countedFacts()) {
     if (f.status !== 'estimate' || HOLDING_KEY.test(f.key)) continue;
@@ -385,7 +406,7 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
   return {
     ...shared(ws, snap, docs, read, values, etat),
     ...(terms
-      ? { canton: cantonCheckWords(canton, terms) }
+      ? { canton: cantonCheckWords(canton, terms, taxYear) }
       : outside
         ? { canton: OUTSIDE_WORDS }
         : {}),

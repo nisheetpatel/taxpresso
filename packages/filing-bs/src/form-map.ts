@@ -22,10 +22,11 @@
 // auxiliary form ("B-519", "K-725", "W-10"), its printed code as `code`; on the main form its key is
 // the code. Lines without a code of their own on the form (form Z's and F's totals) have a key only.
 //
-// Not mapped yet: the personal details (p. 1), the securities list itself (form W pages 1 to 3: its
+// Not mapped yet: the personal details (p. 1; only its lump sums, section 4, are), the securities list itself (form W pages 1 to 3: its
 // totals are), the per-child rows of form F (the total is), the debts list (form S: its total is
-// 870), and what Taxpresso doesn't prepare (self-employment, other property, capital payments, inheritances,
+// 870), and what Taxpresso doesn't prepare (self-employment, other property, inheritances,
 // lottery winnings, support of relatives): listed, marked unsupported.
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -37,7 +38,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import { label } from '@taxpresso/rules-ch';
 
-export const BS_PAGE_IDS = ['W', 'L', 'B1', 'B2', 'K', 'Z', 'F', 'H2', 'H3', 'H4'] as const;
+export const BS_PAGE_IDS = ['W', 'L', 'B1', 'B2', 'K', 'Z', 'F', 'H1', 'H2', 'H3', 'H4'] as const;
 export type BsPageId = (typeof BS_PAGE_IDS)[number];
 
 const MAIN = 'bs-2025-form-hauptformular';
@@ -46,6 +47,8 @@ const FORM_KZF = 'bs-2025-form-kzf-krankheit-zuwendung-betreuung';
 const FORM_W = 'bs-2025-form-w-wertschriftenverzeichnis';
 const FORM_L = 'bs-2026-form-l-liegenschaftenverzeichnis';
 const GUIDE = 'bs-2025-guide-wegleitung';
+/** The 2026 main form as the 2026 guide prints it (the blank one isn't published yet). */
+const GUIDE_2026 = 'bs-2026-guide-wegleitung-b';
 
 type Options = Partial<
   Pick<
@@ -1072,6 +1075,15 @@ function pages(taxYear: number): FormPage<BsPageId>[] {
       source: `${FORM_KZF} p. 2`,
     },
     {
+      id: 'H1',
+      title: `Personalien und weitere Angaben ${year}`,
+      gloss: g('Your details (main form, page 1)', 'Vos données (formulaire principal, page 1)'),
+      pdfPage: 1,
+      supported: true,
+      sections: [lumpSumSection('kapital', '4. Kapitalleistungen aus Vorsorge')],
+      source: `${GUIDE_2026} p. 17`,
+    },
+    {
       id: 'H2',
       title: `Einkünfte ${year}`,
       gloss: g('Income (main form, page 2)', 'Revenus (formulaire principal, page 2)'),
@@ -1164,6 +1176,18 @@ function rubrics(): FormRubric<BsPageId>[] {
     ...K,
     ...Z,
     ...F,
+    ...(['A', 'B'] as const).map((person) =>
+      lumpSumRubric<BsPageId>({
+        key: 'H1-4',
+        page: 'H1',
+        section: 'kapital',
+        person,
+        label: `Kapitalleistungen aus Vorsorge, Person ${person === 'A' ? 1 : 2}`,
+        what: 'total',
+        date: 'Auszahlung am',
+        source: `${GUIDE_2026} p. 17 and 18`,
+      }),
+    ),
     ...H2,
     ...H3,
     ...H4,
@@ -1201,3 +1225,6 @@ export function baselFormMap(taxYear: number): FormMap<BsPageId> {
   if (taxYear === 2026) return FORM_BS_2026;
   throw new Error(`No Basel-Stadt form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: one box per person on the main form’s first page. */
+export const BS_LUMP_SUMS = (): readonly LumpSumPlace[] => [{ code: 'H1-4' }];

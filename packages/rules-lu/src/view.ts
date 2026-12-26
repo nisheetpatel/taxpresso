@@ -5,7 +5,15 @@
 // canton's Ergänzungsblatt Direkte Bundessteuer derives it from the return, with the official German
 // terms of the Lucerne return. The extension's generic views (compute_tax, the estimate card, the
 // final check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { LU_LUMP_SUM } from './capital.js';
 import { units } from './assess.js';
 import { allLines } from './compute.js';
 import type { LuTaxResult } from './types.js';
@@ -108,7 +116,7 @@ function lines(r: LuTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<LuTaxResult> = {
+const own: ResultView<LuTaxResult> = {
   canton: 'LU',
   preview: true,
   german: true,
@@ -184,3 +192,6 @@ export const view: ResultView<LuTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<LuTaxResult> = lumpSumView(own, LU_LUMP_SUM);

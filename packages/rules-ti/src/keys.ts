@@ -19,7 +19,9 @@ import {
 } from '@taxpresso/rules-ch';
 import { communeByName, communesFor, slugOf } from './communes.js';
 import { childRule, communalTax, professionalRule, tariffRule } from './law.js';
+import { ANNUITY_PER_THOUSAND } from './annuities.js';
 import { TI_BUSINESS_KEYS } from './business.js';
+import { TI_LUMP_SUM_KEYS } from './capital.js';
 import { TI_HOME_KEYS } from './home.js';
 import { tiParamsFor } from './params.js';
 
@@ -234,6 +236,34 @@ function tiOwn(taxYear: number): KeyRegistry {
       official: 'Matrimonio, separazione o divorzio',
       source: `${tariffRule(y).source}; ${LAW} art. 53 cpv. 3; ${childRule(y).source}`,
     },
+    // A lump sum from the 2nd pillar or pillar 3a: its rate goes by the yearly annuity it is worth,
+    // which the canton's table gives by age and sex (./capital.ts).
+    'ti.capital_age': {
+      type: 'integer',
+      perPerson: true,
+      min: 0,
+      max: 120,
+      label: {
+        en: 'Age when the pension capital was paid',
+        fr: 'Age au versement du capital de prévoyance',
+        de: 'Alter bei der Auszahlung der Kapitalleistung',
+        it: 'Età al momento del versamento del capitale',
+      },
+      official: 'Età',
+      source: ANNUITY_PER_THOUSAND.source,
+    },
+    'ti.capital_column': choice({
+      values: ['men', 'women'],
+      perPerson: true,
+      label: {
+        en: 'Column of the canton’s table for pension capital',
+        fr: 'Colonne de la table du canton pour le capital de prévoyance',
+        de: 'Spalte der Tabelle des Kantons für die Kapitalleistung',
+        it: 'Colonna della tabella del cantone per il capitale di previdenza',
+      },
+      official: 'Uomo, Donna',
+      source: ANNUITY_PER_THOUSAND.source,
+    }),
   };
 }
 
@@ -266,6 +296,7 @@ export function tiKeys(taxYear: number): KeyRegistry {
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...TI_HOME_KEYS,
     ...TI_BUSINESS_KEYS,
+    ...TI_LUMP_SUM_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

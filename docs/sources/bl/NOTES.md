@@ -123,7 +123,7 @@ Found while reading the downloaded documents for the state, communal and church 
 - Political parties (735): the law gives "bis zum Gesamtbetrag von CHF 10'000" (§ 29 Abs. 1 lit. lbis, p. 24); rules-bl applies it once for a couple and says so.
 - No document of the library gives the communes' federal numbers (BFS); rules-bl finds the 86 communes by name. A move inside the canton does not split the communal tax (bl-2025-wegleitung p. 3).
 - The six blocked baselland.ch pages (Gaps above) hold no value rules-bl needs: the deductions, rates and forms are in the guides, the law, the ordinance, the tariff files and the statistics table. The blocked Abzüge page would only confirm them.
-- Not covered by rules-bl: property (400 to 470, 831 to 851, the rental value), self-employment (150 to 165, 869, 879), capital benefits taxed apart (§ 36), the support and care deductions (760, 765) and the Vollsplitting they give, disability costs (730), AHV contributions of the non-employed (645), other deductions (670), lottery winnings, weekly stays away from home, part-year liability, the fire service levy, and the federal tax of the Basel-Landschaft return (since mapped: see below).
+- Not covered by rules-bl: property (400 to 470, 831 to 851, the rental value), self-employment (150 to 165, 869, 879), capital benefits taxed apart (§ 36) (since computed for the simple case, 2026: "Lump sums from the 2nd pillar and pillar 3a" below), the support and care deductions (760, 765) and the Vollsplitting they give, disability costs (730), AHV contributions of the non-employed (645), other deductions (670), lottery winnings, weekly stays away from home, part-year liability, the fire service levy, and the federal tax of the Basel-Landschaft return (since mapped: see below).
 
 ## Checked against the federal calculator (packages/rules-bl/test/estv-golden.test.ts, 2026-11-25)
 
@@ -213,3 +213,12 @@ The rules common to all cantons are in ch/NOTES.md (same heading). One sole prop
 - Losses of the seven previous business years: line 670, "Übrige Abzüge" (bl-2025-wegleitung p. 34; StG § 89, bl-na-steuergesetz-331).
 - Wealth: 860 to 869 the business assets (p. 41), 892 the business debts (bl-2026-steuererklaerung-form p. 4).
 - Pillar 3a without a pension fund: 20 % of the earned income, 36,288 for 2025, none with a loss (p. 30 and 31).
+
+## Lump sums from the 2nd pillar and pillar 3a, tax year 2026 (added 2026-12-26)
+The rules common to all cantons, and what is refused everywhere, are in ch/NOTES.md (same heading). packages/rules-bl, capital.ts.
+- The rule: StG § 36 (bl-na-steuergesetz-331 p. 28 and 29; bl-2026-wegleitung p. 11): 2 % on the first CHF 400,000 and 6 % above, at most 4.5 % in all, without the social deductions. A person's lump sums of a calendar year are added up, two spouses' are not. The result is the normal state tax, on which the canton and the commune levy their Steuerfuss (§ 19 and 19bis).
+- A move between two communes of the canton is computed: the commune of 31 December taxes the whole year (bl-2026-wegleitung p. 3). Basel-Landschaft is the only one of the eleven where the documents say so. The result says it.
+- Church tax: the Roman Catholic one only, in percent of the state tax, as for the income tax. The rules of the Reformed and the Christ Catholic churches aren't in the library, so theirs is left out with a note, and so is the tax of spouses in different churches.
+- Not done, said with the result: contributions to pillar 3a of 1999 and 2000 that the change of the tax system left out can come off the lump sum (§ 27bis Abs. 3, p. 18). Taxpresso doesn't ask for them.
+- Form: 965 and 967, with the dates in 966 and 968 (bl-2026-steuererklaerung-form p. 1).
+- Compared with the federal calculator (test/golden/estv/capital-bl-2026.json, 72 cases in Allschwil, Binningen and Liestal; extension/test/capital-golden.test.ts): within 1 franc on the canton's and the communes' tax and on the Roman Catholic church tax. The calculator also gives a tax for the other churches and for mixed couples (CHF 338 at 250,000 for a Reformed and a Catholic spouse in Allschwil), left out here.

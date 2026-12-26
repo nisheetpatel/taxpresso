@@ -16,10 +16,15 @@
 // the guide's filled-in securities list writes them in whole francs, only the withholding tax claim
 // in "Fr./Rp." (sg-2025-guide-wegleitung p. 39). Neither the return nor the guide states a rounding
 // rule in words.
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { SgTaxResult } from '@taxpresso/rules-sg';
-import { SG_FORM_NOTE, stGallenFormMap } from './form-map.js';
+import { SG_LUMP_SUMS, SG_FORM_NOTE, stGallenFormMap } from './form-map.js';
 import { SG_COPY_LABELS, stGallenFormItems, stGallenLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -42,7 +47,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => stGallenLineOf('salary.gross', person)!,
   // Tax year 2026 uses the 2025 return until the 2026 one is published: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : SG_FORM_NOTE),
-  formValues: (result) => stGallenFormItems(result as SgTaxResult),
+  formValues: (result) => [
+    ...stGallenFormItems(result as SgTaxResult),
+    ...lumpSumFormItems(result, SG_LUMP_SUMS),
+  ],
   labels: SG_COPY_LABELS,
   words: {
     amounts: ' (Fr., ohne Rappen)',

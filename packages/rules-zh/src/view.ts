@@ -2,7 +2,15 @@
 // Gemeindesteuern, church tax on request, Personalsteuer) and the federal tax of its Bundessteuer
 // column, with the official German terms of the Zurich return. The extension's generic views
 // (compute_tax, the estimate card, the final check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { ZH_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { ZhTaxResult } from './types.js';
 
@@ -91,7 +99,7 @@ function lines(r: ZhTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<ZhTaxResult> = {
+const own: ResultView<ZhTaxResult> = {
   canton: 'ZH',
   preview: true,
   german: true,
@@ -164,3 +172,6 @@ export const view: ResultView<ZhTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<ZhTaxResult> = lumpSumView(own, ZH_LUMP_SUM);

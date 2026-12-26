@@ -21,6 +21,16 @@ The other cantons have a file a year each too (`zh-2026.json`, `be-2026.json`, .
 number, and 174 cases in its capital (four households, a range of incomes and of wealth, the three
 churches). Each canton's engine is compared with its file in `packages/rules-<canton>/test`.
 
+`capital-<canton>-2026.json`, for the eleven cantons other than Geneva: what the calculator's
+"capital benefits from pension provision" answers on a lump sum from the 2nd pillar or pillar 3a, in
+three communes of each canton: 23 amounts from CHF 3,000 to CHF 5,000,000 for a person alone and for
+a married couple, and a few of them for a parent alone and for the churches. In Ticino, whose rate
+depends on the age and the sex, more ages of both.
+
+- Recorded by `node scripts/estv-capital-golden.mjs` (a dev tool, needs network).
+- Compared in `extension/test/capital-golden.test.ts`, canton by canton, tax by tax. Where the
+  calculator parts from the law, the law wins, and the test pins the difference.
+
 ## `afc/`: the Geneva tax administration's estimator
 
 `ge-2025.json` and `ge-2026.json`: what the AFC's "Simulation fiscale"

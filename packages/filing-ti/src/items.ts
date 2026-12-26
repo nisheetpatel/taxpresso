@@ -49,6 +49,10 @@ export const TI_COPY_LABELS: CopyLabels = {
         it: 'redditi, un’unica colonna per le imposte cantonale, comunale e federale',
       },
     },
+    value: {
+      label: 'Importo',
+      gloss: { en: 'amount', fr: 'montant', de: 'Betrag', it: 'importo' },
+    },
     amount: {
       label: 'Deduzioni',
       gloss: {

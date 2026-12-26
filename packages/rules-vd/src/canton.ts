@@ -10,6 +10,7 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -20,12 +21,14 @@ import {
   type PersonInput as HouseholdPerson,
   homeFields,
   homeReturn,
+  lumpSumReturn,
   partYearReturn,
 } from '@taxpresso/rules-ch';
 import { VdInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { VD_BUSINESS } from './business.js';
+import { VD_LUMP_SUM } from './capital.js';
 import { VD_HOME } from './home.js';
 import { vaudKeys } from './keys.js';
 import { VD_TAX_YEARS, vdParamsFor, type VdTaxYear } from './params.js';
@@ -158,6 +161,7 @@ function documents(taxYear: number): DocumentRule[] {
     // No letter gives the rental value: the extract of the land register gives the tax value.
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
     property_values: ['property.tax_value'],
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
@@ -177,14 +181,17 @@ export const rules: CantonRules<VaudCantonal, VdTaxResult> = {
   taxYears: VD_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, VD_BUSINESS, (own) =>
-      homeReturn(own.home ? rentFree(own) : own, VD_HOME, (x) =>
-        partYearReturn(x, VD_PART_YEAR, (h, run) => computeReturn(vaudInput(h), run)),
+    lumpSumReturn(input, VD_LUMP_SUM, (all) =>
+      businessReturn(all, VD_BUSINESS, (own) =>
+        homeReturn(own.home ? rentFree(own) : own, VD_HOME, (x) =>
+          partYearReturn(x, VD_PART_YEAR, (h, run) => computeReturn(vaudInput(h), run)),
+        ),
       ),
     ),
   partYear: VD_PART_YEAR,
   home: VD_HOME,
   business: VD_BUSINESS,
+  lumpSum: VD_LUMP_SUM,
   keys: (taxYear) => {
     vdParamsFor(taxYear);
     return vaudKeys(taxYear);

@@ -40,8 +40,13 @@ const questionsOf = (file: string) =>
 const SOURCE_TAX = questionsOf('ch/2026/source-tax.yaml');
 // And on self-employment.
 const BUSINESS = questionsOf('ch/2026/self-employment.yaml');
+// And on a lump sum from the 2nd pillar or pillar 3a.
+const LUMP_SUMS = questionsOf('ch/2026/lump-sums.yaml');
 const SHARED = new Map(
-  [...questionsOf('ch/2026/questions.yaml'), ...SOURCE_TAX, ...BUSINESS].map((q) => [q.id, q]),
+  [...questionsOf('ch/2026/questions.yaml'), ...SOURCE_TAX, ...BUSINESS, ...LUMP_SUMS].map((q) => [
+    q.id,
+    q,
+  ]),
 );
 const isGroup = (g: unknown) => (QUESTION_GROUPS as readonly unknown[]).includes(g);
 

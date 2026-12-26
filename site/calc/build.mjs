@@ -87,6 +87,37 @@ const unread = (asks) => ({
         loader: 'js',
       };
     });
+    // The tax on a lump sum from the 2nd pillar or pillar 3a, a tax apart that no page shows: the
+    // eleven cantons' laws, and the engine they share, which then gives the return as it is.
+    b.onLoad(
+      { filter: /rules-(ag|be|bl|bs|fr|lu|sg|ti|vd|zg|zh)[/\\]src[/\\]capital\.ts$/ },
+      async (a) => {
+        const names = [
+          ...(await readFile(a.path, 'utf8')).matchAll(/^export (?:const|function) (\w+)/gm),
+        ];
+        if (!names.length) throw new Error(`${a.path}: no law to leave out`);
+        return {
+          contents: names.map(([, n]) => `export const ${n} = {};`).join('\n'),
+          loader: 'js',
+        };
+      },
+    );
+    b.onLoad({ filter: /rules-ch[/\\]src[/\\]capital[/\\]in-canton\.ts$/ }, async (a) => {
+      const passes = {
+        lumpSumReturn: '(input, _law, compute) => compute(input)',
+        lumpSumView: '(view) => view',
+        lumpSumLines: '() => []',
+      };
+      const names = [
+        ...(await readFile(a.path, 'utf8')).matchAll(/^export (?:const|function) (\w+)/gm),
+      ].map(([, n]) => n);
+      for (const n of Object.keys(passes))
+        if (!names.includes(n)) throw new Error(`${a.path}: no ${n} to pass through`);
+      return {
+        contents: names.map((n) => `export const ${n} = ${passes[n] ?? '{}'};`).join('\n'),
+        loader: 'js',
+      };
+    });
     // The list of official documents, and Geneva's links to them.
     b.onLoad(
       { filter: /rules-[a-z]{2}[/\\]src[/\\](law[/\\])?official-documents\.ts$/ },

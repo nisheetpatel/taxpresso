@@ -35,6 +35,7 @@ export {
   type CopySection,
   type Lang,
 } from './copy-panel.js';
+export { lumpSumFormItems, lumpSumRubric, lumpSumSection, type LumpSumPlace } from './lump-sums.js';
 export {
   reconcileDeclaration,
   type ByEyeLine,

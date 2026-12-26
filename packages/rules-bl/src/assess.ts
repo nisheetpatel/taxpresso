@@ -78,7 +78,8 @@ export const rateText = (rate: number, lang: TextLang) => {
 /** 16716 -> "16’716". */
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '’');
 /** Nearest 5 centimes of amount x hundredths of a percent. */
-const percentOf = (amount: number, hundredths: number) => roundTo(amount * hundredths, 10_000, 5);
+export const percentOf = (amount: number, hundredths: number) =>
+  roundTo(amount * hundredths, 10_000, 5);
 
 export interface BlAssessInput {
   taxYear: BlTaxYear;

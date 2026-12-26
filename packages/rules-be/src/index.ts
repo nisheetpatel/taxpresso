@@ -37,6 +37,7 @@ export {
   type BeParish,
 } from './communes.js';
 export { BE_BUSINESS } from './business.js';
+export { BE_LUMP_SUM } from './capital.js';
 export { BE_HOME, BE_TURNS_TEN, bePropertyTaxOpen } from './home.js';
 export {
   ASSETS,

@@ -362,6 +362,47 @@ export interface HomeResult {
   propertyTax?: Line;
 }
 
+/** Why a lump sum was paid, as its attestation says (capital.reason; ch-na-law-opp3 art. 3). */
+export type CapitalReason = 'retirement' | 'home' | 'self_employment' | 'leaving' | 'other';
+
+/**
+ * A lump sum from the 2nd pillar (pension fund, vested benefits) or pillar 3a (prestation en
+ * capital, Kapitalleistung aus Vorsorge), one per attestation: taxed apart from the income
+ * (ch-na-law-lifd art. 38; each canton's law).
+ */
+export interface CapitalBenefitInput {
+  /** Usually the attestation's document id. */
+  id?: string;
+  person: EnginePerson;
+  pillar: 'pillar2' | 'pillar3a';
+  amount: Amount;
+  /** The date it was paid, YYYY-MM-DD: it counts for that year (ch-na-law-lifd art. 38 al. 1bis). */
+  date?: string;
+  /** Why it was paid (motif du versement), when read on the attestation. */
+  reason?: CapitalReason;
+}
+
+/** The household's lump sums of the year and what decides whether Taxpresso can tax them. */
+export interface CapitalInput {
+  benefits: readonly CapitalBenefitInput[];
+  /** The people whose salary is taxed at source: not supported. */
+  atSource?: readonly EnginePerson[];
+  /** The household arrived from abroad during the year: not supported. */
+  arrivedFromAbroad?: boolean;
+  /** The household left Switzerland during the year: not supported. */
+  leftSwitzerland?: boolean;
+  /**
+   * The cantons other than Geneva: a move within Switzerland during the year. A lump sum is taxed
+   * where you lived when it was paid, not where you live on 31 December (../capital/in-canton.ts).
+   */
+  moved?: 'within_canton' | 'from_other_canton';
+  /**
+   * Ticino: how old each person was when it was paid, and which column of the federal annuity
+   * table is theirs. The rate is the one of the pension the lump sum would buy.
+   */
+  annuitant?: Partial<Record<EnginePerson, { age?: number; column?: 'men' | 'women' }>>;
+}
+
 /**
  * The household for one tax year, as every canton's engine reads it (CantonRules.computeReturn).
  * What only one canton asks for (Geneva: splitting, the état des titres; Zurich: the commune's
@@ -399,6 +440,11 @@ export interface HouseholdInput<Cantonal = unknown> {
    * (CantonRules.home). Geneva's engine reads its own (rules-ge, SwissPropertyInput).
    */
   home?: OwnHomeInput;
+  /**
+   * Lump sums from the 2nd pillar and pillar 3a, taxed apart, in a canton other than Geneva whose
+   * rules tax them (CantonRules.lumpSum). Geneva reads them under `cantonal`.
+   */
+  capital?: CapitalInput;
 }
 
 /** A computed figure with its explanation. */
@@ -500,15 +546,35 @@ export interface IfdCapitalTax {
   tax: Line;
 }
 
+/** The cantonal and communal tax on lump sums: its total, and the lines it is worked out from. */
+export interface CapitalIccPart {
+  tax: Line;
+  /**
+   * The cantons other than Geneva: each line on the way to `tax`, with an id of its own (the base
+   * tax, the cantonal, communal and church tax; per spouse where the law taxes each apart).
+   */
+  steps?: readonly { id: string; line: Line }[];
+}
+
+/** One lump sum counted: on the form's line for it, with what the form asks besides the amount. */
+export interface LumpSumItem extends Item {
+  person: EnginePerson;
+  /** Usually the attestation's document id. */
+  id?: string;
+  pillar: CapitalBenefitInput['pillar'];
+  /** The date it was paid, YYYY-MM-DD. */
+  date?: string;
+}
+
 /**
  * The separate tax on lump sums from pension funds, vested benefits and pillar 3a (prestations en
  * capital provenant de la prévoyance): a full year's tax of its own, at a fifth of the scales, on
  * every lump sum of the year added up, the spouses' together (ch-na-law-lifd art. 9 al. 1 and 38;
  * each canton's law). It never enters the progressive income base. `Icc` is the canton's own part.
  */
-export interface CapitalTax<Icc extends { tax: Line } = { tax: Line }> {
+export interface CapitalTax<Icc extends CapitalIccPart = CapitalIccPart> {
   /** One item per lump sum counted, by the canton's line code and person (Geneva: 98.12). */
-  items: Item[];
+  items: LumpSumItem[];
   /** Every lump sum counted, added up: the amount taxed. */
   amount: Line;
   /**
@@ -579,8 +645,8 @@ export interface TaxResult<Icc extends CantonalResult = CantonalResult> {
    */
   total: number | null;
   /**
-   * The separate tax on lump sums from the 2nd pillar and pillar 3a, in a canton that computes it
-   * (Geneva). Absent when the household received none.
+   * The separate tax on lump sums from the 2nd pillar and pillar 3a, in a canton that computes it.
+   * Absent when the household received none.
    */
   capital?: CapitalTax;
   /** Every estimate the result relies on (SPEC.md section 9). */

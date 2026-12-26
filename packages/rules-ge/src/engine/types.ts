@@ -7,6 +7,7 @@
 import type {
   Amount,
   CantonalResult,
+  CapitalInput,
   CapitalTax,
   CivilStatus,
   ChildInput as HouseholdChild,
@@ -30,6 +31,9 @@ import type { TaxYear } from './params.js';
 
 export type {
   Amount,
+  CapitalBenefitInput,
+  CapitalInput,
+  CapitalReason,
   CapitalTax,
   CommuteMode,
   EnginePerson,
@@ -40,6 +44,7 @@ export type {
   ItemPerson,
   LimitApplied,
   Line,
+  LumpSumItem,
   MovableAsset,
 } from '@taxpresso/rules-ch';
 
@@ -100,36 +105,6 @@ export interface WealthItemInput {
   complete: boolean;
   label: Text;
   source: string;
-}
-
-/** Why a lump sum was paid, as its attestation says (capital.reason; ch-na-law-opp3 art. 3). */
-export type CapitalReason = 'retirement' | 'home' | 'self_employment' | 'leaving' | 'other';
-
-/**
- * A lump sum from the 2nd pillar (pension fund, vested benefits) or pillar 3a (prestation en
- * capital, 98.12), one per attestation: taxed apart (ge-na-law-lipp art. 45; ch-na-law-lifd art. 38).
- */
-export interface CapitalBenefitInput {
-  /** Usually the attestation's document id. */
-  id?: string;
-  person: EnginePerson;
-  pillar: 'pillar2' | 'pillar3a';
-  amount: Amount;
-  /** The date it was paid, YYYY-MM-DD: it counts for that year (ch-na-law-lifd art. 38 al. 1bis). */
-  date?: string;
-  /** Why it was paid (motif du versement), when read on the attestation. */
-  reason?: CapitalReason;
-}
-
-/** The household's lump sums of the year and what decides whether Taxpresso can tax them. */
-export interface CapitalInput {
-  benefits: readonly CapitalBenefitInput[];
-  /** The people whose salary is taxed at source: not supported (ge-2026-source-directives p. 11). */
-  atSource?: readonly EnginePerson[];
-  /** The household arrived from abroad during the year: not supported. */
-  arrivedFromAbroad?: boolean;
-  /** The household left Switzerland during the year: not supported. */
-  leftSwitzerland?: boolean;
 }
 
 /**

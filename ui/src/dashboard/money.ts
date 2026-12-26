@@ -21,6 +21,9 @@ export const francs = (centimes: number): string =>
   // "+ 0" turns a rounded -0 into 0.
   write(Math.round(centimes / 100) * 100 + 0, false);
 
+/** To the nearest franc without the currency, for a table that names it: "8’944". */
+export const amount = (centimes: number): string => francs(centimes).slice(`CHF${NB}`.length);
+
 /** Francs that arrive as francs (the official PDF's figures): "CHF 6’286". */
 export const wholeFrancs = (n: number): string => write(n * 100, false);
 

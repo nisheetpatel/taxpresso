@@ -14,6 +14,7 @@ import {
 import {
   amountOf,
   businessOfPerson,
+  capitalFromFacts,
   factsOfYear,
   householdFromFacts,
   officialChfOrLatest,
@@ -27,9 +28,6 @@ import { etatDesTitres } from '../2026/etat-des-titres.js';
 import { isTaxYear } from './params.js';
 import type {
   AbroadPropertyInput,
-  CapitalBenefitInput,
-  CapitalInput,
-  CapitalReason,
   EngineInput,
   EnginePerson,
   PeriodInput,
@@ -1084,88 +1082,4 @@ export function propertyFromFacts(
     }
   }
   return { input: out, missing: [], mortgage };
-}
-
-/** The pillar of each kind of attestation of a lump sum. */
-const CAPITAL_KINDS: Partial<Record<DocumentKind, CapitalBenefitInput['pillar']>> = {
-  lpp_capital_attestation: 'pillar2',
-  pillar3a_capital_attestation: 'pillar3a',
-};
-
-const REASONS: readonly CapitalReason[] = [
-  'retirement',
-  'home',
-  'self_employment',
-  'leaving',
-  'other',
-];
-
-/**
- * The household's lump sums of the year, one per attestation (capital.amount, capital.date,
- * capital.reason), with the answers that decide whether Taxpresso can tax them: a salary taxed at
- * source, an arrival from abroad. Undefined when there is none.
- */
-export function capitalFromFacts(
-  taxYear: number,
-  facts: readonly Fact[],
-  documents: readonly VaultDocument[],
-  people: readonly EnginePerson[],
-  notes: Text[] = [],
-): CapitalInput | undefined {
-  const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
-  const year = factsOfYear(taxYear, facts, documents, () => undefined);
-  const docs = new Map(documents.map((d) => [d.id, d]));
-  const owner = (p: Fact['person']): EnginePerson | undefined =>
-    p === 'p1' || p === 'p2' ? p : people.length === 1 ? 'p1' : undefined;
-  const benefits: CapitalBenefitInput[] = [];
-  const instances = [
-    ...new Set(year.filter((f) => f.key === 'capital.amount').map((f) => f.instance)),
-  ];
-  for (const instance of instances) {
-    const doc = instance ? docs.get(instance) : undefined;
-    const pillar = doc?.kind ? CAPITAL_KINDS[doc.kind] : undefined;
-    const own = year.filter((f) => f.key === 'capital.amount' && f.instance === instance);
-    for (const person of new Set(own.map((f) => owner(f.person)))) {
-      if (!pillar || !person) continue;
-      const amount = amountOf(own.filter((f) => owner(f.person) === person));
-      if (!amount) continue;
-      const read = (key: string) =>
-        year.find((f) => f.key === key && f.instance === instance && owner(f.person) === person)
-          ?.value;
-      const date = read('capital.date');
-      const reason = read('capital.reason');
-      benefits.push({
-        ...(instance ? { id: instance } : {}),
-        person,
-        pillar,
-        amount,
-        ...(typeof date === 'string' ? { date } : {}),
-        ...(typeof reason === 'string' && REASONS.includes(reason as CapitalReason)
-          ? { reason: reason as CapitalReason }
-          : {}),
-      });
-    }
-  }
-  // An answer the user gave, not a suggestion read from a document.
-  const answer = (key: string, person: Fact['person']) =>
-    year.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
-  const said = people.filter((p) => {
-    const v = answer('profile.pension_capital', p);
-    return Array.isArray(v) && v.length > 0;
-  });
-  if (said.some((p) => !benefits.some((b) => b.person === p))) {
-    note({
-      en: 'Pension capital: no attestation read yet for a lump sum you said you received, so its separate tax is not computed for it.',
-      fr: `Prestations en capital${NB}: aucune attestation lue pour un capital que vous avez dit avoir reçu, son impôt séparé n’est donc pas calculé.`,
-      de: 'Kapitalleistungen der Vorsorge: noch keine Bescheinigung für eine Kapitalleistung gelesen, die du laut eigener Angabe erhalten hast, deshalb wird ihre separate Steuer dafür nicht berechnet.',
-      it: 'Prestazioni in capitale: non è ancora stata letta un’attestazione per un capitale che hai detto di aver ricevuto, quindi la sua imposta separata non è calcolata.',
-    });
-  }
-  if (!benefits.length) return undefined;
-  const atSource = people.filter((p) => answer('profile.taxed_at_source', p) === true);
-  return {
-    benefits,
-    ...(atSource.length ? { atSource } : {}),
-    ...(answer('profile.moved', 'household') === 'from_abroad' ? { arrivedFromAbroad: true } : {}),
-  };
 }

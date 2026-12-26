@@ -7,10 +7,15 @@
 // canton's online return, in the browser with an AGOV login, zg-na-efiling-etax-zug), or on the paper
 // forms. Who is who: the forms call the people taxed together "Person 1" and "Person 2"
 // (zg-2025-guide-wegleitung p. 13).
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { CantonFiling } from '@taxpresso/rules-ch';
 import type { ZgTaxResult } from '@taxpresso/rules-zg';
-import { ZG_FORM_NOTE, zugFormMap } from './form-map.js';
+import { ZG_LUMP_SUMS, ZG_FORM_NOTE, zugFormMap } from './form-map.js';
 import { ZG_COPY_LABELS, zugFormItems, zugLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -32,7 +37,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: (person) => zugLineOf('salary.gross', person)!,
   // Tax year 2026 uses the 2025 form K until the 2026 forms are published: flagged provisional.
   formNote: (taxYear) => (taxYear === 2025 ? undefined : ZG_FORM_NOTE),
-  formValues: (result) => zugFormItems(result as ZgTaxResult),
+  formValues: (result) => [
+    ...zugFormItems(result as ZgTaxResult),
+    ...lumpSumFormItems(result, ZG_LUMP_SUMS),
+  ],
   labels: ZG_COPY_LABELS,
   words: {
     amounts: ' (keine Rappenbeträge)',

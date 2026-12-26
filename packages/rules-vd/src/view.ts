@@ -4,7 +4,15 @@
 // guide's worksheet, with the official French terms of the Vaud return. The extension's generic
 // views (compute_tax, the estimate card, the final check, the plans) read it; nothing is computed
 // here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { VD_LUMP_SUM } from './capital.js';
 import { partsText } from './assess.js';
 import { allLines } from './compute.js';
 import type { VdTaxResult } from './types.js';
@@ -94,7 +102,7 @@ function lines(r: VdTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<VdTaxResult> = {
+const own: ResultView<VdTaxResult> = {
   canton: 'VD',
   preview: true,
   german: false,
@@ -164,3 +172,6 @@ export const view: ResultView<VdTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<VdTaxResult> = lumpSumView(own, VD_LUMP_SUM);

@@ -34,8 +34,12 @@ describe('the Basel-Stadt form map', () => {
       for (const r of form.rubrics) {
         const where = `${r.page} ${r.key}`;
         // A line of the main form is keyed by its code; an auxiliary form's line by its form.
-        if (r.page.startsWith('H')) expect(r.key, where).toMatch(/^\d{3}$/);
-        if (r.code && r.page.startsWith('H')) expect(r.code, where).toBe(r.key);
+        // Page 1 numbers its sections only: its lump sums are section 4, a box per person.
+        if (r.page === 'H1') expect([r.key, r.code], where).toEqual(['H1-4', undefined]);
+        else if (r.page.startsWith('H')) {
+          expect(r.key, where).toMatch(/^\d{3}$/);
+          if (r.code) expect(r.code, where).toBe(r.key);
+        }
         expect(r.label, where).toBeTruthy();
         expect(r.gloss.en && r.gloss.fr, where).toBeTruthy();
         expect(`${r.label} ${r.gloss.en} ${r.gloss.fr}`, where).not.toMatch(/[—–]/);
@@ -45,8 +49,9 @@ describe('the Basel-Stadt form map', () => {
           where,
         ).toContain(r.section);
         expectCited(r.source, where);
-        expect(seen.has(r.key), `${where} twice`).toBe(false);
-        seen.add(r.key);
+        const k = r.page === 'H1' ? `${r.key}|${r.person}` : r.key;
+        expect(seen.has(k), `${where} twice`).toBe(false);
+        seen.add(k);
       }
     });
   }

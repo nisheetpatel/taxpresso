@@ -87,6 +87,7 @@ export type * from './types.js';
 // Basel-Landschaft behind the canton interface (packages/rules-ch, canton.ts).
 export { baselLandInput, rules, type BaselLandCantonal } from './canton.js';
 export { BL_BUSINESS } from './business.js';
+export { BL_LUMP_SUM } from './capital.js';
 export { BL_TURNS_TEN, BL_HOME } from './home.js';
 export { BL_PART_YEAR, blPeriodParams } from './part-year.js';
 // The federal tax on the Basel-Landschaft return (its Bundessteuer column).

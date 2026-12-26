@@ -7,10 +7,15 @@
 // the canton's browser application, which replaced EasyTax from tax period 2025), or on the paper
 // form: the sheets first, then the main form 101.01 (ag-2025-guide-wegleitung p. 9). Who is who: the
 // forms call the spouses or partners "Person 1" and "Person 2" (p. 8).
-import type { CopyLabels, FormItem, FormMap } from '@taxpresso/filing-ge';
+import {
+  lumpSumFormItems,
+  type CopyLabels,
+  type FormItem,
+  type FormMap,
+} from '@taxpresso/filing-ge';
 import type { AgTaxResult } from '@taxpresso/rules-ag';
 import type { CantonFiling } from '@taxpresso/rules-ch';
-import { AG_FORM_NOTE, aargauFormMap } from './form-map.js';
+import { AG_LUMP_SUMS, AG_FORM_NOTE, aargauFormMap } from './form-map.js';
 import { AG_COPY_LABELS, aargauFormItems, aargauLineOf } from './items.js';
 
 export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
@@ -33,7 +38,10 @@ export const filing: CantonFiling<FormMap<string>, FormItem, CopyLabels> = {
   salaryLine: () => '1.1',
   // The main form isn't published: the codes are the guide's sections, for both years.
   formNote: () => AG_FORM_NOTE,
-  formValues: (result) => aargauFormItems(result as AgTaxResult),
+  formValues: (result) => [
+    ...aargauFormItems(result as AgTaxResult),
+    ...lumpSumFormItems(result, AG_LUMP_SUMS),
+  ],
   labels: AG_COPY_LABELS,
   words: {
     amounts: ' (nur ganze Franken, ohne Rappen)',

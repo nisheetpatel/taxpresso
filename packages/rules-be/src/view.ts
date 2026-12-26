@@ -3,7 +3,15 @@
 // request, the cut of the maximum burden) and the federal tax of TaxMe's federal summary, with the
 // official German terms of the Bern return. The extension's generic views (compute_tax, the
 // estimate card, the final check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  lumpSumView,
+  chf,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { BE_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { BeTaxResult } from './types.js';
 
@@ -95,7 +103,7 @@ function lines(r: BeTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<BeTaxResult> = {
+const own: ResultView<BeTaxResult> = {
   canton: 'BE',
   preview: true,
   german: true,
@@ -167,3 +175,6 @@ export const view: ResultView<BeTaxResult> = {
     };
   },
 };
+
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<BeTaxResult> = lumpSumView(own, BE_LUMP_SUM);

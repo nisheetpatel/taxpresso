@@ -1419,13 +1419,17 @@ questions:
             de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)',
             it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)',
           }
-        notSupported:
-          {
-            en: 'A pension capital withdrawal (Kapitalleistungen aus Vorsorge)',
-            fr: 'Un retrait de capital de prévoyance (Kapitalleistungen aus Vorsorge)',
-            de: 'Ein Kapitalbezug aus der Vorsorge (Kapitalleistungen aus Vorsorge)',
-            it: 'Un prelievo di capitale di previdenza (Kapitalleistungen aus Vorsorge)',
-          }
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-ag, capital.ts):
+  # ag-2025-guide-wegleitung p. 12
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=12'
+      label:
+        en: 'Aargau tax guide 2025, p. 12: lump sums from pension provision'
+        fr: 'Guide fiscal argovien 2025, p. 12 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 12: Kapitalzahlungen aus Vorsorge und Versicherung'
+        it: 'Guida fiscale di Argovia 2025, p. 12: prestazioni in capitale della previdenza'
 
   # The home they own and live in (6.1, 6.5 to 6.7, 21; ag-2025-guide-wegleitung p. 19 to 21, 40 and
   # 42): both values are on the notice of the valuation of 2025 (packages/rules-ag, home.ts).
@@ -1724,6 +1728,26 @@ requirements:
         de: 'Wegleitung zur Steuererklärung 2025, S. 15: Eigene AHV-Beiträge'
         it: 'Guida fiscale di Argovia 2025, p. 15: i tuoi contributi AVS'
     source: 'ag-2025-guide-wegleitung p. 15'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=12'
+      label:
+        en: 'Aargau tax guide 2025, p. 12: lump sums from pension provision'
+        fr: 'Guide fiscal argovien 2025, p. 12 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 12: Kapitalzahlungen aus Vorsorge und Versicherung'
+        it: 'Guida fiscale di Argovia 2025, p. 12: prestazioni in capitale della previdenza'
+    source: 'ag-2025-guide-wegleitung p. 12'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=12'
+      label:
+        en: 'Aargau tax guide 2025, p. 12: lump sums from pension provision'
+        fr: 'Guide fiscal argovien 2025, p. 12 : Prestations en capital de la prévoyance'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 12: Kapitalzahlungen aus Vorsorge und Versicherung'
+        it: 'Guida fiscale di Argovia 2025, p. 12: prestazioni in capitale della previdenza'
+    source: 'ag-2025-guide-wegleitung p. 12'
 
   - use: alimony
     learnMore:

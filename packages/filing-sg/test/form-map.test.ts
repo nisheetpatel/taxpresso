@@ -56,12 +56,14 @@ describe('St. Gallen’s form map', () => {
       for (const r of form.rubrics.filter(coded)) {
         const where = `${r.page} ${r.key}`;
         expect(r.code, where).toBe(r.key);
-        expect(r.key, where).toMatch(/^\d{3}$/);
+        // The lump sums of the 2nd pillar and pillar 3a have a Ziffer, only their total a code.
+        expect(r.key, where).toMatch(r.section === 'kapital' ? /^(40\.[12]|950)$/ : /^\d{3}$/);
         expect(r.label, where).toBeTruthy();
         expect(r.gloss.en && r.gloss.fr, where).toBeTruthy();
         expect(`${r.label} ${r.gloss.en} ${r.gloss.fr}`, where).not.toMatch(/[–—]/);
         // The Ziffer leads the label, as printed (Form 4's subtotal 406/456 is printed without one).
-        if (!['406', '456'].includes(r.key)) {
+        // So are the lump sums, whose code is their Ziffer.
+        if (!['406', '456', '40.1', '40.2'].includes(r.key)) {
           const ziffer = /\(Ziffer ([\d.]+)\)/.exec(r.source)![1]!;
           expect(r.label.startsWith(`${ziffer}${ziffer.includes('.') ? '' : '.'} `), where).toBe(
             true,
@@ -111,7 +113,9 @@ describe('St. Gallen’s form map', () => {
       ),
     );
     expect(codes('S4')).toEqual(
-      '300 302 304 306 308 310 710 314 316 318 322 504 506 326 330 332 334 338 950'.split(' '),
+      '300 302 304 306 308 310 710 314 316 318 322 504 506 326 330 332 334 338 40.1 40.2 950'.split(
+        ' ',
+      ),
     );
   });
 
@@ -163,7 +167,10 @@ describe('St. Gallen’s form map', () => {
 
   it('puts every line in the return’s one column, wealth in its own', () => {
     for (const r of FORM_SG_2026.rubrics.filter(coded)) {
-      const want = r.page === 'S2' ? ['icc_ifd'] : r.page === 'S4' ? ['wealth'] : ['amount'];
+      const wealth = r.page === 'S4' && r.section !== 'kapital';
+      const lumpSum = r.section === 'kapital';
+      const want =
+        r.page === 'S2' ? ['icc_ifd'] : wealth ? ['wealth'] : lumpSum ? ['value'] : ['amount'];
       expect(r.columns, `${r.page} ${r.key}`).toEqual(want);
       expect(r.columns, `${r.page} ${r.key}`).not.toContain('ifd');
     }
@@ -181,7 +188,7 @@ describe('St. Gallen’s form map', () => {
         ...['S2 147', 'S2 149', 'S2 150', 'S2 158', 'S2 164'],
         ...['S2 290', 'S2 291', 'S2 292'],
         ...['S3 204', 'S3 235', 'S3 264'],
-        ...['S4 308', 'S4 314', 'S4 318', 'S4 950'],
+        ...['S4 308', 'S4 314', 'S4 318'],
       ].sort(),
     );
   });

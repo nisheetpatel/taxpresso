@@ -277,7 +277,7 @@ export function touNet(ws: Workspace): TouNet | undefined {
 const MIN_SAVING = 1000;
 
 /** TOU is a condition of every saving: taxed at source, not in place, not compulsory, not chosen. */
-const touOptional = (tou: TouView): boolean =>
+export const touOptional = (tou: TouView): boolean =>
   tou.applies &&
   tou.mode !== 'in_place' &&
   tou.mode !== 'compulsory' &&

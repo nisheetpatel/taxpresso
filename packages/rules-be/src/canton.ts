@@ -10,9 +10,11 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   homeReturn,
+  lumpSumReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
   type CantonRules,
@@ -26,6 +28,7 @@ import { BeInputError } from './assess.js';
 import { communesFor, foldName } from './communes.js';
 import { computeReturn } from './compute.js';
 import { BE_BUSINESS } from './business.js';
+import { BE_LUMP_SUM } from './capital.js';
 import { BE_HOME } from './home.js';
 import { bernKeys } from './keys.js';
 import { BE_TAX_YEARS, beParamsFor, type BeTaxYear } from './params.js';
@@ -154,6 +157,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(true),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -166,13 +170,16 @@ export const rules: CantonRules<BernCantonal, BeTaxResult> = {
   taxYears: BE_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, BE_BUSINESS, (own) =>
-      homeReturn(own, BE_HOME, (x) =>
-        partYearReturn(x, BE_PART_YEAR, (h, run) => computeReturn(bernInput(h), run)),
+    lumpSumReturn(input, BE_LUMP_SUM, (all) =>
+      businessReturn(all, BE_BUSINESS, (own) =>
+        homeReturn(own, BE_HOME, (x) =>
+          partYearReturn(x, BE_PART_YEAR, (h, run) => computeReturn(bernInput(h), run)),
+        ),
       ),
     ),
   home: BE_HOME,
   business: BE_BUSINESS,
+  lumpSum: BE_LUMP_SUM,
   partYear: BE_PART_YEAR,
   keys: (taxYear) => {
     beParamsFor(taxYear);

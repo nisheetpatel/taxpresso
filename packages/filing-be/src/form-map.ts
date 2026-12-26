@@ -32,8 +32,9 @@
 // Not mapped: the personal details, the children's names and the per-child rows of 2.1 (the
 // amounts are given for all children together), the securities list itself (its totals 31 and 32
 // are), and what Taxpresso doesn't prepare (other property, self-employment, partnerships, gifts and
-// inheritances, capital payments, lottery winnings, 5.2, 5.5, 6.3, withholding tax refunds): listed,
+// inheritances, lottery winnings, 5.2, 5.5, 6.3, withholding tax refunds): listed,
 // marked unsupported.
+import { lumpSumRubric, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -169,13 +170,16 @@ const F1 = [
     'Versé au 3e pilier A : sur papier, cochez ja et joignez l’attestation (Bescheinigung) ; dans TaxMe-Online, inscrivez le montant sous Abzüge, Beiträge Säule 3a',
     { ...BOTH, nature: 'deduction', guide: [189, 192] },
   ),
-  which(
-    'f1-kapitalleistungen',
-    'Kapitalleistungen, die bisher noch nicht besteuert wurden oder die steuerfrei sind',
-    'Lump sums from a pension or insurance not taxed yet, or tax-free',
-    'Prestations en capital pas encore imposées ou exonérées',
-    { ...OUT, ...TICK, ...BOTH, guide: 108 },
-  ),
+  lumpSumRubric<BePageId>({
+    key: 'f1-kapitalleistungen',
+    code: '1.1',
+    page: 'F1',
+    section: '1.1',
+    label: 'Kapitalleistungen, die bisher noch nicht besteuert wurden oder die steuerfrei sind',
+    what: 'tick',
+    parts: PERSONS,
+    source: `${FORM} p. 1; ${guide(108)}`,
+  }),
   which(
     'f1-selbststaendig',
     'Selbstständige Erwerbstätigkeit, ohne Landwirtschaft (Formular 9)',
@@ -1448,3 +1452,8 @@ export function bernFormMap(taxYear: number): FormMap<BePageId> {
   if (taxYear === 2026) return FORM_BE_2026;
   throw new Error(`No Bern form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: a tick per person on form 1.1, with the attestation. */
+export const BE_LUMP_SUMS = (): readonly LumpSumPlace[] => [
+  { code: 'f1-kapitalleistungen', tick: true },
+];

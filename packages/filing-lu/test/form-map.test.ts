@@ -17,7 +17,7 @@ const lock = JSON.parse(
 function expectCited(source: string, what: string, year: number) {
   expect(source, what).toMatch(
     new RegExp(
-      `^(lu-${year}-guide-wegleitung p\\. 1[4-9] \\(Beispiel|lu-2025-form-ergaenzungsblatt-dbst p\\. 1 \\()`,
+      `^(lu-${year}-guide-wegleitung p\\. 1[3-9] \\(Beispiel|lu-2025-form-ergaenzungsblatt-dbst p\\. 1 \\()`,
     ),
   );
   for (const part of source.split(';')) {
@@ -42,7 +42,8 @@ describe('the Lucerne form map', () => {
       const seen = new Set<string>();
       for (const r of form.rubrics) {
         const where = `${r.page} ${r.key}`;
-        if (r.key !== 'L-schatzungsjahr') {
+        // Two lines the forms print without a Ziffer: the valuation year and page 1's lump sums.
+        if (!['L-schatzungsjahr', 'S1-kapital'].includes(r.key)) {
           expect(r.code, where).toMatch(
             r.page === 'L' ? /^(A1|A10|A|B1|B2|C)$/ : /^(\d{3}t?|\d{1,2})$/,
           );

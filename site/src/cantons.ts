@@ -6,9 +6,9 @@
 import type { Lang } from './content.ts';
 
 /**
- * Both work for employees, the self-employed, retirees and families, who rent or own their home, and
- * for people taxed at source. Complete: also tax year 2025, a pension paid out as a lump sum and a
- * property abroad. Preview: with those gaps, which the app says.
+ * Both work for employees, the self-employed, retirees and families, who rent or own their home, for
+ * a pension paid out as a lump sum, and for people taxed at source. Complete: also tax year 2025 and
+ * a property abroad. Preview: with those gaps, which the app says.
  */
 export type CantonStatus = 'complete' | 'preview';
 

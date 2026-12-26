@@ -22,13 +22,14 @@
 // The back of form B (person 2) is not printed in the guide: its Ziffern are the overview's
 // (lu-2025-deductions-abzuege-auf-einen-blick p. 1: 202/203, 208t/209t...) and page 3's (238, 239).
 //
-// Not mapped: page 1 (the personal details: Taxpresso fills none of its amounts), form V
+// Not mapped: the personal details of page 1 (only its lump sums are), form V
 // (Versicherungsbeiträge, which gives 270), form S (Schuldenverzeichnis, 252 and 462), form K
 // (Krankheitskosten, 320) and form U/F (Unterhalt and Fremdbetreuung, 360): the line gets the amount
-// they carry. What Taxpresso doesn't prepare (self-employment, property, life annuities, capital
-// payments, support, weekly stays) is listed, marked unsupported. The Ergänzungsblatt's labels leave
+// they carry. What Taxpresso doesn't prepare (self-employment, property, life annuities,
+// support, weekly stays) is listed, marked unsupported. The Ergänzungsblatt's labels leave
 // out the amounts it prints next to some lines (they are a year's federal amounts, and two of them
 // differ from the federal circular's: docs/sources/lu/NOTES.md).
+import { lumpSumRubric, lumpSumSection, type LumpSumPlace } from '@taxpresso/filing-ge';
 import type {
   FormColumn,
   FormMap,
@@ -39,7 +40,7 @@ import type {
 } from '@taxpresso/filing-ge';
 import { label, type Text } from '@taxpresso/rules-ch';
 
-export const LU_PAGE_IDS = ['B', 'WV', 'L', 'S2', 'S3', 'S4', 'EB'] as const;
+export const LU_PAGE_IDS = ['B', 'WV', 'L', 'S1', 'S2', 'S3', 'S4', 'EB'] as const;
 export type LuPageId = (typeof LU_PAGE_IDS)[number];
 
 type Options = Partial<
@@ -75,6 +76,7 @@ const COMPUTED = { role: 'computed' as const };
 
 /** Where each page is printed: the year's guide's sample, or the Ergänzungsblatt itself. */
 const printed = (y: number): Record<LuPageId, string> => ({
+  S1: `${guide(y)} p. 13 (Beispiel, Steuererklärung Seite 1)`,
   B: `${guide(y)} p. 16 (Beispiel, Formular B Berufsauslagen)`,
   WV: `${guide(y)} p. 14 (Beispiel, Wertschriften- und Guthabenverzeichnis)`,
   L: `${guide(y)} p. 18 (Beispiel, Formular L Liegenschaftenverzeichnis)`,
@@ -1091,6 +1093,15 @@ function pages(y: number): FormPage<LuPageId>[] {
       source: printed(y).L,
     },
     {
+      id: 'S1',
+      title: `Personalien und weitere Angaben ${y}`,
+      gloss: g('Your details (page 1 of the return)', 'Vos données (page 1 de la déclaration)'),
+      pdfPage: 13,
+      supported: true,
+      sections: [lumpSumSection('kapital', 'Kapitalleistungen aus Vorsorge')],
+      source: printed(y).S1,
+    },
+    {
       id: 'S2',
       title: `Einkünfte im In- und Ausland ${y}`,
       gloss: g(
@@ -1242,6 +1253,16 @@ function pages(y: number): FormPage<LuPageId>[] {
 }
 
 const rubrics = (y: number): FormRubric<LuPageId>[] => [
+  lumpSumRubric({
+    key: 'S1-kapital',
+    page: 'S1',
+    section: 'kapital',
+    label: 'Kapitalleistungen aus Vorsorge, Betrag',
+    what: 'each',
+    date: 'Auszahlungsdatum',
+    repeats: 2,
+    source: `${printed(y).S1}; ${guide(y)} p. 20`,
+  }),
   ...formB(y),
   ...securities(y),
   ...formL(y),
@@ -1285,3 +1306,8 @@ export function lucerneFormMap(taxYear: number): FormMap<LuPageId> {
   if (taxYear === 2026) return FORM_LU_2026;
   throw new Error(`No Lucerne form map for ${taxYear}.`);
 }
+
+/** Where a lump sum from the 2nd pillar or pillar 3a goes on the return: a line per payment on page 1, with its date. */
+export const LU_LUMP_SUMS = (): readonly LumpSumPlace[] => [
+  { code: 'S1-kapital', person: 'household', each: true },
+];

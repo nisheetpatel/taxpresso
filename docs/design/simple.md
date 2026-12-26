@@ -78,6 +78,11 @@ Conversations with invented people in December 2026 showed how late the first fi
 - The chat says it in one short sentence with the tax, and gives an estimate as "about", in whole francs. The rules a canton's documents don't spell out are for later, or for someone who asks. The tax card lists what is counted under "Counted until you answer".
 - An answer the documents leave open still stops the tax: Fribourg with shared custody and no child support, Ticino when child support is paid for a child in shared custody. An assumption never replaces an answer.
 - A child's age is asked once, as a number, and settles the seven cantons' own age questions (`settledBy`). Answers an older version saved in a canton's own words keep counting.
+- "I took 350,000 out of my pension fund" is enough too: the rough amount (`plan.capital_pillar2`, `plan.capital_pillar3a`, per person) gives the estimate of its separate tax at once, in every canton, and gives way to its attestation. Without an amount, the chat asks for it once. It is an estimate in the final check, never a figure to file.
+
+### In the canton's words
+
+A question reaches the assistant in English and in the language of the canton's forms (`FORM_LANGUAGE`): German in Lucerne, Italian in Ticino, French in Geneva. The assistant speaks the user's language and has the form's own words at hand. Before the canton is known, English only.
 
 ### When it is due
 
