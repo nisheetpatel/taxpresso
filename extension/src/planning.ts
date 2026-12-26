@@ -28,6 +28,7 @@ import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS, PILLAR3A_WHO } from '@taxpress
 import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { movedKind } from './moved.js';
+import { hasOfficialStatus } from './official-status.js';
 import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
 import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
 import { payingYear } from './year-over.js';
@@ -252,7 +253,9 @@ export type SavingHeld =
   | 'tax_not_computed';
 
 function savingHeld(ws: Workspace): SavingHeld | undefined {
-  if (ws.estimate().result?.total === null) return 'tax_not_computed';
+  if (ws.estimate().result?.total === null || hasOfficialStatus(ws.snapshot().answers)) {
+    return 'tax_not_computed';
+  }
   return touNet(ws)?.costsMore ? 'tou_costs_more' : undefined;
 }
 
@@ -887,7 +890,7 @@ function catchUpText(cu: CatchUpResult, year: number, canton: CantonEntry | unde
         : p.status === 'no_gap'
           ? 'no gap in 2025, nothing to make up'
           : p.status === 'not_allowed'
-            ? `no catch-up this year: like the payment itself, it needs an earned income (${PILLAR3A_WHO.earnedIncome}; art. 7a al. 1)`
+            ? `no catch-up this year, for the same reason as the payment itself, above (${PILLAR3A_WHO.earnedIncome}; art. 7a al. 1)`
             : `can make up ${p.isMaximum ? 'up to ' : ''}${chf(p.catchUpCentimes)} of the 2025 gap${p.status === 'pay_this_year_first' ? `, after paying the full ${year} 3a first` : ''}`;
     lines.push(`- ${WHO[p.person]}: ${what}`);
   }

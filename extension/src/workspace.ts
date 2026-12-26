@@ -58,6 +58,7 @@ import {
 } from './cantons.js';
 import { displayPath, type Config } from './config.js';
 import { movedKind } from './moved.js';
+import { hasOfficialStatus, statusRefused } from './official-status.js';
 import { pillar3aRight } from './pillar3a-right.js';
 import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
@@ -521,7 +522,15 @@ export class Workspace {
     const state = this.canton();
     const canton = state.canton;
     if (canton) {
-      return { canton: canton.code, entry: canton, ...canton.estimate(this.ledgerContext()) };
+      const e = canton.estimate(this.ledgerContext());
+      // A legitimation card, or a status no document settles: no tax, in every canton.
+      const refused = e.result && hasOfficialStatus(this.snapshot().answers);
+      return {
+        canton: canton.code,
+        entry: canton,
+        ...e,
+        ...(refused && e.result ? { result: statusRefused(e.result) } : {}),
+      };
     }
     // A canton Taxpresso covers, but not for this year: nothing is computed (fail closed).
     if (state.notOffered) {
@@ -929,6 +938,7 @@ export class Workspace {
           grossCentimes: gross,
           earns: Boolean(net ?? gross ?? p.netCentimes ?? p.businessCentimes),
           partYear: movedKind(this.snapshot().answers.get('profile.moved|household')) !== undefined,
+          statusUnclear: hasOfficialStatus(this.snapshot().answers),
         });
         return {
           ...p,

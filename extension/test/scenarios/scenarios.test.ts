@@ -294,10 +294,23 @@ describe('in January, once the year is over', () => {
   });
 });
 
+// --- A legitimation card: no document settles it -----------------------------------------------
+
+holds(
+  'a legitimation card, theirs or their spouse’s: no tax, no saving, and no rule about it',
+  (w) => {
+    if (w.next.id !== 'not_supported') return `next: ${w.next.id}`;
+    if (/^Total: /m.test(w.tax) || !/legitimation card/.test(w.tax)) return w.tax.slice(0, 200);
+    if (/less to pay|tax saving if|room left/.test(w.optimizations)) return w.optimizations;
+    const rule = texts(w).find(([, t]) => /\bexempt\b|exonér|taxable all the same/i.test(t));
+    return rule && `${rule[0]} states a rule`;
+  },
+  { of: (p) => ['ge-un-official', 'ge-un-spouse', 'be-embassy-driver'].includes(p.id) },
+);
+
 // --- Known gaps with no rule to check yet ------------------------------------------------------
 
 describe('still to build', () => {
-  it.todo('an international civil servant is asked whether that salary is exempt, not taxed on it');
   it.todo(
     'someone leaving Switzerland is told their return is due before they leave, not in January',
   );

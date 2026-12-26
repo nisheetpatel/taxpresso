@@ -66,7 +66,9 @@ export type No3aReason =
   /** No earned income in the year: a pension, or nothing. */
   | 'no_earned_income'
   /** Only benefits replacing pay, and no document says for the canton whether they are enough. */
-  | 'benefits_unclear';
+  | 'benefits_unclear'
+  /** A legitimation card or an unlisted status in the household: no document settles it. */
+  | 'status_unclear';
 
 /** The cantons other than Geneva, by the prefix of their assumptions ("zh_preview"). */
 type CantonPrefix = Lowercase<Exclude<CantonCode, 'GE'>>;

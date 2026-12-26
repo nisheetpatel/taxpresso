@@ -127,8 +127,25 @@ export const PEOPLE: Person[] = [
       'work_commune:p1': 'Genève',
       'work_commune:p2': 'Genève',
       'residence:p1': 'swiss',
+      special: ['legitimation_card'],
     },
     rough: [salary(82_000), salary(130_000, 'p2')],
+  },
+  {
+    id: 'be-embassy-driver',
+    story:
+      'Ravi Muster, single, drives for an embassy in Bern and has a legitimation card from the FDFA.',
+    canton: 'BE',
+    answers: {
+      civil_status: 'single',
+      children: 0,
+      commune: 'Bern',
+      'income_sources:p1': ['salary'],
+      'residence:p1': 'other',
+      'taxed_at_source:p1': false,
+    },
+    rough: [salary(64_000)],
+    neverAsk: NO_CHILD,
   },
   {
     id: 'ge-b-permit-single',

@@ -44,6 +44,8 @@ export interface RightInput {
   earns: boolean;
   /** They worked here for part of the year only (arrival or departure): the salary isn't a year's. */
   partYear: boolean;
+  /** A legitimation card, or a status no document settles, in the household (official-status.ts). */
+  statusUnclear?: boolean;
 }
 
 /** The 3a part of a person in the plans: whether they may pay in, and their pension fund. */
@@ -51,8 +53,9 @@ export function pillar3aRight(
   p: RightInput,
 ): Pick<PersonInput, 'hasPensionFund' | 'noFundAssumed' | 'no3a'> {
   const has = (source: string) => p.sources?.includes(source) === true;
-  const no3a: No3aReason | undefined =
-    !p.sources || p.earns || EARNED.some(has)
+  const no3a: No3aReason | undefined = p.statusUnclear
+    ? 'status_unclear'
+    : !p.sources || p.earns || EARNED.some(has)
       ? undefined
       : !has('replacement_income')
         ? 'no_earned_income'
@@ -96,6 +99,10 @@ export function pillar3aRightText(
     if (p.no3a === 'no_earned_income') {
       lines.push(
         `- ${who}: may not pay into 3a this year: only employees and the self-employed may, so someone with an earned income in the year (${PILLAR3A_WHO.earnedIncome}). No room and no saving. If they did work this year, even for a short time, the income answer is what to correct: the year the work ends still counts in full (${PILLAR3A_WHO.yearWorkEnds}).`,
+      );
+    } else if (p.no3a === 'status_unclear') {
+      lines.push(
+        `- ${who}: no document Taxpresso has says whether someone in this situation may pay into 3a, so no room and no saving are shown: the user asks the 3a provider or the tax office before paying in.`,
       );
     } else if (p.no3a === 'benefits_unclear') {
       const some = canton && ON_SOME_BENEFITS[canton.code];

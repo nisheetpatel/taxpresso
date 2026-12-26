@@ -242,7 +242,7 @@ export interface State extends DocumentsState, PagesFields {
         paidCentimes: number;
         roomCentimes: number;
         /** No room at all: no earned income in the year, or only benefits (whether they do isn't settled). */
-        no3a?: 'no_earned_income' | 'benefits_unclear';
+        no3a?: 'no_earned_income' | 'benefits_unclear' | 'status_unclear';
       }[];
       roomCentimes: number;
       saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };

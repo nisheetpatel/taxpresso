@@ -640,7 +640,10 @@ questions:
   # (ch-na-law-lifd p. 49, art. 83 al. 1 and 2, art. 84 al. 2 let. a and b). The user says the
   # plain fact; "taxed at source" below follows from it. Asked once someone in the household has a
   # salary, benefits or a pension; of the spouse only when the first person is neither Swiss nor
-  # holds a C permit (otherwise neither of them is taxed at source).
+  # holds a C permit (otherwise neither of them is taxed at source). What a legitimation card (carte
+  # de légitimation, FDFA) changes is in none of the official documents Taxpresso holds: `other`
+  # isn't supported, in every canton, and no rule is stated. A spouse's, or a Swiss citizen's job at
+  # an international organisation, is caught by the income question (`international_salary`).
   - id: residence
     key: profile.residence
     group: basics
@@ -712,10 +715,10 @@ questions:
       - value: other
         label:
           {
-            en: 'Something else, such as a legitimation card from the FDFA',
-            fr: 'Autre chose, par exemple une carte de légitimation du DFAE',
-            de: 'Etwas anderes, zum Beispiel eine Legitimationskarte des EDA',
-            it: 'Altro, per esempio una carta di legittimazione del DFAE',
+            en: 'Something else, such as a legitimation card from the FDFA or a G permit',
+            fr: 'Autre chose, par exemple une carte de légitimation du DFAE ou un permis G',
+            de: 'Etwas anderes, zum Beispiel eine Legitimationskarte des EDA oder ein Ausweis G',
+            it: 'Altro, per esempio una carta di legittimazione del DFAE o un permesso G',
           }
         chip:
           {
@@ -723,6 +726,13 @@ questions:
             fr: 'Carte de légitimation ou autre',
             de: 'Legitimationskarte oder anderes',
             it: 'Carta di legittimazione o altro',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card from the FDFA (carte de légitimation), a G permit or another status than the permits listed, yours or your spouse’s',
+            fr: 'Une carte de légitimation du DFAE, un permis G ou un autre statut que les permis indiqués, pour vous ou votre conjoint',
+            de: 'Eine Legitimationskarte des EDA (carte de légitimation), ein Ausweis G oder ein anderer Status als die genannten Bewilligungen, bei dir oder deinem Partner',
+            it: 'Una carta di legittimazione del DFAE (carte de légitimation), un permesso G o uno statuto diverso dai permessi indicati, per te o per il tuo coniuge',
           }
 
   # Taxed at source: worked out from the permit and the income where the law settles it (derive),
@@ -1438,6 +1448,23 @@ questions:
             fr: 'Des revenus de l’étranger',
             de: 'Einkünfte aus dem Ausland',
             it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
           }
       - value: pension_capital
         label:

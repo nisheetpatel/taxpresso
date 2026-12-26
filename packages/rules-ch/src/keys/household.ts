@@ -294,7 +294,13 @@ export const KEYS_HOUSEHOLD_2026 = {
   },
   'profile.special': {
     type: 'enum_list',
-    values: ['real_estate', 'inheritance_or_gift', 'foreign_income', 'pension_capital'],
+    values: [
+      'real_estate',
+      'inheritance_or_gift',
+      'foreign_income',
+      'legitimation_card',
+      'pension_capital',
+    ],
     perPerson: false,
     label: {
       en: 'Special situations',
