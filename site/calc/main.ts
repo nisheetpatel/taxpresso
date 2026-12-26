@@ -12,7 +12,7 @@ import {
   mainCommune,
 } from './engine.js';
 import { chf, grouped } from './francs.js';
-import { drawPicture } from './picture.js';
+import { drawPicture, save } from './picture.js';
 
 const $ = <T extends Element>(id: string) => document.getElementById(id) as unknown as T;
 const root = $<HTMLElement>('calc');
@@ -149,11 +149,7 @@ async function savePicture() {
     address: text('url').replace(/^https:\/\/www\./, ''),
     share: last.tax ? last.saving / last.tax : 0,
   });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'taxpresso-3a.png';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  save(blob, 'taxpresso-3a.png');
 }
 
 const shareButton = $<HTMLButtonElement>('c-share');

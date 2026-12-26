@@ -1202,10 +1202,12 @@ describe('site: the communes page', () => {
         [t.said, ['{commune}']],
         [t.gap, ['{amount}', '{low}']],
         [t.rank, ['{less}', '{more}']],
-        [t.shared, ['{amount}', '{commune}', '{low}']],
+        [t.shared, ['{commune}', '{less}', '{more}']],
         [t.shareLowest, ['{commune}']],
       ] as const)
         for (const word of words) expect(s, lang).toContain(word);
+      // Shared with the commune's name, an amount would give the salary away.
+      for (const s of [t.shared, t.shareLowest]) expect(s, lang).not.toContain('{amount}');
     }
   });
 

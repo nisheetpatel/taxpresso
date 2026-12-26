@@ -50,6 +50,7 @@ export interface CommunesCopy {
   noScript: string;
   share: string;
   copied: string;
+  /** What "Share" writes: the rank, never the amount, which would give the salary away. */
   shared: string;
   shareLowest: string;
   /** Under the beans. */
@@ -82,7 +83,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Same salary. ${COUNT} tax bills.`,
     salary: 'Gross salary, per year',
     commune: 'Commune',
-    missing: 'Pick your commune from the list.',
+    missing: 'Pick your commune from the list. Fourteen cantons aren’t here yet.',
     said: 'income tax a year in {commune}',
     gap: '{amount} more than in {low}, the lowest.',
     lowest: 'The lowest of them all.',
@@ -92,7 +93,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Turn on JavaScript to try your own salary and commune.',
     share: 'Share',
     copied: 'Copied',
-    shared: 'In {commune} I pay {amount} more tax a year than I would in {low}. And you?',
+    shared: '{commune}: {less} communes tax my salary less, {more} tax it more. And yours?',
     shareLowest: 'In {commune}, my salary is taxed less than in any other commune here. And you?',
     legend: ['Your commune', 'The rest of its canton', 'Everywhere else'],
     hint: 'One bean, one commune. Tap one to go there.',
@@ -141,7 +142,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Un salaire. ${COUNT} impôts.`,
     salary: 'Salaire brut, par an',
     commune: 'Commune',
-    missing: 'Choisissez votre commune dans la liste.',
+    missing: 'Choisissez votre commune dans la liste. Quatorze cantons n’y sont pas encore.',
     said: 'd’impôt sur le revenu par an à {commune}',
     gap: '{amount} de plus qu’à {low}, la moins chère.',
     lowest: 'La moins chère de toutes.',
@@ -151,7 +152,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Activez JavaScript pour essayer votre salaire et votre commune.',
     share: 'Partager',
     copied: 'Copié',
-    shared: `À {commune}, je paie {amount} d’impôt de plus par an qu’à {low}. Et vous${NB}?`,
+    shared: `{commune}${NB}: {less} communes imposent moins mon salaire, {more} l’imposent plus. Et la vôtre${NB}?`,
     shareLowest: `À {commune}, mon salaire est moins imposé que dans toutes les autres communes ici. Et vous${NB}?`,
     legend: ['Votre commune', 'Le reste de son canton', 'Partout ailleurs'],
     hint: 'Un grain, une commune. Touchez-en un pour y aller.',
@@ -200,7 +201,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Ein Lohn. ${COUNT} Steuern.`,
     salary: 'Bruttolohn pro Jahr',
     commune: 'Gemeinde',
-    missing: 'Wähle deine Gemeinde aus der Liste.',
+    missing: 'Wähle deine Gemeinde aus der Liste. Vierzehn Kantone sind noch nicht dabei.',
     said: 'Einkommenssteuer pro Jahr in {commune}',
     gap: '{amount} mehr als in {low}, der günstigsten Gemeinde.',
     lowest: 'Die günstigste von allen.',
@@ -210,7 +211,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Schalte JavaScript ein, um deinen Lohn und deine Gemeinde auszuprobieren.',
     share: 'Teilen',
     copied: 'Kopiert',
-    shared: 'In {commune} zahle ich {amount} mehr Steuern pro Jahr als in {low}. Und du?',
+    shared: '{commune}: {less} Gemeinden besteuern meinen Lohn tiefer, {more} höher. Und deine?',
     shareLowest:
       'In {commune} wird mein Lohn tiefer besteuert als in jeder anderen Gemeinde hier. Und du?',
     legend: ['Deine Gemeinde', 'Der Rest ihres Kantons', 'Überall sonst'],
@@ -260,7 +261,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Uno stipendio. ${COUNT} imposte.`,
     salary: 'Stipendio lordo, all’anno',
     commune: 'Comune',
-    missing: 'Scegli il tuo comune dalla lista.',
+    missing: 'Scegli il tuo comune dalla lista. Quattordici Cantoni non ci sono ancora.',
     said: 'd’imposta sul reddito all’anno a {commune}',
     gap: '{amount} in più che a {low}, il comune meno caro.',
     lowest: 'Il meno caro di tutti.',
@@ -270,7 +271,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Attiva JavaScript per provare il tuo stipendio e il tuo comune.',
     share: 'Condividi',
     copied: 'Copiato',
-    shared: 'A {commune} pago {amount} d’imposte in più all’anno che a {low}. E tu?',
+    shared:
+      '{commune}: {less} comuni tassano meno il mio stipendio, {more} lo tassano di più. E il tuo?',
     shareLowest:
       'A {commune} il mio stipendio è tassato meno che in tutti gli altri comuni qui. E tu?',
     legend: ['Il tuo comune', 'Il resto del suo Cantone', 'Tutti gli altri'],
@@ -320,7 +322,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Un sueldo. ${COUNT} impuestos.`,
     salary: 'Sueldo bruto, al año',
     commune: 'Municipio',
-    missing: 'Elige tu municipio en la lista.',
+    missing: 'Elige tu municipio en la lista. Catorce cantones todavía no están.',
     said: 'de impuesto sobre la renta al año en {commune}',
     gap: '{amount} más que en {low}, el municipio más barato.',
     lowest: 'El más barato de todos.',
@@ -330,7 +332,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Activa JavaScript para probar tu sueldo y tu municipio.',
     share: 'Compartir',
     copied: 'Copiado',
-    shared: 'En {commune} pago {amount} más de impuestos al año que en {low}. ¿Y tú?',
+    shared:
+      '{commune}: {less} municipios cobran menos impuestos por mi sueldo, {more} cobran más. ¿Y el tuyo?',
     shareLowest:
       'En {commune} mi sueldo paga menos impuestos que en cualquier otro municipio de aquí. ¿Y tú?',
     legend: ['Tu municipio', 'El resto de su cantón', 'Todos los demás'],
@@ -380,7 +383,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Um salário. ${COUNT} impostos.`,
     salary: 'Salário bruto, por ano',
     commune: 'Município',
-    missing: 'Escolhe o teu município na lista.',
+    missing: 'Escolhe o teu município na lista. Catorze cantões ainda não estão aqui.',
     said: 'de imposto sobre o rendimento por ano em {commune}',
     gap: '{amount} a mais do que em {low}, o município mais barato.',
     lowest: 'O mais barato de todos.',
@@ -390,7 +393,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Ativa o JavaScript para experimentar o teu salário e o teu município.',
     share: 'Partilhar',
     copied: 'Copiado',
-    shared: 'Em {commune} pago {amount} a mais de impostos por ano do que em {low}. E tu?',
+    shared:
+      '{commune}: {less} municípios cobram menos impostos pelo meu salário, {more} cobram mais. E o teu?',
     shareLowest:
       'Em {commune} o meu salário paga menos impostos do que em qualquer outro município daqui. E tu?',
     legend: ['O teu município', 'O resto do seu cantão', 'Todos os outros'],

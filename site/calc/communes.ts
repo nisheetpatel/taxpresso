@@ -3,8 +3,10 @@
 // Nothing is kept, sent or put in the address.
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
 import { townOf } from '../src/communes-example.js';
+import { arrange, beansPicture, COLORS, drawBean, looks } from './beans.js';
 import { CODES, communes, taxIn } from './engine.js';
 import { chf, grouped } from './francs.js';
+import { save } from './picture.js';
 import { fill } from './words.js';
 
 const $ = <T extends Element>(id: string) => document.getElementById(id) as unknown as T;
@@ -12,6 +14,7 @@ const root = $<HTMLElement>('places');
 const salary = $<HTMLInputElement>('g-salary');
 const where = $<HTMLInputElement>('g-commune');
 const button = $<HTMLButtonElement>('g-share');
+const picture = $<HTMLButtonElement>('g-picture');
 const canvas = $<HTMLCanvasElement>('g-beans');
 const c = canvas.getContext('2d')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,6 +65,7 @@ $('g-list').replaceChildren(
 let you = find(where.value)!;
 let places: Place[] = [];
 let first = true;
+let rank = '';
 let shared = '';
 
 // ---- The beans -----------------------------------------------------------------------------------
@@ -80,53 +84,15 @@ let over: Bean | undefined;
 const HEAD = 54;
 const SIDE = 14;
 
-/** Each bean goes to the column of its tax; yours, then your canton's, nearest the middle. */
+/** Yours, then your canton's, nearest the middle. */
+const near = (b: Bean) => (key(b) === key(you) ? 0 : b.canton === you.canton ? 1 : 2);
+
 function lay() {
   const width = canvas.clientWidth;
-  const height = canvas.clientHeight - HEAD;
-  const taxes = beans.map((b) => b.tax);
-  const [least, most] = [Math.min(...taxes), Math.max(...taxes)];
-  const near = (b: Bean) => (key(b) === key(you) ? 0 : b.canton === you.canton ? 1 : 2);
-  for (size = width < 600 ? 5 : 9; size > 1.5; size -= 0.25) {
-    const step = size * 2;
-    const across = width - 2 * SIDE - step;
-    const columns = new Map<number, Bean[]>();
-    for (const b of beans) {
-      const at = Math.round(((b.tax - least) / (most - least || 1)) * (across / step));
-      columns.set(at, [...(columns.get(at) ?? []), b]);
-    }
-    const high = Math.max(...[...columns.values()].map((l) => l.length)) * size * 1.62;
-    if (high > height) continue;
-    for (const [at, list] of columns)
-      list
-        .sort((a, b) => near(a) - near(b) || a.tax - b.tax)
-        .forEach((b, i) => {
-          b.toX = SIDE + size + at * step;
-          b.toY = HEAD + height / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * size * 1.62;
-        });
-    return;
-  }
-}
-
-const COLORS = { bean: '#a9713c', crease: '#2a170e', canton: '#f8c640', you: '#ef5a3e' };
-
-function bean(b: Bean, color: string, r = size) {
-  c.save();
-  c.translate(b.x, b.y);
-  c.rotate(b.turn);
-  c.fillStyle = color;
-  c.beginPath();
-  c.ellipse(0, 0, r, r * 0.74, 0, 0, 7);
-  c.fill();
-  if (r > 3) {
-    c.strokeStyle = COLORS.crease;
-    c.lineWidth = r * 0.17;
-    c.beginPath();
-    c.moveTo(-r * 0.86, r * 0.08);
-    c.bezierCurveTo(-r * 0.3, -r * 0.36, r * 0.3, r * 0.36, r * 0.86, -r * 0.08);
-    c.stroke();
-  }
-  c.restore();
+  const box = { x: SIDE, y: HEAD, width: width - 2 * SIDE, height: canvas.clientHeight - HEAD };
+  const laid = arrange(beans, { ...box, largest: width < 600 ? 5 : 9 }, near);
+  size = laid.size;
+  for (const [b, { x, y }] of laid.at) [b.toX, b.toY] = [x, y];
 }
 
 function draw() {
@@ -138,20 +104,19 @@ function draw() {
   }
   c.setTransform(dense, 0, 0, dense, 0, 0);
   c.clearRect(0, 0, width, height);
-  for (const b of beans) if (b.canton !== you.canton) bean(b, COLORS.bean);
-  for (const b of beans) if (b.canton === you.canton) bean(b, COLORS.canton, size * 1.3);
-  const mine = beans.find((b) => key(b) === key(you));
-  if (mine) bean(mine, COLORS.you, Math.max(size * 1.9, 9));
+  for (const n of [2, 1, 0])
+    for (const b of beans) if (near(b) === n) drawBean(c, b, ...looks(n, size));
+  const mine = beans.find((b) => near(b) === 0);
   const named = over ?? mine;
   if (!named) return;
-  if (over) bean(over, '#fff', Math.max(size * 1.6, 8));
-  c.strokeStyle = '#fbf6ee';
+  if (over) drawBean(c, over, COLORS.over, Math.max(size * 1.6, 8));
+  c.strokeStyle = COLORS.text;
   c.lineWidth = 2;
   c.beginPath();
   c.moveTo(named.x, HEAD - 16);
   c.lineTo(named.x, named.y - Math.max(size * 1.9, 9));
   c.stroke();
-  c.fillStyle = '#fbf6ee';
+  c.fillStyle = COLORS.text;
   c.font = `700 ${width < 600 ? 17 : 22}px "Geist Variable", sans-serif`;
   const says = `${named.name}, ${chf(named.tax)}`;
   const half = c.measureText(says).width / 2;
@@ -205,6 +170,7 @@ const towns = (some: readonly Place[]) =>
 function say() {
   const mine = places.find((p) => key(p) === key(you));
   button.disabled = !mine;
+  picture.disabled = !mine;
   if (!mine) {
     // Nothing earned, or nothing typed yet.
     write('g-amount', '?');
@@ -218,18 +184,15 @@ function say() {
   write('g-amount', chf(mine.tax));
   write('g-said', fill(text('said'), { commune: mine.name }));
   write('g-gap', gap ? fill(text('gap'), { amount, low: low.name }) : text('lowest'));
-  write(
-    'g-rank',
-    fill(text('rank'), {
-      less: grouped(towns(places.filter((p) => p.tax < mine.tax))),
-      more: grouped(towns(places.filter((p) => p.tax > mine.tax))),
-    }),
-  );
-  shared = fill(text(gap ? 'shared' : 'shareLowest'), {
-    amount,
+  const ranks = {
     commune: mine.name,
-    low: low.name,
-  });
+    less: grouped(towns(places.filter((p) => p.tax < mine.tax))),
+    more: grouped(towns(places.filter((p) => p.tax > mine.tax))),
+  };
+  rank = fill(text('rank'), ranks);
+  write('g-rank', rank);
+  // Never the amount: with the commune's name, it would give the salary away.
+  shared = fill(text(gap ? 'shared' : 'shareLowest'), ranks);
   write('g-low', `${low.name}, ${chf(low.tax)}`);
   write('g-high', `${high.name}, ${chf(high.tax)}`);
 
@@ -353,6 +316,13 @@ async function share() {
   }
 }
 button.addEventListener('click', () => void share());
+
+async function savePicture() {
+  const address = text('url').replace(/^https:\/\/www\./, '');
+  const words = { commune: you.name, rank, address };
+  save(await beansPicture(beans, near, words), 'taxpresso-communes.png');
+}
+picture.addEventListener('click', () => void savePicture());
 
 let wide = canvas.clientWidth;
 new ResizeObserver(() => {
