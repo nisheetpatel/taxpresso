@@ -58,6 +58,7 @@ import {
 } from './cantons.js';
 import { displayPath, type Config } from './config.js';
 import { movedKind } from './moved.js';
+import { pillar3aRight } from './pillar3a-right.js';
 import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
 import {
@@ -903,14 +904,34 @@ export class Workspace {
         const paid = this.documentMoney('pillar3a.paid', p.person);
         unconfirmed ||= Boolean(net?.unconfirmed || paid?.unconfirmed);
         if (paid) paidFromDocuments.push(p.person);
+        // Whether they may pay into 3a, and their pension fund (./pillar3a-right.ts).
+        const sources = this.incomeSources(p.person);
+        const fund = this.ledger.get('plan.has_pension_fund', p.person)?.value;
+        const gross = this.documentMoney('salary.gross', p.person)?.centimes ?? p.grossCentimes;
+        const right = pillar3aRight({
+          canton: this.canton().canton?.code,
+          sources,
+          fund: typeof fund === 'boolean' ? fund : undefined,
+          contributes: (this.documentMoney('salary.lpp_ordinary', p.person)?.centimes ?? 0) > 0,
+          grossCentimes: gross,
+          earns: Boolean(net ?? gross ?? p.netCentimes ?? p.businessCentimes),
+          partYear: movedKind(this.snapshot().answers.get('profile.moved|household')) !== undefined,
+        });
         return {
           ...p,
+          ...right,
           ...(net ? { netCentimes: net.centimes } : {}),
           ...(paid ? { paidCentimes: paid.centimes } : {}),
         };
       });
       return { h: { ...base, people }, unconfirmed, paidFromDocuments };
     });
+  }
+
+  /** The answer to the income question for one person; undefined while it isn't answered. */
+  incomeSources(person: 'p1' | 'p2'): readonly string[] | undefined {
+    const v = this.snapshot().answers.get(`profile.income_sources|${person}`);
+    return Array.isArray(v) ? (v) : undefined;
   }
 
   /** Pillar 3a before 31 December: the room and what it saves, on the plans' household. */

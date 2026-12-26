@@ -170,7 +170,12 @@ export {
   type RevenueLine,
 } from './business/self-employment.js';
 // Pillar 3a and the pension fund (2nd pillar): the federal limits, the same for every canton's tax.
-export { PILLAR3A_2026, PILLAR3A_2026_FACTS } from './pension/pillar3a.js';
+export {
+  LPP_ENTRY_SALARY,
+  PILLAR3A_2026,
+  PILLAR3A_2026_FACTS,
+  PILLAR3A_WHO,
+} from './pension/pillar3a.js';
 export {
   LPP_BUYIN_FACTS,
   PILLAR3A_2025,

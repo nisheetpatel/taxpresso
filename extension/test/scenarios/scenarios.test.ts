@@ -281,52 +281,19 @@ holds(
     );
     return who && `${who} earns nothing, yet: ${line(w.optimizations, who === 'p1' ? '- you: room' : '- your spouse or partner: room')}`; // prettier-ignore
   },
-  {
-    broken: {
-      by: [
-        'ge-one-salary-couple',
-        'vd-four-children',
-        'ag-one-earner-three-children',
-        'ge-retired-alone',
-        'ge-asset-rich-no-income',
-        'zh-retired-couple',
-        'be-disability-pension',
-        'bs-retired-single',
-        'ti-retired-couple',
-        'ti-widowed-this-year',
-      ],
-      because:
-        'the full limit is given to a spouse at home, a pensioner or someone living off savings',
-    },
-  },
 );
 
 /** The yearly salary from which a pension fund is compulsory (ch-na-law-lpp p. 3, art. 7 al. 1). */
 const LPP_THRESHOLD = 22_680;
 
-holds(
-  'a salary too low for a pension fund has the 20 % limit, or the assumption is said',
-  (w) => {
-    const salary = w.person.rough?.find((r) => r.key === 'plan.gross_salary')?.value;
-    const p1 = plan3a(w).people?.find((x) => x.person === 'p1');
-    if (typeof salary !== 'number' || salary > LPP_THRESHOLD || !p1) return undefined;
-    return p1.capCentimes > salary * 20 && !/pension fund (is )?assumed/.test(w.optimizations)
-      ? line(w.optimizations, '- you: room')
-      : undefined;
-  },
-  {
-    broken: {
-      by: [
-        'ge-student-side-job',
-        'zh-student-side-job',
-        'zh-apprentice',
-        'fr-apprentice',
-        'sg-low-income',
-      ],
-      because: 'every employee is taken to have a pension fund, and nothing says so',
-    },
-  },
-);
+holds('a salary too low for a pension fund has the 20 % limit, or the assumption is said', (w) => {
+  const salary = w.person.rough?.find((r) => r.key === 'plan.gross_salary')?.value;
+  const p1 = plan3a(w).people?.find((x) => x.person === 'p1');
+  if (typeof salary !== 'number' || salary > LPP_THRESHOLD || !p1) return undefined;
+  return p1.capCentimes > salary * 20 && !/pension fund (is )?assumed/.test(w.optimizations)
+    ? line(w.optimizations, '- you: room')
+    : undefined;
+});
 
 holds('a saving is never more than what is paid in', (w) => {
   const { saving, roomCentimes } = plan3a(w);

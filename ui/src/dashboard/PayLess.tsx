@@ -11,6 +11,7 @@ import { ck, isMessageKey, type MessageKey, t } from './i18n';
 import { tj } from './i18n-journey';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import { assumptionList, day, onlyWith, tp } from './i18n-planning';
+import { t3a } from './i18n-pillar3a';
 import { ty } from './i18n-years';
 import { aboutFrancs, francs, roughFrancs } from './money';
 import type { PageProps } from './page-props';
@@ -77,6 +78,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
     r.capIsMaximum
       ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes) })
       : francs(r.roomCentimes);
+  // Only employees and the self-employed may pay in (extension/src/pillar3a-right.ts).
+  const may = result.people.filter((r) => !r.no3a);
   return (
     <section class={`card save-card${counted ? ' save-card-on' : ''}`} aria-labelledby="p3a-title">
       <div class="save-head">
@@ -84,7 +87,14 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         {counted ? <Counted lang={lang} /> : null}
       </div>
       <div class="save-room">
-        {result.roomCentimes === 0 ? (
+        {result.people.map((r) =>
+          r.no3a ? (
+            <p class="muted" key={r.person}>
+              {couple ? t3a(lang, `${r.no3a}_of`, { who: who(r.person) }) : t3a(lang, r.no3a)}
+            </p>
+          ) : null,
+        )}
+        {!may.length ? null : result.roomCentimes === 0 ? (
           <p class="muted">{pg(lang, 'p3a.full', { year })}</p>
         ) : !couple && result.people[0] ? (
           <p class="muted">{pg(lang, 'p3a.room', { amount: room(result.people[0]) })}</p>
@@ -100,6 +110,13 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
             ))
         )}
       </div>
+      {inputs.map((i) =>
+        i.noFundAssumed && may.some((r) => r.person === i.person) ? (
+          <p class="muted small-text" key={i.person}>
+            {t3a(lang, couple ? 'fundAssumedOf' : 'fundAssumed', { who: who(i.person) })}
+          </p>
+        ) : null,
+      )}
       <PlanQuestions p={p} id="pillar3a" />
       {result.roomCentimes === 0 ? null : result.saving ? (
         <p class="saving">
@@ -144,21 +161,25 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
                     onSave={(v) => void act(() => api.plan(input.person, 'paid', v, lang))}
                   />
                 )}
-                <span class="field-label" id={fund}>
-                  {pg(lang, 'p3a.fund')}
-                </span>
-                <Segmented
-                  labelledBy={fund}
-                  options={[
-                    { value: 'yes', label: pg(lang, 'yes') },
-                    { value: 'no', label: pg(lang, 'no') },
-                  ]}
-                  value={input.hasPensionFund ? 'yes' : 'no'}
-                  onPick={(v) =>
-                    (v === 'yes') !== input.hasPensionFund &&
-                    void act(() => api.plan(input.person, 'pensionFund', v === 'yes', lang))
-                  }
-                />
+                {may.some((r) => r.person === input.person) ? (
+                  <>
+                    <span class="field-label" id={fund}>
+                      {pg(lang, 'p3a.fund')}
+                    </span>
+                    <Segmented
+                      labelledBy={fund}
+                      options={[
+                        { value: 'yes', label: pg(lang, 'yes') },
+                        { value: 'no', label: pg(lang, 'no') },
+                      ]}
+                      value={input.hasPensionFund ? 'yes' : 'no'}
+                      onPick={(v) =>
+                        ((v === 'yes') !== input.hasPensionFund || input.noFundAssumed) &&
+                        void act(() => api.plan(input.person, 'pensionFund', v === 'yes', lang))
+                      }
+                    />
+                  </>
+                ) : null}
               </div>
             );
           })}
@@ -311,7 +332,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
       ),
     },
   ];
-  if (planning.catchUp.people.some((r) => r.status !== 'no_gap')) {
+  if (planning.catchUp.people.some((r) => r.status !== 'no_gap' && r.status !== 'not_allowed')) {
     cards.push({
       id: 'catchup',
       saving: planning.catchUp.saving?.totalCentimes ?? 0,

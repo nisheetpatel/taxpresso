@@ -21,6 +21,7 @@ import {
 } from './i18n-planning';
 import { pg } from './i18n-pages';
 import { aboutFrancs, francs } from './money';
+import { t3a } from './i18n-pillar3a';
 import type { PlannedState, State } from './types';
 import type { Estimate, PlanningField, PlanningState } from './types-planning';
 
@@ -512,9 +513,11 @@ export function CatchUpCard({ state, lang, act }: Props) {
           const status =
             !r || r.status === 'unknown'
               ? tp(lang, 'cuUnknown')
-              : r.status === 'no_gap'
-                ? tp(lang, 'cuNoGap')
-                : tp(lang, r.isMaximum ? 'cuPossibleMax' : 'cuPossible', { amount });
+              : r.status === 'not_allowed'
+                ? t3a(lang, 'catchUpNotAllowed')
+                : r.status === 'no_gap'
+                  ? tp(lang, 'cuNoGap')
+                  : tp(lang, r.isMaximum ? 'cuPossibleMax' : 'cuPossible', { amount });
           return (
             <li key={i.person}>
               {couple ? <strong>{whoLabel(i.person, couple, lang)}: </strong> : null}

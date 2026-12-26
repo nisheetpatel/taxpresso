@@ -20,6 +20,8 @@ export interface CatchUpPerson {
   paid2025Centimes?: number;
   /** Whether they had a pension fund; taken as in 2026 (assumption shown). */
   hasPensionFund: boolean;
+  /** May not pay into 3a this year: no catch-up either (OPP3 art. 7a al. 1). */
+  notAllowed?: boolean;
   /** 2026 3a room still open (./pillar3a.ts): it comes first. */
   room2026Centimes: number;
   /**
@@ -34,6 +36,8 @@ export type CatchUpStatus =
   | 'unknown'
   /** The 2025 maximum was paid: no gap. */
   | 'no_gap'
+  /** No earned income this year: only employees and the self-employed may make up a gap. */
+  | 'not_allowed'
   /** A gap exists, but the 2026 3a payment must be made in full first. */
   | 'pay_this_year_first'
   | 'possible';
@@ -69,6 +73,9 @@ export interface CatchUpResult {
 
 function personResult(p: CatchUpPerson): CatchUpPersonResult {
   const cap = PILLAR3A_CATCHUP_2026.value.capInYear;
+  if (p.notAllowed) {
+    return { person: p.person, status: 'not_allowed', isMaximum: false, catchUpCentimes: 0 };
+  }
   if (p.paid2025Centimes === undefined) {
     return { person: p.person, status: 'unknown', isMaximum: false, catchUpCentimes: 0 };
   }
@@ -98,7 +105,9 @@ export function pillar3aCatchUpPlan(
     people: rows,
     catchUpCentimes,
     capInYearCentimes: PILLAR3A_CATCHUP_2026.value.capInYear,
-    assumptions: rows.some((r) => r.status !== 'unknown') ? ['pension_fund_2025_same'] : [],
+    assumptions: rows.some((r) => r.status !== 'unknown' && r.status !== 'not_allowed')
+      ? ['pension_fund_2025_same']
+      : [],
     facts: PILLAR3A_CATCHUP_FACTS,
     sources: [PILLAR3A_CATCHUP_2026.source, PILLAR3A_2025.source, ...estimateSources(h)],
   };

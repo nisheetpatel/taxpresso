@@ -65,6 +65,8 @@ export const messages = {
       'We assume about 88 % of your gross salary is left after social insurance and your pension fund. Your payslip has the real figure.',
     'assume.commune_default': 'Commune not answered yet: City of Geneva assumed.',
     'assume.no_income_for_some': 'No salary given for one of you: counted as zero.',
+    'assume.no_pension_fund_assumed':
+      'No pension fund assumed, as it isn’t compulsory at a low salary: the limit is 20 % of what you earn.',
     'assume.household_assumed':
       'Whether you’re married or have children isn’t answered yet: counted as single, without children.',
     'assume.part_year_no_tax':
@@ -181,6 +183,7 @@ export const messages = {
       'Nous supposons qu’environ 88 % de votre salaire brut reste après les assurances sociales et la caisse de pension. Votre fiche de salaire indique le vrai chiffre.',
     'assume.commune_default': `Commune pas encore indiquée${NB}: Ville de Genève par défaut.`,
     'assume.no_income_for_some': `Pas de salaire indiqué pour l’un de vous${NB}: compté comme zéro.`,
+    'assume.no_pension_fund_assumed': `Pas de caisse de pension supposée, car elle n’est pas obligatoire pour un bas salaire${NB}: le plafond est de 20${NB}% de ce que vous gagnez.`,
     'assume.household_assumed': `Votre état civil et vos enfants ne sont pas encore indiqués${NB}: calcul pour une personne seule, sans enfant.`,
     'assume.part_year_no_tax': `Pas d’économie affichée${NB}: seule une partie de votre année est imposée ici, et Taxpresso ne sait pas encore le calculer pour votre canton. Le plafond reste celui de l’année entière.`,
     'assume.day_unknown_no_tax': `Pas encore d’économie affichée${NB}: il manque le jour de votre arrivée ou de votre départ. Seule cette partie de l’année est imposée ici.`,
@@ -285,6 +288,8 @@ export const messages = {
       'Wir nehmen an, dass etwa 88 % deines Bruttolohns nach Sozialversicherungen und Pensionskasse bleiben. Deine Lohnabrechnung zeigt die genaue Zahl.',
     'assume.commune_default': 'Gemeinde noch nicht angegeben: Stadt Genf angenommen.',
     'assume.no_income_for_some': 'Für eine Person ist kein Lohn angegeben: als null gezählt.',
+    'assume.no_pension_fund_assumed':
+      'Keine Pensionskasse angenommen, weil sie bei einem tiefen Lohn nicht obligatorisch ist: Der Höchstbetrag ist 20 % deines Einkommens aus Arbeit.',
     'assume.household_assumed':
       'Zivilstand und Kinder sind noch nicht angegeben: gerechnet als alleinstehende Person ohne Kinder.',
     'assume.part_year_no_tax':
@@ -405,6 +410,8 @@ export const messages = {
     'assume.commune_default': 'Comune non ancora indicato: consideriamo la Città di Ginevra.',
     'assume.no_income_for_some':
       'Nessun salario indicato per una delle due persone: contato come zero.',
+    'assume.no_pension_fund_assumed':
+      'Nessuna cassa pensione supposta, perché con un salario basso non è obbligatoria: il limite è il 20 % di quello che guadagni.',
     'assume.household_assumed':
       'Stato civile e figli non ancora indicati: calcolo per una persona sola, senza figli.',
     'assume.part_year_no_tax':

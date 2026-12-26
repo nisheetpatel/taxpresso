@@ -26,7 +26,7 @@ export interface LppPlan {
 export interface CatchUpPlan {
   people: {
     person: 'p1' | 'p2';
-    status: 'unknown' | 'no_gap' | 'pay_this_year_first' | 'possible';
+    status: 'unknown' | 'no_gap' | 'not_allowed' | 'pay_this_year_first' | 'possible';
     gapCentimes?: number;
     isMaximum: boolean;
     catchUpCentimes: number;

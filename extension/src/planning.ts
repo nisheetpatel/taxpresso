@@ -22,7 +22,7 @@ import {
 } from '@taxpresso/optimizer';
 import type { Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_FACTS, sourceTaxTariffs, TOU_FACTS, touDeadline } from '@taxpresso/rules-ge';
-import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS } from '@taxpresso/rules-ch';
+import { LPP_BUYIN_FACTS, PILLAR3A_CATCHUP_FACTS, PILLAR3A_WHO } from '@taxpresso/rules-ch';
 import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { movedKind } from './moved.js';
@@ -134,6 +134,7 @@ function catchUpViewOf(ws: Workspace): CatchUpResult {
         person: p.person,
         hasPensionFund: p.hasPensionFund,
         room2026Centimes: room[p.person],
+        ...(p.no3a ? { notAllowed: true } : {}),
         ...(paid2025 !== undefined ? { paid2025Centimes: paid2025 } : {}),
       };
     }),
@@ -787,7 +788,9 @@ function catchUpText(cu: CatchUpResult, year: number, canton: CantonEntry | unde
         ? 'not known: ask what they paid into 3a in 2025 (plan.pillar3a_paid_2025)'
         : p.status === 'no_gap'
           ? 'no gap in 2025, nothing to make up'
-          : `can make up ${p.isMaximum ? 'up to ' : ''}${chf(p.catchUpCentimes)} of the 2025 gap${p.status === 'pay_this_year_first' ? `, after paying the full ${year} 3a first` : ''}`;
+          : p.status === 'not_allowed'
+            ? `no catch-up this year: like the payment itself, it needs an earned income (${PILLAR3A_WHO.earnedIncome}; art. 7a al. 1)`
+            : `can make up ${p.isMaximum ? 'up to ' : ''}${chf(p.catchUpCentimes)} of the 2025 gap${p.status === 'pay_this_year_first' ? `, after paying the full ${year} 3a first` : ''}`;
     lines.push(`- ${WHO[p.person]}: ${what}`);
   }
   const unknownRule = canton?.plan?.catchUp.unknownRule;

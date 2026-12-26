@@ -225,6 +225,8 @@ export interface State extends DocumentsState, PagesFields {
       gross: number | null;
       net: number | null;
       hasPensionFund: boolean;
+      /** Assumed from a low salary, not said by the user. */
+      noFundAssumed?: boolean;
       /** What the plan counts as paid this year, in centimes. */
       paid: number;
       /** It comes from this year's 3a attestations: shown as a fact, not typed. */
@@ -237,6 +239,8 @@ export interface State extends DocumentsState, PagesFields {
         capIsMaximum: boolean;
         paidCentimes: number;
         roomCentimes: number;
+        /** No room at all: no earned income in the year, or only benefits (whether they do isn't settled). */
+        no3a?: 'no_earned_income' | 'benefits_unclear';
       }[];
       roomCentimes: number;
       saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };

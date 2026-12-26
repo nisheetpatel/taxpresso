@@ -338,6 +338,7 @@ export function dashboardState(
             gross: p.grossCentimes ?? null,
             net: p.netCentimes ?? null,
             hasPensionFund: p.hasPensionFund,
+            ...(p.noFundAssumed ? { noFundAssumed: true } : {}),
             paid: p.paidCentimes,
             /** What was paid comes from this year's 3a attestations: shown, not typed. */
             paidFromDocuments: ws.planHousehold().paidFromDocuments.includes(p.person),

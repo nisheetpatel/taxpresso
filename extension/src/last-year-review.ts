@@ -126,6 +126,13 @@ export function reviewOf(ws: Workspace, today = ws.today()): ReviewView {
   });
   // Once the year is over a 3a catch-up can't be paid in it anymore: none is offered.
   if (ws.yearOver()) delete review.catchUp;
+  // Nor for someone without an earned income this year (./pillar3a-right.ts).
+  if (review.catchUp) {
+    const may = new Set(
+      ws.planHousehold().h.people.flatMap((p) => (p.no3a ? [] : [p.person as string])),
+    );
+    review.catchUp.people = review.catchUp.people.filter((p) => may.has(p.person));
+  }
   return {
     ...review,
     filename: doc.filename,

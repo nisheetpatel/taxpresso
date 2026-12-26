@@ -15,6 +15,7 @@ import { INSTRUCTIONS } from './instructions.js';
 import { KIND_LABELS } from './kinds.js';
 import { registerHoldingTools } from './holdings-tools.js';
 import { registerParityTools } from './parity-tools.js';
+import { pillar3aRightText } from './pillar3a-right.js';
 import {
   cantonAssumptionText,
   noSavingText,
@@ -81,6 +82,7 @@ const ASSUMPTION_TEXT: Record<string, string> = {
   net_from_gross: 'Net salary assumed to be 88 % of the gross; the payslip gives the real figure.',
   commune_default: 'Commune unknown: City of Geneva assumed.',
   no_income_for_some: 'No salary given for one person: counted as zero.',
+  no_pension_fund_assumed: 'No pension fund assumed, from the low salary: the 20 % limit applies.',
   household_assumed:
     'Whether they are married or have children is not answered yet: counted as single, without children. Ask it (next_questions) before relying on the figure.',
 };
@@ -604,6 +606,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         `Before 31 December ${ws.taxYear}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
       ];
       for (const p of plan.people) {
+        if (p.no3a) continue;
         const cap = p.capIsMaximum
           ? `up to ${chf(p.capCentimes)} (no pension fund: 20 % of earned income)`
           : chf(p.capCentimes);
@@ -611,9 +614,13 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           `- ${WHO[p.person]}: room left ${chf(p.roomCentimes)} (limit ${cap}, already paid ${chf(p.paidCentimes)}${attested.includes(p.person) ? ', from this year’s 3a attestations: never ask for it' : ''})`,
         );
       }
+      lines.push(...pillar3aRightText(plan, canton, (person) => ws.incomeSources(person)));
+      const mayPay = plan.people.some((p) => !p.no3a);
       // The household's tax can't be computed for the year: no saving, and why (fail closed).
       const stopped = noSavingText(plan.assumptions, plan.notComputed, canton);
-      if (plan.roomCentimes === 0) {
+      if (!mayPay) {
+        // Nobody may pay in: said above, nothing to ask.
+      } else if (plan.roomCentimes === 0) {
         // Paid in full: there is no room, so no saving to estimate.
         lines.push(`Pillar 3a is full for ${ws.taxYear}: nothing is left to pay in this year.`);
       } else if (plan.saving) {
@@ -622,9 +629,18 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         );
       } else if (stopped) {
         lines.push(stopped);
-      } else {
+      } else if (
+        plan.people.some((p) => {
+          const sources = ws.incomeSources(p.person);
+          return !sources || sources.includes('salary') || sources.includes('self_employment');
+        })
+      ) {
         lines.push(
           'No salary yet: ask for a rough yearly salary and save it with set_fact (plan.gross_salary) to estimate the saving.',
+        );
+      } else {
+        lines.push(
+          'No saving shown: the only income is benefits, and Taxpresso works out a saving from an earned income only. Never ask for a salary they don’t have.',
         );
       }
       // Self-employed in Geneva (annexe B): the year's expected profit counts for the 3a room.

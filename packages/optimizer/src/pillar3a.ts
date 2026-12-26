@@ -8,6 +8,7 @@ import {
   earnedOf,
   estimateSources,
   type HouseholdInput,
+  type No3aReason,
   noTaxOf,
   notComputedWhy,
   ordinaryTaxEstimator,
@@ -23,6 +24,8 @@ export interface PersonResult {
   capIsMaximum: boolean;
   paidCentimes: number;
   roomCentimes: number;
+  /** Why this person has no room at all: no earned income in the year, or that isn't settled. */
+  no3a?: No3aReason;
 }
 
 export interface Pillar3aResult {
@@ -38,6 +41,8 @@ export interface Pillar3aResult {
 
 function capOf(p: PersonInput): { cap: number; isMaximum: boolean } {
   const c = PILLAR3A_2026.value;
+  // Only employees and the self-employed may pay in (ch-na-law-opp3 p. 6, art. 7 al. 1).
+  if (p.no3a) return { cap: 0, isMaximum: false };
   if (p.hasPensionFund) return { cap: c.capWithPensionFund, isMaximum: false };
   // Without a pension fund: a share of what every activity earns, a business's expected profit after
   // its owner's AVS contributions included (ch-2026-ifd-instructions-personnes-physiques p. 7).
@@ -63,6 +68,7 @@ export function pillar3aPlan(h: HouseholdInput): Pillar3aResult {
       capIsMaximum: isMaximum,
       paidCentimes: p.paidCentimes,
       roomCentimes: Math.max(0, cap - p.paidCentimes),
+      ...(p.no3a ? { no3a: p.no3a } : {}),
     };
   });
   const roomCentimes = people.reduce((sum, p) => sum + p.roomCentimes, 0);
@@ -84,6 +90,7 @@ export function pillar3aPlan(h: HouseholdInput): Pillar3aResult {
   // The engine says what it assumed for this household.
   assumptions.clear();
   for (const a of estimator.assumptions) assumptions.add(a);
+  if (h.people.some((p) => p.noFundAssumed && !p.no3a)) assumptions.add('no_pension_fund_assumed');
   // The room paid in on top of what each person already paid: the engine run with and without.
   const paid = h.people.map((p) => ({
     person: p.person,
