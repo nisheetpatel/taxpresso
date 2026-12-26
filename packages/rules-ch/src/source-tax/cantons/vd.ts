@@ -26,12 +26,14 @@ export const VD: SourceTaxLaw = {
   gross: { value: 12_000_000, source: `${RIS} p. 2 (art. 7 al. 1 and 3)` },
   otherIncome: {
     kind: 'any',
+    abroad: 'counts',
     source: `${LI} p. 62 (art. 137 al. 1 let. b); ${INSTRUCTIONS} p. 6 (ch. 2.3.1.2)`,
   },
   wealth: {
     kind: 'at_least',
     centimes: 6_000_000,
     coupleCentimes: 12_000_000,
+    basis: 'after_debts',
     also: {
       en: 'Debts are taken off first.',
       fr: 'Les dettes sont déduites avant.',
@@ -79,6 +81,7 @@ export const VD: SourceTaxLaw = {
     withheldCredited: `${LI} p. 62 (art. 137 al. 5, art. 137a al. 5)`,
     deductionsOnlyWithTou: `${LI} p. 61 (art. 134)`,
     howToRequest: `${FORM} p. 1 and 2`,
+    backToSource: `${RIS} p. 2 (art. 6); ${INSTRUCTIONS} p. 7 (ch. 2.4)`,
     toOrdinary: `${RIS} p. 2 (art. 5)`,
     partYear: `${RIS} p. 2 (art. 7 al. 5)`,
   },

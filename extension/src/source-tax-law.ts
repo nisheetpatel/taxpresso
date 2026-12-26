@@ -15,6 +15,7 @@ import { hasCantonTables } from '@taxpresso/rules-ch/source-tax-tables';
 import type { CantonEntry } from './cantons.js';
 import type { TouView } from './planning.js';
 import { type SourceTax, sourceTaxLines } from './source-tax.js';
+import { comparisonText, openPoints, touDay, undecided } from './tou-open.js';
 
 /** What the dashboard's card says for the canton, each text in the reader's languages. */
 export interface LawView {
@@ -80,19 +81,20 @@ function spaced(t: Text): Text {
   return { ...t, fr };
 }
 
-function reasonsOf(law: SourceTaxLaw, place: Text): Record<SourceTaxReason, Text> {
+/** Each case in the canton's words, ready to show. */
+export function reasonsOf(law: SourceTaxLaw, place: Text): Record<SourceTaxReason, Text> {
   const r = sourceTaxReasons(law, place);
   return {
     gross: spaced(r.gross),
     other_income: spaced(r.other_income),
     taxable_wealth: spaced(r.taxable_wealth),
     previous_tou: spaced(r.previous_tou),
+    back_to_source: spaced(r.back_to_source),
   };
 }
 
 const WHO: Record<string, string> = { p1: 'you', p2: 'your spouse or partner' };
 const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleString('en-US')}`;
-const about = (centimes: number) => chf(Math.round(centimes / 1000) * 1000);
 
 /** What decides each compulsory case not known yet, and how Taxpresso learns it. */
 export function openCases(tou: TouView, law: SourceTaxLaw, place: Text): string[] {
@@ -102,7 +104,9 @@ export function openCases(tou: TouView, law: SourceTaxLaw, place: Text): string[
       'the gross taxed at source of each person (the salary certificate, the benefits attestation, or a rough salary saved with set_fact plan.gross_salary)',
     other_income: `whether this holds for the household: "${reasons.other_income.en}" (ask yes or no; set_fact plan.tou_other_income, or the card)`,
     taxable_wealth: `whether this holds: "${reasons.taxable_wealth.en}" (ask yes or no; set_fact plan.tou_taxable_wealth, or the card)`,
-    previous_tou: `whether a tax office already assessed them ordinarily (${law.names.short}) before (its question)`,
+    previous_tou: `whether they are assessed ordinarily (${law.names.short}) for an earlier year (its question, next_questions)`,
+    back_to_source:
+      'whether they were taxed ordinarily while married (its question, next_questions)',
   };
   return tou.reasons
     .filter((r) => r.status === 'unknown')
@@ -119,20 +123,15 @@ function assumption(a: string, law: SourceTaxLaw, other: (a: string) => string):
     case 'withheld_from_tariff':
       return 'Tax withheld worked out with the official tariff on the yearly gross salary; box 12 of the salary certificate has the real figure.';
     case 'same_pay_each_month':
-      return `This canton takes the tax month by month, and the figure assumes the same pay each month: a 13th salary or a bonus paid at once is taxed at a higher rate that month, so the real figure is likely higher (${law.model.source}).`;
+      return law.model.value === 'month'
+        ? `This canton takes the tax month by month, and the figure assumes the same pay each month: a 13th salary or a bonus paid at once is taxed at a higher rate that month, so the real figure is likely higher (${law.model.source}).`
+        : `This canton takes the rate of the year's pay, and the figure assumes the same pay all year: fewer months of work or a bonus change it (${law.model.source}).`;
     case 'church_tax_left_out':
       return `The tax withheld can include church tax, and this ordinary tax doesn't: Taxpresso has no figure for it here. For whoever pays church tax the real ordinary tax is higher, so the ${law.names.short} gives back less, or costs more, than shown. Say so with the figure.`;
     default:
       return other(a);
   }
 }
-
-const withheldFrom = (p: { from: string; tariff?: string }) =>
-  p.from === 'certificate'
-    ? 'the documents (salary certificate box 12, benefits attestation)'
-    : p.from === 'stated'
-      ? 'what the user said'
-      : `the ${p.tariff} tariff on the gross salary`;
 
 /** What the chat says about tax at source and the ordinary assessment (list_optimizations). */
 export function assessmentText(
@@ -160,7 +159,7 @@ export function assessmentText(
   }
   lines.push('', `Ordinary assessment after tax at source (${assessment}, ${short}):`);
   const reasons = tou.reasons
-    .filter((r) => r.status === 'yes' || r.status === 'check')
+    .filter((r) => r.status === (tou.mode === 'compulsory' ? 'yes' : 'check'))
     .map((r) => `${words[r.id as SourceTaxReason]?.en ?? r.id} (${r.source})`);
   const credited = `the tax withheld at source counts towards the ordinary tax, without interest (${tou.facts.withheldCredited})`;
   const notes = notesFor(law, tou.mode).map((n) => `- ${n.text.en} (${n.source})`);
@@ -174,7 +173,7 @@ export function assessmentText(
   }
   if (tou.mode === 'compulsory') {
     lines.push(
-      `- A fact, not a choice: it is compulsory (${reasons.join('; ')}). ${law.compulsory.how.en} (${law.compulsory.source}) By ${tou.deadline}${passed}; ${credited}. Nothing to compare or decide: prepare the ordinary return.`,
+      `- A fact, not a choice: it is compulsory (${reasons.join('; ')}). ${law.compulsory.how.en} (${law.compulsory.source}) By ${touDay(tou)}${passed}; ${credited}. Nothing to compare or decide: prepare the ordinary return.`,
       ...notes,
     );
     return lines;
@@ -186,7 +185,7 @@ export function assessmentText(
   }
   if (tou.mode === 'check') {
     lines.push(
-      `- It may be compulsory: ${reasons.join('; ')}. ${place.en} publishes no amount, so nothing here can settle it: suggest asking the tax office before deciding.`,
+      `- It may be compulsory: ${reasons.join('; ')}. ${openPoints(tou, place).join(' ')} Say what is open. Not a choice yet: nothing can be declined, and the tax at source isn't final.`,
     );
   }
   if (tou.problem === 'mixed_couple') {
@@ -201,29 +200,25 @@ export function assessmentText(
     lines.push(
       '- No comparison: there is a pension (or self-employment income) in the household, which the comparison does not count yet. The tax office can say which is better.',
     );
+  } else if (tou.problem === 'property_not_counted') {
+    lines.push(
+      '- No comparison: the ordinary tax would leave out the property they own, until Taxpresso has its rental value or rent and can prepare it.',
+    );
   }
   if (tou.ordinary) {
     lines.push(
       `- Ordinary tax, estimated: ${chf(tou.ordinary.totalCentimes)}. Assumptions: ${tou.assumptions.map((a) => assumption(a, law, assumptionText)).join(' ')}`,
     );
   }
-  if (tou.withheld && tou.differenceCentimes !== undefined) {
-    const d = tou.differenceCentimes;
-    lines.push(
-      `- Tax withheld at source: ${chf(tou.withheld.totalCentimes)} (${tou.withheld.people.map((p) => `${WHO[p.person]} ${chf(p.centimes)} from ${withheldFrom(p)}`).join('; ')}).`,
-      d >= 0
-        ? `- With the ${short}: about ${about(d)} back. Say it is an estimate.`
-        : `- With the ${short}: about ${about(-d)} more to pay. Say it is an estimate.`,
-    );
-  }
+  lines.push(...comparisonText(tou, st, `the ${short}`));
   const leaving = st?.period?.kind === 'departure' ? leavingText(law) : undefined;
   if (leaving) {
     lines.push(`- ${leaving.text.en} ${leaving.why.en} (${leaving.source})`);
   }
   lines.push(
-    `- A choice only once none of the compulsory cases applies (${tou.facts.compulsoryCases}). Deadline: ${tou.deadline}${passed} (${tou.facts.deadline}). A request can't be withdrawn, even if the result is worse (${tou.facts.irrevocable}), and it applies every year after while taxed at source, the spouse included (${tou.facts.everyYearAfter}).`,
+    `- A choice only once none of the compulsory cases applies (${tou.facts.compulsoryCases}). Deadline: ${touDay(tou)}${passed} (${tou.facts.deadline}). A request can't be withdrawn, even if the result is worse (${tou.facts.irrevocable}), and it applies every year after while taxed at source, the spouse included (${tou.facts.everyYearAfter}).`,
     tou.decision
-      ? `- Decision recorded: ${tou.decision.choice === 'request' ? `will ask for the ${short}` : 'not this year'} (${tou.decision.decidedAt.slice(0, 10)}).`
+      ? `- Decision recorded: ${tou.decision.choice === 'request' ? `will ask for the ${short}` : 'not this year'} (${tou.decision.decidedAt.slice(0, 10)}).${undecided(tou)}`
       : '- No decision yet. Record only what the user explicitly chooses, with decide_optimization.',
     `- The user sends the request themselves: ${law.request.how.en} ${law.request.url} (${law.request.source}).`,
     ...notes,

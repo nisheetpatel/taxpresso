@@ -17,14 +17,16 @@ import {
   onlyWith,
   pck,
   type PlanningMessageKey,
+  touDay,
   tp,
 } from './i18n-planning';
+import { to } from './i18n-tou-open';
 import { pg } from './i18n-pages';
 import { isSourceTaxKey, lawText, tst } from './i18n-source-tax';
 import { aboutFrancs, francs } from './money';
 import { t3a } from './i18n-pillar3a';
 import type { PlannedState, State } from './types';
-import type { Estimate, LawView, PlanningField, PlanningState } from './types-planning';
+import type { Estimate, ExtraPay, LawView, PlanningField, PlanningState } from './types-planning';
 
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
 /** A year that is over keeps its TOU choice, without the plans before 31 December. */
@@ -187,6 +189,107 @@ const touText = (
     ? tst(lang, key, law, { place: lawText(law.place, lang), ...vars })
     : tp(lang, key, vars);
 
+type Open = NonNullable<PlanningState['tou']['open']>;
+
+/** What the comparison gives while how the pay came is open: a side when both ends are on it. */
+export function openDifference(
+  { lowCentimes: low, highCentimes: high }: Open,
+  lang: Language,
+): { text: string; hint?: string; good?: true } {
+  const amounts = {
+    low: aboutFrancs(Math.abs(low)),
+    high: high === undefined ? '' : aboutFrancs(Math.abs(high)),
+  };
+  if (low >= 1000) {
+    return {
+      text: to(lang, high === undefined ? 'atLeastBack' : 'betweenBack', amounts),
+      good: true,
+    };
+  }
+  if (high !== undefined && high <= -1000) return { text: to(lang, 'betweenMore', amounts) };
+  const side = (c: number) =>
+    Math.abs(c) < 1000
+      ? tp(lang, 'touSame')
+      : tp(lang, c > 0 ? 'touBack' : 'touMore', { amount: aboutFrancs(Math.abs(c)) });
+  return {
+    text: to(lang, 'tooClose'),
+    hint:
+      high === undefined
+        ? to(lang, 'sameEachMonth', { low: side(low) })
+        : to(lang, 'fromTo', { low: side(low), high: side(high) }),
+  };
+}
+
+const EXTRA_PAY = ['none', 'thirteenth', 'bonus'] as const satisfies readonly ExtraPay[];
+
+/** How the pay came: two short questions at the most, only while they can change the comparison. */
+function PayQuestions({
+  planning,
+  couple,
+  lang,
+  save,
+}: {
+  planning: PlanningState;
+  couple: boolean;
+  lang: Language;
+  save: ReturnType<typeof useSave>;
+}): JSX.Element | null {
+  const people = planning.inputs.filter((i) => i.ask.length);
+  if (!people.length) return null;
+  return (
+    <div class="pl-questions">
+      {planning.touSettles ? <p class="small-text">{lawText(planning.touSettles, lang)}</p> : null}
+      {people.map((i) => (
+        <fieldset class="pl-person" key={i.person}>
+          {couple ? <legend>{whoLabel(i.person, couple, lang)}</legend> : null}
+          {i.ask.includes('months') ? (
+            <div class="pl-field">
+              <label for={`tou-months-${i.person}`}>{to(lang, 'monthsWorked')}</label>
+              <select
+                id={`tou-months-${i.person}`}
+                class="select"
+                value={i.monthsWorked === null ? '' : String(i.monthsWorked)}
+                onChange={(e) =>
+                  save(i.person, 'monthsWorked', Number((e.target as HTMLSelectElement).value))
+                }
+              >
+                <option value="" disabled>
+                  {to(lang, 'monthsNone')}
+                </option>
+                {Array.from({ length: 12 }, (_, n) => 12 - n).map((n) => (
+                  <option key={n} value={String(n)}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+          {i.ask.includes('extra_pay') ? (
+            <div class="pl-field">
+              <label for={`tou-extra-${i.person}`}>{to(lang, 'extraPay')}</label>
+              <select
+                id={`tou-extra-${i.person}`}
+                class="select"
+                value={i.extraPay ?? ''}
+                onChange={(e) => save(i.person, 'extraPay', (e.target as HTMLSelectElement).value)}
+              >
+                <option value="" disabled>
+                  {to(lang, 'monthsNone')}
+                </option>
+                {EXTRA_PAY.map((x) => (
+                  <option key={x} value={x}>
+                    {to(lang, `extra.${x}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+        </fieldset>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The TOU choice, inside its card of "Pay less" (three-pages.md, A5) when it is a real choice: the
  * comparison, the deadline, that it can't be undone, and an explicit decision.
@@ -204,9 +307,15 @@ export function TouCard({
   const save = useSave(lang, act);
   if (!tou.applies) return null;
   const couple = state.people.length > 1;
-  const deadline = day(tou.deadline, lang);
+  const deadline = touDay(tou, lang);
   const diff = tou.differenceCentimes;
-  const reasons = tou.reasons.filter((r) => r.status === 'yes' || r.status === 'check');
+  const open = tou.open ? openDifference(tou.open, lang) : undefined;
+  const compulsory = tou.mode === 'in_place' || tou.mode === 'compulsory';
+  // It may be compulsory: they can still ask for it, but not asking is no choice (./tou-open.ts).
+  const check = tou.mode === 'check';
+  const recorded =
+    tou.decision?.choice === 'request' || tou.mode === 'choice' ? tou.decision : undefined;
+  const reasons = tou.reasons.filter((r) => r.status === (compulsory ? 'yes' : 'check'));
   const law = planning.law;
   const reasonText = (id: string) => touReasonText(tou, id, lang, law);
   const say = (key: PlanningMessageKey, vars?: Record<string, string>) =>
@@ -231,7 +340,7 @@ export function TouCard({
   const churchLeftOut = tou.assumptions.includes(CHURCH_LEFT_OUT);
 
   // TOU already in place or compulsory is a fact ("About you"), never a choice (docs/design/simple.md).
-  const fact = tou.mode === 'in_place' || tou.mode === 'compulsory';
+  const fact = compulsory;
   let decision: JSX.Element;
   if (fact) {
     decision = (
@@ -244,21 +353,21 @@ export function TouCard({
     );
   } else if (tou.deadlinePassed) {
     decision = <></>;
-  } else if (tou.mode === 'unknown' && !tou.decision) {
+  } else if (tou.mode === 'unknown' && !recorded) {
     // Whether TOU is compulsory isn't known yet: the questions below come first.
     decision = <p class="muted small-text">{say('touAnswerFirst')}</p>;
-  } else if (tou.decision && !changing) {
-    const date = day(tou.decision.decidedAt, lang);
+  } else if (recorded && !changing) {
+    const date = day(recorded.decidedAt, lang);
     decision = (
       <div class="pl-decided">
         <p>
           <strong>
-            {say(tou.decision.choice === 'request' ? 'touChosenRequest' : 'touChosenDecline', {
+            {say(recorded.choice === 'request' ? 'touChosenRequest' : 'touChosenDecline', {
               date,
             })}
           </strong>
         </p>
-        {tou.decision.choice === 'request' ? (
+        {recorded.choice === 'request' ? (
           <>
             <p class="pl-next">{say('touNextRequest', { date: deadline, ...howTo('request') })}</p>
             {link}
@@ -269,11 +378,12 @@ export function TouCard({
         </button>
       </div>
     );
-  } else if (diff === undefined) {
+  } else if (diff === undefined && !open) {
     decision = <p class="muted small-text">{tp(lang, 'touNeedComparison')}</p>;
   } else {
     decision = (
       <div class="pl-decide">
+        {check ? <p class="small-text">{to(lang, 'requestOnly')}</p> : null}
         <label class="pl-check">
           <input
             type="checkbox"
@@ -291,9 +401,11 @@ export function TouCard({
           >
             {say('touRequest')}
           </button>
-          <button type="button" class="ghost" onClick={() => void decide('decline')}>
-            {tp(lang, 'touDecline')}
-          </button>
+          {check ? null : (
+            <button type="button" class="ghost" onClick={() => void decide('decline')}>
+              {tp(lang, 'touDecline')}
+            </button>
+          )}
         </div>
         {link}
       </div>
@@ -305,7 +417,8 @@ export function TouCard({
       <div class="pl-tou-head">
         <div class="pl-tou-intro">
           <p class="muted">
-            <i>{say('touOfficial')}</i>. {tp(lang, 'touLead')}
+            <i>{say('touOfficial')}</i>.{' '}
+            {tou.mode === 'choice' ? tp(lang, 'touLead') : to(lang, 'with')}
           </p>
         </div>
         <span class={`chip ${tou.deadlinePassed ? 'chip-fix' : 'chip-estimate'}`}>
@@ -313,7 +426,7 @@ export function TouCard({
         </span>
       </div>
 
-      {fact || tou.mode === 'check' ? (
+      {fact || check ? (
         <div class={`banner ${fact ? 'banner-estimate' : 'banner-fix'}`}>
           <strong>
             {say(fact ? 'touCompulsoryYes' : 'touCompulsoryCheck', { date: deadline })}
@@ -322,6 +435,9 @@ export function TouCard({
             {reasons.map((r) => (
               <li key={r.id}>
                 {reasonText(r.id)} <span class="pl-source tnum">({r.source})</span>
+                {check && planning.touWhy?.[r.id] ? (
+                  <p class="small-text">{lawText(planning.touWhy[r.id]!, lang)}</p>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -330,13 +446,15 @@ export function TouCard({
 
       {tou.problem && tou.problem !== 'no_income' ? (
         <p class="banner banner-fix">
-          {say(
-            tou.problem === 'mixed_couple'
-              ? 'touMixed'
-              : tou.problem === 'benefits_unknown'
-                ? 'touBenefitsUnknown'
-                : 'touIncomeNotCounted',
-          )}
+          {tou.problem === 'property_not_counted'
+            ? to(lang, 'property')
+            : say(
+                tou.problem === 'mixed_couple'
+                  ? 'touMixed'
+                  : tou.problem === 'benefits_unknown'
+                    ? 'touBenefitsUnknown'
+                    : 'touIncomeNotCounted',
+              )}
         </p>
       ) : (
         <div class="pl-figures">
@@ -368,9 +486,11 @@ export function TouCard({
               <span class="pl-hint">{tp(lang, 'touNeedSalary')}</span>
             )}
           </div>
-          <div class={`pl-figure${diff !== undefined && diff > 0 ? ' pl-figure-good' : ''}`}>
+          <div
+            class={`pl-figure${(diff !== undefined && diff > 0) || open?.good ? ' pl-figure-good' : ''}`}
+          >
             <span>{tp(lang, 'touDifference')}</span>
-            {diff !== undefined ? (
+            {diff !== undefined || open ? (
               <span class="chip chip-estimate">{tp(lang, 'estimate')}</span>
             ) : null}
             {diff !== undefined ? (
@@ -381,6 +501,11 @@ export function TouCard({
                       amount: aboutFrancs(Math.abs(diff)),
                     })}
               </strong>
+            ) : open ? (
+              <>
+                <strong class="tnum">{open.text}</strong>
+                {open.hint ? <span class="pl-hint tnum">{open.hint}</span> : null}
+              </>
             ) : (
               <span class="pl-hint">{tp(lang, 'touNotKnown')}</span>
             )}
@@ -388,7 +513,15 @@ export function TouCard({
         </div>
       )}
 
-      {churchLeftOut && diff !== undefined ? (
+      {tou.plannedBuyInCentimes && (diff !== undefined || open) ? (
+        <p class="small-text">
+          {to(lang, 'plannedBuyIn', { amount: francs(tou.plannedBuyInCentimes) })}
+        </p>
+      ) : null}
+
+      <PayQuestions planning={planning} couple={couple} lang={lang} save={save} />
+
+      {churchLeftOut && (diff !== undefined || open) ? (
         // It changes the figure just above, so it isn't kept behind "How is this calculated?".
         <p class="small-text">{assumptionList(lang, [CHURCH_LEFT_OUT], law)[0]}</p>
       ) : null}
@@ -543,7 +676,7 @@ export function LppCard({ state, lang, act }: Props) {
         </p>
       ) : lpp.saving ? (
         <Saving saving={lpp.saving} lang={lang} canton={canton} />
-      ) : lpp.held === 'tou_costs_more' ? null : (
+      ) : lpp.held === 'tou_costs_more' || lpp.held === 'tou_open' ? null : (
         <p class="pl-hint">
           {lpp.problem === 'no_tax'
             ? lpp.assumptions.map((a) => assumption(lang, a)).join(' ')

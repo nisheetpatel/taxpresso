@@ -243,7 +243,7 @@ describe('TOU in the dashboard', () => {
           /^Your barème is H1N\. \| Single parent, the children living with you/,
         ),
         expect.stringMatching(
-          /^Your tax taken at source for 2026: about CHF [\d,]+\. \| Estimated with barème H1N on the gross salary\.$/,
+          /^Your tax taken at source for 2026: about CHF [\d,]+\. \| Estimated with barème H1N on the gross salary, as if it were for a whole year of work\.$/,
         ),
       ]),
     );

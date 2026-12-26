@@ -10,6 +10,7 @@ import { isSourceTaxKey, tst } from './i18n-source-tax';
 import { th } from './i18n-held';
 import { pg } from './i18n-pages';
 import { day } from './i18n-planning';
+import { to } from './i18n-tou-open';
 import { LastYear } from './LastYear';
 import { aboutFrancs, francs, roughFrancs } from './money';
 import type { PageProps } from './page-props';
@@ -72,6 +73,7 @@ export function atSourceLines(
       law ? tst(lang, 'tax.withheldFinal', law, about) : pg(lang, 'tax.withheldFinal', about),
     ];
   }
+  if (a.how === 'open' && a.passed) return [`${withheld} ${to(lang, 'withheldPassed', {}, law)}`];
   if (a.how === 'open') {
     const open = law ? tst(lang, 'tax.withheldOpen', law) : pg(lang, 'tax.withheldOpen');
     return [`${withheld} ${open}`];
@@ -374,7 +376,9 @@ function vars(v: JourneyVars, lang: Language): Record<string, string | number> {
     ...(v.n !== undefined ? { n: v.n } : {}),
     ...(v.year !== undefined ? { year: v.year } : {}),
     ...(v.amount !== undefined ? { amount: francs(v.amount) } : {}),
-    ...(v.date !== undefined ? { date: day(v.date, lang) } : {}),
+    ...(v.date !== undefined
+      ? { date: v.departure ? to(lang, 'departureDay') : day(v.date, lang) }
+      : {}),
   };
 }
 

@@ -49,7 +49,7 @@ const urls = (path: string): Set<string> => {
 const VAUD_URLS = urls('../../../docs/sources/vd/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
-const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
 /** The questions every canton shares with a federal page. */
 const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =

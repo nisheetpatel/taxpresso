@@ -2,7 +2,7 @@
 // (get_status) and the dashboard. Derived from the workspace on every read, never stored. Ids and
 // numbers only, plus Claude's instruction in English: the dashboard words each id in the page's
 // language (ui/src/dashboard/i18n-journey.ts), get_status in English (journeyText below).
-import type { Slot } from '@taxpresso/questionnaire';
+import { dayText, type Slot } from '@taxpresso/questionnaire';
 import { SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
 import { SOURCE_TAX_DOCUMENTS } from '@taxpresso/rules-ch';
 import { officialLinks, SOURCE_TAX_FACTS } from '@taxpresso/rules-ge';
@@ -15,9 +15,16 @@ import { cantonNames, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
 import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
-import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
+import {
+  planningView,
+  savingsTotal,
+  type SavingsTotal,
+  type TouView,
+  touView,
+} from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
 import { sourceTaxLawOf } from './source-tax-rules.js';
+import { DEREGISTER, passedOpen, standing, type TouStanding, touStanding } from './tou-open.js';
 import type { Workspace } from './workspace.js';
 import { lastDayOf } from './year-over.js';
 
@@ -84,8 +91,12 @@ export interface Vars {
   without?: string;
   /** No tax although the income is given: what isn't worked out and why, in English, for the chat. */
   why?: string;
-  /** The tax is at most, or at least, `amount` (./estimate.ts, boundOf). */
+  /** The tax is at most, or at least, `amount` (./estimate.ts, boundOf); a saving, at least. */
   bound?: 'most' | 'least';
+  /** Leaving this year: `date` is the day they deregister, whichever it is, so it isn't said. */
+  departure?: true;
+  /** The TOU choice of the next step: what is open, or that it doesn't pay (./tou-open.ts). */
+  tou?: TouStanding;
 }
 
 export interface StageView {
@@ -170,7 +181,8 @@ export interface Journey {
  * The tax withheld at source in the year next to the tax (./source-tax.ts). With TOU
  * in place, compulsory or asked for, the tax withheld counts towards the ordinary tax (LISP art. 4
  * al. 6), as it does for someone no longer taxed at source for the year (RISP art. 10); without
- * TOU it is final (LISP art. 5 al. 4); while TOU is still to decide, it depends on that choice.
+ * TOU it is final (LISP art. 5 al. 4); while TOU is still to decide, or may be compulsory, it
+ * depends on that: never final then.
  */
 export interface AtSource {
   /** Centimes: the tax withheld that is known, everyone together. */
@@ -183,6 +195,8 @@ export interface AtSource {
   how: 'counts' | 'final' | 'open';
   /** Centimes: the tax less the tax withheld, when it counts and is complete. Below 0: back to you. */
   balanceCentimes?: number;
+  /** open, and the deadline to ask has passed: only whether it is compulsory is left. */
+  passed?: true;
   /** Outside Geneva, the canton's short name for the ordinary assessment (NOV, TOU): the chat's. */
   short?: string;
   /**
@@ -207,7 +221,7 @@ function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource |
     ? 'counts'
     : tou.mode === 'in_place' || tou.mode === 'compulsory' || tou.decision?.choice === 'request'
       ? 'counts'
-      : tou.decision?.choice === 'decline' || tou.deadlinePassed
+      : tou.mode === 'choice' && (tou.decision?.choice === 'decline' || tou.deadlinePassed)
         ? 'final'
         : 'open';
   // Outside Geneva, nor is the balance said while one of a couple may be taxed at source too.
@@ -227,6 +241,7 @@ function atSourceOf(ws: Workspace, total: number | null | undefined): AtSource |
     estimate: tou?.withheld?.people.some((p) => p.from === 'tariff') ?? false,
     complete,
     how,
+    ...(how === 'open' && tou?.deadlinePassed ? { passed: true as const } : {}),
     ...(how === 'counts' && complete && typeof total === 'number'
       ? {
           balanceCentimes: total - withheldCentimes,
@@ -294,6 +309,14 @@ const INCOME_KINDS: ReadonlySet<string> = new Set([
   'pension_certificate',
 ]);
 
+/** The last day to ask for it: a date, or the day they deregister when they leave this year. */
+const touBy = (tou: TouView): Pick<Vars, 'date' | 'departure'> => ({
+  date: tou.deadline,
+  ...(tou.deadlineOn === 'departure' ? { departure: true as const } : {}),
+});
+/** The same in the chat's words. */
+const byDay = (v: Vars): string => (v.departure ? DEREGISTER : (v.date ?? 'its deadline'));
+
 function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | null): Fact[] {
   if (!planning) return [];
   const atSource = planning.inputs.filter((i) => i.taxedAtSource).map((i) => i.person);
@@ -327,7 +350,7 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
       {
         id: 'tou_compulsory',
         who: who(),
-        vars: { date: tou.deadline, ...short },
+        vars: { ...touBy(tou), ...short },
         source: [...reasons, tou.facts.howToRequest].join('; '),
       },
     ];
@@ -341,12 +364,13 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
       },
     ];
   }
-  if (tou.decision) {
-    const request = tou.decision.choice === 'request';
+  const decision = standing(tou);
+  if (decision) {
+    const request = decision.choice === 'request';
     return [
       {
         id: request ? 'tou_chosen_request' : 'tou_chosen_decline',
-        vars: { date: tou.deadline, ...short },
+        vars: { ...touBy(tou), ...short },
         ...(request ? { source: `${tou.facts.deadline}; ${tou.facts.howToRequest}` } : {}),
       },
     ];
@@ -356,6 +380,9 @@ function touFacts(ws: Workspace, planning: ReturnType<typeof planningView> | nul
       {
         id: 'tou_passed',
         vars: { date: tou.deadline, ...short },
+        ...(tou.mode === 'choice'
+          ? {}
+          : { text: passedOpen((l) => dayText(tou.deadline, l), short.short ?? 'TOU') }),
         source: tou.facts.deadline,
       },
     ];
@@ -478,7 +505,7 @@ export function journey(ws: Workspace): Journey {
     tou.mode !== 'compulsory' &&
     !tou.deadlinePassed &&
     tou.problem !== 'mixed_couple' &&
-    !tou.decision,
+    !standing(tou),
   );
   const documentsIn =
     missing.length === 0 &&
@@ -519,11 +546,20 @@ export function journey(ws: Workspace): Journey {
       const short = savings.onlyWithTou ? shortName(ws) : {};
       return {
         id: 'save',
-        vars: { amount: savings.totalCentimes, date: yearEnd(ws), ...short },
+        vars: {
+          amount: savings.totalCentimes,
+          ...(savings.atLeast ? { bound: 'least' as const } : {}),
+          date: yearEnd(ws),
+          ...short,
+        },
       };
     }
-    if (touChoice) {
-      return { id: 'save', vars: { date: tou?.deadline ?? yearEnd(ws), ...shortName(ws) } };
+    if (touChoice && tou) {
+      const where = touStanding(tou);
+      return {
+        id: 'save',
+        vars: { ...touBy(tou), ...(where ? { tou: where } : {}), ...shortName(ws) },
+      };
     }
     if (missing.length) return { id: 'later', vars: { n: missing.length, year: ws.taxYear } };
     return { id: 'file', vars: {} };
@@ -589,6 +625,7 @@ export function journey(ws: Workspace): Journey {
         status: 'total',
         vars: {
           amount: savings.totalCentimes,
+          ...(savings.atLeast ? { bound: 'least' as const } : {}),
           date: yearEnd(ws),
           ...(savings.onlyWithTou ? { only: assessmentName(ws) } : {}),
           ...(notSupported.length
@@ -597,7 +634,11 @@ export function journey(ws: Workspace): Journey {
         },
       }
     : touChoice && tou
-      ? { id: 'save', status: 'tou', vars: { date: tou.deadline, ...shortName(ws) } }
+      ? {
+          id: 'save',
+          status: tou.mode === 'choice' ? 'tou' : 'tou_open',
+          vars: { ...touBy(tou), ...shortName(ws) },
+        }
       : yearEnded
         ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
         : { id: 'save', status: 'ask', vars: {} };
@@ -780,11 +821,21 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
       return `Their income is saved, and Taxpresso still can't work out this household's tax. Say which part and why, plainly: ${vars.why ?? ''} Never ask for the income again, and never estimate the tax or a saving yourself. Everything else goes on: the questions, their documents${n ? ` (${n} still missing)` : ''} and the values for the form (get_form_values). For the tax itself, suggest ${software} or a fiduciary.`;
     case 'save': {
       const then = c.then() === 'later' ? 'their documents come after 31 December' : 'file';
+      const name = assessmentName(ws);
+      if (!c.savings && vars.tou === 'settle') {
+        return `Give the tax (compute_tax) in a line. ${name} may be compulsory for them: list_optimizations says what is open and what to ask. Offer it once, as one question: "Want to settle whether you need to file an ordinary return?" Until it is settled, never call it their choice, and never call the tax at source final. If they don't want to now, move on: ${then}.`;
+      }
+      if (!c.savings && vars.tou === 'costs_more') {
+        return `Give the tax (compute_tax) in a line. A choice is open until ${byDay(vars)}: ${name}. By the estimate it doesn't lower their tax (list_optimizations has the comparison): say so in a line, and never offer it as a way to pay less. Then move on: ${then}.`;
+      }
+      if (!c.savings && vars.tou === 'open') {
+        return `Give the tax (compute_tax) in a line. A choice is open until ${byDay(vars)}: ${name}. Whether it pays depends on how their pay came. Offer it once, as one question: "Want to see whether it pays for you?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
+      }
       const what = c.savings
-        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ` and net of what ${shortName(ws).short ?? 'TOU'} costs more than the tax at source` : ''}` : ''}, an estimate.`
-        : `A choice is open: ${assessmentName(ws)}.`;
+        ? `Taxpresso works out ${c.savings.atLeast ? 'at least ' : ''}about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ` and net of what ${shortName(ws).short ?? 'TOU'} costs more than the tax at source` : ''}` : ''}, an estimate.`
+        : `A choice is open: ${name}.`;
       // Without a saving it is TOU, open until its own day, also after the year's end.
-      const when = c.savings ? '31 December' : (vars.date ?? 'its deadline');
+      const when = c.savings ? '31 December' : byDay(vars);
       return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before ${when}?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
     }
     case 'later':
@@ -849,9 +900,11 @@ function stageLine(s: StageView): string {
     case 'tax.check':
       return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
-      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate${s.vars.without ? `, without what isn't supported: ${s.vars.without}` : ''})`;
+      return `${s.vars.bound === 'least' ? 'at least ' : ''}about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate${s.vars.without ? `, without what isn't supported: ${s.vars.without}` : ''})`;
     case 'save.tou':
-      return `${s.vars.short ?? 'TOU'} choice open until ${s.vars.date}`;
+      return `${s.vars.short ?? 'TOU'} choice open until ${byDay(s.vars)}`;
+    case 'save.tou_open':
+      return `${s.vars.short ?? 'TOU'} may be compulsory: still open, by ${byDay(s.vars)}`;
     case 'save.ask':
       return 'nothing worked out yet';
     case 'save.over':
@@ -877,15 +930,16 @@ const FACT_TEXT: Record<Fact['id'], (f: Fact) => string> = {
     `${f.who === 'both' ? 'Both are' : f.who === 'p2' ? 'The partner is' : 'The user is'} taxed at source and already in ${f.vars.short ?? 'TOU'}: an ordinary declaration is filed, nothing to decide.`,
   tou_compulsory: (f) =>
     f.vars.short
-      ? `The ${f.vars.short} is compulsory, by ${f.vars.date}: an ordinary declaration is filed (list_optimizations says how). Nothing to decide.`
-      : `TOU is compulsory: announce it with the DRIS/TOU form by ${f.vars.date}, then an ordinary declaration is filed. Nothing to decide.`,
+      ? `The ${f.vars.short} is compulsory, by ${byDay(f.vars)}: an ordinary declaration is filed (list_optimizations says how). Nothing to decide.`
+      : `TOU is compulsory: announce it with the DRIS/TOU form by ${byDay(f.vars)}, then an ordinary declaration is filed. Nothing to decide.`,
   tou_chosen_request: (f) =>
     f.vars.short
-      ? `The user chose to ask for the ${f.vars.short}: they send the request themselves by ${f.vars.date} (list_optimizations says how).`
-      : `The user chose to ask for TOU: they send the DRIS/TOU form by ${f.vars.date}.`,
+      ? `The user chose to ask for the ${f.vars.short}: they send the request themselves by ${byDay(f.vars)} (list_optimizations says how).`
+      : `The user chose to ask for TOU: they send the DRIS/TOU form by ${byDay(f.vars)}.`,
   tou_chosen_decline: (f) =>
     `The user chose no ${f.vars.short ?? 'TOU'} this year: the tax withheld at source is final.`,
-  tou_passed: (f) => `The ${f.vars.short ?? 'TOU'} deadline (${f.vars.date}) has passed.`,
+  tou_passed: (f) =>
+    f.text ? said(f) : `The ${f.vars.short ?? 'TOU'} deadline (${f.vars.date}) has passed.`,
   tou_mixed: (f) =>
     `Only one of the couple is taxed at source: no ${f.vars.short ?? 'TOU'} comparison; suggest the ${f.vars.short ? 'tax office' : 'AFC'}.`,
   source_tax: said,
@@ -927,6 +981,9 @@ export function atSourceText(a: AtSource): string {
   const name = a.short ?? 'TOU';
   if (a.how === 'final') {
     return `${withheld} Without ${name} it is the tax for the year; the tax computed is what ${name} would give.`;
+  }
+  if (a.how === 'open' && a.passed) {
+    return `${withheld} The deadline to ask for ${name} has passed; whether ${name} is compulsory for them is still open (list_optimizations), so say what is open, not that this is their tax.`;
   }
   if (a.how === 'open') {
     return `${withheld} Whether it is final or set against the tax computed depends on ${name} (list_optimizations).`;
@@ -986,9 +1043,11 @@ export function nextText(j: Journey, year: number): string {
     case 'save':
       return j.savings
         ? j.savings.onlyWithTou
-          ? `You could save about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (${j.next.vars.short ?? 'TOU'}): see how.`
+          ? `You could save ${j.savings.atLeast ? 'at least ' : ''}about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (${j.next.vars.short ?? 'TOU'}): see how.`
           : `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
-        : `Decide whether to ask for ${j.next.vars.short ?? 'TOU'}.`;
+        : j.next.vars.tou === 'settle'
+          ? `See whether ${j.next.vars.short ? `the ${j.next.vars.short}` : 'TOU'} is compulsory for you: something is still open.`
+          : `Decide whether to ask for ${j.next.vars.short ?? 'TOU'}.${j.next.vars.tou === 'costs_more' ? ' By this estimate it doesn’t lower your tax.' : ''}`;
     case 'later':
       return `Your ${year} documents come after 31 December. Add them when they arrive.`;
     case 'file':

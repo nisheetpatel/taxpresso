@@ -10,7 +10,8 @@ import { AskOne } from './Ask';
 import { ck, isMessageKey, type MessageKey, t } from './i18n';
 import { tj } from './i18n-journey';
 import { pg, type PagesMessageKey } from './i18n-pages';
-import { assumptionList, day, onlyWith, tp } from './i18n-planning';
+import { assumptionList, onlyWith, touDay, tp } from './i18n-planning';
+import { to } from './i18n-tou-open';
 import { th } from './i18n-held';
 import { t3a } from './i18n-pillar3a';
 import { ty } from './i18n-years';
@@ -64,8 +65,18 @@ function Counted({ lang }: { lang: PageProps['lang'] }) {
  * Taxed at source, and TOU on its own costs more: a card doesn't show what its payment alone saves,
  * the line about TOU gives what is left in the end, or says that nothing is.
  */
-const heldByTou = (planning: Planned['state']['planning']): boolean =>
-  (planning.touNet?.paidCentimes ?? 0) < 0;
+const heldByTou = (planning: Planned['state']['planning']): boolean => {
+  const net = planning.touNet;
+  return net !== undefined && (net.paidCentimes < 0 || (!!net.open && net.allCentimes < 1000));
+};
+
+/** The TOU card: a choice, or a point still open; a TOU in place or compulsory is a fact instead. */
+const showsTou = (
+  journey: PageProps['state']['journey'],
+  { tou }: Planned['state']['planning'],
+): boolean =>
+  journey.touChoice ||
+  (tou.decision !== undefined && tou.mode !== 'in_place' && tou.mode !== 'compulsory');
 
 function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const { state, lang, act } = p;
@@ -312,7 +323,11 @@ function TouPlan({
       p={p}
       id="tou"
       title={tp(lang, 'touTitle')}
-      lead={pg(lang, 'tou.lead', { date: day(state.planning.tou.deadline, lang) })}
+      lead={
+        state.planning.tou.mode === 'choice'
+          ? pg(lang, 'tou.lead', { date: touDay(state.planning.tou, lang) })
+          : to(lang, 'lead')
+      }
       saving={undefined}
       counted={false}
     >
@@ -375,10 +390,14 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
       ),
     });
   }
-  if (state.journey.touChoice || planning.tou.decision) {
+  if (showsTou(state.journey, planning)) {
     cards.push({
       id: 'tou',
-      saving: Math.max(0, planning.tou.differenceCentimes ?? 0),
+      // First while it decides whether any of the others saves anything (heldByTou, 'tou_open').
+      saving:
+        state.plan.result.held === 'tou_open'
+          ? Infinity
+          : Math.max(0, planning.tou.differenceCentimes ?? planning.tou.open?.lowCentimes ?? 0),
       el: <TouPlan p={p} state={state} />,
     });
   }
@@ -606,7 +625,7 @@ export function PayLess(p: PageProps): JSX.Element {
             </button>
           ) : null}
         </section>
-        {planning && (state.journey.touChoice || planning.tou.decision) ? (
+        {planning && showsTou(state.journey, planning) ? (
           <TouPlan p={p} state={{ ...state, planning }} />
         ) : null}
         <Costs {...p} />

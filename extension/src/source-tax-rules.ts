@@ -52,6 +52,13 @@ export interface SourceTaxRules {
   tariffs(h: TariffHousehold): (DerivedTariff | CantonTariff)[];
   /** The tax on the gross pay of the year, or of `days` days of it (30 a month). */
   tax(tariff: string, grossCentimes: number, days?: number): TableTax;
+  /**
+   * month: each month's pay has its own rate, a 13th salary or a bonus that of the month it is paid
+   * in. year: one rate, that of the year's pay.
+   */
+  model: 'month' | 'year';
+  /** A yearly model: the rate of `rateOnCentimes` for the year, on the gross pay. */
+  taxAtRateOf(tariff: string, grossCentimes: number, rateOnCentimes: number): TableTax;
   /** Where who is taxed at source, and on what, is written. */
   subject?: { who: string; benefits: string; toOrdinary: string };
   /** The gross pay per person and year from which the ordinary assessment is compulsory. */
@@ -90,6 +97,26 @@ function genevaRules(taxYear: number): SourceTaxRules {
         return [];
       }
     },
+    model: 'year',
+    taxAtRateOf: (tariff, grossCentimes, rateOnCentimes) => {
+      const sources = [
+        year?.tables ?? '',
+        year?.readable ?? '',
+        year?.annualModel ?? '',
+        `ge-${taxYear}-source-directives ${taxYear === 2025 ? 'p. 20 and 21' : 'p. 21 and 22'} (ch. 4.2.9, 4.2.10)`,
+      ].filter(Boolean);
+      try {
+        const t = sourceTax(taxYear, tariff, rateOnCentimes, 'year');
+        return {
+          tariff: t.tariff,
+          taxCentimes: Math.round((grossCentimes * t.rateBp) / 10_000),
+          sources,
+        };
+      } catch (err) {
+        if (!(err instanceof SourceTaxError)) throw err;
+        return { none: 'beyond_tables', sources };
+      }
+    },
     tax: (tariff, grossCentimes, days) => {
       const sources = [
         year?.tables ?? '',
@@ -125,6 +152,27 @@ function cantonRules(law: SourceTaxLaw): SourceTaxRules {
   return {
     law,
     tariffs: (h) => cantonTariffs(h, law),
+    model: law.model.value,
+    taxAtRateOf: (tariff, grossCentimes, rateOnCentimes) => {
+      const sources = [
+        law.tariffFile,
+        FEDERAL_SOURCE_TAX.tables,
+        law.model.source,
+        'ch-na-is-circulaire-45 p. 43 and 44 (ch. 7.3.4)',
+      ];
+      if (!hasCantonTables(law.canton)) return { none: 'no_table', sources };
+      try {
+        const t = cantonSourceTax(law.canton, tariff, rateOnCentimes);
+        return {
+          tariff: t.tariff,
+          taxCentimes: Math.round((grossCentimes * t.rateBp) / 10_000),
+          sources,
+        };
+      } catch (err) {
+        if (!(err instanceof CantonTariffError)) throw err;
+        return { none: 'beyond_tables', sources };
+      }
+    },
     tax: (tariff, grossCentimes, days) => {
       const sources = [
         law.tariffFile,

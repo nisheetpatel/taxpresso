@@ -7,6 +7,10 @@ import { FEDERAL_SOURCE_TAX, SOURCE_TAX_CODES } from '../source-tax/law.js';
 
 const F = FEDERAL_SOURCE_TAX;
 
+/** What comes with the monthly pay: nothing, a 13th salary, or a bonus (with a 13th salary or not). */
+export const EXTRA_PAY = ['none', 'thirteenth', 'bonus'] as const;
+export type ExtraPay = (typeof EXTRA_PAY)[number];
+
 export const KEYS_SOURCE_TAX_2026 = {
   // Already assessed ordinarily after tax at source in an earlier year: a fact, which holds every
   // year while taxed at source.
@@ -15,13 +19,26 @@ export const KEYS_SOURCE_TAX_2026 = {
     values: ['already', 'no'],
     perPerson: true,
     label: {
-      en: 'Already assessed ordinarily after tax at source',
-      fr: 'Déjà taxé de façon ordinaire après l’impôt à la source',
-      de: 'Bereits nachträglich ordentlich veranlagt',
-      it: 'Già tassato in via ordinaria dopo l’imposta alla fonte',
+      en: 'Assessed ordinarily after tax at source for an earlier year',
+      fr: 'Taxé de façon ordinaire après l’impôt à la source pour une année précédente',
+      de: 'Für ein früheres Jahr nachträglich ordentlich veranlagt',
+      it: 'Tassato in via ordinaria dopo l’imposta alla fonte per un anno precedente',
     },
     official: 'nachträgliche ordentliche Veranlagung (NOV), taxation ordinaire ultérieure (TOU)',
     source: F.previousTou,
+  },
+  // Taxed ordinarily before (through a Swiss or C-permit spouse, or a C permit of their own), and at
+  // source again since: the ordinary assessment goes on for as long as they are taxed at source.
+  'profile.back_to_source': {
+    type: 'boolean',
+    perPerson: false,
+    label: {
+      en: 'Taxed ordinarily while married, before tax at source',
+      fr: 'Taxé de façon ordinaire pendant le mariage, avant l’impôt à la source',
+      de: 'Während der Ehe ordentlich besteuert, vor der Quellensteuer',
+      it: 'Tassato in via ordinaria durante il matrimonio, prima dell’imposta alla fonte',
+    },
+    source: F.backToSource,
   },
   // A single parent taxed at source who lives with the children's other parent: the tariff depends
   // on which of the two earns more (./../source-tax/tariff.ts).
@@ -93,5 +110,32 @@ export const KEYS_SOURCE_TAX_2026 = {
       it: 'Sostanza imponibile al 31 dicembre, oltre il limite',
     },
     source: F.compulsoryCases,
+  },
+  // How the year's pay came, while no salary certificate shows the tax taken from it: it decides the
+  // rate at source. Asked on the card of the ordinary assessment, never filed.
+  'plan.months_worked': {
+    type: 'integer',
+    min: 1,
+    max: 12,
+    perPerson: true,
+    label: {
+      en: 'Months worked in the year',
+      fr: 'Mois travaillés dans l’année',
+      de: 'Gearbeitete Monate im Jahr',
+      it: 'Mesi lavorati nell’anno',
+    },
+    source: 'ch-na-is-circulaire-45 p. 21 (ch. 6.2), p. 43 and 44 (ch. 7.3.4)',
+  },
+  'plan.extra_pay': {
+    type: 'enum',
+    values: [...EXTRA_PAY],
+    perPerson: true,
+    label: {
+      en: 'A 13th salary or a bonus',
+      fr: 'Un 13e salaire ou un bonus',
+      de: 'Ein 13. Monatslohn oder ein Bonus',
+      it: 'Una tredicesima o un bonus',
+    },
+    source: 'ch-na-is-circulaire-45 p. 21 (ch. 6.2 and 6.3), p. 43 and 44 (ch. 7.3.4)',
   },
 } as const satisfies KeyRegistry;

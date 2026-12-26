@@ -76,6 +76,7 @@ describe('Zurich questionnaire 2026', () => {
       'church',
       'parish',
       // Tax at source, from data/ch/2026/source-tax.yaml.
+      'back_to_source',
       'tou',
       'lives_with_other_parent',
       'parent_earns_more',

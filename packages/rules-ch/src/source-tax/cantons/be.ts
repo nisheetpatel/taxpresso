@@ -84,6 +84,7 @@ export const BE: SourceTaxLaw = {
     withheldCredited: `${REQUEST}; ${FORM} p. 2`,
     deductionsOnlyWithTou: REQUEST,
     howToRequest: `${FORM} p. 1 and 2`,
+    backToSource: `${QSV} p. 5 (Art. 11); ${SHEET} p. 1`,
     toOrdinary: `${QSV} p. 5 (Art. 10)`,
     partYear: `${QSV} p. 4 (Art. 7 Abs. 5); ${COMPULSORY}`,
   },

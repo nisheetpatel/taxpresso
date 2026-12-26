@@ -272,8 +272,6 @@ async function haddad(g1: number) {
     ['employers:p2', 1],
     ['residence:p2', 'permit_other'],
     ['employer_in_switzerland:p2', true],
-    ['tou:p1', 'no'],
-    ['tou:p2', 'no'],
     ['pillar3a:p1', true],
     ['pillar3a:p2', false],
     ['lpp_buyin:p1', false],

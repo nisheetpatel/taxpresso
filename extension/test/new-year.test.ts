@@ -168,9 +168,10 @@ describe('from 1 January, for the year that has just ended', () => {
       'employer_in_switzerland:p1': true,
       'tou:p1': 'no',
     });
-    const facts: [string, boolean][] = [
+    const facts: [string, boolean | number][] = [
       ['plan.tou_other_income', false],
       ['plan.tou_taxable_wealth', false],
+      ['plan.months_worked', 12],
     ];
     for (const [key, value] of facts) await call('set_fact', { key, value });
     await fact('plan.lpp_buyin_amount', 20_000);

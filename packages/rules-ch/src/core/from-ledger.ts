@@ -684,6 +684,8 @@ export interface CantonAnswers {
  * commune and lines, and what only this canton asks (`cantonal`, the household input's canton part).
  */
 export interface CantonLedgerReading<Cantonal extends object> extends CantonReading {
+  /** The home makes the ordinary assessment after tax at source due, or not: nothing settles it. */
+  homeAtSourceOpen?: boolean;
   /** The canton's own part of the household input; undefined or empty when there is none. */
   cantonal(answers: CantonAnswers): Cantonal | undefined;
 }
@@ -740,6 +742,7 @@ export function cantonInputFromFacts<Cantonal extends object>(
         documents,
         people: input.people,
         sum: amountOf,
+        ...(canton.homeAtSourceOpen ? { atSourceOpen: true } : {}),
       })
     : undefined;
   if (own?.missing.length) {

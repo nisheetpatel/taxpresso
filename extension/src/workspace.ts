@@ -65,6 +65,7 @@ import { displayPath, type Config } from './config.js';
 import { atDeparture, movedKind } from './moved.js';
 import { incomeKnown, type IncomeKnown, withIncomeLeftOut } from './income-known.js';
 import { hasOfficialStatus, statusRefused } from './official-status.js';
+import { homeAtSourceOpen } from './source-tax.js';
 import { pillar3aRight } from './pillar3a-right.js';
 import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
@@ -228,6 +229,9 @@ export const PLAN_KEYS = [
   'plan.source_tax_tariff',
   'plan.tou_other_income',
   'plan.tou_taxable_wealth',
+  // How the year's pay came, for the tax at source (./source-tax.ts).
+  'plan.months_worked',
+  'plan.extra_pay',
   // Geneva: a self-employed person's expected profit for the year, for the 3a room.
   'plan.business_profit',
   // Geneva: a property abroad's rough value and rent, with their currency ("250000 EUR"), until its
@@ -659,6 +663,7 @@ export class Workspace {
       facts: [...this.countedFacts(), ...assumed],
       documents: this.activeDocuments(),
       people: this.snapshot().people.filter((p): p is 'p1' | 'p2' => p === 'p1' || p === 'p2'),
+      ...(homeAtSourceOpen(this) ? { homeAtSourceOpen: true } : {}),
     };
   }
 
@@ -1102,10 +1107,11 @@ export class Workspace {
         throw new WorkspaceError(`No ${person} in this household.`);
       }
       const isMoney = def.type === 'money';
-      const expected = isMoney ? 'number' : def.type === 'boolean' ? 'boolean' : 'string';
+      const isNumber = isMoney || def.type === 'integer';
+      const expected = isNumber ? 'number' : def.type === 'boolean' ? 'boolean' : 'string';
       if (typeof value !== expected) throw new WorkspaceError('Wrong kind of value.');
       const stored =
-        typeof value === 'number'
+        typeof value === 'number' && isMoney
           ? Math.round(value * 100)
           : typeof value === 'string' && key === 'plan.source_tax_tariff'
             ? this.#tariff(value)

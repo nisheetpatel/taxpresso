@@ -7,14 +7,75 @@
 # The rules are federal and hold in every canton: the federal tax administration's circular 45
 # (ch-na-is-circulaire-45), the federal law (ch-na-law-lifd p. 51, art. 89 and 89a).
 questions:
+  # Back at source after an ordinary assessment: whoever was taxed ordinarily, because their spouse was
+  # Swiss or had a C permit, or had one themselves, and is taxed at source again since, is assessed
+  # ordinarily for that whole year and for as long as they are taxed at source:
+  # ch-na-ordonnance-impot-source p. 6 (art. 13 al. 1 and 2), ch-na-is-circulaire-45 p. 65 (ch. 11.2).
+  - id: back_to_source
+    key: profile.back_to_source
+    group: basics
+    type: yesno
+    when:
+      all:
+        - { key: profile.taxed_at_source, is: true, anyPerson: true }
+        - { key: profile.civil_status, in: [separated, divorced, widowed] }
+    explain:
+      en: 'Whoever goes back to tax at source after ordinary taxation keeps an ordinary assessment (NOV or TOU) every year, with a tax return. It is compulsory, so you don’t have to choose.'
+      fr: 'Qui revient à l’impôt à la source après une taxation ordinaire garde une taxation ordinaire (TOU ou NOV) chaque année, avec une déclaration d’impôt. Elle est obligatoire : vous n’avez rien à choisir.'
+      de: 'Wer nach einer ordentlichen Besteuerung wieder an der Quelle besteuert wird, wird weiterhin jedes Jahr ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung. Das ist obligatorisch, du musst also nichts wählen.'
+      it: 'Chi torna all’imposta alla fonte dopo una tassazione ordinaria continua a essere tassato in via ordinaria ogni anno (TOU o NOV), con una dichiarazione d’imposta. È obbligatorio: non devi scegliere.'
+    learnMore:
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf#page=65'
+      label:
+        en: 'Federal circular 45 on tax at source, p. 65, in French'
+        fr: 'Circulaire no 45 de l’AFC, p. 65 : taxation ordinaire ultérieure'
+        de: 'Kreisschreiben Nr. 45 der ESTV, S. 65, auf Französisch'
+        it: 'Circolare n. 45 dell’AFC, p. 65, in francese'
+    text:
+      en: 'While you were married, did you file a normal tax return, because your spouse was Swiss or had a C permit?'
+      fr: 'Pendant votre mariage, remplissiez-vous une déclaration d’impôt ordinaire, parce que votre conjoint était suisse ou avait un permis C ?'
+      de: 'Hast du während der Ehe eine normale Steuererklärung ausgefüllt, weil dein Ehepartner das Schweizer Bürgerrecht oder die C-Bewilligung hatte?'
+      it: 'Durante il matrimonio compilavi una normale dichiarazione d’imposta, perché il tuo coniuge era svizzero o aveva un permesso C?'
+    help:
+      en: 'Answer yes too if you had a C permit yourself and lost it. If you have lived abroad since then, answer no.'
+      fr: 'Répondez aussi oui si vous aviez vous-même un permis C et l’avez perdu. Si vous avez vécu à l’étranger depuis, répondez non.'
+      de: 'Antworte auch mit Ja, wenn du selbst die C-Bewilligung hattest und sie verloren hast. Hast du seither im Ausland gelebt, antworte mit Nein.'
+      it: 'Rispondi sì anche se avevi tu un permesso C e l’hai perso. Se da allora hai vissuto all’estero, rispondi no.'
+    chip:
+      {
+        en: 'Taxed ordinarily while married',
+        fr: 'Taxé ordinairement pendant le mariage',
+        de: 'Während der Ehe ordentlich besteuert',
+        it: 'Tassato in via ordinaria durante il matrimonio',
+      }
+
   # An ordinary assessment once made is made every year while taxed at source: ch-na-law-lifd p. 51
-  # (art. 89 al. 5, art. 89a al. 5), ch-na-is-circulaire-45 p. 65 (ch. 11.2 and 11.3).
+  # (art. 89 al. 5, art. 89a al. 5), ch-na-is-circulaire-45 p. 65 (ch. 11.2 and 11.3). The question is
+  # about the earlier year, not about a form: the return of a first ordinary assessment arrives in the
+  # year after it. It starts anew after a stay abroad ("jusqu'à la fin de l'assujettissement").
   - id: tou
     key: profile.tou
     group: basics
     type: choice
     perPerson: true
     when: { key: profile.taxed_at_source, is: true }
+    derive:
+      - when: { key: profile.back_to_source, is: true }
+        value: already
+        because:
+          en: 'You were taxed ordinarily before tax at source: it goes on every year.'
+          fr: 'Vous étiez taxé de façon ordinaire avant l’impôt à la source : cela continue chaque année.'
+          de: 'Du wurdest vor der Quellensteuer ordentlich besteuert: Das gilt jedes Jahr weiter.'
+          it: 'Prima dell’imposta alla fonte eri tassato in via ordinaria: continua ogni anno.'
+        source: 'ch-na-ordonnance-impot-source p. 6 (art. 13 al. 1 and 2)'
+      - when: { key: profile.moved, eq: from_abroad }
+        value: 'no'
+        because:
+          en: 'You arrived from abroad this year: an ordinary assessment from before ended when you left Switzerland.'
+          fr: 'Vous êtes arrivé de l’étranger cette année : une taxation ordinaire d’avant a pris fin quand vous avez quitté la Suisse.'
+          de: 'Du bist dieses Jahr aus dem Ausland zugezogen: Eine frühere ordentliche Veranlagung endete, als du die Schweiz verlassen hast.'
+          it: 'Sei arrivato dall’estero quest’anno: una tassazione ordinaria precedente è finita quando hai lasciato la Svizzera.'
+        source: 'ch-na-law-lifd p. 51 (art. 89 al. 5, art. 89a al. 5)'
     explain:
       en: 'Once the tax office has assessed you ordinarily after tax at source (NOV in German, TOU in French and Italian), it does so every year while you are taxed at source: it sends you a tax return each year, and the tax taken at source counts towards the tax.'
       fr: 'Une fois que l’administration fiscale vous a taxé ordinairement après l’impôt à la source (TOU, NOV en allemand), elle le fait chaque année tant que vous êtes imposé à la source : elle vous envoie une déclaration d’impôt chaque année, et l’impôt retenu à la source est imputé.'
@@ -29,28 +90,28 @@ questions:
         it: 'Circolare n. 45 dell’AFC, p. 65, in francese'
     text:
       p1:
-        en: 'Before {year}, did a tax office in Switzerland already assess you ordinarily (NOV or TOU) and send you a tax return to fill in?'
-        fr: 'Avant {year}, une administration fiscale en Suisse vous a-t-elle déjà taxé ordinairement (TOU ou NOV) en vous envoyant une déclaration d’impôt à remplir ?'
-        de: 'Hat dich ein Steueramt in der Schweiz vor {year} schon ordentlich veranlagt (NOV oder TOU) und dir eine Steuererklärung zum Ausfüllen geschickt?'
-        it: 'Prima del {year}, un ufficio di tassazione in Svizzera ti ha già tassato in via ordinaria (TOU o NOV) mandandoti una dichiarazione d’imposta da compilare?'
+        en: 'For {prevYear} or an earlier year, are you taxed ordinarily in Switzerland (NOV or TOU), with a tax return?'
+        fr: 'Pour {prevYear} ou une année précédente, êtes-vous taxé ordinairement en Suisse (TOU ou NOV), avec une déclaration d’impôt ?'
+        de: 'Wirst du für {prevYear} oder ein früheres Jahr in der Schweiz ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente sei tassato in via ordinaria in Svizzera (TOU o NOV), con una dichiarazione d’imposta?'
       p2:
-        en: 'Before {year}, did a tax office in Switzerland already assess your spouse or partner ordinarily (NOV or TOU) and send them a tax return to fill in?'
-        fr: 'Avant {year}, une administration fiscale en Suisse a-t-elle déjà taxé ordinairement (TOU ou NOV) votre conjoint ou partenaire en lui envoyant une déclaration d’impôt à remplir ?'
-        de: 'Hat ein Steueramt in der Schweiz deinen Partner oder deine Partnerin vor {year} schon ordentlich veranlagt (NOV oder TOU) und eine Steuererklärung zum Ausfüllen geschickt?'
-        it: 'Prima del {year}, un ufficio di tassazione in Svizzera ha già tassato in via ordinaria (TOU o NOV) il tuo coniuge o partner mandandogli una dichiarazione d’imposta da compilare?'
+        en: 'For {prevYear} or an earlier year, is your spouse or partner taxed ordinarily in Switzerland (NOV or TOU), with a tax return?'
+        fr: 'Pour {prevYear} ou une année précédente, votre conjoint ou partenaire est-il taxé ordinairement en Suisse (TOU ou NOV), avec une déclaration d’impôt ?'
+        de: 'Wird dein Partner oder deine Partnerin für {prevYear} oder ein früheres Jahr in der Schweiz ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente il tuo coniuge o partner è tassato in via ordinaria in Svizzera (TOU o NOV), con una dichiarazione d’imposta?'
     help:
-      en: 'If you never asked for it and never received a tax return, answer no. Whether to ask for it now, Taxpresso shows you with the amounts.'
-      fr: 'Si vous ne l’avez jamais demandée et n’avez jamais reçu de déclaration d’impôt, répondez non. S’il vaut la peine de la demander maintenant, Taxpresso vous le montre avec les montants.'
-      de: 'Wenn du sie nie beantragt und nie eine Steuererklärung erhalten hast, antworte nein. Ob es sich lohnt, sie jetzt zu beantragen, zeigt dir Taxpresso mit den Beträgen.'
-      it: 'Se non l’hai mai chiesta e non hai mai ricevuto una dichiarazione d’imposta, rispondi no. Se conviene chiederla ora, Taxpresso te lo mostra con gli importi.'
+      en: 'Yes if the gross pay in {prevYear} was CHF 120,000 or more a year, or if you asked for it or had to, even if the tax return only comes in {year}. Also yes after losing a C permit. Otherwise no: Taxpresso then shows you whether to ask.'
+      fr: 'Oui si le salaire brut de {prevYear} était de CHF 120 000 ou plus par an, ou si vous l’avez demandée ou deviez le faire, même si la déclaration n’arrive qu’en {year}. Oui aussi après la perte d’un permis C. Sinon non : Taxpresso vous montre alors s’il vaut la peine de la demander.'
+      de: 'Ja, wenn der Bruttolohn {prevYear} CHF 120’000 oder mehr im Jahr war, oder wenn du sie beantragt hast oder musstest, auch wenn die Steuererklärung erst {year} kommt. Auch ja nach dem Verlust der C-Bewilligung. Sonst nein: Taxpresso zeigt dir dann, ob sich ein Antrag lohnt.'
+      it: 'Sì se il salario lordo nel {prevYear} era di CHF 120’000 o più all’anno, o se l’hai chiesta o dovevi farlo, anche se la dichiarazione arriva solo nel {year}. Sì anche dopo aver perso un permesso C. Altrimenti no: Taxpresso ti mostra allora se conviene chiederla.'
     options:
       - value: already
         label:
           {
-            en: 'Yes, already assessed ordinarily',
-            fr: 'Oui, déjà taxé ordinairement',
-            de: 'Ja, schon ordentlich veranlagt',
-            it: 'Sì, già tassato in via ordinaria',
+            en: 'Yes, for {prevYear} or earlier',
+            fr: 'Oui, pour {prevYear} ou avant',
+            de: 'Ja, für {prevYear} oder früher',
+            it: 'Sì, per il {prevYear} o prima',
           }
         chip: { en: 'NOV or TOU', fr: 'TOU ou NOV', de: 'NOV oder TOU', it: 'TOU o NOV' }
       - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }

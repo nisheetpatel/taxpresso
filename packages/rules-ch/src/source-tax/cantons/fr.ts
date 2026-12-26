@@ -91,6 +91,7 @@ export const FR: SourceTaxLaw = {
     withheldCredited: `${LICD} p. 42 (art. 73a al. 6); ${GUIDE} p. 5 (ch. 12 and 14)`,
     deductionsOnlyWithTou: `${LICD} p. 43 (art. 73b al. 4); ${GUIDE} p. 4 (ch. 10)`,
     howToRequest: `${FORM} p. 1; ${ORD} p. 7 (art. 12 al. 1)`,
+    backToSource: `${ORD} p. 7 (art. 14)`,
     toOrdinary: `${ORD} p. 8 (art. 15)`,
   },
 };

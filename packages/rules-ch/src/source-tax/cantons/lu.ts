@@ -96,6 +96,7 @@ export const LU: SourceTaxLaw = {
     withheldCredited: `${STG} p. 52 (§ 105 Abs. 6); ${SHEET} p. 2`,
     deductionsOnlyWithTou: `${STG} p. 52 (§ 105a Abs. 4)`,
     howToRequest: `${PAGE}; ${SHEET} p. 1`,
+    backToSource: `${QSTV} p. 7 (§ 17); ${SHEET} p. 1`,
     toOrdinary: `${QSTV} p. 7 (§ 16)`,
     partYear: `${QSTV} p. 6 (§ 13 Abs. 5)`,
   },

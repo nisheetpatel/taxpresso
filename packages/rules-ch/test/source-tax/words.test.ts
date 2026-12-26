@@ -81,4 +81,45 @@ describe('the compulsory cases in words', () => {
     expect(r.de).toBe('Vermögen am 31. Dezember von mehr als CHF 200’000');
     expect(r.it).toBe('Sostanza al 31 dicembre, più di CHF 200’000');
   });
+
+  it('name a home of one’s own, and a widow’s and an orphan’s pension', () => {
+    const { other_income: r } = sourceTaxReasons(madeUpLaw(), place);
+    expect(r.en).toMatch(/the rental value of a home you own.*a widow’s or orphan’s pension/);
+    expect(r.fr).toMatch(/la valeur locative de votre propre logement.*rente de veuve/);
+    expect(r.de).toMatch(/Eigenmietwert.*Witwen-, Witwer- oder Waisenrente/);
+    expect(r.it).toMatch(/valore locativo della casa di proprietà.*rendita per vedovi o orfani/);
+  });
+
+  it('say apart that self-employment counts whatever it earns, where the canton does', () => {
+    const law = madeUpLaw({ selfEmployment: { value: 'any', source: 'made-up' } });
+    const { other_income: r } = sourceTaxReasons(law, place);
+    expect(r.en).toMatch(/of CHF 3,000 or more .*Self-employment counts whatever it earns\.$/);
+    // Not in the list under the amount too.
+    expect(r.en.match(/self-employment/gi)).toHaveLength(1);
+    expect(r.de.match(/selbständig/gi)).toHaveLength(1);
+  });
+
+  it('say what is left after debts, where the amount is the tax-free one', () => {
+    const wealth = {
+      kind: 'above',
+      centimes: 13_000_000,
+      coupleCentimes: 26_000_000,
+      basis: 'net',
+      source: 'made-up',
+    } as const;
+    const r = sourceTaxReasons(madeUpLaw({ wealth }), place).taxable_wealth;
+    expect(r.en).toBe(
+      'Net wealth (what you own less your debts) of more than CHF 130,000 on 31 December (more than CHF 260,000 for a couple). That amount is free of wealth tax: anything above it counts.',
+    );
+    expect(nb(r.fr)).toMatch(/^Une fortune nette \(ce que vous possédez moins vos dettes\)/);
+    expect(r.de).toMatch(/^Reinvermögen \(was du besitzt, weniger deine Schulden\)/);
+    expect(r.it).toMatch(/^Sostanza netta \(ciò che possiedi meno i debiti\)/);
+    for (const text of Object.values(r)) expect(text).not.toMatch(/taxable|imposable|imponibile/i);
+  });
+
+  it('say who is back at source after a separation or a lost permit', () => {
+    const r = sourceTaxReasons(madeUpLaw(), place).back_to_source;
+    expect(r.en).toMatch(/^You were taxed ordinarily before, .*separation, a divorce/);
+    for (const lang of ['fr', 'de', 'it'] as const) expect(r[lang]).toBeTruthy();
+  });
 });

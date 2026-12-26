@@ -40,7 +40,7 @@ const urls = (path: string): Set<string> => {
 const TI_URLS = urls('../../../docs/sources/ti/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
 /** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
-const SOURCE_TAX = ['tou', 'lives_with_other_parent', 'parent_earns_more'];
+const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
 const GUIDE = 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-IPF/2025/Istruzioni/Istruzioni_PF_2025.pdf';
 
 /** A single employee in Lugano (synthetic). */

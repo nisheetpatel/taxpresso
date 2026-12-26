@@ -125,6 +125,8 @@ export interface JourneyVars {
   year?: number;
   /** Centimes: the separate tax on pension capital, never in the total (`amount`). */
   capital?: number;
+  /** Leaving this year: `date` is the day they deregister, whichever it is. */
+  departure?: true;
 }
 
 export interface Journey {
@@ -181,6 +183,8 @@ export interface AtSource {
   complete: boolean;
   /** counts: set against this tax. final: without TOU it is the tax. open: TOU decides. */
   how: 'counts' | 'final' | 'open';
+  /** open, and the deadline to ask has passed: only whether it is compulsory is left. */
+  passed?: true;
   /** Centimes: the tax less the tax withheld; below 0, back to you. */
   balanceCentimes?: number;
   /** The tax rests on a rough gross salary: the balance is likely better than shown. */
@@ -254,7 +258,7 @@ export interface State extends DocumentsState, PagesFields {
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
       /** Why a saving isn't offered (./types-planning.ts, LppPlan). */
-      held?: 'tou_costs_more' | 'tax_not_computed' | 'left';
+      held?: 'tou_costs_more' | 'tou_open' | 'tax_not_computed' | 'left';
       assumptions: string[];
       sources: string[];
     };

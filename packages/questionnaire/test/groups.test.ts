@@ -102,6 +102,7 @@ describe('question groups', () => {
   it('asks nothing about tax at source before the canton is known, but whether it applies', () => {
     const asked = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
     expect(SOURCE_TAX.map((q) => q.id)).toEqual([
+      'back_to_source',
       'tou',
       'lives_with_other_parent',
       'parent_earns_more',

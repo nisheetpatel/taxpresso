@@ -4,6 +4,7 @@
 import { ASSISTANT } from '../shared/distribution';
 import { cantonKey, isMessageKey, type Language, t } from './i18n';
 import { th } from './i18n-held';
+import { to } from './i18n-tou-open';
 import { isSourceTaxKey, tst } from './i18n-source-tax';
 import { aboutFrancs } from './money';
 import type { AssessmentName } from './types-planning';
@@ -74,17 +75,19 @@ export const messages = {
     touMixed:
       'Only one of you is taxed at source: the other isn’t, and has income of their own (for example as an international civil servant). Taxpresso can’t compare TOU for you: ask the tax office (AFC).',
     touCompulsoryYes: 'TOU is compulsory for you: announce it by {date}.',
-    touCompulsoryCheck: 'TOU may be compulsory for you. Ask the tax office (AFC) before deciding.',
+    touCompulsoryCheck: 'TOU may be compulsory for you. What is still open:',
     touCompulsoryUnknown: 'Two questions decide whether TOU is compulsory for you:',
     'reason.gross':
       'A gross income taxed at source (salary and benefits) of {amount} or more in the year',
     'reason.other_income':
-      'Other income not taxed at source of {amount} or more in the year: interest, dividends, alimony received, rent…',
+      'Other income not taxed at source of {amount} or more in the year: interest, dividends, rent, the rental value of a home you own, alimony, a widow’s or orphan’s pension, self-employment…',
     'reason.taxable_wealth':
       'Taxable wealth (fortune imposable) on 31 December: more than {single} for a single person, {couple} for a couple or a single parent, plus {child} per child',
-    'reason.previous_tou': 'You were already taxed ordinarily (TOU) before',
+    'reason.previous_tou': 'You are already taxed ordinarily (TOU) for an earlier year',
+    'reason.back_to_source':
+      'You were taxed ordinarily before, and are taxed at source again since a separation, a divorce, your spouse’s death or the loss of a C permit',
     'reason.spouse_without_activity':
-      'A spouse without work or benefits: the canton’s web page lists this case, its 2026 directives don’t',
+      'A spouse without work or benefits: the canton’s web page lists this case, its 2026 directives don’t. Ask the tax office (AFC)',
     touIrrevocable:
       'Can’t be undone. Once you send the request, you can’t withdraw it, even if the result is worse. It then applies every year while you’re taxed at source, your spouse included.',
     touUnderstand: 'I understand: once sent, a TOU request can’t be withdrawn.',
@@ -103,12 +106,14 @@ export const messages = {
     touBenefitsUnknown:
       'Taxpresso compares once it has the attestation of your benefits: the amount and the tax taken at source.',
     touIncomeNotCounted:
-      'A pension is part of your income, and this comparison doesn’t count pensions yet. The tax office (AFC) can tell you which is better.',
+      'Part of your income (a pension or self-employment) isn’t counted in this comparison yet. The tax office (AFC) can tell you which is better.',
     touNeedComparison: 'You can record your choice here once the comparison is shown.',
     touNotKnown: 'Not known yet',
     touWithheldLater: `Taxpresso shows the tax taken at source once it knows your salary, from your salary certificate or from what you tell ${ASSISTANT}.`,
     'assume.income_tax_only':
       'The ordinary tax here is income tax only (cantonal, communal and federal). Wealth tax isn’t counted: with taxable wealth, TOU is compulsory anyway.',
+    'assume.same_pay_each_month':
+      'The estimate assumes the same pay every month, all year. Fewer months of work, a 13th salary or a bonus can change the rate, so the tax taken can be different from what is shown.',
     'assume.withheld_from_tariff':
       'The tax taken at source is estimated from your tariff and your yearly gross salary. Your salary certificate (box 12) has the real figure.',
     'assume.tariff_c_correction':
@@ -224,15 +229,16 @@ export const messages = {
     touNeedSalary: 'Indiquez un salaire approximatif dans la carte du 3e pilier A pour comparer.',
     touMixed: `Un seul de vous deux est imposé à la source${NB}: l’autre ne l’est pas et a ses propres revenus (par exemple comme fonctionnaire international). Taxpresso ne peut pas comparer la TOU pour vous${NB}: demandez à l’administration fiscale (AFC).`,
     touCompulsoryYes: `La TOU est obligatoire pour vous${NB}: annoncez-la d’ici au {date}.`,
-    touCompulsoryCheck:
-      'La TOU est peut-être obligatoire pour vous. Demandez à l’administration fiscale (AFC) avant de décider.',
+    touCompulsoryCheck: `La TOU est peut-être obligatoire pour vous. Ce qui reste ouvert${NB}:`,
     touCompulsoryUnknown: `Deux questions décident si la TOU est obligatoire pour vous${NB}:`,
     'reason.gross':
       'Un revenu brut imposé à la source (salaire et indemnités) de {amount} ou plus dans l’année',
-    'reason.other_income': `D’autres revenus non imposés à la source de {amount} ou plus dans l’année${NB}: intérêts, dividendes, pension alimentaire reçue, loyers…`,
+    'reason.other_income': `D’autres revenus non imposés à la source de {amount} ou plus dans l’année${NB}: intérêts, dividendes, loyers, la valeur locative de votre propre logement, pension alimentaire, rente de veuve, de veuf ou d’orphelin, activité indépendante…`,
     'reason.taxable_wealth': `Une fortune imposable au 31 décembre${NB}: plus de {single} pour une personne seule, {couple} pour un couple ou une famille monoparentale, plus {child} par enfant`,
-    'reason.previous_tou': 'Vous avez déjà été taxé de façon ordinaire (TOU)',
-    'reason.spouse_without_activity': `Un conjoint sans travail ni indemnités${NB}: la page du canton cite ce cas, ses directives 2026 non`,
+    'reason.previous_tou': 'Vous êtes déjà taxé de façon ordinaire (TOU) pour une année précédente',
+    'reason.back_to_source':
+      'Vous étiez taxé de façon ordinaire avant, et vous êtes de nouveau imposé à la source depuis une séparation, un divorce, le décès de votre conjoint ou la perte d’un permis C',
+    'reason.spouse_without_activity': `Un conjoint sans travail ni indemnités${NB}: la page du canton cite ce cas, ses directives 2026 non. Demandez à l’administration fiscale (AFC)`,
     touIrrevocable:
       'Irréversible. Une fois la demande envoyée, vous ne pouvez plus la retirer, même si le résultat est moins bon. Elle s’applique ensuite chaque année tant que vous êtes imposé à la source, conjoint compris.',
     touUnderstand: `J’ai compris${NB}: une fois envoyée, une demande de TOU ne peut plus être retirée.`,
@@ -247,11 +253,13 @@ export const messages = {
     touAnswerFirst: `Répondez d’abord à ces questions${NB}: elles décident si la TOU est obligatoire pour vous ou à votre choix.`,
     touBenefitsUnknown: `Taxpresso compare dès qu’il a l’attestation de vos indemnités${NB}: le montant et l’impôt retenu à la source.`,
     touIncomeNotCounted:
-      'Une rente fait partie de vos revenus, et cette comparaison ne compte pas encore les rentes. L’administration fiscale (AFC) peut vous dire ce qui est le plus avantageux.',
+      'Une partie de vos revenus (une rente ou une activité indépendante) n’est pas encore comptée dans cette comparaison. L’administration fiscale (AFC) peut vous dire ce qui est le plus avantageux.',
     touNeedComparison: 'Vous pourrez enregistrer votre choix ici une fois la comparaison affichée.',
     touNotKnown: 'Pas encore connu',
     touWithheldLater: `Taxpresso affiche l’impôt retenu à la source dès qu’il connaît votre salaire, par votre certificat de salaire ou ce que vous dites à ${ASSISTANT}.`,
     'assume.income_tax_only': `L’impôt ordinaire est ici l’impôt sur le revenu seul (cantonal, communal et fédéral). L’impôt sur la fortune n’est pas compté${NB}: avec une fortune imposable, la TOU est de toute façon obligatoire.`,
+    'assume.same_pay_each_month':
+      'L’estimation suppose le même salaire chaque mois, toute l’année. Moins de mois de travail, un 13e salaire ou un bonus peuvent changer le taux, donc l’impôt retenu peut être différent du montant affiché.',
     'assume.withheld_from_tariff':
       'L’impôt retenu à la source est estimé avec votre barème et votre salaire brut annuel. Votre certificat de salaire (chiffre 12) indique le vrai montant.',
     'assume.tariff_c_correction':
@@ -362,18 +370,19 @@ export const messages = {
     touMixed:
       'Nur eine oder einer von euch wird an der Quelle besteuert: Die andere Person nicht, und sie hat eigene Einkünfte (zum Beispiel als internationale Beamtin oder internationaler Beamter). Taxpresso kann die TOU für euch nicht vergleichen: Frag die Steuerverwaltung (AFC).',
     touCompulsoryYes: 'Die TOU ist für dich obligatorisch: Melde sie bis {date} an.',
-    touCompulsoryCheck:
-      'Die TOU könnte für dich obligatorisch sein. Frag das Steueramt (AFC), bevor du entscheidest.',
+    touCompulsoryCheck: 'Die TOU könnte für dich obligatorisch sein. Was noch offen ist:',
     touCompulsoryUnknown: 'Zwei Fragen entscheiden, ob die TOU für dich obligatorisch ist:',
     'reason.gross':
       'Ein an der Quelle besteuertes Bruttoeinkommen (Lohn und Taggelder) von {amount} oder mehr im Jahr',
     'reason.other_income':
-      'Andere Einkünfte ohne Quellensteuer von {amount} oder mehr im Jahr: Zinsen, Dividenden, erhaltene Unterhaltsbeiträge, Mieten…',
+      'Andere Einkünfte ohne Quellensteuer von {amount} oder mehr im Jahr: Zinsen, Dividenden, Mieten, Eigenmietwert der eigenen Wohnung, Unterhaltsbeiträge, Witwen-, Witwer- oder Waisenrente, selbständige Arbeit…',
     'reason.taxable_wealth':
       'Steuerbares Vermögen (fortune imposable) am 31. Dezember: mehr als {single} für eine Einzelperson, {couple} für ein Paar oder Alleinerziehende, plus {child} pro Kind',
-    'reason.previous_tou': 'Du wurdest schon früher ordentlich besteuert (TOU)',
+    'reason.previous_tou': 'Du wirst schon für ein früheres Jahr ordentlich besteuert (TOU)',
+    'reason.back_to_source':
+      'Du wurdest vorher ordentlich besteuert und bist seit einer Trennung, einer Scheidung, dem Tod deines Ehepartners oder dem Verlust der C-Bewilligung wieder an der Quelle besteuert',
     'reason.spouse_without_activity':
-      'Ein Ehepartner ohne Arbeit oder Leistungen: Die Webseite des Kantons nennt diesen Fall, seine Weisungen 2026 nicht',
+      'Ein Ehepartner ohne Arbeit oder Leistungen: Die Webseite des Kantons nennt diesen Fall, seine Weisungen 2026 nicht. Frag die Steuerverwaltung (AFC)',
     touIrrevocable:
       'Nicht rückgängig zu machen. Sobald du den Antrag abschickst, kannst du ihn nicht zurückziehen, auch wenn das Ergebnis schlechter ist. Er gilt dann jedes Jahr, solange du quellenbesteuert bist, auch für deinen Ehepartner.',
     touUnderstand: 'Ich verstehe: Ein abgeschickter TOU-Antrag kann nicht zurückgezogen werden.',
@@ -392,12 +401,14 @@ export const messages = {
     touBenefitsUnknown:
       'Taxpresso vergleicht, sobald die Bescheinigung deiner Taggelder da ist: der Betrag und die abgezogene Quellensteuer.',
     touIncomeNotCounted:
-      'Eine Rente gehört zu deinen Einkünften, und dieser Vergleich zählt Renten noch nicht. Die Steuerverwaltung (AFC) kann dir sagen, was günstiger ist.',
+      'Ein Teil deiner Einkünfte (eine Rente oder selbständige Arbeit) zählt in diesem Vergleich noch nicht mit. Die Steuerverwaltung (AFC) kann dir sagen, was günstiger ist.',
     touNeedComparison: 'Du kannst deine Wahl hier festhalten, sobald der Vergleich angezeigt wird.',
     touNotKnown: 'Noch nicht bekannt',
     touWithheldLater: `Taxpresso zeigt die Quellensteuer, sobald es deinen Lohn kennt: aus deinem Lohnausweis oder aus dem, was du ${ASSISTANT} sagst.`,
     'assume.income_tax_only':
       'Die ordentliche Steuer ist hier nur die Einkommenssteuer (Kanton, Gemeinde und Bund). Die Vermögenssteuer ist nicht gezählt: Mit steuerbarem Vermögen ist die TOU ohnehin obligatorisch.',
+    'assume.same_pay_each_month':
+      'Die Schätzung nimmt jeden Monat den gleichen Lohn an, das ganze Jahr. Weniger Arbeitsmonate, ein 13. Monatslohn oder ein Bonus können den Satz verändern. Darum kann die abgezogene Steuer anders sein als angezeigt.',
     'assume.withheld_from_tariff':
       'Die an der Quelle abgezogene Steuer ist aus deinem Tarif und deinem Bruttojahreslohn geschätzt. Dein Lohnausweis (Feld 12) zeigt die genaue Zahl.',
     'assume.tariff_c_correction':
@@ -523,18 +534,19 @@ export const messages = {
     touMixed:
       'Solo uno di voi paga l’imposta alla fonte: l’altro no, e ha redditi propri (per esempio come funzionario internazionale). Taxpresso non può confrontare la TOU per voi: chiedi all’amministrazione fiscale (AFC).',
     touCompulsoryYes: 'Per te la TOU è obbligatoria: annunciala entro il {date}.',
-    touCompulsoryCheck:
-      'Per te la TOU potrebbe essere obbligatoria. Chiedi all’amministrazione fiscale (AFC) prima di decidere.',
+    touCompulsoryCheck: 'Per te la TOU potrebbe essere obbligatoria. Che cosa resta aperto:',
     touCompulsoryUnknown: 'Due domande decidono se per te la TOU è obbligatoria:',
     'reason.gross':
       'Un reddito lordo tassato alla fonte (salario e indennità) di {amount} o più nell’anno',
     'reason.other_income':
-      'Altri redditi non soggetti all’imposta alla fonte di {amount} o più nell’anno: interessi, dividendi, alimenti ricevuti, affitti…',
+      'Altri redditi non soggetti all’imposta alla fonte di {amount} o più nell’anno: interessi, dividendi, affitti, valore locativo della casa di proprietà, alimenti, rendita per vedovi o orfani, attività indipendente…',
     'reason.taxable_wealth':
       'Sostanza imponibile (fortune imposable) al 31 dicembre: più di {single} per una persona sola, {couple} per una coppia o una famiglia monoparentale, più {child} per figlio',
-    'reason.previous_tou': 'Hai già avuto una tassazione ordinaria (TOU) in passato',
+    'reason.previous_tou': 'Sei già tassato in via ordinaria (TOU) per un anno precedente',
+    'reason.back_to_source':
+      'Prima eri tassato in via ordinaria e paghi di nuovo l’imposta alla fonte da una separazione, un divorzio, la morte del coniuge o la perdita di un permesso C',
     'reason.spouse_without_activity':
-      'Un coniuge senza lavoro né prestazioni: la pagina web del Cantone cita questo caso, le sue direttive 2026 no',
+      'Un coniuge senza lavoro né prestazioni: la pagina web del Cantone cita questo caso, le sue direttive 2026 no. Chiedi all’amministrazione fiscale (AFC)',
     touIrrevocable:
       'Non si può annullare. Una volta inviata la richiesta, non puoi più ritirarla, anche se il risultato è peggiore. Vale poi ogni anno finché paghi l’imposta alla fonte, anche per il tuo coniuge.',
     touUnderstand: 'Ho capito: una volta inviata, una richiesta di TOU non si può ritirare.',
@@ -553,12 +565,14 @@ export const messages = {
     touBenefitsUnknown:
       'Taxpresso confronta appena ha l’attestazione delle tue indennità: l’importo e l’imposta trattenuta alla fonte.',
     touIncomeNotCounted:
-      'Una rendita fa parte dei tuoi redditi, e questo confronto non conta ancora le rendite. L’amministrazione fiscale (AFC) può dirti cosa conviene.',
+      'Una parte dei tuoi redditi (una rendita o un’attività indipendente) non è ancora contata in questo confronto. L’amministrazione fiscale (AFC) può dirti cosa conviene.',
     touNeedComparison: 'Potrai registrare qui la tua scelta quando sarà visibile il confronto.',
     touNotKnown: 'Non ancora noto',
     touWithheldLater: `Taxpresso mostra l’imposta trattenuta alla fonte quando conosce il tuo salario, dal tuo certificato di salario o da quello che dici a ${ASSISTANT}.`,
     'assume.income_tax_only':
       'Qui l’imposta ordinaria è solo l’imposta sul reddito (cantonale, comunale e federale). L’imposta sulla sostanza non è conteggiata: con una sostanza imponibile, la TOU è comunque obbligatoria.',
+    'assume.same_pay_each_month':
+      'La stima suppone lo stesso salario ogni mese, tutto l’anno. Meno mesi di lavoro, una tredicesima o un bonus possono cambiare l’aliquota, quindi l’imposta trattenuta può essere diversa da quella mostrata.',
     'assume.withheld_from_tariff':
       'L’imposta trattenuta alla fonte è stimata in base alla tua tariffa e al tuo salario lordo annuo. Il tuo certificato di salario (cifra 12) indica l’importo reale.',
     'assume.tariff_c_correction':
@@ -637,7 +651,12 @@ export function tp(
 export function onlyWith(
   lang: Language,
   planning: {
-    touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
+    touNet?: {
+      paidCentimes: number;
+      allCentimes: number;
+      costsMore: boolean;
+      open?: readonly string[];
+    };
     law?: AssessmentName;
   },
 ): string {
@@ -651,6 +670,13 @@ export function onlyWith(
     return net.allCentimes < 0
       ? held('touCostsMore', { cost: aboutFrancs(-net.allCentimes) })
       : held('touEatsIt');
+  }
+  // How the pay came is open: the figures are the least there can be, or none can be told yet.
+  if (net?.open && net.allCentimes < 1000) {
+    return to(lang, 'savingOpen', { card: tp(lang, 'touTitle').replace(/\s*\?$/, '') }, law);
+  }
+  if (net?.open && net.paidCentimes < 0) {
+    return to(lang, 'savingAtLeast', { net: aboutFrancs(net.allCentimes) }, law);
   }
   if (net && net.paidCentimes < 0) {
     return held('touNet', {
@@ -706,3 +732,12 @@ export function day(iso: string, lang: Language): string {
     ...(isDay ? { timeZone: 'UTC' } : {}),
   }).format(new Date(isDay ? `${iso}T00:00:00Z` : iso));
 }
+
+/** The last day to ask for it: the date, or the day they deregister when they leave this year. */
+export const touDay = (
+  tou: { deadline: string; deadlineOn?: 'departure'; deadlinePassed: boolean },
+  lang: Language,
+): string =>
+  tou.deadlineOn === 'departure' && !tou.deadlinePassed
+    ? to(lang, 'departureDay')
+    : day(tou.deadline, lang);

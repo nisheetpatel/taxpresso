@@ -5,7 +5,8 @@
 import type { Text } from '../core/types.js';
 import type { SourceTaxLaw } from './law.js';
 
-export type SourceTaxReason = 'gross' | 'other_income' | 'taxable_wealth' | 'previous_tou';
+export type SourceTaxReason =
+  'gross' | 'other_income' | 'taxable_wealth' | 'previous_tou' | 'back_to_source';
 type Lang = 'en' | 'fr' | 'de' | 'it';
 type Words = Required<Text>;
 
@@ -27,12 +28,31 @@ const amount = (kind: 'at_least' | 'above', centimes: number, lang: Lang): strin
   return { en: `more than ${c}`, fr: `plus de ${c}`, de: `mehr als ${c}`, it: `più di ${c}` }[lang];
 };
 
-/** Income an employer takes no tax from (circular 45, ch. 11.2). */
-const SUCH_AS: Words = {
-  en: 'interest, dividends, rent, alimony, self-employment…',
-  fr: 'intérêts, dividendes, loyers, pension alimentaire, activité indépendante…',
-  de: 'Zinsen, Dividenden, Mieten, Unterhaltsbeiträge, selbständige Arbeit…',
-  it: 'interessi, dividendi, affitti, alimenti, attività indipendente…',
+/**
+ * Income an employer takes no tax from: the federal list, "les revenus d'une activité lucrative
+ * indépendante, les pensions alimentaires, les contributions d'entretien, les rentes d'orphelins,
+ * les rentes de veufs et les revenus de la fortune mobilière ou de la fortune immobilière"
+ * (circular 45, ch. 11.2, p. 65). A home's rental value is income from property (ch-na-law-lifd
+ * p. 17, art. 21 al. 1 let. b).
+ */
+const LISTED: Words = {
+  en: 'interest, dividends, rent, the rental value of a home you own, alimony, a widow’s or orphan’s pension',
+  fr: 'intérêts, dividendes, loyers, la valeur locative de votre propre logement, pension alimentaire, rente de veuve, de veuf ou d’orphelin',
+  de: 'Zinsen, Dividenden, Mieten, Eigenmietwert der eigenen Wohnung, Unterhaltsbeiträge, Witwen-, Witwer- oder Waisenrente',
+  it: 'interessi, dividendi, affitti, valore locativo della casa di proprietà, alimenti, rendita per vedovi o orfani',
+};
+const OWN_WORK: Words = {
+  en: 'self-employment',
+  fr: 'activité indépendante',
+  de: 'selbständige Arbeit',
+  it: 'attività indipendente',
+};
+/** A canton where self-employment counts from the first franc, beside its amount for the rest. */
+const OWN_WORK_ANY: Words = {
+  en: 'Self-employment counts whatever it earns.',
+  fr: 'Une activité indépendante compte quel que soit son revenu.',
+  de: 'Selbständige Arbeit zählt immer, egal wie viel sie einbringt.',
+  it: 'Un’attività indipendente conta sempre, qualunque sia il reddito.',
 };
 
 const and = (t: Text | undefined, lang: Lang) => (t ? ` ${t[lang] ?? t.en}` : '');
@@ -40,6 +60,8 @@ const nb = ' ';
 
 function otherIncome(law: SourceTaxLaw, place: Text): Words {
   const l = law.otherIncome;
+  const apart = law.selfEmployment?.value === 'any' && l.kind !== 'any';
+  const SUCH_AS = each((lang) => `${LISTED[lang]}${apart ? '' : `, ${OWN_WORK[lang]}`}…`);
   const at = (lang: Lang) => place[lang] ?? place.en;
   return each((lang) => {
     if (l.kind === 'at_least' || l.kind === 'above') {
@@ -50,7 +72,9 @@ function otherIncome(law: SourceTaxLaw, place: Text): Words {
           fr: `D’autres revenus non imposés à la source, ${a} dans l’année${nb}: ${SUCH_AS.fr}`,
           de: `Anderes, nicht an der Quelle besteuertes Einkommen von ${a} im Jahr: ${SUCH_AS.de}`,
           it: `Altri redditi non tassati alla fonte, ${a} nell’anno: ${SUCH_AS.it}`,
-        }[lang] + and(l.also, lang)
+        }[lang] +
+        and(l.also, lang) +
+        (apart ? and(OWN_WORK_ANY, lang) : '')
       );
     }
     const any = {
@@ -65,7 +89,11 @@ function otherIncome(law: SourceTaxLaw, place: Text): Words {
       de: `Anderes, nicht an der Quelle besteuertes Einkommen im Jahr: ${SUCH_AS.de} Der Kanton (${at('de')}) veröffentlicht keinen Betrag, ab dem es zählt.`,
       it: `Altri redditi non tassati alla fonte nell’anno: ${SUCH_AS.it} Il Cantone (${at('it')}) non pubblica un importo a partire dal quale contano.`,
     };
-    return (l.kind === 'any' ? any : open)[lang] + and(l.also, lang);
+    return (
+      (l.kind === 'any' ? any : open)[lang] +
+      and(l.also, lang) +
+      (apart ? and(OWN_WORK_ANY, lang) : '')
+    );
   });
 }
 
@@ -85,6 +113,16 @@ function taxableWealth(law: SourceTaxLaw, place: Text): Words {
           }
         : { en: 'for a couple', fr: 'pour un couple', de: 'für ein Paar', it: 'per una coppia' };
       const more = couple ? ` (${couple} ${who[lang]})` : '';
+      if (l.basis === 'net') {
+        return (
+          {
+            en: `Net wealth (what you own less your debts) of ${a} on 31 December${more}. That amount is free of wealth tax: anything above it counts.`,
+            fr: `Une fortune nette (ce que vous possédez moins vos dettes) au 31 décembre, ${a}${more}. Ce montant est exonéré de l’impôt sur la fortune${nb}: tout ce qui le dépasse compte.`,
+            de: `Reinvermögen (was du besitzt, weniger deine Schulden) am 31. Dezember von ${a}${more}. Dieser Betrag ist von der Vermögenssteuer befreit: Alles darüber zählt.`,
+            it: `Sostanza netta (ciò che possiedi meno i debiti) al 31 dicembre, ${a}${more}. Questo importo è esente dall’imposta sulla sostanza: conta tutto ciò che lo supera.`,
+          }[lang] + and(l.also, lang)
+        );
+      }
       const plain = l.basis === 'not_said';
       return (
         {
@@ -127,10 +165,17 @@ export function sourceTaxReasons(law: SourceTaxLaw, place: Text): Record<SourceT
     other_income: otherIncome(law, place),
     taxable_wealth: taxableWealth(law, place),
     previous_tou: {
-      en: `You were already assessed ordinarily (${short}) before`,
-      fr: `Vous avez déjà été taxé de façon ordinaire (${short})`,
-      de: `Du wurdest schon früher ordentlich veranlagt (${short})`,
-      it: `Sei già stato tassato in via ordinaria (${short})`,
+      en: `You are already assessed ordinarily (${short}) for an earlier year`,
+      fr: `Vous êtes déjà taxé de façon ordinaire (${short}) pour une année précédente`,
+      de: `Du wirst schon für ein früheres Jahr ordentlich veranlagt (${short})`,
+      it: `Sei già tassato in via ordinaria (${short}) per un anno precedente`,
+    },
+    // OIS art. 13: the ordinary assessment goes on for whoever comes back to tax at source.
+    back_to_source: {
+      en: 'You were taxed ordinarily before, and are taxed at source again since a separation, a divorce, your spouse’s death or the loss of a C permit',
+      fr: 'Vous étiez taxé de façon ordinaire avant, et vous êtes de nouveau imposé à la source depuis une séparation, un divorce, le décès de votre conjoint ou la perte d’un permis C',
+      de: 'Du wurdest vorher ordentlich besteuert und bist seit einer Trennung, einer Scheidung, dem Tod deines Ehepartners oder dem Verlust der C-Bewilligung wieder an der Quelle besteuert',
+      it: 'Prima eri tassato in via ordinaria e paghi di nuovo l’imposta alla fonte da una separazione, un divorzio, la morte del coniuge o la perdita di un permesso C',
     },
   };
 }

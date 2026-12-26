@@ -1152,6 +1152,7 @@ questions:
       it: 'Se è così, risulta dal certificato di salario (Lohnausweis, Ziffer 12).'
   # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/be.ts; the
   # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
   - use: tou
   - use: lives_with_other_parent
   - use: parent_earns_more

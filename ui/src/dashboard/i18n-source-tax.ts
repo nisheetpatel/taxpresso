@@ -21,8 +21,7 @@ export const messages = {
     touMixed:
       'Only one of you is taxed at source: the other isn’t, and has income of their own. Taxpresso can’t compare for you: ask the tax office.',
     touCompulsoryYes: 'The {short} is compulsory for you, by {date}.',
-    touCompulsoryCheck:
-      'The {short} may be compulsory for you: {place} publishes no amount. Ask the tax office before deciding.',
+    touCompulsoryCheck: 'The {short} may be compulsory for you. What is still open:',
     touCompulsoryUnknown: 'Two questions decide whether the {short} is compulsory for you:',
     touUnderstand: 'I understand: once sent, a request for the {short} can’t be withdrawn.',
     touRequest: 'Yes, I’ll ask for the {short}',
@@ -34,11 +33,11 @@ export const messages = {
     touAnswerFirst:
       'Answer these questions first: they decide whether the {short} is compulsory for you, or your choice.',
     touIncomeNotCounted:
-      'A pension is part of your income, and this comparison doesn’t count pensions yet. The tax office can tell you which is better.',
+      'Part of your income (a pension or self-employment) isn’t counted in this comparison yet. The tax office can tell you which is better.',
     'assume.income_tax_only':
       'The ordinary tax here is income tax only (cantonal, communal and federal). With an ordinary assessment, wealth tax is due as well if your wealth is above the canton’s allowance.',
     'assume.same_pay_each_month':
-      'This canton takes the tax month by month, and the estimate assumes the same pay each month. A 13th salary or a bonus paid at once is taxed at a higher rate that month, so the tax taken is likely higher than shown.',
+      'The estimate assumes the same pay every month, all year. Fewer months of work, a 13th salary or a bonus can change the rate, so the tax taken can be different from what is shown.',
     'assume.church_tax_left_out':
       'The tax taken at source can include church tax, and the ordinary tax here doesn’t. If you pay church tax, your real ordinary tax is higher: with the {short} you’d get back less, or pay more, than shown.',
     'assume.ordinary_may_be_lower':
@@ -82,7 +81,7 @@ export const messages = {
       'Taxpresso n’a pas encore le barème chiffré de ce canton ({place}) et ne peut donc pas estimer l’impôt retenu à la source. Votre certificat de salaire l’indique (chiffre 12).',
     touMixed: `Un seul de vous deux est imposé à la source${NB}: l’autre ne l’est pas et a ses propres revenus. Taxpresso ne peut pas comparer pour vous${NB}: demandez à l’administration fiscale.`,
     touCompulsoryYes: 'La {short} est obligatoire pour vous, d’ici au {date}.',
-    touCompulsoryCheck: `La {short} est peut-être obligatoire pour vous${NB}: le canton ({place}) ne publie pas de montant. Demandez à l’administration fiscale avant de décider.`,
+    touCompulsoryCheck: `La {short} est peut-être obligatoire pour vous. Ce qui reste ouvert${NB}:`,
     touCompulsoryUnknown: `Deux questions décident si la {short} est obligatoire pour vous${NB}:`,
     touUnderstand: `J’ai compris${NB}: une fois envoyée, une demande de {short} ne peut plus être retirée.`,
     touRequest: 'Oui, je demanderai la {short}',
@@ -92,11 +91,11 @@ export const messages = {
     touNextCompulsory: `D’ici au {date}${NB}: {how}`,
     touAnswerFirst: `Répondez d’abord à ces questions${NB}: elles décident si la {short} est obligatoire pour vous ou à votre choix.`,
     touIncomeNotCounted:
-      'Une rente fait partie de vos revenus, et cette comparaison ne compte pas encore les rentes. L’administration fiscale peut vous dire ce qui est le plus avantageux.',
+      'Une partie de vos revenus (une rente ou une activité indépendante) n’est pas encore comptée dans cette comparaison. L’administration fiscale peut vous dire ce qui est le plus avantageux.',
     'assume.income_tax_only':
       'L’impôt ordinaire est ici l’impôt sur le revenu seul (cantonal, communal et fédéral). Avec une taxation ordinaire, l’impôt sur la fortune est dû aussi si votre fortune dépasse la franchise du canton.',
     'assume.same_pay_each_month':
-      'Ce canton prélève l’impôt mois par mois, et l’estimation suppose le même salaire chaque mois. Un 13e salaire ou un bonus versé en une fois est imposé à un taux plus élevé ce mois-là, donc l’impôt retenu est sans doute plus élevé qu’affiché.',
+      'L’estimation suppose le même salaire chaque mois, toute l’année. Moins de mois de travail, un 13e salaire ou un bonus peuvent changer le taux, donc l’impôt retenu peut être différent du montant affiché.',
     'assume.church_tax_left_out': `L’impôt retenu à la source peut contenir l’impôt ecclésiastique, et l’impôt ordinaire affiché ici ne le contient pas. Si vous payez l’impôt ecclésiastique, votre impôt ordinaire réel est plus élevé${NB}: avec la {short}, vous récupéreriez moins, ou paieriez plus, qu’affiché.`,
     'assume.ordinary_may_be_lower': `L’impôt ordinaire ne compte pour l’instant que les déductions forfaitaires et des primes d’assurance-maladie moyennes${NB}: ni les déductions pour charges de famille, ni les frais de garde. Votre impôt ordinaire réel est sans doute plus bas, donc la {short} peut être plus avantageuse qu’affiché.`,
     touCostsMore: `Vous êtes imposé à la source${NB}: un versement ne diminue votre impôt qu’avec une taxation ordinaire ultérieure ({gloss}). Selon cette estimation, elle vous coûterait environ {cost} de plus que l’impôt déjà retenu, même en versant tout. Il n’y a donc pas d’économie à montrer.`,
@@ -125,8 +124,7 @@ export const messages = {
     touMixed:
       'Nur eine Person von euch wird an der Quelle besteuert: Die andere nicht, und sie hat ein eigenes Einkommen. Taxpresso kann das für euch nicht vergleichen: Frag das Steueramt.',
     touCompulsoryYes: 'Die {short} ist für dich obligatorisch, bis {date}.',
-    touCompulsoryCheck:
-      'Die {short} ist für dich vielleicht obligatorisch: Der Kanton ({place}) veröffentlicht keinen Betrag. Frag das Steueramt, bevor du entscheidest.',
+    touCompulsoryCheck: 'Die {short} ist für dich vielleicht obligatorisch. Was noch offen ist:',
     touCompulsoryUnknown: 'Zwei Fragen entscheiden, ob die {short} für dich obligatorisch ist:',
     touUnderstand:
       'Ich habe verstanden: Ein Antrag auf die {short} kann nicht mehr zurückgezogen werden.',
@@ -139,11 +137,11 @@ export const messages = {
     touAnswerFirst:
       'Beantworte zuerst diese Fragen: Sie entscheiden, ob die {short} für dich obligatorisch oder deine Wahl ist.',
     touIncomeNotCounted:
-      'Zu deinem Einkommen gehört eine Rente, und dieser Vergleich zählt Renten noch nicht mit. Das Steueramt kann dir sagen, was besser ist.',
+      'Ein Teil deines Einkommens (eine Rente oder selbständige Arbeit) zählt in diesem Vergleich noch nicht mit. Das Steueramt kann dir sagen, was besser ist.',
     'assume.income_tax_only':
       'Die ordentliche Steuer ist hier nur die Einkommenssteuer (Kanton, Gemeinde und Bund). Mit einer ordentlichen Veranlagung kommt die Vermögenssteuer dazu, wenn dein Vermögen über dem Freibetrag des Kantons liegt.',
     'assume.same_pay_each_month':
-      'Dieser Kanton zieht die Steuer Monat für Monat ab, und die Schätzung nimmt jeden Monat den gleichen Lohn an. Ein 13. Monatslohn oder ein Bonus auf einmal wird in diesem Monat zu einem höheren Satz besteuert. Darum wird wohl mehr abgezogen als angezeigt.',
+      'Die Schätzung nimmt jeden Monat den gleichen Lohn an, das ganze Jahr. Weniger Arbeitsmonate, ein 13. Monatslohn oder ein Bonus können den Satz verändern. Darum kann die abgezogene Steuer anders sein als angezeigt.',
     'assume.church_tax_left_out':
       'Die Quellensteuer kann Kirchensteuer enthalten, die ordentliche Steuer hier nicht. Wenn du Kirchensteuer zahlst, ist deine wirkliche ordentliche Steuer höher: Mit der {short} bekommst du weniger zurück, oder zahlst mehr, als angezeigt.',
     'assume.ordinary_may_be_lower':
@@ -189,8 +187,7 @@ export const messages = {
     touMixed:
       'Solo uno di voi paga l’imposta alla fonte: l’altro no, e ha redditi propri. Taxpresso non può fare il confronto per voi: chiedi all’ufficio di tassazione.',
     touCompulsoryYes: 'La {short} è obbligatoria per te, entro il {date}.',
-    touCompulsoryCheck:
-      'La {short} è forse obbligatoria per te: il Cantone ({place}) non pubblica un importo. Chiedi all’ufficio di tassazione prima di decidere.',
+    touCompulsoryCheck: 'La {short} è forse obbligatoria per te. Che cosa resta aperto:',
     touCompulsoryUnknown: 'Due domande decidono se la {short} è obbligatoria per te:',
     touUnderstand:
       'Ho capito: una volta inviata, una richiesta di {short} non si può più ritirare.',
@@ -203,11 +200,11 @@ export const messages = {
     touAnswerFirst:
       'Rispondi prima a queste domande: decidono se la {short} è obbligatoria per te o una tua scelta.',
     touIncomeNotCounted:
-      'Una rendita fa parte dei tuoi redditi, e questo confronto non conta ancora le rendite. L’ufficio di tassazione può dirti che cosa conviene.',
+      'Una parte dei tuoi redditi (una rendita o un’attività indipendente) non è ancora contata in questo confronto. L’ufficio di tassazione può dirti che cosa conviene.',
     'assume.income_tax_only':
       'L’imposta ordinaria qui è solo l’imposta sul reddito (cantonale, comunale e federale). Con una tassazione ordinaria è dovuta anche l’imposta sulla sostanza, se la tua sostanza supera la quota esente del Cantone.',
     'assume.same_pay_each_month':
-      'Questo Cantone trattiene l’imposta mese per mese, e la stima suppone lo stesso salario ogni mese. Una tredicesima o un bonus versato in una volta è tassato a un’aliquota più alta in quel mese, quindi l’imposta trattenuta è probabilmente più alta di quanto mostrato.',
+      'La stima suppone lo stesso salario ogni mese, tutto l’anno. Meno mesi di lavoro, una tredicesima o un bonus possono cambiare l’aliquota, quindi l’imposta trattenuta può essere diversa da quella mostrata.',
     'assume.church_tax_left_out':
       'L’imposta alla fonte può contenere l’imposta di culto, l’imposta ordinaria qui no. Se paghi l’imposta di culto, la tua vera imposta ordinaria è più alta: con la {short} riavresti meno, o pagheresti di più, di quanto mostrato.',
     'assume.ordinary_may_be_lower':
@@ -254,6 +251,13 @@ const OWN: Partial<Record<Language, RegExp>> = {
   it: /^tassazione ordinaria/i,
 };
 
+/** The canton's own name for it, as the texts take it: {short}, {official} and {gloss}. */
+export const nameVars = (lang: Language, name: AssessmentName) => ({
+  short: name.short,
+  official: `${name.name} (${name.short})`,
+  gloss: OWN[lang]?.test(name.name) ? name.short : `${name.short}, ${name.name}`,
+});
+
 /** A text about the ordinary assessment, by the canton's own name for it. */
 export function tst(
   lang: Language,
@@ -261,12 +265,7 @@ export function tst(
   name: AssessmentName,
   vars: Record<string, string | number> = {},
 ): string {
-  const all: Record<string, string | number> = {
-    short: name.short,
-    official: `${name.name} (${name.short})`,
-    gloss: OWN[lang]?.test(name.name) ? name.short : `${name.short}, ${name.name}`,
-    ...vars,
-  };
+  const all: Record<string, string | number> = { ...nameVars(lang, name), ...vars };
   return messages[lang][key].replace(/\{(\w+)\}/g, (_, n: string) => String(all[n] ?? ''));
 }
 

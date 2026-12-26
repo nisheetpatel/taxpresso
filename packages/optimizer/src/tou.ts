@@ -36,7 +36,18 @@ export interface TouWithheld {
   from: 'certificate' | 'stated' | 'tariff';
   /** The barème used, when estimated from it. */
   tariff?: string;
+  /**
+   * From the barème, while how the pay came isn't known: what would settle the figure. `centimes`
+   * is then for the same pay each month, `lowCentimes` the least it can be (absent: the same), and
+   * `highCentimes` the most, absent when nothing bounds it (the months not known, for one).
+   */
+  open?: PayNeed[];
+  lowCentimes?: number;
+  highCentimes?: number;
 }
+
+/** What settles the tax withheld when no document shows it: months worked, a 13th salary, a bonus. */
+export type PayNeed = 'months' | 'extra_pay' | 'bonus';
 
 export interface TouPerson {
   person: 'p1' | 'p2';
@@ -50,10 +61,19 @@ export interface TouPerson {
   grossCentimes?: number;
   /** The part of that gross known so far: enough to say TOU is compulsory when it reaches the limit. */
   grossAtLeastCentimes?: number;
+  /**
+   * The most it can be, when a year of arrival or departure hides how much of the pay came once: a
+   * bonus counts as it is, monthly pay over a whole year (ch-na-ordonnance-impot-source art. 9 al. 5).
+   */
+  grossAtMostCentimes?: number;
   /** Had a salary, benefits or self-employment income; undefined when not answered. */
   working?: boolean;
   /** Not taxed at source, but with income of their own (a salary, benefits, a pension). */
   ownIncome?: boolean;
+  /** Self-employed, beside or instead of a salary: income not taxed at source. */
+  selfEmployed?: boolean;
+  /** The year's profit of that work, once it is known. */
+  ownWorkCentimes?: number;
   /** Has income the comparison doesn't count yet (a pension). */
   uncounted?: boolean;
   /** Has benefits whose amount isn't known yet (no attestation). */
@@ -70,6 +90,18 @@ export interface TouInput {
   /** Other income not taxed at source over the limit; undefined when not answered. */
   otherIncome?: boolean;
   taxableWealth?: boolean;
+  /**
+   * A property the household owns: its rental value or rent is income not taxed at source, and its
+   * tax value less its debts is wealth, whatever the two answers above say. An amount is absent
+   * while it isn't known, and the ordinary tax of the comparison is then without the property.
+   * `abroad`: what it owns is abroad only.
+   */
+  property?: { incomeCentimes?: number; netCentimes?: number; abroad?: true };
+  /**
+   * Back at source after an ordinary assessment (a separation, a divorce or the death of a Swiss or
+   * C-permit spouse, a lost C permit); absent when it can't be the case.
+   */
+  backToSource?: 'yes' | 'no' | 'unknown';
   /** Deductions that only count with TOU: 3a paid, pension fund buy-ins. */
   deductions: Deduction[];
   /**
@@ -82,15 +114,40 @@ export interface TouInput {
   /**
    * A departure abroad: the request (or the announcement of a compulsory TOU) goes with the
    * departure form, before leaving (ge-<year>-source-directives ch. 8.5), not by 31 March.
+   * `onDeparture`: the last day is the day they give notice, which the app doesn't know: the date
+   * only tells that it has passed.
    */
-  deadline?: { date: string; source: string };
+  deadline?: { date: string; source: string; onDeparture?: true };
 }
 
 export type TouReasonId =
-  'gross' | 'other_income' | 'taxable_wealth' | 'previous_tou' | 'spouse_without_activity';
+  | 'gross'
+  | 'other_income'
+  | 'taxable_wealth'
+  | 'previous_tou'
+  | 'back_to_source'
+  | 'spouse_without_activity';
 
-/** 'check': one official source lists it, another doesn't (see ge/NOTES.md). */
+/**
+ * 'check': neither the documents nor the answers settle it, `why` says what is open (for the spouse
+ * without activity, one official source lists it and another doesn't: see ge/NOTES.md).
+ */
 export type TouStatus = 'yes' | 'no' | 'unknown' | 'check';
+
+/** What leaves a case open, and so what would settle it. */
+export type TouOpen =
+  /** The canton names the case and publishes no amount: its tax office says. */
+  | 'not_published'
+  /** They own a property, and its rental value or rent isn't known. */
+  | 'home_value'
+  /** The property is abroad, and the documents don't settle whether or from what it counts. */
+  | 'home_abroad'
+  /** The property less its debts reaches the amount, before what the canton deducts from wealth. */
+  | 'property_wealth'
+  /** Self-employed, with an income that isn't known. */
+  | 'own_work'
+  /** The pay of part of a year, and how much of it came once isn't known. */
+  | 'one_off';
 
 /**
  * in_place: already in TOU, it stays (a fact). compulsory: TOU must be announced (a fact).
@@ -102,6 +159,8 @@ export type TouMode = 'in_place' | 'compulsory' | 'choice' | 'check' | 'unknown'
 export interface TouReason {
   id: TouReasonId;
   status: TouStatus;
+  /** With 'check'. */
+  why?: TouOpen;
   source: string;
 }
 
@@ -116,7 +175,9 @@ export type TouProblem =
   /** Benefits whose amount isn't known yet: the ordinary tax would leave them out. */
   | 'benefits_unknown'
   /** A pension in the household: the comparison doesn't count pensions yet. */
-  | 'income_not_counted';
+  | 'income_not_counted'
+  /** A property whose rental value or rent isn't known, or that Taxpresso can't prepare. */
+  | 'property_not_counted';
 
 export type TouAssumption =
   | Assumption
@@ -125,8 +186,8 @@ export type TouAssumption =
   | 'tariff_c_correction'
   | 'values_to_confirm'
   /**
-   * A canton that takes the tax month by month: the barème's figure is for the same pay each month.
-   * A 13th salary or a bonus paid at once is taxed at a higher rate that month (circular 45, ch. 6.2).
+   * How the pay came isn't known: the barème's figure is for the same pay each month. A 13th salary,
+   * a bonus or fewer months of work raise the rate (circular 45, ch. 6.2 and 7.3.4).
    */
   | 'same_pay_each_month'
   /** Church tax is taken at source, and the canton's engine finds none for the ordinary tax. */
@@ -137,6 +198,7 @@ export type TouAssumption =
 export type TouFacts = Record<
   | 'compulsoryCases'
   | 'previousTou'
+  | 'backToSource'
   | 'onRequest'
   | 'deadline'
   | 'irrevocable'
@@ -162,8 +224,16 @@ export interface TouResult {
   ordinary?: TaxEstimate;
   /** Withheld minus ordinary tax: above 0, TOU would give that much back; below 0, it costs it. */
   differenceCentimes?: number;
+  /**
+   * Instead of `differenceCentimes`, while how the pay came leaves the tax withheld open: the least
+   * and the most the difference can be, and what settles it.
+   */
+  open?: { needs: PayNeed[]; lowCentimes: number; highCentimes?: number };
   problem?: TouProblem;
+  /** The last day to ask; with `deadlineOn`, only what tells whether it has passed. */
   deadline: string;
+  /** The last day is the day they give notice of their departure abroad, not a date to show. */
+  deadlineOn?: 'departure';
   deadlinePassed: boolean;
   /** The amounts of the compulsory cases; another canton's others are in its law's words. */
   thresholds: {
@@ -177,20 +247,109 @@ export interface TouResult {
   sources: string[];
 }
 
-function worst(statuses: TouStatus[]): TouStatus {
-  for (const s of ['yes', 'check', 'unknown'] as const) if (statuses.includes(s)) return s;
-  return 'no';
+type Verdict = Pick<TouReason, 'status' | 'why'>;
+
+const ORDER = ['yes', 'check', 'unknown', 'no'] as const satisfies readonly TouStatus[];
+
+/** The verdict that counts: one yes is enough, and an open point is never a no. */
+function worst(verdicts: Verdict[]): Verdict {
+  for (const s of ORDER) {
+    const v = verdicts.find((x) => x.status === s);
+    if (v) return v;
+  }
+  return { status: 'no' };
 }
 
-const answered = (v: boolean | undefined): TouStatus =>
-  v === undefined ? 'unknown' : v ? 'yes' : 'no';
+const answered = (v: boolean | undefined): Verdict => ({
+  status: v === undefined ? 'unknown' : v ? 'yes' : 'no',
+});
+const check = (why: TouOpen): Verdict => ({ status: 'check', why });
 
 /**
  * A canton that names the case and publishes no amount for it: a yes may or may not be enough, and
  * the tax office says. A no is a no.
  */
-const answeredFor = (v: boolean | undefined, kind: string): TouStatus =>
-  v && kind === 'not_published' ? 'check' : answered(v);
+const answeredFor = (v: boolean | undefined, kind: string): Verdict =>
+  v && kind === 'not_published' ? check('not_published') : answered(v);
+
+type Limit = { kind: 'at_least' | 'above'; centimes: number };
+const reaches = (limit: Limit, centimes: number): boolean =>
+  limit.kind === 'above' ? centimes > limit.centimes : centimes >= limit.centimes;
+
+/** The gross pay taxed at source, against the limit of CHF 120,000 per person. */
+function grossOf(p: TouPerson, limit: number): Verdict {
+  if ((p.grossAtLeastCentimes ?? p.grossCentimes ?? 0) >= limit) return { status: 'yes' };
+  if (p.grossCentimes !== undefined) return { status: 'no' };
+  if (p.grossAtMostCentimes === undefined) return { status: 'unknown' };
+  return p.grossAtMostCentimes >= limit ? check('one_off') : { status: 'no' };
+}
+
+/**
+ * Income not taxed at source: the answer, and what Taxpresso knows without it. A property has a
+ * rental value or a rent, and work of one's own earns something, so a "no" never settles those.
+ */
+function otherIncomeOf(
+  input: TouInput,
+  law: SourceTaxLaw | undefined,
+  genevaLimit: number,
+): Verdict {
+  const limit = law ? law.otherIncome : { kind: 'at_least' as const, centimes: genevaLimit };
+  const verdicts = [answeredFor(input.otherIncome, limit.kind)];
+  if (input.people.some((p) => p.selfEmployed)) {
+    const profit = input.people.reduce((sum, p) => sum + (p.ownWorkCentimes ?? 0), 0);
+    const enough =
+      limit.kind === 'any' ||
+      law?.selfEmployment !== undefined ||
+      (limit.kind !== 'not_published' && reaches(limit, profit));
+    verdicts.push(
+      enough
+        ? { status: 'yes' }
+        : check(limit.kind === 'not_published' ? 'not_published' : 'own_work'),
+    );
+  }
+  if (input.property) verdicts.push(propertyIncome(input.property, limit));
+  return worst(verdicts);
+}
+
+/** A property's rental value or rent against the canton's limit. */
+function propertyIncome(
+  property: NonNullable<TouInput['property']>,
+  limit: { kind: 'at_least' | 'above'; centimes: number } | SourceTaxLaw['otherIncome'],
+): Verdict {
+  const income = property.incomeCentimes;
+  if (income === 0) return { status: 'no' };
+  if (limit.kind === 'not_published') return check('not_published');
+  if (property.abroad && !('abroad' in limit && limit.abroad)) return check('home_abroad');
+  if (limit.kind === 'any') return { status: 'yes' };
+  if (income === undefined) return check('home_value');
+  return { status: reaches(limit, income) ? 'yes' : 'no' };
+}
+
+/** Taxable wealth: the answer, and the property less its debts where that alone reaches the amount. */
+function wealthOf(
+  input: TouInput,
+  law: SourceTaxLaw | undefined,
+  geneva: TouThresholds['wealthFree']['value'] | undefined,
+): Verdict {
+  const answer = answeredFor(input.taxableWealth, law?.wealth.kind ?? 'above');
+  const net = input.property?.netCentimes;
+  if (net === undefined || net <= 0) return answer;
+  const { couple, custody } = input.household;
+  const children = custody === 'elsewhere' ? 0 : input.household.children;
+  const open = (): Verdict => worst([answer, check('property_wealth')]);
+  if (geneva) {
+    const free = couple || children ? geneva.coupleOrSingleParent : geneva.single;
+    return net > free + children * geneva.perDependant ? open() : answer;
+  }
+  const w = law!.wealth;
+  if (w.kind === 'not_published') return worst([answer, check('not_published')]);
+  if (w.kind === 'any') return open();
+  const amount =
+    couple || (children && w.singleParentAsCouple) ? (w.coupleCentimes ?? w.centimes) : w.centimes;
+  const limit = { kind: w.kind, centimes: amount + children * (w.perChildCentimes ?? 0) };
+  if (!reaches(limit, net)) return answer;
+  return w.basis === 'net' || w.basis === 'after_debts' ? { status: 'yes' } : open();
+}
 
 function modeOf(previous: TouStatus, compulsory: TouStatus): TouMode {
   if (previous === 'yes') return 'in_place';
@@ -217,13 +376,7 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   const grossLimit = law ? law.gross : limits!.gross;
   const facts: TouFacts = law ? law.facts : TOU_FACTS;
 
-  const gross: TouStatus = atSource.some(
-    (p) => (p.grossAtLeastCentimes ?? p.grossCentimes ?? 0) >= grossLimit.value,
-  )
-    ? 'yes'
-    : atSource.some((p) => p.grossCentimes === undefined)
-      ? 'unknown'
-      : 'no';
+  const gross = worst(atSource.map((p) => grossOf(p, grossLimit.value)));
   const previous: TouStatus = atSource.some((p) => p.tou === 'already')
     ? 'yes'
     : atSource.every((p) => p.tou !== undefined)
@@ -237,22 +390,27 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
         ? 'no'
         : 'unknown';
   const reasons: TouReason[] = [
-    { id: 'gross', status: gross, source: grossLimit.source },
+    { id: 'gross', ...gross, source: grossLimit.source },
     {
       id: 'other_income',
-      status: law
-        ? answeredFor(input.otherIncome, law.otherIncome.kind)
-        : answered(input.otherIncome),
+      ...otherIncomeOf(input, law, limits?.otherIncome.value ?? 0),
       source: law ? law.otherIncome.source : limits!.otherIncome.source,
     },
     {
       id: 'taxable_wealth',
-      status: law
-        ? answeredFor(input.taxableWealth, law.wealth.kind)
-        : answered(input.taxableWealth),
+      ...wealthOf(input, law, limits?.wealthFree.value),
       source: law ? law.wealth.source : TOU_FACTS.compulsoryCases,
     },
     { id: 'previous_tou', status: previous, source: facts.previousTou },
+    ...(input.backToSource
+      ? [
+          {
+            id: 'back_to_source' as const,
+            status: input.backToSource,
+            source: facts.backToSource,
+          },
+        ]
+      : []),
     // Geneva's page only: no other canton lists it.
     ...(law
       ? []
@@ -266,13 +424,14 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   ];
 
   const deadline = input.deadline?.date ?? touDeadline(input.taxYear);
-  const compulsory = worst(reasons.map((r) => r.status));
+  const compulsory = worst(reasons).status;
   const result: TouResult = {
     applies: atSource.length > 0,
     compulsory,
     reasons,
     missingWithheld: atSource.filter((p) => !p.withheld).map((p) => p.person),
     deadline,
+    ...(input.deadline?.onDeparture ? { deadlineOn: 'departure' as const } : {}),
     deadlinePassed: input.today > deadline,
     thresholds: {
       grossCentimes: grossLimit.value,
@@ -309,7 +468,7 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   const assumptions: TouAssumption[] = [];
   if (withheldPeople.some((p) => p.from === 'tariff')) {
     assumptions.push('withheld_from_tariff');
-    if (law?.model.value === 'month') assumptions.push('same_pay_each_month');
+    if (payOpen(withheldPeople)) assumptions.push('same_pay_each_month');
   }
   if (law && input.churchAtSource && withoutChurchTax(input.household)) {
     assumptions.push('church_tax_left_out');
@@ -321,6 +480,9 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   // One spouse taxed at source, the other not but with income of their own.
   if (couple && input.people.some((p) => !p.taxedAtSource && p.ownIncome)) {
     return { ...result, problem: 'mixed_couple', assumptions };
+  }
+  if (input.property && input.property.incomeCentimes === undefined) {
+    return { ...result, problem: 'property_not_counted', assumptions };
   }
   if (input.people.some((p) => p.uncounted)) {
     return { ...result, problem: 'income_not_counted', assumptions };
@@ -345,12 +507,39 @@ export function touPlan(input: TouInput, law?: SourceTaxLaw): TouResult {
   }
   if (input.unconfirmed) all.push('values_to_confirm');
   const ordinary = estimator.taxWith(input.deductions);
+  const compared = { ...result, ordinary, assumptions: all };
+  if (!result.withheld || result.missingWithheld.length) return compared;
+  const open = payOpen(withheldPeople);
+  const back = (withheld: number) => withheld - ordinary.totalCentimes;
+  if (!open) return { ...compared, differenceCentimes: back(result.withheld.totalCentimes) };
   return {
-    ...result,
-    ordinary,
-    ...(result.withheld && result.missingWithheld.length === 0
-      ? { differenceCentimes: result.withheld.totalCentimes - ordinary.totalCentimes }
-      : {}),
-    assumptions: all,
+    ...compared,
+    open: {
+      needs: open.needs,
+      lowCentimes: back(open.lowCentimes),
+      ...(open.highCentimes === undefined ? {} : { highCentimes: back(open.highCentimes) }),
+    },
+  };
+}
+
+/**
+ * How the year's pay came, where it still changes the tax withheld: what settles it, and the least
+ * and the most the household's tax withheld can be.
+ */
+function payOpen(
+  people: TouWithheld[],
+): { needs: PayNeed[]; lowCentimes: number; highCentimes?: number } | undefined {
+  const low = (p: TouWithheld) => (p.open?.length ? (p.lowCentimes ?? p.centimes) : p.centimes);
+  const high = (p: TouWithheld) => (p.open?.length ? p.highCentimes : p.centimes);
+  const open = people.filter((p) => low(p) !== high(p));
+  if (!open.length) return undefined;
+  const highs = people.map(high);
+  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+  return {
+    needs: (['months', 'extra_pay', 'bonus'] as const).filter((n) =>
+      open.some((p) => p.open!.includes(n)),
+    ),
+    lowCentimes: sum(people.map(low)),
+    ...(highs.includes(undefined) ? {} : { highCentimes: sum(highs as number[]) }),
   };
 }

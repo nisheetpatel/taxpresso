@@ -7,6 +7,7 @@ import {
   KEYS_ECH0196_2026,
   KEYS_HOUSEHOLD_2026 as H,
   KEYS_SECURITIES_2026,
+  KEYS_SOURCE_TAX_2026,
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { KEYS_ABROAD_PROFILE_2026 } from './abroad-keys.js';
@@ -15,7 +16,7 @@ import { KEYS_BUSINESS_PROFILE_2026 } from './business-keys.js';
 import { COMMUNES_2026 } from './communes.js';
 import { DOCUMENT_KEYS_2026 } from './document-keys.js';
 import { sourceTaxTariffs } from '../source-tax/index.js';
-import { TOU_FACTS } from './tou.js';
+import { SOURCE_TAX_FACTS, TOU_FACTS } from './tou.js';
 import { KEYS_PRIOR_2026 } from './keys-prior.js';
 
 export const KEYS_2026 = {
@@ -116,13 +117,19 @@ export const KEYS_2026 = {
     values: ['already', 'no'],
     perPerson: true,
     label: {
-      en: 'Already taxed ordinarily after source tax (TOU)',
-      fr: 'Déjà en taxation ordinaire ultérieure (TOU)',
-      de: 'Bereits nachträglich ordentlich veranlagt (TOU)',
-      it: 'Già tassato in via ordinaria dopo l’imposta alla fonte (TOU)',
+      en: 'Taxed ordinarily after source tax (TOU) for an earlier year',
+      fr: 'En taxation ordinaire ultérieure (TOU) pour une année précédente',
+      de: 'Für ein früheres Jahr nachträglich ordentlich veranlagt (TOU)',
+      it: 'Tassato in via ordinaria dopo l’imposta alla fonte (TOU) per un anno precedente',
     },
     official: 'taxation ordinaire ultérieure (TOU)',
     source: 'ge-na-law-lisp art. 4 al. 5, art. 5 al. 5',
+  },
+  // Taxed ordinarily before (through a Swiss or C-permit spouse, or a C permit of their own), and at
+  // source again since: TOU goes on for as long as they are taxed at source.
+  'profile.back_to_source': {
+    ...KEYS_SOURCE_TAX_2026['profile.back_to_source'],
+    source: TOU_FACTS.backToSource,
   },
   // A single parent taxed at source living with the children's other parent: barème A0, not H
   // (./../source-tax/tariff.ts).
@@ -276,6 +283,15 @@ export const KEYS_2026 = {
     },
     official: 'fortune imposable',
     source: TOU_FACTS.compulsoryCases,
+  },
+  // How the year's pay came, for the rate at source: ge-<year>-source-directives ch. 4.2.9, 4.2.10.
+  'plan.months_worked': {
+    ...KEYS_SOURCE_TAX_2026['plan.months_worked'],
+    source: SOURCE_TAX_FACTS.partYearRate,
+  },
+  'plan.extra_pay': {
+    ...KEYS_SOURCE_TAX_2026['plan.extra_pay'],
+    source: SOURCE_TAX_FACTS.partYearRate,
   },
   // The securities list (état des titres), one instance per security: rules-ch, keys/securities.ts.
   ...KEYS_SECURITIES_2026,

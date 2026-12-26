@@ -44,7 +44,16 @@ export const BS: SourceTaxLaw = {
     kind: 'above',
     centimes: 7_500_000,
     coupleCentimes: 15_000_000,
-    source: `${STG} p. 35 (§ 94 Abs. 1 lit. b); ${FORM} p. 1`,
+    singleParentAsCouple: true,
+    perChildCentimes: 1_500_000,
+    basis: 'net',
+    also: {
+      en: 'Each minor child adds CHF 15,000.',
+      fr: 'Chaque enfant mineur ajoute CHF 15 000.',
+      de: 'Jedes minderjährige Kind erhöht den Betrag um CHF 15’000.',
+      it: 'Ogni figlio minorenne aggiunge CHF 15’000.',
+    },
+    source: `${STG} p. 20 (§ 47 and § 49 Abs. 1) and p. 35 (§ 94 Abs. 1 lit. b); ${FORM} p. 1`,
   },
   request: {
     how: {

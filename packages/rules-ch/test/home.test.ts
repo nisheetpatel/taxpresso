@@ -243,8 +243,26 @@ describe('the ledger', () => {
         HOME_OUTSIDE[v],
       ]);
     }
-    const atSource = [...answers(), fact('profile.taxed_at_source', true, { person: 'p2' })];
-    expect(read(atSource).home?.refused).toEqual([HOME_AT_SOURCE]);
+  });
+
+  // Being taxed at source is worked out from the permit, never stored: the caller says whether the
+  // canton leaves open that the home makes the ordinary assessment compulsory.
+  it('refuses a home at source only while the canton leaves the ordinary assessment open', () => {
+    const run = (atSourceOpen?: boolean) =>
+      homeFromFacts({
+        taxYear: 2026,
+        law: LAW,
+        facts: answers(),
+        all: answers(),
+        documents: [],
+        people: [{ id: 'p1' }],
+        sum: amountOf,
+        ...(atSourceOpen === undefined ? {} : { atSourceOpen }),
+      }).home?.refused;
+    expect(run()).toBeUndefined();
+    expect(run(false)).toBeUndefined();
+    expect(run(true)).toEqual([HOME_AT_SOURCE]);
+    expect(HOME_AT_SOURCE.en).toMatch(/tax office/);
   });
 
   it('takes the latest letter’s values, never two added up, and the year’s costs together', () => {

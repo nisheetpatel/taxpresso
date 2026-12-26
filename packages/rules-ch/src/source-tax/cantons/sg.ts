@@ -81,6 +81,7 @@ export const SG: SourceTaxLaw = {
     withheldCredited: `${STG} p. 50 (Art. 112bis Abs. 6); ${FAQ}`,
     deductionsOnlyWithTou: `${STG} p. 50 (Art. 112ter Abs. 4); ${FAQ}`,
     howToRequest: `${FORM} p. 1 and 2`,
+    backToSource: `${STV} p. 17 (Art. 59ter)`,
     toOrdinary: `${STV} p. 17 (Art. 59bis); ${FAQ}`,
   },
 };

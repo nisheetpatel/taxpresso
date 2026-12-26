@@ -16,8 +16,10 @@ import {
   type Pillar3aResult,
   pillar3aCatchUpPlan,
   savingOf,
+  type PayNeed,
   type TouInput,
   type TouPerson,
+  type TouReasonId,
   type TouResult,
   touPlan,
   type TouWithheld,
@@ -35,10 +37,21 @@ import * as z from 'zod/v4';
 import { CANTONS, type CantonEntry } from './cantons.js';
 import { dayText } from '@taxpresso/questionnaire';
 import { departureDay, movedKind } from './moved.js';
+import { ownedProperty } from './property.js';
 import { hasOfficialStatus } from './official-status.js';
-import { type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
-import { assessmentText, LEAVING_SOURCE, lawView, openCases } from './source-tax-law.js';
+import { backToSource, type SourceTax, sourceTaxLines, sourceTaxOf } from './source-tax.js';
+import { assessmentText, LEAVING_SOURCE, lawView, openCases, reasonsOf } from './source-tax-law.js';
 import { sourceTaxLawOf, sourceTaxRulesOf } from './source-tax-rules.js';
+import {
+  comparisonText,
+  openPoints,
+  openRange,
+  payQuestionsOf,
+  touDay,
+  undecided,
+  whatSettles,
+  whyOpen,
+} from './tou-open.js';
 import { isPrepared, PLAN_KEYS, WorkspaceError, type Via, type Workspace } from './workspace.js';
 import { lastDayOf, payingYear } from './year-over.js';
 
@@ -166,6 +179,8 @@ export interface SavingsTotal {
   parts: ('pillar3a' | 'pillar3a_catchup' | 'lpp_buyin')[];
   /** Taxed at source without TOU: these deductions lower the tax only with TOU. */
   onlyWithTou: boolean;
+  /** How the pay came is open: the total is the least it can be. */
+  atLeast?: true;
   assumptions: string[];
   sources: string[];
 }
@@ -226,6 +241,11 @@ export interface TouNet {
   allCentimes: number;
   /** Even with everything paid in, TOU costs more than the tax at source: no saving to offer. */
   costsMore: boolean;
+  /**
+   * How the pay came is open, so the tax withheld is too (TouResult.open): the two figures above are
+   * the least TOU can give back, and what settles it.
+   */
+  open?: PayNeed[];
 }
 
 export function touNet(ws: Workspace): TouNet | undefined {
@@ -235,12 +255,21 @@ export function touNet(ws: Workspace): TouNet | undefined {
     if (!touOptional(tou)) return undefined;
     const input = touInputOf(ws, ws.today());
     const paid = input.deductions.filter((d) => !d.planned);
-    const difference = (extra: Deduction[]) =>
-      touPlan({ ...input, deductions: [...paid, ...extra] }, sourceTaxLawOf(ws)).differenceCentimes;
-    const paidCentimes = difference([]);
-    const allCentimes = difference(everythingPaidIn(ws).extra);
+    const compare = (extra: Deduction[]) => {
+      const r = touPlan({ ...input, deductions: [...paid, ...extra] }, sourceTaxLawOf(ws));
+      return { least: r.differenceCentimes ?? r.open?.lowCentimes, open: r.open };
+    };
+    const { least: paidCentimes } = compare([]);
+    const { least: allCentimes, open } = compare(everythingPaidIn(ws).extra);
     if (paidCentimes === undefined || allCentimes === undefined) return undefined;
-    return { paidCentimes, allCentimes, costsMore: allCentimes < MIN_SAVING };
+    // While how the pay came is open, TOU costs more only if it does at the most as well.
+    const most = open ? open.highCentimes : allCentimes;
+    return {
+      paidCentimes,
+      allCentimes,
+      costsMore: most !== undefined && most < MIN_SAVING,
+      ...(open ? { open: open.needs } : {}),
+    };
   });
 }
 
@@ -258,6 +287,8 @@ const touOptional = (tou: TouView): boolean =>
 export type SavingHeld =
   /** Taxed at source: TOU, which it needs, costs more than it saves. */
   | 'tou_costs_more'
+  /** Taxed at source: how the pay came decides whether TOU, which it needs, pays (TouNet.open). */
+  | 'tou_open'
   /** The household's tax isn't worked out (compute_tax says why): no tax shown, no saving shown. */
   | 'tax_not_computed'
   /** They have left Switzerland: the year's return stops at that day. */
@@ -281,7 +312,9 @@ function savingHeld(ws: Workspace): SavingHeld | undefined {
     return 'tax_not_computed';
   }
   if (leftOn(ws)) return 'left';
-  return touNet(ws)?.costsMore ? 'tou_costs_more' : undefined;
+  const net = touNet(ws);
+  if (net?.costsMore) return 'tou_costs_more';
+  return net?.open && net.allCentimes < MIN_SAVING ? 'tou_open' : undefined;
 }
 
 /** A plan without the saving that can't be offered, and why. */
@@ -326,6 +359,7 @@ function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
   const cost = net && net.paidCentimes < 0 ? -net.paidCentimes : 0;
   return {
     ...(net && cost ? { totalCentimes: net.allCentimes, touCostCentimes: cost } : saving),
+    ...(net?.open && cost ? { atLeast: true as const } : {}),
     parts,
     onlyWithTou: atSourceElsewhere(ws) || touOptional(touView(ws)),
     assumptions: estimator.assumptions,
@@ -335,6 +369,8 @@ function savingsTotalOf(ws: Workspace): SavingsTotal | undefined {
 
 export interface TouView extends TouResult {
   decision?: StoredDecision;
+  /** The pension fund buy-ins the comparison counts although they aren't paid yet, together. */
+  plannedBuyInCentimes?: number;
 }
 
 export function touView(ws: Workspace, today = ws.today()): TouView {
@@ -342,9 +378,15 @@ export function touView(ws: Workspace, today = ws.today()): TouView {
 }
 
 function touViewOf(ws: Workspace, today: string): TouView {
-  const result = touPlan(touInputOf(ws, today), sourceTaxLawOf(ws));
+  const input = touInputOf(ws, today);
+  const result = touPlan(input, sourceTaxLawOf(ws));
   const decision = result.applies ? currentDecision(ws, 'tou') : undefined;
-  return { ...result, ...(decision ? { decision } : {}) };
+  const planned = input.deductions.filter((d) => d.planned).reduce((sum, d) => sum + d.centimes, 0);
+  return {
+    ...result,
+    ...(decision ? { decision } : {}),
+    ...(planned && result.ordinary ? { plannedBuyInCentimes: planned } : {}),
+  };
 }
 
 /** What the TOU card compares; `planned`: a buy-in the user only plans to pay. */
@@ -369,6 +411,8 @@ function touInputOf(
   const answer = (key: string, person: Who) => snap.answers.get(`${key}|${person}`);
   // Who is taxed at source, the barème and the tax withheld: facts, never asked (./source-tax.ts).
   const st = sourceTaxOf(ws);
+  const back = backToSource(ws);
+  const property = ownedProperty(ws);
   let unconfirmed = householdUnconfirmed;
   const deductions: (Deduction & { planned?: true })[] = [];
   const people: TouPerson[] = h.people.map((p) => {
@@ -398,9 +442,19 @@ function touInputOf(
     return {
       person: p.person,
       taxedAtSource: atSource,
-      ...(tou === 'already' || tou === 'no' ? { tou } : {}),
+      // Back at source after an ordinary taxation is a case of its own, which this follows from.
+      ...(back === 'yes' ? { tou: 'no' } : tou === 'already' || tou === 'no' ? { tou } : {}),
       ...(s?.grossCentimes !== undefined ? { grossCentimes: s.grossCentimes } : {}),
       ...(s && s.grossAtLeastCentimes > 0 ? { grossAtLeastCentimes: s.grossAtLeastCentimes } : {}),
+      ...(s?.grossAtMostCentimes !== undefined
+        ? { grossAtMostCentimes: s.grossAtMostCentimes }
+        : {}),
+      ...(list.includes('self_employment')
+        ? {
+            selfEmployed: true,
+            ...(p.businessCentimes !== undefined ? { ownWorkCentimes: p.businessCentimes } : {}),
+          }
+        : {}),
       ...(Array.isArray(sources) ? { working: list.some((x) => WORK.includes(x)) } : {}),
       // Not taxed at source, with income of their own: Taxpresso doesn't compare such a couple.
       ...(!atSource && list.some((x) => OWN_INCOME.includes(x)) ? { ownIncome: true } : {}),
@@ -415,6 +469,9 @@ function touInputOf(
               centimes: w.centimes,
               from: w.from,
               ...(w.tariff ? { tariff: w.tariff } : {}),
+              ...(w.open ? { open: w.open } : {}),
+              ...(w.lowCentimes !== undefined ? { lowCentimes: w.lowCentimes } : {}),
+              ...(w.highCentimes !== undefined ? { highCentimes: w.highCentimes } : {}),
             } satisfies TouWithheld,
           }
         : {}),
@@ -442,7 +499,8 @@ function touInputOf(
       const said = answer(church.key, p.person);
       return said === undefined || church.payers.includes(String(said));
     });
-  // Leaving Switzerland: TOU goes with the departure form, before the day of departure.
+  // Leaving Switzerland: TOU goes with the departure form, by the day they give notice of it. That
+  // day isn't known, so the day they leave only tells that it has passed.
   const leaving = st?.period?.kind === 'departure' ? st.period : undefined;
   return {
     taxYear: ws.engine.taxYear,
@@ -451,6 +509,8 @@ function touInputOf(
     people,
     ...(otherIncome !== undefined ? { otherIncome } : {}),
     ...(taxableWealth !== undefined ? { taxableWealth } : {}),
+    ...(property ? { property } : {}),
+    ...(back ? { backToSource: back } : {}),
     deductions,
     unconfirmed,
     ...(churchAtSource ? { churchAtSource } : {}),
@@ -458,6 +518,7 @@ function touInputOf(
       ? {
           deadline: {
             date: leaving.to,
+            onDeparture: true as const,
             source: h.other
               ? LEAVING_SOURCE
               : `ge-${ws.engine.taxYear}-source-directives ${ws.engine.taxYear === 2025 ? 'p. 53' : 'p. 54'} (ch. 8.5)`,
@@ -487,12 +548,14 @@ export const PLANNING_FIELDS = {
   tariff: 'plan.source_tax_tariff',
   otherIncome: 'plan.tou_other_income',
   taxableWealth: 'plan.tou_taxable_wealth',
+  monthsWorked: 'plan.months_worked',
+  extraPay: 'plan.extra_pay',
 } as const satisfies Record<string, (typeof PLAN_KEYS)[number]>;
 
 export const PlanningInput = z.object({
   person: z.enum(['p1', 'p2']).default('p1'),
   field: z.enum(Object.keys(PLANNING_FIELDS) as [keyof typeof PLANNING_FIELDS]),
-  value: z.union([z.number().min(0).max(100_000_000), z.boolean(), z.string().max(4)]),
+  value: z.union([z.number().min(0).max(100_000_000), z.boolean(), z.string().max(10)]),
 });
 
 export const DecisionInput = z.object({
@@ -532,7 +595,7 @@ export async function decide(
     if (!tou.applies) throw new WorkspaceError('No one in this household is taxed at source.');
     if (tou.deadlinePassed) {
       throw new WorkspaceError(
-        `The deadline (${tou.deadline}) has passed: there is nothing to decide.`,
+        `The deadline (${touDay(tou)}) has passed: there is nothing to decide.`,
       );
     }
     if (tou.mode === 'in_place') {
@@ -542,7 +605,7 @@ export async function decide(
     }
     if (tou.mode === 'compulsory') {
       throw new WorkspaceError(
-        `${name} is compulsory here: it must be announced by ${tou.deadline}. There is no choice to record.`,
+        `${name} is compulsory here: it must be announced by ${touDay(tou)}. There is no choice to record.`,
       );
     }
     if (tou.mode === 'unknown') {
@@ -550,7 +613,14 @@ export async function decide(
         `Taxpresso needs to know first whether ${name} is compulsory: ${(law && canton ? openCases(tou, law, canton.name) : stillOpen(tou)).join('; ')}. Then the user decides.`,
       );
     }
-    if (tou.differenceCentimes === undefined) {
+    // It may be compulsory: not asking is no choice then, and nothing is final before it is settled.
+    if (tou.mode === 'check' && input.choice === 'decline') {
+      throw new WorkspaceError(
+        `Not recorded: ${name} may be compulsory here, so it can't be declined, and the tax at source isn't final. What is open: ${openReasons(ws, tou).join(' ')} The user can still ask for ${name} by ${touDay(tou)}.`,
+      );
+    }
+    const delta = tou.differenceCentimes ?? tou.open?.lowCentimes;
+    if (delta === undefined) {
       throw new WorkspaceError(
         'Taxpresso needs the comparison first: the tax withheld at source and the salary for the year.',
       );
@@ -564,7 +634,7 @@ export async function decide(
       optimizationId: 'tou',
       choice: input.choice,
       decidedAt: new Date().toISOString(),
-      deltaCentimes: tou.differenceCentimes,
+      deltaCentimes: delta,
       via,
     };
     const file = loaded.get(ws)!;
@@ -579,6 +649,41 @@ export async function decide(
     run.catch(() => undefined),
   );
   return run;
+}
+
+/** The cases that may make it compulsory, each with what is open about it, in the chat's words. */
+function openReasons(ws: Workspace, tou: TouView): string[] {
+  const law = sourceTaxLawOf(ws);
+  const place = (ws.canton().canton ?? CANTONS.GE).name;
+  return tou.reasons
+    .filter((r) => r.status === 'check')
+    .map((r) => {
+      const what = law
+        ? reasonsOf(law, place)[r.id as keyof ReturnType<typeof reasonsOf>]?.en
+        : undefined;
+      const said = (what ?? TOU_REASON_TEXT[r.id] ?? r.id).replace(/\.$/, '');
+      return `${said.charAt(0).toUpperCase()}${said.slice(1)}.${r.why ? ` ${whyOpen(r.why, place).en}` : ''}`;
+    });
+}
+
+/** What was recorded, for the chat, in the canton's own name for it. */
+export function decidedText(ws: Workspace, choice: string): string {
+  const tou = touView(ws);
+  const law = sourceTaxLawOf(ws);
+  const the = law ? `the ${law.names.short}` : 'TOU';
+  if (choice === 'decline') {
+    return `Recorded: ${law ? `no ${law.names.short}` : 'no TOU'} this year. The tax withheld at source stays final.`;
+  }
+  const d = tou.differenceCentimes;
+  const result = tou.open
+    ? openRange(tou.open, the)
+    : d !== undefined
+      ? `about ${chf(Math.abs(d))} ${d >= 0 ? 'back' : 'more'}`
+      : undefined;
+  const send = law
+    ? `send it themselves (list_optimizations says how) so that it arrives by ${touDay(tou)}`
+    : `send the DRIS/TOU form from their e-démarches space by ${touDay(tou)}`;
+  return `Recorded: the user will ask for ${the}${result ? ` (${result}, estimated)` : ''}. Remind them to ${send}: Taxpresso doesn't send it.`;
 }
 
 /**
@@ -624,6 +729,9 @@ function planningViewOf(ws: Workspace) {
       withheld: planMoney(ws, 'plan.source_tax_withheld', p) ?? null,
       tariff: typeof tariff === 'string' ? tariff : null,
       taxedAtSource: snap.answers.get(`profile.taxed_at_source|${p}`) === true,
+      monthsWorked: st?.people.find((x) => x.person === p)?.pay.months ?? null,
+      extraPay: st?.people.find((x) => x.person === p)?.pay.extra ?? null,
+      ask: payQuestionsOf(tou, st, p),
     };
   });
   return {
@@ -634,6 +742,19 @@ function planningViewOf(ws: Workspace) {
     lpp: offered(ws, lppView(ws)),
     catchUp: offered(ws, catchUpView(ws)),
     tou,
+    /** While something is open: why it may be compulsory, by case, and what settles the figures. */
+    ...(tou.reasons.some((r) => r.why)
+      ? {
+          touWhy: Object.fromEntries(
+            tou.reasons.flatMap((r) =>
+              r.why && r.status === 'check'
+                ? [[r.id, whyOpen(r.why, (canton ?? CANTONS.GE).name)]]
+                : [],
+            ),
+          ) as Partial<Record<TouReasonId, Text>>,
+        }
+      : {}),
+    ...(tou.open ? { touSettles: whatSettles(tou.open.needs) } : {}),
     /** Taxed at source without a compulsory TOU: 3a and buy-ins lower the tax only with TOU. */
     needsTou: elsewhere || touOptional(tou),
     /** What TOU costs or gives back, before and after paying everything in, when it can be told. */
@@ -809,9 +930,12 @@ const about = (centimes: number) => chf(Math.round(centimes / 1000) * 1000);
 const TOU_REASON_TEXT: Record<string, string> = {
   gross:
     'gross income taxed at source (salary, and benefits paid by an insurance) of CHF 120,000 or more for one person in the year',
-  other_income: 'other income not taxed at source of CHF 3,000 or more (plan.tou_other_income)',
+  other_income:
+    'other income not taxed at source of CHF 3,000 or more, the rental value of a home they own included (plan.tou_other_income)',
   taxable_wealth: 'taxable wealth on 31 December (plan.tou_taxable_wealth)',
-  previous_tou: 'already taxed ordinarily (TOU) before',
+  previous_tou: 'already taxed ordinarily (TOU) for an earlier year',
+  back_to_source:
+    'taxed ordinarily before, and at source again since a separation, a divorce, the spouse’s death or the loss of a C permit',
   spouse_without_activity:
     'a spouse without any activity: listed on the AFC page only, not in its 2026 directives, so the user should ask the AFC',
 };
@@ -822,6 +946,8 @@ const TOU_ASSUMPTION_TEXT: Record<string, string> = {
     'Income tax only; wealth tax is not counted (taxable wealth makes TOU compulsory anyway).',
   withheld_from_tariff:
     'Tax withheld estimated from the tariff on the yearly gross salary; box 12 of the salary certificate has the real figure.',
+  same_pay_each_month:
+    'The tax withheld is for the same pay all year: fewer months of work or a bonus change it.',
   tariff_c_correction:
     'Both spouses work (tariff C): the AFC may correct the tax withheld on both real incomes.',
   values_to_confirm: 'Some figures come from documents the user has not confirmed yet.',
@@ -885,22 +1011,16 @@ const OPEN_HOW: Record<string, string> = {
   gross:
     'the gross taxed at source of each person (the salary certificate, the benefits attestation, or a rough salary saved with set_fact plan.gross_salary)',
   other_income:
-    'whether the household had CHF 3,000 or more of income not taxed at source, such as interest, dividends, alimony received or rent (ask yes or no; set_fact plan.tou_other_income, or the TOU card)',
+    'whether the household had CHF 3,000 or more of income not taxed at source, such as interest, dividends, alimony received, rent, the rental value of a home they own, a widow’s or orphan’s pension or self-employment (ask yes or no; set_fact plan.tou_other_income, or the TOU card)',
   taxable_wealth:
     'whether its wealth on 31 December was over the limits the TOU card shows (ask yes or no; set_fact plan.tou_taxable_wealth, or the TOU card)',
   previous_tou:
-    'whether the tax office already taxed them ordinarily (TOU) before (the TOU question)',
+    'whether they are taxed ordinarily (TOU) for an earlier year (the TOU question, next_questions)',
+  back_to_source: 'whether they were taxed ordinarily while married (its question, next_questions)',
   spouse_without_activity: 'the income of each spouse (the income question)',
 };
 const stillOpen = (tou: TouView) =>
   tou.reasons.filter((r) => r.status === 'unknown').map((r) => OPEN_HOW[r.id] ?? r.id);
-
-const withheldFrom = (p: { from: string; tariff?: string }) =>
-  p.from === 'certificate'
-    ? 'the documents (salary certificate box 12, benefits attestation)'
-    : p.from === 'stated'
-      ? 'what the user said'
-      : `the ${p.tariff} tariff on the gross salary`;
 
 function lppText(lpp: LppBuyInResult, by: string, canton: CantonEntry | undefined): string[] {
   const term = canton?.terms?.pensionBuyIn ?? 'rachat 2e pilier';
@@ -985,7 +1105,7 @@ function touText(tou: TouView, st: SourceTax | undefined): string[] {
   }
   lines.push('', 'TOU (taxation ordinaire ultérieure):');
   const reasons = tou.reasons
-    .filter((r) => r.status === 'yes' || r.status === 'check')
+    .filter((r) => r.status === (tou.mode === 'compulsory' ? 'yes' : 'check'))
     .map((r) => `${TOU_REASON_TEXT[r.id]} (${r.source})`);
   const credited = `the tax withheld at source counts towards the ordinary tax (${tou.facts.withheldCredited})`;
   if (tou.mode === 'in_place') {
@@ -996,7 +1116,7 @@ function touText(tou: TouView, st: SourceTax | undefined): string[] {
   }
   if (tou.mode === 'compulsory') {
     lines.push(
-      `- A fact, not a choice: TOU is compulsory (${reasons.join('; ')}). The user announces it by ${tou.deadline}${tou.deadlinePassed ? ' (passed)' : ''} with the DRIS/TOU form in their e-démarches space (${tou.facts.howToRequest}); ${credited}. Nothing to compare or decide: prepare the ordinary return.`,
+      `- A fact, not a choice: TOU is compulsory (${reasons.join('; ')}). The user announces it by ${touDay(tou)}${tou.deadlinePassed ? ' (passed)' : ''} with the DRIS/TOU form in their e-démarches space (${tou.facts.howToRequest}); ${credited}. Nothing to compare or decide: prepare the ordinary return.`,
     );
     return lines;
   }
@@ -1007,7 +1127,7 @@ function touText(tou: TouView, st: SourceTax | undefined): string[] {
   }
   if (tou.mode === 'check') {
     lines.push(
-      `- TOU may be compulsory: ${reasons.join('; ')}. Suggest asking the tax office (AFC) before deciding.`,
+      `- TOU may be compulsory: ${reasons.join('; ')}. ${openPoints(tou, CANTONS.GE.name).join(' ')} Say what is open. Not a choice yet: nothing can be declined, and the tax at source isn't final.`,
     );
   }
   if (tou.problem === 'mixed_couple') {
@@ -1022,27 +1142,21 @@ function touText(tou: TouView, st: SourceTax | undefined): string[] {
     lines.push(
       '- No comparison: there is a pension (or self-employment income) in the household, which the comparison does not count yet. The tax office (AFC) can say which is better.',
     );
+  } else if (tou.problem === 'property_not_counted') {
+    lines.push(
+      '- No comparison: the ordinary tax would leave out the property they own, until Taxpresso has its rental value or rent and can prepare it.',
+    );
   }
   if (tou.ordinary) {
     lines.push(
       `- Ordinary tax, estimated: ${chf(tou.ordinary.totalCentimes)}. Assumptions: ${tou.assumptions.map((a) => TOU_ASSUMPTION_TEXT[a] ?? cantonAssumptionText(a) ?? a).join(' ')}`,
     );
   }
-  if (tou.withheld && tou.differenceCentimes !== undefined) {
-    lines.push(
-      `- Tax withheld at source: ${chf(tou.withheld.totalCentimes)} (${tou.withheld.people.map((p) => `${WHO[p.person]} ${chf(p.centimes)} from ${withheldFrom(p)}`).join('; ')}).`,
-    );
-    const d = tou.differenceCentimes;
-    lines.push(
-      d >= 0
-        ? `- With TOU: about ${about(d)} back. Say it is an estimate.`
-        : `- With TOU: about ${about(-d)} more to pay. Say it is an estimate.`,
-    );
-  }
+  lines.push(...comparisonText(tou, st, 'TOU'));
   lines.push(
-    `- A choice only once none of the compulsory cases applies (${tou.facts.compulsoryCases}). Deadline: ${tou.deadline}${tou.deadlinePassed ? ' (passed)' : ''} (${tou.facts.deadline}). A request can't be withdrawn, even if the result is worse (${tou.facts.irrevocable}), and it applies every year after while taxed at source, the spouse included (${tou.facts.everyYearAfter}).`,
+    `- A choice only once none of the compulsory cases applies (${tou.facts.compulsoryCases}). Deadline: ${touDay(tou)}${tou.deadlinePassed ? ' (passed)' : ''} (${tou.facts.deadline}). A request can't be withdrawn, even if the result is worse (${tou.facts.irrevocable}), and it applies every year after while taxed at source, the spouse included (${tou.facts.everyYearAfter}).`,
     tou.decision
-      ? `- Decision recorded: ${tou.decision.choice === 'request' ? 'will request TOU' : 'not this year'} (${tou.decision.decidedAt.slice(0, 10)}).`
+      ? `- Decision recorded: ${tou.decision.choice === 'request' ? 'will request TOU' : 'not this year'} (${tou.decision.decidedAt.slice(0, 10)}).${undecided(tou)}`
       : '- No decision yet. Record only what the user explicitly chooses, with decide_optimization.',
     `- The user sends the request themselves: the DRIS/TOU form in their e-démarches space (${tou.facts.howToRequest}).`,
   );
@@ -1078,8 +1192,15 @@ function touNeededText(view: PlanningView): string {
         : `${TOU} costs as much more as paying everything in would save`;
     return `${rule} By Taxpresso's estimate, ${cost}, so no saving is shown: don't present one, and don't suggest paying in to lower the tax.${compulsory}`;
   }
+  if (net?.open) {
+    const settle = whatSettles(net.open).en;
+    if (net.allCentimes < MIN_SAVING) {
+      return `${rule} Whether that pays depends on how the salary came, so no saving is shown and none can be given yet. ${settle}${compulsory}`;
+    }
+    return `${rule} With everything paid in and ${TOU}: at least about ${about(net.allCentimes)} less in the end, and it can be more. Give that figure, never the saving alone. ${settle}${compulsory}`;
+  }
   if (net && net.paidCentimes < 0) {
-    return `${rule} ${TOU} alone would cost about ${about(-net.paidCentimes)} more than the tax at source: with everything paid in and ${TOU}, about ${about(net.allCentimes)} less in the end. Give that figure, never the saving alone.${compulsory}`;
+    return `${rule} ${TOU} alone would cost about ${about(-net.paidCentimes)} more than the tax at source, with only what is paid already: with everything paid in and ${TOU}, about ${about(net.allCentimes)} less in the end. Give that figure, never the saving alone.${compulsory}`;
   }
   return `${rule} ${net ? '' : "Taxpresso can't compare the two taxes yet, so whether it pays is not known. "}Say so with every saving.`;
 }

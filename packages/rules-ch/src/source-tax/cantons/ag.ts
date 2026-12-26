@@ -41,13 +41,15 @@ export const AG: SourceTaxLaw = {
     kind: 'above',
     centimes: 13_000_000,
     coupleCentimes: 26_000_000,
+    perChildCentimes: 1_600_000,
+    basis: 'net',
     also: {
       en: 'Each child adds CHF 16,000.',
       fr: 'Chaque enfant ajoute CHF 16 000.',
       de: 'Jedes Kind erhöht den Betrag um CHF 16’000.',
       it: 'Ogni figlio aggiunge CHF 16’000.',
     },
-    source: `${STG} p. 32 (§ 54 Abs. 1) and p. 57 (§ 118 Abs. 1 lit. b); ${SERVICE}`,
+    source: `${STG} p. 32 (§ 52 and § 54 Abs. 1) and p. 57 (§ 118 Abs. 1 lit. b); ${SERVICE}`,
   },
   request: {
     how: {
@@ -89,6 +91,7 @@ export const AG: SourceTaxLaw = {
     ...FEDERAL_SOURCE_TAX,
     compulsoryCases: `${STG} p. 57 (§ 118 Abs. 1 and 2); ${QSTV} p. 4 (§ 9)`,
     previousTou: `${STG} p. 57 (§ 118b Abs. 1); ${SERVICE}`,
+    backToSource: `${QSTV} p. 5 (§ 13)`,
     onRequest: `${STG} p. 57 (§ 118a Abs. 1); ${SERVICE}`,
     deadline: `${STG} p. 57 (§ 118a Abs. 3); ${QSTV} p. 5 (§ 10 Abs. 1)`,
     leaving: `${STG} p. 57 (§ 118a Abs. 3); ${PAGE}`,

@@ -45,6 +45,7 @@ export const BL: SourceTaxLaw = {
     centimes: 9_000_000,
     coupleCentimes: 18_000_000,
     singleParentAsCouple: true,
+    basis: 'net',
     source: `${GUIDE} p. 10 (2.5); bl-2026-wegleitung p. 45 (Ziffern 900 and 905)`,
   },
   request: {
@@ -96,6 +97,7 @@ export const BL: SourceTaxLaw = {
     withheldCredited: `${STG} p. 44 (§ 68h Abs. 6)`,
     deductionsOnlyWithTou: `${GUIDE} p. 11 and 12 (2.6, 2.9)`,
     howToRequest: `${FORM} p. 1 and 2`,
+    backToSource: `${QSTV} p. 3 and 4 (§ 4 Abs. 3 and 4)`,
     toOrdinary: `${QSTV} p. 3 (§ 4 Abs. 1 and 2)`,
     partYear: `${QSTV} p. 3 (§ 3 Abs. 3)`,
   },

@@ -26,6 +26,8 @@ export type OtherIncomeLimit = (
 ) & {
   /** What else the canton says about it, as a sentence of its own. */
   also?: Text;
+  /** The canton says that a property abroad counts as one in Switzerland does. */
+  abroad?: 'counts';
   source: string;
 };
 
@@ -38,8 +40,15 @@ export type WealthLimit = (
       coupleCentimes?: number;
       /** The couple's amount is a single parent's too. */
       singleParentAsCouple?: true;
-      /** The canton says "wealth" only, not whether it means the taxable one. */
-      basis?: 'not_said';
+      /**
+       * What the amounts are measured on, where it isn't the taxable wealth. not_said: the canton
+       * says "wealth" only. net: what is owned less the debts, the amounts being the ones a canton
+       * leaves free of wealth tax: above them there is a taxable wealth, whatever its size.
+       * after_debts: a taxable wealth, with the debts taken off and nothing else said.
+       */
+      basis?: 'not_said' | 'net' | 'after_debts';
+      /** What each minor child adds to the amounts. */
+      perChildCentimes?: number;
     }
   /** Any taxable wealth. */
   | { kind: 'any' }
@@ -91,6 +100,8 @@ export interface SourceTaxLaw {
   /** Gross pay taxed at source per person and year, from which the assessment is compulsory. */
   gross: Cited<number>;
   otherIncome: OtherIncomeLimit;
+  /** Self-employment makes it compulsory whatever it earns, beside the amount for other income. */
+  selfEmployment?: Cited<'any'>;
   wealth: WealthLimit;
   /** Asking for it when it isn't compulsory: what to do, and the canton's official page or form. */
   request: { how: Text; url: string; label: Text; source: string };
@@ -112,6 +123,8 @@ export interface SourceTaxLawFacts {
   benefits: string;
   compulsoryCases: string;
   previousTou: string;
+  /** Back to tax at source after an ordinary assessment: a separation, a divorce, a lost C permit. */
+  backToSource: string;
   onRequest: string;
   deadline: string;
   leaving: string;
@@ -137,6 +150,7 @@ export const FEDERAL_SOURCE_TAX = {
   benefits: `${LIFD} p. 49 (art. 84 al. 2 let. a and b)`,
   compulsoryCases: `${LIFD} p. 51 (art. 89 al. 1); ${OIS} p. 5 (art. 9); ${C45} p. 64 and 65 (ch. 11.2)`,
   previousTou: `${LIFD} p. 51 (art. 89 al. 5, art. 89a al. 5); ${OIS} p. 5 (art. 9 al. 4)`,
+  backToSource: `${OIS} p. 6 (art. 13 al. 1 and 2); ${C45} p. 65 (ch. 11.2)`,
   onRequest: `${LIFD} p. 51 (art. 89a al. 1); ${OIS} p. 5 (art. 10 al. 1)`,
   deadline: `${LIFD} p. 51 (art. 89a al. 3); ${OIS} p. 5 (art. 10 al. 1)`,
   leaving: `${LIFD} p. 51 (art. 89a al. 3); ${C45} p. 65 (ch. 11.3)`,
