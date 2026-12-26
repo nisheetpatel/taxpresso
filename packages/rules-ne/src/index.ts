@@ -78,6 +78,7 @@ export type * from './types.js';
 // Neuchâtel behind the canton interface (packages/rules-ch, canton.ts).
 export { neuchatelInput, rules, type NeuchatelCantonal } from './canton.js';
 export { NE_BUSINESS, NE_BUSINESS_WEALTH } from './business.js';
+export { NE_LUMP_SUM, NE_LUMP_SUM_RATE } from './capital.js';
 export { NE_HOME, NE_TURNS_TEN, RENTAL_SLICES, rentalValueOf } from './home.js';
 export { NE_PART_YEAR, nePeriodParams } from './part-year.js';
 // The federal tax, as the tax office derives it from the return.

@@ -4,8 +4,16 @@
 // from the return, with the official French terms of the Neuchâtel return. The extension's generic
 // views (compute_tax, the estimate card, the final check, the plans) read it; nothing is computed
 // here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  chf,
+  lumpSumView,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
 import { pc } from './assess.js';
+import { NE_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { NeTaxResult } from './types.js';
 
@@ -169,4 +177,5 @@ const own: ResultView<NeTaxResult> = {
   },
 };
 
-export const view = own;
+/** With the tax on lump sums from the 2nd pillar and pillar 3a, shown apart. */
+export const view: ResultView<NeTaxResult> = lumpSumView(own, NE_LUMP_SUM);

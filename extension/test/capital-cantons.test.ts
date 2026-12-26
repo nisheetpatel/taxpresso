@@ -1,4 +1,4 @@
-// A lump sum from the 2nd pillar or pillar 3a in the eleven cantons other than Geneva, through the
+// A lump sum from the 2nd pillar or pillar 3a in the twelve cantons other than Geneva, through the
 // server's tools the way the assistant uses them (./scenarios/runner.ts): what is asked, the tax
 // said apart from the income tax, the form's lines and the final check. The figures of every engine
 // against the federal calculator are in ./capital-golden.test.ts, Geneva's walk in
@@ -10,7 +10,7 @@ import { CANTONS } from '../src/cantons.js';
 import type { Paper, Person } from './scenarios/people.js';
 import { walk, type Walk } from './scenarios/runner.js';
 
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'] as const;
+const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'NE'] as const;
 type Code = (typeof CODES)[number];
 
 it('is taxed in every canton', () => {
@@ -55,6 +55,7 @@ const PLACES: Record<Code, { commune: string; bfs: number; answers?: Person['ans
     },
   },
   AG: { commune: 'Baden', bfs: 4021 },
+  NE: { commune: 'Neuchâtel', bfs: 6458 },
 };
 
 /** The lump sums' lines on each return: what it prints, and what goes there. */
@@ -96,6 +97,10 @@ const FORM: Record<Code, [label: string, value: string][]> = {
     ['Totale delle prestazioni in capitale (Total)', '250000'],
   ],
   AG: [['Kapitalzahlungen aus Vorsorge und Versicherung', '250000']],
+  NE: [
+    ['3 Prestations en capital (caisses de pensions, 3ème pilier A, etc.)', '190000'],
+    ['3 Prestations en capital (caisses de pensions, 3ème pilier A, etc.)', '60000'],
+  ],
 };
 
 /** The lines about lump sums in get_form_values' text: "- 510 Label (gloss) [column]: 250000. …". */

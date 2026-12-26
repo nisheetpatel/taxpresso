@@ -698,59 +698,16 @@ questions:
         fr: 'Clic&Tax, le programme gratuit du canton'
         de: 'Clic&Tax, das kostenlose Programm des Kantons, auf Französisch'
         it: 'Clic&Tax, il programma gratuito del Cantone'
-    options:
-      - value: real_estate
-        label:
-          en: 'I own real estate, in Switzerland or abroad'
-          fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger'
-          de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland'
-          it: 'Possiedo un immobile, in Svizzera o all’estero'
-      - value: inheritance_or_gift
-        label:
-          en: 'I received an inheritance or a large gift'
-          fr: 'J’ai reçu un héritage ou une donation importante'
-          de: 'Ich habe eine Erbschaft oder eine grosse Schenkung erhalten'
-          it: 'Ho ricevuto un’eredità o una donazione importante'
-        notSupported:
-          en: 'An inheritance or a gift'
-          fr: 'Un héritage ou une donation'
-          de: 'Eine Erbschaft oder Schenkung'
-          it: 'Un’eredità o una donazione'
-      - value: foreign_income
-        label:
-          en: 'I had income from abroad (salary, pension, rent)'
-          fr: 'J’ai eu des revenus de l’étranger (salaire, rente, loyer)'
-          de: 'Ich hatte Einkünfte aus dem Ausland (Lohn, Rente, Miete)'
-          it: 'Ho avuto redditi dall’estero (salario, rendita, affitto)'
-        notSupported:
-          en: 'Income from abroad'
-          fr: 'Des revenus de l’étranger'
-          de: 'Einkünfte aus dem Ausland'
-          it: 'Redditi dall’estero'
-      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
-      # is computed (extension/src/official-status.ts), and no rule is stated.
-      - value: legitimation_card
-        label:
-          en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate'
-          fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat'
-          de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat'
-          it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato'
-        notSupported:
-          en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate'
-          fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat'
-          de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat'
-          it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato'
-      - value: pension_capital
-        label:
-          en: 'I withdrew pension capital (2nd or 3rd pillar)'
-          fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)'
-          de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)'
-          it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)'
-        notSupported:
-          en: 'A withdrawal of pension capital'
-          fr: 'Un retrait de capital de prévoyance'
-          de: 'Ein Bezug von Vorsorgekapital'
-          it: 'Un prelievo di capitale di previdenza'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-ne, capital.ts): guide p. 50.
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
 
   # The home they own and live in (annex 5, line 4.1; guide p. 28 to 32): its cadastral value is on
   # the canton's letter; its rental value follows from it (packages/rules-ne, home.ts).
@@ -1032,6 +989,26 @@ requirements:
         de: 'Wegleitung Neuenburg 2025, S. 17: eigene AHV-Beiträge, auf Französisch'
         it: 'Guida fiscale di Neuchâtel 2025, p. 17: i tuoi contributi AVS'
     source: 'ne-2025-guide-instructions-generales-pp p. 17'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
+    source: 'ne-2025-guide-instructions-generales-pp p. 50'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
+    source: 'ne-2025-guide-instructions-generales-pp p. 50'
 
   - use: alimony
     learnMore:

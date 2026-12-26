@@ -205,6 +205,12 @@ export const NOTE = {
     de: 'Keine Kirchensteuer: In Neuenburg ist der Beitrag an die Kirchen (contribution ecclésiastique) freiwillig. Der Kanton verschickt die Rechnung der Kirchen mit deiner, sie ist in dieser Berechnung nicht enthalten.',
     it: 'Nessuna imposta di culto: a Neuchâtel il contributo alle Chiese (contribution ecclésiastique) è volontario. Il Cantone invia la fattura delle Chiese con la tua, e non è compresa in questo calcolo.',
   },
+  lumpSumSingleParent: {
+    en: 'Pension capital of a single parent: the rate is the one of 52 % of the lump sum, as the law’s income scale and the federal calculator have it for parents living with their children. The canton’s guide names only married couples.',
+    fr: `Capital de prévoyance d’un parent seul${NB}: le taux est celui de 52${NB}% du capital, comme le prévoient le barème de la loi et le calculateur de la Confédération pour un parent qui vit avec ses enfants. Les instructions du canton ne nomment que les couples mariés.`,
+    de: 'Kapitalleistung bei Alleinerziehenden: Es gilt der Satz von 52 % der Kapitalleistung, wie es die Einkommensskala des Gesetzes und der Rechner des Bundes für Eltern vorsehen, die mit ihren Kindern leben. Die Wegleitung des Kantons nennt nur Ehepaare.',
+    it: 'Capitale di previdenza di un genitore solo: vale l’aliquota del 52 % del capitale, come prevedono la scala del reddito della legge e il calcolatore della Confederazione per un genitore che vive con i suoi figli. Le istruzioni del Cantone nominano solo i coniugi.',
+  },
   // What is not in the calculation.
   dependents: {
     en: 'Not in this calculation: the deductions for a needy person you support (line 7.3), for costs linked to a disability (6.11), for life annuities and lasting charges (6.3) and for AVS contributions paid without working (6.7), which Taxpresso does not ask about yet.',

@@ -10,6 +10,7 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -21,11 +22,13 @@ import {
   partYearReturn,
   homeFields,
   homeReturn,
+  lumpSumReturn,
 } from '@taxpresso/rules-ch';
 import { NeInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { NE_BUSINESS } from './business.js';
+import { NE_LUMP_SUM } from './capital.js';
 import { NE_HOME } from './home.js';
 import { neKeys } from './keys.js';
 import { NE_TAX_YEARS, neParamsFor, type NeTaxYear } from './params.js';
@@ -147,6 +150,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -159,14 +163,17 @@ export const rules: CantonRules<NeuchatelCantonal, NeTaxResult> = {
   taxYears: NE_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, NE_BUSINESS, (own) =>
-      homeReturn(own, NE_HOME, (x) =>
-        partYearReturn(x, NE_PART_YEAR, (h, run) => computeReturn(neuchatelInput(h), run)),
+    lumpSumReturn(input, NE_LUMP_SUM, (all) =>
+      businessReturn(all, NE_BUSINESS, (own) =>
+        homeReturn(own, NE_HOME, (x) =>
+          partYearReturn(x, NE_PART_YEAR, (h, run) => computeReturn(neuchatelInput(h), run)),
+        ),
       ),
     ),
   partYear: NE_PART_YEAR,
   home: NE_HOME,
   business: NE_BUSINESS,
+  lumpSum: NE_LUMP_SUM,
   keys: (taxYear) => {
     neParamsFor(taxYear);
     return neKeys(taxYear);

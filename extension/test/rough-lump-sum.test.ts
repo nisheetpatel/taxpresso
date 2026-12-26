@@ -20,6 +20,7 @@ const TOWNS = {
   LU: 'Luzern',
   FR: 'Fribourg',
   TI: 'Lugano',
+  NE: 'Neuchâtel',
 } as const;
 type Canton = keyof typeof TOWNS;
 
