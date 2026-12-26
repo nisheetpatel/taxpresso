@@ -1,5 +1,5 @@
 // Builds the static website into site/dist: every page in PAGES (src/pages.ts) for every language
-// in LANGS (/en/, /fr/, /de/, /it/, /es/, /pt/); sitemap.xml and robots.txt; styles.css with the
+// in LANGS (/en/, /fr/, /de/, /it/, /es/, /pt/); sitemap.xml, robots.txt and llms.txt; styles.css with the
 // logo's rules and only the Latin Geist subsets; the fonts and their license; the favicon from the
 // logo. Fails if the sitemap and the pages written differ.
 // Usage: node site/build.ts   (Node 22.18+ runs TypeScript directly)
@@ -16,6 +16,7 @@ import { BASE_URL, LANGS } from './src/content.ts';
 // hook finds the ".ts" file instead (resolve-ts.mjs). Registered before the pages are loaded.
 register('./resolve-ts.mjs', import.meta.url);
 const { builtPages, PAGES, robots, sitemap } = await import('./src/pages.ts');
+const { llms } = await import('./src/llms.ts');
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -62,6 +63,7 @@ for (const page of pages) {
 const map = sitemap();
 await writeFile(path.join(dist, 'sitemap.xml'), map);
 await writeFile(path.join(dist, 'robots.txt'), robots());
+await writeFile(path.join(dist, 'llms.txt'), llms());
 
 // Every page written is in the sitemap, except the unlisted ones (the download page), and the
 // sitemap lists nothing else.

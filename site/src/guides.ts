@@ -12,8 +12,10 @@
 // docs/sources/<canton>/manifest.json (a test checks it), plus the project's own source code.
 
 import { SOURCE_URL, type Lang } from './content.ts';
+import { newcomers } from './guide-newcomers.ts';
 
 export const GUIDE_IDS = [
+  'newcomers',
   'documents',
   'pillar-3a',
   'tou',
@@ -71,10 +73,13 @@ const GE_LPFISC = 'https://silgeneve.ch/legis/data/rsg_d3_17.htm'; // ge-na-law-
 const CH_FORM_2A_2026 = 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf'; // ch-2026-ifd-instructions-personnes-physiques
 const CH_LIFD =
   'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1991/1184_1184_1184/20260902/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1991-1184_1184_1184-20260902-fr-pdf-a.pdf'; // ch-na-law-lifd
+const CH_OPP3 =
+  'https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/1985/1778_1778_1778/20250101/fr/pdf-a/fedlex-data-admin-ch-eli-cc-1985-1778_1778_1778-20250101-fr-pdf-a-1.pdf'; // ch-na-law-opp3
 const at = (pdf: string, page: number) => `${pdf}#page=${page}`;
 
 /** The official pages each guide ends with, the same in every language. */
 export const GUIDE_SOURCES: Record<GuideId, string[]> = {
+  newcomers: [at(CH_LIFD, 5), at(CH_LIFD, 33), at(CH_LIFD, 49), at(CH_LIFD, 51), at(CH_OPP3, 6)],
   documents: [at(GE_GUIDE_2025, 8), at(GE_GUIDE_2025, 10), GE_E_RELEVE, GE_DELAI, GE_REMPLIR],
   'pillar-3a': [at(CH_FORM_2A_2026, 7), at(GE_GUIDE_2025, 18)],
   tou: [GE_DRIS_TOU, at(GE_GUIDE_2025, 52), at(CH_LIFD, 51)],
@@ -108,7 +113,7 @@ const fr: GuidesCopy = frenchSpacing({
   metaDescription:
     'Des guides courts sur la déclaration d’impôt à Genève : documents, 3e pilier A, TOU, couple, avis de taxation, confidentialité. Avec les liens officiels.',
   title: 'Guides',
-  lead: 'Des guides courts pour comprendre votre déclaration genevoise. Chacun se termine par les pages officielles, qui font foi. Les guides des autres cantons viendront plus tard.',
+  lead: 'Des guides courts pour comprendre vos impôts : un pour les nouveaux arrivés, dans tous les cantons, les autres pour la déclaration genevoise. Chacun se termine par les pages officielles, qui font foi.',
   basis:
     'D’après le guide fiscal genevois 2025, le dernier paru, les instructions fédérales 2026 et les lois en vigueur. Pages officielles consultées le 13 octobre 2026.',
   disclaimer:
@@ -119,6 +124,8 @@ const fr: GuidesCopy = frenchSpacing({
   all: 'Tous les guides',
   read: 'Lire le guide',
   guides: {
+    newcomers: newcomers.fr,
+
     documents: {
       title: 'Vos documents : quoi rassembler, et où les trouver',
       summary:
@@ -509,7 +516,7 @@ const en: GuidesCopy = {
   metaDescription:
     'Short guides to the Geneva tax return: documents, pillar 3a, TOU, couples, your assessment, privacy. With links to the official pages.',
   title: 'Guides',
-  lead: 'Short guides to help you understand your Geneva tax return. Each one ends with the official pages, which have the final word. Guides for the other cantons come later.',
+  lead: 'Short guides to help you understand your taxes: one for newcomers, in any canton, the others for the Geneva tax return. Each one ends with the official pages, which have the final word.',
   basis:
     'Based on the 2025 Geneva tax guide, the latest published, the 2026 federal instructions and the laws in force. Official pages checked on 13 October 2026.',
   disclaimer:
@@ -520,6 +527,8 @@ const en: GuidesCopy = {
   all: 'All guides',
   read: 'Read the guide',
   guides: {
+    newcomers: newcomers.en,
+
     documents: {
       title: 'Your documents: what to gather, and where to find them',
       summary:
@@ -858,7 +867,7 @@ const de: GuidesCopy = {
   metaDescription:
     'Kurze Ratgeber zur Genfer Steuererklärung: Dokumente, Säule 3a, TOU, als Paar, Veranlagung, Datenschutz. Mit Links zu den offiziellen Seiten.',
   title: 'Ratgeber',
-  lead: 'Kurze Ratgeber, damit du deine Genfer Steuererklärung verstehst. Jeder endet mit den offiziellen Seiten: Sie sind massgebend. Ratgeber für die anderen Kantone folgen später.',
+  lead: 'Kurze Ratgeber, damit du deine Steuern verstehst: einer für Neuzuzüger in allen Kantonen, die anderen für die Genfer Steuererklärung. Jeder endet mit den offiziellen Seiten: Sie sind massgebend.',
   basis:
     'Gestützt auf den Genfer Steuerleitfaden 2025, den neusten veröffentlichten, die Anleitung des Bundes 2026 und die geltenden Gesetze. Offizielle Seiten geprüft am 13. Oktober 2026.',
   disclaimer:
@@ -869,6 +878,8 @@ const de: GuidesCopy = {
   all: 'Alle Ratgeber',
   read: 'Ratgeber lesen',
   guides: {
+    newcomers: newcomers.de,
+
     documents: {
       title: 'Deine Dokumente: was du sammelst und wo du es findest',
       summary:
@@ -1207,7 +1218,7 @@ const it: GuidesCopy = {
   metaDescription:
     'Brevi guide alla dichiarazione d’imposta di Ginevra: documenti, pilastro 3a, TOU, in coppia, tassazione, privacy. Con i link alle pagine ufficiali.',
   title: 'Guide',
-  lead: 'Brevi guide per capire la tua dichiarazione d’imposta ginevrina. Ognuna finisce con le pagine ufficiali, che fanno fede. Le guide per gli altri cantoni arriveranno più avanti.',
+  lead: 'Brevi guide per capire le tue imposte: una per chi è appena arrivato, in ogni cantone, le altre per la dichiarazione ginevrina. Ognuna finisce con le pagine ufficiali, che fanno fede.',
   basis:
     'In base alla guida fiscale ginevrina 2025, l’ultima pubblicata, alle istruzioni federali 2026 e alle leggi in vigore. Pagine ufficiali verificate il 13 ottobre 2026.',
   disclaimer:
@@ -1218,6 +1229,8 @@ const it: GuidesCopy = {
   all: 'Tutte le guide',
   read: 'Leggi la guida',
   guides: {
+    newcomers: newcomers.it,
+
     documents: {
       title: 'I tuoi documenti: cosa raccogliere e dove trovarli',
       summary:
@@ -1558,7 +1571,7 @@ const es: GuidesCopy = {
   metaDescription:
     'Guías breves sobre la declaración de impuestos de Ginebra: documentos, pilar 3a, TOU, en pareja, liquidación, privacidad. Con enlaces a las páginas oficiales.',
   title: 'Guías',
-  lead: 'Guías breves para entender tu declaración de impuestos de Ginebra. Cada una termina con las páginas oficiales, que son las que cuentan. Las guías de los demás cantones llegarán más adelante.',
+  lead: 'Guías breves para entender tus impuestos: una para recién llegados, en cualquier cantón, las demás para la declaración de Ginebra. Cada una termina con las páginas oficiales, que son las que cuentan.',
   basis:
     'Basadas en la guía fiscal de Ginebra 2025, la última publicada, las instrucciones federales 2026 y las leyes vigentes. Páginas oficiales consultadas el 13 de octubre de 2026.',
   disclaimer:
@@ -1569,6 +1582,8 @@ const es: GuidesCopy = {
   all: 'Todas las guías',
   read: 'Leer la guía',
   guides: {
+    newcomers: newcomers.es,
+
     documents: {
       title: 'Tus documentos: qué reunir y dónde encontrarlo',
       summary:
@@ -1909,7 +1924,7 @@ const pt: GuidesCopy = {
   metaDescription:
     'Guias curtos sobre a declaração de impostos de Genebra: documentos, pilar 3a, TOU, em casal, liquidação, privacidade. Com ligações para as páginas oficiais.',
   title: 'Guias',
-  lead: 'Guias curtos para perceberes a tua declaração de impostos de Genebra. Cada um termina com as páginas oficiais, que são as que contam. Os guias dos outros cantões chegam mais tarde.',
+  lead: 'Guias curtos para perceberes os teus impostos: um para quem acabou de chegar, em qualquer cantão, os outros para a declaração de Genebra. Cada um termina com as páginas oficiais, que são as que contam.',
   basis:
     'Com base no guia fiscal de Genebra 2025, o último publicado, nas instruções federais 2026 e nas leis em vigor. Páginas oficiais consultadas a 13 de outubro de 2026.',
   disclaimer:
@@ -1920,6 +1935,8 @@ const pt: GuidesCopy = {
   all: 'Todos os guias',
   read: 'Ler o guia',
   guides: {
+    newcomers: newcomers.pt,
+
     documents: {
       title: 'Os teus documentos: o que juntar e onde os encontrar',
       summary:

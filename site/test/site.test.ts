@@ -46,6 +46,7 @@ import {
   TAX_YEAR,
 } from '../src/geneva-data.ts';
 import { GUIDE_IDS, GUIDE_SOURCES, guidePath, guides, guidesPath } from '../src/guides.ts';
+import { llms } from '../src/llms.ts';
 import { builtPages, PAGES, robots, sitemap } from '../src/pages.ts';
 import { privacy, privacyPath } from '../src/privacy.ts';
 import {
@@ -60,6 +61,7 @@ import {
   renderPrivacy,
   renderStart,
 } from '../src/render.ts';
+import { plain } from '../src/seo.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DASHES = new RegExp('[\\u2013\\u2014]');
@@ -821,6 +823,26 @@ describe('search', () => {
         );
     }
     expect(robots()).toContain(`Sitemap: ${BASE_URL}/sitemap.xml`);
+  });
+
+  it('has an llms.txt that says what Taxpresso is and links only to pages the build writes', () => {
+    const text = llms();
+    const built = new Set(pages.map((page) => `${BASE_URL}${page.path}`));
+    expect(text.startsWith('# Taxpresso\n\n> ')).toBe(true);
+    expect(text).toContain(copy.en.metaDescription);
+    // The questions and answers of the first page, word for word: nothing said here alone.
+    for (const [q, a] of copy.en.faq.items) {
+      expect(text).toContain(`### ${q}`);
+      expect(text).toContain(plain(a));
+    }
+    const links = [...text.matchAll(/\]\((https:[^)\s]+)\)/g)].map((m) => m[1]!);
+    for (const link of links) if (link !== SOURCE_URL) expect([...built], link).toContain(link);
+    for (const id of GUIDE_IDS) expect(links).toContain(`${BASE_URL}${guidePath('/en/', id)}`);
+    for (const page of CANTON_PAGES)
+      expect(links).toContain(`${BASE_URL}${cantonPath('/en/', page.slug)}`);
+    expect(text).not.toMatch(DASHES);
+    // Every year and name is filled in, as on the pages.
+    expect(text).not.toMatch(/[{}]/);
   });
 
   it('describes the app, the questions, the steps and each guide as structured data', () => {

@@ -854,7 +854,7 @@ function fill(lang: Lang, template: string, figures: Record<string, Figure>): st
 }
 
 /** Plain text (titles, descriptions) with {year} and {count} filled. */
-function words(template: string): string {
+export function words(template: string): string {
   const vars: Record<string, number> = { year: TAX_YEAR, count: COMMUNES.rows.length };
   return template.replace(/\{(\w+)\}/g, (_, key: string) => {
     const v = vars[key];
@@ -1109,7 +1109,7 @@ ${footer(lang)}`;
 // citation; the words from canton-pages.ts, the canton's own terms from its module.
 
 /** Copy with its {words} filled: the canton's name, its terms, the tax year. Plain text. */
-function say(template: string, vars: Record<string, string>): string {
+export function say(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => {
     const v = vars[key];
     if (v === undefined) throw new Error(`No value for {${key}} in "${template}"`);
