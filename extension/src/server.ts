@@ -24,10 +24,12 @@ import {
   payBy,
   pillar3aView,
   decide,
+  decidedText,
   DecisionInput,
   planningReady,
   planningText,
   planningView,
+  touName,
   yearOverText,
   yearOverView,
 } from './planning.js';
@@ -79,7 +81,7 @@ const WHO: Record<string, string> = { p1: 'you', p2: 'your spouse or partner' };
 const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleString('en-US')}`;
 const ASSUMPTION_TEXT: Record<string, string> = {
   flat_deductions_only:
-    'Health premiums, childcare and other costs not given yet are not counted, so the real saving may be a little different.',
+    'Childcare and other costs not given yet are not counted, and health premiums are an average until the real ones are in, so the real saving may be a little different.',
   home_commune_rate: 'All income is taken as earned in the home commune.',
   work_commune_split:
     'A salary earned in another commune shares the communal part with it, by gross income: no document says which income measures the share.',
@@ -645,9 +647,11 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       } else if (plan.saving) {
         const net = 'touNet' in planning ? planning.touNet : undefined;
         lines.push(
-          net && net.paidCentimes < 0
-            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
-            : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
+          net && net.open && net.paidCentimes < 0
+            ? `Only with ${touName(planning)}, and net of what ${touName(planning)} can cost: at least about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)}, and more when their pay didn’t come evenly (see "Taxed at source" below). Say it is an estimate.`
+            : net && net.paidCentimes < 0
+              ? `Only with ${touName(planning)}, and net of what ${touName(planning)} costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
+              : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
         if (ws.estimate().result?.ceiling?.length) {
           lines.push(
@@ -659,7 +663,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           `No saving shown: Taxpresso can't work out this household's tax yet, so no saving either. ${(ws.estimate().result?.unsupported ?? []).map((x) => x.en).join(' ')}`.trim(),
         );
       } else if (plan.held) {
-        // Taxed at source, and TOU costs more than it saves: the line below says it.
+        // Taxed at source, and TOU costs more than it saves, or whether it does is open: said below.
         lines.push('No saving shown: see "Taxed at source" below.');
       } else if (stopped) {
         lines.push(stopped);
@@ -753,7 +757,9 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         id: z.literal('tou').describe('The optimization: tou.'),
         choice: z
           .enum(['request', 'decline'])
-          .describe('request: the user will ask for TOU. decline: not this year.'),
+          .describe(
+            'request: the user will ask for TOU. decline: not this year, refused while TOU may be compulsory.',
+          ),
         confirmed: z
           .boolean()
           .describe(
@@ -771,11 +777,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       const ws = years.current;
       try {
         const d = await decide(ws, DecisionInput.parse(args), 'chat');
-        const delta = Math.round(Math.abs(d.deltaCentimes) / 100).toLocaleString('en-US');
-        const text =
-          d.choice === 'request'
-            ? `Recorded: the user will ask for TOU (about CHF ${delta} ${d.deltaCentimes >= 0 ? 'back' : 'more'}, estimated). Remind them to send the DRIS/TOU form from their e-démarches space before the deadline: Taxpresso doesn't send it.`
-            : 'Recorded: no TOU this year. The tax withheld at source stays final.';
+        const text = decidedText(ws, d.choice);
         return {
           content: [{ type: 'text', text }],
           structuredContent: { recorded: true, choice: d.choice, deltaCentimes: d.deltaCentimes },
@@ -812,7 +814,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           .union([z.number().min(0), z.boolean(), z.string().max(500)])
           .optional()
           .describe(
-            'plan.*: CHF amount, true/false, the tariff code on the payslip for plan.source_tax_tariff (e.g. "A0"), or an amount with its currency for plan.abroad_value and plan.abroad_rent (e.g. "250000 EUR"). Document values: money as text as printed, e.g. "85\'000.00". check.note: the user\'s short note.',
+            'plan.*: CHF amount, true/false, the tariff code on the payslip for plan.source_tax_tariff (e.g. "A0"), 1 to 12 for plan.months_worked, none/thirteenth/bonus for plan.extra_pay, or an amount with its currency for plan.abroad_value and plan.abroad_rent (e.g. "250000 EUR"). Document values: money as text as printed, e.g. "85\'000.00". check.note: the user\'s short note.',
           ),
         confirm: z
           .boolean()
@@ -846,7 +848,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         if ((PLAN_KEYS as readonly string[]).includes(key)) {
           // A property abroad's rough value and rent come with their currency, as the user says.
           const abroad = key === 'plan.abroad_value' || key === 'plan.abroad_rent';
-          if (typeof value === 'string' && key !== 'plan.source_tax_tariff' && !abroad) {
+          const word = key === 'plan.source_tax_tariff' || key === 'plan.extra_pay';
+          if (typeof value === 'string' && !word && !abroad) {
             throw new WorkspaceError('Give a number or true/false.');
           }
           await ws.setPlan(person ?? 'p1', key as (typeof PLAN_KEYS)[number], value, 'chat');
@@ -862,7 +865,7 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
                   ? 'Saved as an estimate: Taxpresso converts it at the official rate. Call compute_tax for the updated tax.'
                   : property || income
                     ? 'Saved as an estimate until its document is in. Call compute_tax for the updated tax.'
-                    : `Saved${typeof value === 'number' ? ' as an estimate' : ''}. Call list_optimizations for the updated figures.`,
+                    : `Saved${typeof value === 'number' && key !== 'plan.months_worked' ? ' as an estimate' : ''}. Call list_optimizations for the updated figures.`,
               },
             ],
             structuredContent: { saved: true },

@@ -344,15 +344,13 @@ describe('a Fribourg return, tax year 2026', () => {
     const text = texts(res);
     expect(text).toMatch(/room left CHF 4,258/);
     expect(text).not.toMatch(/No saving shown/);
-    expect(text).toMatch(/For Fribourg, taxation at source \(impôt à la source\)/);
+    expect(text).not.toMatch(/TOU|taxation at source/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',
       confirmed: false,
     });
-    expect(texts(decided)).toMatch(
-      /Taxpresso works out this choice for Geneva only\. For Fribourg/,
-    );
+    expect(texts(decided)).toMatch(/No one in this household is taxed at source/);
     const plan = (await state('fr')).plan!;
     expect(plan.result.saving).toBeDefined();
     expect(plan.result.assumptions).not.toContain('fr_no_tax');

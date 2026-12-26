@@ -3,8 +3,9 @@
 // beside the engine. Simple first (docs/design/simple.md): no card and no field of its own; the
 // facts are sentences in "About you" (journey.ts), the documents go through the documents flow, and
 // the figures come from documents or from the user's own words.
-import type { OwnHomeLaw, Text } from '@taxpresso/rules-ch';
+import type { HomeResult, Item, Line, OwnHomeLaw, Text } from '@taxpresso/rules-ch';
 import type { TaxResult } from '@taxpresso/rules-ge';
+import { ownsPropertyAbroad } from './abroad.js';
 import { PROPERTY_KINDS } from './kinds.js';
 import type { Workspace } from './workspace.js';
 
@@ -46,6 +47,46 @@ export function ownsHome(ws: Workspace): boolean {
 
 /** A property the household's canton computes: in Geneva, or the home its owners live in. */
 export const ownsProperty = (ws: Workspace): boolean => ownsPropertyInGeneva(ws) || ownsHome(ws);
+
+/**
+ * What the household owns, for the ordinary assessment after tax at source (./planning.ts): the
+ * rental value or rent of the year, and the tax value less every debt, a floor of the net wealth.
+ * From the tax as computed, so an amount is absent until its value is known, and for a property
+ * Taxpresso can't prepare. Undefined when they own none.
+ */
+export function ownedProperty(
+  ws: Workspace,
+): { incomeCentimes?: number; netCentimes?: number; abroad?: true } | undefined {
+  const { answers } = ws.snapshot();
+  const special = answers.get('profile.special|household');
+  const said = Array.isArray(special) && special.includes('real_estate');
+  const what = answers.get('profile.swiss_property|household');
+  const here = (said && what !== 'abroad') || ownsProperty(ws);
+  const abroad = (said && what === 'abroad') || ownsPropertyAbroad(ws);
+  if (!here && !abroad) return undefined;
+  const r = ws.estimate().result as (TaxResult & { home?: HomeResult }) | null;
+  const most = (lines: (Line | undefined)[]): number | undefined => {
+    const amounts = lines.flatMap((l) => (l ? [l.amount] : []));
+    return amounts.length ? Math.max(...amounts) : undefined;
+  };
+  // Geneva's property lines by their rubric: 15.10 the home's rental value, 15.20 the rents.
+  const rubric = (lines?: readonly Item[]) =>
+    (lines ?? []).filter((i) => i.code === '15.10' || i.code === '15.20');
+  const from = here ? r?.property : r?.abroad;
+  const income = r?.home
+    ? most([r.home.icc.rental, r.home.ifd.rental])
+    : most([...rubric(from?.icc), ...rubric(from?.ifd)]);
+  const value = r?.home?.value?.amount ?? (here ? most(rubric(from?.wealth)) : undefined);
+  const loan = answers.get('profile.swiss_property_loan|household');
+  const { h } = ws.planHousehold();
+  const debts = (h.other ? h.other.known : h.known)?.household?.debts?.value;
+  const owed = debts ?? (loan === false ? 0 : undefined);
+  return {
+    ...(income !== undefined ? { incomeCentimes: income } : {}),
+    ...(value !== undefined && owed !== undefined ? { netCentimes: value - owed } : {}),
+    ...(here ? {} : { abroad: true as const }),
+  };
+}
 
 function homeLaw(ws: Workspace): OwnHomeLaw | undefined {
   return ws.canton().canton?.rules.home;

@@ -230,11 +230,11 @@ describe('MCP surface', () => {
     }>(res);
     expect(s.computed).toBe(true);
     expect(s.total).toBe(s.icc.total + s.ifd.tax);
-    // The rough salary is the only estimate. No health premiums and no meals in this return: every
-    // Geneva amount in it is the official 2026 one (ge-2026-rcepf), so Geneva's own estimate (the
-    // two amounts that come with the 2026 guide, in January 2027) is not flagged.
-    expect(s.estimates).toEqual([expect.stringMatching(/^Figures you gave as estimates: 11\.10/)]);
-    expect(s.estimates.join(' ')).not.toMatch(/January 2027/);
+    // The rough salary, and the health premiums everyone pays until the real ones are in: their
+    // limit is one of the two Geneva amounts that come with the 2026 guide, in January 2027.
+    expect(s.estimates).toHaveLength(2);
+    expect(s.estimates.join('\n')).toMatch(/^Figures that are estimates for now: 11\.10/m);
+    expect(s.estimates.join('\n')).toMatch(/January 2027/);
     expect(text(res)).toMatch(/Cantonal and communal tax \(ICC\): CHF/);
     expect(text(res)).toMatch(/11\.10 Salaires bruts \(you\) CHF 85’000\.00 \[estimate\]/);
     expect(text(res)).toMatch(/detail: true/);

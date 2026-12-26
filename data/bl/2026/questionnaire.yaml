@@ -618,13 +618,8 @@ questions:
 
   # People taxed at source (Quellensteuer) file an ordinary return only when they must or ask for
   # it by 31 March of the next year (nachträgliche ordentliche Veranlagung, NOV):
-  # bl-na-quellensteuer-faq; bl-2026-wegleitung p. 3. Not covered by rules-bl.
+  # bl-na-quellensteuer-faq; bl-2026-wegleitung p. 3.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Basel-Landschaft (Quellensteuer) and the ordinary assessment that follows it (nachträgliche ordentliche Veranlagung, NOV)'
-      fr: 'L’impôt à la source à Bâle-Campagne (Quellensteuer) et la taxation ordinaire ultérieure qui suit (nachträgliche ordentliche Veranlagung, NOV)'
-      de: 'Die Quellensteuer im Kanton Basel-Landschaft und die nachträgliche ordentliche Veranlagung (NOV)'
-      it: 'L’imposta alla fonte a Basilea Campagna (Quellensteuer) e la tassazione ordinaria ulteriore che segue (nachträgliche ordentliche Veranlagung, NOV)'
     learnMore:
       url: 'https://bl-api.webcloud7.ch/politik-und-behorden/direktionen/finanz-und-kirchendirektion/steuerverwaltung/quellensteuer/quellensteuer-dokumente-faq-und-weitere/faq_qst.pdf'
       label:
@@ -637,6 +632,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/bl.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # bl-2026-wegleitung p. 30 (610, Beiträge an die Säule 3a: only with the attestations) and p. 31
   # (the catch-up, nachträglicher Einkauf, from 2026).

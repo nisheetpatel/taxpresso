@@ -46,6 +46,10 @@ const urls = (path: string): Set<string> => {
 };
 const SG_URLS = urls('../../../docs/sources/sg/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://www.sg.ch/content/dam/sgch/steuern-finanzen/steuern/formulare-und-wegleitungen/einkommens-und-vermoegenssteuer/2025-hs/Wegleitung_NP_2025.pdf';
 
@@ -107,6 +111,7 @@ describe('St. Gallen questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'commute',
       'commute_transit_cost',
       'commute_transit_usable',
@@ -122,7 +127,7 @@ describe('St. Gallen questionnaire 2026', () => {
       'special',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'main_upkeep',
       'child_stage',
       'child_minor',
@@ -189,10 +194,9 @@ describe('St. Gallen questionnaire 2026', () => {
       expect(item.explain?.de, item.id).toBeTruthy();
       const { url, label } = item.learnMore!;
       // St. Gallen's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : SG_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : SG_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       if (url.startsWith(`${GUIDE}#page=`)) {
         guidePages++;
@@ -479,7 +483,6 @@ describe('St. Gallen questionnaire 2026', () => {
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die Steuer der Jüdischen Gemeinde',
       'Die selbständige Erwerbstätigkeit (2.1 und 2.2)',
-      'Die Quellensteuer im Kanton St. Gallen und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/E-Tax SG/);
     // The Jewish community's rate is not in the canton's table; the other churches are covered.

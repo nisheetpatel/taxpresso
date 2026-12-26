@@ -102,6 +102,11 @@ export const SOURCE_TAX_SUBJECT: Record<
 export const TOU_FACTS = {
   compulsoryCases: 'ge-na-law-lisp art. 4 al. 1; ge-2026-source-directives p. 51',
   previousTou: 'ge-2026-source-directives p. 51; ge-na-law-lisp art. 4 al. 5',
+  /**
+   * Taxed ordinarily, then at source again (a separation, a divorce or the death of a Swiss or
+   * C-permit spouse, a lost C permit): TOU for as long as they are taxed at source.
+   */
+  backToSource: 'ge-na-law-risp art. 11 al. 1 and 2; ge-2026-source-directives p. 57 (ch. 9.3.2)',
   /** Listed on the AFC's page only, not in the 2026 directives nor the law: see ge/NOTES.md. */
   spouseWithoutActivity: 'ge-na-tou-quand-page',
   onRequest: 'ge-na-law-lisp art. 5 al. 1; ch-na-law-lifd p. 51 (art. 89a al. 1)',
@@ -136,6 +141,8 @@ export const SOURCE_TAX_FACTS = {
    * DRIS/TOU form.
    */
   inPlace: 'ge-na-law-lisp art. 4 al. 5, art. 5 al. 5; ge-2026-source-directives p. 51 and 52',
+  /** Work for part of a year: the rate of the periodic pay over a year, a bonus added as it is. */
+  partYearRate: 'ge-2026-source-directives p. 21 and 22 (ch. 4.2.9 and 4.2.10)',
   /** The gross for the CHF 120,000 counts the benefits taxed at source with the salary. */
   grossWithBenefits: 'ge-na-law-risp art. 7 al. 2; ge-na-law-lisp art. 2 al. 2 let. a and b',
   /** Benefits an insurance pays itself are taxed at barème G; its attestation states the tax. */

@@ -1,28 +1,34 @@
 // Tax at source (impôt à la source) as facts, never asked: who is taxed at source (derived by the
 // questionnaire from the permit and the income, data/ch/2026/questions.yaml), the barème the
-// employer takes it at (derived from the household, packages/rules-ge source-tax/tariff.ts; a
-// barème read from a payslip wins), and the tax withheld for the year, from the documents first
-// (salary certificate box 12, the benefits attestation), else estimated from the official tables
-// and flagged, else what Taxpresso still needs, in plain words. Geneva only: in another canton
-// taxation at source is not supported yet (its questionnaire says so).
+// employer takes it at (derived from the household; a barème read from a payslip wins), and the tax
+// withheld for the year, from the documents first (salary certificate box 12, the benefits
+// attestation), else estimated from the official tables and flagged, else what Taxpresso still
+// needs, in plain words. Each canton's rules come from ./source-tax-rules.ts: Geneva's own, or the
+// canton's law; a canton without either has no facts here.
 //
 // The same facts feed the TOU comparison (./planning.ts), get_status, list_optimizations and the
 // dashboard. Everything is derived on every read, never stored.
 import type { Fact, FactValue } from '@taxpresso/ledger';
-import { partYear as liability, type PartYear, type Text } from '@taxpresso/rules-ch';
+import type { PayNeed } from '@taxpresso/optimizer';
 import {
-  deriveTariffs,
-  type DerivedTariff,
-  SOURCE_TAX_FACTS,
-  SOURCE_TAX_SOURCES,
-  SOURCE_TAX_SUBJECT,
-  sourceTax,
-  SourceTaxError,
-  touThresholds,
-  type TariffAssumption,
-  type TariffOpen,
-} from '@taxpresso/rules-ge';
+  type CantonTariff,
+  type CantonTariffAssumption,
+  type CantonTariffOpen,
+  type ExtraPay,
+  francsText,
+  partYear as liability,
+  type PartYear,
+  type SourceTaxLaw,
+  type Text,
+} from '@taxpresso/rules-ch';
+import type { DerivedTariff, TariffAssumption, TariffOpen } from '@taxpresso/rules-ge';
 import { say, type UiLang } from './lang.js';
+import {
+  sourceTaxLawOf,
+  type SourceTaxRules,
+  sourceTaxRulesOf,
+  type TableTax,
+} from './source-tax-rules.js';
 import type { Workspace } from './workspace.js';
 
 type Who = 'p1' | 'p2';
@@ -45,8 +51,24 @@ export interface Withheld {
   tariff?: string;
   /** An estimate, flagged wherever it shows. */
   estimate: boolean;
+  /**
+   * How the pay came isn't known, and it changes the figure (PayPattern): what settles it, and the
+   * least and the most the tax can be. `centimes` is then for the same pay each month.
+   */
+  open?: PayNeed[];
+  lowCentimes?: number;
+  highCentimes?: number;
   sources: string[];
 }
+
+/** How the year's pay came, as the user said it: the months worked, a 13th salary, a bonus. */
+interface PayPattern {
+  months?: number;
+  extra?: ExtraPay;
+}
+
+/** The two short questions on it, when they still change something (./planning.ts asks them). */
+export type PayQuestion = 'months' | 'extra_pay';
 
 /** Why the tax withheld isn't known, in the order the user can fix it. */
 export type WithheldMissing =
@@ -56,6 +78,8 @@ export type WithheldMissing =
   | 'tariff'
   /** Above the official tables. */
   | 'beyond_tables'
+  /** Taxpresso doesn't have the canton's tables (Ticino). */
+  | 'no_table'
   /** Benefits paid by the insurance: only its attestation gives the tax (no table for barème G). */
   | 'benefits'
   /** A pension taxed at source (a partial disability pension): only its statement gives the tax. */
@@ -71,7 +95,7 @@ export interface SourceTaxPerson {
   source?: string;
   incomeSources?: readonly string[];
   /** The barème worked out from the household (only for people taxed at source). */
-  derivedTariff?: DerivedTariff;
+  derivedTariff?: DerivedTariff | CantonTariff;
   /** A barème read from a payslip (plan.source_tax_tariff), which wins. */
   documentTariff?: string;
   /** The barème that counts: the payslip's, else the one worked out. */
@@ -86,6 +110,10 @@ export interface SourceTaxPerson {
   grossCentimes?: number;
   /** The part of it known so far. */
   grossAtLeastCentimes: number;
+  /** The most it can be over a year, while how much of a part year's pay came once isn't known. */
+  grossAtMostCentimes?: number;
+  /** What the user said about how the pay came, and what is worth asking about it. */
+  pay: PayPattern & { ask: PayQuestion[] };
   withheld?: Withheld;
   missing: WithheldMissing[];
   /** Some figure still needs the user's OK. */
@@ -100,6 +128,11 @@ export interface SourceTaxPerson {
 
 export interface SourceTax {
   taxYear: number;
+  /** The law the facts rest on, in a canton other than Geneva. */
+  law?: SourceTaxLaw;
+  /** Where the facts are written: Geneva's documents, or the canton's and the federal ones. */
+  subject?: SourceTaxRules['subject'];
+  benefitsTaxedByInsurer: string;
   couple: boolean;
   people: SourceTaxPerson[];
   /** Someone in the household is taxed at source. */
@@ -187,15 +220,129 @@ function planMoney(ws: Workspace, key: string, person: Who): number | undefined 
   return typeof v === 'number' && v > 0 ? v : undefined;
 }
 
+/** What the user said about how the year's pay came (plan.months_worked, plan.extra_pay). */
+function payPattern(ws: Workspace, person: Who): PayPattern {
+  const months = ws.ledger.get('plan.months_worked', person)?.value;
+  const extra = ws.ledger.get('plan.extra_pay', person)?.value;
+  return {
+    ...(typeof months === 'number' ? { months } : {}),
+    ...(typeof extra === 'string' ? { extra: extra as ExtraPay } : {}),
+  };
+}
+
+/**
+ * What is worth asking about how the pay came, for an estimate of the tax: the months unless the
+ * period of tax liability gives them, and a 13th salary or a bonus where it changes the rate.
+ * Answered questions stay, so that the answer can be changed.
+ */
+function payQuestions(
+  rules: SourceTaxRules,
+  said: PayPattern,
+  period: boolean,
+  oneOff: number | undefined,
+): PayQuestion[] {
+  const part = period || (said.months !== undefined && said.months < 12);
+  const extra = rules.model === 'month' || (part && oneOff === undefined);
+  return [...(period ? [] : (['months'] as const)), ...(extra ? (['extra_pay'] as const) : [])];
+}
+
+type Estimate = Pick<Withheld, 'centimes' | 'open' | 'lowCentimes' | 'highCentimes' | 'sources'> & {
+  tariff: string;
+};
+
+/**
+ * The tax the tables take on a year's gross salary, by the canton's model. Month by month
+ * (circular 45, ch. 6.2 and 6.3), a 13th salary or a bonus paid at once has the rate of a higher
+ * month; over the year (ch. 7.3.4; Geneva's directives ch. 4.2.9 and 4.2.10), the pay of a few
+ * months has the rate of twelve, and a bonus is added as it is. What isn't known stays open, with
+ * the least and the most the tax can be.
+ */
+function estimateWithheld(
+  rules: SourceTaxRules,
+  tariff: string,
+  gross: number,
+  // `days`: of the tax liability, in a year of arrival or departure. `oneOff`: the pay a certificate
+  // shows as paid once, which a typed salary doesn't tell.
+  known: PayPattern & { days?: number; oneOff?: number },
+): Estimate | { none: 'beyond_tables' | 'no_table' } {
+  const { extra, oneOff } = known;
+  const days = known.days ?? (known.months === undefined ? undefined : known.months * 30);
+  const months = (days ?? 360) / 30;
+  const open: PayNeed[] = days === undefined ? ['months'] : [];
+  const failed = (t: TableTax): t is Extract<TableTax, { none: string }> => 'none' in t;
+  if (rules.model === 'year') {
+    const same = rules.tax(tariff, gross, days === 360 ? undefined : days);
+    if (failed(same)) return { none: same.none };
+    const { taxCentimes: centimes, sources } = same;
+    const base = { centimes, tariff: same.tariff, sources };
+    if (open.length) return { ...base, open };
+    if (months >= 12 || extra === 'none' || extra === 'thirteenth') return base;
+    if (oneOff !== undefined) {
+      const year = Math.round(((gross - oneOff) * 360) / days!) + oneOff;
+      const t = rules.taxAtRateOf(tariff, gross, year);
+      return failed(t)
+        ? { none: t.none }
+        : { ...base, centimes: t.taxCentimes, sources: t.sources };
+    }
+    // All of it a bonus: the lowest rate there can be.
+    const least = rules.taxAtRateOf(tariff, gross, gross);
+    if (failed(least)) return { none: least.none };
+    return {
+      ...base,
+      open: [extra === 'bonus' ? 'bonus' : 'extra_pay'],
+      lowCentimes: Math.min(least.taxCentimes, centimes),
+      highCentimes: centimes,
+    };
+  }
+  // One month with what is paid at once, the others with the same pay.
+  const withOnce = (thirteenth: boolean): TableTax => {
+    const once = oneOff ?? 0;
+    const month = (gross - once) / (thirteenth ? (months * 13) / 12 : months);
+    const lump = once + (thirteenth ? (month * months) / 12 : 0);
+    if (months <= 1 || lump === 0) return rules.tax(tariff, gross, days);
+    const high = Math.round(month + lump);
+    const a = rules.tax(tariff, gross - high, Math.round((months - 1) * 30));
+    const b = rules.tax(tariff, high, 30);
+    if (failed(a) || failed(b)) return failed(a) ? a : b;
+    return { ...a, taxCentimes: a.taxCentimes + b.taxCentimes };
+  };
+  const even = withOnce(false);
+  const thirteenth = withOnce(true);
+  if (failed(even)) return { none: even.none };
+  const settled = extra === 'thirteenth' ? thirteenth : even;
+  if (failed(settled)) return { none: settled.none };
+  const base = {
+    centimes: settled.taxCentimes,
+    tariff: settled.tariff,
+    sources: settled.sources,
+  };
+  if (extra === undefined) open.push('extra_pay');
+  if (extra === 'bonus') open.push('bonus');
+  if (!open.length) return base;
+  // A bonus of an unknown size, one nobody asked about included, or the months not known: nothing
+  // bounds the tax from above. A certificate shows what was paid once: only a 13th salary is open.
+  const bounded =
+    days !== undefined &&
+    !failed(thirteenth) &&
+    oneOff !== undefined &&
+    (extra !== 'bonus' || oneOff > 0);
+  return {
+    ...base,
+    open,
+    ...(bounded ? { highCentimes: Math.max(thirteenth.taxCentimes, base.centimes) } : {}),
+  };
+}
+
 const SALARY_LIKE = ['salary', 'replacement_income', 'pension'];
 
 /**
- * The source-tax facts of the household, or undefined outside Geneva (taxation at source is not
- * supported in the other cantons yet) and where no one has a salary, benefits or a pension.
+ * The source-tax facts of the household, or undefined in a canton whose rules Taxpresso doesn't
+ * have and where no one has a salary, benefits or a pension.
  */
 export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
-  const canton = ws.canton().canton;
-  if (!canton?.tou) return undefined;
+  const rules = sourceTaxRulesOf(ws);
+  if (!rules) return undefined;
+  const { law, subject } = rules;
   const snap = ws.snapshot();
   const people = snap.people.filter((p): p is Who => p === 'p1' || p === 'p2');
   const answer = (key: string, owner: string): FactValue | undefined =>
@@ -210,6 +357,11 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
   const children = answer('profile.children_count', 'household');
   const custody = answer('profile.children_custody', 'household');
   const together = answer('profile.lives_with_other_parent', 'household');
+  const more = answer('profile.parent_earns_more', 'household');
+  const churchOf = (p: Who) => {
+    const v = law?.church.kind === 'answer' ? answer(law.church.key, p) : undefined;
+    return v === undefined ? undefined : String(v);
+  };
 
   const base = people.map((person) => {
     const id = `taxed_at_source:${person}`;
@@ -229,31 +381,28 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
             ? ('answered' as const)
             : ('unknown' as const),
       ...(derived ? { because: derived.because, source: derived.source } : {}),
-      ...(nothing && !derived
-        ? { source: SOURCE_TAX_SUBJECT[taxYear as 2025 | 2026]?.benefits }
-        : {}),
+      ...(nothing && !derived ? { source: subject?.benefits } : {}),
       ...(sources ? { incomeSources: sources } : {}),
     };
   });
-  let tariffs: DerivedTariff[] = [];
-  try {
-    tariffs = deriveTariffs({
-      taxYear,
-      couple,
-      ...(typeof children === 'number' ? { children } : {}),
-      ...(custody === 'with_household' || custody === 'shared' || custody === 'elsewhere'
-        ? { custody }
-        : {}),
-      ...(typeof together === 'boolean' ? { livesWithOtherParent: together } : {}),
-      people: base.map((p) => ({
+  const tariffs = rules.tariffs({
+    couple,
+    ...(typeof children === 'number' ? { children } : {}),
+    ...(custody === 'with_household' || custody === 'shared' || custody === 'elsewhere'
+      ? { custody }
+      : {}),
+    ...(typeof together === 'boolean' ? { livesWithOtherParent: together } : {}),
+    ...(typeof more === 'boolean' ? { earnsMore: more } : {}),
+    people: base.map((p) => {
+      const church = churchOf(p.person);
+      return {
         person: p.person,
         atSource: p.atSource === true,
         ...(p.incomeSources ? { incomeSources: p.incomeSources } : {}),
-      })),
-    });
-  } catch {
-    // A year without directives: no barème rather than another year's.
-  }
+        ...(church !== undefined ? { church } : {}),
+      };
+    }),
+  });
   // Arrived from abroad or leaving: the CHF 120,000 counts a year's salary (decided below once
   // the day is known).
   const partYear = ['from_abroad', 'leaving_switzerland'].includes(
@@ -311,20 +460,35 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
     // converted to a year, x 360 / days, without the non-periodic pay (bonus, gratification,
     // primes): ge-<year>-source-directives p. 51 (2025: p. 50), ch. 8.2.1; 30 days a month, p. 21
     // (2025: p. 20), ch. 4.2.9. Whether that pay is then added unconverted, the directives don't
-    // say: decided only when both readings agree. Benefits: not spelled out, so not decided.
+    // say: decided only when both readings agree. The federal circular 45 says it is, for the other
+    // cantons (ch. 11.2, p. 64). Benefits: not spelled out, so not decided.
+    // A salary the user typed doesn't tell what came once: with a bonus, or before they say, it is
+    // between all of it paid once and none.
     const oneOff =
       salaryGross?.from === 'certificate'
         ? NON_PERIODIC.reduce((sum, k) => sum + (fromDocuments(ws, k, p.person)?.centimes ?? 0), 0)
-        : 0;
+        : undefined;
+    const said = payPattern(ws, p.person);
+    const regular = said.extra === 'none' || said.extra === 'thirteenth';
     const yearOf = (c: number) => Math.round((c * 360) / period!.days);
     const converted =
       period && !hasBenefits && salaryGross
-        ? {
-            without: yearOf(salaryGross.centimes - oneOff),
-            with: yearOf(salaryGross.centimes - oneOff) + oneOff,
-          }
+        ? oneOff !== undefined
+          ? {
+              without:
+                yearOf(salaryGross.centimes - oneOff) + (rules.oneOffAddedAsPaid ? oneOff : 0),
+              with: yearOf(salaryGross.centimes - oneOff) + oneOff,
+            }
+          : {
+              without: regular
+                ? yearOf(salaryGross.centimes)
+                : rules.oneOffAddedAsPaid
+                  ? salaryGross.centimes
+                  : 0,
+              with: yearOf(salaryGross.centimes),
+            }
         : undefined;
-    const limit = touThresholds(taxYear).gross.value;
+    const limit = rules.grossLimitCentimes;
     const person: SourceTaxPerson = {
       ...p,
       ...(derivedTariff ? { derivedTariff } : {}),
@@ -346,6 +510,8 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
         ? { grossCentimes: converted.with }
         : {}),
       grossAtLeastCentimes: converted ? converted.without : atLeast,
+      ...(converted ? { grossAtMostCentimes: converted.with } : {}),
+      pay: { ...said, ask: [] },
       missing: [],
       unconfirmed,
     };
@@ -368,10 +534,15 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
           : benefitTax && benefitTax.documents >= benefitAmount.documents
             ? benefitTax.centimes
             : undefined;
-    const year = SOURCE_TAX_SOURCES[taxYear as 2025 | 2026];
     const docSources = ['std-lohnausweis-wegleitung-2026-fr p. 15 (Cm 48)'];
-    if (hasBenefits) docSources.push(SOURCE_TAX_FACTS.benefitsTaxedByInsurer);
+    if (hasBenefits) docSources.push(rules.benefitsTaxedByInsurer);
     const stated = planMoney(ws, 'plan.source_tax_withheld', p.person);
+    // Whether a part year's pay reaches the limit can turn on what came once.
+    const grossOpen =
+      converted !== undefined && converted.without < limit && converted.with >= limit;
+    if (oneOff === undefined && period && (grossOpen || (regular && converted!.with >= limit))) {
+      person.pay.ask.push('extra_pay');
+    }
     if ((!hasSalary || certTax) && benefitsTax !== undefined && !hasPension) {
       person.withheld = {
         centimes: (certTax?.centimes ?? 0) + benefitsTax,
@@ -386,25 +557,20 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
       return person;
     }
     let salaryPart: number | undefined = certTax?.centimes ?? (hasSalary ? undefined : 0);
-    let estimatedWith: string | undefined;
+    let estimated: Estimate | undefined;
     if (salaryPart === undefined) {
       if (!salaryGross) person.missing.push('salary');
       else if (!tariff) person.missing.push('tariff');
       else {
-        try {
-          // A part year: the employer takes the rate of the salary converted to a year (directives
-          // ch. 4.2.5 and 4.2.10) and applies it to the salary paid.
-          const annual = period
-            ? Math.round((salaryGross.centimes * 360) / period.days)
-            : undefined;
-          const t = sourceTax(taxYear, tariff, annual ?? salaryGross.centimes, 'year');
-          salaryPart = annual
-            ? Math.round((salaryGross.centimes * t.rateBp) / 10_000)
-            : t.taxCentimes;
-          estimatedWith = t.tariff;
-        } catch (err) {
-          if (!(err instanceof SourceTaxError)) throw err;
-          person.missing.push('beyond_tables');
+        const t = estimateWithheld(rules, tariff, salaryGross.centimes, {
+          ...said,
+          ...(period ? { days: period.days } : {}),
+          ...(oneOff !== undefined ? { oneOff } : {}),
+        });
+        if ('none' in t) person.missing.push(t.none);
+        else {
+          salaryPart = t.centimes;
+          estimated = t;
         }
       }
     }
@@ -414,25 +580,27 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
     if (salaryPart !== undefined && benefitsTax !== undefined && !hasPension) {
       person.withheld = {
         centimes: salaryPart + benefitsTax,
-        from: estimatedWith ? 'tariff' : 'certificate',
-        ...(estimatedWith ? { tariff: estimatedWith } : {}),
-        estimate: estimatedWith !== undefined,
-        sources: estimatedWith
-          ? [
-              year?.tables ?? '',
-              year?.readable ?? '',
-              year?.annualModel ?? '',
-              period
-                ? `ge-${taxYear}-source-directives ${taxYear === 2025 ? 'p. 16 and 21' : 'p. 16 and 22'} (ch. 4.2.5, 4.2.10)`
-                : '',
-            ].filter(Boolean)
-          : docSources,
+        from: estimated ? 'tariff' : 'certificate',
+        ...(estimated ? { tariff: estimated.tariff } : {}),
+        estimate: estimated !== undefined,
+        ...(estimated?.open ? { open: estimated.open } : {}),
+        ...(estimated?.lowCentimes !== undefined
+          ? { lowCentimes: estimated.lowCentimes + benefitsTax }
+          : {}),
+        ...(estimated?.highCentimes !== undefined
+          ? { highCentimes: estimated.highCentimes + benefitsTax }
+          : {}),
+        sources: estimated ? estimated.sources : docSources,
       };
     }
+    if (estimated) person.pay.ask = payQuestions(rules, said, period !== undefined, oneOff);
     return person;
   });
   return {
     taxYear,
+    ...(law ? { law } : {}),
+    ...(subject ? { subject } : {}),
+    benefitsTaxedByInsurer: rules.benefitsTaxedByInsurer,
     couple,
     people: out,
     any: out.some((p) => p.atSource === true),
@@ -440,6 +608,33 @@ export function sourceTaxOf(ws: Workspace): SourceTax | undefined {
     partYear: partYear || period !== undefined,
     ...(period ? { period } : {}),
   };
+}
+
+/** They were taxed ordinarily while married (or with a C permit), and are at source again since. */
+export function backToSource(ws: Workspace): 'yes' | 'no' | 'unknown' | undefined {
+  const { answers, slots } = ws.snapshot();
+  const said = answers.get('profile.back_to_source|household');
+  if (typeof said === 'boolean') return said ? 'yes' : 'no';
+  return slots.some((s) => s.question.key === 'profile.back_to_source') ? 'unknown' : undefined;
+}
+
+/**
+ * Someone is taxed at source in a canton that publishes no amount from which other income, a home's
+ * rental value included, makes the ordinary assessment compulsory, and nothing else makes it so:
+ * whether a home owner's return is due is for the tax office to say. Read before any tax is
+ * computed, so from the answers and the pay only (the comparison itself is in ./planning.ts).
+ */
+export function homeAtSourceOpen(ws: Workspace): boolean {
+  if (sourceTaxLawOf(ws)?.otherIncome.kind !== 'not_published') return false;
+  const st = sourceTaxOf(ws);
+  if (!st?.any || backToSource(ws) === 'yes') return false;
+  const { answers } = ws.snapshot();
+  return !st.people.some(
+    (p) =>
+      p.atSource === true &&
+      (answers.get(`profile.tou|${p.person}`) === 'already' ||
+        p.grossAtLeastCentimes >= st.law!.gross.value),
+  );
 }
 
 // ---- Words -----------------------------------------------------------------------------------
@@ -541,7 +736,7 @@ const WHY: Record<string, Text> = {
   ),
 };
 
-const OPEN: Record<TariffOpen, Text> = {
+const OPEN: Record<TariffOpen | CantonTariffOpen, Text> = {
   answers_missing: T(
     'Taxpresso needs your answers about your income, your children and your household first',
     'Taxpresso a d’abord besoin de vos réponses sur vos revenus, vos enfants et votre ménage',
@@ -560,9 +755,33 @@ const OPEN: Record<TariffOpen, Text> = {
     'die Weisungen nennen keinen Tarif für ein Paar, dessen Kinder in alternierender Obhut leben',
     'le direttive non danno una tariffa per una coppia con figli in custodia alternata',
   ),
+  church_missing: T(
+    'the tariff depends on whether you pay church tax: Taxpresso needs your answer about your church first',
+    'le barème dépend de l’impôt ecclésiastique : Taxpresso a d’abord besoin de votre réponse sur votre Église',
+    'der Tarif hängt davon ab, ob du Kirchensteuer zahlst: Taxpresso braucht zuerst deine Antwort zur Konfession',
+    'la tariffa dipende dall’imposta di culto: Taxpresso ha prima bisogno della tua risposta sulla tua Chiesa',
+  ),
+  church_couple: T(
+    'only one of you belongs to a church that takes church tax, and the canton’s documents don’t say which tariff applies then',
+    'un seul de vous deux appartient à une Église qui prélève l’impôt ecclésiastique, et les documents du canton ne disent pas quel barème s’applique alors',
+    'nur eine Person von euch gehört einer Kirche an, die Kirchensteuer erhebt, und die Unterlagen des Kantons sagen nicht, welcher Tarif dann gilt',
+    'solo uno di voi due appartiene a una Chiesa che preleva l’imposta di culto, e i documenti del Cantone non dicono quale tariffa si applica in quel caso',
+  ),
+  shared_custody: T(
+    'the federal rules give no tariff for children in alternating custody',
+    'les règles fédérales ne donnent pas de barème pour des enfants en garde alternée',
+    'die Regeln des Bundes nennen keinen Tarif für Kinder in alternierender Obhut',
+    'le regole federali non danno una tariffa per figli in custodia alternata',
+  ),
+  too_many_children: T(
+    'Taxpresso has the official tables up to 6 children',
+    'Taxpresso a les barèmes officiels jusqu’à 6 enfants',
+    'Taxpresso hat die offiziellen Tarife bis 6 Kinder',
+    'Taxpresso ha le tariffe ufficiali fino a 6 figli',
+  ),
 };
 
-const ASSUME: Record<TariffAssumption, Text> = {
+const ASSUME: Record<TariffAssumption | CantonTariffAssumption, Text> = {
   children_under_25: T(
     'it counts each child as under 25 and supported by you; a child of 25 or more who studies counts only through a correction or TOU',
     'chaque enfant y compte comme ayant moins de 25 ans et à votre charge ; un enfant de 25 ans ou plus en formation ne compte que par une rectification ou une TOU',
@@ -575,7 +794,49 @@ const ASSUME: Record<TariffAssumption, Text> = {
     'der Tarif zählt höchstens 5 Kinder',
     'la tariffa conta al massimo 5 figli',
   ),
+  children_supported: T(
+    'it counts each child as a minor or in a first training, and supported mainly by you',
+    'chaque enfant y compte comme mineur ou en première formation, et à votre charge pour l’essentiel',
+    'jedes Kind zählt darin als minderjährig oder in Erstausbildung und hauptsächlich von dir unterhalten',
+    'ogni figlio vi conta come minorenne o in prima formazione, e in gran parte a tuo carico',
+  ),
 };
+
+// The other cantons' own: the circular's cases (packages/rules-ch, source-tax/tariff.ts).
+WHY.parent_earns_more = T(
+  'living with the children’s other parent, unmarried, and you earn more',
+  'en couple avec l’autre parent des enfants, sans être mariés, et c’est vous qui gagnez le plus',
+  'unverheiratet mit dem anderen Elternteil der Kinder zusammenlebend, und du verdienst mehr',
+  'in coppia con l’altro genitore dei figli, senza essere sposati, e guadagni di più tu',
+);
+WHY.other_parent_earns_more = T(
+  'living with the children’s other parent, unmarried, who earns more and has the children in their tariff',
+  'en couple avec l’autre parent des enfants, sans être mariés, qui gagne plus que vous et a les enfants dans son barème',
+  'unverheiratet mit dem anderen Elternteil der Kinder zusammenlebend, der mehr verdient und die Kinder in seinem Tarif hat',
+  'in coppia con l’altro genitore dei figli, senza essere sposati, che guadagna di più e ha i figli nella sua tariffa',
+);
+WHY.shared_custody = T(
+  'your children live with you half the time (shared custody): the canton takes the tariff without children',
+  'vos enfants vivent chez vous la moitié du temps (garde alternée) : le canton applique le barème sans enfant',
+  'deine Kinder leben die Hälfte der Zeit bei dir (alternierende Obhut): Der Kanton nimmt den Tarif ohne Kinder',
+  'i tuoi figli vivono con te metà del tempo (custodia alternata): il Cantone applica la tariffa senza figli',
+);
+const CHURCH: Record<'Y' | 'N', Text> = {
+  Y: T('with church tax', 'avec impôt ecclésiastique', 'mit Kirchensteuer', 'con imposta di culto'),
+  N: T(
+    'without church tax',
+    'sans impôt ecclésiastique',
+    'ohne Kirchensteuer',
+    'senza imposta di culto',
+  ),
+};
+
+const CHURCH_IN_ALL = T(
+  'church tax is in this canton’s tariffs for everyone',
+  'l’impôt ecclésiastique est compris pour tous dans les barèmes de ce canton',
+  'die Kirchensteuer ist in den Tarifen dieses Kantons für alle enthalten',
+  'l’imposta di culto è compresa per tutti nelle tariffe di questo Cantone',
+);
 
 const MISSING: Record<WithheldMissing, Text> = {
   salary: T(
@@ -595,6 +856,12 @@ const MISSING: Record<WithheldMissing, Text> = {
     'votre certificat de salaire l’indique (chiffre 12) ; les barèmes officiels s’arrêtent en dessous de votre salaire',
     'dein Lohnausweis zeigt sie (Ziffer 12); die offiziellen Tarife enden unter deinem Lohn',
     'il tuo certificato di salario la indica (cifra 12); le tariffe ufficiali si fermano sotto il tuo salario',
+  ),
+  no_table: T(
+    'your salary certificate shows it (box 12); Taxpresso has no tariff table for this canton yet, so it can’t estimate it',
+    'votre certificat de salaire l’indique (chiffre 12) ; Taxpresso n’a pas encore le barème chiffré de ce canton et ne peut donc pas l’estimer',
+    'dein Lohnausweis zeigt sie (Ziffer 12); Taxpresso hat für diesen Kanton noch keine Tariftabelle und kann sie darum nicht schätzen',
+    'il tuo certificato di salario la indica (cifra 12); Taxpresso non ha ancora la tabella delle aliquote di questo Cantone e quindi non può stimarla',
   ),
   pension: T(
     'the statement of the pension fund or the AI shows the tax taken at source from your pension',
@@ -631,10 +898,77 @@ const FROM: Record<Withheld['from'], Text> = {
   ),
 };
 
-const chf = (centimes: number, lang: UiLang) =>
-  `CHF ${new Intl.NumberFormat({ en: 'en-US', fr: 'fr-CH', de: 'de-CH', it: 'it-CH' }[lang], {
-    maximumFractionDigits: 0,
-  }).format(Math.round(centimes / 100))}`;
+/** How the pay came, as the estimate takes it: said until the user says it, or where it was said. */
+const AS_IF = {
+  sameEachMonth: T(
+    ', as if it were the same each month',
+    ', comme s’il était le même chaque mois',
+    ', wie wenn er jeden Monat gleich wäre',
+    ', come se fosse uguale ogni mese',
+  ),
+  allYear: T(
+    ', as if it were for a whole year of work',
+    ', comme pour une année entière de travail',
+    ', wie für ein ganzes Jahr Arbeit',
+    ', come per un anno intero di lavoro',
+  ),
+  sameAllYear: T(
+    ', as if it were the same each month all year',
+    ', comme s’il était le même chaque mois, toute l’année',
+    ', wie wenn er das ganze Jahr jeden Monat gleich wäre',
+    ', come se fosse uguale ogni mese, tutto l’anno',
+  ),
+  thirteenth: T(
+    ', with a 13th salary paid at once',
+    ', avec un 13e salaire versé en une fois',
+    ', mit einem 13. Monatslohn, der auf einmal bezahlt wird',
+    ', con una tredicesima versata in una volta',
+  ),
+};
+
+/**
+ * A text in the reader's language. Outside Geneva the English texts say "tariff" where Geneva's say
+ * "barème", the word its payslips use.
+ */
+const wordsOf =
+  (st: SourceTax) =>
+  (t: Text, lang: UiLang): string => {
+    const s = say(t, lang);
+    return st.law && lang === 'en'
+      ? s.replace(/barème/g, 'tariff').replace(/Barème/g, 'Tariff')
+      : s;
+  };
+
+/** Why a derived tariff is what it is: the case, the church letter where there are two, what it assumes. */
+function tariffWhy(st: SourceTax, t: DerivedTariff | CantonTariff, lang: UiLang): string {
+  const words = wordsOf(st);
+  const church = st.law?.church.kind;
+  const letter = church === 'answer' && t.code ? t.code[2] : undefined;
+  return [
+    words(WHY[t.why!]!, lang),
+    ...(letter === 'Y' || letter === 'N' ? [words(CHURCH[letter], lang)] : []),
+    ...(church === 'included' ? [words(CHURCH_IN_ALL, lang)] : []),
+    ...t.assumptions.map((a) => words(ASSUME[a], lang)),
+  ].join(sep(lang));
+}
+
+/** Where the tax withheld comes from, in words. */
+function withheldWhy(st: SourceTax, held: Withheld, pay: PayPattern, lang: UiLang): string {
+  const from = wordsOf(st)(FROM[held.from], lang).replace('{tariff}', held.tariff ?? '');
+  if (held.from !== 'tariff') return from;
+  const monthly = st.law?.model.value === 'month';
+  const as = held.open?.includes('months')
+    ? monthly
+      ? AS_IF.sameAllYear
+      : AS_IF.allYear
+    : monthly
+      ? pay.extra === 'thirteenth'
+        ? AS_IF.thirteenth
+        : AS_IF.sameEachMonth
+      : undefined;
+  return `${from}${as ? say(as, lang) : ''}`;
+}
+
 const colon = (lang: UiLang) => (lang === 'fr' ? ' : ' : ': ');
 
 /** One fact in plain words, with where it comes from; an estimate is flagged. */
@@ -700,8 +1034,8 @@ const capital = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 /** The facts in plain words, in the page's language (and English for Claude). */
 export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
   const lines: SourceTaxLine[] = [];
-  const w = (t: Text) => say(t, lang);
-  const subject = SOURCE_TAX_SUBJECT[st.taxYear as 2025 | 2026];
+  const w = (t: Text) => wordsOf(st)(t, lang);
+  const subject = st.subject;
   for (const p of st.people) {
     const who = WHO_IS[p.person];
     if (p.atSource === undefined) {
@@ -721,7 +1055,7 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
       if (p.creditedCentimes !== undefined) {
         lines.push({
           person: p.person,
-          text: `${w(W.credited).replace('{year}', String(st.taxYear))}${colon(lang)}${chf(p.creditedCentimes, lang)}. ${w(W.creditedWhy)}`,
+          text: `${w(W.credited).replace('{year}', String(st.taxYear))}${colon(lang)}${francsText(p.creditedCentimes, lang)}. ${w(W.creditedWhy)}`,
           ...(subject ? { source: subject.toOrdinary } : {}),
         });
       }
@@ -736,10 +1070,9 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
         ...(t?.sources.length ? { source: t.sources.join('; ') } : {}),
       });
     } else if (t?.code && t.why) {
-      const assume = t.assumptions.map((a) => w(ASSUME[a])).join(sep(lang));
       lines.push({
         person: p.person,
-        text: `${w(W.bareme)} ${t.code}${colon(lang)}${w(WHY[t.why]!)}${assume ? `${sep(lang)}${assume}` : ''}.`,
+        text: `${w(W.bareme)} ${t.code}${colon(lang)}${tariffWhy(st, t, lang)}.`,
         source: t.sources.join('; '),
       });
     } else if (t?.open) {
@@ -752,10 +1085,10 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
     const taken = w(W.taken).replace('{year}', String(st.taxYear));
     const held = p.withheld;
     if (held) {
-      const from = w(FROM[held.from]).replace('{tariff}', held.tariff ?? '');
+      const from = withheldWhy(st, held, p.pay, lang);
       lines.push({
         person: p.person,
-        text: `${taken}${colon(lang)}${held.estimate ? `${w(W.about)} ` : ''}${chf(held.centimes, lang)}, ${from}.`,
+        text: `${taken}${colon(lang)}${held.estimate ? `${w(W.about)} ` : ''}${francsText(held.centimes, lang)}, ${from}.`,
         ...(held.sources.length ? { source: held.sources.join('; ') } : {}),
         ...(held.estimate ? { estimate: true as const } : {}),
       });
@@ -763,9 +1096,7 @@ export function sourceTaxLines(st: SourceTax, lang: UiLang): SourceTaxLine[] {
       lines.push({
         person: p.person,
         text: `${taken}${colon(lang)}${w(W.notKnown)} ${capital(p.missing.map((m) => w(MISSING[m])).join(sep(lang)))}.`,
-        ...(p.missing.includes('benefits')
-          ? { source: SOURCE_TAX_FACTS.benefitsTaxedByInsurer }
-          : {}),
+        ...(p.missing.includes('benefits') ? { source: st.benefitsTaxedByInsurer } : {}),
       });
     }
   }
@@ -909,8 +1240,9 @@ interface Part {
  */
 export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
   const parts: Part[] = [];
-  const subject = SOURCE_TAX_SUBJECT[st.taxYear as 2025 | 2026];
+  const subject = st.subject;
   const year = String(st.taxYear);
+  const say = wordsOf(st);
   for (const p of st.people) {
     const person = p.person;
     if (p.atSource === undefined) {
@@ -946,7 +1278,7 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
           person,
           key: person,
           text: (_, lang) =>
-            `${say(CREDITED[person], lang).replace('{year}', year)}${colon(lang)}${chf(credited, lang)}.`,
+            `${say(CREDITED[person], lang).replace('{year}', year)}${colon(lang)}${francsText(credited, lang)}.`,
           why: (lang) => `${say(W.creditedWhy, lang)} ${say(BOX_12, lang)}`,
           ...(subject ? { source: subject.toOrdinary } : {}),
         });
@@ -969,11 +1301,7 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
       });
     } else if (t?.code && t.why) {
       const code = t.code;
-      const reasonWhy = WHY[t.why]!;
-      const why = (lang: UiLang) => {
-        const assume = t.assumptions.map((a) => say(ASSUME[a], lang)).join(sep(lang));
-        return `${capital(say(reasonWhy, lang))}${assume ? `${sep(lang)}${assume}` : ''}.`;
-      };
+      const why = (lang: UiLang) => `${capital(tariffWhy(st, t, lang))}.`;
       parts.push({
         kind: 'tariff',
         person,
@@ -1001,9 +1329,8 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
         person,
         key: person,
         text: (_, lang) =>
-          `${taken(lang)}${colon(lang)}${held.estimate ? `${say(W.about, lang)} ` : ''}${chf(held.centimes, lang)}.`,
-        why: (lang) =>
-          `${capital(say(FROM[held.from], lang).replace('{tariff}', held.tariff ?? ''))}.`,
+          `${taken(lang)}${colon(lang)}${held.estimate ? `${say(W.about, lang)} ` : ''}${francsText(held.centimes, lang)}.`,
+        why: (lang) => `${capital(withheldWhy(st, held, p.pay, lang))}.`,
         ...(held.sources.length ? { source: held.sources.join('; ') } : {}),
         ...(held.estimate ? { estimate: true as const } : {}),
       });
@@ -1015,9 +1342,7 @@ export function sourceTaxFacts(st: SourceTax): SourceTaxFact[] {
         key: person,
         text: (_, lang) => `${taken(lang)}${colon(lang)}${say(W.notKnown, lang)}`,
         why: (lang) => `${capital(missing.map((m) => say(MISSING[m], lang)).join(sep(lang)))}.`,
-        ...(missing.includes('benefits')
-          ? { source: SOURCE_TAX_FACTS.benefitsTaxedByInsurer }
-          : {}),
+        ...(missing.includes('benefits') ? { source: st.benefitsTaxedByInsurer } : {}),
       });
     }
   }

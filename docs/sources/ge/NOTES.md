@@ -235,3 +235,10 @@ One research agent per group of cantons opened the official pages again, and `no
 
 ## Part of a year: the federal trip to work and meals (added 2026-12-26 by the part-year agent)
 - For a year of arrival or departure, the federal maximums of the trip to work and the meals and the bike flat are now reduced to the days, as Zurich's official example shows in its federal column (docs/sources/ch/NOTES.md, "Part of a year: the yearly amounts ..."). No Geneva document says it either way. The cantonal amounts are unchanged.
+
+## Taxed at source: after the review of 26 December 2026
+
+The common part is in ch/NOTES.md. Geneva's own:
+- A TOU after a separation or divorce from someone Swiss or with a C permit, or after losing the C permit, comes from ge-na-law-risp art. 11 and ge-2026-source-directives p. 57: added to the compulsory cases, with the same question as elsewhere.
+- A home the household owns brings a rental value, which counts against the limit for other income (ge-2026-source-directives p. 51); its value less the mortgage above the wealth deductions gives "may be compulsory", not a verdict. A property abroad stays open: the directives don't say how it counts.
+- Yearly model (ge-2026-source-directives p. 21 and 22): a 13th salary changes nothing in the tax withheld, so it isn't asked; the months of work are.

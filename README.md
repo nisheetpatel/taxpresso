@@ -10,7 +10,7 @@ Taxes should be painless, simple and free. Taxpresso is free and open source, an
 
 For tax year 2026 (returns filed in early 2027), and for tax year 2025 in Geneva: if you haven't filed it yet, or to check the return you filed and your assessment.
 
-- Twelve cantons: Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau. All of them work out the whole tax of employees, retired people and families. All of them also cover the home you own and live in, in the simple case. Self-employment, a pension or 3a lump sum, foreign property, the choice for people taxed at source and tax year 2025 work in Geneva only for now. The goal is all 26 cantons.
+- Twelve cantons: Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino and Aargau. All of them work out the whole tax of employees, retired people and families. All of them also cover the home you own and live in, in the simple case, and people taxed at source. Self-employment, a pension or 3a lump sum, foreign property and tax year 2025 work in Geneva only for now. The goal is all 26 cantons.
 - Works today, in the chat or in a local dashboard:
   - the questions that matter for your return, for you and your partner;
   - last year's Geneva declaration, read on your computer: it suggests answers for you to confirm, and your estimate is shown next to last year's figures;
@@ -29,7 +29,7 @@ For tax year 2026 (returns filed in early 2027), and for tax year 2025 in Geneva
   - the tax year, chosen in the chat or in the dashboard: each year keeps its own answers, documents and checks;
   - your securities list (état des titres): bank accounts, broker exports (Interactive Brokers, DEGIRO), crypto and bank tax statements, with the Swiss withholding tax you get back and the foreign tax credit;
   - before 31 December: a pillar 3a payment, a pension fund buy-in and the 3a catch-up, each with what it saves on your actual tax;
-  - for people taxed at source in Geneva: who is taxed at source, your tariff (barème) and the tax taken at source, worked out from your permit, your household and your documents, never asked; source tax next to the ordinary tax (TOU) when it's a real choice, with the 31 March deadline;
+  - for people taxed at source: who is taxed at source, your tariff and the tax taken at source, worked out from your permit, your household and your documents, never asked; source tax next to the ordinary tax when the ordinary assessment afterwards (TOU, or NOV in German-speaking cantons) is a real choice, by your canton's own limits and form, with the 31 March deadline (in Ticino the tax taken at source comes from your salary certificate only, with no estimate before that);
   - every value in the official form's order, ready to copy into your declaration;
   - a final check before you file, a check of the official PDF before you transmit, and a review of what you could have saved last year;
   - your tax assessment checked against your return, with the deadline to object.

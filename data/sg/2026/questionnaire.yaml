@@ -1240,13 +1240,8 @@ questions:
 
   # People taxed at source (Quellensteuer) file an ordinary return only when it is mandatory, or when
   # they ask for it by 31 March of the next year (nachträgliche ordentliche Veranlagung, NOV):
-  # sg-na-source-tax-faq; sg-na-source-tax-nov-antrag-ansaessige. Not covered by rules-sg.
+  # sg-na-source-tax-faq; sg-na-source-tax-nov-antrag-ansaessige.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in St. Gallen (Quellensteuer) and the ordinary assessment that follows it (nachträgliche ordentliche Veranlagung, NOV)'
-      fr: 'L’impôt à la source à Saint-Gall (Quellensteuer) et la taxation ordinaire ultérieure qui suit (nachträgliche ordentliche Veranlagung, NOV)'
-      de: 'Die Quellensteuer im Kanton St. Gallen und die nachträgliche ordentliche Veranlagung (NOV)'
-      it: 'L’imposta alla fonte a San Gallo (Quellensteuer) e la tassazione ordinaria ulteriore che la segue (nachträgliche ordentliche Veranlagung, NOV)'
     learnMore:
       url: 'https://www.sg.ch/steuern-finanzen/steuern/steuerarten/quellensteuer/haeufig-gestellte-fragen.html'
       label:
@@ -1259,6 +1254,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/sg.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # Travel to work (Formular 4, 1. Fahrkosten zwischen Wohn- und Arbeitsstätte, sg-2025-form-
   # berufskosten p. 1; sg-2025-guide-wegleitung p. 23), each tax up to its own yearly limit

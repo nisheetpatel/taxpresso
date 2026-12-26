@@ -38,7 +38,7 @@ const ENGINE_RUBRICS = {
 
 /** The engine's values for the rubrics it computes (SPEC.md section 7), as form items. */
 export function engineItems(ws: Workspace): FormItem[] {
-  const r = ws.taxEstimate().result;
+  const r = ws.taxEstimate(ws.knownEstimate()).result;
   // No income and no wealth: the engine's lines would be computed from nothing.
   if (!r || !hasFigures(ws)) return [];
   const status = (l: Line): FactStatus =>
@@ -180,7 +180,7 @@ export function engineItems(ws: Workspace): FormItem[] {
 
 /** The people whose pillar 3a the engine puts on annexe B (32.40): self-employed without a salary. */
 function on32_40(ws: Workspace): Set<'p1' | 'p2'> {
-  const r = ws.taxEstimate().result;
+  const r = ws.taxEstimate(ws.knownEstimate()).result;
   const people = [...(r?.icc?.items ?? []), ...(r?.ifd?.items ?? [])]
     .filter((i) => i.code === '32.40')
     .map((i) => i.person);
@@ -232,7 +232,7 @@ function panel(ws: Workspace, lang: Lang): { panel: CopyPanel; waiting: CopyPane
   // @taxpresso/filing-zh): every value from its result, on its form.
   const filing = ws.canton().canton?.filing;
   if (filing?.formValues) {
-    const result = ws.estimate().result;
+    const result = ws.knownEstimate().result;
     return {
       panel: buildCopyPanel({
         form: filing.formMap(ws.engine.taxYear),

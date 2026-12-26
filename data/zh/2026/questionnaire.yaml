@@ -511,13 +511,8 @@ questions:
 
   # People taxed at source (Quellensteuer) file an ordinary return only when they ask for it or
   # must (nachträgliche ordentliche Veranlagung, NOV): zh-2025-guide-natuerliche-personen p. 6;
-  # zh-na-source-tax-nov-antrag. Not covered yet in Zurich.
+  # zh-na-source-tax-nov-antrag.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Zurich (Quellensteuer) and the ordinary assessment that follows it (NOV)'
-      fr: 'L’impôt à la source à Zurich (Quellensteuer) et la taxation ordinaire qui suit (NOV)'
-      de: 'Die Quellensteuer im Kanton Zürich und die nachträgliche ordentliche Veranlagung (NOV)'
-      it: 'L’imposta alla fonte a Zurigo (Quellensteuer) e la tassazione ordinaria che ne segue (NOV)'
     learnMore:
       url: 'https://www.zh.ch/de/steuern-finanzen/steuern/quellensteuer/nachtraegliche-ordentliche-veranlagung-oder-quellensteuerkorrekt.html'
       label:
@@ -530,6 +525,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, risulta dal certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the law in packages/rules-ch/src/source-tax/cantons/zh.ts, the questions in
+  # data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # zh-2025-guide-natuerliche-personen p. 15 (Beiträge Säule 3a, Ziffer 14); zh-na-deductions-
   # merkblatt-saeule-3a

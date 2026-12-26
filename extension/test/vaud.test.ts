@@ -406,7 +406,7 @@ describe('a Vaud return', () => {
     }
   });
 
-  it('plans 3a, a buy-in and the 3a catch-up on Vaud’s tax, and keeps TOU Geneva’s', async () => {
+  it('plans 3a, a buy-in and the 3a catch-up on Vaud’s tax, with no TOU for people not taxed at source', async () => {
     // No 3a attestation yet: what was paid this year is what the user says, so there is room.
     await modele('VD', false);
     await ws.setPlan('p1', 'plan.gross_salary', 85_000, 'chat');
@@ -430,7 +430,7 @@ describe('a Vaud return', () => {
     expect(out.tou.applies).toBe(false);
     const text = texts(res);
     expect(text).toMatch(/Rachats? d’années d’assurance \(2e pilier\)/i);
-    expect(text).toMatch(/For Vaud, taxation at source/);
+    expect(text).not.toMatch(/TOU|taxation at source/);
     expect(text).toMatch(/The rules Vaud’s documents don’t spell out/);
     // The attestation then says the year's 3a is paid in full: no room left, whatever was said.
     await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);

@@ -134,14 +134,15 @@ export const HOME_OUTSIDE: Readonly<Record<string, Words>> = {
   ),
 };
 
-/** Someone of the household taxed at source: another procedure decides, not this return alone. */
-export const HOME_AT_SOURCE = cant(
-  w(
-    'A home of your own when you or your spouse are taxed at source (Quellensteuer, impôt à la source)',
-    'Un logement dont vous êtes propriétaire quand vous ou votre conjoint êtes imposé à la source',
-    'Ein eigenes Zuhause, wenn du oder dein Ehepartner an der Quelle besteuert wird (Quellensteuer)',
-    'Un’abitazione di tua proprietà quando tu o il tuo coniuge siete tassati alla fonte (imposta alla fonte)',
-  ),
+/**
+ * Someone of the household is taxed at source, in a canton that publishes no amount from which a home
+ * makes the ordinary assessment compulsory: whether this return is due, its tax office says.
+ */
+export const HOME_AT_SOURCE = w(
+  'You own your home and tax is taken at source (Quellensteuer, impôt à la source). A home can make a tax return compulsory, and your canton doesn’t publish from which amount: ask its tax office. Until that is settled, no tax is computed.',
+  `Vous êtes propriétaire de votre logement et l’impôt est retenu à la source. Un logement peut rendre la déclaration d’impôt obligatoire, et votre canton ne publie pas à partir de quel montant${NB}: demandez-le à son administration fiscale. En attendant, aucun impôt n’est calculé.`,
+  'Dein Zuhause gehört dir, und die Steuer wird an der Quelle abgezogen (Quellensteuer). Ein Zuhause kann eine Steuererklärung obligatorisch machen, und dein Kanton veröffentlicht nicht, ab welchem Betrag: Frag das Steueramt. Bis das geklärt ist, wird keine Steuer berechnet.',
+  'Sei proprietario della tua abitazione e l’imposta è trattenuta alla fonte. Un’abitazione può rendere obbligatoria la dichiarazione d’imposta, e il tuo Cantone non pubblica da quale importo: chiedi all’ufficio delle imposte. Finché non è chiarito, non è calcolata alcuna imposta.',
 );
 
 /** What is asked for while an answer is open. */
@@ -176,6 +177,8 @@ export function homeFromFacts(input: {
   documents: readonly VaultDocument[];
   people: readonly Pick<PersonInput, 'id'>[];
   sum: Sum;
+  /** Tax at source, and nothing settles whether the home makes this return due (HOME_AT_SOURCE). */
+  atSourceOpen?: boolean;
 }): HomeReading {
   const { law, facts, documents, people, sum } = input;
   const answer = (key: string, person: Owner = 'household'): FactValue | undefined =>
@@ -197,9 +200,7 @@ export function homeFromFacts(input: {
   const refused = [what, owner, ...(Array.isArray(specials) ? specials : [])]
     .map((v) => (typeof v === 'string' ? HOME_OUTSIDE[v] : undefined))
     .filter((x): x is Words => x !== undefined);
-  if (people.some((p) => answer('profile.taxed_at_source', p.id) === true)) {
-    refused.push(HOME_AT_SOURCE);
-  }
+  if (input.atSourceOpen) refused.push(HOME_AT_SOURCE);
   if (refused.length) return { home: { kind, owner: whose, refused }, missing: [] };
 
   // The canton's own answers: those this home needs; one left from another case doesn't count.

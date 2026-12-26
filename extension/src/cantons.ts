@@ -206,6 +206,8 @@ export interface LedgerContext {
   documents: readonly VaultDocument[];
   /** The people of the household. */
   people: readonly ('p1' | 'p2')[];
+  /** Taxed at source, and nothing settles whether their home makes this return due (homeAtSourceOpen). */
+  homeAtSourceOpen?: boolean;
 }
 
 /** The tax of the year from the ledger: null while answers it needs are missing. */
@@ -287,7 +289,7 @@ export interface CantonEntry {
     /** With `noTax`: why the canton's tax can't be computed for those years, in words. */
     noTaxText?: Text;
   };
-  /** TOU (taxation ordinaire ultérieure), Geneva's procedure for people taxed at source. */
+  /** Tax at source and its TOU by Geneva's own rules (rules-ge); the others' are in rules-ch. */
   tou: boolean;
 }
 
@@ -310,6 +312,7 @@ export function sharedLedger<Cantonal extends object>(
         ...reading,
         partYear: rules.partYear !== undefined,
         ...(rules.home ? { home: rules.home } : {}),
+        ...(ctx.homeAtSourceOpen ? { homeAtSourceOpen: true } : {}),
       },
       movableWealth(ctx.taxYear, ctx.people, ctx.facts, ctx.documents, valuables),
     );

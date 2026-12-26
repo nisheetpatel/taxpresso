@@ -577,17 +577,87 @@ questions:
       de: 'Dein Lohnausweis (Ziffer 12), deine Lohnabrechnungen oder deine Taggeld- und Rentenbescheinigungen zeigen es. Auf dem offiziellen Formular: impôt à la source.'
       it: 'Lo indicano il tuo certificato di salario (cifra 12), le tue buste paga o le attestazioni di indennità e di rendita. Sul modulo ufficiale: impôt à la source.'
 
+  # Back at source after an ordinary taxation: whoever was taxed ordinarily, because their spouse was
+  # Swiss or had a C permit, or had one themselves, and is taxed at source again after a separation, a
+  # divorce, the spouse's death or the loss of the permit, is in TOU for as long as they are taxed at
+  # source (ge-na-law-risp art. 11 al. 1 and 2; ge-<year>-source-directives ch. 9.3.2: 2026 p. 57,
+  # 2025 p. 56).
+  - id: back_to_source
+    key: profile.back_to_source
+    group: basics
+    type: yesno
+    when:
+      all:
+        - { key: profile.taxed_at_source, is: true, anyPerson: true }
+        - { key: profile.civil_status, in: [separated, divorced, widowed] }
+    explain:
+      en: 'Whoever goes back to tax at source after ordinary taxation stays in TOU (taxation ordinaire ultérieure) every year, with a tax declaration. It is compulsory, so you don’t have to choose.'
+      fr: 'Qui revient à l’impôt à la source après une taxation ordinaire reste en TOU (taxation ordinaire ultérieure) chaque année, avec une déclaration d’impôt. Elle est obligatoire : vous n’avez rien à choisir.'
+      de: 'Wer nach einer ordentlichen Besteuerung wieder an der Quelle besteuert wird, bleibt jedes Jahr in der TOU (taxation ordinaire ultérieure), mit einer Steuererklärung. Das ist obligatorisch, du musst also nichts wählen.'
+      it: 'Chi torna all’imposta alla fonte dopo una tassazione ordinaria resta ogni anno in TOU (taxation ordinaire ultérieure), con una dichiarazione d’imposta. È obbligatorio: non devi scegliere.'
+    learnMore:
+      - year: 2026
+        url: 'https://www.ge.ch/document/42009/annexe/file/580297#page=57'
+        label:
+          en: 'Directives on tax at source 2026, p. 57: back to tax at source, in French'
+          fr: 'Directives sur l’imposition à la source 2026, p. 57 : retour à l’impôt à la source'
+          de: 'Weisungen zur Quellensteuer 2026, S. 57: zurück an die Quelle, auf Französisch'
+          it: 'Direttive sull’imposta alla fonte 2026, p. 57: ritorno all’imposta alla fonte, in francese'
+      - year: 2025
+        url: 'https://www.ge.ch/document/38036/annexe/file/374849#page=56'
+        label:
+          en: 'Directives on tax at source 2025, p. 56: back to tax at source, in French'
+          fr: 'Directives sur l’imposition à la source 2025, p. 56 : retour à l’impôt à la source'
+          de: 'Weisungen zur Quellensteuer 2025, S. 56: zurück an die Quelle, auf Französisch'
+          it: 'Direttive sull’imposta alla fonte 2025, p. 56: ritorno all’imposta alla fonte, in francese'
+    text:
+      en: 'While you were married, did you file a normal tax return, because your spouse was Swiss or had a C permit?'
+      fr: 'Pendant votre mariage, remplissiez-vous une déclaration d’impôt ordinaire, parce que votre conjoint était suisse ou avait un permis C ?'
+      de: 'Hast du während der Ehe eine normale Steuererklärung ausgefüllt, weil dein Ehepartner das Schweizer Bürgerrecht oder die C-Bewilligung hatte?'
+      it: 'Durante il matrimonio compilavi una normale dichiarazione d’imposta, perché il tuo coniuge era svizzero o aveva un permesso C?'
+    help:
+      en: 'Answer yes too if you had a C permit yourself and lost it. If you have lived abroad since then, answer no.'
+      fr: 'Répondez aussi oui si vous aviez vous-même un permis C et l’avez perdu. Si vous avez vécu à l’étranger depuis, répondez non.'
+      de: 'Antworte auch mit Ja, wenn du selbst die C-Bewilligung hattest und sie verloren hast. Hast du seither im Ausland gelebt, antworte mit Nein.'
+      it: 'Rispondi sì anche se avevi tu un permesso C e l’hai perso. Se da allora hai vissuto all’estero, rispondi no.'
+    chip:
+      {
+        en: 'Taxed ordinarily while married',
+        fr: 'Taxé ordinairement pendant le mariage',
+        de: 'Während der Ehe ordentlich besteuert',
+        it: 'Tassato in via ordinaria durante il matrimonio',
+      }
+
   # TOU already in place is a fact, not a choice: once taxed ordinarily after source tax, a person
   # stays so every year while taxed at source, the spouse included, and the tax office sends the
   # declaration each year (ge-na-law-lisp art. 4 al. 5, art. 5 al. 5; ge-<year>-source-directives
   # p. 51 and 52 in 2026, p. 50 and 51 in 2025). Whether to ask for TOU is decided on the TOU card,
-  # with the comparison, only when it is a choice.
+  # with the comparison, only when it is a choice. The question is about the earlier year, not about a
+  # form: the declaration of a first TOU arrives in the year after it (p. 51: "l'année fiscale
+  # précédente"). It starts anew after a stay abroad ("jusqu'à la fin de leur assujettissement").
   - id: tou
     key: profile.tou
     group: basics
     type: choice
     perPerson: true
     when: { key: profile.taxed_at_source, is: true }
+    derive:
+      - when: { key: profile.back_to_source, is: true }
+        value: already
+        because:
+          en: 'You were taxed ordinarily before tax at source: it goes on every year.'
+          fr: 'Vous étiez taxé de façon ordinaire avant l’impôt à la source : cela continue chaque année.'
+          de: 'Du wurdest vor der Quellensteuer ordentlich besteuert: Das gilt jedes Jahr weiter.'
+          it: 'Prima dell’imposta alla fonte eri tassato in via ordinaria: continua ogni anno.'
+        source: 'ge-na-law-risp art. 11 al. 1'
+      - when: { key: profile.moved, eq: from_abroad }
+        value: 'no'
+        because:
+          en: 'You arrived from abroad this year: TOU from before ended when you left Switzerland.'
+          fr: 'Vous êtes arrivé de l’étranger cette année : une TOU d’avant a pris fin quand vous avez quitté la Suisse.'
+          de: 'Du bist dieses Jahr aus dem Ausland zugezogen: Eine frühere TOU endete, als du die Schweiz verlassen hast.'
+          it: 'Sei arrivato dall’estero quest’anno: una TOU precedente è finita quando hai lasciato la Svizzera.'
+        source: 'ge-na-law-lisp art. 4 al. 5, art. 5 al. 5; ch-na-law-lifd p. 51 (art. 89 al. 5, art. 89a al. 5)'
     explain:
       en: 'Once the tax office has taxed you ordinarily after tax at source (TOU, taxation ordinaire ultérieure), it does so every year while you are taxed at source: it sends you a tax declaration each year, and the tax taken at source counts towards the tax.'
       fr: 'Une fois que l’administration fiscale vous a taxé ordinairement après l’impôt à la source (TOU, taxation ordinaire ultérieure), elle le fait chaque année tant que vous êtes imposé à la source : elle vous envoie une déclaration d’impôt chaque année, et l’impôt retenu à la source est imputé.'
@@ -610,28 +680,28 @@ questions:
           it: 'Direttive sull’imposta alla fonte 2025, p. 50: TOU obbligatoria, in francese'
     text:
       p1:
-        en: 'Before {year}, did the tax office already tax you ordinarily (TOU) and send you a tax declaration to fill in?'
-        fr: 'Avant {year}, l’administration fiscale vous a-t-elle déjà taxé ordinairement (TOU) en vous envoyant une déclaration d’impôt à remplir ?'
-        de: 'Hat dich die Steuerverwaltung vor {year} schon ordentlich veranlagt (TOU) und dir eine Steuererklärung zum Ausfüllen geschickt?'
-        it: 'Prima del {year}, l’amministrazione fiscale ti ha già tassato in via ordinaria (TOU) mandandoti una dichiarazione d’imposta da compilare?'
+        en: 'For {prevYear} or an earlier year, are you taxed ordinarily (TOU), with a tax declaration?'
+        fr: 'Pour {prevYear} ou une année précédente, êtes-vous taxé ordinairement (TOU), avec une déclaration d’impôt ?'
+        de: 'Wirst du für {prevYear} oder ein früheres Jahr ordentlich veranlagt (TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente sei tassato in via ordinaria (TOU), con una dichiarazione d’imposta?'
       p2:
-        en: 'Before {year}, did the tax office already tax your spouse or partner ordinarily (TOU) and send them a tax declaration to fill in?'
-        fr: 'Avant {year}, l’administration fiscale a-t-elle déjà taxé ordinairement (TOU) votre conjoint ou partenaire en lui envoyant une déclaration d’impôt à remplir ?'
-        de: 'Hat die Steuerverwaltung deinen Partner oder deine Partnerin vor {year} schon ordentlich veranlagt (TOU) und eine Steuererklärung zum Ausfüllen geschickt?'
-        it: 'Prima del {year}, l’amministrazione fiscale ha già tassato in via ordinaria (TOU) il tuo coniuge o partner mandandogli una dichiarazione d’imposta da compilare?'
+        en: 'For {prevYear} or an earlier year, is your spouse or partner taxed ordinarily (TOU), with a tax declaration?'
+        fr: 'Pour {prevYear} ou une année précédente, votre conjoint ou partenaire est-il taxé ordinairement (TOU), avec une déclaration d’impôt ?'
+        de: 'Wird dein Partner oder deine Partnerin für {prevYear} oder ein früheres Jahr ordentlich veranlagt (TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente il tuo coniuge o partner è tassato in via ordinaria (TOU), con una dichiarazione d’imposta?'
     help:
-      en: 'If you never asked for it and never received a tax declaration, answer no. Whether to ask for it now, Taxpresso shows you with the amounts.'
-      fr: 'Si vous ne l’avez jamais demandée et n’avez jamais reçu de déclaration d’impôt, répondez non. S’il vaut la peine de la demander maintenant, Taxpresso vous le montre avec les montants.'
-      de: 'Wenn du sie nie beantragt und nie eine Steuererklärung erhalten hast, antworte nein. Ob es sich lohnt, sie jetzt zu beantragen, zeigt dir Taxpresso mit den Beträgen.'
-      it: 'Se non l’hai mai chiesta e non hai mai ricevuto una dichiarazione d’imposta, rispondi no. Se conviene chiederla ora, Taxpresso te lo mostra con gli importi.'
+      en: 'Yes if the gross pay in {prevYear} was CHF 120,000 or more a year, or if you asked for it or had to, even if the tax declaration only comes in {year}. Also yes after losing a C permit. Otherwise no: Taxpresso then shows you whether to ask.'
+      fr: 'Oui si le salaire brut de {prevYear} était de CHF 120 000 ou plus par an, ou si vous l’avez demandée ou deviez le faire, même si la déclaration n’arrive qu’en {year}. Oui aussi après la perte d’un permis C. Sinon non : Taxpresso vous montre alors s’il vaut la peine de la demander.'
+      de: 'Ja, wenn der Bruttolohn {prevYear} CHF 120’000 oder mehr im Jahr war, oder wenn du sie beantragt hast oder musstest, auch wenn die Steuererklärung erst {year} kommt. Auch ja nach dem Verlust der C-Bewilligung. Sonst nein: Taxpresso zeigt dir dann, ob sich ein Antrag lohnt.'
+      it: 'Sì se il salario lordo nel {prevYear} era di CHF 120’000 o più all’anno, o se l’hai chiesta o dovevi farlo, anche se la dichiarazione arriva solo nel {year}. Sì anche dopo aver perso un permesso C. Altrimenti no: Taxpresso ti mostra allora se conviene chiederla.'
     options:
       - value: already
         label:
           {
-            en: 'Yes, already in TOU',
-            fr: 'Oui, déjà en TOU',
-            de: 'Ja, schon in der TOU',
-            it: 'Sì, già in TOU',
+            en: 'Yes, for {prevYear} or earlier',
+            fr: 'Oui, pour {prevYear} ou avant',
+            de: 'Ja, für {prevYear} oder früher',
+            it: 'Sì, per il {prevYear} o prima',
           }
         chip: { en: 'TOU', fr: 'TOU', de: 'TOU', it: 'TOU' }
       - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }

@@ -14,6 +14,7 @@ import {
   KEYS_ECH0196_2026,
   KEYS_HOUSEHOLD_2026,
   KEYS_SALARY_CERTIFICATE_2026,
+  KEYS_SOURCE_TAX_2026,
   KEYS_SECURITIES_2026,
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
@@ -223,6 +224,7 @@ export function luKeys(taxYear: number): KeyRegistry {
     ...KEYS_SECURITIES_2026,
     ...KEYS_WEALTH_2026,
     ...KEYS_SALARY_CERTIFICATE_2026,
+    ...KEYS_SOURCE_TAX_2026,
     ...luTerms(y, KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...LU_HOME_KEYS,

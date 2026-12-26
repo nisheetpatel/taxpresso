@@ -168,9 +168,10 @@ describe('from 1 January, for the year that has just ended', () => {
       'employer_in_switzerland:p1': true,
       'tou:p1': 'no',
     });
-    const facts: [string, boolean][] = [
+    const facts: [string, boolean | number][] = [
       ['plan.tou_other_income', false],
       ['plan.tou_taxable_wealth', false],
+      ['plan.months_worked', 12],
     ];
     for (const [key, value] of facts) await call('set_fact', { key, value });
     await fact('plan.lpp_buyin_amount', 20_000);
@@ -216,9 +217,9 @@ describe('from 1 January, for the year that has just ended', () => {
     await fact('plan.gross_salary', 90_000);
     today = '2027-01-05';
     expect(await said('list_optimizations')).toMatch(
-      /can still ask the tax office for it by 2027-03-31.*ch-na-law-lifd p\. 51/,
+      /\(nachträgliche ordentliche Veranlagung, NOV\)[^]*Deadline: 2027-03-31 \(zh-na-source-tax-/,
     );
     today = '2027-04-01';
-    expect(await said('list_optimizations')).toMatch(/2027-03-31, has passed/);
+    expect(await said('list_optimizations')).toMatch(/by 2027-03-31 .*which has passed/);
   });
 });

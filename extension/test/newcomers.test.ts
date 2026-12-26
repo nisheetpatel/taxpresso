@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
+import { sourceTaxLaw } from '@taxpresso/rules-ch';
 import { createApi, type DashboardState } from '../src/api.js';
 import { CANTONS } from '../src/cantons.js';
 import { type ApiRequest, Dashboard } from '../src/dashboard.js';
@@ -235,9 +236,9 @@ describe('taxed at source in another canton than Geneva', () => {
         ['residence:p1', 'permit_other'],
       ]);
       const text = texts(await call('list_optimizations'));
-      expect(text).toContain(c.terms!.sourceTaxAssessment);
-      expect(text).toContain('31 March 2027');
-      expect(text).toContain('ch-na-law-lifd p. 51');
+      const law = sourceTaxLaw(c.code, 2026)!;
+      expect(text).toContain(`(${law.names.assessment}, ${law.names.short})`);
+      expect(text).toContain(`Deadline: 2027-03-31 (${law.facts.deadline})`);
       expect((await state()).planning?.needsTou).toBe(true);
       expect((await state()).journey.savings?.onlyWithTou ?? true).toBe(true);
     });

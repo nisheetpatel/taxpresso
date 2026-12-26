@@ -57,7 +57,7 @@ export const messages = {
     planNew: 'New: from 2026 you can make up missed years since 2025, under conditions.',
     planSources: 'Sources',
     'assume.flat_deductions_only':
-      'Health premiums, childcare and other costs you haven’t given yet are not counted, so your real saving may be a little different.',
+      'Childcare and other costs you haven’t given yet are not counted, and your health premiums are an average until you give yours, so your real saving may be a little different.',
     'assume.home_commune_rate': 'All your income is taken as earned in your commune.',
     'assume.work_commune_split':
       'Your salary earned in another commune shares the communal part with it, by gross income: no document says which income measures the share.',
@@ -178,7 +178,7 @@ export const messages = {
     planNew: `Nouveau${NB}: dès 2026, vous pouvez rattraper les années manquées depuis 2025, sous conditions.`,
     planSources: 'Sources',
     'assume.flat_deductions_only':
-      'Les primes maladie, les frais de garde et les autres frais pas encore indiqués ne sont pas comptés, donc l’économie réelle peut être un peu différente.',
+      'Les frais de garde et les autres frais pas encore indiqués ne sont pas comptés, et vos primes maladie sont une moyenne tant que vous n’avez pas donné les vôtres, donc l’économie réelle peut être un peu différente.',
     'assume.home_commune_rate': 'Tous vos revenus sont comptés comme gagnés dans votre commune.',
     'assume.work_commune_split': `Votre salaire gagné dans une autre commune partage avec elle la part communale, selon le revenu brut${NB}: aucun document ne dit quel revenu mesure la part.`,
     'assume.net_from_gross':
@@ -283,7 +283,7 @@ export const messages = {
     planNew: 'Neu: Ab 2026 kannst du verpasste Jahre seit 2025 nachholen, unter Bedingungen.',
     planSources: 'Quellen',
     'assume.flat_deductions_only':
-      'Krankenkassenprämien, Kinderbetreuung und andere Kosten, die du noch nicht angegeben hast, sind nicht gezählt. Deine tatsächliche Ersparnis kann etwas anders sein.',
+      'Kinderbetreuung und andere Kosten, die du noch nicht angegeben hast, sind nicht gezählt, und deine Krankenkassenprämien sind ein Durchschnitt, bis du deine angibst. Deine tatsächliche Ersparnis kann etwas anders sein.',
     'assume.home_commune_rate': 'Dein ganzes Einkommen gilt als in deiner Gemeinde verdient.',
     'assume.work_commune_split':
       'Dein in einer anderen Gemeinde verdienter Lohn teilt den Gemeindeanteil mit ihr, nach dem Bruttoeinkommen: Kein Dokument sagt, welches Einkommen den Anteil bemisst.',
@@ -406,7 +406,7 @@ export const messages = {
       'Novità: dal 2026 puoi recuperare i versamenti mancati dal 2025 in poi, a certe condizioni.',
     planSources: 'Fonti',
     'assume.flat_deductions_only':
-      'I premi dell’assicurazione malattia, la custodia dei figli e le altre spese che non hai ancora indicato non vengono conteggiati, quindi il tuo risparmio reale può essere un po’ diverso.',
+      'La custodia dei figli e le altre spese che non hai ancora indicato non vengono conteggiate, e i premi dell’assicurazione malattia sono una media finché non indichi i tuoi, quindi il tuo risparmio reale può essere un po’ diverso.',
     'assume.home_commune_rate': 'Tutto il tuo reddito è considerato guadagnato nel tuo Comune.',
     'assume.work_commune_split':
       'Il tuo salario guadagnato in un altro Comune divide con esso la parte comunale, secondo il reddito lordo: nessun documento dice quale reddito misura la parte.',

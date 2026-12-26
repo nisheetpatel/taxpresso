@@ -1,0 +1,200 @@
+# The questions on tax at source for the cantons other than Geneva, tax year 2026, written once: a
+# canton whose law on it Taxpresso has (packages/rules-ch/src/source-tax/cantons) takes them with
+# `use: <id>`. They are apart from questions.yaml, which is what Taxpresso asks before it knows the
+# canton. Whether someone is taxed at source is worked out there (taxed_at_source); Geneva has its own
+# questions, with its own documents (data/ge/2026/questionnaire.yaml).
+#
+# The rules are federal and hold in every canton: the federal tax administration's circular 45
+# (ch-na-is-circulaire-45), the federal law (ch-na-law-lifd p. 51, art. 89 and 89a).
+questions:
+  # Back at source after an ordinary assessment: whoever was taxed ordinarily, because their spouse was
+  # Swiss or had a C permit, or had one themselves, and is taxed at source again since, is assessed
+  # ordinarily for that whole year and for as long as they are taxed at source:
+  # ch-na-ordonnance-impot-source p. 6 (art. 13 al. 1 and 2), ch-na-is-circulaire-45 p. 65 (ch. 11.2).
+  - id: back_to_source
+    key: profile.back_to_source
+    group: basics
+    type: yesno
+    when:
+      all:
+        - { key: profile.taxed_at_source, is: true, anyPerson: true }
+        - { key: profile.civil_status, in: [separated, divorced, widowed] }
+    explain:
+      en: 'Whoever goes back to tax at source after ordinary taxation keeps an ordinary assessment (NOV or TOU) every year, with a tax return. It is compulsory, so you don’t have to choose.'
+      fr: 'Qui revient à l’impôt à la source après une taxation ordinaire garde une taxation ordinaire (TOU ou NOV) chaque année, avec une déclaration d’impôt. Elle est obligatoire : vous n’avez rien à choisir.'
+      de: 'Wer nach einer ordentlichen Besteuerung wieder an der Quelle besteuert wird, wird weiterhin jedes Jahr ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung. Das ist obligatorisch, du musst also nichts wählen.'
+      it: 'Chi torna all’imposta alla fonte dopo una tassazione ordinaria continua a essere tassato in via ordinaria ogni anno (TOU o NOV), con una dichiarazione d’imposta. È obbligatorio: non devi scegliere.'
+    learnMore:
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf#page=65'
+      label:
+        en: 'Federal circular 45 on tax at source, p. 65, in French'
+        fr: 'Circulaire no 45 de l’AFC, p. 65 : taxation ordinaire ultérieure'
+        de: 'Kreisschreiben Nr. 45 der ESTV, S. 65, auf Französisch'
+        it: 'Circolare n. 45 dell’AFC, p. 65, in francese'
+    text:
+      en: 'While you were married, did you file a normal tax return, because your spouse was Swiss or had a C permit?'
+      fr: 'Pendant votre mariage, remplissiez-vous une déclaration d’impôt ordinaire, parce que votre conjoint était suisse ou avait un permis C ?'
+      de: 'Hast du während der Ehe eine normale Steuererklärung ausgefüllt, weil dein Ehepartner das Schweizer Bürgerrecht oder die C-Bewilligung hatte?'
+      it: 'Durante il matrimonio compilavi una normale dichiarazione d’imposta, perché il tuo coniuge era svizzero o aveva un permesso C?'
+    help:
+      en: 'Answer yes too if you had a C permit yourself and lost it. If you have lived abroad since then, answer no.'
+      fr: 'Répondez aussi oui si vous aviez vous-même un permis C et l’avez perdu. Si vous avez vécu à l’étranger depuis, répondez non.'
+      de: 'Antworte auch mit Ja, wenn du selbst die C-Bewilligung hattest und sie verloren hast. Hast du seither im Ausland gelebt, antworte mit Nein.'
+      it: 'Rispondi sì anche se avevi tu un permesso C e l’hai perso. Se da allora hai vissuto all’estero, rispondi no.'
+    chip:
+      {
+        en: 'Taxed ordinarily while married',
+        fr: 'Taxé ordinairement pendant le mariage',
+        de: 'Während der Ehe ordentlich besteuert',
+        it: 'Tassato in via ordinaria durante il matrimonio',
+      }
+
+  # An ordinary assessment once made is made every year while taxed at source: ch-na-law-lifd p. 51
+  # (art. 89 al. 5, art. 89a al. 5), ch-na-is-circulaire-45 p. 65 (ch. 11.2 and 11.3). The question is
+  # about the earlier year, not about a form: the return of a first ordinary assessment arrives in the
+  # year after it. It starts anew after a stay abroad ("jusqu'à la fin de l'assujettissement").
+  - id: tou
+    key: profile.tou
+    group: basics
+    type: choice
+    perPerson: true
+    when: { key: profile.taxed_at_source, is: true }
+    derive:
+      - when: { key: profile.back_to_source, is: true }
+        value: already
+        because:
+          en: 'You were taxed ordinarily before tax at source: it goes on every year.'
+          fr: 'Vous étiez taxé de façon ordinaire avant l’impôt à la source : cela continue chaque année.'
+          de: 'Du wurdest vor der Quellensteuer ordentlich besteuert: Das gilt jedes Jahr weiter.'
+          it: 'Prima dell’imposta alla fonte eri tassato in via ordinaria: continua ogni anno.'
+        source: 'ch-na-ordonnance-impot-source p. 6 (art. 13 al. 1 and 2)'
+      - when: { key: profile.moved, eq: from_abroad }
+        value: 'no'
+        because:
+          en: 'You arrived from abroad this year: an ordinary assessment from before ended when you left Switzerland.'
+          fr: 'Vous êtes arrivé de l’étranger cette année : une taxation ordinaire d’avant a pris fin quand vous avez quitté la Suisse.'
+          de: 'Du bist dieses Jahr aus dem Ausland zugezogen: Eine frühere ordentliche Veranlagung endete, als du die Schweiz verlassen hast.'
+          it: 'Sei arrivato dall’estero quest’anno: una tassazione ordinaria precedente è finita quando hai lasciato la Svizzera.'
+        source: 'ch-na-law-lifd p. 51 (art. 89 al. 5, art. 89a al. 5)'
+    explain:
+      en: 'Once the tax office has assessed you ordinarily after tax at source (NOV in German, TOU in French and Italian), it does so every year while you are taxed at source: it sends you a tax return each year, and the tax taken at source counts towards the tax.'
+      fr: 'Une fois que l’administration fiscale vous a taxé ordinairement après l’impôt à la source (TOU, NOV en allemand), elle le fait chaque année tant que vous êtes imposé à la source : elle vous envoie une déclaration d’impôt chaque année, et l’impôt retenu à la source est imputé.'
+      de: 'Hat dich das Steueramt einmal nach der Quellensteuer ordentlich veranlagt (NOV, auf Französisch und Italienisch TOU), tut es das jedes Jahr, solange du an der Quelle besteuert wirst: Es schickt dir jedes Jahr eine Steuererklärung, und die abgezogene Quellensteuer wird angerechnet.'
+      it: 'Una volta che l’ufficio di tassazione ti ha tassato in via ordinaria dopo l’imposta alla fonte (TOU, NOV in tedesco), lo fa ogni anno finché paghi l’imposta alla fonte: ti manda una dichiarazione d’imposta ogni anno, e l’imposta trattenuta alla fonte viene computata.'
+    learnMore:
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf#page=65'
+      label:
+        en: 'Federal circular 45 on tax at source, p. 65, in French'
+        fr: 'Circulaire no 45 de l’AFC, p. 65 : taxation ordinaire ultérieure'
+        de: 'Kreisschreiben Nr. 45 der ESTV, S. 65, auf Französisch'
+        it: 'Circolare n. 45 dell’AFC, p. 65, in francese'
+    text:
+      p1:
+        en: 'For {prevYear} or an earlier year, are you taxed ordinarily in Switzerland (NOV or TOU), with a tax return?'
+        fr: 'Pour {prevYear} ou une année précédente, êtes-vous taxé ordinairement en Suisse (TOU ou NOV), avec une déclaration d’impôt ?'
+        de: 'Wirst du für {prevYear} oder ein früheres Jahr in der Schweiz ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente sei tassato in via ordinaria in Svizzera (TOU o NOV), con una dichiarazione d’imposta?'
+      p2:
+        en: 'For {prevYear} or an earlier year, is your spouse or partner taxed ordinarily in Switzerland (NOV or TOU), with a tax return?'
+        fr: 'Pour {prevYear} ou une année précédente, votre conjoint ou partenaire est-il taxé ordinairement en Suisse (TOU ou NOV), avec une déclaration d’impôt ?'
+        de: 'Wird dein Partner oder deine Partnerin für {prevYear} oder ein früheres Jahr in der Schweiz ordentlich veranlagt (NOV oder TOU), mit einer Steuererklärung?'
+        it: 'Per il {prevYear} o un anno precedente il tuo coniuge o partner è tassato in via ordinaria in Svizzera (TOU o NOV), con una dichiarazione d’imposta?'
+    help:
+      en: 'Yes if the gross pay in {prevYear} was CHF 120,000 or more a year, or if you asked for it or had to, even if the tax return only comes in {year}. Also yes after losing a C permit. Otherwise no: Taxpresso then shows you whether to ask.'
+      fr: 'Oui si le salaire brut de {prevYear} était de CHF 120 000 ou plus par an, ou si vous l’avez demandée ou deviez le faire, même si la déclaration n’arrive qu’en {year}. Oui aussi après la perte d’un permis C. Sinon non : Taxpresso vous montre alors s’il vaut la peine de la demander.'
+      de: 'Ja, wenn der Bruttolohn {prevYear} CHF 120’000 oder mehr im Jahr war, oder wenn du sie beantragt hast oder musstest, auch wenn die Steuererklärung erst {year} kommt. Auch ja nach dem Verlust der C-Bewilligung. Sonst nein: Taxpresso zeigt dir dann, ob sich ein Antrag lohnt.'
+      it: 'Sì se il salario lordo nel {prevYear} era di CHF 120’000 o più all’anno, o se l’hai chiesta o dovevi farlo, anche se la dichiarazione arriva solo nel {year}. Sì anche dopo aver perso un permesso C. Altrimenti no: Taxpresso ti mostra allora se conviene chiederla.'
+    options:
+      - value: already
+        label:
+          {
+            en: 'Yes, for {prevYear} or earlier',
+            fr: 'Oui, pour {prevYear} ou avant',
+            de: 'Ja, für {prevYear} oder früher',
+            it: 'Sì, per il {prevYear} o prima',
+          }
+        chip: { en: 'NOV or TOU', fr: 'TOU ou NOV', de: 'NOV oder TOU', it: 'TOU o NOV' }
+      - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }
+
+  # The tariff a single parent's employer takes the tax at: the single-parent tariff (H) with the
+  # children living with them; of unmarried parents living together, it goes to the one with the
+  # higher gross income, and the other has the single person's tariff (A0): ch-na-is-circulaire-45
+  # p. 16 (ch. 4.3) and p. 18 (the example). Used to work out the tax taken at source.
+  - id: lives_with_other_parent
+    key: profile.lives_with_other_parent
+    group: detail
+    type: yesno
+    when:
+      all:
+        - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+        - { key: profile.children_custody, in: [with_household] }
+        - { key: profile.taxed_at_source, is: true, anyPerson: true }
+    explain:
+      en: 'It helps decide the tariff your employer takes tax at: the one for a single parent (H) or the one for a single person (A0). Taxpresso uses it to work out the tax taken from your salary.'
+      fr: 'Cela aide à déterminer le barème que votre employeur applique : celui des familles monoparentales (H) ou celui des personnes seules (A0). Taxpresso s’en sert pour calculer l’impôt retenu sur votre salaire.'
+      de: 'Davon hängt der Tarif ab, zu dem dein Arbeitgeber die Steuer abzieht: der für Alleinerziehende (H) oder der für Alleinstehende (A0). Taxpresso berechnet damit die vom Lohn abgezogene Steuer.'
+      it: 'Aiuta a stabilire la tariffa con cui il tuo datore di lavoro trattiene l’imposta: quella per le famiglie monoparentali (H) o quella per le persone sole (A0). Taxpresso la usa per calcolare l’imposta trattenuta sul tuo salario.'
+    learnMore:
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf#page=16'
+      label:
+        en: 'Federal circular 45 on tax at source, p. 16: single parents, in French'
+        fr: 'Circulaire no 45 de l’AFC, p. 16 : familles monoparentales'
+        de: 'Kreisschreiben Nr. 45 der ESTV, S. 16: Alleinerziehende, auf Französisch'
+        it: 'Circolare n. 45 dell’AFC, p. 16: famiglie monoparentali, in francese'
+    text:
+      en: 'In {year}, did you live with the children’s other parent, as a couple without being married?'
+      fr: 'En {year}, viviez-vous en couple avec l’autre parent des enfants, sans être mariés ?'
+      de: 'Hast du {year} mit dem anderen Elternteil der Kinder als Paar zusammengelebt, ohne verheiratet zu sein?'
+      it: 'Nel {year} vivevi in coppia con l’altro genitore dei figli, senza essere sposati?'
+    help:
+      en: 'Living with a new partner who isn’t the children’s parent counts as no.'
+      fr: 'Vivre avec un nouveau partenaire qui n’est pas le parent des enfants compte comme non.'
+      de: 'Mit einem neuen Partner zusammenzuleben, der nicht Elternteil der Kinder ist, zählt als nein.'
+      it: 'Vivere con un nuovo partner che non è genitore dei figli conta come no.'
+    chip:
+      {
+        en: 'Lives with the other parent',
+        fr: 'Vit avec l’autre parent',
+        de: 'Lebt mit dem anderen Elternteil',
+        it: 'Vive con l’altro genitore',
+      }
+
+  - id: parent_earns_more
+    key: profile.parent_earns_more
+    group: detail
+    type: yesno
+    when:
+      all:
+        - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+        - { key: profile.children_custody, in: [with_household] }
+        - { key: profile.taxed_at_source, is: true, anyPerson: true }
+        - { key: profile.lives_with_other_parent, is: true }
+    explain:
+      en: 'Of two unmarried parents who live together, the one with the higher gross income has the tariff for single parents (H), with the children. The other one has the tariff for a single person (A0).'
+      fr: 'De deux parents non mariés qui vivent ensemble, celui dont le revenu brut est le plus élevé a le barème des familles monoparentales (H), avec les enfants. L’autre a le barème des personnes seules (A0).'
+      de: 'Von zwei unverheirateten Eltern, die zusammenleben, hat der Elternteil mit dem höheren Bruttoeinkommen den Tarif für Alleinerziehende (H), mit den Kindern. Der andere hat den Tarif für Alleinstehende (A0).'
+      it: 'Di due genitori non sposati che vivono insieme, quello con il reddito lordo più alto ha la tariffa per le famiglie monoparentali (H), con i figli. L’altro ha la tariffa per le persone sole (A0).'
+    learnMore:
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/I3YyTvU3ThVA/dbst-ks-2019-1-045-d-fr.pdf#page=16'
+      label:
+        en: 'Federal circular 45 on tax at source, p. 16: single parents, in French'
+        fr: 'Circulaire no 45 de l’AFC, p. 16 : familles monoparentales'
+        de: 'Kreisschreiben Nr. 45 der ESTV, S. 16: Alleinerziehende, auf Französisch'
+        it: 'Circolare n. 45 dell’AFC, p. 16: famiglie monoparentali, in francese'
+    text:
+      en: 'In {year}, did you earn more than the children’s other parent, before deductions?'
+      fr: 'En {year}, gagniez-vous plus que l’autre parent des enfants, en brut ?'
+      de: 'Hast du {year} brutto mehr verdient als der andere Elternteil der Kinder?'
+      it: 'Nel {year} guadagnavi più dell’altro genitore dei figli, al lordo?'
+    help:
+      en: 'Compare your gross salaries for the year. A rough idea is enough.'
+      fr: 'Comparez vos salaires bruts de l’année. Une idée approximative suffit.'
+      de: 'Vergleiche eure Bruttolöhne des Jahres. Ungefähr genügt.'
+      it: 'Confronta i vostri salari lordi dell’anno. Basta un’idea approssimativa.'
+    chip:
+      {
+        en: 'Earns more than the other parent',
+        fr: 'Gagne plus que l’autre parent',
+        de: 'Verdient mehr als der andere Elternteil',
+        it: 'Guadagna più dell’altro genitore',
+      }

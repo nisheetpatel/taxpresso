@@ -49,10 +49,13 @@ export {
 // The ledger read into the household input, the part every canton shares.
 export {
   amountOf,
+  ASSUMED_PREMIUMS,
+  assumedPremiums,
   cantonInputFromFacts,
   factsOfYear,
   householdFromFacts,
   NET_SHARE_OF_GROSS_BP,
+  onlyAssumed,
   periodFromFacts,
   type CantonAnswers,
   type CantonLedgerInput,
@@ -300,6 +303,37 @@ export {
   type TariffFile,
   type TariffRow,
 } from './source-tax/ascii.js';
+// Tax at source in the cantons other than Geneva: the law, the tariff's code and the words. The
+// tables are apart, as '@taxpresso/rules-ch/source-tax-tables' (./source-tax/tables.ts).
+export {
+  assessmentDeadline,
+  FEDERAL_GROSS_LIMIT,
+  FEDERAL_SOURCE_TAX,
+  SOURCE_TAX_CODES,
+  tariffCodes,
+  TARIFF_CHILDREN,
+  type ChurchLetter,
+  type OtherIncomeLimit,
+  type SourceTaxCanton,
+  type SourceTaxLaw,
+  type SourceTaxLawFacts,
+  type WealthLimit,
+} from './source-tax/law.js';
+export { SOURCE_TAX_LAWS, sourceTaxLaw } from './source-tax/cantons/index.js';
+export { SOURCE_TAX_DOCUMENTS } from './source-tax/documents.js';
+export {
+  CantonTariffCodeError,
+  cantonTariffs,
+  type CantonTariff,
+  type CantonTariffAssumption,
+  type CantonTariffHousehold,
+  type CantonTariffOpen,
+  type CantonTariffPerson,
+  type CantonTariffWhy,
+  normalizeCantonTariff,
+} from './source-tax/tariff.js';
+export { francsText, sourceTaxReasons, type SourceTaxReason } from './source-tax/words.js';
+export { EXTRA_PAY, type ExtraPay, KEYS_SOURCE_TAX_2026 } from './keys/source-tax.js';
 // Ledger keys for the documents that are the same in every canton.
 export {
   KEYS_SALARY_CERTIFICATE_2026,

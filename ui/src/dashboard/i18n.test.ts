@@ -14,6 +14,8 @@ import { messages as pages } from './i18n-pages';
 import { messages as planning } from './i18n-planning';
 import { messages as receipt } from './i18n-receipt';
 import { messages as reconcile } from './i18n-reconcile';
+import { messages as sourceTax } from './i18n-source-tax';
+import { messages as touOpen } from './i18n-tou-open';
 import { messages as review } from './i18n-review';
 import { text as lastYear } from './LastYear';
 
@@ -31,6 +33,8 @@ const TABLES: Record<string, Table> = {
   receipt,
   reconcile,
   review,
+  sourceTax,
+  touOpen,
   estimate,
   folderExport,
   lastYear,

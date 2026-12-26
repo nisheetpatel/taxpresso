@@ -152,7 +152,7 @@ Found while giving rules-bl its federal column and wiring Basel-Landschaft as a 
 - Payments to political parties: the shared question takes them with donations (as in Geneva and Zurich), so they land on 738, not 735; the two lines differ only above the party maximum and in the federal minimum and cap.
 - Communes: by name, as the canton's table prints them, with its abbreviations ("Burg i.L."); no BFS numbers. The plans assume Liestal when no commune is answered.
 - Asking for more time to file: "Gesuch um Fristerstreckung", online at www.steuern.bl.ch, two months granted tacitly (bl-2026-wegleitung p. 9); the final check links that page. The official software is E-Tax BL (etax.bl.ch).
-- The check of the official PDF and last year's declaration stay Geneva's (both say so); taxation at source (Quellensteuer, NOV) is not supported.
+- The check of the official PDF and last year's declaration stay Geneva's (both say so). Taxation at source (Quellensteuer, NOV): since 2026-12-26, see "Taxed at source" below.
 
 ## Re-check of 29 November 2026: what has been published since October
 
@@ -199,3 +199,9 @@ The rules common to all cantons are in ch/NOTES.md. Basel-Landschaft's own ("pri
 - Pillar 3a, debt interest, alimony and other own deductions: only through the NOV; the recalculation (bl-na-source-tax-neuberechnung-antrag) gives no extra deductions (guide PDF p. 11 and 12).
 - Afterwards: an ordinary return every year; the tax withheld is credited without interest, half on the cantonal bill, 20 % on the federal one and 30 % on the communal one (guide PDF p. 10). The real rates of the commune apply (bl-na-nov-antrag p. 2).
 - 2026 tariffs: bl-2026-source-tariff-ascii (monthly model, church tax Y and N); printed tables in bl-2026-source-tax-wegleitung-tarife.
+- In Taxpresso since 2026-12-26 (packages/rules-ch/src/source-tax/cantons/bl.ts). Each spouse has the church letter of their own church answer (bl-na-law-quellensteuer-verordnung-331-16 § 1 Abs. 3, p. 2). The ordinary calculation has no Reformed or Christian Catholic church tax yet (open point above), while the tax at source of a member includes it: Taxpresso says so next to the comparison and the balance.
+- Checked 2026-12-26: every rate printed for A, B, C and H (0 to 6 children, Y and N) in bl-2026-source-tax-wegleitung-tarife equals bl-2026-source-tariff-ascii.
+- The guide's worked examples still use the 2025 rates: B1N on 8,500 a month, 465 (PDF p. 16), A0N on 9,000, 14.58 % (PDF p. 19), and a bonus of April 2026 taxed at the rate for 23,000, 27.32 % (PDF p. 21), are not the 2026 tariff's figures. They check the method, not the 2026 table.
+- The tariffs contain the fire service levy (Feuerwehrersatzabgabe, PDF p. 21, 5.3), which the ordinary calculation leaves out: said on the card.
+- Review of 26 December 2026: the limits for wealth (bl-2026-wegleitung p. 45) are on the net wealth after debts, and the question now says so. The guide names real estate and orphans' and widows' pensions among the other income (bl-2026-source-tax-wegleitung-tarife PDF p. 10), and so does the question.
+- OPEN: whether a property abroad counts here. The guide says "real estate" without saying where; Taxpresso says it may be compulsory and sends the person to the tax office.

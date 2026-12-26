@@ -270,6 +270,7 @@ describe('a single parent with a B permit and two children', () => {
         'work_commune:p1': 'Meyrin',
         'residence:p1': 'permit_other',
         'employer_in_switzerland:p1': true,
+        back_to_source: false,
         'tou:p1': 'no',
         lives_with_other_parent: false,
         ...REST,
@@ -281,14 +282,16 @@ describe('a single parent with a B permit and two children', () => {
         /Your barème is H2N\. Single parent, the children living with you; it counts each child as under 25/,
       );
       expect(told).toMatch(
-        /Your tax taken at source for 2026: about CHF [\d,]+\. Estimated with barème H2N on the gross salary\. \(an estimate\)/,
+        /Your tax taken at source for 2026: about CHF [\d,]+\. Estimated with barème H2N on the gross salary, as if it were for a whole year of work\. \(an estimate\)/,
       );
       const s = await state('de');
       const estimated = facts(s, 'de').find((l) => l.estimate);
       expect(estimated?.text).toMatch(
         /^Deine an der Quelle abgezogene Steuer 2026: etwa CHF .*\.$/,
       );
-      expect(estimated?.why).toBe('Geschätzt mit Tarif H2N auf dem Bruttolohn.');
+      expect(estimated?.why).toBe(
+        'Geschätzt mit Tarif H2N auf dem Bruttolohn, wie für ein ganzes Jahr Arbeit.',
+      );
       expect(s.planning!.tou.withheld?.people[0]).toMatchObject({ from: 'tariff', tariff: 'H2N' });
       // Whether TOU is compulsory isn't known yet: no decision before the two plain questions.
       expect(s.planning!.tou.mode).toBe('unknown');

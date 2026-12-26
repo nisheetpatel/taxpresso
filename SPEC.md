@@ -31,6 +31,7 @@ Tax year 2026 is the default. Since 14 October 2026 (decided by the owner), Taxp
 In scope:
 - Geneva residents taxed ordinarily, single or married/registered partners filing jointly, with or without children
 - Residents taxed at source who are in (or are considering) TOU (taxation ordinaire ultérieure)
+- The same in the eleven other cantons, tax year 2026 (packages/rules-ch, `src/source-tax/`, one file per canton with its articles): who is taxed at source, the tariff's code, what the official tariff takes in a year, and the ordinary assessment afterwards by the canton's own name (NOV, TOU), compulsory or on request, with its deadline, the way to ask and its balance. Ticino has no estimate of the tax taken yet: its tariff table isn't in the repository, so the salary certificate gives it. Where a canton publishes no amount for other income or wealth (St. Gallen, Fribourg) or leaves a point open, the user is told so and sent to the tax office.
 - Salaried income (one or more employers), pensions/annuities
 - Bank accounts and securities, preferably via e-tax statements (eCH-0196)
 - Pillar 3a, pension fund (LPP) buy-ins

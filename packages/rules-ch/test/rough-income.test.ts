@@ -4,7 +4,8 @@
 // estimate, with the facts they rest on. Synthetic figures; no tax constant involved.
 import type { Fact, FactStatus, FactValue, Owner } from '@taxpresso/ledger';
 import { describe, expect, it } from 'vitest';
-import { householdFromFacts, type CantonReading } from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { assumedPremiums, householdFromFacts, type CantonReading } from '../src/index.js';
 
 const t = (en: string) => ({ en, fr: en });
 
@@ -152,5 +153,16 @@ describe('rough benefits and pensions in the shared reading', () => {
     expect(read([more, net]).people[0]!.employments).toEqual([
       { gross: { value: 8_100_000, status: 'estimate', facts: [net.id] } },
     ]);
+  });
+});
+
+describe('health premiums nobody gave yet', () => {
+  it('are the federal calculator’s own, for adults and children', () => {
+    const { cases } = JSON.parse(
+      readFileSync(new URL('../../../test/golden/estv/premiums.json', import.meta.url), 'utf8'),
+    ) as { cases: { adults: number; children: number; premiums: number }[] };
+    expect(cases).toHaveLength(6);
+    for (const c of cases)
+      expect(assumedPremiums(c.adults, c.children).value).toBe(c.premiums * 100);
   });
 });

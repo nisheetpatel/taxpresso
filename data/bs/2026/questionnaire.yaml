@@ -475,10 +475,10 @@ questions:
     type: yesno
     perPerson: true
     explain:
-      en: 'The recognised churches and religious communities levy a church tax (Kirchensteuer) on their members. Its rates are not in the documents Taxpresso has, so it is not in the calculation: Taxpresso tells a member so.'
-      fr: 'Les Églises et communautés religieuses reconnues prélèvent un impôt ecclésiastique (Kirchensteuer) auprès de leurs membres. Ses taux ne figurent pas dans les documents dont dispose Taxpresso, il n’est donc pas dans le calcul : Taxpresso le signale à un membre.'
-      de: 'Die anerkannten Kirchen und Religionsgemeinschaften erheben von ihren Mitgliedern eine Kirchensteuer. Die Sätze dieser Steuer stehen in keinem Dokument, das Taxpresso hat, sie ist also nicht in der Berechnung: Taxpresso sagt das einem Mitglied.'
-      it: 'Le Chiese e le comunità religiose riconosciute riscuotono un’imposta di culto (Kirchensteuer) dai loro membri. Le sue aliquote non sono nei documenti di cui dispone Taxpresso, quindi non è nel calcolo: Taxpresso lo segnala a chi ne è membro.'
+      en: 'The recognised churches and religious communities levy a church tax (Kirchensteuer) on their members. If you are taxed at source, your answer decides your tariff. Taxpresso doesn’t work out the church tax of an ordinary return yet, and tells a member so.'
+      fr: 'Les Églises et communautés religieuses reconnues prélèvent un impôt ecclésiastique (Kirchensteuer) auprès de leurs membres. Si vous êtes imposé à la source, votre réponse décide de votre barème. Taxpresso ne calcule pas encore l’impôt ecclésiastique d’une déclaration ordinaire et le signale à un membre.'
+      de: 'Die anerkannten Kirchen und Religionsgemeinschaften erheben von ihren Mitgliedern eine Kirchensteuer. Wenn du quellenbesteuert bist, entscheidet deine Antwort über deinen Tarif. Die Kirchensteuer einer ordentlichen Steuererklärung berechnet Taxpresso noch nicht und sagt das einem Mitglied.'
+      it: 'Le Chiese e le comunità religiose riconosciute riscuotono un’imposta di culto (Kirchensteuer) dai loro membri. Se paghi l’imposta alla fonte, la tua risposta decide la tua tariffa. Taxpresso non calcola ancora l’imposta di culto di una dichiarazione ordinaria e lo segnala a chi ne è membro.'
     learnMore:
       url: 'https://www.gesetzessammlung.bs.ch/api/de/versions/6745/pdf_file_with_annexes#page=1'
       label:
@@ -634,14 +634,8 @@ questions:
 
   # Tax at source (Quellensteuer): an ordinary return only when the canton orders one or the person
   # asks for it by 31 March of the next year (nachträgliche ordentliche Veranlagung, NOV):
-  # bs-2026-source-tax-wegleitung p. 5 and 11; bs-2025-guide-wegleitung p. 5. Not covered by
-  # rules-bs.
+  # bs-2026-source-tax-wegleitung p. 5 and 11; bs-2025-guide-wegleitung p. 5.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Basel-Stadt (Quellensteuer) and the ordinary assessment that follows it (nachträgliche ordentliche Veranlagung, NOV)'
-      fr: 'L’impôt à la source à Bâle-Ville (Quellensteuer) et la taxation ordinaire ultérieure qui le suit (nachträgliche ordentliche Veranlagung, NOV)'
-      de: 'Die Quellensteuer in Basel-Stadt und die nachträgliche ordentliche Veranlagung (NOV)'
-      it: 'L’imposta alla fonte a Basilea Città (Quellensteuer) e la tassazione ordinaria ulteriore che segue (nachträgliche ordentliche Veranlagung, NOV)'
     learnMore:
       url: 'https://media.bs.ch/original_file/445bc8b2afa6166c46741bdfda12f44792e12703/19000-mb-qst-a-26-wegleitung-und-tariftabellen.pdf#page=11'
       label:
@@ -654,6 +648,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, chiffre 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
       it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/bs.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # Lines 620/625, Gebundene Selbstvorsorge (Säule 3a), with the attestation
   # (bs-2025-guide-wegleitung p. 33).

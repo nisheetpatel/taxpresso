@@ -75,6 +75,11 @@ describe('Zurich questionnaire 2026', () => {
       'moved',
       'church',
       'parish',
+      // Tax at source, from data/ch/2026/source-tax.yaml.
+      'back_to_source',
+      'tou',
+      'lives_with_other_parent',
+      'parent_earns_more',
     ]);
     // Zurich's way to work has no "over 2 hours" choice: only Geneva's meal rule needs it.
     const commute = file.questions.find((q) => q.id === 'commute')!;
@@ -229,7 +234,6 @@ describe('Zurich questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbständige Erwerbstätigkeit (Hilfsblatt A)',
-      'Die Quellensteuer im Kanton Zürich und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/ZHprivateTax/);
     // Not asked: without a C permit, a salary is taxed at source (LIFD art. 83), derived.
@@ -242,11 +246,11 @@ describe('Zurich questionnaire 2026', () => {
     expect(() => e.answer(ledger, 'taxed_at_source:p1', false, USER)).toThrow(
       /follows from the other answers/,
     );
-    // With a legitimation card the law doesn't settle it: asked, and yes is not supported.
+    // With a legitimation card the law doesn't settle it: asked.
     e.answer(ledger, 'residence:p1', 'other', USER);
     const slot = e.snapshot(ledger).slots.find((s) => s.id === 'taxed_at_source:p1')!;
     expect(e.render(slot, e.snapshot(ledger), 'en').options).toEqual([
-      { value: 'yes', label: 'Yes', notSupported: true },
+      { value: 'yes', label: 'Yes', notSupported: false },
       { value: 'no', label: 'No', notSupported: false },
     ]);
     // A move from another canton is supported: Zurich taxes the whole year (guide p. 5 and 6).

@@ -56,15 +56,20 @@ describe('a B permit in Basel, married', () => {
     expect(w.asked.find((a) => a.id === 'residence:p1')!.reply).not.toMatch(/Not supported/);
     expect(w.notSupported).toEqual([]);
   });
-  it('is told once the spouse has a B permit too', async () => {
+  it('is told that both are taxed at source once the spouse has a B permit too', async () => {
     const w = await walk({ ...couple, answers: { ...couple.answers, 'residence:p2': 'permit_other' } }); // prettier-ignore
-    expect(w.asked.find((a) => a.id === 'residence:p2')!.reply).toMatch(
-      /Not supported yet: Tax at source in Basel-Stadt/,
-    );
-    expect(w.notSupported.join()).toMatch(/Tax at source in Basel-Stadt/);
+    expect(w.asked.find((a) => a.id === 'residence:p2')!.reply).not.toMatch(/Not supported/);
+    expect(w.notSupported).toEqual([]);
+    expect(facts(w.status)).toMatch(/You’re both taxed at source/);
+    expect(w.status).toMatch(/It is set against the tax: CHF [\d,]+ (is left to pay|comes back)/);
   });
-  it('is told when the spouse’s permit is skipped', async () => {
+  it('is told no balance when the spouse’s permit is skipped', async () => {
     const w = await walk({ ...couple, answers: { ...couple.answers, 'residence:p2': SKIP } }); // prettier-ignore
-    expect(w.notSupported.join()).toMatch(/Tax at source in Basel-Stadt/);
+    expect(w.notSupported).toEqual([]);
+    expect(facts(w.status)).toMatch(
+      /Whether your spouse or partner is taxed at source isn’t known yet/,
+    );
+    expect(w.status).toMatch(/what is left to pay or comes back shows once every amount withheld/);
+    expect(w.status).not.toMatch(/It is set against the tax: CHF/);
   });
 });

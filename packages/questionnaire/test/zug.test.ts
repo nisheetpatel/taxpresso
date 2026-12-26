@@ -40,6 +40,10 @@ const urls = (path: string): Set<string> => {
 };
 const ZG_URLS = urls('../../../docs/sources/zg/manifest.json');
 const ALL_URLS = urls('../../../docs/sources/manifest.json');
+/** Tax at source, asked in every canton (data/ch/2026/source-tax.yaml). */
+const SOURCE_TAX = ['back_to_source', 'tou', 'lives_with_other_parent', 'parent_earns_more'];
+/** The questions every canton shares with a federal page. */
+const FEDERAL = new Set(['canton', 'residence', ...SOURCE_TAX]);
 const GUIDE =
   'https://cdn.zg.ch/dam/jcr:17c572af-908f-43a5-96b0-0fd25983f924/Wegleitung_2025_StKtZug_A4_20251119.pdf';
 
@@ -108,6 +112,7 @@ describe('Zug questionnaire 2026', () => {
       'employers',
       'residence',
       'taxed_at_source',
+      ...SOURCE_TAX,
       'pillar3a',
       'lpp_buyin',
       'commute',
@@ -125,7 +130,7 @@ describe('Zug questionnaire 2026', () => {
       'rent',
     ]);
     const shared = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
-    expect(ids.filter((id) => !shared.has(id))).toEqual([
+    expect(ids.filter((id) => !shared.has(id) && !SOURCE_TAX.includes(id))).toEqual([
       'main_care',
       'child_under15',
       'child_minor',
@@ -179,10 +184,9 @@ describe('Zug questionnaire 2026', () => {
       const { url, label } = item.learnMore!;
       expect(label.it, item.id).toBeTruthy();
       // Zug's own documents; the canton question keeps its federal page (shared).
-      expect(
-        item.id === 'canton' || item.id === 'residence' ? ALL_URLS : ZG_URLS,
-        item.id,
-      ).toContain(url.replace(/#page=\d+$/, ''));
+      expect(FEDERAL.has(item.id) ? ALL_URLS : ZG_URLS, item.id).toContain(
+        url.replace(/#page=\d+$/, ''),
+      );
       // A page of the guide is named by the page the link opens.
       if (url.startsWith(`${GUIDE}#page=`)) {
         const page = url.slice(`${GUIDE}#page=`.length);
@@ -360,7 +364,6 @@ describe('Zug questionnaire 2026', () => {
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
       'Die selbständige Erwerbstätigkeit (115 und 116)',
-      'Die Quellensteuer im Kanton Zug und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
     expect(e.notSupportedMessage('en')).toMatch(/eTax\.zug/);
     // A move from another canton is supported: Zug taxes the whole year.

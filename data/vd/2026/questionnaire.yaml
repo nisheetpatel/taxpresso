@@ -584,13 +584,8 @@ questions:
 
   # People taxed at source file an ordinary return when they must, or ask for it in writing by
   # 31 March of the next year (taxation ordinaire ultérieure, TOU): vd-2025-guide p. 8 and 9;
-  # vd-na-tou-request. Not covered by rules-vd.
+  # vd-na-tou-request.
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Vaud (impôt à la source) and the ordinary assessment that follows it (taxation ordinaire ultérieure, TOU)'
-      fr: 'L’impôt à la source dans le canton de Vaud et la taxation ordinaire ultérieure (TOU) qui le suit'
-      de: 'Die Quellensteuer im Kanton Waadt (impôt à la source) und die nachträgliche ordentliche Veranlagung (taxation ordinaire ultérieure, TOU)'
-      it: 'L’imposta alla fonte nel Cantone di Vaud (impôt à la source) e la tassazione ordinaria ulteriore che la segue (taxation ordinaire ultérieure, TOU)'
     learnMore:
       url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21001_2025.pdf#page=9'
       label:
@@ -603,6 +598,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire.'
       de: 'Wenn ja, steht es auf dem Lohnausweis (certificat de salaire).'
       it: 'Se è così, lo trovi sul certificato di salario (certificat de salaire).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/vd.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # Travel to work (frais de transport, code 140): vd-2025-guide p. 19 (only costs the employer
   # doesn't pay back; public transport) and p. 20 (other means of transport only with a reason);

@@ -12,8 +12,8 @@ export const ESTIMATE_TEXT: Record<BsEstimate | 'input-estimate', Text> = {
     fr: `2026${NB}: le facteur qui convertit le rendement de vos avoirs et titres en valeur de rendement (Kapitalisierungssatz Wertschriften, 345) est provisoire dans le tableau 2026 du canton. Le canton le fixe d’après les taux d’intérêt de fin septembre 2026.`,
   },
   'input-estimate': {
-    en: 'Some amounts you gave are estimates, so the taxes that rest on them are estimates too.',
-    fr: `Certains montants indiqués sont des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
+    en: 'Some amounts are estimates for now, so the taxes that rest on them are estimates too.',
+    fr: `Certains montants sont encore des estimations${NB}: les impôts qui en dépendent le sont aussi.`,
   },
 };
 
@@ -207,7 +207,7 @@ export const NOTE = {
     fr: `Pas dans ce calcul${NB}: la déduction pour personne à charge (Unterstützungsabzug, code 755) et les frais liés au handicap (Behinderungskosten), que Taxpresso ne demande pas encore.`,
   },
   church: {
-    en: 'Not in this calculation: the church tax (Kirchensteuer). The recognised churches levy it on their members (StG § 2a), and its rates are not in the documents Taxpresso has.',
-    fr: `Pas dans ce calcul${NB}: l’impôt ecclésiastique (Kirchensteuer). Les Églises reconnues le prélèvent auprès de leurs membres (StG § 2a), et ses taux ne figurent pas dans les documents dont dispose Taxpresso.`,
+    en: 'Not in this calculation: the church tax (Kirchensteuer). The recognised churches levy it on their members (StG § 2a), and Taxpresso doesn’t work it out yet.',
+    fr: `Pas dans ce calcul${NB}: l’impôt ecclésiastique (Kirchensteuer). Les Églises reconnues le prélèvent auprès de leurs membres (StG § 2a), et Taxpresso ne le calcule pas encore.`,
   },
 } satisfies Record<string, Text>;

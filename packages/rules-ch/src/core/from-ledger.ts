@@ -157,6 +157,30 @@ export function factsOfYear(
  */
 export const NET_SHARE_OF_GROSS_BP = 8800;
 
+/** What an assumed amount of health premiums rests on: no fact of the user's. */
+export const ASSUMED_PREMIUMS = 'assumed:health.premiums';
+
+/**
+ * Health premiums of a year for a household that hasn't given them yet: what the federal tax
+ * calculator puts down before its user changes anything (ch-na-simulateur-fiscal; recorded in
+ * test/golden/estv/premiums.json), CHF 380 a month for an adult and CHF 100 for a child. Everyone
+ * living in Switzerland pays them, and without any the tax comes out several hundred francs too
+ * high. Only for an estimate and the plans' savings, never a value to file; each canton's own limit
+ * applies.
+ */
+export const assumedPremiums = (adults: number, children: number): Amount => ({
+  value: (adults * 380_00 + children * 100_00) * 12,
+  status: 'estimate',
+  facts: [ASSUMED_PREMIUMS],
+});
+
+/** Nothing is known of the household's deductions, but for premiums nobody gave. */
+export const onlyAssumed = (household: HouseholdAmounts | undefined): boolean =>
+  Object.entries(household ?? {}).every(
+    ([k, a]: [string, Amount | undefined]) =>
+      !a || (k === 'healthPremiums' && a.facts?.[0] === ASSUMED_PREMIUMS),
+  );
+
 export function householdFromFacts(
   taxYear: number,
   facts: readonly Fact[],
@@ -660,6 +684,8 @@ export interface CantonAnswers {
  * commune and lines, and what only this canton asks (`cantonal`, the household input's canton part).
  */
 export interface CantonLedgerReading<Cantonal extends object> extends CantonReading {
+  /** The home makes the ordinary assessment after tax at source due, or not: nothing settles it. */
+  homeAtSourceOpen?: boolean;
   /** The canton's own part of the household input; undefined or empty when there is none. */
   cantonal(answers: CantonAnswers): Cantonal | undefined;
 }
@@ -716,6 +742,7 @@ export function cantonInputFromFacts<Cantonal extends object>(
         documents,
         people: input.people,
         sum: amountOf,
+        ...(canton.homeAtSourceOpen ? { atSourceOpen: true } : {}),
       })
     : undefined;
   if (own?.missing.length) {

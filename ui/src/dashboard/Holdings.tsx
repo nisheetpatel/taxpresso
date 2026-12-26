@@ -28,10 +28,12 @@ function StateChip({ state, lang }: { state: ValueState; lang: Language }) {
 
 /** A decimal string from the ledger ("3.5"), grouped for the reader, exactly. */
 function decimal(value: string, lang: Language): string {
-  if (!/^-?\d+(\.\d+)?$/.test(value)) return value;
-  return new Intl.NumberFormat(`${lang}-CH`, { maximumFractionDigits: 20 }).format(
-    value as `${number}`,
-  );
+  const parts = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value);
+  if (!parts) return value;
+  const [, minus, whole, rest = ''] = parts;
+  const grouped = whole!.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '’');
+  const kept = rest.replace(/0+$/, '');
+  return `${minus}${grouped}${kept ? `${lang === 'fr' ? ',' : '.'}${kept}` : ''}`;
 }
 
 /** Basis points as a percentage, from integers: 1500 -> "15", 1280 -> "12.8". */

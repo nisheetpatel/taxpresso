@@ -94,8 +94,12 @@ describe('texts name the open year', () => {
       const all = texts(file);
       expect(all.filter((t) => /\{(year|prevYear|nextYear)\}/.test(t))).toEqual([]);
       const other = String(year === 2025 ? 2026 : 2025);
-      // The Geneva guide is 2025's: its name may appear in a citation's label only.
-      expect(all.filter((t) => t.includes(other))).toEqual([]);
+      // The Geneva guide is 2025's: its name may appear in a citation's label only. One question is
+      // about the year before the open one, whichever that is: whether TOU was in place for it.
+      const tou = file.questions.filter((q) => q.id === 'tou');
+      const about = texts({ ...file, questions: tou }).filter((t) => t.includes(String(year - 1)));
+      expect(about).not.toEqual([]);
+      expect(all.filter((t) => t.includes(other) && !about.includes(t))).toEqual([]);
     });
   }
 

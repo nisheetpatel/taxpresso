@@ -8,6 +8,7 @@ import be2026 from '../../../data/be/2026/questionnaire.yaml';
 import bl2026 from '../../../data/bl/2026/questionnaire.yaml';
 import bs2026 from '../../../data/bs/2026/questionnaire.yaml';
 import ch2026 from '../../../data/ch/2026/questions.yaml';
+import sourceTax2026 from '../../../data/ch/2026/source-tax.yaml';
 import fr2026 from '../../../data/fr/2026/questionnaire.yaml';
 import ge2026 from '../../../data/ge/2026/questionnaire.yaml';
 import lu2026 from '../../../data/lu/2026/questionnaire.yaml';
@@ -17,6 +18,18 @@ import vd2026 from '../../../data/vd/2026/questionnaire.yaml';
 import zg2026 from '../../../data/zg/2026/questionnaire.yaml';
 import zh2026 from '../../../data/zh/2026/questionnaire.yaml';
 import { parseQuestionnaire, servedYears, type QuestionnaireFile } from './schema.js';
+
+/**
+ * What the cantons other than Geneva take from: the shared questions, and those on tax at source
+ * (data/ch/2026/source-tax.yaml), which are asked only once the canton is known.
+ */
+const cantons2026 = {
+  ...(ch2026 as object),
+  questions: [
+    ...(ch2026 as { questions: unknown[] }).questions,
+    ...(sourceTax2026 as { questions: unknown[] }).questions,
+  ],
+};
 
 export * from './engine.js';
 export * from './schema.js';
@@ -68,17 +81,17 @@ export function geQuestionnaire2026(): QuestionnaireFile {
 
 /** The Zurich questionnaire for tax year 2026, validated. */
 export function zhQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(zh2026, ch2026);
+  return parseQuestionnaire(zh2026, cantons2026);
 }
 
 /** The Bern questionnaire for tax year 2026, validated. */
 export function beQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(be2026, ch2026);
+  return parseQuestionnaire(be2026, cantons2026);
 }
 
 /** The Basel-Landschaft questionnaire for tax year 2026, validated. */
 export function blQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(bl2026, ch2026);
+  return parseQuestionnaire(bl2026, cantons2026);
 }
 
 /**
@@ -86,17 +99,17 @@ export function blQuestionnaire2026(): QuestionnaireFile {
  * guide and form are not published yet (data/vd/2026/questionnaire.yaml).
  */
 export function vdQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(vd2026, ch2026);
+  return parseQuestionnaire(vd2026, cantons2026);
 }
 
 /** The Basel-Stadt questionnaire for tax year 2026, validated. */
 export function bsQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(bs2026, ch2026);
+  return parseQuestionnaire(bs2026, cantons2026);
 }
 
 /** The Zug questionnaire for tax year 2026, validated. */
 export function zgQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(zg2026, ch2026);
+  return parseQuestionnaire(zg2026, cantons2026);
 }
 
 /**
@@ -104,7 +117,7 @@ export function zgQuestionnaire2026(): QuestionnaireFile {
  * (data/lu/2026/questionnaire.yaml).
  */
 export function luQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(lu2026, ch2026);
+  return parseQuestionnaire(lu2026, cantons2026);
 }
 
 /**
@@ -112,7 +125,7 @@ export function luQuestionnaire2026(): QuestionnaireFile {
  * 2026 guide and forms are not published yet (data/sg/2026/questionnaire.yaml).
  */
 export function sgQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(sg2026, ch2026);
+  return parseQuestionnaire(sg2026, cantons2026);
 }
 
 /**
@@ -120,7 +133,7 @@ export function sgQuestionnaire2026(): QuestionnaireFile {
  * 2026 guide is not published yet (data/fr/2026/questionnaire.yaml).
  */
 export function frQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(fr2026, ch2026);
+  return parseQuestionnaire(fr2026, cantons2026);
 }
 
 /**
@@ -128,7 +141,7 @@ export function frQuestionnaire2026(): QuestionnaireFile {
  * the 2026 instructions and forms are not published yet (data/ti/2026/questionnaire.yaml).
  */
 export function tiQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(ti2026, ch2026);
+  return parseQuestionnaire(ti2026, cantons2026);
 }
 
 /**
@@ -136,5 +149,5 @@ export function tiQuestionnaire2026(): QuestionnaireFile {
  * 2026 guide is not published yet (data/ag/2026/questionnaire.yaml).
  */
 export function agQuestionnaire2026(): QuestionnaireFile {
-  return parseQuestionnaire(ag2026, ch2026);
+  return parseQuestionnaire(ag2026, cantons2026);
 }

@@ -227,18 +227,18 @@ describe('the canton question', () => {
     const s = await state(ws, 'fr');
     expect(s.canton).toMatchObject({ code: 'ZH', name: 'Zurich' });
     expect(s.question?.id).toBe('income_sources:p1');
-    // Taxed at source: not covered in Zurich yet, said plainly with Zurich's own software. The user
-    // says the plain fact (a B permit); that a salary is then taxed at source follows from it.
+    // The user says the plain fact (a B permit); that a salary is then taxed at source follows from
+    // it, and only whether a tax office already assessed them ordinarily (NOV) is asked.
     await call('answer_question', { id: 'income_sources:p1', value: ['salary'] });
     await call('answer_question', { id: 'employers:p1', value: 1 });
     // Married: a Swiss or C permit spouse would settle it, so nothing is said before that answer.
     const first = await call('answer_question', { id: 'residence:p1', value: 'permit_other' });
     expect(text(first)).not.toMatch(/Not supported yet/);
     const source = await call('answer_question', { id: 'residence:p2', value: 'permit_other' });
-    expect(text(source)).toMatch(/Not supported yet: Tax at source in Zurich .*ZHprivateTax/);
-    expect((await call('next_questions')).structuredContent).not.toMatchObject({
-      questions: [{ id: 'taxed_at_source:p1' }],
-    });
+    expect(text(source)).not.toMatch(/Not supported yet/);
+    const slots = ws.snapshot().slots.map((q) => q.id);
+    expect(slots).toContain('tou:p1');
+    expect(slots).not.toContain('taxed_at_source:p1');
   });
 });
 

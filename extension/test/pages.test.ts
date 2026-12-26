@@ -746,7 +746,8 @@ describe('rough benefits and pensions in the tax', () => {
       'residence:p1': 'swiss',
     });
     await give(ws);
-    const e = ws.estimate();
+    // From what they gave only: without the health premiums an estimate assumes.
+    const e = ws.knownEstimate();
     expect(e.result, JSON.stringify(e.missing)).not.toBeNull();
     return { ws, result: e.result!, notes: e.notes.map((n) => n.en) };
   }
@@ -786,7 +787,7 @@ describe('rough benefits and pensions in the tax', () => {
           ['pension.type', 'occupational'],
         ]),
       );
-      expect(rough.ws.estimate().result!.total).toBe(replaced.result.total);
+      expect(rough.ws.knownEstimate().result!.total).toBe(replaced.result.total);
       expect((await state(rough.ws)).confidence).not.toBe('rough');
     });
 

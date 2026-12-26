@@ -750,6 +750,34 @@ describe('the number', () => {
     expect(plain(textOf(card('exact')))).not.toContain(line);
   });
 
+  it('says what the balance leaves out: contributions on a rough salary, church tax (not Geneva)', () => {
+    const card = (atSource: Record<string, unknown>, law?: { short: string; name: string }) => {
+      const base = household();
+      const state = household({
+        journey: {
+          ...base.journey,
+          atSource: {
+            withheldCentimes: 1_808_400,
+            estimate: true,
+            complete: true,
+            how: 'counts',
+            balanceCentimes: 518_900,
+            ...atSource,
+          },
+        },
+        planning: { ...base.planning, ...(law ? { law } : {}) },
+      });
+      return plain(textOf(expand(TaxCard(props(state)))));
+    };
+    const nov = { short: 'NOV', name: 'nachträgliche ordentliche Veranlagung' };
+    const rough = 'your rough gross salary, without social and pension fund contributions';
+    const church = 'If you pay church tax, you’ll have that much more to pay'.replace('’', "'");
+    expect(card({ roughGross: true }, nov)).toContain(rough);
+    expect(card({ churchLeftOut: true }, nov)).toContain(church);
+    expect(card({}, nov)).not.toMatch(/contributions|church/);
+    expect(card({ roughGross: true, churchLeftOut: true })).not.toMatch(/contributions|church/);
+  });
+
   it('sets the tax withheld at source against the tax, and says what is left or comes back', () => {
     const withAt = (atSource: Record<string, unknown>, confidence: Confidence = 'exact') => {
       const state = household({ confidence, journey: { ...household().journey, atSource } });
@@ -976,6 +1004,21 @@ describe('the breakdown', () => {
   it('never calls an exact tax an estimate', () => {
     expect(said('exact', 0)).not.toMatch(/estimate/i);
   });
+});
+
+/** A made-up canton's words on the ordinary assessment after tax at source. */
+const X = { en: 'x', fr: 'x' };
+const cantonLaw = (place: string) => ({
+  place: { en: place, fr: place },
+  tax: 'Quellensteuer',
+  name: 'nachträgliche ordentliche Veranlagung',
+  short: 'NOV',
+  reasons: { gross: X, other_income: X, taxable_wealth: X, previous_tou: X, back_to_source: X },
+  noAmount: [],
+  noTable: false,
+  request: { how: X, url: 'https://www.zh.ch/', label: X, source: 'made-up' },
+  compulsory: { how: X, source: 'made-up' },
+  notes: [],
 });
 
 describe('only what applies', () => {
@@ -1280,16 +1323,11 @@ describe('only what applies', () => {
       planning: {
         ...base.planning!,
         needsTou: true,
-        assessment: {
-          term: 'NOV (nachträgliche ordentliche Veranlagung)',
-          deadline: '2027-03-31',
-          source: 'ch-na-law-lifd p. 51',
-        },
+        law: cantonLaw('Zurich'),
       },
     });
     const text = textOf(expand(PayLess(props(atSource))));
-    expect(text).toContain('NOV (nachträgliche ordentliche Veranlagung)');
-    expect(text).toContain('31 March 2027');
+    expect(text).toContain('only with an ordinary assessment afterwards (NOV, nachträgliche');
   });
 
   it('Pay less takes what was paid into 3a from the attestations, and asks only without one', () => {

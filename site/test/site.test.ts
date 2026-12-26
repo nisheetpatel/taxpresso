@@ -1049,7 +1049,7 @@ describe('site: the pillar 3a page', () => {
   it('shows an answer without its script, in the cup and for the twelve cantons', () => {
     for (const { lang } of LANGS) {
       const html = renderThreeA(lang);
-      expect(html, lang).toContain('<strong id="c-saving">CHF\u00a02\u2019266</strong>');
+      expect(html, lang).toContain('<strong id="c-saving">CHF\u00a02\u2019195</strong>');
       expect(html.split('<tr data-canton='), lang).toHaveLength(13);
       expect(html.split('class="is-you"'), lang).toHaveLength(2);
     }
@@ -1167,7 +1167,7 @@ describe('site: the couples page', () => {
   it('shows an answer without its script, and links the law, the vote and the date', () => {
     for (const { lang } of LANGS) {
       const html = renderMarried(lang);
-      expect(html, lang).toContain('<strong id="m-amount">CHF\u00a01\u2019131</strong>');
+      expect(html, lang).toContain('<strong id="m-amount">CHF\u00a01\u2019087</strong>');
       expect(html.split('<tr data-canton='), lang).toHaveLength(13);
       for (const href of Object.values(COUPLE_LINKS(lang)))
         expect(html, `${lang} ${href}`).toContain(`href="${href}"`);

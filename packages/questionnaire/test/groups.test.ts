@@ -36,7 +36,11 @@ const FILES = (readdirSync(DATA, { recursive: true }) as string[])
 type Entry = { id?: string; use?: string; group?: unknown };
 const questionsOf = (file: string) =>
   (parse(readFileSync(DATA + file, 'utf8')) as { questions?: Entry[] }).questions ?? [];
-const SHARED = new Map(questionsOf('ch/2026/questions.yaml').map((q) => [q.id, q]));
+// The other cantons' questions on tax at source, apart from what is asked before the canton.
+const SOURCE_TAX = questionsOf('ch/2026/source-tax.yaml');
+const SHARED = new Map(
+  [...questionsOf('ch/2026/questions.yaml'), ...SOURCE_TAX].map((q) => [q.id, q]),
+);
 const isGroup = (g: unknown) => (QUESTION_GROUPS as readonly unknown[]).includes(g);
 
 const RESOLVED: Record<string, QuestionnaireFile> = {
@@ -86,12 +90,24 @@ const TABLE: Record<string, string> = {
   children_custody: 'detail',
   child_support: 'detail',
   lives_with_other_parent: 'detail',
+  parent_earns_more: 'detail',
 };
 
 describe('question groups', () => {
   it('finds the shared questions and every canton’s questionnaire', () => {
     expect(FILES).toContain('ch/2026/questions.yaml');
     expect(FILES.length).toBe(Object.keys(RESOLVED).length - GE_QUESTIONNAIRE_YEARS.length + 1);
+  });
+
+  it('asks nothing about tax at source before the canton is known, but whether it applies', () => {
+    const asked = new Set(sharedQuestionnaire2026().questions.map((q) => q.id));
+    expect(SOURCE_TAX.map((q) => q.id)).toEqual([
+      'back_to_source',
+      'tou',
+      'lives_with_other_parent',
+      'parent_earns_more',
+    ]);
+    expect(SOURCE_TAX.filter((q) => !isGroup(q.group) || asked.has(q.id!))).toEqual([]);
   });
 
   it('gives every question in every file a valid group, or takes the shared one’s', () => {

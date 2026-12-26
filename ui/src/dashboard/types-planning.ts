@@ -9,7 +9,7 @@ export interface Estimate {
 
 export interface LppPlan {
   /** A saving that isn't offered: TOU, which it needs, costs more, or the tax isn't worked out. */
-  held?: 'tou_costs_more' | 'tax_not_computed' | 'left';
+  held?: 'tou_costs_more' | 'tou_open' | 'tax_not_computed' | 'left';
   people: {
     person: 'p1' | 'p2';
     capacityCentimes?: number;
@@ -41,6 +41,31 @@ export interface CatchUpPlan {
   sources: string[];
 }
 
+/** The ordinary assessment after tax at source by the canton's own name, outside Geneva. */
+export interface AssessmentName {
+  /** "nachträgliche ordentliche Veranlagung", "taxation ordinaire ultérieure". */
+  name: string;
+  /** "NOV", "TOU". */
+  short: string;
+}
+
+type LawText = { en: string; fr: string; de?: string; it?: string };
+
+/** The canton's law on it, in words (extension/src/source-tax-law.ts, lawView). */
+export interface LawView extends AssessmentName {
+  place: LawText;
+  tax: string;
+  reasons: Record<
+    'gross' | 'other_income' | 'taxable_wealth' | 'previous_tou' | 'back_to_source',
+    LawText
+  >;
+  noAmount: ('other_income' | 'taxable_wealth')[];
+  noTable: boolean;
+  request: { how: LawText; url: string; label: LawText; source: string };
+  compulsory: { how: LawText; source: string };
+  notes: { text: LawText; source: string }[];
+}
+
 export type TouStatus = 'yes' | 'no' | 'unknown' | 'check';
 
 /**
@@ -54,7 +79,8 @@ export interface TouPlan {
   /** Only when it applies. */
   mode?: TouMode;
   compulsory: TouStatus;
-  reasons: { id: string; status: TouStatus; source: string }[];
+  /** `why`: what leaves a case open (PlanningState.touWhy has it in words). */
+  reasons: { id: string; status: TouStatus; why?: string; source: string }[];
   withheld?: {
     totalCentimes: number;
     people: {
@@ -67,13 +93,25 @@ export interface TouPlan {
   missingWithheld: ('p1' | 'p2')[];
   ordinary?: Estimate;
   differenceCentimes?: number;
-  problem?: 'mixed_couple' | 'no_income' | 'benefits_unknown' | 'income_not_counted';
+  /** Instead of the difference, while how the pay came is open: the least and the most. */
+  open?: { needs: string[]; lowCentimes: number; highCentimes?: number };
+  /** Pension fund buy-ins the comparison counts although they are only planned. */
+  plannedBuyInCentimes?: number;
+  problem?:
+    | 'mixed_couple'
+    | 'no_income'
+    | 'benefits_unknown'
+    | 'income_not_counted'
+    | 'property_not_counted';
   deadline: string;
+  /** Leaving this year: the deadline is the day they deregister, whichever it is. */
+  deadlineOn?: 'departure';
   deadlinePassed: boolean;
   thresholds: {
     grossCentimes: number;
-    otherIncomeCentimes: number;
-    wealthFree: { single: number; coupleOrSingleParent: number; perDependant: number };
+    /** Geneva's; another canton's amounts are in its law's words (LawView.reasons). */
+    otherIncomeCentimes?: number;
+    wealthFree?: { single: number; coupleOrSingleParent: number; perDependant: number };
   };
   assumptions: string[];
   facts: Record<string, string>;
@@ -87,6 +125,8 @@ export interface TouPlan {
   };
 }
 
+export type ExtraPay = 'none' | 'thirteenth' | 'bonus';
+
 export interface PlanningState {
   inputs: {
     person: 'p1' | 'p2';
@@ -96,6 +136,10 @@ export interface PlanningState {
     withheld: number | null;
     tariff: string | null;
     taxedAtSource: boolean;
+    /** How the year's pay came, and what is worth asking about it for the tax at source. */
+    monthsWorked: number | null;
+    extraPay: ExtraPay | null;
+    ask: ('months' | 'extra_pay')[];
   }[];
   otherIncome: boolean | null;
   taxableWealth: boolean | null;
@@ -103,17 +147,18 @@ export interface PlanningState {
   lpp: LppPlan;
   catchUp: CatchUpPlan;
   tou: TouPlan;
+  /** What is open about a case that may make it compulsory, by case; what settles the range. */
+  touWhy?: Partial<Record<string, LawText>>;
+  touSettles?: LawText;
   /** Taxed at source without TOU: 3a and buy-ins lower the tax only with TOU. */
   needsTou: boolean;
   /**
-   * Geneva, TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
+   * TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
    * is paid already and with everything paid in; costsMore: no saving to offer.
    */
-  touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
-  /** Another canton, for someone taxed at source: its ordinary assessment and the last day to ask. */
-  assessment?: { term: string; deadline: string; source: string };
-  /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */
-  touGenevaOnly?: true;
+  touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean; open?: string[] };
+  /** The canton's own names, cases and way to ask, outside Geneva. */
+  law?: LawView;
 }
 
 export type PlanningField =
@@ -123,4 +168,6 @@ export type PlanningField =
   | 'withheld'
   | 'tariff'
   | 'otherIncome'
-  | 'taxableWealth';
+  | 'taxableWealth'
+  | 'monthsWorked'
+  | 'extraPay';

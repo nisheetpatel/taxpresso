@@ -557,14 +557,7 @@ questions:
   # income (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
   - use: residence
 
-  # Tax at source (imposta alla fonte) and its ordinary assessment afterwards (TOU): not supported in
-  # Ticino yet (docs/sources/ti/NOTES.md, Source tax).
   - use: taxed_at_source
-    yesNotSupported:
-      en: 'Tax at source in Ticino (imposta alla fonte) and the ordinary assessment that follows it (tassazione ordinaria ulteriore, TOU)'
-      fr: 'L’impôt à la source au Tessin (imposta alla fonte) et la taxation ordinaire ultérieure qui suit (tassazione ordinaria ulteriore, TOU)'
-      de: 'Die Quellensteuer im Kanton Tessin (imposta alla fonte) und die nachträgliche ordentliche Veranlagung (tassazione ordinaria ulteriore, TOU)'
-      it: 'L’imposta alla fonte in Ticino e la tassazione ordinaria ulteriore (TOU) che la segue'
     learnMore:
       url: 'https://www4.ti.ch/dfe/dc/dichiarazione/imposte-alla-fonte-1/tabelle-di-calcolo-dellimposta-alla-fonte'
       label:
@@ -577,6 +570,12 @@ questions:
       fr: 'Si c’est le cas, cela figure sur le certificat de salaire (certificato di salario, cifra 12).'
       de: 'Wenn ja, steht es auf dem Lohnausweis (certificato di salario, cifra 12).'
       it: 'Se è così, lo trovi sul certificato di salario (cifra 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/ti.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
 
   # Travel to work (Modulo 4, 2. Spese di trasporto dal domicilio al luogo di lavoro,
   # ti-2025-form-modulo-4 p. 1; ti-2025-guide-istruzioni-pf-pdf p. 23 and 24), each tax up to its own
