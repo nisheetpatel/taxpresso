@@ -379,6 +379,13 @@ export function daysText(py: PartYear): Text {
   return { en: `, for ${py.days} of 360 days`, fr: `, pour ${py.days} jours sur 360` };
 }
 
+/** The day whose wealth counts: 31 December, or the day the tax liability ends. */
+export function wealthDay(run: PartYearRun | undefined): Text {
+  return run?.py.kind === 'departure'
+    ? { en: 'on the day you left', fr: 'le jour de votre départ' }
+    : { en: 'on 31 December', fr: 'au 31 décembre' };
+}
+
 // ---- What is refused, and what is said ---------------------------------------------------------
 
 const MONTHS: Record<'en' | 'fr' | 'de' | 'it', readonly string[]> = {

@@ -144,6 +144,7 @@ export {
   partYearRefusals,
   partYearReturn,
   partYearSaid,
+  wealthDay,
   PART_YEAR_MAXIMUM,
   PART_YEAR_MAXIMUM_DAYS,
   yearHousehold,

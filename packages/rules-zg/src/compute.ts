@@ -17,6 +17,7 @@ import {
   type LimitApplied,
   type PartYearRun,
   yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -1085,8 +1086,8 @@ export function computeReturn(input: ZgEngineInput, run?: PartYearRun<ZgTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the securities and accounts: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des titres et avoirs${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the securities and accounts: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des titres et avoirs${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

@@ -35,6 +35,7 @@ import {
   type FederalConcept,
   type LimitApplied,
   type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { federalReturn, type FederalChild } from './ifd.js';
 import type {
@@ -847,8 +848,8 @@ export function computeReturn(input: ZhEngineInput, run?: PartYearRun<ZhTaxResul
         valueTr,
         movableValue,
         t(
-          `Taxable value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Taxable value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

@@ -19,6 +19,7 @@ import {
   type PartYearRun,
   yearShare,
   type PartYear,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, subtotals, TiInputError, TiUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -1123,8 +1124,8 @@ export function computeReturn(input: TiEngineInput, run?: PartYearRun<TiTaxResul
         valueTr,
         accounts,
         t(
-          `Value on 31 December of the accounts and securities (Modulo 2): ${chf(accounts)}.`,
-          `Valeur au 31 décembre des avoirs et titres (Modulo 2)${NB}: ${chf(accounts)}.`,
+          `Value ${wealthDay(run).en} of the accounts and securities (Modulo 2): ${chf(accounts)}.`,
+          `Valeur ${wealthDay(run).fr} des avoirs et titres (Modulo 2)${NB}: ${chf(accounts)}.`,
         ),
       ),
     );

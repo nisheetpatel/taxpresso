@@ -14,6 +14,7 @@ import {
   type Amount,
   type LimitApplied,
   type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, BeInputError, BeUnsupported, communeOf, communeRef } from './assess.js';
 import type { Confession } from './communes.js';
@@ -966,8 +967,8 @@ export function computeReturn(input: BeEngineInput, run?: PartYearRun<BeTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

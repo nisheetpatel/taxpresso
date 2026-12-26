@@ -18,6 +18,7 @@ import {
   forDays,
   PART_YEAR_MAXIMUM_DAYS,
   yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, LuInputError, LuUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -1047,8 +1048,8 @@ export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

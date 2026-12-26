@@ -224,6 +224,15 @@ for (const c of ENTRIES) {
       }
     });
 
+    it('takes the wealth on 31 December, or on the day you left', () => {
+      const said = (kind: 'arrival' | 'departure', date: string) =>
+        JSON.stringify(compute({ ...single(c), period: { kind, date } }).icc);
+      expect(said('arrival', `${y}-07-01`)).not.toContain('the day you left');
+      expect(said('departure', `${y}-06-30`)).not.toMatch(
+        /value on 31 December|au 31 décembre des/i,
+      );
+    });
+
     it('refuses self-employment, whatever the canton', () => {
       const base = single(c);
       const r = compute({

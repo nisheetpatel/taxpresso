@@ -18,6 +18,7 @@ import {
   type Amount,
   type LimitApplied,
   type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, SgInputError, subtotals } from './assess.js';
 import { areaByName, churchRate, type Confession, type SgCommune } from './communes.js';
@@ -1144,8 +1145,8 @@ export function computeReturn(input: SgEngineInput, run?: PartYearRun<SgTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the securities and accounts (Form 2): ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des titres et avoirs (formulaire 2)${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the securities and accounts (Form 2): ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des titres et avoirs (formulaire 2)${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

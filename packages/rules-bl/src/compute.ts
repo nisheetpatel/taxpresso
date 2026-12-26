@@ -16,6 +16,7 @@ import {
   type LimitApplied,
   type PartYearRun,
   yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, BlInputError, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -945,8 +946,8 @@ export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des avoirs et des titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des avoirs et des titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );

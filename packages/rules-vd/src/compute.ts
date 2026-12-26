@@ -15,6 +15,7 @@ import {
   type Amount,
   type LimitApplied,
   type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -1101,8 +1102,8 @@ export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResul
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des titres et autres placements${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des titres et autres placements${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
