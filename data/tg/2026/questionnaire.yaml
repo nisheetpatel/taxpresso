@@ -679,11 +679,6 @@ questions:
           de: 'Einkommen aus selbständiger Erwerbstätigkeit'
           it: 'Reddito da attività lucrativa indipendente'
         chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
-        notSupported:
-          en: 'Self-employment'
-          fr: 'Une activité indépendante'
-          de: 'Selbständige Erwerbstätigkeit'
-          it: 'Un’attività lucrativa indipendente'
 
   # The deduction for people at the AHV age or unable to work (StG § 36 Abs. 2 Ziff. 3, p. 20; StP
   # 36 Nr. 4), for the canton and the commune only. A widowed taxpayer has it in any case. Asked
@@ -1105,6 +1100,43 @@ questions:
         de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
         it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
 
+  # One sole proprietorship (packages/rules-tg, business.ts): StG § 20 (p. 9), § 30 to 32 (p. 16 and
+  # 17).
+  - use: business_form
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand'
+      label:
+        en: 'Thurgau tax practice, StP 30 Nr. 1: business costs'
+        fr: 'Pratique fiscale thurgovienne, StP 30 Nr. 1 : frais commerciaux'
+        de: 'Thurgauer Steuerpraxis, StP 30 Nr. 1: Geschäftsmässig begründeter Aufwand'
+        it: 'Prassi fiscale turgoviese, StP 30 Nr. 1: costi aziendali'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden'
+      label:
+        en: 'Thurgau tax practice, StP 32 Nr. 1: losses of earlier years'
+        fr: 'Pratique fiscale thurgovienne, StP 32 Nr. 1 : pertes des années précédentes'
+        de: 'Thurgauer Steuerpraxis, StP 32 Nr. 1: Verlustverrechnung bei Selbständigerwerbenden'
+        it: 'Prassi fiscale turgoviese, StP 32 Nr. 1: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden'
+      label:
+        en: 'Thurgau tax practice, StP 32 Nr. 1: losses of earlier years'
+        fr: 'Pratique fiscale thurgovienne, StP 32 Nr. 1 : pertes des années précédentes'
+        de: 'Thurgauer Steuerpraxis, StP 32 Nr. 1: Verlustverrechnung bei Selbständigerwerbenden'
+        it: 'Prassi fiscale turgoviese, StP 32 Nr. 1: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
 # The documents, with the tax administration's instruction on each.
 requirements:
   - use: salary_certificate
@@ -1266,6 +1298,26 @@ requirements:
         de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
         it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
     source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 3 (p. 18); tg-na-stp-34-7-schuldzinsen'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand'
+      label:
+        en: 'Thurgau tax practice, StP 30 Nr. 1: business costs'
+        fr: 'Pratique fiscale thurgovienne, StP 30 Nr. 1 : frais commerciaux'
+        de: 'Thurgauer Steuerpraxis, StP 30 Nr. 1: Geschäftsmässig begründeter Aufwand'
+        it: 'Prassi fiscale turgoviese, StP 30 Nr. 1: costi aziendali'
+    source: 'tg-na-law-steuergesetz § 156 Abs. 2 (p. 58 and 59); tg-na-stp-30-1-geschaeftsaufwand'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 13: pension fund contributions and buy-ins'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 13 : cotisations et rachats dans la caisse de pension'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 13: Beiträge an die Säulen 1 und 2'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 13: contributi e riscatti nella cassa pensione'
+    source: 'tg-na-stp-34-13-saeulen-1-und-2'
 
   - use: alimony
     learnMore:

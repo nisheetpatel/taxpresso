@@ -17,6 +17,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { communesFor } from './communes.js';
+import { TG_BUSINESS_KEYS } from './business.js';
 import { TG_HOME_KEYS } from './home.js';
 import { childcareRule, childRule, churchRule, communeAtYearEnd, sharedCustody } from './law.js';
 import { tgParamsFor } from './params.js';
@@ -231,6 +232,7 @@ export function tgKeys(taxYear: number): KeyRegistry {
     ...withTerms(KEYS_ATTESTATIONS_2026),
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...TG_HOME_KEYS,
+    ...TG_BUSINESS_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

@@ -74,9 +74,7 @@ const notes = (ws: Workspace) =>
     .join('\n');
 
 describe.each(CANTONS)('in %s, a first figure from the first message', (canton) => {
-  // Self-employment isn't read in Thurgau yet.
-  const read = HOUSEHOLDS.filter((h) => canton !== 'TG' || h[3] !== 'business');
-  it.each(read)('for %s', async (_, status, children, spouse) => {
+  it.each(HOUSEHOLDS)('for %s', async (_, status, children, spouse) => {
     const ws = await household(canton, status, children, spouse);
     const saved = JSON.stringify(ws.ledger.view());
     const e = ws.estimate();
