@@ -87,12 +87,20 @@ describe('the values to type on the Aargau return', () => {
   });
 
   it('gives nothing to type when the cantonal tax is not computed (fail closed)', () => {
+    const [first, ...others] = KELLER.people;
+    const stopped = rules.computeReturn({
+      ...KELLER,
+      people: [{ ...first!, selfEmploymentProfit: chf(20_000) }, ...others],
+    });
+    expect(stopped.icc).toBeNull();
+    expect(aargauFormItems(stopped)).toEqual([]);
+    // Spouses of two churches: only the church tax is left out, so the lines are there.
     const mixed = rules.computeReturn({
       ...KELLER,
       cantonal: { ...KELLER.cantonal, church: { p1: 'catholic', p2: 'reformed' } },
     });
-    expect(mixed.icc).toBeNull();
-    expect(aargauFormItems(mixed)).toEqual([]);
+    expect(mixed.floor).toHaveLength(1);
+    expect(aargauFormItems(mixed).length).toBeGreaterThan(0);
   });
 
   it('leaves the wealth page out when there is no wealth', () => {

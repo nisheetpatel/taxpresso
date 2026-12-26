@@ -110,6 +110,31 @@ function cantonTexts(terms: CantonTerms): FinalTexts {
   };
 }
 
+/** The canton is known and Taxpresso doesn't prepare it: no canton's own form, software or office. */
+const OUTSIDE_TEXTS: FinalTexts = {
+  ...GENEVA_TEXTS,
+  document: t(
+    'The document that shows it. If none will come in time, you can ask your tax office for more time to file instead of filing a guess.',
+    'Le document qui le montre. S’il n’arrivera pas à temps, vous pouvez demander un délai à votre administration fiscale plutôt que déclarer une estimation.',
+  ),
+  securities: (name) => t(`${name} (securities list)`, `${name} (état des titres)`),
+};
+const OUTSIDE_WORDS: FinalCheckCanton = {
+  label: () => undefined,
+  given: () => undefined,
+  inBothTaxes: () => true,
+  taxes: {
+    icc: t('cantonal tax', 'impôt cantonal'),
+    ifd: t('federal tax', 'impôt fédéral'),
+    both: t('cantonal and federal tax', 'impôts cantonal et fédéral'),
+  },
+  notSupported: t(
+    'Taxpresso can’t prepare this. Your canton’s free tax software, or a fiduciary, can.',
+    'Taxpresso ne peut pas préparer cela. Le logiciel gratuit de votre canton, ou une fiduciaire, le peuvent.',
+  ),
+  limitEstimate: t('', ''),
+};
+
 /** What was given for a line with a limit, by the rule that set it: the gloss of each term. */
 const GIVEN: Readonly<Record<string, readonly [string, string]>> = {
   commute: ['Travel costs', 'Frais de déplacement'],
@@ -223,7 +248,8 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
   // Before the canton is known, the defaults: Geneva's.
   const canton = estimate.entry ?? CANTONS.GE;
   const terms = estimate.entry?.terms;
-  const texts = terms ? cantonTexts(terms) : GENEVA_TEXTS;
+  const outside = ws.outsideCantons();
+  const texts = terms ? cantonTexts(terms) : outside ? OUTSIDE_TEXTS : GENEVA_TEXTS;
   const { result, missing, notes } = estimate;
   const docs = ws.activeDocuments();
   const read = ws.toRead();
@@ -289,7 +315,7 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
 
   // The check of the official PDF: Geneva's declarations only, so far.
   let officialPdf: FinalCheckInput['officialPdf'] = { status: 'not_available' };
-  if (canton.filing.checksPdf) {
+  if (canton.filing.checksPdf && !outside) {
     const pdf = declarationCheckView(ws, 'en');
     const file = pdf.document?.filename ?? '';
     officialPdf =
@@ -305,11 +331,24 @@ export function finalCheckInput(ws: Workspace): FinalCheckInput {
           ? { status: pdf.status, file }
           : { status: pdf.status === 'checked' ? 'pending' : pdf.status };
   }
-  const formNote = canton.filing.formNote(taxYear);
+  const formNote = outside ? undefined : canton.filing.formNote(taxYear);
   return {
     ...shared(ws, snap, docs, read, values, etat),
-    ...(terms ? { canton: cantonCheckWords(canton, terms) } : {}),
-    result: result && { ...result, limits: result.limits ?? [] },
+    ...(terms
+      ? { canton: cantonCheckWords(canton, terms) }
+      : outside
+        ? { canton: OUTSIDE_WORDS }
+        : {}),
+    result: result && {
+      ...result,
+      limits: result.limits ?? [],
+      // What makes the total a ceiling or a floor is not counted either: said with the rest.
+      ...(result.total !== null
+        ? {
+            notCounted: [...(result.ceiling ?? []), ...(result.floor ?? []), ...result.notCounted],
+          }
+        : {}),
+    },
     missing,
     ledgerNotes: notes,
     officialPdf,
@@ -330,8 +369,9 @@ function shared(
 ) {
   return {
     taxYear: ws.engine.taxYear,
+    today: ws.today(),
     couple: snap.people.length > 1,
-    notSupported: ws.engine.notSupported(snap).map((n) => n.what),
+    notSupported: ws.notSupported().map((n) => n.what),
     questionsOpen: snap.slots.filter((s) => s.value === undefined).length,
     documents: {
       toRead: read.filter((d) => d.kind).length,
@@ -419,11 +459,12 @@ export function finalCheckView(ws: Workspace, lang: Lang): FinalCheckView {
   const input = finalCheckInput(ws);
   const check = named(finalCheck(input));
   const terms = ws.canton().canton?.terms;
-  const moreTime = check.fix.some((i) => i.kind === 'estimate')
-    ? terms
-      ? officialLinks(terms.moreTimeSource, terms.documents)[0]?.url
-      : officialLinks(MORE_TIME)[0]?.url
-    : undefined;
+  const moreTime =
+    check.fix.some((i) => i.kind === 'estimate') && !ws.outsideCantons()
+      ? terms
+        ? officialLinks(terms.moreTimeSource, terms.documents)[0]?.url
+        : officialLinks(MORE_TIME)[0]?.url
+      : undefined;
   return {
     taxYear: check.taxYear,
     verdict: check.verdict,

@@ -305,6 +305,8 @@ export interface VdTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** What lowers the tax and isn't in it yet (an unpublished 2026 amount): the tax is a ceiling. */
+  ceiling?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];

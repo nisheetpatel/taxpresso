@@ -37,6 +37,7 @@ export const messages = {
     'line.tax.estimateCapital': 'About {amount}, and {capital} apart on your pension capital',
     'line.tax.computedCapital': '{amount}, and {capital} apart on your pension capital',
     'line.tax.waiting': 'Appears once Taxpresso knows an income',
+    'line.tax.stopped': 'Not worked out for your situation yet',
     'line.tax.check': 'Appears once you settle what’s to check',
     'line.save.total': 'You could save about {amount} before 31 December',
     'line.save.tou': 'Decide on TOU by {date}',
@@ -64,6 +65,7 @@ export const messages = {
     'next.documents': 'Add your {n} missing documents.',
     'next.documentsOne': 'Add your missing document.',
     'next.income': `Tell ${ASSISTANT} roughly what you earn this year, so Taxpresso can estimate your tax.`,
+    'next.stopped': 'Your tax can’t be worked out yet: one part of your situation isn’t covered.',
     'next.save': 'You could save about {amount} before 31 December: see how.',
     'next.saveTou': 'Decide whether to ask for TOU (taxation ordinaire ultérieure) by {date}.',
     'next.later': 'Your {year} documents come after 31 December. Add them when they arrive.',
@@ -114,6 +116,7 @@ export const messages = {
       'Environ {amount}, et {capital} à part sur votre capital de prévoyance',
     'line.tax.computedCapital': '{amount}, et {capital} à part sur votre capital de prévoyance',
     'line.tax.waiting': 'Apparaît dès que Taxpresso connaît un revenu',
+    'line.tax.stopped': 'Pas encore calculé pour votre situation',
     'line.tax.check': 'Apparaît dès que le point à vérifier est réglé',
     'line.save.total': 'Vous pourriez économiser environ {amount} avant le 31 décembre',
     'line.save.tou': 'Décider de la TOU d’ici au {date}',
@@ -140,6 +143,7 @@ export const messages = {
     'next.documents': 'Ajoutez vos {n} documents manquants.',
     'next.documentsOne': 'Ajoutez votre document manquant.',
     'next.income': `Dites à ${ASSISTANT} ce que vous gagnez à peu près cette année, pour que Taxpresso estime votre impôt.`,
+    'next.stopped': `Votre impôt ne peut pas encore être calculé${NB}: une partie de votre situation n’est pas prise en charge.`,
     'next.save': `Vous pourriez économiser environ {amount} avant le 31 décembre${NB}: voyez comment.`,
     'next.saveTou':
       'Décidez d’ici au {date} si vous demandez la TOU (taxation ordinaire ultérieure).',
@@ -184,6 +188,7 @@ export const messages = {
     'line.tax.estimateCapital': 'Etwa {amount}, und {capital} separat auf deinem Vorsorgekapital',
     'line.tax.computedCapital': '{amount}, und {capital} separat auf deinem Vorsorgekapital',
     'line.tax.waiting': 'Erscheint, sobald Taxpresso ein Einkommen kennt',
+    'line.tax.stopped': 'Für deine Situation noch nicht berechnet',
     'line.tax.check': 'Erscheint, sobald der Punkt zum Prüfen geklärt ist',
     'line.save.total': 'Du könntest vor dem 31. Dezember etwa {amount} sparen',
     'line.save.tou': 'Bis {date} über die TOU entscheiden',
@@ -211,6 +216,8 @@ export const messages = {
     'next.documents': 'Füg deine {n} fehlenden Dokumente hinzu.',
     'next.documentsOne': 'Füg dein fehlendes Dokument hinzu.',
     'next.income': `Sag ${ASSISTANT} ungefähr, was du dieses Jahr verdienst, damit Taxpresso deine Steuern schätzen kann.`,
+    'next.stopped':
+      'Deine Steuer lässt sich noch nicht berechnen: Ein Teil deiner Situation wird noch nicht unterstützt.',
     'next.save': 'Du könntest vor dem 31. Dezember etwa {amount} sparen: so geht’s.',
     'next.saveTou':
       'Entscheide bis {date}, ob du die TOU (taxation ordinaire ultérieure) beantragst.',
@@ -264,6 +271,7 @@ export const messages = {
       'Circa {amount}, e {capital} a parte sul tuo capitale di previdenza',
     'line.tax.computedCapital': '{amount}, e {capital} a parte sul tuo capitale di previdenza',
     'line.tax.waiting': 'Appare quando Taxpresso conosce un reddito',
+    'line.tax.stopped': 'Non ancora calcolata per la tua situazione',
     'line.tax.check': 'Appare quando il punto da controllare è chiarito',
     'line.save.total': 'Potresti risparmiare circa {amount} prima del 31 dicembre',
     'line.save.tou': 'Decidi sulla TOU entro il {date}',
@@ -291,6 +299,8 @@ export const messages = {
     'next.documents': 'Aggiungi i tuoi {n} documenti mancanti.',
     'next.documentsOne': 'Aggiungi il tuo documento mancante.',
     'next.income': `Di’ a ${ASSISTANT} quanto guadagni più o meno quest’anno, così Taxpresso può stimare le tue imposte.`,
+    'next.stopped':
+      'La tua imposta non si può ancora calcolare: una parte della tua situazione non è supportata.',
     'next.save': 'Potresti risparmiare circa {amount} prima del 31 dicembre: scopri come.',
     'next.saveTou': 'Decidi entro il {date} se chiedere la TOU (taxation ordinaire ultérieure).',
     'next.later':

@@ -14,6 +14,34 @@ export function movedKind(answer: unknown): MovedKind | undefined {
       : undefined;
 }
 
+/** The day the household leaves Switzerland, once given (the later of a couple's). */
+export function departureDay(answers: ReadonlyMap<string, unknown>): string | undefined {
+  if (movedKind(answers.get('profile.moved|household')) !== 'departure') return undefined;
+  return ['p1', 'p2']
+    .map((p) => answers.get(`profile.departure_date|${p}`))
+    .filter((d): d is string => typeof d === 'string')
+    .sort()
+    .at(-1);
+}
+
+/**
+ * The documents of a household leaving Geneva for abroad: the balances that count are those of the
+ * day they leave (ge-2025-guide-declaration-pp p. 54), not of 31 December.
+ */
+export function atDeparture<T extends Text>(text: T): T {
+  return {
+    ...text,
+    en: text.en.replace(/on 31 December/g, 'on the day you leave Switzerland'),
+    fr: text.fr.replace(/au 31 décembre/g, 'au jour où vous quittez la Suisse'),
+    ...(text.de
+      ? { de: text.de.replace(/(?:am|per) 31\. Dezember/g, 'am Tag deines Wegzugs') }
+      : {}),
+    ...(text.it
+      ? { it: text.it.replace(/al 31 dicembre/g, 'al giorno in cui lasci la Svizzera') }
+      : {}),
+  };
+}
+
 const NB = ' ';
 
 /** Why the tax isn't computed, in the languages of the dashboard. */

@@ -84,6 +84,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -653,7 +655,7 @@ function churchOf(
     return [{ who: first, rate: rate(first), shareBp: 10_000 }];
   }
   if ((input.children ?? []).length) {
-    notes.add(notes.unsupported, NOTE.churchMixedChildren);
+    notes.add(notes.floor, NOTE.churchMixedChildren);
     return undefined;
   }
   notes.add(notes.unverified, NOTE.churchShares);
@@ -740,8 +742,9 @@ export function computeReturn(input: ZgEngineInput): ZgTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: lines.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines.filter((l) => l.incomplete).map((l) => l.label),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
     assumptions: notes.assumptions,
     notCounted: notes.notCounted,
     unsupported: notes.unsupported,

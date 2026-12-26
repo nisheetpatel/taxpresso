@@ -8,6 +8,8 @@ export interface Estimate {
 }
 
 export interface LppPlan {
+  /** A saving that isn't offered: TOU, which it needs, costs more, or the tax isn't worked out. */
+  held?: 'tou_costs_more' | 'tax_not_computed' | 'left';
   people: {
     person: 'p1' | 'p2';
     capacityCentimes?: number;
@@ -26,7 +28,7 @@ export interface LppPlan {
 export interface CatchUpPlan {
   people: {
     person: 'p1' | 'p2';
-    status: 'unknown' | 'no_gap' | 'pay_this_year_first' | 'possible';
+    status: 'unknown' | 'no_gap' | 'not_allowed' | 'pay_this_year_first' | 'possible';
     gapCentimes?: number;
     isMaximum: boolean;
     catchUpCentimes: number;
@@ -103,6 +105,11 @@ export interface PlanningState {
   tou: TouPlan;
   /** Taxed at source without TOU: 3a and buy-ins lower the tax only with TOU. */
   needsTou: boolean;
+  /**
+   * Geneva, TOU a condition: tax at source minus ordinary tax (above 0, TOU gives back), with what
+   * is paid already and with everything paid in; costsMore: no saving to offer.
+   */
+  touNet?: { paidCentimes: number; allCentimes: number; costsMore: boolean };
   /** Another canton, for someone taxed at source: its ordinary assessment and the last day to ask. */
   assessment?: { term: string; deadline: string; source: string };
   /** Another canton: TOU is Geneva's, and taxation at source is not supported there yet. */

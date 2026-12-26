@@ -68,8 +68,8 @@ export const NOTE = {
     fr: `Autres frais professionnels (code 2.130)${NB}: votre salaire net est inférieur au minimum de CHF 2’000 de la déduction forfaitaire, et les documents ne disent pas si celle-ci peut dépasser le salaire. L’impôt n’est pas calculé.`,
   },
   churchMixed: {
-    en: 'Church tax: you and your spouse are not members of the same church, and the documents Taxpresso has don’t say how the church tax is then shared. The tax is not computed.',
-    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’êtes pas membres de la même Eglise, et les documents dont dispose Taxpresso ne disent pas comment l’impôt ecclésiastique est alors réparti. L’impôt n’est pas calculé.`,
+    en: 'Church tax: you and your spouse are not members of the same church, and the documents Taxpresso has don’t say how the church tax is then shared. It is left out: it comes on top of the tax shown.',
+    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’êtes pas membres de la même Eglise, et les documents dont dispose Taxpresso ne disent pas comment l’impôt ecclésiastique est alors réparti. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché.`,
   },
   parish: {
     en: 'Church tax: your commune has several parishes of your church with different coefficients. Say which parish you belong to.',

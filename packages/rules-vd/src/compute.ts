@@ -64,6 +64,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** Deductions left out, or taken at their lower bound: the tax can only come out lower. */
+  readonly ceiling: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -163,7 +165,7 @@ function travel(
   if (mode) tr.with(answered(mode.facts, mode.status));
   const none = (how: Text) => ({ cost: 0, how });
   const unpublished = () => {
-    notes.add(notes.unsupported, NOTE.transport2026);
+    notes.add(notes.ceiling, NOTE.transport2026);
     return none(t('travel: not published for the year', `transport${NB}: non publié pour l’année`));
   };
   if (main.length && main.every((e) => e.freeTransport)) {
@@ -918,9 +920,13 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       : (possibleFamily ? caps.family : caps.single) +
         caps.perChild * (fam.family.fullChildren + fam.family.sharedChildren);
     const ded = housingDeduction(rent, net, low, h);
-    if (ded !== housingDeduction(rent, net, high, h)) {
-      notes.add(notes.unsupported, A.rentCap.floorOnly ? NOTE.housing2026 : NOTE.housingShared);
-    } else if (ded > 0) {
+    const settled = ded === housingDeduction(rent, net, high, h);
+    const refused = !settled && (shared || !A.rentCap.floorOnly);
+    if (refused) notes.add(notes.unsupported, NOTE.housingShared);
+    // The year's cap isn't published: the law only ever raises it, so the deduction at last year's
+    // is a lower bound, and the tax a ceiling (vd-2026-law-li art. 60 al. 1 and 2, p. 31).
+    else if (!settled) notes.add(notes.ceiling, NOTE.housing2026);
+    if (!refused && ded > 0) {
       if (shared) tr.src(sharedSource);
       items.push(
         item(
@@ -1096,30 +1102,29 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
     const share = shareFranc(insured, fu.shareBp);
     const deduction = couple ? fu.married : fu.single;
     if (share > deduction) {
-      if (A.furniture.floorOnly) notes.add(notes.unsupported, NOTE.furniture2026);
-      else {
-        // The box before 440: 30 % of the fire insurance value.
-        const str = new Trace().src(WEALTH_RUBRICS['440'].source).with(tr);
-        declared.contentsShare = str.line(
-          share,
-          t('30 % of the fire insurance value (30% valeur d’assurance)', '30% valeur d’assurance'),
+      // Not published for the year, and only ever raised by the law: a lower bound, as above.
+      if (A.furniture.floorOnly) notes.add(notes.ceiling, NOTE.furniture2026);
+      // The box before 440: 30 % of the fire insurance value.
+      const str = new Trace().src(WEALTH_RUBRICS['440'].source).with(tr);
+      declared.contentsShare = str.line(
+        share,
+        t('30 % of the fire insurance value (30% valeur d’assurance)', '30% valeur d’assurance'),
+        t(
+          `30 % of the fire insurance value ${chf(insured)}: ${chf(share)}.`,
+          `30${NB}% de la valeur d’assurance incendie ${chf(insured)}${NB}: ${chf(share)}.`,
+        ),
+      );
+      wealthItems.push(
+        wealthItem(
+          '440',
+          tr,
+          share - deduction,
           t(
-            `30 % of the fire insurance value ${chf(insured)}: ${chf(share)}.`,
-            `30${NB}% de la valeur d’assurance incendie ${chf(insured)}${NB}: ${chf(share)}.`,
+            `30 % of the fire insurance value ${chf(insured)} (${chf(share)}) less ${chf(deduction)}: ${chf(share - deduction)}.`,
+            `30${NB}% de la valeur d’assurance incendie ${chf(insured)} (${chf(share)}) moins ${chf(deduction)}${NB}: ${chf(share - deduction)}.`,
           ),
-        );
-        wealthItems.push(
-          wealthItem(
-            '440',
-            tr,
-            share - deduction,
-            t(
-              `30 % of the fire insurance value ${chf(insured)} (${chf(share)}) less ${chf(deduction)}: ${chf(share - deduction)}.`,
-              `30${NB}% de la valeur d’assurance incendie ${chf(insured)} (${chf(share)}) moins ${chf(deduction)}${NB}: ${chf(share - deduction)}.`,
-            ),
-          ),
-        );
-      }
+        ),
+      );
     }
   } else if (!input.furnitureWithin) notes.add(notes.assumptions, NOTE.furnitureNotGiven);
   asset('445', [hh.otherAssets], 1);
@@ -1136,6 +1141,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       .filter((l) => l.incomplete)
       .map((l) => l.label)
       .filter((x, i, all) => all.findIndex((y) => y.en === x.en) === i),
+    ...(notes.ceiling.length ? { ceiling: notes.ceiling } : {}),
   });
   const base = {
     canton: 'VD' as const,

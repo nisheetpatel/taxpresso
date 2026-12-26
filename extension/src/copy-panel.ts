@@ -273,7 +273,7 @@ export function copyPanelView(ws: Workspace, lang: Lang): CopyPanelView {
   const names = new Map(ws.documents.map((d) => [d.id, d.filename]));
   // The note on the previous year's form matters when the form is filled in, after the year ends.
   const { note, ...rest } = p;
-  const filling = ws.today() > `${ws.taxYear}-12-31`;
+  const filling = ws.yearOver();
   return {
     ...rest,
     ...(note !== undefined && filling ? { note } : {}),

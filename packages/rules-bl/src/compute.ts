@@ -63,6 +63,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -587,17 +589,17 @@ function churchOf(input: BlEngineInput, couple: boolean, notes: Notes): number |
   const members = couple ? [church.p1 ?? 'none', church.p2 ?? 'none'] : [church.p1 ?? 'none'];
   const first = members[0]!;
   if (members.some((m) => m !== first)) {
-    notes.add(notes.unsupported, NOTE.churchMixed);
+    notes.add(notes.floor, NOTE.churchMixed);
     return undefined;
   }
   if (first === 'none') return null;
   const rates = communeOf(input.taxYear, input.commune).church;
   if (!rates) {
-    notes.add(notes.unsupported, NOTE.church2025);
+    notes.add(notes.floor, NOTE.church2025);
     return undefined;
   }
   if (first !== 'catholic') {
-    notes.add(notes.unsupported, NOTE.churchRules);
+    notes.add(notes.floor, NOTE.churchRules);
     return undefined;
   }
   notes.add(notes.unverified, NOTE.churchBase);
@@ -644,8 +646,9 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: lines.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines.filter((l) => l.incomplete).map((l) => l.label),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
     assumptions: notes.assumptions,
     notCounted: notes.notCounted,
     unsupported: notes.unsupported,

@@ -14,6 +14,22 @@ const logFile = process.env.TAXPRESSO_NET_GUARD_LOG;
 // Proof for the test that the guard really runs inside the process under test.
 if (logFile) writeFileSync(`${logFile}.pid`, String(process.pid));
 
+// The day the extension runs on, the same for every run: what changes once a year is over
+// (extension/src/year-over.ts) must not turn the test red on 1 January. The clock keeps running.
+const TODAY = '2026-11-16';
+const RealDate = Date;
+const start = RealDate.now();
+const now = () => RealDate.parse(`${TODAY}T12:00:00Z`) + RealDate.now() - start;
+globalThis.Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length) super(...args);
+    else super(now());
+  }
+  static now() {
+    return now();
+  }
+};
+
 function isLoopback(host) {
   if (host === undefined || host === null || host === '') return true; // Node defaults to localhost
   const h = String(host)

@@ -432,7 +432,7 @@ questions:
   # Church tax (impôt ecclésiastique): the parish's coefficients on income and wealth, in percent of
   # the cantonal base tax (fr-2025-guide-instructions-generales p. 46; the canton's parish tables).
   # Two churches levy it in every commune, the Roman Catholic and the Evangelical Reformed. Opt-in:
-  # Taxpresso adds it only for members. Spouses of different churches: not computed
+  # Taxpresso adds it only for members. Spouses of different churches: left out, the tax a floor
   # (packages/rules-fr, NOTE.churchMixed).
   - id: church
     key: fr.church
@@ -1545,6 +1545,23 @@ questions:
             fr: 'Des revenus de l’étranger',
             de: 'Einkünfte aus dem Ausland',
             it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
           }
       - value: pension_capital
         label:

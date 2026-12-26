@@ -4,14 +4,9 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import { cantonNames, CANTONS } from './cantons.js';
-import {
-  cantonsForYear,
-  DEFAULT_TAX_YEAR,
-  offeredYears,
-  yearsText,
-  type TaxYears,
-} from './years.js';
-import { WorkspaceError } from './workspace.js';
+import { cantonsForYear, offeredYears, yearsText, type TaxYears } from './years.js';
+import { isPrepared, WorkspaceError } from './workspace.js';
+import { payingYear } from './year-over.js';
 
 /** "Geneva only" for a year some cantons don't have: what Claude says when the user's canton isn't one. */
 function cantonsWords(year: number): string {
@@ -54,6 +49,7 @@ export function registerYearTool(server: McpServer, years: TaxYears): void {
         const ws = await years.open(year, 'chat');
         await ws.ready();
         const over = ws.yearOver();
+        const now = payingYear(ws.today());
         const lines = [
           previous === year
             ? `Tax year ${year} is open (it already was).`
@@ -61,7 +57,11 @@ export function registerYearTool(server: McpServer, years: TaxYears): void {
           cantonsWords(year),
           ...(over
             ? [
-                `${year} is over: its return takes what was paid and earned in ${year}, from the documents of ${year}. The plans before 31 December (pillar 3a, a pension fund buy-in, the 3a catch-up) are ${DEFAULT_TAX_YEAR}'s: if the user asks about them, offer to switch back with open_tax_year ${DEFAULT_TAX_YEAR}.`,
+                `${year} is over: its return takes what was paid and earned in ${year}, from the documents of ${year}. ${
+                  isPrepared(now)
+                    ? `The plans before 31 December (pillar 3a, a pension fund buy-in, the 3a catch-up) are ${now}'s: if the user asks about them, offer to switch back with open_tax_year ${now}.`
+                    : `What is paid now into pillar 3a or a pension fund counts for ${now}, which this version doesn't prepare yet.`
+                }`,
               ]
             : []),
           'Call get_status for where this year stands and the next step.',

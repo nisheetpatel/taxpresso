@@ -459,6 +459,17 @@ export interface TaxResult<Icc extends CantonalResult = CantonalResult> {
   complete: boolean;
   /** What is known only in part. */
   incomplete: Text[];
+  /**
+   * What only lowers the tax and isn't in it yet, because its amount for the year isn't published:
+   * the taxes are then ceilings ("at most"). Absent: nothing.
+   */
+  ceiling?: Text[];
+  /**
+   * What only adds to the tax and isn't in it, because the documents don't settle it (the church
+   * tax of spouses of different churches): the taxes are then floors ("at least"), `complete`
+   * is false. Absent: nothing.
+   */
+  floor?: Text[];
   /** What the engine was told to assume about the household. */
   assumptions: Text[];
   /** What is not in the calculation (for example costs with no amount given). */

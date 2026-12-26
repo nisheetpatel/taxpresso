@@ -72,8 +72,8 @@ export const NOTE = {
     fr: `Trajet en moto sans transports publics utilisables${NB}: la pratique du canton (Steuerbuch StB 39 Nr. 3) et le guide 2025 donnent le même taux par km que pour une voiture, alors que l’ordonnance (StV Art. 18 al. 3) renvoie aux taux fédéraux, plus bas pour les motos. Les documents divergent${NB}: l’impôt n’est pas calculé.`,
   },
   churchOther: {
-    en: 'Church tax of another religious community (for example the Jewish community, jüdische Gemeinde): its rate is not in the canton’s table. The tax is not computed; your community can tell you its rate.',
-    fr: `Impôt d’une autre communauté religieuse (par exemple la communauté juive, jüdische Gemeinde)${NB}: son taux n’est pas dans le tableau du canton. L’impôt n’est pas calculé${NB}; votre communauté peut vous donner son taux.`,
+    en: 'Church tax of another religious community (for example the Jewish community, jüdische Gemeinde): its rate is not in the canton’s table. It is left out: it comes on top of the tax shown; your community can tell you its rate.',
+    fr: `Impôt d’une autre communauté religieuse (par exemple la communauté juive, jüdische Gemeinde)${NB}: son taux n’est pas dans le tableau du canton. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché${NB}; votre communauté peut vous donner son taux.`,
   },
   childcareSplit: {
     en: 'Childcare by third parties (Kinderbetreuungskosten bei Drittbetreuung, 16.2) not computed: the limit is per child under 14 (StG Art. 45 Abs. 1 lit. h), and the costs you gave for the household are too high for every split between your children to give the same deduction. Taxpresso doesn’t compute the tax until it knows what was paid for each child.',

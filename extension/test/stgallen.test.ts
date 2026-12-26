@@ -423,16 +423,15 @@ describe('a St. Gallen return', () => {
     expect(after.detail.iccItems.find((i) => i.code === '258')?.amount).toBe(-3_680_000);
   });
 
-  it('fails closed where its rules do: the Jewish community’s church tax', async () => {
+  it('leaves the Jewish community’s church tax out, and says it', async () => {
     await answer([['canton', 'SG'], ...BRUNNER]);
     await confirmed('salary_certificate', 'p1', [['salary.gross', "82'000.00"]]);
     const saved = await call('answer_question', { id: 'church:p1', value: 'jewish' });
     expect(texts(saved)).toMatch(/Not supported yet/);
-    const out = (await call('compute_tax')).structuredContent as Omit<TaxOut, 'icc'> & {
-      icc: null;
-    };
-    expect(out.icc).toBeNull();
-    expect(out.unsupported.join(' ')).toMatch(/Jewish community/);
+    const res = await call('compute_tax');
+    const out = res.structuredContent as { floor: string[] };
+    expect(out.floor.join(' ')).toMatch(/Jewish community/);
+    expect(texts(res)).toMatch(/^Total: at least CHF /m);
   });
 
   it('runs the final check with St. Gallen’s lines, software and terms', async () => {
@@ -495,7 +494,9 @@ describe('a St. Gallen return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For St\. Gallen/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For St\. Gallen/,
+    );
   });
 
   it('gives the values to type form by form, in the chat and the dashboard', async () => {

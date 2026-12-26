@@ -60,8 +60,8 @@ export const NOTE = {
     fr: `Dites si chaque enfant de 15 ans ou plus était mineur (moins de 18 ans) au 31 décembre${NB}: seuls les mineurs donnent droit à la fortune exonérée par enfant (673).`,
   },
   churchMixedChildren: {
-    en: 'Church tax: you and your spouse do not belong to the same parish, and you have children. The law shares the tax by the family members who belong to each parish (StG § 169 Abs. 2), but the documents don’t say which children count. The tax is not computed; your parish can tell you the amount.',
-    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’appartenez pas à la même paroisse et vous avez des enfants. La loi répartit l’impôt selon les membres de la famille appartenant à chaque paroisse (StG § 169 al. 2), mais les documents ne disent pas quels enfants comptent. L’impôt n’est pas calculé${NB}; votre paroisse peut vous donner le montant.`,
+    en: 'Church tax: you and your spouse do not belong to the same parish, and you have children. The law shares the tax by the family members who belong to each parish (StG § 169 Abs. 2), but the documents don’t say which children count. It is left out: it comes on top of the tax shown; your parish can tell you the amount.',
+    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’appartenez pas à la même paroisse et vous avez des enfants. La loi répartit l’impôt selon les membres de la famille appartenant à chaque paroisse (StG § 169 al. 2), mais les documents ne disent pas quels enfants comptent. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché${NB}; votre paroisse peut vous donner le montant.`,
   },
   citizensDifferent: {
     en: 'Bürgergemeinde tax: you and your spouse are Ortsbürger (citizens) of two different Zug communes. The law says a couple pays where both are citizens (StG § 170 Abs. 3), not what happens otherwise. The tax is not computed; your Bürgergemeinde can tell you the amount.',

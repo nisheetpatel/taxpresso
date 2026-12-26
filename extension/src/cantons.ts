@@ -215,6 +215,10 @@ export interface LedgerEstimate {
   notes: Text[];
 }
 
+/** What no amount can be taken for yet (alimony) is said first among what the tax doesn't count. */
+const withLeftOut = <R extends Pick<TaxResult, 'notCounted'>>(result: R, leftOut: Text[]): R =>
+  leftOut.length ? { ...result, notCounted: [...leftOut, ...result.notCounted] } : result;
+
 /** A canton's filing side, with the shapes of the shared copy panel (@taxpresso/filing-ge). */
 export type CantonFilingEntry = CantonFiling<FormMap<string>, FormItem, CopyLabels>;
 
@@ -297,8 +301,8 @@ export function sharedLedger<Cantonal extends object>(
     household,
     communeOf: (answer, taxYear) => reading.commune(answer, taxYear),
     estimate(ctx) {
-      const { input, missing, notes } = household(ctx);
-      const result = input ? rules.computeReturn(input) : null;
+      const { input, missing, notes, leftOut } = household(ctx);
+      const result = input ? withLeftOut(rules.computeReturn(input), leftOut) : null;
       return {
         result: result && partYearRefused(capitalRefused(result, ctx), ctx),
         missing,
@@ -386,8 +390,12 @@ const GENEVA: CantonEntry = {
   },
   // Geneva's engine reads its own input, with the état des titres (@taxpresso/rules-ge).
   estimate(ctx) {
-    const { input, missing, notes } = engineInputFromFacts(ctx.taxYear, ctx.facts, ctx.documents);
-    return { result: input ? genevaReturn(input) : null, missing, notes };
+    const { input, missing, notes, leftOut } = engineInputFromFacts(
+      ctx.taxYear,
+      ctx.facts,
+      ctx.documents,
+    );
+    return { result: input ? withLeftOut(genevaReturn(input), leftOut) : null, missing, notes };
   },
   view: genevaView,
   filing: genevaFiling,

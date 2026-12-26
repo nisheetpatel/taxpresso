@@ -64,16 +64,16 @@ export const NOTE = {
     fr: `Déduction pour rentiers (770, 771)${NB}: l’un de vous reçoit une rente AVS et l’autre une rente AI, et le guide 2026 ne dit pas quel tableau s’applique au couple. L’impôt n’est pas calculé.`,
   },
   church2025: {
-    en: 'Church tax (Kirchensteuer) 2025: the documents Taxpresso has give the parishes’ rates for 2026 only. The tax is not computed for a church member; your commune’s tax office (Gemeindesteuerverwaltung) can tell you the 2025 rate.',
-    fr: `Impôt ecclésiastique (Kirchensteuer) 2025${NB}: les documents dont dispose Taxpresso donnent les taux des paroisses pour 2026 seulement. L’impôt n’est pas calculé pour un membre d’une Eglise${NB}; l’administration fiscale de votre commune peut vous donner le taux 2025.`,
+    en: 'Church tax (Kirchensteuer) 2025: the documents Taxpresso has give the parishes’ rates for 2026 only. It is left out: it comes on top of the tax shown; your commune’s tax office (Gemeindesteuerverwaltung) can tell you the 2025 rate.',
+    fr: `Impôt ecclésiastique (Kirchensteuer) 2025${NB}: les documents dont dispose Taxpresso donnent les taux des paroisses pour 2026 seulement. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché${NB}; l’administration fiscale de votre commune peut vous donner le taux 2025.`,
   },
   churchRules: {
-    en: 'Church tax of the Evangelical Reformed or the Christ Catholic church: the canton’s table gives their rates in percent of the taxable income and wealth and an amount per child, but the documents Taxpresso has don’t say how the church applies them. The tax is not computed; your parish can tell you the amount.',
-    fr: `Impôt de l’Eglise évangélique réformée ou catholique chrétienne${NB}: le tableau du canton donne leurs taux en pour-cent du revenu et de la fortune imposables et un montant par enfant, mais les documents dont dispose Taxpresso ne disent pas comment l’Eglise les applique. L’impôt n’est pas calculé${NB}; votre paroisse peut vous donner le montant.`,
+    en: 'Church tax of the Evangelical Reformed or the Christ Catholic church: the canton’s table gives their rates in percent of the taxable income and wealth and an amount per child, but the documents Taxpresso has don’t say how the church applies them. It is left out: it comes on top of the tax shown; your parish can tell you the amount.',
+    fr: `Impôt de l’Eglise évangélique réformée ou catholique chrétienne${NB}: le tableau du canton donne leurs taux en pour-cent du revenu et de la fortune imposables et un montant par enfant, mais les documents dont dispose Taxpresso ne disent pas comment l’Eglise les applique. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché${NB}; votre paroisse peut vous donner le montant.`,
   },
   churchMixed: {
-    en: 'Church tax: you and your spouse are not members of the same church, and the documents Taxpresso has don’t say how the church tax is then shared. The tax is not computed.',
-    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’êtes pas membres de la même Eglise, et les documents dont dispose Taxpresso ne disent pas comment l’impôt ecclésiastique est alors réparti. L’impôt n’est pas calculé.`,
+    en: 'Church tax: you and your spouse are not members of the same church, and the documents Taxpresso has don’t say how the church tax is then shared. It is left out: it comes on top of the tax shown.',
+    fr: `Impôt ecclésiastique${NB}: vous et votre conjoint n’êtes pas membres de la même Eglise, et les documents dont dispose Taxpresso ne disent pas comment l’impôt ecclésiastique est alors réparti. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché.`,
   },
   // What the engine assumed.
   wholeYear: {

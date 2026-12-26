@@ -479,7 +479,7 @@ describe('a Zug return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Zug/);
+    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only\. For Zug/);
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

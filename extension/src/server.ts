@@ -15,9 +15,14 @@ import { INSTRUCTIONS } from './instructions.js';
 import { KIND_LABELS } from './kinds.js';
 import { registerHoldingTools } from './holdings-tools.js';
 import { registerParityTools } from './parity-tools.js';
+import { pillar3aRightText } from './pillar3a-right.js';
 import {
   cantonAssumptionText,
+  leftOn,
+  leftText,
   noSavingText,
+  payBy,
+  pillar3aView,
   decide,
   DecisionInput,
   planningReady,
@@ -81,6 +86,7 @@ const ASSUMPTION_TEXT: Record<string, string> = {
   net_from_gross: 'Net salary assumed to be 88 % of the gross; the payslip gives the real figure.',
   commune_default: 'Commune unknown: City of Geneva assumed.',
   no_income_for_some: 'No salary given for one person: counted as zero.',
+  no_pension_fund_assumed: 'No pension fund assumed, from the low salary: the 20 % limit applies.',
   household_assumed:
     'Whether they are married or have children is not answered yet: counted as single, without children. Ask it (next_questions) before relying on the figure.',
 };
@@ -385,15 +391,15 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
         await ws.ready();
         // What follows from the answers (taxed at source, from the permit): new consequences of
         // this answer are said with it.
-        const derivedBefore = new Set(ws.engine.notSupported(ws.snapshot()).map((n) => n.slotId));
+        const derivedBefore = new Set(ws.notSupported().map((n) => n.slotId));
         const { added } = await ws.answer(id, value, 'chat');
         const snap = ws.snapshot();
         const slot = snap.slots.find((s) => s.id === id);
         const saved = slot ? ws.engine.describe(slot, 'en') : String(value);
         const newlyMissing = added.filter((r) => r.status === 'missing').map((r) => r.label.en);
         const derivedIds = new Set(snap.derived.map((s) => s.id));
-        const notSupported = ws.engine
-          .notSupported(snap)
+        const notSupported = ws
+          .notSupported()
           .filter(
             (n) => n.slotId === id || (derivedIds.has(n.slotId) && !derivedBefore.has(n.slotId)),
           )
@@ -580,27 +586,46 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       await planningReady(ws);
       // A year that is over: nothing can be paid into it anymore (./planning.ts).
       const over = yearOverView(ws);
+      const view = planningView(ws);
       if (over) {
         return {
-          content: [{ type: 'text', text: yearOverText(over, ws.canton().canton).join('\n') }],
+          content: [
+            { type: 'text', text: yearOverText(over, ws.canton().canton, view).join('\n') },
+          ],
           structuredContent: {
             pillar3a: {},
             lppBuyIn: {},
             pillar3aCatchUp: {},
-            tou: over.tou ? { ...over.tou } : {},
+            tou: { ...over.tou, ...(view?.tou.applies ? view.tou : {}) },
             yearOver: { ...over },
           },
         };
       }
-      const plan = ws.plan();
-      const planning = planningView(ws);
+      // They have left Switzerland: the year's return stops there (./planning.ts).
+      const left = leftOn(ws);
+      if (left) {
+        return {
+          content: [{ type: 'text', text: leftText(ws, left).join('\n') }],
+          structuredContent: { pillar3a: {}, lppBuyIn: {}, pillar3aCatchUp: {}, tou: {} },
+        };
+      }
+      const plan = pillar3aView(ws);
+      const planning = view!;
       const canton = ws.canton().canton;
       // What was paid: this year's 3a attestations where there are some, else what the user said.
       const attested = ws.planHousehold().paidFromDocuments;
+      const notSupported = ws.notSupported().map((n) => n.what.en);
       const lines = [
-        `Before 31 December ${ws.taxYear}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
+        // What isn't supported comes first: the tax leaves it out, and so does every saving.
+        ...(notSupported.length
+          ? [
+              `Not supported yet, so left out of every figure below: ${notSupported.join('; ')}. Say it before any saving.`,
+            ]
+          : []),
+        `Before ${payBy(ws)}: pillar 3a (${canton?.terms?.pillar3a ?? '3e pilier A'})`,
       ];
       for (const p of plan.people) {
+        if (p.no3a) continue;
         const cap = p.capIsMaximum
           ? `up to ${chf(p.capCentimes)} (no pension fund: 20 % of earned income)`
           : chf(p.capCentimes);
@@ -608,20 +633,48 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           `- ${WHO[p.person]}: room left ${chf(p.roomCentimes)} (limit ${cap}, already paid ${chf(p.paidCentimes)}${attested.includes(p.person) ? ', from this year’s 3a attestations: never ask for it' : ''})`,
         );
       }
+      lines.push(...pillar3aRightText(plan, canton, (person) => ws.incomeSources(person)));
+      const mayPay = plan.people.some((p) => !p.no3a);
       // The household's tax can't be computed for the year: no saving, and why (fail closed).
       const stopped = noSavingText(plan.assumptions, plan.notComputed, canton);
-      if (plan.roomCentimes === 0) {
+      if (!mayPay) {
+        // Nobody may pay in: said above, nothing to ask.
+      } else if (plan.roomCentimes === 0) {
         // Paid in full: there is no room, so no saving to estimate.
         lines.push(`Pillar 3a is full for ${ws.taxYear}: nothing is left to pay in this year.`);
       } else if (plan.saving) {
+        const net = 'touNet' in planning ? planning.touNet : undefined;
         lines.push(
-          `Estimated tax saving if the room is paid in by 31 December: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
+          net && net.paidCentimes < 0
+            ? `Only with TOU, and net of what TOU costs: about ${chf(Math.round(net.allCentimes / 1000) * 1000)} less to pay in the end with everything paid in by ${payBy(ws)} (see "Taxed at source" below). Say it is an estimate.`
+            : `Estimated tax saving if the room is paid in by ${payBy(ws)}: about ${chf(Math.round(plan.saving.totalCentimes / 1000) * 1000)} (cantonal and communal ${chf(plan.saving.cantonalCentimes)}, federal ${chf(plan.saving.federalCentimes)}). Say it is an estimate.`,
         );
+        if (ws.estimate().result?.ceiling?.length) {
+          lines.push(
+            'It rests on a tax that is itself a ceiling: compute_tax says what is not counted yet.',
+          );
+        }
+      } else if (plan.held === 'tax_not_computed') {
+        lines.push(
+          `No saving shown: Taxpresso can't work out this household's tax yet, so no saving either. ${(ws.estimate().result?.unsupported ?? []).map((x) => x.en).join(' ')}`.trim(),
+        );
+      } else if (plan.held) {
+        // Taxed at source, and TOU costs more than it saves: the line below says it.
+        lines.push('No saving shown: see "Taxed at source" below.');
       } else if (stopped) {
         lines.push(stopped);
-      } else {
+      } else if (
+        plan.people.some((p) => {
+          const sources = ws.incomeSources(p.person);
+          return !sources || sources.includes('salary') || sources.includes('self_employment');
+        })
+      ) {
         lines.push(
           'No salary yet: ask for a rough yearly salary and save it with set_fact (plan.gross_salary) to estimate the saving.',
+        );
+      } else {
+        lines.push(
+          'No saving shown: the only income is benefits, and Taxpresso works out a saving from an earned income only. Never ask for a salary they don’t have.',
         );
       }
       // Self-employed in Geneva (annexe B): the year's expected profit counts for the 3a room.
@@ -644,7 +697,8 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
       lines.push(
         `Facts with sources: only payments made in ${ws.taxYear} count (${PILLAR3A_2026_FACTS.paidInYearOnly}); payouts are taxed (${PILLAR3A_2026_FACTS.payoutsTaxable}); missed years since 2025 can be made up from 2026, under conditions (${PILLAR3A_2026_FACTS.catchUpFrom2026}).`,
         "Don't recommend specific 3a providers or investments.",
-        ...planningText(planning, ws.taxYear, canton),
+        // Another canton than those Taxpresso prepares: only what the federal law says above.
+        ...(ws.outsideCantons() ? [] : planningText(planning, ws.taxYear, payBy(ws), canton)),
       );
       return {
         content: [{ type: 'text', text: lines.join('\n') }],
@@ -652,7 +706,11 @@ export function createTaxpressoServer(deps: ServerDeps): McpServer {
           pillar3a: { ...plan },
           lppBuyIn: { ...planning.lpp },
           pillar3aCatchUp: { ...planning.catchUp },
-          tou: { ...planning.tou, needsTou: planning.needsTou },
+          tou: {
+            ...planning.tou,
+            needsTou: planning.needsTou,
+            ...('touNet' in planning ? { net: planning.touNet } : {}),
+          },
         },
       };
     },

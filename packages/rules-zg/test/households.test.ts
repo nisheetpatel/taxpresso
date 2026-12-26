@@ -227,6 +227,16 @@ describe('H2: married, two earners, two children, Baar, 2026, Evangelical Reform
     expect(r.assumptions).toContainEqual(NOTE.childrenAtCharge);
   });
 
+  it('spouses of two parishes with children: the church tax is left out, and the total is a floor', () => {
+    const mixed = computeReturn({ ...input, church: { p1: 'reformed', p2: 'none' } });
+    expect([mixed.unsupported, mixed.floor, mixed.complete]).toEqual([
+      [],
+      [NOTE.churchMixedChildren],
+      false,
+    ]);
+    expect(mixed.total).toBe(computeReturn({ ...input, church: { p1: 'none', p2: 'none' } }).total);
+  });
+
   it('driving more than 220 days in 2026: no 2026 document gives the limit, not computed', () => {
     const p1 = input.people[0]!;
     const more = computeReturn({

@@ -151,6 +151,8 @@ export interface FinalCheckCanton {
 
 export interface FinalCheckInput {
   taxYear: number;
+  /** Today, YYYY-MM-DD: a day that has passed is said as such. */
+  today?: string;
   /** Another canton's words; Geneva's when absent. */
   canton?: FinalCheckCanton;
   /** A couple: say whose each value is. */
@@ -710,6 +712,7 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
   if (!p) return [];
   const arrival = p.kind === 'arrival';
   const day = dayText(arrival ? p.from : p.to);
+  const left = !arrival && input.today !== undefined && input.today > p.to;
   const rates = (lang: 'en' | 'fr') =>
     [
       p.icc ? `${chf(p.icc.rateTotal.amount)} ${lang === 'en' ? 'cantonal' : 'cantonal'}` : '',
@@ -728,7 +731,7 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
             `Arrivée le ${day.fr}${NB}: votre revenu dès cette date, au taux d’une année entière (date d’arrivée)`,
           )
         : t(
-            `You leave on ${day.en}: your income until then, at the rate of a full year`,
+            `You ${left ? 'left' : 'leave'} on ${day.en}: your income until then, at the rate of a full year`,
             `Départ le ${day.fr}${NB}: votre revenu jusqu’à cette date, au taux d’une année entière`,
           ),
       detail: t(
@@ -740,13 +743,18 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
             'Write the day you arrived on the first page of the declaration (date d’arrivée), and declare only your income from that day.',
             'Inscrivez le jour de votre arrivée en première page de la déclaration (date d’arrivée), et ne déclarez que vos revenus dès ce jour.',
           )
-        : t(
-            'Go to the tax office at least 15 days before you leave, with the departure form (questionnaire de départ), last year’s declaration if it isn’t sent, and this year’s, filled in up to the day you leave (GeTax: Fichier > Déclaration Départ/Décès).',
-            'Présentez-vous à l’administration fiscale au moins 15 jours avant votre départ, avec le questionnaire de départ, la déclaration de l’an dernier si elle n’est pas envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès).'.replace(
-              '${NB}',
-              NB,
+        : left
+          ? t(
+              'The tax office asks for the departure form (questionnaire de départ), last year’s declaration if it wasn’t sent, and this year’s, filled in up to the day you left (GeTax: Fichier > Déclaration Départ/Décès), at least 15 days before leaving. If it doesn’t have them yet, contact it now.',
+              `L’administration fiscale demande le questionnaire de départ, la déclaration de l’an dernier si elle n’a pas été envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès), au moins 15 jours avant le départ. Si elle ne les a pas encore, contactez-la maintenant.`,
+            )
+          : t(
+              'Go to the tax office at least 15 days before you leave, with the departure form (questionnaire de départ), last year’s declaration if it isn’t sent, and this year’s, filled in up to the day you leave (GeTax: Fichier > Déclaration Départ/Décès).',
+              'Présentez-vous à l’administration fiscale au moins 15 jours avant votre départ, avec le questionnaire de départ, la déclaration de l’an dernier si elle n’est pas envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès).'.replace(
+                '${NB}',
+                NB,
+              ),
             ),
-          ),
       sources: officialLinks(
         `${arrival ? 'ge-2025-guide-declaration-pp p. 53' : 'ge-2025-guide-declaration-pp p. 54'}; ge-2025-declaration-specimen p. 1 and 3; ge-na-law-lipp art. 62 al. 3 and 4, art. 64 and 65; ch-na-law-lifd art. 40 al. 3 (p. 33); ch-2026-afc-guide-futur-contribuable p. 30`,
         input.canton?.documents,

@@ -97,8 +97,11 @@ export interface Activity {
 /** A tax year that is over (extension/src/planning.ts, yearOverView). */
 export interface YearOverView {
   year: number;
-  /** The year whose plans apply now (3a, buy-in, 3a catch-up): one step away. */
+  /** The year what is paid today counts for: its plans apply now, one step away once prepared. */
   plansIn: number;
+  plansPrepared?: boolean;
+  /** What was paid into 3a in the year, per person who paid, in centimes. */
+  paid?: { person: 'p1' | 'p2'; centimes: number; fromDocuments: boolean }[];
   paidInYear: string;
   catchUp?: { sources: string[] };
   tou?: {
@@ -148,9 +151,11 @@ export interface Journey {
   hasFigures: boolean;
   /** All the plans before 31 December together, or null. */
   savings: {
+    /** Net of what TOU costs more, when the saving needs TOU (touCostCentimes). */
     totalCentimes: number;
-    cantonalCentimes: number;
-    federalCentimes: number;
+    cantonalCentimes?: number;
+    federalCentimes?: number;
+    touCostCentimes?: number;
     parts: ('pillar3a' | 'pillar3a_catchup' | 'lpp_buyin')[];
     onlyWithTou: boolean;
     assumptions: string[];
@@ -222,6 +227,8 @@ export interface State extends DocumentsState, PagesFields {
       gross: number | null;
       net: number | null;
       hasPensionFund: boolean;
+      /** Assumed from a low salary, not said by the user. */
+      noFundAssumed?: boolean;
       /** What the plan counts as paid this year, in centimes. */
       paid: number;
       /** It comes from this year's 3a attestations: shown as a fact, not typed. */
@@ -234,16 +241,23 @@ export interface State extends DocumentsState, PagesFields {
         capIsMaximum: boolean;
         paidCentimes: number;
         roomCentimes: number;
+        /** No room at all: no earned income in the year, or only benefits (whether they do isn't settled). */
+        no3a?: 'no_earned_income' | 'benefits_unclear' | 'status_unclear';
       }[];
       roomCentimes: number;
       saving?: { totalCentimes: number; cantonalCentimes: number; federalCentimes: number };
       /** An income is known, but no tax is computed for the household (the tax card says why). */
       notComputed?: unknown[];
+      /** Why a saving isn't offered (./types-planning.ts, LppPlan). */
+      held?: 'tou_costs_more' | 'tax_not_computed' | 'left';
       assumptions: string[];
       sources: string[];
     };
   } | null;
-  /** Pension fund buy-in, 3a catch-up and TOU: ./types-planning.ts. Null for a year that is over. */
+  /**
+   * Pension fund buy-in, 3a catch-up and TOU: ./types-planning.ts. For a year that is over, only
+   * while TOU is still open (31 March of the next year), without any saving; else null.
+   */
   planning: PlanningState | null;
   notSupported: string[];
   /** The values to type into the official declaration, in the form's order (SPEC.md 10.5). */

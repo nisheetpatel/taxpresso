@@ -2688,7 +2688,9 @@ describe('offline end to end', { timeout: 60_000 }, () => {
       assert.equal(tax.structuredContent.icc.total, 1_132_120);
       assert.equal(tax.structuredContent.ifd.tax, 167_510);
       const status = await lindqvist.call('get_status');
-      assert.match(status.content[0].text, /You leave Switzerland on 30 September 2025/);
+      // Long past: said as such, and never the general date, which is after they left.
+      assert.match(status.content[0].text, /You left Switzerland on 30 September 2025/);
+      assert.doesNotMatch(status.content[0].text, /31 March 2026/);
     } finally {
       await lindqvist.py.close();
     }

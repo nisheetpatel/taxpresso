@@ -201,14 +201,17 @@ export const chf = (centimes: number) => {
   return `${centimes < 0 ? '-' : ''}CHF ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, '’')}.${cents}`;
 };
 
-/** One short paragraph for get_status and list_documents, in English for Claude (C6). */
-export function holdingsStatusText(etat: EtatDesTitres): string | undefined {
+/**
+ * One short paragraph for get_status and list_documents, in English for Claude (C6). `list`: what
+ * another canton calls its securities list; Geneva's name and line codes without it.
+ */
+export function holdingsStatusText(etat: EtatDesTitres, list?: string): string | undefined {
   if (!etat.lines.length && !etat.other.length) return undefined;
   const count = (s: Section) => etat.lines.filter((l) => l.section === s).length;
   const parts = [
     `${count('accounts')} account line(s), ${count('securities')} securities, ${count('statements')} tax statement(s)`,
-    `taxable value ${chf(etat.totals.taxableValue)} (rubric ${RUBRICS_2026.wealth.code} fortune)`,
-    `gross income ${chf(etat.totals.subjectIa + etat.totals.notSubjectIa)} (rubric ${RUBRICS_2026.income.code} revenu)`,
+    `taxable value ${chf(etat.totals.taxableValue)}${list ? '' : ` (rubric ${RUBRICS_2026.wealth.code} fortune)`}`,
+    `gross income ${chf(etat.totals.subjectIa + etat.totals.notSubjectIa)}${list ? '' : ` (rubric ${RUBRICS_2026.income.code} revenu)`}`,
     `Swiss withholding tax claimed back ${chf(etat.ia.claim)}${etat.ia.complete ? '' : ' so far'}`,
   ];
   if (etat.ies.claimable)
@@ -224,7 +227,7 @@ export function holdingsStatusText(etat: EtatDesTitres): string | undefined {
       "some values are the broker's estimates until the user enters the official ESTV value",
     );
   }
-  return `État des titres: ${parts.join('; ')}. Details and what to complete: the dashboard ("Your securities and accounts").`;
+  return `${list ? `Securities list (${list})` : 'État des titres'}: ${parts.join('; ')}. Details and what to complete: the dashboard ("Your securities and accounts").`;
 }
 
 /** What the user can set for a line through set_holding or the dashboard. */

@@ -12,7 +12,7 @@ import type { Confidence } from './state-adapter';
 
 /** extension/src/estimate.ts, EstimateView. */
 export type EstimateView =
-  | { computed: false; missing: string[] }
+  | { computed: false; missing: string[]; stopped?: string[] }
   | {
       computed: true;
       /** Set for a preview canton's return (extension/src/estimate.ts); Geneva's has none. */
@@ -39,6 +39,10 @@ export type EstimateView =
       notes: string[];
       /** False when some amount is known only in part: the taxes are then floors. */
       complete: boolean;
+      /** At most, or at least, this tax: something that only lowers it, or adds to it, is left out. */
+      bound?: 'most' | 'least';
+      /** What is left out, in whole sentences. */
+      leftOut?: string[];
       /** Zurich, a preview: the rules the documents don't spell out, and what was assumed. */
       unverified?: string[];
       assumptions?: string[];
@@ -421,7 +425,7 @@ export function Estimate({
           <strong class="tnum">
             {view.total === null
               ? tr(lang, 'notComputed')
-              : sure === 'exact' && view.complete
+              : sure === 'exact' && view.complete && !view.bound
                 ? chf(view.total)
                 : figure}
           </strong>

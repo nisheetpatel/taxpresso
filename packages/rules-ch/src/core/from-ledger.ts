@@ -31,14 +31,32 @@ export interface HouseholdReading {
   missing: Text[];
   /** How the ledger was read: what was left out or assumed. */
   notes: Text[];
+  /** What the household said it has and no amount can be taken for: the tax result says it. */
+  leftOut: Text[];
 }
+
+/** Alimony and child support received: income (ch-na-law-lifd p. 19, art. 23 let. f). */
+const alimonyReceived = (line: Text): Text => ({
+  en: `The alimony or child support you receive (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not in this tax. What you get for yourself and for children who are minors is income for the federal tax (LIFD art. 23 let. f), and it has its line on your form (${line.en}).`,
+  fr: `La pension alimentaire ou la contribution d’entretien que vous recevez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas dans cet impôt. Ce que vous recevez pour vous et pour vos enfants mineurs est un revenu pour l’impôt fédéral (LIFD art. 23 let. f), et a sa ligne sur votre formulaire (${line.fr}).`,
+  de: `Die Unterhaltsbeiträge, die du erhältst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist also nicht in dieser Steuer. Was du für dich und für minderjährige Kinder erhältst, ist bei der direkten Bundessteuer Einkommen (LIFD art. 23 let. f) und hat eine Zeile in deinem Formular (${line.de ?? line.en}).`,
+  it: `Gli alimenti che ricevi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono in questa imposta. Quello che ricevi per te e per i figli minorenni è reddito per l’imposta federale (LIFD art. 23 let. f) e ha una riga nel tuo modulo (${line.it ?? line.en}).`,
+});
+
+/** Alimony and child support paid: a deduction (ch-na-law-lifd p. 25, art. 33 al. 1 let. c). */
+const alimonyPaid = (line: Text): Text => ({
+  en: `The alimony or child support you pay (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not deducted in this tax. The federal tax deducts what you pay a divorced or separated spouse, and the other parent for children who are minors (LIFD art. 33 al. 1 let. c); it has its line on your form (${line.en}).`,
+  fr: `La pension alimentaire ou la contribution d’entretien que vous versez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas déduit dans cet impôt. L’impôt fédéral déduit ce que vous versez à un conjoint divorcé ou séparé, et à l’autre parent pour des enfants mineurs (LIFD art. 33 al. 1 let. c)${NB}; cela a sa ligne sur votre formulaire (${line.fr}).`,
+  de: `Die Unterhaltsbeiträge, die du zahlst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist in dieser Steuer also nicht abgezogen. Bei der direkten Bundessteuer abziehbar ist, was du einem geschiedenen oder getrennten Ehegatten zahlst, und dem anderen Elternteil für minderjährige Kinder (LIFD art. 33 al. 1 let. c); in deinem Formular gibt es dafür eine Zeile (${line.de ?? line.en}).`,
+  it: `Gli alimenti che versi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono dedotti in questa imposta. L’imposta federale deduce quello che versi a un coniuge divorziato o separato, e all’altro genitore per i figli minorenni (LIFD art. 33 al. 1 let. c); c’è una riga nel tuo modulo (${line.it ?? line.en}).`,
+});
 
 export interface CantonReading {
   /** Whether the canton has official values for the tax year. */
   isTaxYear(taxYear: number): boolean;
   /** The commune of the answer, as the canton's engine takes it; undefined when not one of its own. */
   commune(answer: FactValue | undefined, taxYear: number): string | number | undefined;
-  /** The canton's lines for alimony and child support, received and paid, for the note on them. */
+  /** The canton's lines for alimony and child support, received and paid (HouseholdReading.leftOut). */
   alimonyLines: { received: Text; paid: Text };
   /**
    * Unemployment benefits on their own line (Zurich, 140/141) rather than with the other benefits
@@ -116,6 +134,7 @@ export function householdFromFacts(
 ): HouseholdReading {
   const missing: Text[] = [];
   const notes: Text[] = [];
+  const leftOut: Text[] = [];
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
   if (!canton.isTaxYear(taxYear)) {
     return {
@@ -127,6 +146,7 @@ export function householdFromFacts(
         ),
       ],
       notes,
+      leftOut,
     };
   }
 
@@ -147,7 +167,7 @@ export function householdFromFacts(
   if (commune === undefined) {
     missing.push(t('your commune on 31 December', 'votre commune au 31 décembre'));
   }
-  if (missing.length || commune === undefined) return { input: null, missing, notes };
+  if (missing.length || commune === undefined) return { input: null, missing, notes, leftOut };
 
   const couple = status === 'married' || status === 'registered_partnership';
   const civilStatus: HouseholdInput['civilStatus'] = couple
@@ -186,26 +206,19 @@ export function householdFromFacts(
             : support === 'none_unsure'
               ? { childSupport: 'none' }
               : {};
-  // Alimony and child support amounts have no key yet: they are not in the calculation.
-  const paysAlimony = answer('profile.payments');
-  const receivesAlimony = counted.some(
-    (f) =>
-      f.key === 'profile.income_sources' && Array.isArray(f.value) && f.value.includes('alimony'),
-  );
-  if (
+  // Alimony and child support amounts have no key yet: the result itself says which way they are
+  // missing (income received, a deduction paid), with the federal rule and the form's line.
+  const payments = answer('profile.payments');
+  const receivesAlimony =
     support === 'i_receive' ||
-    support === 'i_pay' ||
-    receivesAlimony ||
-    (Array.isArray(paysAlimony) && paysAlimony.includes('alimony_paid'))
-  ) {
-    const { received, paid } = canton.alimonyLines;
-    note(
-      t(
-        `Alimony and child support (contribution d’entretien): Taxpresso can’t take their amounts yet, so they are not in the calculation (received: income, ${received.en}; paid: deduction, ${paid.en}).`,
-        `Pensions et contributions d’entretien${NB}: Taxpresso ne peut pas encore en reprendre les montants, ils ne sont donc pas dans le calcul (reçues${NB}: revenu, ${received.fr}${NB}; versées${NB}: déduction, ${paid.fr}).`,
-      ),
+    counted.some(
+      (f) =>
+        f.key === 'profile.income_sources' && Array.isArray(f.value) && f.value.includes('alimony'),
     );
-  }
+  const paysAlimony =
+    support === 'i_pay' || (Array.isArray(payments) && payments.includes('alimony_paid'));
+  if (receivesAlimony) leftOut.push(alimonyReceived(canton.alimonyLines.received));
+  if (paysAlimony) leftOut.push(alimonyPaid(canton.alimonyLines.paid));
 
   const people: PersonInput[] = ids.map((id) => {
     // One employment per salary certificate (the instance is the document id): any certificate
@@ -249,11 +262,17 @@ export function householdFromFacts(
       const gross = rough('plan.gross_salary', id);
       if (gross) {
         employments.push({ gross });
+        // With alimony received and not counted, the tax can come out either way.
         note(
-          t(
-            'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
-            `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
-          ),
+          receivesAlimony
+            ? t(
+                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions.',
+                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier.`,
+              )
+            : t(
+                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
+                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
+              ),
         );
       }
     }
@@ -408,6 +427,7 @@ export function householdFromFacts(
     },
     missing,
     notes,
+    leftOut,
   };
 }
 
@@ -460,6 +480,8 @@ export interface CantonLedgerInput<Cantonal> {
   input: HouseholdInput<Cantonal> | null;
   missing: Text[];
   notes: Text[];
+  /** HouseholdReading.leftOut. */
+  leftOut: Text[];
 }
 
 /**
@@ -473,8 +495,8 @@ export function cantonInputFromFacts<Cantonal extends object>(
   canton: CantonLedgerReading<Cantonal>,
   wealth: MovableWealth = {},
 ): CantonLedgerInput<Cantonal> {
-  const { input, missing, notes } = householdFromFacts(taxYear, facts, documents, canton);
-  if (!input) return { input: null, missing, notes };
+  const { input, missing, notes, leftOut } = householdFromFacts(taxYear, facts, documents, canton);
+  if (!input) return { input: null, missing, notes, leftOut };
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
   const answer = (key: string, person: Owner = 'household') =>
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
@@ -492,5 +514,6 @@ export function cantonInputFromFacts<Cantonal extends object>(
     },
     missing,
     notes,
+    leftOut,
   };
 }

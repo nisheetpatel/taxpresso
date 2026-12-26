@@ -73,6 +73,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -645,7 +647,7 @@ function churchOf(
       ]
     : [['p1', church.p1 ?? 'none']];
   if (members.some(([, c]) => c === 'other')) {
-    notes.add(notes.unsupported, NOTE.churchOther);
+    notes.add(notes.floor, NOTE.churchOther);
     return undefined;
   }
   const confessions = members.map(([, c]) => c);
@@ -719,8 +721,9 @@ export function computeReturn(input: SgEngineInput): SgTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: lines.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines.filter((l) => l.incomplete).map((l) => l.label),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
     assumptions: notes.assumptions,
     notCounted: notes.notCounted,
     unsupported: notes.unsupported,

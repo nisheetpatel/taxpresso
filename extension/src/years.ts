@@ -19,7 +19,7 @@ import type { SupportedCanton } from '@taxpresso/rules-ch';
 import { CANTONS, CantonRegistry, cantonNames } from './cantons.js';
 import { CURRENT_TAX_YEAR, type Config } from './config.js';
 import { Workspace, WorkspaceError, type Via } from './workspace.js';
-import { isYearOver } from './year-over.js';
+import { isoToday, isYearOver } from './year-over.js';
 
 export { isoToday, isYearOver } from './year-over.js';
 
@@ -135,11 +135,12 @@ export class TaxYears {
   /** Every year offered, the open one marked. */
   list(): YearInfo[] {
     const open = this.year;
+    const today = this.config.today?.() ?? isoToday();
     return offeredYears().map((year) => ({
       year,
       open: year === open,
       default: year === DEFAULT_TAX_YEAR,
-      over: isYearOver(year),
+      over: isYearOver(year, today),
       cantons: cantonsForYear(year),
     }));
   }

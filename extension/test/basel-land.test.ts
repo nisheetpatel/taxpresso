@@ -316,14 +316,14 @@ describe('a Basel-Landschaft return', () => {
     expect(ws.ledger.get('bl.main_upkeep')?.value).toBe(true);
   });
 
-  it('fails closed where its rules do: spouses in different churches are not computed', async () => {
+  it('leaves the church tax out for spouses in different churches: the tax is a floor', async () => {
     await muster(['catholic', 'reformed']);
-    const out = (await call('compute_tax')).structuredContent as Omit<TaxOut, 'icc'> & {
-      icc: null;
-    };
+    const res = await call('compute_tax');
+    const out = res.structuredContent as TaxOut & { floor: string[] };
     expect(out.computed).toBe(true);
-    expect(out.icc).toBeNull();
-    expect(out.unsupported.join(' ')).toMatch(/not members of the same church/);
+    expect(out.icc).not.toBeNull();
+    expect(out.floor.join(' ')).toMatch(/not members of the same church/);
+    expect(texts(res)).toMatch(/^Total: at least CHF /m);
     const s = await state();
     expect(s.estimate?.computed).toBe(true);
   });
@@ -388,7 +388,9 @@ describe('a Basel-Landschaft return', () => {
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Basel-Landschaft/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Basel-Landschaft/,
+    );
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

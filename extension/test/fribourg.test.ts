@@ -350,7 +350,9 @@ describe('a Fribourg return, tax year 2026', () => {
       choice: 'decline',
       confirmed: false,
     });
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Fribourg/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Fribourg/,
+    );
     const plan = (await state('fr')).plan!;
     expect(plan.result.saving).toBeDefined();
     expect(plan.result.assumptions).not.toContain('fr_no_tax');
