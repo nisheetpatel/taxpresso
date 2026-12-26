@@ -11,7 +11,7 @@ import type { HouseholdInput, TaxResult, Text } from './core/types.js';
 import type { OwnHomeLaw } from './property/home.js';
 
 export type CantonCode =
-  'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'FR' | 'TI' | 'BL' | 'AG' | 'ZG' | 'LU' | 'SG';
+  'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'FR' | 'TI' | 'BL' | 'AG' | 'ZG' | 'LU' | 'SG' | 'JU';
 
 /** A commune of residence, with its multiplier for the tax year. */
 export interface Commune {
