@@ -16,6 +16,7 @@ import {
   type Requirement,
   type VaultDocument,
 } from '@taxpresso/ledger';
+import { communesNamed, fold } from './commune-names.js';
 import {
   NBSP,
   type Condition,
@@ -115,15 +116,6 @@ const YES_NO: Record<Lang, [string, string]> = {
 };
 const COUPLE = new Set(['married', 'registered_partnership']);
 const slotKey = (key: string, owner: Owner) => `${key}|${owner}`;
-
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/œ/g, 'oe')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
 
 export class QuestionnaireEngine {
   readonly file: QuestionnaireFile;
@@ -423,19 +415,43 @@ export class QuestionnaireEngine {
     return out;
   }
 
-  /** Answers that put the return outside what Taxpresso supports (SPEC.md section 1). */
-  notSupported(snapshot: Snapshot): { slotId: string; what: Text }[] {
-    const out: { slotId: string; what: Text }[] = [];
+  /**
+   * Answers that put the return outside what Taxpresso supports (SPEC.md section 1). `waitsFor`:
+   * derived from the answers so far, and these open questions can still settle it otherwise (tax at
+   * source from one permit, before the spouse's is known: LIFD art. 83 al. 2).
+   */
+  notSupported(snapshot: Snapshot): { slotId: string; what: Text; waitsFor?: string[] }[] {
+    const out: { slotId: string; what: Text; waitsFor?: string[] }[] = [];
     for (const slot of snapshot.all) {
       const q = slot.question;
       if (q.type === 'yesno' && slot.value === true && q.yesNotSupported) {
-        out.push({ slotId: slot.id, what: q.yesNotSupported });
+        const waitsFor = this.#overturnedBy(slot, snapshot);
+        out.push({
+          slotId: slot.id,
+          what: q.yesNotSupported,
+          ...(waitsFor.length ? { waitsFor } : {}),
+        });
       }
       for (const option of this.#selected(slot)) {
         if (option.notSupported) out.push({ slotId: slot.id, what: option.notSupported });
       }
     }
     return out;
+  }
+
+  /** The open questions that an earlier rule than the one that settled this answer reads. */
+  #overturnedBy(slot: Slot, snapshot: Snapshot): string[] {
+    const rules = slot.question.derive ?? [];
+    const at = rules.findIndex((r) => r.because === slot.derived?.because);
+    const keys = new Set<string>();
+    const read = (c: Condition): void => {
+      if (c.key) keys.add(c.key);
+      [...(c.any ?? []), ...(c.all ?? [])].forEach(read);
+    };
+    rules.slice(0, Math.max(at, 0)).forEach((r) => read(r.when));
+    return snapshot.slots
+      .filter((s) => s.value === undefined && keys.has(s.question.key))
+      .map((s) => s.id);
   }
 
   /**
@@ -648,6 +664,14 @@ export class QuestionnaireEngine {
         if (parts.length > 1) {
           return bad(
             `"${raw}" has ${parts.length} parts: ${parts.map((c) => c.name).join('; ')}. Say which.`,
+          );
+        }
+        // Its name in the other language, or the start of a longer name ("Bienne", "Yverdon").
+        const named = communesNamed(this.communes, f);
+        if (named.length === 1) return named[0]!.slug;
+        if (named.length > 1) {
+          return bad(
+            `"${raw}" can be ${named.length} communes: ${named.map((c) => c.name).join('; ')}. Ask which.`,
           );
         }
         const or = (q.options ?? []).map((o) => `, nor ${o.value} (${o.label.en})`).join('');

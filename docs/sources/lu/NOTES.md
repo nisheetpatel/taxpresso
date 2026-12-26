@@ -188,3 +188,11 @@ The rules common to all cantons are in ch/NOTES.md. Lucerne's own:
 - Afterwards: the commune's tax office sends the return (lu-na-source-tax-nov); every salary certificate goes with it (lu-2025-source-tax-merkblatt-nov p. 2). The tax withheld is counted without interest, as declared by the employer. The tariffs contain the weighted average of the communes' taxes of the year before (lu-2026-law-steuergesetz § 103 Abs. 4, p. 51), which the ordinary assessment replaces with the commune's own.
 - 2026 tariffs: lu-2026-source-tariff-ascii (monthly model, church tax Y and N, with a minimum tax).
 - Not published: a 2026 edition of the NOV sheet. Its amounts are therefore the 2025 ones.
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+- The rule: the tax on the income of the period at the rate of a full year's (lu-2026-law-steuergesetz § 54 Abs. 4 and 5, p. 29), the social deductions in proportion (§ 42 Abs. 4, p. 24), wealth on the last day, its tax for the days (§ 55 Abs. 1 and 3, p. 29). In detail, deduction by deduction and with worked examples: lu-2026-deductions-steuerbuch-band1 p. 217 to 219 and 223; in short: lu-2026-guide-merkblatt-unterjaehrig. Code: packages/rules-lu, part-year.ts; the Steuerbuch's example of an arrival on 1 May is a test.
+- The tax-free wealth stays whole, as in the Steuerbuch's example of p. 223: the tax is what goes by the days. The Merkblatt (p. 2) says "Freibeträge" are given in proportion, in its part on income; read with the Steuerbuch, that isn't the tax-free wealth.
+- The Personalsteuer is owed by whoever is taxable in the canton at the end of the year (§ 230 Abs. 1, p. 94): CHF 50 whole after an arrival, nothing after a departure before 31 December.
+- The flat work costs go by the time worked, in whole months rounded up (Steuerbuch p. 106). The day the job began isn't asked: every month of the period counts, and the result says so.
+- The degressive deduction (§ 42 Abs. 1 lit. e and f) depends on the income: for the period it is the full year's in proportion.
+- The rate to five decimals of a percent, as lu-2026-tariff-berechnungstabelle-einkommen prints it. Not said: the maximum burden on wealth (§ 62) for part of a year; taken in proportion with the tax it limits, and flagged when it applies.

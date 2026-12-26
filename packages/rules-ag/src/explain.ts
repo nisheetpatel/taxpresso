@@ -56,8 +56,8 @@ export const NOTE = {
     fr: `Votre commune a une paroisse supplémentaire de votre Église (Zusatzkirche) avec son propre taux d’impôt ecclésiastique. Dites à quelle paroisse vous appartenez (les noms sont ceux de la liste du canton).`,
   },
   churchMixed: {
-    en: 'Church tax not computed: when the spouses belong to different churches, or only one to a church, the law shares the church tax by the number of family members of each confession (StG § 154 Abs. 3), and the documents Taxpresso has don’t say how members without a church and children count.',
-    fr: `Impôt ecclésiastique non calculé${NB}: quand les époux appartiennent à des Églises différentes, ou un seul à une Église, la loi partage l’impôt selon le nombre de membres de la famille de chaque confession (LI § 154 al. 3), et les documents dont dispose Taxpresso ne disent pas comment comptent les membres sans Église et les enfants.`,
+    en: 'Church tax (Kirchensteuer) left out, so the tax shown is a minimum: when the spouses belong to different churches, or only one to a church, the law shares the church tax by the number of family members of each confession (StG § 154 Abs. 3), and the documents Taxpresso has don’t say how members without a church and children count.',
+    fr: `Impôt ecclésiastique non compté, l’impôt affiché est donc un minimum${NB}: quand les époux appartiennent à des Églises différentes, ou un seul à une Église, la loi partage l’impôt selon le nombre de membres de la famille de chaque confession (LI § 154 al. 3), et les documents dont dispose Taxpresso ne disent pas comment comptent les membres sans Église et les enfants.`,
   },
   churchForCap: {
     en: 'Your taxes may be cut by the maximum burden (Höchstbelastung, StG § 56), which counts the church tax too. Say whether you pay church tax, and to which church.',

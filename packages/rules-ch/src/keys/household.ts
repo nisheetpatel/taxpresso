@@ -294,7 +294,13 @@ export const KEYS_HOUSEHOLD_2026 = {
   },
   'profile.special': {
     type: 'enum_list',
-    values: ['real_estate', 'inheritance_or_gift', 'foreign_income', 'pension_capital'],
+    values: [
+      'real_estate',
+      'inheritance_or_gift',
+      'foreign_income',
+      'legitimation_card',
+      'pension_capital',
+    ],
     perPerson: false,
     label: {
       en: 'Special situations',
@@ -422,6 +428,31 @@ export const KEYS_HOUSEHOLD_2026 = {
       it: 'Versato nel 3a nel 2025',
     },
     official: 'cotisations 3e pilier A',
+  },
+  // A year of arrival from abroad or of departure abroad: the day, per person (a couple taxed
+  // together must give the same day), since the income of those days is taxed at the rate of a full
+  // year's income (LIFD art. 40 al. 3; each canton's law, core/part-year.ts).
+  'profile.arrival_date': {
+    type: 'date',
+    perPerson: true,
+    label: {
+      en: 'Day you arrived in Switzerland',
+      fr: 'Date d’arrivée en Suisse',
+      de: 'Tag deiner Ankunft in der Schweiz',
+      it: 'Giorno del tuo arrivo in Svizzera',
+    },
+    source: 'ch-na-law-lifd art. 8 al. 1 (p. 5) and art. 40 al. 3 (p. 33)',
+  },
+  'profile.departure_date': {
+    type: 'date',
+    perPerson: true,
+    label: {
+      en: 'Day you left Switzerland',
+      fr: 'Date de départ de Suisse',
+      de: 'Tag deines Wegzugs aus der Schweiz',
+      it: 'Giorno della tua partenza dalla Svizzera',
+    },
+    source: 'ch-na-law-lifd art. 8 al. 2 (p. 5) and art. 40 al. 3 (p. 33)',
   },
 } as const satisfies KeyRegistry;
 

@@ -11,6 +11,7 @@ import type {
   LimitApplied,
   Line,
   Text,
+  PartYearRates,
 } from '@taxpresso/rules-ch';
 import type { BlTaxYear } from './params.js';
 
@@ -289,10 +290,14 @@ export interface BlTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** A tax the documents don't settle (the church's), left out: the total is at least this. */
+  floor?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];
   unverifiedRules: Text[];
   /** Every cap, threshold, minimum or flat-or-actual choice a rule applied, in both taxes. */
   limits: LimitApplied[];
+  /** Part of the year only: the period and the income for the rate (./part-year.ts). */
+  partYear?: PartYearRates;
 }

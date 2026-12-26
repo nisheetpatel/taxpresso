@@ -425,7 +425,16 @@ describe('fail closed', () => {
       people: [...base.people, { id: 'p2' }],
       church: { p1: 'reformed', p2: 'catholic' },
     };
-    expect(computeReturn(couple).unsupported).toEqual([NOTE.churchMixed]);
+    // Spouses of different churches: the church tax is left out, and the total is a floor.
+    const mixed = computeReturn(couple);
+    expect([mixed.unsupported, mixed.floor, mixed.complete]).toEqual([
+      [],
+      [NOTE.churchMixed],
+      false,
+    ]);
+    const without = computeReturn({ ...couple, church: { p1: 'none', p2: 'none' } });
+    expect(mixed.total).toBe(without.total);
+    expect(without.floor).toBeUndefined();
   });
 
   it('a 3a catch-up in 2025; self-employment', () => {

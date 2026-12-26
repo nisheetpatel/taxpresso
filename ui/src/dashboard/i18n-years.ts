@@ -2,26 +2,44 @@
 // Second person, plain words (German: the informal "du"), official terms next to their gloss.
 import type { Language } from './i18n';
 
+const NB = '\u00a0';
+
 const messages = {
   en: {
     label: 'Tax year',
     only: '{year} ({cantons} only)',
     openPlans: 'Open {plans} and its plans',
+    paidNow:
+      '{year} is over. What you pay now into pillar 3a or a pension fund counts for {plans}.',
+    paid: 'Paid into pillar 3a in {year}: {amount}.',
+    paidOf: 'Paid into pillar 3a in {year}, {who}: {amount}.',
   },
   fr: {
     label: 'Année fiscale',
     only: '{year} ({cantons} seulement)',
     openPlans: 'Ouvrir {plans} et ses plans',
+    paidNow:
+      'L’année {year} est terminée. Ce que vous versez maintenant au 3e pilier A ou à la caisse de pension compte pour {plans}.',
+    paid: `Versé au 3e pilier A en {year}${NB}: {amount}.`,
+    paidOf: `Versé au 3e pilier A en {year}, {who}${NB}: {amount}.`,
   },
   de: {
     label: 'Steuerjahr',
     only: '{year} (nur {cantons})',
     openPlans: '{plans} und seine Pläne öffnen',
+    paidNow:
+      '{year} ist vorbei. Was du jetzt in die Säule 3a oder die Pensionskasse einzahlst, zählt für {plans}.',
+    paid: '{year} in die Säule 3a eingezahlt: {amount}.',
+    paidOf: '{year} in die Säule 3a eingezahlt, {who}: {amount}.',
   },
   it: {
     label: 'Anno fiscale',
     only: '{year} (solo {cantons})',
     openPlans: 'Apri il {plans} e i suoi piani',
+    paidNow:
+      'Il {year} è finito. Quello che versi ora nel pilastro 3a o nella cassa pensione conta per il {plans}.',
+    paid: 'Versato nel pilastro 3a nel {year}: {amount}.',
+    paidOf: 'Versato nel pilastro 3a nel {year}, {who}: {amount}.',
   },
 } as const;
 

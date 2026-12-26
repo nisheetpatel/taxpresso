@@ -16,6 +16,7 @@ import type {
   HouseholdInput,
   InputStatus,
   MovableAsset,
+  PeriodInput,
   PersonInput,
   Text,
 } from './types.js';
@@ -31,14 +32,32 @@ export interface HouseholdReading {
   missing: Text[];
   /** How the ledger was read: what was left out or assumed. */
   notes: Text[];
+  /** What the household said it has and no amount can be taken for: the tax result says it. */
+  leftOut: Text[];
 }
+
+/** Alimony and child support received: income (ch-na-law-lifd p. 19, art. 23 let. f). */
+const alimonyReceived = (line: Text): Text => ({
+  en: `The alimony or child support you receive (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not in this tax. What you get for yourself and for children who are minors is income for the federal tax (LIFD art. 23 let. f), and it has its line on your form (${line.en}).`,
+  fr: `La pension alimentaire ou la contribution d’entretien que vous recevez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas dans cet impôt. Ce que vous recevez pour vous et pour vos enfants mineurs est un revenu pour l’impôt fédéral (LIFD art. 23 let. f), et a sa ligne sur votre formulaire (${line.fr}).`,
+  de: `Die Unterhaltsbeiträge, die du erhältst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist also nicht in dieser Steuer. Was du für dich und für minderjährige Kinder erhältst, ist bei der direkten Bundessteuer Einkommen (LIFD art. 23 let. f) und hat eine Zeile in deinem Formular (${line.de ?? line.en}).`,
+  it: `Gli alimenti che ricevi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono in questa imposta. Quello che ricevi per te e per i figli minorenni è reddito per l’imposta federale (LIFD art. 23 let. f) e ha una riga nel tuo modulo (${line.it ?? line.en}).`,
+});
+
+/** Alimony and child support paid: a deduction (ch-na-law-lifd p. 25, art. 33 al. 1 let. c). */
+const alimonyPaid = (line: Text): Text => ({
+  en: `The alimony or child support you pay (contribution d’entretien): Taxpresso can’t take its amount yet, so it is not deducted in this tax. The federal tax deducts what you pay a divorced or separated spouse, and the other parent for children who are minors (LIFD art. 33 al. 1 let. c); it has its line on your form (${line.en}).`,
+  fr: `La pension alimentaire ou la contribution d’entretien que vous versez${NB}: Taxpresso ne peut pas encore en reprendre le montant, il n’est donc pas déduit dans cet impôt. L’impôt fédéral déduit ce que vous versez à un conjoint divorcé ou séparé, et à l’autre parent pour des enfants mineurs (LIFD art. 33 al. 1 let. c)${NB}; cela a sa ligne sur votre formulaire (${line.fr}).`,
+  de: `Die Unterhaltsbeiträge, die du zahlst (contribution d’entretien): Taxpresso kann den Betrag noch nicht übernehmen, er ist in dieser Steuer also nicht abgezogen. Bei der direkten Bundessteuer abziehbar ist, was du einem geschiedenen oder getrennten Ehegatten zahlst, und dem anderen Elternteil für minderjährige Kinder (LIFD art. 33 al. 1 let. c); in deinem Formular gibt es dafür eine Zeile (${line.de ?? line.en}).`,
+  it: `Gli alimenti che versi (contribution d’entretien): Taxpresso non può ancora riprenderne l’importo, quindi non sono dedotti in questa imposta. L’imposta federale deduce quello che versi a un coniuge divorziato o separato, e all’altro genitore per i figli minorenni (LIFD art. 33 al. 1 let. c); c’è una riga nel tuo modulo (${line.it ?? line.en}).`,
+});
 
 export interface CantonReading {
   /** Whether the canton has official values for the tax year. */
   isTaxYear(taxYear: number): boolean;
   /** The commune of the answer, as the canton's engine takes it; undefined when not one of its own. */
   commune(answer: FactValue | undefined, taxYear: number): string | number | undefined;
-  /** The canton's lines for alimony and child support, received and paid, for the note on them. */
+  /** The canton's lines for alimony and child support, received and paid (HouseholdReading.leftOut). */
   alimonyLines: { received: Text; paid: Text };
   /**
    * Unemployment benefits on their own line (Zurich, 140/141) rather than with the other benefits
@@ -50,6 +69,11 @@ export interface CantonReading {
    * alone by default; Vaud's 200 also takes the allowances for military service (APG).
    */
   unemploymentKinds?: readonly string[];
+  /**
+   * The canton's rules take a year of arrival from abroad or of departure abroad (./part-year.ts):
+   * the day is read, and asked for when it isn't answered.
+   */
+  partYear?: boolean;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -116,6 +140,7 @@ export function householdFromFacts(
 ): HouseholdReading {
   const missing: Text[] = [];
   const notes: Text[] = [];
+  const leftOut: Text[] = [];
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
   if (!canton.isTaxYear(taxYear)) {
     return {
@@ -127,6 +152,7 @@ export function householdFromFacts(
         ),
       ],
       notes,
+      leftOut,
     };
   }
 
@@ -147,7 +173,7 @@ export function householdFromFacts(
   if (commune === undefined) {
     missing.push(t('your commune on 31 December', 'votre commune au 31 décembre'));
   }
-  if (missing.length || commune === undefined) return { input: null, missing, notes };
+  if (missing.length || commune === undefined) return { input: null, missing, notes, leftOut };
 
   const couple = status === 'married' || status === 'registered_partnership';
   const civilStatus: HouseholdInput['civilStatus'] = couple
@@ -186,26 +212,19 @@ export function householdFromFacts(
             : support === 'none_unsure'
               ? { childSupport: 'none' }
               : {};
-  // Alimony and child support amounts have no key yet: they are not in the calculation.
-  const paysAlimony = answer('profile.payments');
-  const receivesAlimony = counted.some(
-    (f) =>
-      f.key === 'profile.income_sources' && Array.isArray(f.value) && f.value.includes('alimony'),
-  );
-  if (
+  // Alimony and child support amounts have no key yet: the result itself says which way they are
+  // missing (income received, a deduction paid), with the federal rule and the form's line.
+  const payments = answer('profile.payments');
+  const receivesAlimony =
     support === 'i_receive' ||
-    support === 'i_pay' ||
-    receivesAlimony ||
-    (Array.isArray(paysAlimony) && paysAlimony.includes('alimony_paid'))
-  ) {
-    const { received, paid } = canton.alimonyLines;
-    note(
-      t(
-        `Alimony and child support (contribution d’entretien): Taxpresso can’t take their amounts yet, so they are not in the calculation (received: income, ${received.en}; paid: deduction, ${paid.en}).`,
-        `Pensions et contributions d’entretien${NB}: Taxpresso ne peut pas encore en reprendre les montants, ils ne sont donc pas dans le calcul (reçues${NB}: revenu, ${received.fr}${NB}; versées${NB}: déduction, ${paid.fr}).`,
-      ),
+    counted.some(
+      (f) =>
+        f.key === 'profile.income_sources' && Array.isArray(f.value) && f.value.includes('alimony'),
     );
-  }
+  const paysAlimony =
+    support === 'i_pay' || (Array.isArray(payments) && payments.includes('alimony_paid'));
+  if (receivesAlimony) leftOut.push(alimonyReceived(canton.alimonyLines.received));
+  if (paysAlimony) leftOut.push(alimonyPaid(canton.alimonyLines.paid));
 
   const people: PersonInput[] = ids.map((id) => {
     // One employment per salary certificate (the instance is the document id): any certificate
@@ -249,11 +268,17 @@ export function householdFromFacts(
       const gross = rough('plan.gross_salary', id);
       if (gross) {
         employments.push({ gross });
+        // With alimony received and not counted, the tax can come out either way.
         note(
-          t(
-            'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
-            `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
-          ),
+          receivesAlimony
+            ? t(
+                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions.',
+                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier.`,
+              )
+            : t(
+                'No salary certificate yet: your rough salary is used as an estimate, without social or pension fund contributions, so the tax shown is higher than it will be.',
+                `Pas encore de certificat de salaire${NB}: votre salaire approximatif est utilisé comme estimation, sans cotisations sociales ni 2e pilier, l’impôt affiché est donc plus élevé qu’il ne sera.`,
+              ),
         );
       }
     }
@@ -408,6 +433,149 @@ export function householdFromFacts(
     },
     missing,
     notes,
+    leftOut,
+  };
+}
+
+/** Box 3 of a salary certificate, and boxes 4 to 7: pay that isn't monthly salary. */
+const BOX_3 = ['salary.non_periodic'] as const;
+const BOXES_4_TO_7 = [
+  'salary.capital',
+  'salary.participations',
+  'salary.board_fees',
+  'salary.other_benefits',
+] as const;
+
+/** A year of arrival from abroad or of departure abroad, read from the answers and documents. */
+export interface PeriodReading {
+  period?: PeriodInput;
+  /** The people, each certificate's boxes 3 to 7 read apart. */
+  people: PersonInput[];
+  missing: Text[];
+}
+
+/**
+ * The year of arrival from abroad or of departure abroad, from the answers: the move (profile.moved)
+ * and each person's day (profile.arrival_date, profile.departure_date). A couple taxed together
+ * must have the same day: how a couple is taxed when they came or left on different days is not
+ * spelled out (fail closed). A salary certificate that starts before the arrival, or ends after the
+ * departure, shows pay for a time abroad that Switzerland may tax at source (fail closed). Each
+ * certificate's boxes 3 to 7 are read, for a part year only.
+ */
+export function periodFromFacts(
+  taxYear: number,
+  facts: readonly Fact[],
+  documents: readonly VaultDocument[],
+  people: readonly PersonInput[],
+): PeriodReading {
+  const answer = (key: string, person: Fact['person']) =>
+    facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
+  const moved = answer('profile.moved', 'household');
+  const kind =
+    moved === 'from_abroad' ? 'arrival' : moved === 'leaving_switzerland' ? 'departure' : undefined;
+  if (!kind) return { people: [...people], missing: [] };
+  const arrival = kind === 'arrival';
+  const dates = people.map((p) =>
+    answer(arrival ? 'profile.arrival_date' : 'profile.departure_date', p.id),
+  );
+  if (dates.some((d) => typeof d !== 'string')) {
+    return {
+      people: [...people],
+      missing: [
+        arrival
+          ? {
+              en: 'the day you arrived in Switzerland',
+              fr: 'le jour de votre arrivée en Suisse',
+              de: 'der Tag, an dem du in die Schweiz gezogen bist',
+              it: 'il giorno del tuo arrivo in Svizzera',
+            }
+          : {
+              en: 'the day you left Switzerland',
+              fr: 'le jour de votre départ de Suisse',
+              de: 'der Tag, an dem du die Schweiz verlassen hast',
+              it: 'il giorno della tua partenza dalla Svizzera',
+            },
+      ],
+    };
+  }
+  const date = dates[0] as string;
+  const refused: Text[] = [];
+  if (dates.some((d) => d !== date)) {
+    refused.push(
+      arrival
+        ? {
+            en: 'You and your spouse or partner arrived in Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
+            fr: `Vous et votre conjoint ou partenaire êtes arrivés en Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            de: 'Ihr seid nicht am gleichen Tag in die Schweiz gezogen: Die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, darum wird keine Steuer berechnet.',
+            it: 'Tu e il tuo coniuge o partner siete arrivati in Svizzera in giorni diversi: i documenti non dicono come è tassata allora una coppia tassata insieme, quindi non è calcolata alcuna imposta.',
+          }
+        : {
+            en: 'You and your spouse or partner left Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
+            fr: `Vous et votre conjoint ou partenaire avez quitté la Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            de: 'Ihr habt die Schweiz nicht am gleichen Tag verlassen: Die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, darum wird keine Steuer berechnet.',
+            it: 'Tu e il tuo coniuge o partner avete lasciato la Svizzera in giorni diversi: i documenti non dicono come è tassata allora una coppia tassata insieme, quindi non è calcolata alcuna imposta.',
+          },
+    );
+  }
+  // A certificate for days outside the period: pay for a time abroad (a cross-border worker before
+  // arriving or after leaving), which Switzerland taxes at source and Taxpresso doesn't prepare.
+  const outside = documents.some(
+    (d) =>
+      d.kind === 'salary_certificate' &&
+      !d.replacedBy &&
+      (d.taxYear === undefined || d.taxYear === taxYear) &&
+      (arrival
+        ? d.periodFrom !== undefined && d.periodFrom < date
+        : d.periodTo !== undefined && d.periodTo > date),
+  );
+  if (outside) {
+    refused.push(
+      arrival
+        ? {
+            en: 'A salary certificate starts before the day you arrived: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
+            fr: `Un certificat de salaire commence avant le jour de votre arrivée${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            de: 'Ein Lohnausweis beginnt vor dem Tag deines Zuzugs: Lohn aus einer Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert. Das bereitet Taxpresso noch nicht vor, darum wird keine Steuer berechnet.',
+            it: 'Un certificato di salario inizia prima del giorno del tuo arrivo: il salario di un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, ciò che Taxpresso non prepara ancora, quindi non è calcolata alcuna imposta.',
+          }
+        : {
+            en: 'A salary certificate ends after the day you left: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
+            fr: `Un certificat de salaire se termine après le jour de votre départ${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            de: 'Ein Lohnausweis endet nach dem Tag deines Wegzugs: Lohn aus einer Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert. Das bereitet Taxpresso noch nicht vor, darum wird keine Steuer berechnet.',
+            it: 'Un certificato di salario termina dopo il giorno della tua partenza: il salario di un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, ciò che Taxpresso non prepara ancora, quindi non è calcolata alcuna imposta.',
+          },
+    );
+  }
+  const docs = new Set(documents.map((d) => d.id));
+  const boxes = (keys: readonly string[], p: PersonInput, e: EmploymentInput) => {
+    const a = amountOf(
+      facts.filter(
+        (f) =>
+          keys.includes(f.key) &&
+          f.person === p.id &&
+          (f.instance ?? f.id) === e.id &&
+          (!f.source.docId || docs.has(f.source.docId)),
+      ),
+    );
+    return a && a.value > 0 ? a : undefined;
+  };
+  return {
+    period: { kind, date, ...(refused.length ? { refused } : {}) },
+    people: people.map((p) => {
+      if (!p.employments) return p;
+      return {
+        ...p,
+        employments: p.employments.map((e) => {
+          const once = boxes(BOX_3, p, e);
+          const other = boxes(BOXES_4_TO_7, p, e);
+          return {
+            ...e,
+            ...(once ? { nonPeriodic: once } : {}),
+            ...(other ? { otherBenefits: other } : {}),
+          };
+        }),
+      };
+    }),
+    missing: [],
   };
 }
 
@@ -460,6 +628,8 @@ export interface CantonLedgerInput<Cantonal> {
   input: HouseholdInput<Cantonal> | null;
   missing: Text[];
   notes: Text[];
+  /** HouseholdReading.leftOut. */
+  leftOut: Text[];
 }
 
 /**
@@ -473,8 +643,25 @@ export function cantonInputFromFacts<Cantonal extends object>(
   canton: CantonLedgerReading<Cantonal>,
   wealth: MovableWealth = {},
 ): CantonLedgerInput<Cantonal> {
-  const { input, missing, notes } = householdFromFacts(taxYear, facts, documents, canton);
-  if (!input) return { input: null, missing, notes };
+  const {
+    input: read,
+    missing,
+    notes,
+    leftOut,
+  } = householdFromFacts(taxYear, facts, documents, canton);
+  // Part of the year only: its day, and what the certificates show for it. Without the day, no input.
+  const part = canton.partYear
+    ? periodFromFacts(taxYear, facts, documents, read?.people ?? [])
+    : undefined;
+  if (!read || part?.missing.length) {
+    return {
+      input: null,
+      missing: [...missing, ...(read && part ? part.missing : [])],
+      notes,
+      leftOut,
+    };
+  }
+  const input = part?.period ? { ...read, people: part.people, period: part.period } : read;
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
   const answer = (key: string, person: Owner = 'household') =>
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
@@ -492,5 +679,6 @@ export function cantonInputFromFacts<Cantonal extends object>(
     },
     missing,
     notes,
+    leftOut,
   };
 }

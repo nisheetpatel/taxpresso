@@ -19,7 +19,13 @@ import {
   type OfficialDocument,
   type OfficialLink,
 } from '../law/official-documents.js';
-import { chf, type CapitalTax } from '@taxpresso/rules-ch';
+import {
+  chf,
+  dayWords,
+  type CapitalTax,
+  type PartYearLaw,
+  type PartYearRates,
+} from '@taxpresso/rules-ch';
 import { ESTIMATE_TEXT } from './explain.js';
 import { rubric } from './rubrics.js';
 import { dayText } from './part-year.js';
@@ -28,7 +34,6 @@ import type {
   EstimateReason,
   LimitApplied,
   PropertyResult,
-  PartYearResult,
   TaxResult,
 } from './types.js';
 
@@ -124,8 +129,8 @@ export type FinalCheckResult = Pick<
   abroad?: AbroadResult;
   /** A property in Geneva, the household's home or one let (Geneva). */
   property?: PropertyResult;
-  /** A year of arrival from abroad or of departure abroad (Geneva). */
-  partYear?: PartYearResult;
+  /** A year of arrival from abroad or of departure abroad. */
+  partYear?: PartYearRates;
 };
 
 /**
@@ -147,10 +152,16 @@ export interface FinalCheckCanton {
   limitEstimate: Text;
   /** The canton's official documents, for the link of each rule cited. */
   documents?: Readonly<Record<string, OfficialDocument>>;
+  /** What the canton's documents say about a year of arrival or departure. */
+  partYear?: PartYearWords;
 }
+
+type PartYearWords = Pick<PartYearLaw, 'rateTerm' | 'sources'>;
 
 export interface FinalCheckInput {
   taxYear: number;
+  /** Today, YYYY-MM-DD: a day that has passed is said as such. */
+  today?: string;
   /** Another canton's words; Geneva's when absent. */
   canton?: FinalCheckCanton;
   /** A couple: say whose each value is. */
@@ -709,7 +720,9 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
   const p = input.result?.partYear;
   if (!p) return [];
   const arrival = p.kind === 'arrival';
+  if (input.canton?.partYear) return [cantonPartYear(p, input.canton.partYear, input.canton)];
   const day = dayText(arrival ? p.from : p.to);
+  const left = !arrival && input.today !== undefined && input.today > p.to;
   const rates = (lang: 'en' | 'fr') =>
     [
       p.icc ? `${chf(p.icc.rateTotal.amount)} ${lang === 'en' ? 'cantonal' : 'cantonal'}` : '',
@@ -728,7 +741,7 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
             `Arrivée le ${day.fr}${NB}: votre revenu dès cette date, au taux d’une année entière (date d’arrivée)`,
           )
         : t(
-            `You leave on ${day.en}: your income until then, at the rate of a full year`,
+            `You ${left ? 'left' : 'leave'} on ${day.en}: your income until then, at the rate of a full year`,
             `Départ le ${day.fr}${NB}: votre revenu jusqu’à cette date, au taux d’une année entière`,
           ),
       detail: t(
@@ -740,19 +753,77 @@ function partYearItems(input: FinalCheckInput): FinalCheckItem[] {
             'Write the day you arrived on the first page of the declaration (date d’arrivée), and declare only your income from that day.',
             'Inscrivez le jour de votre arrivée en première page de la déclaration (date d’arrivée), et ne déclarez que vos revenus dès ce jour.',
           )
-        : t(
-            'Go to the tax office at least 15 days before you leave, with the departure form (questionnaire de départ), last year’s declaration if it isn’t sent, and this year’s, filled in up to the day you leave (GeTax: Fichier > Déclaration Départ/Décès).',
-            'Présentez-vous à l’administration fiscale au moins 15 jours avant votre départ, avec le questionnaire de départ, la déclaration de l’an dernier si elle n’est pas envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès).'.replace(
-              '${NB}',
-              NB,
+        : left
+          ? t(
+              'The tax office asks for the departure form (questionnaire de départ), last year’s declaration if it wasn’t sent, and this year’s, filled in up to the day you left (GeTax: Fichier > Déclaration Départ/Décès), at least 15 days before leaving. If it doesn’t have them yet, contact it now.',
+              `L’administration fiscale demande le questionnaire de départ, la déclaration de l’an dernier si elle n’a pas été envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès), au moins 15 jours avant le départ. Si elle ne les a pas encore, contactez-la maintenant.`,
+            )
+          : t(
+              'Go to the tax office at least 15 days before you leave, with the departure form (questionnaire de départ), last year’s declaration if it isn’t sent, and this year’s, filled in up to the day you leave (GeTax: Fichier > Déclaration Départ/Décès).',
+              'Présentez-vous à l’administration fiscale au moins 15 jours avant votre départ, avec le questionnaire de départ, la déclaration de l’an dernier si elle n’est pas envoyée, et celle de cette année, remplie jusqu’au jour du départ (GeTax${NB}: Fichier > Déclaration Départ/Décès).'.replace(
+                '${NB}',
+                NB,
+              ),
             ),
-          ),
       sources: officialLinks(
         `${arrival ? 'ge-2025-guide-declaration-pp p. 53' : 'ge-2025-guide-declaration-pp p. 54'}; ge-2025-declaration-specimen p. 1 and 3; ge-na-law-lipp art. 62 al. 3 and 4, art. 64 and 65; ch-na-law-lifd art. 40 al. 3 (p. 33); ch-2026-afc-guide-futur-contribuable p. 30`,
         input.canton?.documents,
       ),
     },
   ];
+}
+
+/** The same in another canton: its own name of the income for the rate, and its documents. */
+function cantonPartYear(
+  p: PartYearRates,
+  law: PartYearWords,
+  canton: FinalCheckCanton,
+): FinalCheckItem {
+  const arrival = p.kind === 'arrival';
+  const day = dayWords(arrival ? p.from : p.to);
+  const icc = p.icc ? chf(p.icc.rateTotal.amount) : '';
+  const rate = (words: string) =>
+    icc ? ` (${law.rateTerm}, ${words}: ${icc})` : ` (${law.rateTerm})`;
+  return {
+    id: 'part_year:period',
+    kind: 'part_year',
+    title: arrival
+      ? {
+          en: `You arrived on ${day.en}: your income from then, at the rate of a full year`,
+          fr: `Arrivée le ${day.fr}${NB}: votre revenu dès cette date, au taux d’une année entière`,
+          de: `Zuzug am ${day.de}: dein Einkommen ab diesem Tag, zum Satz eines ganzen Jahres`,
+          it: `Arrivo il ${day.it}: il tuo reddito da quel giorno, all’aliquota di un anno intero`,
+        }
+      : {
+          en: `You leave on ${day.en}: your income until then, at the rate of a full year`,
+          fr: `Départ le ${day.fr}${NB}: votre revenu jusqu’à cette date, au taux d’une année entière`,
+          de: `Wegzug am ${day.de}: dein Einkommen bis zu diesem Tag, zum Satz eines ganzen Jahres`,
+          it: `Partenza il ${day.it}: il tuo reddito fino a quel giorno, all’aliquota di un anno intero`,
+        },
+    detail: {
+      en: `The income of your ${p.days} of 360 days is taxed at the rate of a full year’s income${rate('cantonal')}, and your wealth for those days.`,
+      fr: `Le revenu de vos ${p.days} jours sur 360 est imposé au taux d’un revenu annuel${rate('cantonal')}, et votre fortune pour ces jours.`,
+      de: `Das Einkommen deiner ${p.days} von 360 Tagen wird zum Satz eines ganzen Jahreseinkommens besteuert${rate('Kanton')}, dein Vermögen für diese Tage.`,
+      it: `Il reddito dei tuoi ${p.days} giorni su 360 è tassato all’aliquota di un reddito annuo${rate('cantonale')}, la tua sostanza per quei giorni.`,
+    },
+    todo: arrival
+      ? {
+          en: 'Give the day you arrived where the return asks how long you were taxable here, and declare only your income from that day.',
+          fr: 'Indiquez le jour de votre arrivée là où la déclaration demande la durée de votre assujettissement, et ne déclarez que vos revenus dès ce jour.',
+          de: 'Gib den Tag deines Zuzugs an, wo die Steuererklärung nach der Dauer der Steuerpflicht fragt, und deklariere nur dein Einkommen ab diesem Tag.',
+          it: 'Indica il giorno del tuo arrivo dove la dichiarazione chiede la durata dell’assoggettamento, e dichiara solo i tuoi redditi da quel giorno.',
+        }
+      : {
+          en: 'Give the day you leave where the return asks how long you were taxable here, and declare only your income until that day, with your accounts and debts on that day.',
+          fr: 'Indiquez le jour de votre départ là où la déclaration demande la durée de votre assujettissement, et ne déclarez que vos revenus jusqu’à ce jour, avec vos comptes et vos dettes à cette date.',
+          de: 'Gib den Tag deines Wegzugs an, wo die Steuererklärung nach der Dauer der Steuerpflicht fragt, und deklariere nur dein Einkommen bis zu diesem Tag, mit deinen Konten und Schulden an diesem Tag.',
+          it: 'Indica il giorno della tua partenza dove la dichiarazione chiede la durata dell’assoggettamento, e dichiara solo i tuoi redditi fino a quel giorno, con i tuoi conti e debiti a quel giorno.',
+        },
+    sources: officialLinks(
+      `${arrival ? law.sources.arrival : law.sources.departure}; ${law.sources.income}; ${law.sources.wealth}; ch-na-law-lifd art. 40 al. 3 (p. 33)`,
+      canton.documents,
+    ),
+  };
 }
 
 /**

@@ -92,8 +92,7 @@ export const view: ResultView<BsTaxResult> = {
     r.commune.rate
       ? `canton of Basel-Stadt, commune ${r.commune.name} (Gemeindesteuer ${pc(r.commune.rate)} of the tax under the law, the canton levying its share)`
       : `canton of Basel-Stadt, commune ${r.commune.name} (no communal tax: the canton levies the whole tax)`,
-  previewNote:
-    "Basel-Stadt is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Basel-Stadt’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     const communal = x.communalIncome.amount + x.communalWealth.amount;

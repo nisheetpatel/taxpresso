@@ -18,6 +18,7 @@ import {
   type EnginePerson,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { TiInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
@@ -25,6 +26,7 @@ import { computeReturn } from './compute.js';
 import { tiKeys } from './keys.js';
 import { TI_TAX_YEARS, tiParamsFor, type TiTaxYear } from './params.js';
 import type { MovableOwner, PersonInput, TiEngineInput, TiTaxResult } from './types.js';
+import { TI_PART_YEAR } from './part-year.js';
 
 /** What only Ticino asks for. */
 export interface TicinoCantonal {
@@ -63,7 +65,11 @@ function person(p: HouseholdPerson, c: TicinoCantonal): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
     ...(workRate !== undefined ? { workRate } : {}),
     ...(monthsWorked !== undefined ? { monthsWorked } : {}),
@@ -77,6 +83,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Ticino's engine input for a household; throws for what it cannot compute faithfully. */
 export function ticinoInput(input: HouseholdInput<TicinoCantonal>): TiEngineInput {
   tiParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new TiInputError(
       `Ticino communes are given by their name (the official table carries no BFS number), not ${input.commune}.`,
@@ -162,7 +170,9 @@ export const rules: CantonRules<TicinoCantonal, TiTaxResult> = {
   canton: 'TI',
   taxYears: TI_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(ticinoInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, TI_PART_YEAR, (h, run) => computeReturn(ticinoInput(h), run)),
+  partYear: TI_PART_YEAR,
   keys: (taxYear) => {
     tiParamsFor(taxYear);
     return tiKeys(taxYear);

@@ -160,3 +160,11 @@ The rules common to all cantons are in ch/NOTES.md. Bern's own:
 - A C permit, or marriage to a Swiss or C permit holder, during the year: the whole year is ordinary (art. 10, p. 5). The other way round: art. 11, p. 5.
 - 2026 tariffs: be-2026-source-tariff-ascii (monthly model, church tax Y and N); parameters be-2026-quellensteuer-berechnungsgrundlagen.
 - Small difference between documents: wealth "mindestens 150,000" in the ordinance, TaxInfo and the sheet, "mehr als" on the request form (p. 1). The ordinance is the one to follow.
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+- The rule: the tax on the income of the period, the social deductions in proportion (be-2026-stg-de Art. 71 Abs. 1, p. 43); for the rate, income and costs that come regularly converted to a year, the social deductions in full (Abs. 2); wealth at the end of the year or of the liability (Art. 72 Abs. 1, p. 44), its tax in proportion (Art. 73 Abs. 1 lit. a, p. 44). The 2025 law says the same on the same pages. Code: packages/rules-be, part-year.ts.
+- The rate: to four decimals of a percent, as the official tables print the Einheitssatz (be-2026-tariff-einkommen-alleinstehende and -verheiratete).
+- The modest income deduction (Art. 40 Abs. 6 and 7) depends on the income: for the period it is the full year's in proportion to the days.
+- Not spelled out (flagged in the result): which yearly amounts of the general deductions are reduced (the insurance deduction is a fixed amount in Bern whatever was paid); the flat professional costs are to be reduced "angemessen" (be-na-deductions-berufskostenverordnung Art. 6 Abs. 3, p. 2); how days are counted.
+- The maximum burden on wealth (Art. 66, p. 42): taken in proportion to the days with the tax it limits (Art. 73). Where 25 % of the income from wealth is above 2.4 per mille of the wealth, whether the income of the days or of a year counts isn't said: no tax then, if the maximum could apply.
+- Not in a document: whether benefits replacing a salary come "regelmässig" (refused for a part year). The guide says nothing on part of a year but the return to file (be-2025-wegleitung-np-de p. 15); it points to a leaflet, "Merkblatt 1: Wohnsitzwechsel" (p. 10), not in docs/sources/be.

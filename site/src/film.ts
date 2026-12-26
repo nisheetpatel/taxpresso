@@ -225,7 +225,7 @@ ${Array.from({ length: FORM_ROWS }, (_, i) => `<g class="f-row" transform="trans
 <ol class="sr-only">
 ${STEP_IDS.map((id) => `<li>${esc(t.steps[id][1].replaceAll('\n', ' '))}${id === 'say' ? ` ${esc(parts.prompt)}` : ''}</li>`).join('\n')}
 </ol>
-<div class="film" data-seconds="${FILM_SECONDS.toFixed(2)}" data-poster="3.2">
+<div class="film" data-seconds="${FILM_SECONDS.toFixed(2)}" data-start="${START.install.toFixed(2)}" data-poster="${(START.install + 6.4).toFixed(2)}">
 <div class="f-stage" aria-hidden="true">
 ${scenes}
 </div>

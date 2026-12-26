@@ -1,0 +1,1160 @@
+/* The home page: a wall of posters in the tutorial's colours (film.css), each with its own ground,
+   object and layout. Words are few and large. Movement is CSS only, once, as a poster comes up. */
+
+:root {
+  --butter: #f8c640;
+  --blush: #f5b5a6;
+  --pistachio: #bcd59a;
+  --tomato: #ef5a3e;
+  --sky: #a6d0ea;
+  --forest: #1f5a46;
+  --ink: #2a170e;
+  --paper: #fbf6ee;
+  --side: clamp(20px, 6vw, 104px);
+}
+
+.on-butter {
+  background: var(--butter);
+}
+
+.on-blush {
+  background: var(--blush);
+}
+
+.on-pistachio {
+  background: var(--pistachio);
+}
+
+.on-sky {
+  background: var(--sky);
+}
+
+.p-top {
+  --tp-rim: var(--ink);
+  color: var(--ink);
+}
+
+.p-top .top {
+  max-width: none;
+  padding-inline: var(--side);
+  border: 0;
+}
+
+.p-top .sections a,
+.p-top .sections a:hover {
+  color: var(--ink);
+}
+
+.p-top .top-start,
+.p-top .top-start:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.p-top .langs summary {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px rgb(42 23 14 / 0.25);
+}
+
+.posters :is(h1, h2) {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.posters h2 {
+  font-size: clamp(2.5rem, 6.1vw, 6rem);
+}
+
+.posters section > p,
+.posters section > div > p {
+  margin: 1.5rem 0 0;
+  max-width: 28em;
+  font-size: clamp(1.1rem, 1.55vw, 1.45rem);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.posters section {
+  position: relative;
+  overflow: hidden;
+}
+
+.p-shade {
+  fill: rgb(42 23 14 / 0.16);
+}
+
+.p-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 34px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.p-btn:hover {
+  color: #fff;
+  transform: scale(1.04);
+}
+
+.p-more {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration-thickness: 2px;
+}
+
+.p-more:hover {
+  color: inherit;
+  text-decoration-thickness: 4px;
+}
+
+/* 1. The tagline and the cup, which is bigger than the poster. */
+.p-hero {
+  min-height: min(780px, calc(100vh - 80px));
+  padding: clamp(24px, 4vw, 64px) var(--side) 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.p-hero h1 {
+  position: relative;
+  z-index: 1;
+  width: 60vw;
+  font-size: clamp(3.2rem, 9vw, 9.4rem);
+  line-height: 0.92;
+}
+
+.p-go {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin-top: clamp(28px, 3.4vw, 52px);
+}
+
+.posters .p-hero .p-small {
+  margin-top: 22px;
+  font-size: 16px;
+}
+
+.p-cup {
+  position: absolute;
+  right: -15vw;
+  top: 50%;
+  width: 60vw;
+  max-width: 1040px;
+  transform: translateY(-46%);
+}
+
+.p-check {
+  fill: none;
+  stroke: #d7a86e;
+  stroke-width: 52;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+}
+
+.posters .p-sticker {
+  position: absolute;
+  right: var(--side);
+  bottom: 36px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 132px;
+  height: 132px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--tomato);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transform: rotate(-12deg);
+}
+
+.p-sticker svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* The languages whose tagline is longer, so that it stays clear of the spoon. */
+@media (min-width: 861px) {
+  .p-hero h1:is(:lang(de), :lang(es), :lang(pt)) {
+    width: 52vw;
+  }
+  .p-hero h1:lang(fr) {
+    font-size: clamp(3.2rem, 8.4vw, 8.8rem);
+  }
+  .p-hero h1:is(:lang(de), :lang(pt)) {
+    font-size: clamp(3.2rem, 7.9vw, 8.2rem);
+  }
+  .p-hero h1:lang(es) {
+    font-size: clamp(3.2rem, 7.2vw, 7.6rem);
+  }
+}
+
+/* 2. The tutorial. */
+.p-how {
+  --mocha: rgb(251 246 238 / 0.7);
+  padding: clamp(20px, 4.4vw, 72px) var(--side) 48px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.p-how .film-wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.p-how .f-steps .is-on .f-step-n {
+  border-color: var(--tomato);
+  background: var(--tomato);
+}
+
+/* 3. The cable is out. */
+.p-privacy {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 4vw;
+  padding: clamp(56px, 6vw, 100px) 0 clamp(56px, 6vw, 100px) var(--side);
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.p-privacy .p-more {
+  display: inline-block;
+  margin-top: 28px;
+  color: var(--butter);
+}
+
+.p-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* 4. Switzerland in cups. */
+.p-cantons {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  align-items: center;
+  gap: 4vw;
+  padding: clamp(56px, 7vw, 112px) var(--side);
+  background: var(--pistachio);
+  color: var(--ink);
+}
+
+.p-legend {
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.p-legend li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.p-legend svg {
+  width: 52px;
+}
+
+.p-map {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.4vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-map a {
+  display: grid;
+  justify-items: center;
+  color: inherit;
+  font-size: clamp(11px, 1.15vw, 17px);
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.p-map a:hover {
+  color: inherit;
+  transform: translateY(-5px) rotate(-6deg);
+}
+
+.p-map svg {
+  display: block;
+  width: 100%;
+}
+
+.p-map span {
+  margin-top: -0.7em;
+}
+
+.p-rim {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 13;
+}
+
+.p-rim-fill {
+  fill: var(--ink);
+}
+
+.p-canton-none {
+  opacity: 0.38;
+}
+
+/* 5. Two posters side by side. */
+.p-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.p-pair section {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(700px, 57vw, 1000px);
+  padding: clamp(40px, 5vw, 80px) clamp(24px, 5vw, 80px) 0 var(--side);
+  color: var(--ink);
+}
+
+.p-pair h2 {
+  font-size: clamp(2.4rem, 4.9vw, 5rem);
+}
+
+.p-source {
+  background: var(--blush);
+}
+
+.p-geneva {
+  background: var(--sky);
+}
+
+.p-guide {
+  margin: auto 0 -40px;
+  max-width: 560px;
+}
+
+.p-pair .p-jet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+}
+
+/* 6. What people say, as a conversation. */
+.p-voices {
+  display: grid;
+  gap: 36px;
+  padding: clamp(56px, 7vw, 112px) var(--side);
+  background: var(--tomato);
+  color: var(--ink);
+}
+
+.posters .voice + .voice {
+  margin: 0;
+}
+
+.posters .voice {
+  max-width: min(980px, 82%);
+  margin: 0;
+  padding: clamp(28px, 3.4vw, 54px);
+  border: 0;
+  border-radius: 48px 48px 48px 8px;
+  background: var(--paper);
+}
+
+.posters .voice:nth-of-type(even) {
+  justify-self: end;
+  border-radius: 48px 48px 8px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.posters .voice blockquote {
+  margin: 0;
+  color: inherit;
+}
+
+.posters .voice p {
+  max-width: none;
+  font-size: clamp(1.5rem, 3.3vw, 3.2rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.posters .voice:nth-of-type(even) p {
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.posters .voice figcaption {
+  margin-top: 22px;
+  font-size: 18px;
+  font-weight: 650;
+  color: inherit;
+}
+
+/* 7. The menu. */
+.p-tips {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 5vw;
+  padding: clamp(56px, 7vw, 112px) var(--side);
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.p-tips .p-btn {
+  margin-top: 32px;
+}
+
+/* Beside the menu, and a little below the poster's edge. */
+.p-takeaway {
+  position: absolute;
+  right: calc(var(--side) - 24px);
+  bottom: -44px;
+  width: clamp(150px, 19vw, 300px);
+  transform: rotate(6deg);
+}
+
+.p-tips .tip-card {
+  align-self: start;
+  padding: clamp(28px, 3.4vw, 52px);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 18px 20px 0 rgb(42 23 14 / 0.16);
+  margin-right: clamp(90px, 13vw, 210px);
+  transform: rotate(-1.4deg);
+}
+
+.p-tips .tip-card h3 {
+  margin: 0 0 20px;
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.p-tips .menu li,
+.p-tips .menu summary {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.p-tips .menu .amount {
+  color: var(--ink);
+}
+
+.posters .p-ppb {
+  max-width: 36em;
+  margin-top: 40px;
+  font-size: 14px;
+}
+
+/* 8. Questions, ways to help, the fine print: plain, on paper. */
+.p-faq {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 5vw;
+  padding: clamp(56px, 7vw, 112px) var(--side) 56px;
+}
+
+.p-faq .qa summary {
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.p-help {
+  padding: 24px var(--side) 72px;
+}
+
+.posters .p-help h2,
+.posters .p-fine h2 {
+  font-size: clamp(1.4rem, 2.1vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.p-help ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-help a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.p-help a:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.p-help svg {
+  width: 24px;
+  height: 24px;
+}
+
+.p-fine {
+  padding: 0 var(--side) 72px;
+}
+
+.posters .p-fine p {
+  max-width: 54em;
+  margin-top: 14px;
+  font-size: 16px;
+}
+
+/* Get started: two buttons under the title, then one poster per step. */
+.g-hero {
+  display: grid;
+  min-height: min(640px, calc(100vh - 80px));
+  align-items: center;
+  padding: clamp(24px, 4vw, 64px) var(--side) 88px;
+  color: var(--ink);
+}
+
+.g-hero > div {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 56vw);
+}
+
+.g-hero h1 {
+  font-size: clamp(3.2rem, 8.4vw, 8.6rem);
+  line-height: 0.92;
+}
+
+.posters .g-small {
+  margin-top: 18px;
+  font-size: 17px;
+}
+
+.g-small a,
+.g-need a {
+  font-weight: 700;
+}
+
+.g-hero .p-cup {
+  width: 50vw;
+}
+
+.g-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-height: clamp(560px, 46vw, 820px);
+  padding: clamp(36px, 4.4vw, 72px) clamp(24px, 5vw, 80px) 0 var(--side);
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.g-step:nth-child(even) {
+  padding: clamp(36px, 4.4vw, 72px) var(--side) 0 clamp(24px, 5vw, 80px);
+}
+
+.g-step h3 {
+  margin: 22px 0 0;
+  font-size: clamp(2.3rem, 4.6vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.g-step p {
+  margin: 16px 0 0;
+  max-width: 27em;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+}
+
+.g-n {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.g-step-1 {
+  background: var(--butter);
+}
+
+.g-step-2 {
+  background: var(--sky);
+}
+
+.g-step-3 {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.g-step-4 {
+  background: var(--tomato);
+}
+
+.g-step-5 {
+  background: var(--pistachio);
+}
+
+.g-step-6 {
+  background: var(--blush);
+}
+
+.g-step-3 .g-n {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.g-step .g-dl {
+  margin: 0;
+}
+
+.g-step > .p-art {
+  margin: auto 0 -4%;
+}
+
+.g-step > .g-bag {
+  position: absolute;
+  right: 4%;
+  bottom: -13%;
+  width: 40%;
+  transform: rotate(7deg);
+}
+
+.g-file {
+  font: 700 34px var(--mono);
+  fill: #2a170e;
+  letter-spacing: -1px;
+}
+
+.g-step > .g-folder {
+  max-width: 560px;
+  margin-bottom: 36px;
+}
+
+.g-step > .g-papers {
+  max-width: 660px;
+  margin-bottom: -13%;
+}
+
+.g-step > .g-form {
+  max-width: 560px;
+}
+
+/* Claude Desktop's window, with its button. */
+.g-window {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+  max-width: 500px;
+  width: 88%;
+  margin: auto auto 56px;
+  padding: 84px 24px 52px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 16px 18px 0 rgb(42 23 14 / 0.16);
+  color: var(--ink);
+}
+
+.g-window i {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #eadccb;
+  box-shadow:
+    24px 0 #eadccb,
+    48px 0 #eadccb;
+}
+
+.g-window .tp-word {
+  font-size: clamp(38px, 4.2vw, 62px);
+}
+
+.g-window b {
+  padding: 13px 38px;
+  border-radius: 12px;
+  background: var(--forest);
+  color: #fff;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+
+.g-pointer {
+  position: absolute;
+  bottom: -6px;
+  left: 62%;
+  width: 50px;
+}
+
+/* The sentence to write, as a message. */
+.g-prompt {
+  margin: auto 0 72px;
+  padding: clamp(24px, 2.8vw, 44px);
+  border-radius: 40px 40px 40px 8px;
+  background: var(--paper);
+}
+
+.g-prompt figcaption {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.g-step .g-prompt p {
+  margin-top: 8px;
+  max-width: none;
+  font-size: clamp(1.6rem, 2.9vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  user-select: all;
+}
+
+/* After the download, three steps are left: the last one takes the whole width. */
+.g-steps-after .g-step-4 {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.g-steps-after .g-step-4:nth-child(odd) {
+  padding-right: var(--side);
+}
+
+.posters .g-need {
+  padding: 56px var(--side) 72px;
+}
+
+.g-need p + p {
+  margin-top: 10px !important;
+}
+
+/* The two platforms, on a poster. */
+.g-hero .dl-pair {
+  gap: 14px;
+  margin-top: clamp(28px, 3.4vw, 48px);
+}
+
+.g-hero .plat {
+  min-height: 84px;
+  max-width: 300px;
+  padding: 14px 28px 14px 24px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+  transition: transform 0.2s;
+}
+
+.g-hero .plat:hover {
+  background: var(--ink);
+  color: #fff;
+  transform: scale(1.03);
+}
+
+.g-hero .plat-name {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.g-hero .plat-tag {
+  background: var(--butter);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+/* The other pages open on a colour too, then read as pages. */
+.guides {
+  max-width: none;
+  padding: 0 0 80px;
+}
+
+.guides > :not(article),
+.guides > article > :not(.guides-hero) {
+  padding-inline: var(--side);
+}
+
+.guides > .ref-check,
+.guides > .ref-cta {
+  margin-inline: var(--side) !important;
+  padding-inline: 28px;
+}
+
+.guides > .ref-cta {
+  max-width: none;
+  padding: clamp(32px, 4vw, 64px);
+  border-radius: 40px;
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.ref-cta h2 {
+  color: var(--ink);
+  font-size: clamp(1.9rem, 4.4vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.ref-cta p {
+  color: var(--ink);
+}
+
+.guides-hero {
+  padding: clamp(28px, 4vw, 64px) var(--side) clamp(48px, 5vw, 84px);
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.guides-hero h1,
+.guides-hero.on-sky h1 {
+  max-width: 14em;
+  margin: 0;
+  font-size: clamp(2.6rem, 6.4vw, 6.2rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+article > .guides-hero h1 {
+  font-size: clamp(2.3rem, 5vw, 4.8rem);
+}
+
+.guides-hero .lead {
+  max-width: 34em;
+  color: var(--ink);
+}
+
+.guides-hero .updated {
+  color: var(--ink);
+}
+
+.guides-hero .crumb {
+  margin: 0 0 18px;
+  font-size: 17px;
+}
+
+.guides-hero .ref-year {
+  background: var(--ink);
+  color: #fff;
+}
+
+.guide {
+  max-width: none;
+}
+
+.guide > * {
+  max-width: 46em;
+}
+
+.guides > .guide-list {
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.guide-card {
+  min-height: 220px;
+  padding: 28px 28px 24px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+  transition: transform 0.2s;
+}
+
+.guide-card:hover {
+  box-shadow: none;
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+
+.guide-card h2 {
+  font-size: clamp(1.4rem, 1.9vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.guide-card p,
+.guide-go {
+  color: var(--ink);
+}
+
+.guide-list li:nth-child(6n + 1) .guide-card {
+  background: var(--butter);
+}
+
+.guide-list li:nth-child(6n + 2) .guide-card {
+  background: var(--blush);
+}
+
+.guide-list li:nth-child(6n + 3) .guide-card {
+  background: var(--pistachio);
+}
+
+.guide-list li:nth-child(6n + 4) .guide-card {
+  background: var(--sky);
+}
+
+.guide-list li:nth-child(6n + 5) .guide-card {
+  background: #fff;
+}
+
+.guide-list li:nth-child(6n) .guide-card {
+  background: var(--forest);
+}
+
+.guide-list li:nth-child(6n) .guide-card,
+.guide-list li:nth-child(6n) .guide-card > * {
+  color: var(--paper);
+}
+
+/* The guide for newcomers first, across the page. */
+.guide-list:not(.ref-list) li:first-child {
+  grid-column: 1 / -1;
+}
+
+.guide-list:not(.ref-list) li:first-child h2 {
+  font-size: clamp(1.9rem, 4.4vw, 4.2rem);
+}
+
+.guide-list:not(.ref-list) li:first-child p {
+  max-width: 34em;
+  font-size: 19px;
+}
+
+.foot {
+  background: var(--ink);
+}
+
+.foot-in {
+  max-width: none;
+  padding-inline: var(--side);
+}
+
+/* Movement: the hero's coffee and check once; the others as they come up. */
+@media (prefers-reduced-motion: no-preference) {
+  .p-cup {
+    animation: p-turn 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .p-coffee {
+    transform-origin: center;
+    animation: p-grow 0.9s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .p-check {
+    animation: p-draw 0.5s 1.4s ease-out both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .p-plug {
+      animation: p-pull linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 55%;
+    }
+    .p-water {
+      transform-box: fill-box;
+      transform-origin: 20% 100%;
+      animation: p-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    .p-map svg {
+      animation: p-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+@keyframes p-turn {
+  from {
+    transform: translate(40vw, -46%) rotate(160deg);
+  }
+}
+@keyframes p-grow {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes p-draw {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes p-pull {
+  from {
+    transform: translateX(-46px);
+  }
+}
+@keyframes p-rise {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes p-pop {
+  from {
+    transform: scale(0.3) rotate(-90deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .p-hero h1 {
+    width: auto;
+  }
+  .g-hero {
+    align-items: start;
+    min-height: 0;
+    padding-bottom: 88vw;
+  }
+  .g-hero > div {
+    width: auto;
+  }
+  .g-hero .p-cup {
+    width: 96vw;
+  }
+  .g-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g-step,
+  .g-step:nth-child(even) {
+    min-height: 0;
+    padding: 40px 24px 0 var(--side);
+  }
+  .g-step-1 {
+    padding-bottom: 90vw !important;
+  }
+  .g-step > .g-bag {
+    right: 18%;
+    bottom: -6vw;
+    width: 62%;
+  }
+  .g-prompt {
+    margin-bottom: 44px;
+    border-radius: 28px 28px 28px 6px;
+  }
+  .p-hero {
+    justify-content: flex-start;
+    min-height: 0;
+    padding-bottom: 96vw;
+  }
+  .p-cup {
+    top: auto;
+    bottom: -14vw;
+    right: -10vw;
+    width: 104vw;
+    transform: none;
+    animation: none;
+  }
+  .p-privacy,
+  .p-cantons,
+  .p-pair,
+  .p-tips,
+  .p-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .posters .p-sticker {
+    bottom: 20px;
+    width: 96px;
+    height: 96px;
+    font-size: 14px;
+  }
+  .p-sticker svg {
+    width: 24px;
+    height: 24px;
+  }
+  .p-pair section {
+    min-height: 0;
+    padding-right: 24px;
+  }
+  .p-source {
+    gap: 36px;
+  }
+  .p-pair .p-jet {
+    position: static;
+    width: 100vw;
+    margin: -14vw 0 0 calc(-1 * var(--side));
+  }
+  .p-tips .tip-card {
+    margin-right: 0;
+    margin-bottom: 150px;
+  }
+  .p-privacy {
+    padding-right: 0;
+  }
+  .p-privacy p {
+    padding-right: 24px;
+  }
+  .posters .voice {
+    max-width: 94%;
+    border-radius: 28px 28px 28px 6px;
+  }
+}

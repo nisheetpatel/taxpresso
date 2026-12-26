@@ -349,8 +349,16 @@ describe('the way to work, lunches and child support', () => {
     expect(computeReturn(support('none_unsure')).ifd).toBeNull();
     expect(computeReturn(support('none_i_earn_more')).ifd!.scale).toBe('parental');
     expect(computeReturn(support('i_pay')).ifd!.scale).toBe('single');
-    const { notes } = read([...base, ['profile.child_support', 'household', 'i_pay']]);
-    expect(notes.map((n) => n.en).join(' ')).toMatch(/can’t take their amounts yet/);
+    const paid = read([...base, ['profile.child_support', 'household', 'i_pay']]).leftOut;
+    expect(paid.map((n) => n.en)).toEqual([
+      expect.stringMatching(
+        /you pay .*not deducted in this tax.*LIFD art\. 33 al\. 1 let\. c.*53\.10/,
+      ),
+    ]);
+    const got = read([...base, ['profile.child_support', 'household', 'i_receive']]).leftOut;
+    expect(got.map((n) => n.en)).toEqual([
+      expect.stringMatching(/you receive .*not in this tax.*LIFD art\. 23 let\. f.*13\.10/),
+    ]);
     const married = read([
       ['profile.civil_status', 'household', 'married'],
       ['profile.children_count', 'household', 1],

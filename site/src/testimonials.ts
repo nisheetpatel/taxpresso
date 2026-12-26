@@ -12,7 +12,7 @@ export interface Testimonial {
 export const TESTIMONIALS: readonly Testimonial[] = [
   {
     quote:
-      'Omg this is the best advance Christmas gift anyone can dream of. Tax admin is such a pain !',
+      'Omg this is the best advance Christmas gift anyone can dream of. Tax admin is such a pain\u00a0!',
     name: 'Charlotte',
     lang: 'en',
   },

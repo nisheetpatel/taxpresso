@@ -11,8 +11,11 @@ import {
   roundFranc,
   shareFranc,
   Trace,
+  yearShare,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import {
   assess,
@@ -54,6 +57,7 @@ import type {
   VdIccResult,
   VdTaxResult,
 } from './types.js';
+import { VD_PART_YEAR, vdPeriodParams } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -64,6 +68,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** Deductions left out, or taken at their lower bound: the tax can only come out lower. */
+  readonly ceiling: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -163,7 +169,7 @@ function travel(
   if (mode) tr.with(answered(mode.facts, mode.status));
   const none = (how: Text) => ({ cost: 0, how });
   const unpublished = () => {
-    notes.add(notes.unsupported, NOTE.transport2026);
+    notes.add(notes.ceiling, NOTE.transport2026);
     return none(t('travel: not published for the year', `transport${NB}: non publié pour l’année`));
   };
   if (main.length && main.every((e) => e.freeTransport)) {
@@ -535,8 +541,12 @@ function family(
   };
 }
 
-export function computeReturn(input: VdEngineInput): VdTaxResult {
-  const P = vdParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: VdEngineInput, run?: PartYearRun<VdTaxResult>): VdTaxResult {
+  const P = run ? vdPeriodParams(vdParamsFor(input.taxYear), run.py) : vdParamsFor(input.taxYear);
   const A = P.amounts;
   const commune = communeOf(input.taxYear, input.commune);
   const notes = new Notes();
@@ -619,6 +629,15 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       : t('', '');
 
   const items: Item[] = [];
+  /**
+   * For part of a year, a social deduction that depends on the income (660, 695, 725): the full
+   * year's in proportion to the days (LI art. 79 al. 1).
+   */
+  const shareOfYear = (code: RubricCode, run: PartYearRun<VdTaxResult>) => {
+    const full = run.year.icc!.items.find((i) => i.code === code);
+    const s = yearShare(full, run.py, VD_PART_YEAR.sources.social);
+    if (s) items.push(item(code, 'household', s.trace, s.amount, s.how));
+  };
   const declared: VdIccResult['declared'] = {};
   /** An amount as declared next to a line (`code`'s page and the guide), from the given values. */
   const asDeclared = (code: RubricCode, amounts: readonly (Amount | undefined)[], label: Text) => {
@@ -673,7 +692,8 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
     const paid = Math.max(0, total(tr, premiums) - total(tr, [hh.healthSubsidy]));
     const ins = tr.p(A.insurance);
     if (shared) tr.src(sharedSource);
-    const cap = (couple ? ins.married : ins.single) + Math.round(ins.perChild * weight);
+    // Whole francs already for a full year; for part of one, the sum is rounded.
+    const cap = roundFranc((couple ? ins.married : ins.single) + ins.perChild * weight);
     const ded = Math.min(paid, cap);
     if (paid > 0) notes.limit('insurance', A.insurance, 'cap', '300', 'household', paid, cap, ded);
     if (ded > 0) {
@@ -743,7 +763,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
     if (stated > movableIncome) notes.add(notes.notCounted, NOTE.savingsAbove410);
     const s = tr.p(A.savingsInterest);
     if (shared) tr.src(sharedSource);
-    const cap = (couple ? s.married : s.single) + Math.round(s.perChild * weight);
+    const cap = roundFranc((couple ? s.married : s.single) + s.perChild * weight);
     const ded = Math.min(interest, cap);
     if (interest > 0) {
       notes.limit(
@@ -907,6 +927,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       t('Yearly net rent (loyer annuel net)', 'Loyer annuel net'),
     );
     if (rentLine) declared.rent = rentLine;
+    if (run) shareOfYear('660', run);
     const h = tr.p(A.housing);
     const caps = tr.p(A.rentCap);
     const certainFamily = couple || fam.family.base === 'singleParent';
@@ -918,9 +939,14 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       : (possibleFamily ? caps.family : caps.single) +
         caps.perChild * (fam.family.fullChildren + fam.family.sharedChildren);
     const ded = housingDeduction(rent, net, low, h);
-    if (ded !== housingDeduction(rent, net, high, h)) {
-      notes.add(notes.unsupported, A.rentCap.floorOnly ? NOTE.housing2026 : NOTE.housingShared);
-    } else if (ded > 0) {
+    // In part of a year, the full year's deduction, above: its notes are the year's.
+    const settled = run !== undefined || ded === housingDeduction(rent, net, high, h);
+    const refused = !settled && (shared || !A.rentCap.floorOnly);
+    if (refused) notes.add(notes.unsupported, NOTE.housingShared);
+    // The year's cap isn't published: the law only ever raises it, so the deduction at last year's
+    // is a lower bound, and the tax a ceiling (vd-2026-law-li art. 60 al. 1 and 2, p. 31).
+    else if (!settled) notes.add(notes.ceiling, NOTE.housing2026);
+    if (!run && !refused && ded > 0) {
       if (shared) tr.src(sharedSource);
       items.push(
         item(
@@ -938,7 +964,8 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
   }
 
   // Modest taxpayers (695), on 690.
-  {
+  if (run) shareOfYear('695', run);
+  else {
     const c690 = subtotals(items).c690;
     const tr = new Trace();
     const m = tr.p(A.modest);
@@ -1040,7 +1067,8 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
   }
 
   // Family deduction (725): spouses and single parents with the part of 1.3, on 650.
-  if (couple || fam.family.base === 'singleParent') {
+  if (run) shareOfYear('725', run);
+  else if (couple || fam.family.base === 'singleParent') {
     const tr = new Trace();
     const f = tr.p(A.family);
     if (shared) tr.src(sharedSource);
@@ -1074,8 +1102,8 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des titres et autres placements${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des titres et autres placements${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -1096,30 +1124,29 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
     const share = shareFranc(insured, fu.shareBp);
     const deduction = couple ? fu.married : fu.single;
     if (share > deduction) {
-      if (A.furniture.floorOnly) notes.add(notes.unsupported, NOTE.furniture2026);
-      else {
-        // The box before 440: 30 % of the fire insurance value.
-        const str = new Trace().src(WEALTH_RUBRICS['440'].source).with(tr);
-        declared.contentsShare = str.line(
-          share,
-          t('30 % of the fire insurance value (30% valeur d’assurance)', '30% valeur d’assurance'),
+      // Not published for the year, and only ever raised by the law: a lower bound, as above.
+      if (A.furniture.floorOnly) notes.add(notes.ceiling, NOTE.furniture2026);
+      // The box before 440: 30 % of the fire insurance value.
+      const str = new Trace().src(WEALTH_RUBRICS['440'].source).with(tr);
+      declared.contentsShare = str.line(
+        share,
+        t('30 % of the fire insurance value (30% valeur d’assurance)', '30% valeur d’assurance'),
+        t(
+          `30 % of the fire insurance value ${chf(insured)}: ${chf(share)}.`,
+          `30${NB}% de la valeur d’assurance incendie ${chf(insured)}${NB}: ${chf(share)}.`,
+        ),
+      );
+      wealthItems.push(
+        wealthItem(
+          '440',
+          tr,
+          share - deduction,
           t(
-            `30 % of the fire insurance value ${chf(insured)}: ${chf(share)}.`,
-            `30${NB}% de la valeur d’assurance incendie ${chf(insured)}${NB}: ${chf(share)}.`,
+            `30 % of the fire insurance value ${chf(insured)} (${chf(share)}) less ${chf(deduction)}: ${chf(share - deduction)}.`,
+            `30${NB}% de la valeur d’assurance incendie ${chf(insured)} (${chf(share)}) moins ${chf(deduction)}${NB}: ${chf(share - deduction)}.`,
           ),
-        );
-        wealthItems.push(
-          wealthItem(
-            '440',
-            tr,
-            share - deduction,
-            t(
-              `30 % of the fire insurance value ${chf(insured)} (${chf(share)}) less ${chf(deduction)}: ${chf(share - deduction)}.`,
-              `30${NB}% de la valeur d’assurance incendie ${chf(insured)} (${chf(share)}) moins ${chf(deduction)}${NB}: ${chf(share - deduction)}.`,
-            ),
-          ),
-        );
-      }
+        ),
+      );
     }
   } else if (!input.furnitureWithin) notes.add(notes.assumptions, NOTE.furnitureNotGiven);
   asset('445', [hh.otherAssets], 1);
@@ -1136,6 +1163,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
       .filter((l) => l.incomplete)
       .map((l) => l.label)
       .filter((x, i, all) => all.findIndex((y) => y.en === x.en) === i),
+    ...(notes.ceiling.length ? { ceiling: notes.ceiling } : {}),
   });
   const base = {
     canton: 'VD' as const,
@@ -1172,6 +1200,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
         partsSources: fam.sources,
         incomeItems: items,
         wealthItems,
+        ...(run ? { run } : {}),
       }),
       declared,
     };
@@ -1193,6 +1222,7 @@ export function computeReturn(input: VdEngineInput): VdTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: items.filter((i) => INCOME.has(i.code)),
         inFull: items.filter((i) => IN_FULL.has(i.code)),

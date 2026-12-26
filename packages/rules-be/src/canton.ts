@@ -16,6 +16,7 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { BeInputError } from './assess.js';
 import { communesFor, foldName } from './communes.js';
@@ -23,6 +24,7 @@ import { computeReturn } from './compute.js';
 import { bernKeys } from './keys.js';
 import { BE_TAX_YEARS, beParamsFor, type BeTaxYear } from './params.js';
 import type { BeEngineInput, BeTaxResult, ChildInput, MovableOwner, PersonInput } from './types.js';
+import { BE_PART_YEAR } from './part-year.js';
 
 /** What only Bern asks for. */
 export interface BernCantonal extends Pick<
@@ -55,7 +57,11 @@ function person(p: HouseholdPerson, party: Amount | undefined): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
     ...(party ? { politicalParty: party } : {}),
   };
@@ -67,6 +73,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Bern's engine input for a household; throws for what Bern cannot compute faithfully. */
 export function bernInput(input: HouseholdInput<BernCantonal>): BeEngineInput {
   beParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'number') {
     throw new BeInputError(`Bern communes are given by their BFS number, not ${input.commune}.`);
   }
@@ -148,7 +156,9 @@ export const rules: CantonRules<BernCantonal, BeTaxResult> = {
   canton: 'BE',
   taxYears: BE_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(bernInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, BE_PART_YEAR, (h, run) => computeReturn(bernInput(h), run)),
+  partYear: BE_PART_YEAR,
   keys: (taxYear) => {
     beParamsFor(taxYear);
     return bernKeys(taxYear);

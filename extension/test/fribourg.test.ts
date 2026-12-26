@@ -350,7 +350,9 @@ describe('a Fribourg return, tax year 2026', () => {
       choice: 'decline',
       confirmed: false,
     });
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Fribourg/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Fribourg/,
+    );
     const plan = (await state('fr')).plan!;
     expect(plan.result.saving).toBeDefined();
     expect(plan.result.assumptions).not.toContain('fr_no_tax');
@@ -427,7 +429,7 @@ describe('a Fribourg return on the 2025 rules, through the engine', () => {
     expect(text).toMatch(/impôts cantonal et communal/);
     expect(text).toMatch(/church tax \(impôt ecclésiastique\)/);
     expect(text).toMatch(/as the tax office derives it from the return/);
-    expect(text).toMatch(/Fribourg is a preview/);
+    expect(text).toMatch(/The rules Fribourg’s documents don’t spell out/);
     const detail = await call('compute_tax', { detail: true });
     const d = (detail.structuredContent as { detail: Record<string, { code: string }[]> }).detail;
     expect(d.iccItems!.map((i) => i.code)).toEqual(
@@ -514,7 +516,7 @@ describe('a Fribourg return on the 2025 rules, through the engine', () => {
     expect(out.pillar3a.sources.join(' ')).toMatch(/fr-2025-bareme-revenu/);
     expect(out.lppBuyIn.saving?.cantonalCentimes).toBeGreaterThan(0);
     expect(out.lppBuyIn.saving?.federalCentimes).toBeGreaterThan(0);
-    expect(texts(res)).toMatch(/Fribourg is a preview/);
+    expect(texts(res)).toMatch(/The rules Fribourg’s documents don’t spell out/);
   });
 
   it('gives the 2025 values to type, the same lines as 2026', async () => {

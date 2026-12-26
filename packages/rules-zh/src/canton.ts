@@ -16,12 +16,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { ZhInputError } from './assess.js';
 import { communesFor, foldName } from './communes.js';
 import { computeReturn } from './compute.js';
 import { zurichKeys } from './keys.js';
 import { ZH_TAX_YEARS, zhParamsFor, type ZhTaxYear } from './params.js';
+import { ZH_PART_YEAR } from './part-year.js';
 import type { ItemPerson, PersonInput, ZhEngineInput, ZhTaxResult } from './types.js';
 
 /** What only Zurich asks for. */
@@ -50,7 +52,12 @@ function person(p: HouseholdPerson): PersonInput {
   if (p.pillar3aCatchUp) refuse('A pillar 3a catch-up payment (pillar3aCatchUp)');
   const rest = without(p, ['employments', 'pillar3aCatchUp', 'age', 'mealsIccAllowed']);
   return p.employments
-    ? { ...rest, employments: p.employments.map((e) => without(e, ['workCommune'])) }
+    ? {
+        ...rest,
+        employments: p.employments.map((e) =>
+          without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+        ),
+      }
     : rest;
 }
 
@@ -59,6 +66,8 @@ const isZurichOwner = (o: string): o is ItemPerson => o === 'p1' || o === 'p2' |
 /** Zurich's engine input for a household; throws for what Zurich cannot compute faithfully. */
 export function zurichInput(input: HouseholdInput<ZurichCantonal>): ZhEngineInput {
   zhParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'number') {
     throw new ZhInputError(`Zurich communes are given by their BFS number, not ${input.commune}.`);
   }
@@ -133,7 +142,9 @@ export const rules: CantonRules<ZurichCantonal, ZhTaxResult> = {
   canton: 'ZH',
   taxYears: ZH_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(zurichInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, ZH_PART_YEAR, (h, run) => computeReturn(zurichInput(h), run)),
+  partYear: ZH_PART_YEAR,
   keys: (taxYear) => {
     zhParamsFor(taxYear);
     return zurichKeys(taxYear);

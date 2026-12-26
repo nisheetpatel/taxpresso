@@ -72,8 +72,8 @@ export const NOTE = {
     fr: `Trajet en moto sans transports publics utilisables${NB}: la pratique du canton (Steuerbuch StB 39 Nr. 3) et le guide 2025 donnent le même taux par km que pour une voiture, alors que l’ordonnance (StV Art. 18 al. 3) renvoie aux taux fédéraux, plus bas pour les motos. Les documents divergent${NB}: l’impôt n’est pas calculé.`,
   },
   churchOther: {
-    en: 'Church tax of another religious community (for example the Jewish community, jüdische Gemeinde): its rate is not in the canton’s table. The tax is not computed; your community can tell you its rate.',
-    fr: `Impôt d’une autre communauté religieuse (par exemple la communauté juive, jüdische Gemeinde)${NB}: son taux n’est pas dans le tableau du canton. L’impôt n’est pas calculé${NB}; votre communauté peut vous donner son taux.`,
+    en: 'Church tax of another religious community (for example the Jewish community, jüdische Gemeinde): its rate is not in the canton’s table. It is left out: it comes on top of the tax shown; your community can tell you its rate.',
+    fr: `Impôt d’une autre communauté religieuse (par exemple la communauté juive, jüdische Gemeinde)${NB}: son taux n’est pas dans le tableau du canton. Il n’est pas compté${NB}: il s’ajoute à l’impôt affiché${NB}; votre communauté peut vous donner son taux.`,
   },
   childcareSplit: {
     en: 'Childcare by third parties (Kinderbetreuungskosten bei Drittbetreuung, 16.2) not computed: the limit is per child under 14 (StG Art. 45 Abs. 1 lit. h), and the costs you gave for the household are too high for every split between your children to give the same deduction. Taxpresso doesn’t compute the tax until it knows what was paid for each child.',
@@ -93,8 +93,8 @@ export const NOTE = {
     fr: `La commune où vous habitiez au 31 décembre impose toute l’année${NB}; un déménagement à l’intérieur de Saint-Gall ne partage pas l’impôt communal.`,
   },
   fullYear: {
-    en: 'You were taxable in St. Gallen for the whole year (arriving from or leaving for abroad during the year is not supported).',
-    fr: `Vous étiez imposable à Saint-Gall toute l’année (une arrivée de l’étranger ou un départ à l’étranger en cours d’année n’est pas pris en charge).`,
+    en: 'You were taxable in St. Gallen for the whole year. If you arrived from abroad or left Switzerland during it, say when: the tax is then worked out for your time here.',
+    fr: `Vous étiez imposable à Saint-Gall toute l’année. Si vous êtes arrivé de l’étranger ou avez quitté la Suisse en cours d’année, dites quand${NB}: l’impôt est alors calculé pour votre période ici.`,
   },
   pensions: {
     en: 'Pensions (Renten und Pensionen, 3.2) are counted as given, at their taxable amount: a pension fund pension that began before 2002, from a pension relationship that existed before 1985, is taxable at 80 percent only.',

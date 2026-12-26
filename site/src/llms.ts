@@ -31,8 +31,8 @@ export function llms(): string {
 
 ${t.lead} ${t.addOn} ${t.available}
 
-- Complete canton: ${names('complete')}
-- Preview cantons, with the gaps the app says: ${names('preview')}
+- Cantons that work: ${names('complete')}, ${names('preview')}
+- Every canton: employees, retirees and families. Only in ${names('complete')} for now: people who own their home, the self-employed, and the options of people taxed at source
 - Languages of the site: ${LANGS.map((l) => `${l.name} (${absoluteUrl(l.path)})`).join(', ')}
 
 ## Get it

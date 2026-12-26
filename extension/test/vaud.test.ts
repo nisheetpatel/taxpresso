@@ -252,7 +252,7 @@ describe('a Vaud return', () => {
     expect(text).toMatch(/impôt cantonal et communal/);
     expect(text).toMatch(/quotient familial/);
     expect(text).toMatch(/impôt fédéral direct/);
-    expect(text).toMatch(/Vaud is a preview/);
+    expect(text).toMatch(/The rules Vaud’s documents don’t spell out/);
     // The 2026 guide is not published: its methods are the 2025 guide's, and said so.
     expect(text).toMatch(/2026 guide \(instructions générales\) is not published/);
 
@@ -373,16 +373,17 @@ describe('a Vaud return', () => {
     expect(lausanne.ifd.tax).toBe(rest.ifd.tax);
   });
 
-  it('fails closed in 2026 for travel by public transport, whose flat amounts are not published', async () => {
+  it('gives a ceiling in 2026 for travel by public transport, whose flat amounts are not published', async () => {
     await modele();
     await answer([
       ['commute:p1', 'public_transport'],
       ['commute_transit_cost:p1', 880],
     ]);
     const res = await call('compute_tax');
-    const out = res.structuredContent as { icc: unknown };
-    expect(out.icc).toBeNull();
-    expect(texts(res)).toMatch(/Travel to work \(code 140\) not computed for 2026/);
+    const out = res.structuredContent as { icc: unknown; ceiling: string[] };
+    expect(out.icc).not.toBeNull();
+    expect(out.ceiling.join(' ')).toMatch(/^Travel to work \(code 140\) is left out/);
+    expect(texts(res)).toMatch(/^Total: at most CHF /m);
   });
 
   it('runs the final check with Vaud’s lines, software and terms', async () => {
@@ -430,7 +431,7 @@ describe('a Vaud return', () => {
     const text = texts(res);
     expect(text).toMatch(/Rachats? d’années d’assurance \(2e pilier\)/i);
     expect(text).toMatch(/For Vaud, taxation at source/);
-    expect(text).toMatch(/Vaud is a preview/);
+    expect(text).toMatch(/The rules Vaud’s documents don’t spell out/);
     // The attestation then says the year's 3a is paid in full: no room left, whatever was said.
     await confirmed('pillar3a_attestation', 'p1', [['pillar3a.paid', "7'258.00"]]);
     const full = (await call('list_optimizations')).structuredContent as {

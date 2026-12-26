@@ -64,8 +64,8 @@ export const NOTE = {
     fr: `Impôt ecclésiastique non calculé${NB}: les deux tableaux officiels du canton donnent des taux différents pour votre Église dans votre commune cette année. Taxpresso ne choisit pas entre eux${NB}; le service des impôts de votre commune (Steuerbüro) peut vous indiquer le taux.`,
   },
   churchMixed: {
-    en: 'Church tax not computed: when only one spouse belongs to a church with a church tax, or each to a different one, the Kirchensteuergesetz decides how the tax is shared, and Taxpresso does not have it yet.',
-    fr: `Impôt ecclésiastique non calculé${NB}: quand un seul des époux appartient à une Église prélevant un impôt, ou chacun à une Église différente, la loi sur les impôts paroissiaux (Kirchensteuergesetz) décide du partage, et Taxpresso ne l’a pas encore.`,
+    en: 'Church tax (Kirchensteuer) left out, so the tax shown is a minimum: when only one spouse belongs to a church with a church tax, or each to a different one, the Kirchensteuergesetz decides how the tax is shared, and Taxpresso does not have it yet.',
+    fr: `Impôt ecclésiastique non compté, l’impôt affiché est donc un minimum${NB}: quand un seul des époux appartient à une Église prélevant un impôt, ou chacun à une Église différente, la loi sur les impôts paroissiaux (Kirchensteuergesetz) décide du partage, et Taxpresso ne l’a pas encore.`,
   },
   churchForCap: {
     en: 'Your wealth tax may be cut by the maximum burden (Höchstbelastung, Art. 66), which counts the church tax too. Say whether you pay church tax, and to which church.',

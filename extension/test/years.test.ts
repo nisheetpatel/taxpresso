@@ -44,8 +44,8 @@ describe('the registry of years', () => {
     expect(offeredYears()).toEqual([2026, 2025]);
     expect(cantonsForYear(2026)).toEqual([...SUPPORTED_CANTONS]);
     expect(cantonsForYear(2025)).toEqual(['GE']);
-    expect(isYearOver(2025)).toBe(true);
-    expect(isYearOver(2026)).toBe(false);
+    expect(isYearOver(2025, '2026-01-01')).toBe(true);
+    expect(isYearOver(2026, '2026-12-31')).toBe(false);
   });
 
   it('lists a year for a canton only when its rules, form map and questions all cover it', () => {
@@ -56,7 +56,8 @@ describe('the registry of years', () => {
         const form = c.filing.formMap(year);
         expect(form.taxYear, `${code} form ${year}`).toBe(year);
         // A year that is over has its own published form, never a provisional one.
-        if (isYearOver(year)) expect(form.provisional, `${code} form ${year}`).toBe(false);
+        if (isYearOver(year, '2026-11-16'))
+          expect(form.provisional, `${code} form ${year}`).toBe(false);
         expect(c.questionnaire(year)?.taxYear, `${code} questions ${year}`).toBe(year);
         expect(() => c.keys(year)).not.toThrow();
       }

@@ -235,7 +235,7 @@ describe('a Bern return', () => {
     expect(text).toMatch(/Kantons-, Gemeinde- und Kirchensteuern/);
     expect(text).toMatch(/Kirchensteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
-    expect(text).toMatch(/Bern is a preview/);
+    expect(text).toMatch(/The rules Bern’s documents don’t spell out/);
 
     // With detail, every item with its source, in both columns.
     const detail = await call('compute_tax', { detail: true });
@@ -376,14 +376,14 @@ describe('a Bern return', () => {
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkauf 2\. Säule \(Pensionskasse\)/);
     expect(text).toMatch(/For Bern, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Bern is a preview/);
+    expect(text).toMatch(/The rules Bern’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Bern/);
+    expect(texts(decided)).toMatch(/Taxpresso works out this choice for Geneva only\. For Bern/);
   });
 
   it('gives the values to type form by form, in the chat and the dashboard', async () => {

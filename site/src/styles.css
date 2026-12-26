@@ -112,16 +112,6 @@ a:hover {
   color: var(--cup);
 }
 
-.btn-quiet {
-  box-shadow: inset 0 0 0 1.5px var(--roast);
-  color: var(--roast);
-}
-
-.btn-quiet:hover {
-  background: var(--roast);
-  color: var(--cup);
-}
-
 .badge {
   display: inline-flex;
   align-items: center;
@@ -294,14 +284,6 @@ a:hover {
   color: var(--mocha);
 }
 
-.cta {
-  margin-top: 36px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
-}
-
 .more {
   font-weight: 600;
   font-size: 16px;
@@ -310,37 +292,6 @@ a:hover {
   align-items: center;
 }
 
-.avail {
-  margin: 28px 0 0;
-  font-size: 15px;
-  color: var(--mocha);
-}
-
-.badges {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.badges .badge {
-  padding: 7px 14px 7px 8px;
-  border-radius: 999px;
-  background: var(--cup);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-/* Sections below the fold */
-
-.band {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 88px var(--gutter);
-}
-
-.band h2,
 .start h2 {
   margin: 0 0 36px;
   font-size: clamp(2rem, 4vw, 2.75rem);
@@ -349,24 +300,12 @@ a:hover {
   letter-spacing: -0.03em;
 }
 
-.band h3,
 .start h3 {
   margin: 0 0 8px;
   font-size: 20px;
   line-height: 1.3;
   font-weight: 650;
   letter-spacing: -0.01em;
-}
-
-.band p {
-  margin: 0;
-  max-width: 38em;
-}
-
-.band-lead {
-  margin: -20px 0 36px !important;
-  font-size: 20px;
-  color: var(--mocha);
 }
 
 .num {
@@ -384,155 +323,10 @@ a:hover {
   flex: none;
 }
 
-/* Principles: cups of latte art on a roast counter. The first leads, with a big cup; the art turns
-   a little when you point at a cup. */
-
-.counter {
-  --tp-coffee: #2a170e;
-  --tp-crema: #94562a;
-  background: var(--deep);
-  color: var(--milk);
-}
-
-.counter h2,
-.counter h3 {
-  color: var(--milk);
-}
-
-.counter .band-lead,
-.counter p {
-  color: var(--oat);
-}
-
-.counter a {
-  color: var(--milk);
-}
-
-.counter a:hover {
-  color: var(--crema);
-}
-
-.counter :focus-visible {
-  outline-color: var(--crema);
-}
-
-.pc-cup {
-  display: block;
-  flex: none;
-}
-
-.lead-cup {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  padding-bottom: 48px;
-  border-bottom: 1px solid rgb(243 235 225 / 0.14);
-}
-
-.lead-cup .pc-cup {
-  width: 160px;
-  height: 160px;
-}
-
-.lead-cup h3 {
-  font-size: clamp(24px, 2.6vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.lead-cup p {
-  font-size: 19px;
-  max-width: 34em;
-}
-
-.cups {
-  margin: 48px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 52px 44px;
-}
-
-.cups .pc-cup {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 20px;
-}
-
-.cups p {
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.la-saucer {
-  fill: var(--roast);
-}
-
-.la-porcelain {
-  fill: #efe5d8;
-  stroke: #d9cbbb;
-  stroke-width: 1.5;
-}
-
-.la-art {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 1.4s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-
-.cups li:hover .la-art,
-.lead-cup:hover .la-art {
-  transform: rotate(24deg);
-}
-
 .la {
   fill: var(--milk);
 }
 
-.la-line {
-  fill: none;
-  stroke: var(--milk);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.la-thick {
-  stroke-width: 7.5;
-}
-
-.la-cut {
-  fill: none;
-  stroke: var(--tp-crema);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.la-ring {
-  fill: none;
-  stroke: var(--milk);
-  stroke-width: 1.6;
-  opacity: 0.55;
-}
-
-/* Free, for good: a star (free) or a tip (for the association) */
-
-.free-intro p {
-  font-size: 19px;
-  color: var(--mocha);
-}
-
-.free-grid {
-  margin-top: 40px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 56px;
-  align-items: start;
-}
-
-.star-card,
 .tip-card {
   padding: 30px 30px 32px;
   border-radius: 24px;
@@ -541,52 +335,10 @@ a:hover {
   gap: 12px;
 }
 
-/* What people say sits on the page, not in a card: the words are the point. */
-.star-card {
-  padding: 0;
-  border-radius: 0;
-}
-
-.star-card h3,
 .tip-card h3 {
   margin: 0;
   font-size: 24px;
   letter-spacing: -0.02em;
-}
-
-.star-card p {
-  color: var(--mocha);
-  font-size: 16px;
-}
-
-.star-mark {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--latte);
-  color: var(--roast);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.star-mark svg {
-  width: 30px;
-  height: 30px;
-  fill: var(--crema);
-}
-
-.star-card .btn {
-  margin-top: auto;
-  align-self: flex-start;
-  gap: 8px;
-}
-
-.star-card .btn svg {
-  width: 18px;
-  height: 18px;
-  fill: var(--crema);
-  stroke: var(--crema);
 }
 
 /* A dotted leader between two words. */
@@ -671,29 +423,26 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-left: 2px solid rgb(201 185 166 / 0.35);
+  border-left: 3px solid var(--line);
   font-size: 15px;
 }
 
 .review-ways a {
-  color: #f3ebe1;
+  color: var(--espresso);
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.review-ways a:hover {
-  color: var(--crema);
-}
-
 .review-ways svg {
   width: 15px;
   height: 15px;
-  fill: var(--crema);
-  stroke: var(--crema);
+  fill: var(--caramel);
+  stroke: var(--caramel);
 }
 
-/* A few words, posted to api/review.mjs (filed privately; quoted only with permission). */
+/* A few words, posted to api/review.mjs (filed privately; quoted only with permission). The form is
+   on the page only when its database is connected (render.ts, reviewsOn). */
 .review-form {
   display: flex;
   flex-direction: column;
@@ -703,7 +452,6 @@ a:hover {
 
 .review-form label {
   font-size: 14px;
-  color: #c9b8a6;
 }
 
 .review-form textarea,
@@ -712,8 +460,8 @@ a:hover {
   font: inherit;
   font-size: 15px;
   color: var(--espresso);
-  background: #f3ebe1;
-  border: 1px solid #5a4a3e;
+  background: #fff;
+  border: 1.5px solid var(--mocha);
   border-radius: 10px;
   padding: 8px 10px;
 }
@@ -723,23 +471,16 @@ a:hover {
   min-height: 5.5em;
 }
 
-.review-form textarea:focus-visible,
-.review-form input:focus-visible {
-  outline: 2px solid var(--crema);
-  outline-offset: 2px;
-}
-
 .review-form .review-quote {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  color: #f3ebe1;
   margin-top: 4px;
 }
 
 .review-form .review-quote input {
   margin-top: 3px;
-  accent-color: var(--crema);
+  accent-color: var(--roast);
 }
 
 .review-form .btn {
@@ -759,11 +500,10 @@ a:hover {
 /* Shown when the review comes back (the function sends you to #review-thanks or #review-error). */
 .review-msg {
   display: none;
-  margin: 4px 0 0 !important;
+  margin: 14px 0 0 !important;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #3a2d24;
-  color: #f3ebe1;
+  background: var(--latte);
   font-size: 15px;
 }
 
@@ -772,7 +512,7 @@ a:hover {
 }
 
 .review-msg-error {
-  box-shadow: inset 3px 0 0 #e08a6a;
+  box-shadow: inset 3px 0 0 #c4472a;
 }
 
 /* What people say: quotes as written, with the name they chose. */
@@ -814,19 +554,6 @@ a:hover {
   color: var(--mocha);
 }
 
-.voices-more {
-  margin-top: 28px !important;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 15px !important;
-}
-
-.tip-note {
-  margin-top: 8px !important;
-  font-size: 15px;
-  color: #c9b8a6;
-}
-
 .tip-card .btn {
   align-self: flex-start;
 }
@@ -841,75 +568,13 @@ a:hover {
   color: var(--espresso);
 }
 
-.ppb {
-  margin-top: 22px !important;
-  max-width: 52em !important;
-  font-size: 15px;
-  color: var(--mocha);
-}
-
-/* Make it better with us: a plain grid on an oat-milk band, no cards. */
-
-.help-band {
-  background: #efe6da;
-}
-
-.help-grid {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 40px;
-}
-
-.help-card {
-  height: 100%;
-  padding: 18px 0 0;
-  border-top: 1px solid #dccdbb;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-decoration: none;
-  color: var(--espresso);
-}
-
-.help-card:hover {
-  color: var(--espresso);
-}
-
-.help-card:hover h3 {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-}
-
-.help-card svg {
-  color: var(--caramel);
-}
-
-.help-card h3 {
-  margin: 0 !important;
-  font-size: 18px !important;
-}
-
-.help-card p {
-  font-size: 15px;
-  color: var(--mocha);
-}
-
 /* Questions, then the fine print: a heading column and a text column. */
 
-.faq,
-.fine-box {
+.faq {
   display: grid;
   grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
-}
-
-.faq-head h2 {
-  margin-bottom: 0;
 }
 
 .qa {
@@ -955,85 +620,12 @@ a:hover {
   color: var(--mocha);
 }
 
-/* Two classes, so the phone padding of .band doesn't put a gap back under the questions. */
-.band.faq {
-  padding-bottom: 48px;
-}
-
-.band.fine {
-  padding-top: 0;
-}
-
-.fine-box {
-  padding-top: 32px;
-  border-top: 1px solid var(--line);
-}
-
-.fine-box h2 {
-  margin: 0;
-  font-size: 20px;
-  letter-spacing: -0.01em;
-}
-
-.fine-box p {
-  max-width: 46em;
-  font-size: 15.5px;
-  color: var(--mocha);
-}
-
 /* Get started page */
 
 .start {
   max-width: var(--page);
   margin: 0 auto;
   padding: 24px var(--gutter) 64px;
-}
-
-.start-hero {
-  padding: 44px 48px;
-  border-radius: 32px;
-  background: var(--espresso);
-  color: #f3ebe1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 40px;
-  align-items: center;
-}
-
-.start-hero h1 {
-  margin: 0;
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-}
-
-.start-hero .lead {
-  color: #d9c8b4;
-}
-
-.dl-row {
-  margin-top: 30px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-}
-
-.btn-big {
-  min-height: 56px;
-  padding: 14px 28px;
-  font-size: 17px;
-  border-radius: 14px;
-}
-
-.dl-note {
-  font-size: 15px;
-  color: #c9b8a6;
-}
-
-.start-hero .dl-note {
-  margin-top: 16px;
 }
 
 /*
@@ -1106,16 +698,6 @@ a:hover {
   color: var(--espresso);
 }
 
-.plat-wait {
-  background: transparent;
-  color: var(--milk);
-  box-shadow: inset 0 0 0 1.5px var(--mocha);
-}
-
-.plat-wait:hover {
-  box-shadow: inset 0 0 0 1.5px var(--oat);
-}
-
 .plat-tag {
   padding: 2px 9px;
   border-radius: 999px;
@@ -1125,10 +707,6 @@ a:hover {
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: 0;
-}
-
-.start-hero :focus-visible {
-  outline-color: var(--crema);
 }
 
 .plat:focus-visible {
@@ -1296,48 +874,6 @@ a:hover {
   }
 }
 
-/* On the page after the download: the way to ask for the file again. */
-.dl-again {
-  margin: 18px 0 0 !important;
-  font-size: 15px;
-  color: #c9b8a6;
-}
-
-.dl-again a {
-  color: var(--milk);
-}
-
-.platforms {
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.platforms li {
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px #5a4a3e;
-  color: #f3ebe1;
-}
-
-.start-hero-art {
-  --tp-rim: #f3ebe1;
-}
-
-.start-hero-art .tp-cup {
-  width: clamp(120px, 16vw, 200px);
-  height: clamp(120px, 16vw, 200px);
-}
-
-.start-sec {
-  margin-top: 72px;
-}
-
 .start h2 {
   margin: 0 0 24px;
   font-size: clamp(1.7rem, 3vw, 2.2rem);
@@ -1358,15 +894,6 @@ a:hover {
   margin: 0;
 }
 
-.needs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
 .need {
   padding: 24px 24px 26px;
   border-radius: 20px;
@@ -1379,142 +906,6 @@ a:hover {
   color: var(--mocha);
 }
 
-.need-mark {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 14px;
-  border-radius: 999px;
-  background: var(--latte);
-  color: var(--roast);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* The steps: a timeline, with a picture where it helps. */
-.timeline {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-width: 760px;
-}
-
-.timeline li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 22px;
-  padding-bottom: 36px;
-}
-
-.timeline li:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 18px;
-  top: 44px;
-  bottom: 6px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.timeline .num {
-  margin: 0;
-}
-
-.step-body p {
-  color: var(--mocha);
-}
-
-.dl {
-  margin-top: 16px !important;
-}
-
-.mock {
-  margin-top: 18px;
-  max-width: 460px;
-  border-radius: 14px;
-  background: var(--cup);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 12px 28px rgba(30, 22, 18, 0.1);
-  overflow: hidden;
-}
-
-.mock-bar {
-  padding: 10px 12px;
-  display: flex;
-  gap: 6px;
-  background: var(--foam);
-  border-bottom: 1px solid var(--line);
-}
-
-.mock-bar i {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #d9cbbb;
-}
-
-.mock-body {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.mock-icon svg {
-  width: 48px;
-  height: 48px;
-  display: block;
-}
-
-.mock-name {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  color: var(--mocha);
-  line-height: 1.35;
-}
-
-.mock-name strong {
-  font-size: 16px;
-  color: var(--espresso);
-}
-
-.mock-btn {
-  margin-left: auto;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: var(--roast);
-  color: var(--cup);
-  font-size: 14px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.prompt {
-  margin: 18px 0 0;
-  max-width: 460px;
-  padding: 14px 18px;
-  border-radius: 16px 16px 16px 4px;
-  background: var(--cup);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.prompt figcaption {
-  font-size: 13px;
-  color: var(--mocha);
-}
-
-.prompt p {
-  margin-top: 2px !important;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--espresso) !important;
-  user-select: all;
-}
-
 .notes {
   margin: 0;
   padding: 0;
@@ -1522,24 +913,6 @@ a:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-}
-
-.note {
-  padding: 24px 26px;
-  border-radius: 20px;
-  background: var(--cup);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.note:first-child {
-  background: var(--espresso);
-  color: #f3ebe1;
-  box-shadow: none;
-}
-
-.note p {
-  font-size: 15.5px;
-  opacity: 0.86;
 }
 
 .back {
@@ -2174,8 +1547,7 @@ a:hover {
   view-transition-name: tp-brand;
 }
 
-.saucer .tp-cup,
-.start-hero-art .tp-cup {
+.p-cup {
   view-transition-name: tp-hero-cup;
 }
 
@@ -2192,8 +1564,7 @@ a:hover {
   html {
     scroll-behavior: auto;
   }
-  .qa summary::after,
-  .la-art {
+  .qa summary::after {
     transition: none;
   }
 }
@@ -2205,29 +1576,14 @@ a:hover {
   .top-start {
     margin-left: auto;
   }
-  .cups,
-  .help-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .faq,
-  .fine-box,
-  .free-grid,
-  .needs,
-  .start-hero {
+  .faq {
     grid-template-columns: minmax(0, 1fr);
   }
-  .free-grid {
-    gap: 40px;
-  }
-  .faq,
-  .fine-box {
+  .faq {
     gap: 20px;
   }
   .guide-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .start-hero-art {
-    display: none;
   }
 }
 
@@ -2254,25 +1610,13 @@ a:hover {
     font-size: 18px;
     margin-top: 22px;
   }
-  .band {
-    padding-top: 64px;
-    padding-bottom: 64px;
-  }
-  /* On a phone the receipt would only repeat the steps above it, a screen further down: leave it
-     out. */
-  .printer {
-    display: none;
-  }
   .how {
     gap: 0;
   }
-  .cups,
-  .help-grid,
   .notes,
   .guide-list {
     grid-template-columns: minmax(0, 1fr);
   }
-  .start-hero,
   .guides-hero {
     padding: 28px 22px;
     border-radius: 24px;
@@ -2296,50 +1640,6 @@ a:hover {
   }
   .ref-when {
     font-size: 19px;
-  }
-  .mock-body {
-    flex-wrap: wrap;
-  }
-  /* Principles on a phone: the lead cup above its words, then each cup beside its own. */
-  .lead-cup {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-bottom: 36px;
-  }
-  .lead-cup .pc-cup {
-    width: 104px;
-    height: 104px;
-  }
-  .lead-cup p {
-    font-size: 17px;
-  }
-  .cups {
-    margin-top: 36px;
-    gap: 30px;
-  }
-  .help-grid {
-    gap: 22px;
-  }
-  .cups li {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    column-gap: 18px;
-    align-items: start;
-  }
-  .cups .pc-cup {
-    grid-row: 1 / span 2;
-    width: 56px;
-    height: 56px;
-    margin: 0;
-  }
-  .cups li > :not(svg) {
-    grid-column: 2;
-  }
-  .cups h3 {
-    margin-top: 4px;
-  }
-  .cups p {
-    font-size: 15.5px;
   }
   .foot-in {
     padding-top: 48px;

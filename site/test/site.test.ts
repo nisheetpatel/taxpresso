@@ -34,6 +34,8 @@ import {
 } from '../src/content.ts';
 import { FILM_SECONDS, filmCss, SCENES, screenPath, SCREENS_DIR, STEP_IDS } from '../src/film.ts';
 import { FILM_COPY } from '../src/film-copy.ts';
+import { CANTON_MAP } from '../src/posters.ts';
+import { POSTERS_COPY } from '../src/posters-copy.ts';
 import { GENEVA_IDS, geneva, genevaPath } from '../src/geneva.ts';
 import {
   type Citation,
@@ -138,14 +140,18 @@ describe('landing page', () => {
       expect(html.split(`href="${downloadPath(p)}"`).length - 1, lang).toBe(2);
       expect(html, lang).not.toContain('/releases');
       expect(copy[lang].start.steps[0]![1], lang).toContain('taxpresso.mcpb');
-      // The home page's cup flies here (styles.css, page transitions) and lands on a full cup.
-      expect(html).toContain('<div class="start-hero-art" aria-hidden="true">');
+      // The home page's cup flies to the same drawing here (styles.css, page transitions).
+      expect(html).toContain('class="p-cup"');
+      // Six posters, each with its number and its drawing, and little to read on each.
+      expect(html.match(/<li class="g-step /g), lang).toHaveLength(6);
+      for (const [, text] of copy[lang].start.steps)
+        expect(text.split(/\s+/).length, `${lang}: ${text}`).toBeLessThanOrEqual(35);
       expect(html).not.toMatch(RUNNABLE_SCRIPT);
       for (const re of REMOTE_LOAD) expect(html, `${lang} ${String(re)}`).not.toMatch(re);
     }
   });
 
-  it('offers two platforms worded alike: Claude to download, and ChatGPT as a beta with its own steps', () => {
+  it('offers two platforms worded alike: Claude to download, and ChatGPT, on a Mac, with its own steps', () => {
     expect(CHATGPT_DOWNLOAD_URL).toBe('/download/taxpresso-chatgpt.zip');
     expect(CHATGPT_FEEDBACK).toBe(
       `${SOURCE_URL}/issues/new?template=idea.yml&title=Taxpresso+for+ChatGPT`,
@@ -168,7 +174,7 @@ describe('landing page', () => {
       expect(pair, lang).toContain(
         `<span class="plat-small">${s.downloadFor}</span><span class="plat-name">Claude</span>`,
       );
-      // ChatGPT reads the same, "Download for ChatGPT", with a mark that says it is a beta. It is
+      // ChatGPT reads the same, "Download for ChatGPT", with a mark that says it needs a Mac. It is
       // a button that opens its steps, with no script: the download is the second of them.
       expect(pair, lang).toContain(
         '<button class="plat plat-go" type="button" id="chatgpt" popovertarget="chatgpt-ask">',
@@ -176,7 +182,7 @@ describe('landing page', () => {
       expect(pair, lang).toContain(
         `<span class="plat-small">${s.downloadFor}</span><span class="plat-name">ChatGPT<span class="plat-tag">${c.tag}</span></span>`,
       );
-      expect(c.tag, lang).toMatch(/^B[eê]ta$/);
+      expect(c.tag, lang).toBe('Mac');
       const pop = /<div class="pop" id="chatgpt-ask" popover[^>]*>(.*?)<\/div>\n<\/div>/s.exec(
         html,
       )?.[1];
@@ -252,7 +258,7 @@ describe('landing page', () => {
       expect(html).toContain(`<h1>${s.after.title}</h1>`);
       // What is left: install, keep the folder, say hello, as on the Get started page, numbered
       // from 1, with the Install button's picture and the sentence to write.
-      const items = [...html.matchAll(/<li><span class="num" aria-hidden="true">(\d)<\/span>/g)];
+      const items = [...html.matchAll(/<span class="g-n" aria-hidden="true">(\d)<\/span>/g)];
       expect(
         items.map((m) => m[1]),
         lang,
@@ -260,8 +266,8 @@ describe('landing page', () => {
       for (const [title] of s.steps.slice(1, 4))
         expect(html, `${lang}: ${title}`).toContain(`<h3>${title.replace(/&/g, '&amp;')}</h3>`);
       expect(html).not.toContain(`<h3>${s.steps[0]![0]}</h3>`);
-      expect(html).toContain('<div class="mock" aria-hidden="true">');
-      expect(html).toContain(`<figure class="prompt">`);
+      expect(html).toContain('<div class="g-window" aria-hidden="true">');
+      expect(html).toContain(`<figure class="g-prompt">`);
       expect(html).toContain('href="https://claude.com/download"');
       // Changing the language must not download the file again: the menu goes to Get started.
       for (const other of LANGS.filter((l) => l.lang !== lang))
@@ -301,9 +307,42 @@ describe('landing page', () => {
       const html = render(lang);
       const h1 = /<h1>(.*?)<\/h1>/s.exec(html)?.[1] ?? '';
       expect(h1.replace(/&amp;/g, '&'), lang).toBe(copy[lang].tagline);
-      expect(html, lang).toContain('<div class="saucer tp-play" aria-hidden="true">');
+      expect(html.split('class="p-cup"').length - 1, lang).toBe(1);
       // Only the hero cup plays: the logo in the bar stays still on the home page.
-      expect(html.split('tp-play').length - 1, lang).toBe(1);
+      expect(html, lang).not.toContain('tp-play');
+    }
+  });
+
+  it('says each poster in a few words, the same ones in every language', () => {
+    for (const { lang } of LANGS) {
+      const html = render(lang);
+      const t = POSTERS_COPY[lang];
+      expect(shape(t), lang).toEqual(shape(POSTERS_COPY.en));
+      for (const s of strings(t)) {
+        expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+        // A poster, not a page: one short title, or two lines.
+        expect(s.split(/\s+/).length, `${lang}: ${s}`).toBeLessThanOrEqual(36);
+      }
+      // Who gets the tips: linked by its name, next to the menu.
+      expect(html, lang).toContain(
+        '<a href="https://www.preciousplasticbugoma.com/" rel="noopener">Precious Plastic Bugoma</a>',
+      );
+    }
+  });
+
+  it('draws every canton as a cup: full and linked to its figures where it works, empty with the vote elsewhere', () => {
+    expect(Object.keys(CANTON_MAP)).toHaveLength(26);
+    for (const { lang, path: p } of LANGS) {
+      const html = render(lang);
+      const cup = (code: string) =>
+        new RegExp(`<li class="p-at-${code.toLowerCase()}">(.*?)</li>`, 's').exec(html)?.[1] ?? '';
+      for (const code of Object.keys(CANTON_MAP)) {
+        const canton = CANTONS.find((c) => c.code === code);
+        const page = CANTON_PAGES.find((c) => c.canton.code === code);
+        expect(cup(code).includes('p-canton-none'), `${lang} ${code}`).toBe(!canton);
+        if (page) expect(cup(code), code).toContain(`href="${cantonPath(p, page.slug)}"`);
+        if (!canton) expect(cup(code), code).toContain(ISSUE_URL.canton);
+      }
     }
   });
 
@@ -348,7 +387,7 @@ describe('landing page', () => {
   });
 
   it('styles load nothing from elsewhere', async () => {
-    for (const file of ['styles.css', 'hero.css', 'film.css']) {
+    for (const file of ['styles.css', 'film.css', 'posters.css']) {
       const css = await readFile(path.join(here, '..', 'src', file), 'utf8');
       for (const re of REMOTE_LOAD) expect(css, file).not.toMatch(re);
     }
@@ -604,7 +643,7 @@ describe('Geneva reference pages', () => {
           `<p class="ref-year">${geneva[lang].year.replace('{year}', String(TAX_YEAR))}</p>`,
         );
         expect(html).toContain(geneva[lang].check);
-        expect(html).toContain(`<a class="btn btn-crema" href="${startPath(p)}">`);
+        expect(html).toContain(`<a class="p-btn" href="${startPath(p)}">`);
         expect(html, lang).not.toMatch(/\{\w+\}/);
         expect(html).not.toMatch(RUNNABLE_SCRIPT);
         for (const re of REMOTE_LOAD) expect(html, `${lang} ${String(re)}`).not.toMatch(re);
@@ -780,7 +819,7 @@ describe('canton reference pages', () => {
           `<p class="ref-year">${geneva[lang].year.replace('{year}', String(TAX_YEAR))}</p>`,
         );
         expect(html).toContain(geneva[lang].check);
-        expect(html).toContain(`<a class="btn btn-crema" href="${startPath(p)}">`);
+        expect(html).toContain(`<a class="p-btn" href="${startPath(p)}">`);
         expect(html.includes('<p class="ref-note">'), `${lang} ${page.canton.code}`).toBe(
           page.canton.status === 'preview',
         );

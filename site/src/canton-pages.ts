@@ -23,14 +23,12 @@ export interface CantonPagesCopy {
     summary: string;
     /** Geneva's card, which links to its own pages. */
     geneva: string;
-    /** On the card of a canton that is a preview in Taxpresso. */
-    preview: string;
   };
   htmlTitle: string;
   metaDescription: string;
   title: string;
   lead: string;
-  /** Where the canton is a preview in Taxpresso. */
+  /** What Taxpresso does in the canton, and what it doesn't cover there yet. */
   preview: string;
   onThisPage: string;
   basis: string;
@@ -70,7 +68,6 @@ const en: CantonPagesCopy = {
     open: 'See the figures',
     summary: 'The communal multiplier ({term}) of every commune and the main deductions.',
     geneva: 'Centimes additionnels, pillar 3a limits, deadlines and deductions.',
-    preview: 'A preview in Taxpresso',
   },
   htmlTitle: '{canton} tax figures {year}: communal rates and deductions · Taxpresso',
   metaDescription:
@@ -78,7 +75,7 @@ const en: CantonPagesCopy = {
   title: '{canton} tax figures',
   lead: 'The figures that matter for your tax return, each with its official source: what each commune levies, and the main deductions.',
   preview:
-    '{canton} works in Taxpresso as a preview: it prepares your return and tells you what it doesn’t cover yet.',
+    '{canton} works in Taxpresso for employees, retirees and families. Not yet: people who own their home, the self-employed, and the options of people taxed at source.',
   onThisPage: 'On this page:',
   basis:
     'Every figure on this page comes from Taxpresso’s own code, where it cites the official document shown next to it.',
@@ -211,7 +208,6 @@ const fr: CantonPagesCopy = frenchSpacing({
     open: 'Voir les chiffres',
     summary: 'Le taux communal ({term}) de chaque commune et les principales déductions.',
     geneva: 'Centimes additionnels, plafonds du 3e pilier A, délais et déductions.',
-    preview: 'En avant-première dans Taxpresso',
   },
   htmlTitle: '{canton} : repères fiscaux {year}, taux communaux et déductions · Taxpresso',
   metaDescription:
@@ -219,7 +215,7 @@ const fr: CantonPagesCopy = frenchSpacing({
   title: '{canton} : repères fiscaux',
   lead: 'Les chiffres qui comptent pour votre déclaration, chacun avec sa source officielle : ce que prélève chaque commune, et les principales déductions.',
   preview:
-    'Dans Taxpresso, {canton} fonctionne en avant-première : Taxpresso prépare votre déclaration et vous dit ce qu’il ne couvre pas encore.',
+    '{canton}, dans Taxpresso : c’est prêt pour les personnes salariées ou retraitées et les familles. Pas encore pour les propriétaires de leur logement, les indépendants et les options des personnes imposées à la source.',
   onThisPage: 'Sur cette page :',
   basis:
     'Chaque chiffre de cette page vient du code de Taxpresso, où il cite le document officiel indiqué à côté.',
@@ -352,7 +348,6 @@ const de: CantonPagesCopy = {
     summary: 'Der Gemeindesteuersatz ({term}) jeder Gemeinde und die wichtigsten Abzüge.',
     geneva:
       'Gemeindezuschläge (centimes additionnels), Obergrenzen der Säule 3a, Fristen und Abzüge.',
-    preview: 'Als Vorschau in Taxpresso',
   },
   htmlTitle: 'Kanton {canton}: Steuerzahlen {year}, Gemeindesteuern und Abzüge · Taxpresso',
   metaDescription:
@@ -360,7 +355,7 @@ const de: CantonPagesCopy = {
   title: 'Kanton {canton}: Steuerzahlen',
   lead: 'Die Zahlen, die für deine Steuererklärung zählen, jede mit ihrer offiziellen Quelle: was jede Gemeinde erhebt, und die wichtigsten Abzüge.',
   preview:
-    '{canton} funktioniert in Taxpresso als Vorschau: Taxpresso bereitet deine Steuererklärung vor und sagt dir, was es noch nicht abdeckt.',
+    '{canton} funktioniert in Taxpresso für Angestellte, Pensionierte und Familien. Noch nicht: wer im eigenen Zuhause wohnt, Selbständige und die Möglichkeiten für Quellenbesteuerte.',
   onThisPage: 'Auf dieser Seite:',
   basis:
     'Jede Zahl auf dieser Seite stammt aus dem Code von Taxpresso, wo sie das offizielle Dokument nennt, das daneben steht.',
@@ -492,7 +487,6 @@ const it: CantonPagesCopy = {
     open: 'Vedi le cifre',
     summary: 'L’aliquota comunale ({term}) di ogni comune e le principali deduzioni.',
     geneva: 'Centesimi addizionali, limiti del pilastro 3a, scadenze e deduzioni.',
-    preview: 'In anteprima in Taxpresso',
   },
   htmlTitle: '{canton}: cifre fiscali {year}, aliquote comunali e deduzioni · Taxpresso',
   metaDescription:
@@ -500,7 +494,7 @@ const it: CantonPagesCopy = {
   title: '{canton}: cifre fiscali',
   lead: 'Le cifre che contano per la tua dichiarazione, ognuna con la sua fonte ufficiale: quanto preleva ogni comune, e le principali deduzioni.',
   preview:
-    '{canton} funziona in Taxpresso in anteprima: Taxpresso prepara la tua dichiarazione e ti dice cosa non copre ancora.',
+    '{canton} funziona in Taxpresso per dipendenti, pensionati e famiglie. Non ancora: chi è proprietario della casa in cui vive, chi lavora in proprio e le possibilità di chi è tassato alla fonte.',
   onThisPage: 'In questa pagina:',
   basis:
     'Ogni cifra di questa pagina viene dal codice di Taxpresso, dove cita il documento ufficiale indicato accanto.',
@@ -634,7 +628,6 @@ const es: CantonPagesCopy = {
     summary: 'El tipo municipal ({term}) de cada municipio y las principales deducciones.',
     geneva:
       'Recargos municipales (centimes additionnels), límites del pilar 3a, plazos y deducciones.',
-    preview: 'Versión preliminar en Taxpresso',
   },
   htmlTitle: '{canton}: cifras fiscales {year}, tipos municipales y deducciones · Taxpresso',
   metaDescription:
@@ -642,7 +635,7 @@ const es: CantonPagesCopy = {
   title: '{canton}: cifras fiscales',
   lead: 'Las cifras que cuentan para tu declaración, cada una con su fuente oficial: lo que cobra cada municipio, y las principales deducciones.',
   preview:
-    '{canton} funciona en Taxpresso como versión preliminar: Taxpresso prepara tu declaración y te dice lo que aún no cubre.',
+    '{canton} funciona en Taxpresso para asalariados, jubilados y familias. Todavía no: quienes son propietarios de su vivienda, los autónomos y las opciones de quienes pagan el impuesto en la fuente.',
   onThisPage: 'En esta página:',
   basis:
     'Cada cifra de esta página viene del código de Taxpresso, donde cita el documento oficial que aparece al lado.',
@@ -775,7 +768,6 @@ const pt: CantonPagesCopy = {
     open: 'Ver os números',
     summary: 'A taxa comunal ({term}) de cada comuna e as principais deduções.',
     geneva: 'Adicionais comunais (centimes additionnels), limites do pilar 3a, prazos e deduções.',
-    preview: 'Em pré-visualização no Taxpresso',
   },
   htmlTitle: '{canton}: números fiscais {year}, taxas comunais e deduções · Taxpresso',
   metaDescription:
@@ -783,7 +775,7 @@ const pt: CantonPagesCopy = {
   title: '{canton}: números fiscais',
   lead: 'Os números que contam para a tua declaração, cada um com a sua fonte oficial: o que cada comuna cobra, e as principais deduções.',
   preview:
-    '{canton} funciona no Taxpresso em pré-visualização: o Taxpresso prepara a tua declaração e diz-te o que ainda não cobre.',
+    '{canton} funciona no Taxpresso para trabalhadores por conta de outrem, reformados e famílias. Ainda não: quem é dono da casa onde vive, os independentes e as opções de quem é tributado na fonte.',
   onThisPage: 'Nesta página:',
   basis:
     'Cada número desta página vem do código do Taxpresso, onde cita o documento oficial indicado ao lado.',

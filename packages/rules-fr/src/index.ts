@@ -94,6 +94,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Fribourg behind the canton interface (packages/rules-ch, canton.ts).
 export { fribourgInput, rules, type FribourgCantonal } from './canton.js';
+export { FR_PART_YEAR, frPeriodParams } from './part-year.js';
 // The federal tax, as the tax office derives it from the return.
 export {
   FEDERAL_CHAPTER,

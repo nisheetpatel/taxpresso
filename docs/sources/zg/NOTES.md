@@ -222,3 +222,12 @@ The rules common to all cantons are in ch/NOTES.md. Zug's own:
 - Pillar 3a, debt interest and other own deductions: only through the NOV; without it no further deduction is given (law § 87 Abs. 4, p. 53). The recalculation (Neuberechnung) has its own form, zg-na-source-tax-neuberechnung-antrag.
 - Afterwards: an ordinary return every year; the tax withheld is counted without interest (law § 86 Abs. 5, p. 53). The real federal, cantonal and communal rates apply, and the result can be lower or higher (form p. 1).
 - 2026 tariffs: zg-2026-source-tariff-ascii (monthly model, church tax Y and N).
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+
+- The rule: the tax on the income of the period at the rate of an income converted to twelve months for what comes regularly, one-off income not converted (zg-2026-law-steuergesetz § 46 Abs. 3, p. 31), the deductions likewise (Abs. 4); the social deductions in proportion and in full for the rate, the maximum for own care too (§ 33 Abs. 4, p. 25); wealth on the last day and its tax for that time (§ 48 Abs. 1 and 3, p. 32). The guide: only the income of securities falling due in the period, and their price on the last day when leaving (zg-2025-guide-wegleitung p. 24); leaving for abroad, the figures up to that day (p. 9); the flat professional costs in proportion (p. 32). Code: packages/rules-zg, part-year.ts.
+- Not in the library: the Steuerbuch's explanations of § 46 ("26 Erläuterungen zu § 46 A - Unbeschränkte unterjährige Steuerpflicht" in the index zg-na-deductions-steuerbuch). They may hold a worked example and the way days are counted: fetch and read them. Until then the tests are worked out by hand from the law, the amounts and the tariff sheets.
+- Not spelled out, applied and said: days counted 30 to a month and 360 to a year; the other yearly amounts in proportion (insurance, travel, meals, side job, both spouses working, childcare per child).
+- The pensioners' deduction (406) depends on the net income: for the period it is the full year's in proportion, as § 33 Abs. 4 says.
+- Driving to work: no 2026 document says how many working days count (see the 2026 amounts). Above the 2025 guide's 220 a year, for the days of the period, no tax is computed.
+- Benefits replacing a salary (unemployment, daily allowances): no document names them as regular income, so no tax is computed for such a year.

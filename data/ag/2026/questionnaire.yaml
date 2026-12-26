@@ -318,7 +318,7 @@ questions:
   # Who files in Aargau: everyone living in the canton on 31 December (ag-2025-guide-wegleitung p. 7);
   # a move within Switzerland: the canton and the commune of 31 December tax the whole year (p. 8,
   # Wohnsitzverlegung). Arriving from abroad or leaving Switzerland means a return for part of the
-  # year (p. 5, unterjährige Steuerpflicht): not covered by rules-ag.
+  # year (p. 5, unterjährige Steuerpflicht): packages/rules-ag, part-year.ts.
   - id: moved
     key: profile.moved
     group: special
@@ -380,12 +380,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, sono arrivato o arrivata dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland, unterjährige Steuerpflicht)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland, unterjährige Steuerpflicht)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres (unterjährige Steuerpflicht)',
-            it: 'L’arrivo dall’estero nel corso dell’anno (Zuzug aus dem Ausland, unterjährige Steuerpflicht)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -395,13 +395,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato o sto per lasciare la Svizzera',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (Wegzug ins Ausland, unterjährige Steuerpflicht)',
-            fr: 'Un départ de Suisse (Wegzug ins Ausland, unterjährige Steuerpflicht)',
-            de: 'Ein Wegzug ins Ausland (unterjährige Steuerpflicht)',
-            it: 'La partenza dalla Svizzera (Wegzug ins Ausland, unterjährige Steuerpflicht)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: ag-2025-guide-wegleitung p. 5 (Steuererklärung bei unterjähriger Steuerpflicht).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=5'
+      label:
+        en: 'Aargau tax guide 2025, p. 5: the return for part of a year'
+        fr: 'Guide fiscal argovien 2025, p. 5 : la déclaration pour une partie de l’année'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 5: unterjährige Steuerpflicht'
+        it: 'Guida fiscale di Argovia 2025, p. 5: la dichiarazione per una parte dell’anno'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.ag.ch/media/kanton-aargau/dfr/dokumente/steuern/natuerliche-personen/steuererklaerung/wegleitung-zur-steuererkl-rung-2025-kanton-aargau.pdf#page=5'
+      label:
+        en: 'Aargau tax guide 2025, p. 5: the return for part of a year'
+        fr: 'Guide fiscal argovien 2025, p. 5 : la déclaration pour une partie de l’année'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 5: unterjährige Steuerpflicht'
+        it: 'Guida fiscale di Argovia 2025, p. 5: la dichiarazione per una parte dell’anno'
 
   # Church tax (Kirchensteuer): the parishes of the Reformed, Roman Catholic and Christ Catholic
   # churches levy their Steuerfuss on the simple tax of their members (ag-na-law-steuergesetz § 154
@@ -1337,6 +1356,23 @@ questions:
             fr: 'Des revenus de l’étranger',
             de: 'Einkünfte aus dem Ausland',
             it: 'I redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
           }
       - value: pension_capital
         label:

@@ -112,7 +112,7 @@ export const view: ResultView<TiTaxResult> = {
   italian: true,
   where: (r) =>
     `canton of Ticino, commune ${r.commune.name} (moltiplicatore ${pc(r.commune.rate)} of the cantonal base tax)`,
-  previewNote: "Ticino is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Ticino’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

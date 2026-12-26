@@ -90,6 +90,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Lucerne behind the canton interface (packages/rules-ch, canton.ts).
 export { lucerneInput, rules, type LucerneCantonal } from './canton.js';
+export { LU_PART_YEAR, luPeriodParams } from './part-year.js';
 // The federal tax, as the Ergänzungsblatt Direkte Bundessteuer derives it from the return.
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Lucerne's household input, its keys and the communes its questionnaire offers.

@@ -12,6 +12,9 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import {
   AgInputError,
@@ -48,6 +51,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { agPeriodParams, AG_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -56,6 +60,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -444,8 +450,12 @@ interface CountedChild {
   livesWithYou: boolean;
 }
 
-/** The household's church confession: one, both spouses in the same church, or not supported. */
-function householdConfession(input: AgEngineInput, couple: boolean, notes: Notes): Confession {
+/** The household's church confession: one, both spouses in the same church; undefined otherwise. */
+function householdConfession(
+  input: AgEngineInput,
+  couple: boolean,
+  notes: Notes,
+): Confession | undefined {
   const members: Confession[] = [
     input.church?.p1 ?? 'none',
     ...(couple ? [input.church?.p2 ?? 'none'] : []),
@@ -453,8 +463,8 @@ function householdConfession(input: AgEngineInput, couple: boolean, notes: Notes
   const churches = new Set(members.filter((m) => m !== 'none'));
   if (!churches.size) return 'none';
   if (churches.size > 1 || (couple && members.includes('none'))) {
-    notes.add(notes.unsupported, NOTE.churchMixed);
-    return 'none';
+    notes.add(notes.floor, NOTE.churchMixed);
+    return undefined;
   }
   if (input.children?.length) notes.add(notes.assumptions, NOTE.childrenChurch);
   return [...churches][0]!;
@@ -507,8 +517,12 @@ const BAND_TEXT: Record<ChildBand, Text> = {
   adult: t('of age, in education', 'majeur, en formation'),
 };
 
-export function computeReturn(input: AgEngineInput): AgTaxResult {
-  const P = agParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: AgEngineInput, run?: PartYearRun<AgTaxResult>): AgTaxResult {
+  const P = run ? agPeriodParams(agParamsFor(input.taxYear), run.py) : agParamsFor(input.taxYear);
   const A = P.amounts;
   const commune = communeOf(input.taxYear, input.commune);
   const notes = new Notes();
@@ -714,7 +728,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
         parts.push(chf(Math.min(paid, cap)));
       }
       if (ded > 0) {
-        notes.add(notes.assumptions, NOTE.childcareYear);
+        if (!run) notes.add(notes.assumptions, NOTE.childcareYear);
         items.push(
           item(
             '15.0',
@@ -845,7 +859,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     const tr = new Trace().src(...childSources);
     const per = tr.p(A.child);
     const amounts = counted.map((ch) => per[ch.band]);
-    const ded = amounts.reduce((s, a) => s + a, 0);
+    const ded = roundFranc(amounts.reduce((s, a) => s + a, 0));
     items.push(
       item(
         '19.1',
@@ -860,9 +874,14 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     );
   }
 
-  // Low incomes (24): by the step of the Reineinkommen less the Sozialabzüge.
+  // Low incomes (24): by the step of the Reineinkommen less the Sozialabzüge. For part of a year,
+  // the full year's in proportion to the days (§ 42 Abs. 3).
   let lowIncomeStep: { taxableThere: number; above: number } | undefined;
-  {
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '24');
+    const s = yearShare(full, run.py, AG_PART_YEAR.sources.social);
+    if (s) items.push(item('24', 'household', s.trace, s.amount, s.how));
+  } else {
     const after = items.reduce((s, i) => s + i.amount, 0);
     const tr = new Trace().from(...items);
     const steps = tr.p(A.lowIncome);
@@ -901,8 +920,8 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -959,8 +978,9 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: lines.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines.filter((l) => l.incomplete).map((l) => l.label),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
   });
   const base = {
     canton: 'AG' as const,
@@ -1011,16 +1031,17 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
       commune,
       tariff,
       tariffSources,
-      ...(input.church
+      ...(input.church && confession !== undefined
         ? {
             church: {
-              confession: confession ?? 'none',
+              confession,
               ...(input.church.parish !== undefined ? { parish: input.church.parish } : {}),
             },
           }
         : {}),
       ...(maxBurdenBase ? { maxBurdenBase } : {}),
       ...(lowIncomeStep ? { lowIncomeStep } : {}),
+      ...(run ? { run } : {}),
       incomeItems: items,
       wealthItems,
     });
@@ -1060,6 +1081,7 @@ export function computeReturn(input: AgEngineInput): AgTaxResult {
     const federal = federalReturn(
       {
         input,
+        ...(run ? { run } : {}),
         couple,
         incomeItems: items.filter((i) => INCOME.has(i.code)),
         inFull: items.filter((i) => IN_FULL.has(i.code)),

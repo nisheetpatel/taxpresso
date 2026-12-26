@@ -17,6 +17,7 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { SgInputError } from './assess.js';
 import { communesFor, slugOf, type Confession } from './communes.js';
@@ -24,6 +25,7 @@ import { computeReturn } from './compute.js';
 import { sgKeys } from './keys.js';
 import { SG_TAX_YEARS, sgParamsFor, type SgTaxYear } from './params.js';
 import type { ChildStage, MovableOwner, PersonInput, SgEngineInput, SgTaxResult } from './types.js';
+import { SG_PART_YEAR } from './part-year.js';
 
 /** What only St. Gallen asks for. */
 export interface StGallenCantonal {
@@ -66,7 +68,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -77,6 +83,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** St. Gallen's engine input for a household; throws for what it cannot compute faithfully. */
 export function stGallenInput(input: HouseholdInput<StGallenCantonal>): SgEngineInput {
   sgParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new SgInputError(
       `St. Gallen communes are given by their name (the documents carry no BFS number), not ${input.commune}.`,
@@ -161,7 +169,9 @@ export const rules: CantonRules<StGallenCantonal, SgTaxResult> = {
   canton: 'SG',
   taxYears: SG_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(stGallenInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, SG_PART_YEAR, (h, run) => computeReturn(stGallenInput(h), run)),
+  partYear: SG_PART_YEAR,
   keys: (taxYear) => {
     sgParamsFor(taxYear);
     return sgKeys(taxYear);

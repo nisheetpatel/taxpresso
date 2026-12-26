@@ -7,14 +7,17 @@ import { SUPPORTED_CANTONS, type Text } from '@taxpresso/rules-ch';
 import { officialLinks, SOURCE_TAX_FACTS } from '@taxpresso/rules-ge';
 import { abroadFacts, abroadHint, ownsPropertyAbroad } from './abroad.js';
 import { propertyFacts, propertyHint, propertyReadingHint } from './property.js';
+import { movedKind } from './moved.js';
 import { partYearFacts, partYearHint } from './part-year.js';
+import { returnDueFacts } from './return-due.js';
 import { cantonNames, type CantonEntry } from './cantons.js';
 import { BARCODE_PENDING } from './barcode.js';
 import { ASSISTANT } from './config.js';
-import { hasFigures } from './estimate.js';
+import { boundOf, hasFigures, stoppedReasons } from './estimate.js';
 import { planningView, savingsTotal, type SavingsTotal, touView } from './planning.js';
 import { sourceTaxFacts as shortFacts, sourceTaxOf } from './source-tax.js';
 import type { Workspace } from './workspace.js';
+import { lastDayOf } from './year-over.js';
 
 export const STAGES = ['about', 'documents', 'tax', 'save', 'file'] as const;
 export type StageId = (typeof STAGES)[number];
@@ -56,6 +59,7 @@ export type NextId =
   | 'assessment'
   | 'documents'
   | 'income'
+  | 'stopped'
   | 'save'
   | 'later'
   | 'file';
@@ -70,6 +74,14 @@ export interface Vars {
   year?: number;
   /** Centimes: the separate tax on pension capital, never in the total (`amount`). */
   capital?: number;
+  /** A saving that needs an ordinary assessment: its name in the canton (TOU, NOV). */
+  only?: string;
+  /** What the saving leaves out because it isn't supported, in words (English, for the chat). */
+  without?: string;
+  /** No tax although the income is given: what isn't worked out and why, in English, for the chat. */
+  why?: string;
+  /** The tax is at most, or at least, `amount` (./estimate.ts, boundOf). */
+  bound?: 'most' | 'least';
 }
 
 export interface StageView {
@@ -106,7 +118,9 @@ export interface Fact {
     | 'source_tax'
     | 'abroad'
     | 'property'
-    | 'part_year';
+    | 'part_year'
+    /** When the return of a year that is over is, or was, due (./return-due.ts). */
+    | 'return_due';
   /** Who it is about in a couple: you, your spouse or partner, or both of you. */
   who?: 'p1' | 'p2' | 'both';
   vars: Vars;
@@ -213,6 +227,7 @@ export const STAGE_OF: Record<NextId, StageId | null> = {
   assessment: 'file',
   documents: 'documents',
   income: 'tax',
+  stopped: 'tax',
   save: 'save',
   later: 'documents',
   file: 'file',
@@ -242,7 +257,7 @@ const chf = (centimes: number) => `CHF ${Math.round(centimes / 100).toLocaleStri
 const about = (centimes: number) => chf(Math.round(centimes / 1000) * 1000);
 
 /** The last day of the tax year: what is paid in by then counts for it. */
-const yearEnd = (ws: Workspace) => `${ws.taxYear}-12-31`;
+const yearEnd = (ws: Workspace) => lastDayOf(ws.taxYear);
 
 /** Documents that give an income: a check on one holds the tax back (journey, tax stage "check"). */
 const INCOME_KINDS: ReadonlySet<string> = new Set([
@@ -377,7 +392,7 @@ export function journey(ws: Workspace): Journey {
   const open = snap.slots.filter((s) => s.value === undefined && waitedFor(s)).length;
   const canton = ws.canton();
   const vault = ws.vaultInfo();
-  const notSupported = ws.engine.notSupported(snap);
+  const notSupported = ws.notSupported();
   const requirements = ws.requirements();
   const missing = requirements.filter((r) => r.status === 'missing' && !r.optional);
   const documents = ws.activeDocuments();
@@ -398,13 +413,23 @@ export function journey(ws: Workspace): Journey {
       .map((d) => d.id),
   );
   const assessment = ws.assessments().find((a) => thisYear.has(a.docId) && a.deadlines.length);
-  const yearEnded = ws.today() > yearEnd(ws);
+  const yearEnded = ws.yearOver();
+  // Leaving Geneva: this year's return is due before they leave, so its documents are too
+  // (ge-2025-guide-declaration-pp p. 54; no document gives it for another canton yet).
+  const leaving =
+    canton.canton?.code === 'GE' &&
+    movedKind(snap.answers.get('profile.moved|household')) === 'departure';
+  const documentsDue = yearEnded || leaving;
   const lastYearIn =
     ws.lastYear('en') !== undefined ||
     documents.some((d) => d.kind === 'prior_declaration' || d.kind === 'tax_assessment');
   const figures = hasFigures(ws);
-  const planning = ws.yearOver() ? null : planningView(ws);
-  const savings = planning && !yearEnded ? (savingsTotal(ws) ?? null) : null;
+  // The income is given and the tax still can't be worked out: what stops it, never "no income".
+  const stopped = stoppedReasons(ws);
+  const why = stopped?.map((x) => x.en).join(' ') ?? '';
+  // Once the year is over: TOU while it is still open, and no saving (./planning.ts).
+  const planning = planningView(ws);
+  const savings = savingsTotal(ws) ?? null;
   const tou = planning?.tou;
   const touChoice = Boolean(
     planning &&
@@ -448,8 +473,9 @@ export function journey(ws: Workspace): Journey {
     if (checks > 0) return { id: 'checks', vars: { n: checks } };
     if (toIdentify > 0) return { id: 'identify', vars: { n: toIdentify } };
     if (assessment) return { id: 'assessment', vars: {} };
-    if (missing.length && yearEnded) return { id: 'documents', vars: { n: missing.length } };
-    if (!figures && ws.estimate().result) return { id: 'income', vars: {} };
+    if (missing.length && documentsDue) return { id: 'documents', vars: { n: missing.length } };
+    if (stopped && !documentsIn) return { id: 'stopped', vars: { why, n: missing.length } };
+    if (!stopped && !figures && ws.estimate().result) return { id: 'income', vars: {} };
     if (savings) return { id: 'save', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } };
     if (touChoice) return { id: 'save', vars: { date: tou?.deadline ?? yearEnd(ws) } };
     if (missing.length) return { id: 'later', vars: { n: missing.length, year: ws.taxYear } };
@@ -482,7 +508,7 @@ export function journey(ws: Workspace): Journey {
                 : missing.length > 0
                   ? {
                       id: 'documents',
-                      status: yearEnded ? 'missing' : 'later',
+                      status: documentsDue ? 'missing' : 'later',
                       vars: { n: missing.length, year: ws.taxYear },
                     }
                   : documents.length
@@ -496,20 +522,37 @@ export function journey(ws: Workspace): Journey {
       : figures && result?.total !== null && result?.total !== undefined
         ? {
             id: 'tax',
-            status: result.estimates.length || !result.complete ? 'estimate' : 'computed',
+            status:
+              result.estimates.length || !result.complete || result.ceiling?.length
+                ? 'estimate'
+                : 'computed',
             vars: {
               amount: result.total,
+              ...(boundOf(result) ? { bound: boundOf(result) } : {}),
               // The tax on a lump sum of pension capital: its own line, never in the total.
               ...(result.capital?.total ? { capital: result.capital.total.amount } : {}),
             },
           }
-        : { id: 'tax', status: 'waiting', vars: {} };
-  const saveStage: StageView = ws.yearOver()
-    ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
-    : savings
-      ? { id: 'save', status: 'total', vars: { amount: savings.totalCentimes, date: yearEnd(ws) } }
-      : touChoice && tou
-        ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
+        : stopped
+          ? { id: 'tax', status: 'stopped', vars: {} }
+          : { id: 'tax', status: 'waiting', vars: {} };
+  const saveStage: StageView = savings
+    ? {
+        id: 'save',
+        status: 'total',
+        vars: {
+          amount: savings.totalCentimes,
+          date: yearEnd(ws),
+          ...(savings.onlyWithTou ? { only: assessmentName(ws) } : {}),
+          ...(notSupported.length
+            ? { without: notSupported.map((n) => n.what.en).join('; ') }
+            : {}),
+        },
+      }
+    : touChoice && tou
+      ? { id: 'save', status: 'tou', vars: { date: tou.deadline } }
+      : yearEnded
+        ? { id: 'save', status: 'over', vars: { year: ws.taxYear } }
         : { id: 'save', status: 'ask', vars: {} };
   const fileStage: StageView = documentsIn
     ? { id: 'file', status: 'open', vars: {} }
@@ -528,6 +571,7 @@ export function journey(ws: Workspace): Journey {
       uniqueFacts([
         // A year of arrival or departure first: it frames every other figure (./part-year.ts).
         ...partYearFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
+        ...returnDueFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
         ...sourceTaxFacts(ws),
         ...touFacts(ws, planning),
         ...abroadFacts(ws).map((f): Fact => ({ ...f, vars: {} })),
@@ -563,6 +607,10 @@ function uniqueFacts(facts: Fact[]): Fact[] {
   const said = new Set(facts.filter((f) => f.id === 'part_year').map((f) => f.text?.en));
   return facts.filter((f) => f.id !== 'abroad' || !said.has(f.text?.en));
 }
+
+/** The ordinary assessment someone taxed at source needs, by its name in the canton. */
+const assessmentName = (ws: Workspace): string =>
+  ws.canton().canton?.terms?.sourceTaxAssessment ?? 'TOU (taxation ordinaire ultérieure)';
 
 const hasSuggestions = (snap: ReturnType<Workspace['snapshot']>) =>
   snap.slots.some((s) => s.value === undefined && s.suggested !== undefined);
@@ -607,8 +655,8 @@ function capitalHint(ws: Workspace): string {
  * used until the attestation is in (the rough salary's way).
  */
 function roughOtherIncome(ws: Workspace): string {
-  // A year that is over takes its documents' figures: rough income is refused there.
-  if (ws.yearOver()) return '';
+  // An earlier year takes its documents' figures: rough income is refused there.
+  if (!ws.takesRoughIncome()) return '';
   const answers = ws.snapshot().answers;
   const has = (source: string) =>
     (['p1', 'p2'] as const).some((p) => {
@@ -675,12 +723,16 @@ function claudeStep(ws: Workspace, id: NextId, vars: Vars, c: StepContext): stri
       return `Ask for the missing documents. The user drops them in the dashboard or puts them in their Taxpresso folder; then call ingest_vault.${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)}`;
     case 'income':
       return `There is no income figure yet, so there is no tax to show. Ask, in plain words, roughly what the user (and their partner) earn this year and save it with set_fact (plan.gross_salary, an estimate); or they add a salary certificate.${roughOtherIncome(ws)}${selfEmployedInGeneva(ws) ? " For a business of their own, ask roughly what profit (bénéfice net) it makes this year, after their own AVS contributions, and save it with set_fact (plan.business_profit); or they add the business's accounts." : ''}${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)} Then call compute_tax.`;
+    case 'stopped':
+      return `Their income is saved, and Taxpresso still can't work out this household's tax. Say which part and why, plainly: ${vars.why ?? ''} Never ask for the income again, and never estimate the tax or a saving yourself. Everything else goes on: the questions, their documents${n ? ` (${n} still missing)` : ''} and the values for the form (get_form_values). For the tax itself, suggest ${software} or a fiduciary.`;
     case 'save': {
       const then = c.then() === 'later' ? 'their documents come after 31 December' : 'file';
       const what = c.savings
-        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? ', only with TOU' : ''}, an estimate.`
+        ? `Taxpresso works out about ${about(c.savings.totalCentimes)} of savings before 31 December ${ws.taxYear}${c.savings.onlyWithTou ? `, only with ${assessmentName(ws)}${c.savings.touCostCentimes ? ' and net of what TOU costs more than the tax at source' : ''}` : ''}, an estimate.`
         : 'A TOU choice is open (taxation ordinaire ultérieure).';
-      return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before 31 December?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
+      // Without a saving it is TOU, open until its own day, also after the year's end.
+      const when = c.savings ? '31 December' : (vars.date ?? 'its deadline');
+      return `Give the tax (compute_tax) in a line. ${what} Offer it once, as one question: "Want to see how to lower this before ${when}?" If yes, call list_optimizations and go through it. If not, move on: ${then}.`;
     }
     case 'later':
       return `Nothing to do now: the ${ws.taxYear} documents still missing (${n}) come after 31 December. Tell the user to add them when they arrive (dashboard or Taxpresso folder, then ingest_vault). Meanwhile, compute_tax gives the tax so far.${capitalHint(ws)}${abroadHint(ws)}${partYearHint(ws)}${propertyHint(ws)}`;
@@ -734,15 +786,17 @@ function stageLine(s: StageView): string {
     case 'documents.empty':
       return 'none yet';
     case 'tax.estimate':
-      return `about ${chf(s.vars.amount ?? 0)} (estimate)${apart(s)}`;
+      return `${s.vars.bound ? `at ${s.vars.bound}` : 'about'} ${chf(s.vars.amount ?? 0)} (estimate)${apart(s)}`;
     case 'tax.computed':
       return `${chf(s.vars.amount ?? 0)}${apart(s)}`;
     case 'tax.waiting':
       return 'no income figure yet';
+    case 'tax.stopped':
+      return 'not worked out for their situation yet (compute_tax says why)';
     case 'tax.check':
       return 'not shown until the check on an income document is settled (Check this, above)';
     case 'save.total':
-      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December (estimate)`;
+      return `about ${about(s.vars.amount ?? 0)} if paid in by 31 December${s.vars.only ? `, only with ${s.vars.only}` : ''} (estimate${s.vars.without ? `, without what isn't supported: ${s.vars.without}` : ''})`;
     case 'save.tou':
       return `TOU choice open until ${s.vars.date}`;
     case 'save.ask':
@@ -775,11 +829,11 @@ const FACT_TEXT: Record<Fact['id'], (f: Fact) => string> = {
   tou_chosen_decline: () => 'The user chose no TOU this year: the tax withheld at source is final.',
   tou_passed: (f) => `The TOU deadline (${f.vars.date}) has passed.`,
   tou_mixed: () => 'Only one of the couple is taxed at source: no TOU comparison; suggest the AFC.',
-  tou_geneva_only: () =>
-    'Taxed at source in a canton other than Geneva: not supported yet (TOU is Geneva’s).',
+  tou_geneva_only: () => 'Taxed at source in a canton other than Geneva: not supported yet.',
   source_tax: said,
   abroad: said,
   part_year: said,
+  return_due: said,
   property: said,
 };
 
@@ -862,9 +916,13 @@ export function nextText(j: Journey, year: number): string {
       return `Add your ${plural(n, 'missing document')}.`;
     case 'income':
       return `Tell ${ASSISTANT} roughly what you earn this year, so Taxpresso can estimate your tax.`;
+    case 'stopped':
+      return `Your tax can’t be worked out yet. ${j.next.vars.why ?? ''}`.trim();
     case 'save':
       return j.savings
-        ? `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
+        ? j.savings.onlyWithTou
+          ? `You could save about ${about(j.savings.totalCentimes)} before 31 December, but only if you ask for an ordinary assessment afterwards (TOU): see how.`
+          : `You could save about ${about(j.savings.totalCentimes)} before 31 December: see how.`
         : 'Decide whether to ask for TOU.';
     case 'later':
       return `Your ${year} documents come after 31 December. Add them when they arrive.`;

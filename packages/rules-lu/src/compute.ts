@@ -13,6 +13,12 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  daysText,
+  forDays,
+  PART_YEAR_MAXIMUM_DAYS,
+  yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, communeOf, communeRef, LuInputError, LuUnsupported } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -51,6 +57,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { luPeriodParams, LU_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -237,7 +244,14 @@ interface PersonFigures {
   training: number;
 }
 
-function personItems(P: LuYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
+function personItems(
+  P: LuYearParams,
+  p: PersonInput,
+  items: Item[],
+  notes: Notes,
+  /** Part of a year: its own note says how the flat costs are reduced (./part-year.ts). */
+  part: boolean,
+): PersonFigures {
   const A = P.amounts;
   const main = (p.employments ?? []).filter((e) => !e.side);
   const side = (p.employments ?? []).filter((e) => e.side);
@@ -403,7 +417,7 @@ function personItems(P: LuYearParams, p: PersonInput, items: Item[], notes: Note
         notes.add(notes.assumptions, NOTE.actualCosts);
       }
     }
-    notes.add(notes.assumptions, NOTE.partYear);
+    if (!part) notes.add(notes.assumptions, NOTE.partYear);
     items.push(item(own(PERSON_CODES.otherCosts, p.id), p.id, trOther, -other, otherHow));
     professional += other;
   }
@@ -535,8 +549,12 @@ interface CountedChild {
   child: ChildInput;
 }
 
-export function computeReturn(input: LuEngineInput): LuTaxResult {
-  const P = luParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: LuEngineInput, run?: PartYearRun<LuTaxResult>): LuTaxResult {
+  const P = run ? luPeriodParams(luParamsFor(input.taxYear), run.py) : luParamsFor(input.taxYear);
   const A = P.amounts;
   const y = input.taxYear;
   const commune = communeOf(y, input.commune);
@@ -556,7 +574,7 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
     notes.add(notes.unsupported, NOTE.catchUp);
   }
   notes.add(notes.notCounted, NOTE.fireLevy);
-  notes.add(notes.assumptions, NOTE.personalTax);
+  if (run?.py.kind !== 'departure') notes.add(notes.assumptions, NOTE.personalTax);
 
   // Children: who counts them (StG § 42 Abs. 2), and the tariff (§ 57 Abs. 2).
   const children = withHouseholdChildcare(input, P, couple, notes);
@@ -594,7 +612,7 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
   }
 
   const items: Item[] = [];
-  const figures = people.map((p) => personItems(P, p, items, notes));
+  const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
 
   // Accounts and securities (Wertschriftenverzeichnis): gross income (WV 4), the costs of keeping
   // them (WV 6) and their value (400); a minor child's too.
@@ -623,11 +641,20 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
     );
     const tr = new Trace().with(valueTr, incomeTr);
     const am = tr.p(A.assetManagement);
-    const flat = assetManagementFlat(am, { value: movableValue, income: movableIncome });
+    // A flat amount for a year: for part of it, in proportion (Steuerbuch p. 218).
+    const flat = Math.min(
+      movableIncome,
+      forDays(
+        assetManagementFlat(am, { value: movableValue, income: Infinity }),
+        run?.py.days ?? 360,
+      ),
+    );
+    if (run) tr.src(LU_PART_YEAR.sources.limits);
+    const flatDays = run ? daysText(run.py) : t('', '');
     let costs = flat;
     let how = t(
-      `Flat: 0.3 % of the tax value ${chf(movableValue)} up to CHF 3 million, 0.1 % above, at most the income ${chf(movableIncome)}: ${chf(flat)}.`,
-      `Forfait${NB}: 0,3${NB}% de la valeur fiscale ${chf(movableValue)} jusqu’à CHF 3 millions, 0,1${NB}% au-delà, au plus le rendement ${chf(movableIncome)}${NB}: ${chf(flat)}.`,
+      `Flat: 0.3 % of the tax value ${chf(movableValue)} up to CHF 3 million, 0.1 % above${flatDays.en}, at most the income ${chf(movableIncome)}: ${chf(flat)}.`,
+      `Forfait${NB}: 0,3${NB}% de la valeur fiscale ${chf(movableValue)} jusqu’à CHF 3 millions, 0,1${NB}% au-delà${flatDays.fr}, au plus le rendement ${chf(movableIncome)}${NB}: ${chf(flat)}.`,
     );
     if (hh.bankFees) {
       const actual = total(tr, [hh.bankFees]);
@@ -861,8 +888,13 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
     }
   }
 
-  // The degressive social deduction (340), on the Reineinkommen (330).
-  {
+  // The degressive social deduction (340), on the Reineinkommen (330). For part of a year, the full
+  // year's in proportion to the days (§ 42 Abs. 4).
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '340');
+    const s = yearShare(full, run.py, LU_PART_YEAR.sources.social);
+    if (s) items.push(item('340', 'household', s.trace, s.amount, s.how));
+  } else {
     const net330 = items.reduce((s, i) => s + i.amount, 0);
     const tr = new Trace().from(...items);
     const dp = tr.p(A.degressive);
@@ -899,7 +931,7 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
     if (!these.length) continue;
     const tr = new Trace().with(...these.map((x) => x.tr));
     for (const x of these) for (const s of x.tr.sources) tr.src(s);
-    const ded = these.reduce((s, x) => s + x.amount, 0);
+    const ded = roundFranc(these.reduce((s, x) => s + x.amount, 0));
     const per = away ? A.child.value.away : A.child.value.base;
     const weight = these.reduce((s, x) => s + x.ch.weight, 0);
     items.push(
@@ -1016,8 +1048,8 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur fiscale au 31 décembre des comptes et titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur fiscale ${wealthDay(run).fr} des comptes et titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -1130,13 +1162,16 @@ export function computeReturn(input: LuEngineInput): LuTaxResult {
       tariff,
       tariffSources,
       ...(church ? { church } : {}),
+      ...(run ? { run } : {}),
       incomeItems: items,
       wealthItems,
     });
     const unverified = [NOTE.rounding, ...notes.unverified];
     if (icc.taxes.incomeCap || icc.taxes.wealthCap) unverified.push(NOTE.capShare);
+    if (run && icc.taxes.wealthCap) unverified.push(PART_YEAR_MAXIMUM_DAYS);
     const federal = federalReturn({
       input,
+      ...(run ? { run } : {}),
       couple,
       icc,
       ...federalChildren(input, children, couple),

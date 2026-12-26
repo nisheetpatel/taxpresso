@@ -91,7 +91,7 @@ export const view: ResultView<ZhTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Zurich, commune ${r.commune.name} (BFS ${r.commune.bfs}${r.commune.rate !== null ? `, Steuerfuss ${r.commune.rate} %` : ''})`,
-  previewNote: "Zurich is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Zurich’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

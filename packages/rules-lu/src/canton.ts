@@ -17,6 +17,7 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { LuInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
@@ -24,6 +25,7 @@ import { computeReturn } from './compute.js';
 import { luKeys } from './keys.js';
 import { LU_TAX_YEARS, luParamsFor, type LuTaxYear } from './params.js';
 import type { ChildInput, LuEngineInput, LuTaxResult, MovableOwner, PersonInput } from './types.js';
+import { LU_PART_YEAR } from './part-year.js';
 
 /** What only Lucerne asks for. */
 export interface LucerneCantonal extends Pick<LuEngineInput, 'familyTariff' | 'church'> {
@@ -60,7 +62,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -71,6 +77,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Lucerne's engine input for a household; throws for what it cannot compute faithfully. */
 export function lucerneInput(input: HouseholdInput<LucerneCantonal>): LuEngineInput {
   luParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new LuInputError(
       `Lucerne communes are given by their name (the official table carries no BFS number), not ${input.commune}.`,
@@ -163,7 +171,9 @@ export const rules: CantonRules<LucerneCantonal, LuTaxResult> = {
   canton: 'LU',
   taxYears: LU_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(lucerneInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, LU_PART_YEAR, (h, run) => computeReturn(lucerneInput(h), run)),
+  partYear: LU_PART_YEAR,
   keys: (taxYear) => {
     luParamsFor(taxYear);
     return luKeys(taxYear);

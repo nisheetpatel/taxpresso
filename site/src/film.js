@@ -12,7 +12,10 @@ for (const film of document.querySelectorAll('.film')) {
   const steps = [...wrap.querySelectorAll('.f-steps button')];
   const moves = film.querySelector('.f-stage').getAnimations({ subtree: true });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let now = Number(film.dataset.poster);
+  // The page's title already says what the film's own title does: it starts at the first step.
+  const start = Number(film.dataset.start);
+  const poster = Number(film.dataset.poster);
+  let now = poster;
   let playing = false;
   let started = false;
   let last = 0;
@@ -35,8 +38,8 @@ for (const film of document.querySelectorAll('.film')) {
     else requestAnimationFrame(tick);
   };
   const set = (on) => {
-    if (on && now >= total) now = 0;
-    if (on && !started) now = now === Number(film.dataset.poster) ? 0 : now;
+    if (on && now >= total) now = start;
+    if (on && !started) now = now === poster ? start : now;
     if (on) started = true;
     playing = on;
     film.classList.toggle('is-paused', !on);

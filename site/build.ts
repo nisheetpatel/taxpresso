@@ -49,11 +49,12 @@ for (const [pkg, stem] of [
 
 const styles = await readFile(path.join(root, 'src', 'styles.css'), 'utf8');
 const logo = await readFile(path.join(root, '..', 'ui', 'src', 'shared', 'logo.css'), 'utf8');
-const hero = await readFile(path.join(root, 'src', 'hero.css'), 'utf8');
 const { filmCss, SCREENS_DIR } = await import('./src/film.ts');
 const film = await readFile(path.join(root, 'src', 'film.css'), 'utf8');
+const posters = await readFile(path.join(root, 'src', 'posters.css'), 'utf8');
+const { postersCss } = await import('./src/posters.ts');
 const player = await readFile(path.join(root, 'src', 'film.js'), 'utf8');
-const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${hero}\n${film}\n${filmCss()}\n${logo}`;
+const css = `/* Geist and Geist Mono, SIL Open Font License 1.1: /fonts/OFL.txt */\n${fontCss}${styles}\n${film}\n${filmCss()}\n${posters}\n${postersCss()}\n${logo}`;
 const cssVersion = createHash('sha256')
   .update(css + player)
   .digest('hex')

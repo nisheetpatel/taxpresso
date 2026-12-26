@@ -11,7 +11,16 @@
 // down to CHF 100 (the Steuerbuch's worked examples, StB 66 Nr. 2), at the rate of half of it with
 // Vollsplitting, and on the taxable wealth; the canton, the political commune and, for its members,
 // the church each levy their multiplier on it.
-import { chf, roundTo, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  roundTo,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByName, type SgCommune } from './communes.js';
 import {
   communeAtYearEnd,
@@ -35,6 +44,7 @@ import {
 } from './rubrics.js';
 import { incomeTariffTax, ratePercent, wealthTariffTax } from './tariff.js';
 import type {
+  SgTaxResult,
   ChurchShare,
   CommuneRef,
   Item,
@@ -43,6 +53,7 @@ import type {
   SgIccResult,
   Text,
 } from './types.js';
+import { SG_PART_YEAR } from './part-year.js';
 
 export class SgInputError extends Error {}
 
@@ -77,6 +88,8 @@ export interface SgAssessInput {
   medical?: SgIccResult['medical'];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<SgTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -227,47 +240,73 @@ export function assess(input: SgAssessInput): SgIccResult {
   const tariffIncome = Math.floor(taxable / step) * step;
   const tariff = incomeTariffTax(f, tariffIncome, input.splitting);
   if (input.splitting) trRate.p(splittingRule(y));
-  const rateIncome = trRate.line(
-    tariff.rateIncome * 100,
-    t('Income that sets the rate', 'Revenu déterminant le taux'),
-    input.splitting
-      ? t(
-          `The tax is computed on the taxable income rounded down to 100 francs: ${chf(tariffIncome)}. Vollsplitting (married couple or single parent): half of it, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
-          `L’impôt est calculé sur le revenu imposable arrondi à la centaine de francs inférieure${NB}: ${chf(tariffIncome)}. Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié de ce montant, arrondie à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
-        )
-      : t(
-          `The taxable income, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
-          `Le revenu imposable, arrondi à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
-        ),
-  );
+  // For part of a year, the rate is the one of the full year's income (Art. 66 Abs. 3).
+  const run = input.run;
+  const rateIncome = run
+    ? run.year.icc!.rateIncome
+    : trRate.line(
+        tariff.rateIncome * 100,
+        t('Income that sets the rate', 'Revenu déterminant le taux'),
+        input.splitting
+          ? t(
+              `The tax is computed on the taxable income rounded down to 100 francs: ${chf(tariffIncome)}. Vollsplitting (married couple or single parent): half of it, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
+              `L’impôt est calculé sur le revenu imposable arrondi à la centaine de francs inférieure${NB}: ${chf(tariffIncome)}. Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié de ce montant, arrondie à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
+            )
+          : t(
+              `The taxable income, rounded down to 100 francs: ${chf(tariff.rateIncome * 100)}.`,
+              `Le revenu imposable, arrondi à la centaine de francs inférieure${NB}: ${chf(tariff.rateIncome * 100)}.`,
+            ),
+      );
   const trSimple = new Trace().from(rateIncome, taxableIncome);
   trSimple.p(P.income);
   trSimple.p(tariffRounding(y));
   const top = input.splitting ? 2 * f.topFrom : f.topFrom;
-  const simpleIncome = trSimple.line(
-    tariff.tax,
-    {
-      ...t(
-        'Simple tax on income (einfache Steuer)',
-        'Impôt simple sur le revenu (einfache Steuer)',
-      ),
-      de: 'Einfache Steuer vom Einkommen',
-    },
-    tariff.tax === 0
-      ? t(
-          `The rate at ${chf(tariff.rateIncome * 100)} is zero (the first CHF ${thousands(f.brackets[0]![0])} are taxed at 0 percent): no income tax.`,
-          `Le taux à ${chf(tariff.rateIncome * 100)} est nul (les premiers CHF ${thousands(f.brackets[0]![0])} sont imposés à 0${NB}%)${NB}: pas d’impôt sur le revenu.`,
-        )
-      : tariff.top
-        ? t(
-            `Taxable income above CHF ${thousands(top)}: ${ratePercent(tariff.rate, 'en')} of the whole income, taken in whole CHF 100 (${chf(tariffIncome)}), to 5 centimes: ${chf(tariff.tax)}.`,
-            `Revenu imposable supérieur à CHF ${thousands(top)}${NB}: ${ratePercent(tariff.rate, 'fr')} de tout le revenu, pris par CHF 100 entiers (${chf(tariffIncome)}), à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
-          )
-        : t(
-            `The tariff at ${chf(tariff.rateIncome * 100)} gives a rate of ${ratePercent(tariff.rate, 'en')}; ${chf(tariffIncome)} (the taxable income in whole CHF 100) at that rate, to 5 centimes: ${chf(tariff.tax)}.`,
-            `Le tarif à ${chf(tariff.rateIncome * 100)} donne un taux de ${ratePercent(tariff.rate, 'fr')}${NB}; ${chf(tariffIncome)} (le revenu imposable par CHF 100 entiers) à ce taux, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
-          ),
-  );
+  const simpleLabel = {
+    ...t('Simple tax on income (einfache Steuer)', 'Impôt simple sur le revenu (einfache Steuer)'),
+    de: 'Einfache Steuer vom Einkommen',
+  };
+  const simpleIncome = run
+    ? yearRateLine({
+        base: taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: step,
+        tariff: (c) => {
+          const { rate } = incomeTariffTax(f, c, input.splitting);
+          return [c * rate.num, rate.den];
+        },
+        tariffName: input.splitting
+          ? t('tariff with Vollsplitting (StG Art. 50)', 'barème avec Vollsplitting (StG art. 50)')
+          : t('tariff (StG Art. 50)', 'barème (StG art. 50)'),
+        step: 5,
+        round: 'near',
+        label: simpleLabel,
+        sources: [
+          P.income.source,
+          tariffRounding(y).source,
+          ...(input.splitting ? [splittingRule(y).source] : []),
+          SG_PART_YEAR.sources.income,
+          `sg-2026-guide-merkblatt-unterjaehrig p. 3 (8.)`,
+          ...(input.familySources ?? []),
+        ],
+      })
+    : trSimple.line(
+        tariff.tax,
+        simpleLabel,
+        tariff.tax === 0
+          ? t(
+              `The rate at ${chf(tariff.rateIncome * 100)} is zero (the first CHF ${thousands(f.brackets[0]![0])} are taxed at 0 percent): no income tax.`,
+              `Le taux à ${chf(tariff.rateIncome * 100)} est nul (les premiers CHF ${thousands(f.brackets[0]![0])} sont imposés à 0${NB}%)${NB}: pas d’impôt sur le revenu.`,
+            )
+          : tariff.top
+            ? t(
+                `Taxable income above CHF ${thousands(top)}: ${ratePercent(tariff.rate, 'en')} of the whole income, taken in whole CHF 100 (${chf(tariffIncome)}), to 5 centimes: ${chf(tariff.tax)}.`,
+                `Revenu imposable supérieur à CHF ${thousands(top)}${NB}: ${ratePercent(tariff.rate, 'fr')} de tout le revenu, pris par CHF 100 entiers (${chf(tariffIncome)}), à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+              )
+            : t(
+                `The tariff at ${chf(tariff.rateIncome * 100)} gives a rate of ${ratePercent(tariff.rate, 'en')}; ${chf(tariffIncome)} (the taxable income in whole CHF 100) at that rate, to 5 centimes: ${chf(tariff.tax)}.`,
+                `Le tarif à ${chf(tariff.rateIncome * 100)} donne un taux de ${ratePercent(tariff.rate, 'fr')}${NB}; ${chf(tariffIncome)} (le revenu imposable par CHF 100 entiers) à ce taux, à 5 centimes près${NB}: ${chf(tariff.tax)}.`,
+              ),
+      );
 
   // Wealth.
   const assets = of(wealthItems, ASSETS);
@@ -313,8 +352,12 @@ export function assess(input: SgAssessInput): SgIccResult {
   const trWt = new Trace().from(taxableWealth);
   const w = trWt.p(P.wealth);
   const wt = wealthTariffTax(w, taxableWealthAmount);
+  // For part of a year, the tax of the days (Art. 68 Abs. 3).
+  const wealthSimple = run ? forDaysTax(wt.tax, 1, run.py, 5, 'near') : wt.tax;
+  if (run) trWt.src(SG_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const simpleWealth = trWt.line(
-    wt.tax,
+    wealthSimple,
     {
       ...t(
         'Simple tax on wealth (einfache Steuer)',
@@ -328,8 +371,8 @@ export function assess(input: SgAssessInput): SgIccResult {
           `Fortune imposable inférieure à CHF ${thousands(w.step)}${NB}: pas d’impôt sur la fortune.`,
         )
       : t(
-          `${chf(wt.base)} (the francs under CHF ${thousands(w.step)} dropped) x ${w.rate / 10} per mille: ${chf(wt.tax)}.`,
-          `${chf(wt.base)} (les francs sous CHF ${thousands(w.step)} abandonnés) x ${String(w.rate / 10).replace('.', ',')} pour mille${NB}: ${chf(wt.tax)}.`,
+          `${chf(wt.base)} (the francs under CHF ${thousands(w.step)} dropped) x ${w.rate / 10} per mille${days.en}: ${chf(wealthSimple)}.`,
+          `${chf(wt.base)} (les francs sous CHF ${thousands(w.step)} abandonnés) x ${String(w.rate / 10).replace('.', ',')} pour mille${days.fr}${NB}: ${chf(wealthSimple)}.`,
         ),
   );
 

@@ -14,6 +14,9 @@ import {
   Trace,
   type Amount,
   type LimitApplied,
+  type PartYearRun,
+  yearShare,
+  wealthDay,
 } from '@taxpresso/rules-ch';
 import { assess, BlInputError, communeOf, communeRef, subtotals } from './assess.js';
 import { ESTIMATE_TEXT, NOTE } from './explain.js';
@@ -53,6 +56,7 @@ import type {
   PersonInput,
   Text,
 } from './types.js';
+import { blPeriodParams, BL_PART_YEAR } from './part-year.js';
 
 const t = (en: string, fr: string): Text => ({ en, fr });
 const NB = ' ';
@@ -63,6 +67,8 @@ class Notes {
   readonly assumptions: Text[] = [];
   readonly notCounted: Text[] = [];
   readonly unsupported: Text[] = [];
+  /** A tax left out (the church's): the total is at least what is shown. */
+  readonly floor: Text[] = [];
   readonly unverified: Text[] = [];
   readonly limits: LimitApplied[] = [];
   add(list: Text[], text: Text) {
@@ -147,6 +153,7 @@ function travel(
   main: readonly EmploymentInput[],
   tr: Trace,
   notes: Notes,
+  part: boolean,
 ): { cost: number; how: Text } {
   const mode = p.commuteMode;
   if (mode) tr.with(answered(mode.facts, mode.status));
@@ -178,12 +185,12 @@ function travel(
   }
   if (mode?.by === 'bike') {
     const year = tr.p(v).bikePerYear;
-    notes.add(notes.assumptions, NOTE.bikeFlat);
+    if (!part) notes.add(notes.assumptions, NOTE.bikeFlat);
     return {
       cost: year,
       how: t(
-        `travel ${chf(year)} (bike, moped or yellow-plate motorbike, the flat amount a year)`,
-        `transport ${chf(year)} (vélo, cyclomoteur ou motocycle à plaque jaune, le forfait annuel)`,
+        `travel ${chf(year)} (bike, moped or yellow-plate motorbike, the flat amount${part ? '' : ' a year'})`,
+        `transport ${chf(year)} (vélo, cyclomoteur ou motocycle à plaque jaune, le forfait${part ? '' : ' annuel'})`,
       ),
     };
   }
@@ -224,11 +231,19 @@ interface PersonFigures {
   alimony: { amount: number; tr: Trace } | null;
 }
 
-function personItems(P: BlYearParams, p: PersonInput, items: Item[], notes: Notes): PersonFigures {
+function personItems(
+  P: BlYearParams,
+  p: PersonInput,
+  items: Item[],
+  notes: Notes,
+  /** Part of a year: the yearly amounts are those of its days (./part-year.ts). */
+  part: boolean,
+): PersonFigures {
   const A = P.amounts;
   const id = p.id;
   const main = (p.employments ?? []).filter((e) => !e.side);
   const side = (p.employments ?? []).filter((e) => e.side);
+  const aYear = part ? t('', '') : t(' a year', ' par an');
   const mainSalary = salary(main);
   const sideSalary = salary(side);
   const salaryHow = (net: number) =>
@@ -250,7 +265,7 @@ function personItems(P: BlYearParams, p: PersonInput, items: Item[], notes: Note
   // Professional costs of the main job (500 to 525).
   if (main.length) {
     const trTravel = new Trace().with(mainSalary.tr);
-    const tv = travel(P, p, main, trTravel, notes);
+    const tv = travel(P, p, main, trTravel, notes, part);
     if (tv.cost > 0) {
       const max = trTravel.p(A.travel).max;
       const v = Math.min(tv.cost, max);
@@ -258,8 +273,8 @@ function personItems(P: BlYearParams, p: PersonInput, items: Item[], notes: Note
       const how =
         v < tv.cost
           ? t(
-              `${tv.how.en}; at most ${chf(max)} a year: ${chf(v)}.`,
-              `${tv.how.fr}${NB}; au plus ${chf(max)} par an${NB}: ${chf(v)}.`,
+              `${tv.how.en}; at most ${chf(max)}${aYear.en}: ${chf(v)}.`,
+              `${tv.how.fr}${NB}; au plus ${chf(max)}${aYear.fr}${NB}: ${chf(v)}.`,
             )
           : t(`${tv.how.en}.`, `${tv.how.fr}.`);
       items.push(item(PERSON_CODES.travel[id], id, trTravel, -v, how));
@@ -284,8 +299,8 @@ function personItems(P: BlYearParams, p: PersonInput, items: Item[], notes: Note
             tr,
             -meals,
             t(
-              `${days} days of lunch away from home x ${chf(perDay)}${canteen ? ' (half: canteen or meal vouchers, box G)' : ''}, at most ${chf(perYear)} a year: ${chf(meals)}.`,
-              `${days} jours de repas hors du domicile x ${chf(perDay)}${canteen ? ` (moitié${NB}: cantine ou bons de repas, case G)` : ''}, au plus ${chf(perYear)} par an${NB}: ${chf(meals)}.`,
+              `${days} days of lunch away from home x ${chf(perDay)}${canteen ? ' (half: canteen or meal vouchers, box G)' : ''}, at most ${chf(perYear)}${aYear.en}: ${chf(meals)}.`,
+              `${days} jours de repas hors du domicile x ${chf(perDay)}${canteen ? ` (moitié${NB}: cantine ou bons de repas, case G)` : ''}, au plus ${chf(perYear)}${aYear.fr}${NB}: ${chf(meals)}.`,
             ),
           ),
         );
@@ -296,7 +311,7 @@ function personItems(P: BlYearParams, p: PersonInput, items: Item[], notes: Note
     const tr = new Trace().with(mainSalary.tr);
     const flat = tr.p(A.otherFlat);
     const proven = p.otherProfessionalCosts ? total(tr, [p.otherProfessionalCosts]) : 0;
-    notes.add(notes.assumptions, NOTE.fullYear);
+    if (!part) notes.add(notes.assumptions, NOTE.fullYear);
     items.push(
       item(
         PERSON_CODES.other[id],
@@ -587,25 +602,29 @@ function churchOf(input: BlEngineInput, couple: boolean, notes: Notes): number |
   const members = couple ? [church.p1 ?? 'none', church.p2 ?? 'none'] : [church.p1 ?? 'none'];
   const first = members[0]!;
   if (members.some((m) => m !== first)) {
-    notes.add(notes.unsupported, NOTE.churchMixed);
+    notes.add(notes.floor, NOTE.churchMixed);
     return undefined;
   }
   if (first === 'none') return null;
   const rates = communeOf(input.taxYear, input.commune).church;
   if (!rates) {
-    notes.add(notes.unsupported, NOTE.church2025);
+    notes.add(notes.floor, NOTE.church2025);
     return undefined;
   }
   if (first !== 'catholic') {
-    notes.add(notes.unsupported, NOTE.churchRules);
+    notes.add(notes.floor, NOTE.churchRules);
     return undefined;
   }
   notes.add(notes.unverified, NOTE.churchBase);
   return rates.catholic;
 }
 
-export function computeReturn(input: BlEngineInput): BlTaxResult {
-  const P = blParamsFor(input.taxYear);
+/**
+ * The return of a household: a full year's, or with `run` a part year's own period (./part-year.ts),
+ * its yearly amounts reduced and its tax at the rate of the year already computed.
+ */
+export function computeReturn(input: BlEngineInput, run?: PartYearRun<BlTaxResult>): BlTaxResult {
+  const P = run ? blPeriodParams(blParamsFor(input.taxYear), run.py) : blParamsFor(input.taxYear);
   const A = P.amounts;
   const y: BlTaxYear = P.taxYear;
   const ref = communeRef(y, input.commune); // throws for an unknown commune
@@ -621,7 +640,7 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
   }
   const hh = input.household ?? {};
   if (people.some((p) => p.selfEmploymentProfit)) notes.add(notes.unsupported, NOTE.selfEmployed);
-  notes.add(notes.assumptions, NOTE.wholeYear);
+  if (!run) notes.add(notes.assumptions, NOTE.wholeYear);
   notes.add(notes.assumptions, NOTE.insuranceFlat);
   if (input.movable?.length) notes.add(notes.assumptions, NOTE.listedSecurities);
   notes.add(notes.notCounted, NOTE.dependents);
@@ -644,8 +663,9 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
       ? [{ id: 'input-estimate', what: ESTIMATE_TEXT['input-estimate'] }]
       : [],
     needsOk: lines.filter((l) => l.needsOk).length,
-    complete: !lines.some((l) => l.incomplete),
+    complete: !lines.some((l) => l.incomplete) && !notes.floor.length,
     incomplete: lines.filter((l) => l.incomplete).map((l) => l.label),
+    ...(notes.floor.length ? { floor: notes.floor } : {}),
     assumptions: notes.assumptions,
     notCounted: notes.notCounted,
     unsupported: notes.unsupported,
@@ -657,7 +677,7 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
   if (notes.unsupported.length) return result([]);
 
   const items: Item[] = [];
-  const figures = people.map((p) => personItems(P, p, items, notes));
+  const figures = people.map((p) => personItems(P, p, items, notes, Boolean(run)));
   const counted = fam.children.filter((c) => c.reduction).length;
 
   // Income of the household: accounts and securities (300), alimony (310), child support (320),
@@ -755,15 +775,16 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
     if (counted) {
       const trc = new Trace().src(insuranceFlat().source, ...fam.sources);
       const per = trc.p(A.insurance).perChild;
+      const forChildren = roundFranc(counted * per);
       items.push(
         item(
           '630',
           'household',
           trc,
-          -counted * per,
+          -forChildren,
           t(
-            `${counted} child${counted === 1 ? '' : 'ren'} with the child reduction x ${chf(per)}: ${chf(counted * per)}.`,
-            `${counted} enfant${counted === 1 ? '' : 's'} donnant droit à la réduction x ${chf(per)}${NB}: ${chf(counted * per)}.`,
+            `${counted} child${counted === 1 ? '' : 'ren'} with the child reduction x ${chf(per)}: ${chf(forChildren)}.`,
+            `${counted} enfant${counted === 1 ? '' : 's'} donnant droit à la réduction x ${chf(per)}${NB}: ${chf(forChildren)}.`,
           ),
         ),
       );
@@ -925,8 +946,8 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
         valueTr,
         movableValue,
         t(
-          `Tax value on 31 December of the accounts and securities: ${chf(movableValue)}.`,
-          `Valeur imposable au 31 décembre des avoirs et des titres${NB}: ${chf(movableValue)}.`,
+          `Tax value ${wealthDay(run).en} of the accounts and securities: ${chf(movableValue)}.`,
+          `Valeur imposable ${wealthDay(run).fr} des avoirs et des titres${NB}: ${chf(movableValue)}.`,
         ),
       ),
     );
@@ -962,8 +983,13 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
   }
 
   // The pensioners' deduction (770, from 2026 771 for IV pensions), on the total income (499).
+  // For part of a year, the full year's in proportion to the days.
   const pensioners = figures.filter((f) => f.pensioner);
-  if (pensioners.length && (!couple || pensioners.length === 2)) {
+  if (run) {
+    const full = run.year.icc!.items.find((i) => i.code === '770' || i.code === '771');
+    const s = yearShare(full, run.py, BL_PART_YEAR.sources.limits);
+    if (full && s) items.push(item(full.code as RubricCode, 'household', s.trace, s.amount, s.how));
+  } else if (pensioners.length && (!couple || pensioners.length === 2)) {
     const kinds = new Set(pensioners.map((f) => f.pensionKind));
     let kind: PensionKind | undefined = 'ahv';
     if (y !== 2025) {
@@ -1029,6 +1055,7 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
     familySources: fam.sources,
     children: counted,
     churchRate: churchRate ?? null,
+    ...(run ? { run } : {}),
     incomeItems: items,
     wealthItems,
   });
@@ -1072,6 +1099,7 @@ export function computeReturn(input: BlEngineInput): BlTaxResult {
   const federal = federalReturn(
     {
       input,
+      ...(run ? { run } : {}),
       couple,
       incomeItems: items.filter((i) => INCOME.has(i.code)),
       inFull: items.filter((i) => IN_FULL.has(i.code)),

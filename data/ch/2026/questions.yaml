@@ -497,6 +497,82 @@ questions:
             it: 'Nessuna spesa di custodia',
           }
 
+  # The day of an arrival from abroad or of a departure abroad, per person, in the cantons whose
+  # rules compute part of a year: the income of the period of tax liability at the rate of a full
+  # year's income (ch-na-law-lifd art. 8 and 40; each canton's own law, in its own file). A couple
+  # taxed together gives the same day; days that differ are not supported (the engine says so).
+  - id: arrival_date
+    key: profile.arrival_date
+    group: special
+    type: date
+    perPerson: true
+    when: { key: profile.moved, eq: from_abroad }
+    explain:
+      en: 'Your canton taxes your income from the day you arrived to 31 December, at the rate of a full year’s income. Your registration with the commune or your permit shows the day; a salary certificate that starts in {year} shows when your job started.'
+      fr: 'Votre canton impose votre revenu du jour de votre arrivée au 31 décembre, au taux d’un revenu annuel. Votre annonce d’arrivée à la commune ou votre permis indique ce jour ; un certificat de salaire qui commence en {year} indique le début de votre emploi.'
+      de: 'Dein Kanton besteuert dein Einkommen vom Tag deines Zuzugs bis zum 31. Dezember, zum Satz eines ganzen Jahreseinkommens. Deine Anmeldung bei der Gemeinde oder dein Ausweis zeigt den Tag; ein Lohnausweis, der {year} beginnt, zeigt den Beginn deiner Stelle.'
+      it: 'Il tuo Cantone tassa il tuo reddito dal giorno del tuo arrivo al 31 dicembre, all’aliquota di un reddito annuo. La notifica d’arrivo al Comune o il tuo permesso indica il giorno; un certificato di salario che inizia nel {year} indica l’inizio del tuo impiego.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=1'
+      label:
+        en: 'Federal tax instructions 2026, p. 1: part of a year, in French'
+        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 1: ein Teil des Jahres, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 1: una parte dell’anno, in francese'
+    text:
+      p1:
+        en: 'On what date did you arrive in Switzerland?'
+        fr: 'À quelle date êtes-vous arrivé en Suisse ?'
+        de: 'An welchem Tag bist du in die Schweiz gezogen?'
+        it: 'In che giorno sei arrivato in Svizzera?'
+      p2:
+        en: 'On what date did your spouse or partner arrive in Switzerland?'
+        fr: 'À quelle date votre conjoint ou partenaire est-il arrivé en Suisse ?'
+        de: 'An welchem Tag ist dein Partner oder deine Partnerin in die Schweiz gezogen?'
+        it: 'In che giorno il tuo coniuge o partner è arrivato in Svizzera?'
+    help:
+      en: 'The day you took up residence in Switzerland.'
+      fr: 'Le jour où vous avez pris domicile en Suisse.'
+      de: 'Der Tag, an dem du in der Schweiz Wohnsitz genommen hast.'
+      it: 'Il giorno in cui hai preso domicilio in Svizzera.'
+
+  - id: departure_date
+    key: profile.departure_date
+    group: special
+    type: date
+    perPerson: true
+    when: { key: profile.moved, eq: leaving_switzerland }
+    explain:
+      en: 'Your canton taxes your income from 1 January to the day you leave, at the rate of a full year’s income, and your wealth on that day. Your accounts and debts are the ones of that day too.'
+      fr: 'Votre canton impose votre revenu du 1er janvier au jour de votre départ, au taux d’un revenu annuel, et votre fortune à ce jour. Vos comptes et vos dettes sont aussi ceux de ce jour.'
+      de: 'Dein Kanton besteuert dein Einkommen vom 1. Januar bis zum Tag deines Wegzugs, zum Satz eines ganzen Jahreseinkommens, und dein Vermögen an diesem Tag. Auch deine Konten und Schulden sind die von diesem Tag.'
+      it: 'Il tuo Cantone tassa il tuo reddito dal 1° gennaio al giorno della partenza, all’aliquota di un reddito annuo, e la tua sostanza a quel giorno. Anche i tuoi conti e i tuoi debiti sono quelli di quel giorno.'
+    learnMore:
+      year: 2026
+      url: 'https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=1'
+      label:
+        en: 'Federal tax instructions 2026, p. 1: part of a year, in French'
+        fr: 'Instructions IFD 2026, p. 1 : Assujettissement pendant une partie de l’année'
+        de: 'Wegleitung direkte Bundessteuer 2026, S. 1: ein Teil des Jahres, auf Französisch'
+        it: 'Istruzioni per l’imposta federale 2026, p. 1: una parte dell’anno, in francese'
+    text:
+      p1:
+        en: 'On what date did you leave Switzerland, or will you leave?'
+        fr: 'À quelle date avez-vous quitté la Suisse, ou la quitterez-vous ?'
+        de: 'An welchem Tag hast du die Schweiz verlassen, oder wirst du sie verlassen?'
+        it: 'In che giorno hai lasciato la Svizzera, o la lascerai?'
+      p2:
+        en: 'On what date did your spouse or partner leave Switzerland, or will they leave?'
+        fr: 'À quelle date votre conjoint ou partenaire a-t-il quitté la Suisse, ou la quittera-t-il ?'
+        de: 'An welchem Tag hat dein Partner oder deine Partnerin die Schweiz verlassen, oder wird sie verlassen?'
+        it: 'In che giorno il tuo coniuge o partner ha lasciato la Svizzera, o la lascerà?'
+    help:
+      en: 'The last day you live in Switzerland.'
+      fr: 'Le dernier jour où vous habitez en Suisse.'
+      de: 'Der letzte Tag, an dem du in der Schweiz wohnst.'
+      it: 'L’ultimo giorno in cui abiti in Svizzera.'
+
   # ch-2026-ifd-instructions-personnes-physiques p. 3 (chiffre 3)
   - id: income_sources
     key: profile.income_sources
@@ -640,7 +716,10 @@ questions:
   # (ch-na-law-lifd p. 49, art. 83 al. 1 and 2, art. 84 al. 2 let. a and b). The user says the
   # plain fact; "taxed at source" below follows from it. Asked once someone in the household has a
   # salary, benefits or a pension; of the spouse only when the first person is neither Swiss nor
-  # holds a C permit (otherwise neither of them is taxed at source).
+  # holds a C permit (otherwise neither of them is taxed at source). What a legitimation card (carte
+  # de légitimation, FDFA) changes is in none of the official documents Taxpresso holds: `other`
+  # isn't supported, in every canton, and no rule is stated. A spouse's, or a Swiss citizen's job at
+  # an international organisation, is caught by the special situations (`legitimation_card`).
   - id: residence
     key: profile.residence
     group: basics
@@ -712,10 +791,10 @@ questions:
       - value: other
         label:
           {
-            en: 'Something else, such as a legitimation card from the FDFA',
-            fr: 'Autre chose, par exemple une carte de légitimation du DFAE',
-            de: 'Etwas anderes, zum Beispiel eine Legitimationskarte des EDA',
-            it: 'Altro, per esempio una carta di legittimazione del DFAE',
+            en: 'Something else, such as a legitimation card from the FDFA or a G permit',
+            fr: 'Autre chose, par exemple une carte de légitimation du DFAE ou un permis G',
+            de: 'Etwas anderes, zum Beispiel eine Legitimationskarte des EDA oder ein Ausweis G',
+            it: 'Altro, per esempio una carta di legittimazione del DFAE o un permesso G',
           }
         chip:
           {
@@ -723,6 +802,13 @@ questions:
             fr: 'Carte de légitimation ou autre',
             de: 'Legitimationskarte oder anderes',
             it: 'Carta di legittimazione o altro',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card from the FDFA (carte de légitimation), a G permit or another status than the permits listed, yours or your spouse’s',
+            fr: 'Une carte de légitimation du DFAE, un permis G ou un autre statut que les permis indiqués, pour vous ou votre conjoint',
+            de: 'Eine Legitimationskarte des EDA (carte de légitimation), ein Ausweis G oder ein anderer Status als die genannten Bewilligungen, bei dir oder deinem Partner',
+            it: 'Una carta di legittimazione del DFAE (carte de légitimation), un permesso G o uno statuto diverso dai permessi indicati, per te o per il tuo coniuge',
           }
 
   # Taxed at source: worked out from the permit and the income where the law settles it (derive),
@@ -1438,6 +1524,23 @@ questions:
             fr: 'Des revenus de l’étranger',
             de: 'Einkünfte aus dem Ausland',
             it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
           }
       - value: pension_capital
         label:

@@ -12,7 +12,7 @@ import type { Confidence } from './state-adapter';
 
 /** extension/src/estimate.ts, EstimateView. */
 export type EstimateView =
-  | { computed: false; missing: string[] }
+  | { computed: false; missing: string[]; stopped?: string[] }
   | {
       computed: true;
       /** Set for a preview canton's return (extension/src/estimate.ts); Geneva's has none. */
@@ -39,6 +39,10 @@ export type EstimateView =
       notes: string[];
       /** False when some amount is known only in part: the taxes are then floors. */
       complete: boolean;
+      /** At most, or at least, this tax: something that only lowers it, or adds to it, is left out. */
+      bound?: 'most' | 'least';
+      /** What is left out, in whole sentences. */
+      leftOut?: string[];
       /** Zurich, a preview: the rules the documents don't spell out, and what was assumed. */
       unverified?: string[];
       assumptions?: string[];
@@ -132,7 +136,7 @@ export const text = {
       'Taxable income (revenu imposable): cantonal {icc}, federal {ifd}. Taxable wealth (fortune imposable): {wealth}.',
     taxableAg:
       'Taxable income (steuerbares Einkommen): cantonal {icc}, federal {ifd}. Taxable wealth (steuerbares Vermögen): {wealth}.',
-    preview: '{canton} is a preview: what to check',
+    preview: '{canton}: what to check',
     previewNote:
       'Taxpresso computes {canton} from the official documents. A few rules aren’t spelled out in them, and some answers were assumed. Here they are.',
     officialTi: 'imposte {year}',
@@ -194,7 +198,7 @@ export const text = {
       'Ce qui compose les impôts cantonal, communal et ecclésiastique (Kantons-, Gemeinde- und Kirchensteuern)',
     taxableFr: `Revenu imposable${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable${NB}: {wealth}.`,
     taxableAg: `Revenu imposable (steuerbares Einkommen)${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable (steuerbares Vermögen)${NB}: {wealth}.`,
-    preview: `{canton} est en avant-première${NB}: ce qu’il faut vérifier`,
+    preview: `{canton}${NB}: ce qu’il faut vérifier`,
     previewNote:
       'Taxpresso calcule {canton} à partir des documents officiels. Quelques règles n’y sont pas détaillées, et certaines réponses ont été supposées. Les voici.',
     officialTi: 'imposte {year}',
@@ -261,7 +265,7 @@ export const text = {
       'Steuerbares Einkommen (revenu imposable): Kanton {icc}, Bund {ifd}. Steuerbares Vermögen (fortune imposable): {wealth}.',
     taxableAg:
       'Steuerbares Einkommen: Kantons- und Gemeindesteuern {icc}, direkte Bundessteuer {ifd}. Steuerbares Vermögen: {wealth}.',
-    preview: '{canton} ist eine Vorschau: Was du prüfen solltest',
+    preview: '{canton}: Was du prüfen solltest',
     previewNote:
       'Taxpresso berechnet {canton} aus den offiziellen Dokumenten. Ein paar Regeln sind darin nicht genau festgelegt, und einige Antworten wurden angenommen. Hier sind sie.',
     officialTi: 'imposte {year}',
@@ -336,7 +340,7 @@ export const text = {
       'Reddito imponibile (revenu imposable): cantonale {icc}, federale {ifd}. Sostanza imponibile (fortune imposable): {wealth}.',
     taxableAg:
       'Reddito imponibile (steuerbares Einkommen): cantonale {icc}, federale {ifd}. Sostanza imponibile (steuerbares Vermögen): {wealth}.',
-    preview: '{canton} in anteprima: cosa controllare',
+    preview: '{canton}: cosa controllare',
     previewNote:
       'Taxpresso calcola le imposte del Cantone {canton} a partire dai documenti ufficiali. Alcune regole non vi sono precisate, e alcune risposte sono state presunte. Eccole.',
     officialTi: 'imposte {year}',
@@ -421,7 +425,7 @@ export function Estimate({
           <strong class="tnum">
             {view.total === null
               ? tr(lang, 'notComputed')
-              : sure === 'exact' && view.complete
+              : sure === 'exact' && view.complete && !view.bound
                 ? chf(view.total)
                 : figure}
           </strong>

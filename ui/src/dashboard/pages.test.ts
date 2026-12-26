@@ -873,6 +873,17 @@ describe('the number', () => {
     expect(textOf(strip)).toContain('Not worked out for your situation yet');
   });
 
+  it('says "at most" and what is left out when only a deduction is missing', () => {
+    const base = household();
+    const why = 'Travel to work (code 140) is left out.';
+    const state = household({
+      estimate: { ...base.estimate!, computed: true, bound: 'most', leftOut: [why] },
+    });
+    const card = plain(textOf(expand(TaxCard(props(state)))));
+    expect(card).toContain('at most CHF');
+    expect(card).toContain(why);
+  });
+
   it('says what it rests on, and how much the documents moved it', () => {
     const told = plain(textOf(card('rough')));
     expect(told).toMatch(/From what you said: about CHF 95.000 in salary, just you, Carouge\./);
@@ -1216,6 +1227,23 @@ describe('only what applies', () => {
     expect(ids(choice)).toEqual(['tou', 'pillar3a', 'lpp', 'catchup']);
   });
 
+  it('Pay less offers nothing to pay in once they have left Switzerland, and says why', () => {
+    const base = household();
+    const { people, roomCentimes, sources } = base.plan!.result;
+    const left = household({
+      plan: {
+        ...base.plan!,
+        result: { people, roomCentimes, assumptions: [], sources, held: 'left' },
+      },
+    });
+    expect(saveCards(props(left) as never).map((c) => c.id)).toEqual(['pillar3a']);
+    const page = textOf(expand(PayLess(props(left))));
+    expect(page).toContain(
+      'You have left Switzerland: this year’s return stops at the day you left',
+    );
+    expect(page).not.toMatch(/You can still pay in|You’d save/);
+  });
+
   it('Pay less says why there is no 3a saving, once, and what a saving needs at source', () => {
     const base = household();
     const { people, roomCentimes, sources } = base.plan!.result;
@@ -1299,6 +1327,27 @@ describe('only what applies', () => {
     expect(all(tree, (e) => e.props.class?.toString().includes('save-card') ?? false)).toHaveLength(
       0,
     );
+  });
+
+  it('Pay less, from 1 January, says what was paid and what a payment made now counts for', () => {
+    const over = household({
+      yearOver: {
+        year: 2026,
+        plansIn: 2027,
+        plansPrepared: false,
+        paid: [{ person: 'p1', centimes: 300_000, fromDocuments: false }],
+        paidInYear: 'x',
+      },
+      plan: null,
+      planning: null,
+    });
+    const text = plain(textOf(expand(PayLess(props(over)))));
+    expect(text).toContain(
+      '2026 is over. What you pay now into pillar 3a or a pension fund counts for 2027.',
+    );
+    expect(text).toContain("Paid into pillar 3a in 2026: CHF 3'000.");
+    // Taxpresso doesn't prepare 2027 yet: nothing to open, and no saving to get anymore.
+    expect(text).not.toMatch(/Open 2027|save about|before 31 December/i);
   });
 
   it('Pay less, for a year that is over, opens the next year and remembers where you came from', () => {

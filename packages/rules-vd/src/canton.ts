@@ -16,6 +16,7 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { VdInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
@@ -23,6 +24,7 @@ import { computeReturn } from './compute.js';
 import { vaudKeys } from './keys.js';
 import { VD_TAX_YEARS, vdParamsFor, type VdTaxYear } from './params.js';
 import type { ChildInput, MovableOwner, PersonInput, VdEngineInput, VdTaxResult } from './types.js';
+import { VD_PART_YEAR } from './part-year.js';
 
 /** What only Vaud asks for. */
 export interface VaudCantonal extends Pick<
@@ -57,7 +59,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -68,6 +74,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Vaud's engine input for a household; throws for what Vaud cannot compute faithfully. */
 export function vaudInput(input: HouseholdInput<VaudCantonal>): VdEngineInput {
   vdParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (typeof input.commune !== 'string') {
     throw new VdInputError(
       `Vaud communes are given by their name (the official tables carry no BFS number), not ${input.commune}.`,
@@ -151,7 +159,9 @@ export const rules: CantonRules<VaudCantonal, VdTaxResult> = {
   canton: 'VD',
   taxYears: VD_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(vaudInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, VD_PART_YEAR, (h, run) => computeReturn(vaudInput(h), run)),
+  partYear: VD_PART_YEAR,
   keys: (taxYear) => {
     vdParamsFor(taxYear);
     return vaudKeys(taxYear);

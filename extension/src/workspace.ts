@@ -43,16 +43,25 @@ import {
 } from '@taxpresso/rules-ge';
 import {
   businessYear,
+  periodFromFacts,
   type PersonInput as SharedPerson,
   type SupportedCanton,
   type TaxResult as SharedTaxResult,
   type Text,
 } from '@taxpresso/rules-ch';
 import type { SecuritiesSummary } from '@taxpresso/intake';
-import type { CantonEntry, CantonRegistry, CantonState, LedgerContext } from './cantons.js';
-import { CURRENT_TAX_YEAR, displayPath, type Config } from './config.js';
-import { movedKind } from './moved.js';
-import { isoToday, isYearOver } from './year-over.js';
+import {
+  CANTONS,
+  type CantonEntry,
+  type CantonRegistry,
+  type CantonState,
+  type LedgerContext,
+} from './cantons.js';
+import { displayPath, type Config } from './config.js';
+import { atDeparture, movedKind } from './moved.js';
+import { hasOfficialStatus, statusRefused } from './official-status.js';
+import { pillar3aRight } from './pillar3a-right.js';
+import { isEarlierYear, isoToday, isYearOver, payingYear } from './year-over.js';
 import { applyBarcode, BARCODE_PENDING, readDocumentBarcodes } from './barcode.js';
 import {
   applyReports,
@@ -126,8 +135,18 @@ interface Prefs {
 export class WorkspaceError extends Error {}
 
 /** Why planning figures are refused for a year that is over (./planning.ts, yearOverView). */
-export const yearOverPlans = (year: number) =>
-  `${year} is over: what is paid now into 3a or a pension fund counts for ${CURRENT_TAX_YEAR}, not ${year}, so the plans are ${CURRENT_TAX_YEAR}'s. Offer to open ${CURRENT_TAX_YEAR} (open_tax_year) and save the figure there. The ${year} return takes what was paid in ${year}, from the attestations.`;
+export const yearOverPlans = (year: number, today: string) => {
+  const now = payingYear(today);
+  return `${year} is over: what is paid now into 3a or a pension fund counts for ${now}, not ${year}, so the plans are ${now}'s. ${
+    isPrepared(now)
+      ? `Offer to open ${now} (open_tax_year) and save the figure there.`
+      : `This version of Taxpresso doesn't prepare ${now} yet.`
+  } The ${year} return takes what was paid in ${year}, from the attestations.`;
+};
+
+/** A year this release prepares, for at least one canton. */
+export const isPrepared = (year: number): boolean =>
+  Object.values(CANTONS).some((c) => c.years.includes(year));
 
 /** Ticks the user set on the document cards ("Entered"): local, in the vault, never in the ledger. */
 interface Entered {
@@ -221,6 +240,13 @@ const RETURN_ESTIMATES: readonly string[] = [
   'plan.mortgage_interest',
 ];
 
+/** Plans that can only be carried out before 31 December: a buy-in, a 3a catch-up. */
+const BEFORE_YEAR_END: readonly string[] = [
+  'plan.lpp_buyin_capacity',
+  'plan.lpp_buyin_amount',
+  'plan.pillar3a_paid_2025',
+];
+
 /**
  * A self-employed person's profit after their own AVS contributions, from the year's accounts when
  * they are read (Geneva, annexe B): what the 3a room without a pension fund is a share of.
@@ -281,9 +307,14 @@ export class Workspace {
     return this.config.today?.() ?? isoToday();
   }
 
-  /** A year that is over (before the default year): its plans before 31 December are gone. */
+  /** Its 31 December has passed: its plans before that day are gone (./year-over.ts). */
   yearOver(): boolean {
-    return isYearOver(this.taxYear);
+    return isYearOver(this.taxYear, this.today());
+  }
+
+  /** A rough income is taken for this year: the year this release prepares, until its documents are in. */
+  takesRoughIncome(): boolean {
+    return !isEarlierYear(this.taxYear);
   }
 
   /**
@@ -293,6 +324,15 @@ export class Workspace {
   canton(): CantonState {
     if (!this.#ledger) return { answer: undefined, canton: undefined, from: 'none', because: [] };
     return this.cantons.state(this.#ledger);
+  }
+
+  /**
+   * The user said which canton, and Taxpresso doesn't prepare it (or not for this year): nothing of
+   * any canton applies, Geneva's defaults included, and the canton is never asked again.
+   */
+  outsideCantons(): boolean {
+    const state = this.canton();
+    return state.answer !== undefined && !state.canton;
   }
 
   /** The questionnaire of the canton (the shared questions until the canton is known). */
@@ -394,8 +434,27 @@ export class Workspace {
     return this.engine.next(this.snapshot(), this.#prefs.skipped);
   }
 
+  /**
+   * What the answers put outside Taxpresso, once settled: a question still to be asked that can
+   * change it comes first (the spouse's permit). Skipped, it no longer holds anything back.
+   */
+  notSupported(): { slotId: string; what: Text }[] {
+    return this.engine
+      .notSupported(this.snapshot())
+      .filter((n) => !n.waitsFor?.some((id) => !this.skipped.includes(id)));
+  }
+
   requirements(): Requirement[] {
-    return this.engine.requirements(this.snapshot(), this.activeDocuments(), this.#prefs.waived);
+    const snap = this.snapshot();
+    const all = this.engine.requirements(snap, this.activeDocuments(), this.#prefs.waived);
+    const leaving = movedKind(snap.answers.get('profile.moved|household')) === 'departure';
+    if (!leaving || this.canton().canton?.code !== 'GE') return all;
+    return all.map((r) => ({
+      ...r,
+      label: atDeparture(r.label),
+      reason: atDeparture(r.reason),
+      ...(r.explain ? { explain: atDeparture(r.explain) } : {}),
+    }));
   }
 
   /** Documents that count: every one not replaced by another. */
@@ -483,7 +542,15 @@ export class Workspace {
     const state = this.canton();
     const canton = state.canton;
     if (canton) {
-      return { canton: canton.code, entry: canton, ...canton.estimate(this.ledgerContext()) };
+      const e = canton.estimate(this.ledgerContext());
+      // A legitimation card, or a status no document settles: no tax, in every canton.
+      const refused = e.result && hasOfficialStatus(this.snapshot().answers);
+      return {
+        canton: canton.code,
+        entry: canton,
+        ...e,
+        ...(refused && e.result ? { result: statusRefused(e.result) } : {}),
+      };
     }
     // A canton Taxpresso covers, but not for this year: nothing is computed (fail closed).
     if (state.notOffered) {
@@ -500,6 +567,8 @@ export class Workspace {
         notes: [],
       };
     }
+    // Another canton, answered: nothing is missing, it isn't prepared (outsideCantons).
+    if (state.answer) return { canton: undefined, result: null, missing: [], notes: [] };
     return {
       canton: undefined,
       result: null,
@@ -715,7 +784,9 @@ export class Workspace {
     ).input;
     // No tax without the canton, nor for a year of arrival or departure whose day isn't known yet.
     const noTax: HouseholdNoTax | undefined = !canton
-      ? 'canton_unknown_no_tax'
+      ? this.outsideCantons()
+        ? 'canton_not_offered_no_tax'
+        : 'canton_unknown_no_tax'
       : movedKind(answer('profile.moved')) && !known?.period
         ? 'day_unknown_no_tax'
         : undefined;
@@ -786,25 +857,44 @@ export class Workspace {
     const commune = canton.communeOf?.(answer('profile.commune'), taxYear);
     const known = canton.household?.(ctx).input;
     const custody = answer('profile.children_custody');
+    // A year of arrival or departure: at the real rate where the canton's rules have it, once its
+    // day is known; otherwise no saving, never a whole year's.
+    const moved = movedKind(answer('profile.moved'));
+    const period =
+      moved && canton.rules.partYear
+        ? (known?.period ??
+          periodFromFacts(
+            taxYear,
+            ctx.facts,
+            ctx.documents,
+            ctx.people.map((id) => ({ id })),
+          ).period)
+        : undefined;
+    const noTax: HouseholdNoTax | undefined =
+      !moved || period
+        ? undefined
+        : canton.rules.partYear
+          ? 'day_unknown_no_tax'
+          : 'part_year_no_tax';
     return {
       canton: canton.code,
-      // The canton's engine computes a whole year: nothing for a year of arrival or departure.
-      ...(movedKind(answer('profile.moved')) ? { noTax: 'part_year_no_tax' as const } : {}),
+      ...(noTax ? { noTax } : {}),
       ...(answer('profile.civil_status') === undefined ? { householdAssumed: true } : {}),
       ...(taxYear === 2025 || taxYear === 2026 ? { taxYear } : {}),
       other: {
         plan,
         ...(commune !== undefined ? { commune } : {}),
-        ...(known
+        ...(known || period
           ? {
               known: {
-                ...(known.household ? { household: known.household } : {}),
-                ...(known.movable ? { movable: known.movable } : {}),
-                ...(known.childSupport ? { childSupport: known.childSupport } : {}),
-                ...(known.ifdParentalScale !== undefined
+                ...(known?.household ? { household: known.household } : {}),
+                ...(known?.movable ? { movable: known.movable } : {}),
+                ...(known?.childSupport ? { childSupport: known.childSupport } : {}),
+                ...(known?.ifdParentalScale !== undefined
                   ? { ifdParentalScale: known.ifdParentalScale }
                   : {}),
-                ...(known.cantonal ? { cantonal: known.cantonal } : {}),
+                ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
+                ...(period ? { period } : {}),
               },
             }
           : {}),
@@ -875,14 +965,35 @@ export class Workspace {
         const paid = this.documentMoney('pillar3a.paid', p.person);
         unconfirmed ||= Boolean(net?.unconfirmed || paid?.unconfirmed);
         if (paid) paidFromDocuments.push(p.person);
+        // Whether they may pay into 3a, and their pension fund (./pillar3a-right.ts).
+        const sources = this.incomeSources(p.person);
+        const fund = this.ledger.get('plan.has_pension_fund', p.person)?.value;
+        const gross = this.documentMoney('salary.gross', p.person)?.centimes ?? p.grossCentimes;
+        const right = pillar3aRight({
+          canton: this.canton().canton?.code,
+          sources,
+          fund: typeof fund === 'boolean' ? fund : undefined,
+          contributes: (this.documentMoney('salary.lpp_ordinary', p.person)?.centimes ?? 0) > 0,
+          grossCentimes: gross,
+          earns: Boolean(net ?? gross ?? p.netCentimes ?? p.businessCentimes),
+          partYear: movedKind(this.snapshot().answers.get('profile.moved|household')) !== undefined,
+          statusUnclear: hasOfficialStatus(this.snapshot().answers),
+        });
         return {
           ...p,
+          ...right,
           ...(net ? { netCentimes: net.centimes } : {}),
           ...(paid ? { paidCentimes: paid.centimes } : {}),
         };
       });
       return { h: { ...base, people }, unconfirmed, paidFromDocuments };
     });
+  }
+
+  /** The answer to the income question for one person; undefined while it isn't answered. */
+  incomeSources(person: 'p1' | 'p2'): readonly string[] | undefined {
+    const v = this.snapshot().answers.get(`profile.income_sources|${person}`);
+    return Array.isArray(v) ? v : undefined;
   }
 
   /** Pillar 3a before 31 December: the room and what it saves, on the plans' household. */
@@ -903,9 +1014,13 @@ export class Workspace {
     return this.#write(async () => {
       this.#usable();
       if (!PLAN_KEYS.includes(key)) throw new WorkspaceError(`Not a planning value: ${key}`);
-      // The plans before 31 December and TOU can't be acted on for a year that is over.
-      if (this.yearOver() && !RETURN_ESTIMATES.includes(key)) {
-        throw new WorkspaceError(yearOverPlans(this.taxYear));
+      // A plan before 31 December can't be acted on once the year is over; an earlier year takes its
+      // documents' figures, nothing rough.
+      if (
+        (this.yearOver() && BEFORE_YEAR_END.includes(key)) ||
+        (!this.takesRoughIncome() && !RETURN_ESTIMATES.includes(key))
+      ) {
+        throw new WorkspaceError(yearOverPlans(this.taxYear, this.today()));
       }
       const def = this.keys[key];
       // TOU, taxation at source and a business's profit are Geneva's: another canton's keys don't

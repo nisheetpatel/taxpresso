@@ -188,3 +188,13 @@ The rules common to all cantons are in ch/NOTES.md. Basel-Landschaft's own ("pri
 - Pillar 3a, debt interest, alimony and other own deductions: only through the NOV; the recalculation (bl-na-source-tax-neuberechnung-antrag) gives no extra deductions (guide PDF p. 11 and 12).
 - Afterwards: an ordinary return every year; the tax withheld is credited without interest, half on the cantonal bill, 20 % on the federal one and 30 % on the communal one (guide PDF p. 10). The real rates of the commune apply (bl-na-nov-antrag p. 2).
 - 2026 tariffs: bl-2026-source-tariff-ascii (monthly model, church tax Y and N); printed tables in bl-2026-source-tax-wegleitung-tarife.
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+
+- The rule: the tax on the income of the period at the rate of the income converted to twelve months where it comes regularly (bl-na-steuergesetz-331 § 87 Abs. 3 and 4, p. 56), the social deductions in proportion and in full for the rate (§ 90 Abs. 2, p. 56), wealth on the last day and its tax for that part of the year (§ 91 Abs. 1 and 3, p. 56 and 57). In detail: bl-na-steuerbuch p. 272 to 286 (87 Nr. 1), with a table deduction by deduction on p. 286. Code: packages/rules-bl, part-year.ts; the manual's example 1 (p. 275, arrival on 1 May) is a test, without its home and support deduction.
+- Conflict inside the manual: p. 284 says the canton counts actual days ("effektive Tage, d.h. 365/Jahr"); its examples on p. 274, 275, 284 and 285 count 30 to a month and 360 to a year (15'000 x 360 : 315; 6'000 : 47 x 360; 3'000 : 135 x 360). The examples are followed, as for the federal tax, and the result says so. Actual days would change the converted income by under 1 % for most dates (2 % for a single month).
+- An error in the manual's example 3 (p. 275, arrival on 1 July, a job from 1 August): its totals, 25'108 and 48'216, don't follow from its own lines (27'000 less 1'500 is 25'500; 52'000 less 2'500 is 49'500). It is not used as a test; example 1 adds up.
+- The canton's flat CHF 500 for work costs is neither reduced nor converted (p. 275 and 286). A side job's flat costs (p. 286) are converted only when the side job is regular; Taxpresso converts every salary by the month, a side job included.
+- The child reduction (CHF 750, off the tax) is given in proportion: the table (p. 286, Kinderabzug) says so and the law gives it among the social deductions.
+- Pensioners (770, 771): the deduction is a share of the income; for the period it is the full year's in proportion.
+- "Merkblatt zur unterjährigen Steuerpflicht für natürliche Personen", which the guide names (bl-2026-wegleitung p. 4 and 5), is not in the library.

@@ -247,10 +247,10 @@ describe('the rules in the engine', () => {
     expect(self.unsupported).toContainEqual(NOTE.selfEmployed);
   });
 
-  it('another religious community: the church tax, and so the tax, is not computed', () => {
+  it('another religious community: its tax is left out, and the total is a floor', () => {
     const r = computeReturn(single({ church: { p1: 'other' } }));
-    expect(r.icc).toBeNull();
-    expect(r.unsupported).toEqual([NOTE.churchOther]);
+    expect([r.unsupported, r.floor, r.complete]).toEqual([[], [NOTE.churchOther], false]);
+    expect(r.total).toBe(computeReturn(single({ church: { p1: 'none' } })).total);
   });
 
   it('refuses a p2 for a single person, and an unknown commune', () => {

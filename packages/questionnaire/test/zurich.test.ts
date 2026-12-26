@@ -220,13 +220,13 @@ describe('Zurich questionnaire 2026', () => {
       children: 0,
       commune: 'Winterthur',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-05-01',
       'church:p1': 'none',
       'income_sources:p1': ['salary', 'self_employment'],
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Ein Zuzug aus dem Ausland während des Jahres',
       'Die selbständige Erwerbstätigkeit (Hilfsblatt A)',
       'Die Quellensteuer im Kanton Zürich und die nachträgliche ordentliche Veranlagung (NOV)',
     ]);
@@ -317,6 +317,7 @@ describe('childcare per child (Abzug für fremdbetreute Kinder, the limit is per
       zhParamsFor(2026).amounts.childcareMax.value,
       ifdParamsFor(2026).childcareMax.value,
     );
-    expect(amounts).toEqual([limit, limit / 2]);
+    // 0: for part of a year the limits are reduced to the days, so any invoice asks it.
+    expect(amounts).toEqual([limit, 0, limit / 2]);
   });
 });

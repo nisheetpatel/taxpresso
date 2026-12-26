@@ -8,8 +8,8 @@
 //   engine computes no travel by these means for 2026;
 // - the most rent counted for housing (660), the cap of the quotient familial (820) and the
 //   household contents deduction (440): amounts LI art. 60 adjusts to the cost of living and never
-//   down (al. 2), so 2025's are lower bounds (`floorOnly`) and the engine computes only where the
-//   bound settles the result;
+//   down (al. 2), so 2025's are lower bounds (`floorOnly`): for 660 and 440 the tax is then a
+//   ceiling, and says so; for 820 the engine computes only where the bound settles the result;
 // - the 240 working days of a full year: the 2025 guide's convention (`carriedFrom`), which the
 //   result names as such.
 import { AMOUNTS_2025 } from '../2025/amounts.js';

@@ -148,3 +148,12 @@ The rules common to all cantons are in ch/NOTES.md. Fribourg's own:
 - Afterwards: an ordinary return each year until the tax at source ends; the tax withheld is counted without interest (fr-2024-pis-guide p. 5). The tariffs contain the average burden of the communes and parishes (fr-2025-law-licd-consolidee art. 73 al. 2, p. 41); the ordinary assessment uses the commune's own coefficient (ch-na-is-circulaire-45 ch. 11.1, p. 64).
 - 2026 tariffs: fr-2026-source-tariff-ascii (yearly model, church tax Y and N).
 - Not in any document: from which amount of other income or wealth Fribourg opens a compulsory assessment. The guide for people taxed at source is still the 2024 edition (https://www.fr.ch/document/431746).
+
+## Arrival from abroad and departure abroad (added 2026-12-26 by the part-year agent)
+
+- The rule: the tax on the income of the period at the rate of an income converted to twelve months where it is periodic, the deductions by analogy (fr-2025-law-licd-consolidee art. 63 al. 3 and 4, p. 38; the version in force from 2025, which also governs 2026); the social deductions in proportion and in full for the rate (art. 36 al. 5, p. 27); wealth on the last day and its tax for that part of the year (art. 67, p. 40). The guide says the return holds the figures of the period and the situation on the last day (fr-2025-guide-instructions-generales p. 4), and that the communal and church taxes follow the cantonal one in time (p. 46). Code: packages/rules-fr, part-year.ts.
+- No worked example in the library: the tests are worked out by hand from the law and the detailed tariff.
+- Not spelled out, applied and said: days counted 30 to a month and 360 to a year; every yearly flat amount and maximum in proportion (health flat amounts, other premiums, interest on savings, travel, meals, professional costs, both spouses working, childcare per child). The guide only says that the 220 working days (p. 12) and the 3 % flat costs (p. 13, "dans une mesure convenable") are reduced for part of a year.
+- The kilometre bands of a car (0.70 up to 10,000 km a year) are taken for the days too, so that a period costs its share of a year.
+- The child deduction and the one for a modest income depend on the income; for the period they are the full year's in proportion, as art. 36 al. 5 says.
+- Benefits replacing a salary (unemployment, daily allowances): no document names them as periodic income, so no tax is computed for such a year.

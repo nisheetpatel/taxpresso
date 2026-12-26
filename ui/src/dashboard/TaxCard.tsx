@@ -7,6 +7,7 @@ import { Estimate } from './Estimate';
 import type { Language } from './i18n';
 import { pck, tp } from './i18n-planning';
 import { isJourneyKey, tj } from './i18n-journey';
+import { th } from './i18n-held';
 import { pg } from './i18n-pages';
 import { day } from './i18n-planning';
 import { LastYear } from './LastYear';
@@ -23,7 +24,7 @@ import { AskClaude, Why } from './ui';
 export const heldBack = (state: State): boolean =>
   state.journey.stages.some((s) => s.id === 'tax' && s.status === 'check');
 
-/** The tax as the card says it: "about CHF 8,900", "at least …", or exact francs. */
+/** The tax as the card says it: "about CHF 8,900", "at least …", "at most …", or exact francs. */
 export function taxFigure(
   state: State,
   confidence: Confidence | null,
@@ -35,7 +36,14 @@ export function taxFigure(
   if (heldBack(state)) return null;
   const exact = confidence === 'exact';
   return {
-    prefix: !est.complete ? pg(lang, 'tax.atLeast') : exact ? '' : pg(lang, 'tax.about'),
+    prefix:
+      est.bound === 'most'
+        ? th(lang, 'atMost')
+        : est.bound === 'least' || !est.complete
+          ? pg(lang, 'tax.atLeast')
+          : exact
+            ? ''
+            : pg(lang, 'tax.about'),
     amount: exact ? francs(est.total) : roughFrancs(est.total),
   };
 }
@@ -130,8 +138,7 @@ export function restsOn(state: State, pages: PagesFields, lang: Language): strin
 }
 
 /** Why the canton's engine computes no tax for this household, when that is so. */
-export const stoppedBy = (state: State): string[] =>
-  state.estimate?.computed ? (state.estimate.stopped ?? []) : [];
+export const stoppedBy = (state: State): string[] => state.estimate?.stopped ?? [];
 
 /** The big card on "Your tax". */
 export function TaxCard(p: PageProps): JSX.Element {
@@ -140,7 +147,8 @@ export function TaxCard(p: PageProps): JSX.Element {
   const c = pages.confidence;
   const figure = taxFigure(state, c, lang);
   const est = state.estimate;
-  const over = state.yearOver !== null;
+  // An earlier year takes its documents' figures: no rough income is asked there.
+  const over = !pages.rough.open;
   const capital = state.journey.stages.find((s) => s.id === 'tax')?.vars.capital;
   // How far the documents moved it from what the rough numbers said (the extension notes that).
   const moved = pages.rough.moved ?? 0;
@@ -173,6 +181,12 @@ export function TaxCard(p: PageProps): JSX.Element {
               // Everything may be in and still not exact: the breakdown says which part.
               <p class="hero-line">{pg(lang, 'tax.estimate')}</p>
             ) : null}
+            {(est?.computed ? (est.leftOut ?? []) : []).map((why) => (
+              // Why it is "at most" or "at least": what the tax doesn't count, and what it would do.
+              <p key={why} class="hero-line">
+                {why}
+              </p>
+            ))}
             {atSourceLines(state, c, lang).map((line) => (
               <p key={line} class="hero-line hero-strong">
                 {line}

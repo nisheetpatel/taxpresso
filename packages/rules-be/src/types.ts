@@ -11,6 +11,7 @@ import type {
   LimitApplied,
   Line,
   Text,
+  PartYearRates,
 } from '@taxpresso/rules-ch';
 import type { Confession } from './communes.js';
 import type { BeTaxYear } from './params.js';
@@ -283,10 +284,14 @@ export interface BeTaxResult {
   needsOk: number;
   complete: boolean;
   incomplete: Text[];
+  /** A tax the documents don't settle (the church's), left out: the total is at least this. */
+  floor?: Text[];
   assumptions: Text[];
   notCounted: Text[];
   unsupported: Text[];
   unverifiedRules: Text[];
   /** Every cap, threshold, minimum or choice a rule applied, in both taxes (SPEC.md 10.0). */
   limits: LimitApplied[];
+  /** Part of the year only: the period and the income for the rate (./part-year.ts). */
+  partYear?: PartYearRates;
 }

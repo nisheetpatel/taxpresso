@@ -32,7 +32,7 @@ export function insuranceDeduction(
   const withContributions = a.couple ? p.married : p.other;
   const without = a.couple ? p.marriedNone : p.otherNone;
   const base = a.contributing ? withContributions : without;
-  const cap = base + Math.round(p.perChild * a.childWeight);
+  const cap = roundFranc(base + Math.round(p.perChild * a.childWeight));
   return { cap, deduction: Math.min(Math.max(0, a.paid), cap) };
 }
 

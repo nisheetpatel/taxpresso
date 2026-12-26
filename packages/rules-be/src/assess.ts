@@ -11,14 +11,34 @@
 // (in whole CHF 100) and on wealth (in whole CHF 1,000, nothing under CHF 100,000); the canton, the
 // commune and the church each levy a multiple of the same einfache Steuer (their Steueranlagen and
 // church tax rate); the wealth tax of all three is cut to the maximum burden when it is higher.
-import { chf, roundCentime, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  daysText,
+  forDaysTax,
+  PART_YEAR_MAXIMUM,
+  roundCentime,
+  Trace,
+  yearRateLine,
+  type Cited,
+  type PartYear,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { churchRate, type BeCommune, type Confession } from './communes.js';
 import { NOTE } from './explain.js';
 import { churchRates, maxBurden, multipliers, tariffSteps, wealthFreeBelow } from './law.js';
 import { beParamsFor, type BeTaxYear } from './params.js';
 import { ASSETS, DEBTS, DEDUCTIONS, INCOME, PERSONAL, rubric, WEALTH_SOCIAL } from './rubrics.js';
 import { stepsTotal, tariffFraction, type StepTariff } from './tariff.js';
-import type { BeIccResult, CommuneRef, Item, ItemAmount, Line, Text } from './types.js';
+import { BE_PART_YEAR, BE_RATE } from './part-year.js';
+import type {
+  BeIccResult,
+  BeTaxResult,
+  CommuneRef,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+} from './types.js';
 
 export class BeInputError extends Error {}
 
@@ -53,6 +73,8 @@ export interface BeAssessInput {
   wealthYield?: Line;
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<BeTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -203,19 +225,24 @@ function tariffLine(
   what: Text,
   tariffName: Text,
   extraSources: readonly string[],
+  /** A tax due for the days of a part year only (wealth). */
+  py?: PartYear,
 ): Line {
   const tr = new Trace().from(base).src(...extraSources);
   const tariff = tr.p(param);
   const unit = tr.p(step);
   const amountTaxed = Math.floor(Math.max(0, base.amount) / unit) * unit;
-  const amount = roundCentime(tariffFraction(tariff, amountTaxed), tariff.denominator);
+  const amount = py
+    ? forDaysTax(tariffFraction(tariff, amountTaxed), tariff.denominator, py, 1, 'near')
+    : roundCentime(tariffFraction(tariff, amountTaxed), tariff.denominator);
+  const days = py ? daysText(py) : t('', '');
   const top = stepsTotal(tariff) * 100;
   return tr.line(
     amount,
     label,
     t(
-      `The ${tariffName.en} applied to ${what.en} of ${chf(base.amount)}, taken as ${chf(amountTaxed)} (in whole CHF ${unit / 100}), step by step${amountTaxed > top ? `, the part above ${chf(top)} at the last rate` : ''}: ${chf(amount)}.`,
-      `Le ${tariffName.fr} appliqué ${what.fr} de ${chf(base.amount)}, pris pour ${chf(amountTaxed)} (par tranches entières de CHF ${unit / 100}), tranche par tranche${amountTaxed > top ? `, la part au-delà de ${chf(top)} au dernier taux` : ''}${NB}: ${chf(amount)}.`,
+      `The ${tariffName.en} applied to ${what.en} of ${chf(base.amount)}, taken as ${chf(amountTaxed)} (in whole CHF ${unit / 100}), step by step${amountTaxed > top ? `, the part above ${chf(top)} at the last rate` : ''}${days.en}: ${chf(amount)}.`,
+      `Le ${tariffName.fr} appliqué ${what.fr} de ${chf(base.amount)}, pris pour ${chf(amountTaxed)} (par tranches entières de CHF ${unit / 100}), tranche par tranche${amountTaxed > top ? `, la part au-delà de ${chf(top)} au dernier taux` : ''}${days.fr}${NB}: ${chf(amount)}.`,
     ),
   );
 }
@@ -272,18 +299,40 @@ export function assess(input: BeAssessInput): BeIccResult {
   const steps = tariffSteps(input.taxYear);
 
   // The einfache Steuer.
-  const simpleIncome = tariffLine(
-    married ? P.incomeTariff.married : P.incomeTariff.other,
-    totals.taxableIncome,
-    { value: steps.value.income, source: steps.source },
-    t(
-      'Simple tax on income (einfache Steuer, Einkommen)',
-      'Impôt simple sur le revenu (einfache Steuer, Einkommen)',
-    ),
-    t('the taxable income', 'au revenu imposable'),
-    tariffName,
-    input.tariffSources ?? [],
+  const run = input.run;
+  const incomeTariff = married ? P.incomeTariff.married : P.incomeTariff.other;
+  const incomeLabel = t(
+    'Simple tax on income (einfache Steuer, Einkommen)',
+    'Impôt simple sur le revenu (einfache Steuer, Einkommen)',
   );
+  const simpleIncome = run
+    ? yearRateLine({
+        base: totals.taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: steps.value.income,
+        tariff: (c) => [tariffFraction(incomeTariff.value, c), incomeTariff.value.denominator],
+        tariffName,
+        decimals: BE_RATE.decimals,
+        step: 1,
+        round: 'near',
+        label: incomeLabel,
+        sources: [
+          incomeTariff.source,
+          steps.source,
+          BE_PART_YEAR.sources.income,
+          BE_RATE.source(input.taxYear),
+          ...(input.tariffSources ?? []),
+        ],
+      })
+    : tariffLine(
+        incomeTariff,
+        totals.taxableIncome,
+        { value: steps.value.income, source: steps.source },
+        incomeLabel,
+        t('the taxable income', 'au revenu imposable'),
+        tariffName,
+        input.tariffSources ?? [],
+      );
   const free = wealthFreeBelow(input.taxYear);
   let simpleWealth: Line;
   if (wealth.taxableWealth.amount < free.value) {
@@ -312,7 +361,8 @@ export function assess(input: BeAssessInput): BeIccResult {
       ),
       t('the taxable wealth', 'à la fortune imposable'),
       t('wealth tariff (Art. 65)', 'barème de la fortune (art. 65)'),
-      [free.source],
+      [free.source, ...(run ? [BE_PART_YEAR.sources.wealth] : [])],
+      run?.py,
     );
   }
   const simpleAmount = simpleIncome.amount + simpleWealth.amount;
@@ -386,11 +436,22 @@ export function assess(input: BeAssessInput): BeIccResult {
     if (input.wealthYield) tr.from(input.wealthYield);
     const mb = tr.p(maxBurden(input.taxYear));
     const yieldAmount = Math.max(0, input.wealthYield?.amount ?? 0);
-    const allowed = Math.max(
-      roundCentime(yieldAmount * mb.yieldShareBp, 10_000),
-      roundCentime(wealth.taxableWealth.amount * mb.floorBp, 10_000),
-    );
+    const fromYield = roundCentime(yieldAmount * mb.yieldShareBp, 10_000);
+    const floor = roundCentime(wealth.taxableWealth.amount * mb.floorBp, 10_000);
+    const yearly = Math.max(fromYield, floor);
+    // The tax for the days is the year's in proportion (Art. 73 Abs. 1), its maximum with it. Whether
+    // the income of the days or of a year counts isn't said: not computed where it would matter.
+    const allowed = run ? forDaysTax(yearly, 1, run.py, 1, 'near') : yearly;
+    if (run) tr.src(BE_PART_YEAR.sources.wealth);
+    const days = run ? daysText(run.py) : t('', '');
     const levied = (k: number) => scaled(simpleWealth.amount, cantonalRate + C.rate + k);
+    if (
+      run &&
+      fromYield > floor &&
+      levied(input.church ? churchRateUsed : highestChurchRate(input.taxYear, C)) > allowed
+    ) {
+      throw new BeUnsupported(PART_YEAR_MAXIMUM);
+    }
     if (!input.church && levied(highestChurchRate(input.taxYear, C)) > allowed) {
       throw new BeUnsupported(NOTE.churchForCap);
     }
@@ -404,8 +465,8 @@ export function assess(input: BeAssessInput): BeIccResult {
           'Charge maximale sur la fortune (Höchstbelastung)',
         ),
         t(
-          `The wealth tax of the canton, the commune${churchRateUsed ? ' and the church' : ''} (${chf(simpleWealth.amount)} x ${multiple(cantonalRate + C.rate + churchRateUsed)} = ${chf(before)}) is above 25 % of the income from wealth (${chf(yieldAmount)}) and 2.4 per mille of the taxable wealth; it is cut to the higher of the two, ${chf(allowed)}: ${chf(-cut)}.`,
-          `L’impôt sur la fortune du canton, de la commune${churchRateUsed ? ' et de l’Église' : ''} (${chf(simpleWealth.amount)} x ${multiple(cantonalRate + C.rate + churchRateUsed)} = ${chf(before)}) dépasse 25${NB}% du rendement de la fortune (${chf(yieldAmount)}) et 2,4 pour mille de la fortune imposable${NB}; il est ramené au plus élevé des deux, ${chf(allowed)}${NB}: ${chf(-cut)}.`,
+          `The wealth tax of the canton, the commune${churchRateUsed ? ' and the church' : ''} (${chf(simpleWealth.amount)} x ${multiple(cantonalRate + C.rate + churchRateUsed)} = ${chf(before)}) is above 25 % of the income from wealth (${chf(yieldAmount)}) and 2.4 per mille of the taxable wealth; it is cut to the higher of the two${days.en}, ${chf(allowed)}: ${chf(-cut)}.`,
+          `L’impôt sur la fortune du canton, de la commune${churchRateUsed ? ' et de l’Église' : ''} (${chf(simpleWealth.amount)} x ${multiple(cantonalRate + C.rate + churchRateUsed)} = ${chf(before)}) dépasse 25${NB}% du rendement de la fortune (${chf(yieldAmount)}) et 2,4 pour mille de la fortune imposable${NB}; il est ramené au plus élevé des deux${days.fr}, ${chf(allowed)}${NB}: ${chf(-cut)}.`,
         ),
       );
     }

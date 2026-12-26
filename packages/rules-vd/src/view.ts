@@ -88,7 +88,7 @@ export const view: ResultView<VdTaxResult> = {
   german: false,
   where: (r) =>
     `canton of Vaud, commune ${r.commune.name} (communal rate ${rate(r.commune.rate)} of the cantonal base tax)`,
-  previewNote: "Vaud is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Vaud’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

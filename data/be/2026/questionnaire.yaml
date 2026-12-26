@@ -420,7 +420,7 @@ questions:
   # (be-2026-stg-de Art. 9 Abs. 3, p. 6), so the canton of 31 December taxes the whole year (as for
   # the federal tax, ch-na-law-lifd art. 105 al. 1, p. 58). Arriving from abroad or leaving
   # Switzerland means a return for part of the year (p. 15, Seite 6: Unterjährige Steuererklärung;
-  # be-2026-stg-de Art. 9 Abs. 1 and 2, p. 6): not covered by rules-be.
+  # be-2026-stg-de Art. 9 Abs. 1 and 2, p. 6): packages/rules-be, part-year.ts.
   - id: moved
     key: profile.moved
     group: special
@@ -482,12 +482,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'L’arrivo dall’estero durante l’anno (Zuzug aus dem Ausland)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -497,13 +497,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato la Svizzera, o sto per lasciarla',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland (Wegzug ins Ausland)',
-            fr: 'Un départ de Suisse (Wegzug ins Ausland)',
-            de: 'Ein Wegzug ins Ausland',
-            it: 'La partenza dalla Svizzera (Wegzug ins Ausland)',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: be-2025-wegleitung-np-de p. 10 (Wegzug ins Ausland) and p. 15 (Unterjährige Steuererklärung).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=15'
+      label:
+        en: 'Bern tax guide 2025, p. 15: the return for part of a year'
+        fr: 'Guide fiscal bernois 2025, p. 15 : la déclaration pour une partie de l’année'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 15: Unterjährige Steuererklärung'
+        it: 'Guida fiscale di Berna 2025, p. 15: la dichiarazione per una parte dell’anno'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.wegleitung.sv.fin.be.ch/content/dam/sv_fin/dokumente/de/wegleitungen/2025/wl_natuerliche-personen_2025_de.pdf#page=15'
+      label:
+        en: 'Bern tax guide 2025, p. 15: the return for part of a year'
+        fr: 'Guide fiscal bernois 2025, p. 15 : la déclaration pour une partie de l’année'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 15: Unterjährige Steuererklärung'
+        it: 'Guida fiscale di Berna 2025, p. 15: la dichiarazione per una parte dell’anno'
 
   # Church tax (Kirchensteuer, impôt paroissial): each parish sets its rate as a fraction of the
   # einfache Steuer, in three columns, Reformed, Roman Catholic and Christ Catholic
@@ -1562,6 +1581,23 @@ questions:
             fr: 'Des revenus de l’étranger',
             de: 'Einkünfte aus dem Ausland',
             it: 'Redditi dall’estero',
+          }
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          {
+            en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate',
+            fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat',
+            de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat',
+            it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato',
+          }
+        notSupported:
+          {
+            en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate',
+            fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat',
+            de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat',
+            it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato',
           }
       - value: pension_capital
         label:

@@ -42,6 +42,10 @@ export interface PersonInput {
    */
   businessCentimes?: number;
   hasPensionFund: boolean;
+  /** No pension fund: taken from a salary at or under the LPP's entry salary, not said by anyone. */
+  noFundAssumed?: boolean;
+  /** Why the person may not pay into 3a this year, or why it isn't settled: no room, no saving. */
+  no3a?: No3aReason;
   paidCentimes: number;
   /**
    * Geneva: the commune where the salary is earned (profile.work_commune), or 'outside' the canton.
@@ -56,6 +60,15 @@ export interface PersonInput {
    */
   replacementCentimes?: number;
 }
+
+/** Why someone may not pay into 3a in the year (OPP3 art. 7 al. 1: employees and self-employed). */
+export type No3aReason =
+  /** No earned income in the year: a pension, or nothing. */
+  | 'no_earned_income'
+  /** Only benefits replacing pay, and no document says for the canton whether they are enough. */
+  | 'benefits_unclear'
+  /** A legitimation card or an unlisted status in the household: no document settles it. */
+  | 'status_unclear';
 
 /** The cantons other than Geneva, by the prefix of their assumptions ("zh_preview"). */
 type CantonPrefix = Lowercase<Exclude<CantonCode, 'GE'>>;
@@ -108,7 +121,7 @@ export interface CantonPlanInput {
   commune?: number | string;
   known?: Pick<
     SharedHousehold,
-    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal'
+    'household' | 'movable' | 'childSupport' | 'ifdParentalScale' | 'cantonal' | 'period'
   >;
 }
 
@@ -146,12 +159,14 @@ export interface HouseholdInput {
 
 /** Why no tax can be worked out for a household, whatever its canton's rules. */
 export type HouseholdNoTax =
-  /** Another canton than Geneva: its rules for a year of arrival or departure aren't there yet. */
+  /** The canton's rules for a year of arrival or departure aren't there yet. */
   | 'part_year_no_tax'
-  /** Geneva: a year of arrival or departure whose day isn't known yet. */
+  /** A year of arrival or departure whose day isn't known yet. */
   | 'day_unknown_no_tax'
   /** The canton isn't known yet: each has its own tax. */
-  | 'canton_unknown_no_tax';
+  | 'canton_unknown_no_tax'
+  /** The canton is known and Taxpresso doesn't prepare it (yet, or not for the year). */
+  | 'canton_not_offered_no_tax';
 
 export type Assumption =
   | HouseholdNoTax
@@ -164,6 +179,8 @@ export type Assumption =
   | 'no_income_for_some'
   /** Whether they are married isn't answered yet: single, without children. */
   | 'household_assumed'
+  /** A salary at or under the LPP's entry salary: no pension fund, so the 20 % limit. */
+  | 'no_pension_fund_assumed'
   /** Another canton: commune not answered, its default assumed ("zh_commune_default"). */
   | `${CantonPrefix}_commune_default`
   /** A preview canton: the rules its documents don't spell out, as in the estimate. */
@@ -472,6 +489,8 @@ function cantonInput(
       : {}),
     ...(movable?.length ? { movable } : {}),
     ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
+    // A year of arrival or departure: the savings at the real rate, a full year's income.
+    ...(known?.period ? { period: known.period } : {}),
   };
 }
 

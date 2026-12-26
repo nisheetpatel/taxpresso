@@ -18,6 +18,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/server';
 import type { DocumentKind } from '@taxpresso/ledger';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApi, type DashboardState } from '../src/api.js';
+import { CANTONS } from '../src/cantons.js';
 import { readConfig } from '../src/config.js';
 import { type ApiRequest, Dashboard } from '../src/dashboard.js';
 import { createTaxpressoServer } from '../src/server.js';
@@ -501,7 +502,7 @@ describe('Jonas Lindqvist, leaving Switzerland on 30 September 2026', () => {
     // What to do in the sentence; how Geneva taxes the period behind "Why?".
     const fact = s.journey.about.find((f) => f.id === 'part_year')!;
     expect(fact.text!.en).toBe(
-      'You leave Switzerland on 30 September 2026: go to the tax office at least 15 days before, with its departure form (questionnaire de départ).',
+      'You left Switzerland on 30 September 2026. The tax office asks for the departure form (questionnaire de départ) and the 2026 return at least 15 days before leaving: if it doesn’t have them yet, contact it now.',
     );
     expect(fact.why!.en).toMatch(/^Geneva taxes your income from 1 January to that day/);
     const rows = rowsOf(s);
@@ -534,8 +535,8 @@ describe('tax year 2025', () => {
 });
 
 describe('other cantons', () => {
-  it('still say an arrival or a departure is not supported', async () => {
-    for (const canton of ['ZH', 'BE', 'BL', 'VD', 'BS', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG']) {
+  it('say an arrival or a departure is not supported unless their rules compute it', async () => {
+    for (const { code: canton, rules } of Object.values(CANTONS).filter((c) => c.code !== 'GE')) {
       await client.close();
       await dashboard.stop();
       const uiDir = await makeUiDir();
@@ -546,7 +547,8 @@ describe('other cantons', () => {
       const moved = ws.snapshot().slots.find((s) => s.question.key === 'profile.moved')!;
       const options = moved.question.options!;
       for (const v of ['from_abroad', 'leaving_switzerland']) {
-        expect(options.find((o) => o.value === v)?.notSupported, `${canton} ${v}`).toBeDefined();
+        const off = options.find((o) => o.value === v)?.notSupported;
+        expect(off === undefined, `${canton} ${v}`).toBe(rules.partYear !== undefined);
       }
     }
   });

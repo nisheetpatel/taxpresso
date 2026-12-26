@@ -97,12 +97,20 @@ describe('the values to type on the Basel-Landschaft return', () => {
   });
 
   it('gives nothing to type when the state tax is not computed', () => {
+    const [first, ...others] = MUSTER.people;
     const r = rules.computeReturn({
       ...MUSTER,
-      cantonal: { church: { p1: 'catholic', p2: 'reformed' } },
+      people: [{ ...first!, selfEmploymentProfit: chf(20_000) }, ...others],
     });
     expect(r.icc).toBeNull();
     expect(baselLandFormItems(r)).toEqual([]);
+    // Spouses of two churches: only the church tax is left out, so the lines are there.
+    const mixed = rules.computeReturn({
+      ...MUSTER,
+      cantonal: { church: { p1: 'catholic', p2: 'reformed' } },
+    });
+    expect(mixed.floor).toHaveLength(1);
+    expect(baselLandFormItems(mixed).length).toBeGreaterThan(0);
   });
 
   it('answers the generic views: lines, order, the 2026 note, the words for Claude', () => {

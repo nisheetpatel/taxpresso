@@ -281,7 +281,7 @@ describe('H3: single parent, one child, Yverdon-les-Bains, 2026, by car', () => 
     );
   });
 
-  it('2026 fails closed where the 2026 documents give no amount', () => {
+  it('2026: a deduction whose amount is not published is left out, and the tax is a ceiling', () => {
     const base = {
       taxYear: 2026,
       commune: 'Yverdon-les-Bains',
@@ -299,14 +299,36 @@ describe('H3: single parent, one child, Yverdon-les-Bains, 2026, by car', () => 
         },
       ],
     });
-    expect(transit.unsupported).toEqual([NOTE.transport2026]);
+    expect([transit.unsupported, transit.ceiling]).toEqual([[], [NOTE.transport2026]]);
+    expect(transit.icc?.items.some((i) => i.code === '140')).toBe(false);
+    // The same tax as with no travel, and more than with any travel cost counted.
+    const with140 = (over: object) =>
+      computeReturn({
+        ...base,
+        people: [{ id: 'p1', employments: [{ gross: amt(60_000) }], ...over }],
+      });
+    expect(transit.total).toBe(with140({}).total);
+    const car = with140({
+      commuteMode: { by: 'car', transitUsable: false, kmOneWay: 10, days: 200 },
+    });
+    expect(car.ceiling).toBeUndefined();
+    expect(transit.total!).toBeGreaterThan(car.total!);
     // A rent above the 2025 cap whose 2026 cap would change the deduction.
     const rent = computeReturn({
       ...base,
       rent: amt(14_000),
       people: [{ id: 'p1', employments: [{ gross: amt(30_000) }] }],
     });
-    expect(rent.unsupported).toEqual([NOTE.housing2026]);
+    // The law only ever raises the cap (LI art. 60 al. 1 and 2): last year's gives a lower bound.
+    expect([rent.unsupported, rent.ceiling]).toEqual([[], [NOTE.housing2026]]);
+    expect(rent.icc?.items.some((i) => i.code === '660' && i.amount < 0)).toBe(true);
+    // Household contents above the 2025 deduction: the same.
+    const contents = computeReturn({
+      ...base,
+      furnitureInsurance: amt(400_000),
+      people: [{ id: 'p1', employments: [{ gross: amt(60_000) }] }],
+    });
+    expect([contents.unsupported, contents.ceiling]).toEqual([[], [NOTE.furniture2026]]);
   });
 });
 

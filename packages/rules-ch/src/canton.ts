@@ -4,6 +4,7 @@
 // extension keeps one registry of them by canton.
 import type { DocumentKind, Fact, KeyRegistry, VaultDocument } from '@taxpresso/ledger';
 import type { Cited } from './core/cited.js';
+import type { PartYearLaw } from './core/part-year.js';
 import type { HouseholdInput, TaxResult, Text } from './core/types.js';
 
 export type CantonCode =
@@ -54,6 +55,11 @@ export interface CantonRules<Cantonal = unknown, Result extends TaxResult = TaxR
    * for an input the canton cannot compute faithfully (a fact it does not read, an unknown commune).
    */
   computeReturn(input: HouseholdInput<Cantonal>): Result;
+  /**
+   * What the canton's documents say about a year of arrival from abroad or of departure abroad
+   * (core/part-year.ts). Absent: Taxpresso computes no tax for such a year in this canton.
+   */
+  partYear?: PartYearLaw<Cantonal>;
   /** The ledger keys of the year: the shared ones (this package, keys/) and the canton's own. */
   keys(taxYear: number): KeyRegistry;
   documents(taxYear: number): readonly DocumentRule[];

@@ -21,6 +21,7 @@ export {
   type ZhYearParams,
 } from './params.js';
 export type { ZhAmounts } from './amounts.js';
+export { ZH_PART_YEAR, zhPeriodParams } from './part-year.js';
 export {
   communeByBfs,
   communeByName,

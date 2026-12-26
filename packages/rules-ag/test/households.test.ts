@@ -483,9 +483,14 @@ describe('Fail closed', () => {
         { id: 'p2', pensionAvs: amt(20_000) },
       ],
     };
-    expect(
-      computeReturn({ ...couple, church: { p1: 'catholic', p2: 'none' } }).unsupported,
-    ).toEqual([NOTE.churchMixed]);
+    // The church tax is left out, and the total is a floor.
+    const mixed = computeReturn({ ...couple, church: { p1: 'catholic', p2: 'none' } });
+    expect([mixed.unsupported, mixed.floor, mixed.complete]).toEqual([
+      [],
+      [NOTE.churchMixed],
+      false,
+    ]);
+    expect(mixed.total).toBe(computeReturn(couple).total);
     expect(
       computeReturn({ ...base, people: [{ id: 'p1', selfEmploymentProfit: amt(50_000) }] })
         .unsupported,

@@ -8,7 +8,7 @@
 // render.ts. Canton names come from cantons.ts, never typed here: Geneva is named only where a
 // sentence is about Geneva (the example receipt, Geneva's PDF check, where Taxpresso is built).
 
-import { type CantonStatus, type CantonWhen, cantonNames, listOf } from './cantons.ts';
+import { CANTONS, cantonNames, listOf } from './cantons.ts';
 
 const NB = String.fromCharCode(0xa0); // French spacing before : ? ! ; and inside « »
 
@@ -29,7 +29,7 @@ export const RELEASE_FILE_URL = `${SOURCE_URL}/releases/latest/download/${DOWNLO
 export const DOWNLOAD_URL = `/download/${DOWNLOAD_FILE}`;
 export const CONTACT_EMAIL = 'hello@taxpresso.ch';
 /**
- * Taxpresso for ChatGPT, a beta (docs/spikes/S6.md): a zip every release carries under this one
+ * Taxpresso for ChatGPT (docs/spikes/S6.md): a zip every release carries under this one
  * name, beside the versioned one (extension/scripts/build-chatgpt-plugin.mjs), and its address on
  * this site, a redirect to the latest release (vercel.json), as for the .mcpb.
  */
@@ -64,68 +64,52 @@ export const DONATE_URL = 'https://www.preciousplasticbugoma.com/';
 export const REVIEW_URL = `${SOURCE_URL}/issues/new?template=review.yml`;
 /** The association's entry in the Swiss business register (UID). */
 const PPB_REGISTER = 'https://www.uid.admin.ch/Detail.aspx?uid_id=CHE-185.673.320';
+const PPB = `[Precious Plastic Bugoma](${DONATE_URL})`;
 
 /**
- * The answer to "Which cantons work?", written from cantons.ts: the most complete canton, the
- * previews, the ones coming next, then the vote. A canton added there shows up here in every
- * language.
+ * "Which cantons work?": every canton of cantons.ts, what works in all of them, and what only the
+ * complete ones cover (the situations the other cantons' questionnaires say aren't supported).
  */
 function cantonsAnswer(lang: Lang): string {
-  const names = (group: CantonStatus | CantonWhen) => cantonNames(lang, group);
-  const list = (items: string[]) => listOf(lang, items);
-  const one = (items: string[]) => items.length === 1;
-  const complete = names('complete');
-  const preview = names('preview');
-  // If nothing is "next", the "then" cantons are next.
-  const soon = names('next');
-  const [next, then] = soon.length ? [soon, names('then')] : [names('then'), []];
-  const after = (word: string) => (then.length ? `, ${word} ${list(then)}` : '');
+  const all = listOf(
+    lang,
+    CANTONS.map((c) => c.name[lang]),
+  );
+  const complete = listOf(lang, cantonNames(lang, 'complete'));
   const vote = (text: string) => `[${text}](${ISSUE_URL.canton}).`;
-  const sentences: Record<Lang, (string | false)[]> = {
+  const sentences: Record<Lang, string[]> = {
     en: [
-      `${list(complete)} ${one(complete) ? 'is' : 'are'} the most complete.`,
-      preview.length > 0 &&
-        `${list(preview)} ${one(preview) ? 'works' : 'work'} too, as a preview.`,
-      next.length > 0 && `Coming next: ${list(next)}${after('then')}.`,
+      `${all}, for employees, retirees and families.`,
+      `If you own your home, work for yourself or want to compare your options as someone taxed at source, that’s ${complete} only for now.`,
       vote('Vote for your canton'),
     ],
     fr: [
-      `${list(complete)} ${one(complete) ? 'est le canton le plus complet' : 'sont les cantons les plus complets'}.`,
-      preview.length > 0 &&
-        `${list(preview)} ${one(preview) ? 'fonctionne' : 'fonctionnent'} aussi, en avant-première.`,
-      next.length > 0 && `À venir${NB}: ${list(next)}${after('puis')}.`,
+      `${all}, pour les personnes salariées ou retraitées et les familles.`,
+      `Si vous êtes propriétaire de votre logement, si vous travaillez à votre compte ou si, imposé à la source, vous voulez comparer vos options, c’est ${complete} seulement pour l’instant.`,
       vote('Votez pour votre canton'),
     ],
     de: [
-      `${list(complete)} ${one(complete) ? 'ist' : 'sind'} am vollständigsten.`,
-      preview.length > 0 &&
-        `${list(preview)} ${one(preview) ? 'funktioniert' : 'funktionieren'} auch, als Vorschau.`,
-      next.length > 0 && `Als Nächstes: ${list(next)}${after('danach')}.`,
+      `${all}, für Angestellte, Pensionierte und Familien.`,
+      `Wenn dir dein Zuhause gehört, du selbständig bist oder an der Quelle besteuert wirst und deine Möglichkeiten vergleichen willst, geht das vorerst nur in ${complete}.`,
       vote('Stimm für deinen Kanton ab'),
     ],
     it: [
-      `${list(complete)} ${one(complete) ? 'è il cantone più completo' : 'sono i cantoni più completi'}.`,
-      preview.length > 0 &&
-        `Anche ${list(preview)} ${one(preview) ? 'funziona' : 'funzionano'}, in anteprima.`,
-      next.length > 0 && `In arrivo: ${list(next)}${after('poi')}.`,
+      `${all}, per dipendenti, pensionati e famiglie.`,
+      `Se la casa in cui vivi è tua, se lavori in proprio o se, tassato alla fonte, vuoi confrontare le tue possibilità, per ora solo ${complete}.`,
       vote('Vota il tuo cantone'),
     ],
     es: [
-      `${list(complete)} ${one(complete) ? 'es el cantón más completo' : 'son los cantones más completos'}.`,
-      preview.length > 0 &&
-        `${list(preview)} también ${one(preview) ? 'funciona' : 'funcionan'}, como versión preliminar.`,
-      next.length > 0 && `Próximamente: ${list(next)}${after('luego')}.`,
+      `${all}, para asalariados, jubilados y familias.`,
+      `Si eres propietario de tu vivienda, trabajas por cuenta propia o, si pagas el impuesto en la fuente, quieres comparar tus opciones, por ahora solo ${complete}.`,
       vote('Vota por tu cantón'),
     ],
     pt: [
-      `${list(complete)} ${one(complete) ? 'é o cantão mais completo' : 'são os cantões mais completos'}.`,
-      preview.length > 0 &&
-        `${list(preview)} também ${one(preview) ? 'funciona' : 'funcionam'}, em pré-visualização.`,
-      next.length > 0 && `Em breve: ${list(next)}${after('depois')}.`,
+      `${all}, para trabalhadores por conta de outrem, reformados e famílias.`,
+      `Se a casa onde vives é tua, se trabalhas por conta própria ou se, tributado na fonte, queres comparar as tuas opções, por agora só ${complete}.`,
       vote('Vota no teu cantão'),
     ],
   };
-  return sentences[lang].filter(Boolean).join(' ');
+  return sentences[lang].join(' ');
 }
 
 const fr = {
@@ -146,7 +130,7 @@ const fr = {
 
   tagline: 'Vos impôts, le temps d’un espresso.',
   lead: 'Répondez à quelques questions dans Claude ou ChatGPT. Taxpresso s’occupe du reste.',
-  addOn: 'Une extension gratuite pour Claude Desktop, et en bêta pour ChatGPT.',
+  addOn: 'Une extension gratuite pour Claude et ChatGPT.',
   available: 'Disponible pour les déclarations 2026.',
   getStarted: 'Commencer',
   seeHow: 'Voir comment ça marche',
@@ -207,7 +191,7 @@ const fr = {
     },
     tip: {
       title: 'Le menu des pourboires',
-      note: 'Chaque pourboire va à Precious Plastic Bugoma, une association genevoise à but non lucratif active autour de la forêt de Bugoma, en Ouganda. Taxpresso ne garde rien.',
+      note: `Chaque pourboire va à ${PPB}, une association genevoise à but non lucratif active autour de la forêt de Bugoma, en Ouganda. Taxpresso ne garde rien.`,
       button: 'Laisser un pourboire',
       review: {
         label: 'Laisser un avis',
@@ -231,7 +215,7 @@ const fr = {
         ['À votre goût', 'le montant de votre choix'],
       ] as [string, string][],
     },
-    ppb: `Precious Plastic Bugoma est une association à but non lucratif basée à Vernier, Genève ([inscrite sous CHE-185.673.320](${PPB_REGISTER})), qui recycle les déchets plastiques autour de la forêt de Bugoma, en Ouganda. Taxpresso est conçu par des membres de son équipe.`,
+    ppb: `${PPB} est une association à but non lucratif basée à Vernier, Genève ([inscrite sous CHE-185.673.320](${PPB_REGISTER})), qui recycle les déchets plastiques autour de la forêt de Bugoma, en Ouganda. Taxpresso est conçu par des membres de son équipe.`,
   },
 
   contribute: {
@@ -277,7 +261,7 @@ const fr = {
     items: [
       [
         `Faut-il Claude${NB}?`,
-        `Il vous faut Claude ou ChatGPT. Taxpresso s’installe dans [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) et fonctionne avec votre propre compte Claude. En bêta, il fonctionne aussi dans l’application ChatGPT pour Mac${NB}: [voyez comment](/fr/start/#chatgpt).`,
+        `Il vous faut Claude ou ChatGPT. Taxpresso s’installe dans [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) et fonctionne avec votre propre compte Claude. Il fonctionne aussi dans l’application ChatGPT pour Mac${NB}: [voyez comment](/fr/start/#chatgpt).`,
       ],
       [`Quels cantons sont disponibles${NB}?`, cantonsAnswer('fr')],
       [
@@ -313,14 +297,13 @@ const fr = {
     metaDescription:
       'Installez Taxpresso dans Claude Desktop et préparez votre déclaration d’impôt suisse, pas à pas.',
     title: 'Commencer',
-    lead: 'Taxpresso est une extension pour Claude Desktop. Elle s’installe en une minute, et vos fichiers restent sur votre ordinateur : Claude ne voit que ce que vous lui montrez. Aussi pour ChatGPT, en bêta.',
     download: 'Télécharger Taxpresso',
     downloadNote: 'Gratuit. Un seul fichier, pour Claude Desktop.',
     downloadFor: 'Télécharger pour',
     chatgpt: {
-      tag: 'Bêta',
+      tag: 'Mac',
       title: 'Taxpresso pour ChatGPT',
-      text: `Taxpresso fonctionne dans l’application ChatGPT pour Mac. C’est une bêta${NB}: pour l’installer, vous collez deux lignes dans le Terminal. Un compte ChatGPT gratuit a suffi lors de nos essais.`,
+      text: `Taxpresso fonctionne dans l’application ChatGPT pour Mac. Pour l’installer, vous collez deux lignes dans le Terminal. Un compte ChatGPT gratuit a suffi lors de nos essais.`,
       steps: [
         'Installez l’application ChatGPT pour Mac et connectez-vous.',
         `Téléchargez Taxpresso pour ChatGPT et décompressez le fichier. Laissez le dossier taxpresso-chatgpt dans vos Téléchargements${NB}: ChatGPT retient où il se trouve.`,
@@ -332,50 +315,37 @@ const fr = {
       close: 'Fermer',
     },
     platforms: ['Linux (bêta)', 'macOS', 'Windows'],
-    needsTitle: 'Ce qu’il vous faut',
-    guides: `Quels documents rassembler, le 3e pilier A, la TOU, l’avis de taxation${NB}: [nos guides](/fr/guides/) expliquent l’essentiel pour Genève, avec les liens officiels.`,
-    needs: [
-      [
-        'Claude Desktop',
-        'Sur Linux, macOS ou Windows, connecté à votre compte Claude. [Télécharger Claude Desktop](https://claude.com/download)',
-      ],
-      ['Vos documents', 'En PDF ou en photo, dès que vous les avez. Vous pouvez commencer sans.'],
-      [
-        'Un navigateur pour Claude',
-        'Pour remplir la déclaration officielle : Claude in Chrome, ou le navigateur intégré de Claude.',
-      ],
-    ] as [string, string][],
+    /** What it takes, in a sentence. */
+    need: 'Il vous faut [Claude Desktop](https://claude.com/download) et un compte Claude. Vos documents peuvent attendre.',
+    guides: `Les impôts suisses, c’est nouveau pour vous${NB}? [Lisez nos guides](/fr/guides/).`,
     stepsTitle: 'En six étapes',
     steps: [
+      ['Téléchargez', 'Un seul fichier gratuit, taxpresso.mcpb.'],
       [
-        'Téléchargez Taxpresso',
-        'Un seul fichier gratuit, taxpresso.mcpb. Cliquez sur le bouton, le téléchargement démarre tout de suite.',
-      ],
-      [
-        'Installez-le',
-        'Ouvrez Claude Desktop, puis double-cliquez sur le fichier. Claude Desktop vous montre Taxpresso et ses outils : cliquez sur Installer. Si rien ne se passe, ouvrez Paramètres, puis Extensions, et glissez le fichier sur cette page.',
+        'Installez',
+        `Double-cliquez sur le fichier, puis cliquez sur Installer. Rien ne se passe${NB}? Dans Claude Desktop, ouvrez Paramètres, puis Extensions, et glissez le fichier sur cette page.`,
       ],
       [
         'Gardez votre dossier',
-        'Claude Desktop propose un dossier pour vos documents fiscaux, Documents/Taxpresso. Gardez-le : vos réponses et vos documents y restent, sur votre ordinateur. Vérifiez que Taxpresso est activé.',
+        'Claude Desktop propose Documents/Taxpresso. Vos réponses et vos documents y restent, sur votre ordinateur. Vérifiez que Taxpresso est activé.',
       ],
       [
         'Dites bonjour',
-        'Ouvrez une nouvelle conversation et écrivez la phrase ci-dessous. La première fois, Claude vous demande la permission d’utiliser Taxpresso : acceptez.',
+        `Écrivez ceci dans une nouvelle conversation. La première fois, Claude demande à utiliser Taxpresso${NB}: acceptez.`,
       ],
       [
-        'Répondez et ajoutez vos documents',
-        'Claude vous pose quelques questions simples, une à la fois, à commencer par votre canton. Pour répondre en cliquant ou déposer vos documents, demandez à Claude d’ouvrir votre tableau de bord.',
+        'Répondez',
+        `Quelques questions simples, une à la fois. Ajoutez vos documents quand vous les avez. Vous préférez cliquer${NB}? Demandez à Claude d’ouvrir votre tableau de bord.`,
       ],
       [
         'Transmettez',
-        'Quand tout est prêt, Claude remplit la déclaration en ligne officielle de votre canton dans Claude in Chrome ou son navigateur intégré. Vous vous connectez, vous vérifiez et vous la transmettez vous-même.',
+        'Claude remplit avec vous la déclaration officielle de votre canton, dans le navigateur. Vous vous connectez, vous vérifiez et vous transmettez vous-même.',
       ],
     ] as [string, string][],
     prompt: 'Aide-moi à faire mes impôts avec Taxpresso.',
     promptLabel: 'À écrire dans Claude',
     mockInstall: 'Installer',
-    mockExtension: 'Votre déclaration d’impôt, sur votre ordinateur.',
+    notesTitle: 'Bon à savoir',
     notes: [
       [
         'Vos réglages',
@@ -435,7 +405,7 @@ const en: Copy = {
 
   tagline: 'Your taxes, done over an espresso.',
   lead: 'Answer a few questions in Claude or ChatGPT. Taxpresso does the rest.',
-  addOn: 'A free add-on for Claude Desktop, and for ChatGPT as a beta.',
+  addOn: 'A free add-on for Claude and ChatGPT.',
   available: 'Available for 2026 tax returns.',
   getStarted: 'Get started',
   seeHow: 'See how it works',
@@ -496,7 +466,7 @@ const en: Copy = {
     },
     tip: {
       title: 'The tip menu',
-      note: 'Every tip goes to Precious Plastic Bugoma, a Geneva-based non-profit working around Bugoma forest in Uganda. Taxpresso keeps nothing.',
+      note: `Every tip goes to ${PPB}, a Geneva-based non-profit working around Bugoma forest in Uganda. Taxpresso keeps nothing.`,
       button: 'Leave a tip',
       review: {
         label: 'Leave a review',
@@ -520,7 +490,7 @@ const en: Copy = {
         ['Your own order', 'any amount'],
       ],
     },
-    ppb: `Precious Plastic Bugoma is a non-profit association based in Vernier, Geneva ([registered as CHE-185.673.320](${PPB_REGISTER})), that recycles plastic waste around Bugoma forest in Uganda. Taxpresso is built by members of its team.`,
+    ppb: `${PPB} is a non-profit association based in Vernier, Geneva ([registered as CHE-185.673.320](${PPB_REGISTER})), that recycles plastic waste around Bugoma forest in Uganda. Taxpresso is built by members of its team.`,
   },
 
   contribute: {
@@ -546,7 +516,7 @@ const en: Copy = {
     items: [
       [
         'Do I need Claude?',
-        'You need Claude or ChatGPT. Taxpresso installs in [Claude Desktop](https://claude.com/download) (Linux, macOS or Windows) and works with your own Claude account. In beta, it also runs in the ChatGPT desktop app on a Mac: [see how](/en/start/#chatgpt).',
+        'You need Claude or ChatGPT. Taxpresso installs in [Claude Desktop](https://claude.com/download) (Linux, macOS or Windows) and works with your own Claude account. It also runs in the ChatGPT desktop app on a Mac: [see how](/en/start/#chatgpt).',
       ],
       ['Which cantons work?', cantonsAnswer('en')],
       [
@@ -582,14 +552,13 @@ const en: Copy = {
     metaDescription:
       'Install Taxpresso in Claude Desktop and prepare your Swiss tax return, step by step.',
     title: 'Get started',
-    lead: 'Taxpresso is an extension for Claude Desktop. It installs in a minute, and your files stay on your computer: Claude sees only what you show it. Also for ChatGPT, as a beta.',
     download: 'Download Taxpresso',
     downloadNote: 'Free. One file, for Claude Desktop.',
     downloadFor: 'Download for',
     chatgpt: {
-      tag: 'Beta',
+      tag: 'Mac',
       title: 'Taxpresso for ChatGPT',
-      text: 'Taxpresso runs in the ChatGPT desktop app on a Mac. It’s a beta: to install it, you paste two lines into Terminal. A free ChatGPT account was enough in our tests.',
+      text: 'Taxpresso runs in the ChatGPT desktop app on a Mac. To install it, you paste two lines into Terminal. A free ChatGPT account was enough in our tests.',
       steps: [
         'Install the ChatGPT desktop app for Mac and sign in.',
         'Download Taxpresso for ChatGPT and unzip the file. Leave the taxpresso-chatgpt folder in your Downloads: ChatGPT remembers where it is.',
@@ -601,51 +570,36 @@ const en: Copy = {
       close: 'Close',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'What you need',
-    guides:
-      'Which documents to gather, pillar 3a, TOU, your assessment: [our guides](/en/guides/) explain the basics for Geneva, with the official links.',
-    needs: [
-      [
-        'Claude Desktop',
-        'On Linux, macOS or Windows, signed in to your Claude account. [Get Claude Desktop](https://claude.com/download)',
-      ],
-      ['Your documents', 'As PDFs or photos, whenever you have them. You can start without them.'],
-      [
-        'A browser for Claude',
-        'To fill in the official declaration: Claude in Chrome, or Claude’s built-in browser.',
-      ],
-    ],
+    need: 'You need [Claude Desktop](https://claude.com/download) and a Claude account. Your documents can come later.',
+    guides: 'New to Swiss taxes? [Read our guides](/en/guides/).',
     stepsTitle: 'Six steps',
     steps: [
-      [
-        'Download Taxpresso',
-        'One free file, taxpresso.mcpb. Click the button and the download starts right away.',
-      ],
+      ['Download it', 'One free file, taxpresso.mcpb.'],
       [
         'Install it',
-        'Open Claude Desktop, then double-click the file. Claude Desktop shows Taxpresso and its tools: click Install. If nothing happens, open Settings, then Extensions, and drag the file onto that page.',
+        'Double-click the file, then click Install. Nothing happens? In Claude Desktop, open Settings, then Extensions, and drag the file onto that page.',
       ],
       [
         'Keep your folder',
-        'Claude Desktop suggests a folder for your tax documents, Documents/Taxpresso. Keep it: your answers and documents stay there, on your computer. Make sure Taxpresso is switched on.',
+        'Claude Desktop suggests Documents/Taxpresso. Your answers and documents stay there, on your computer. Check that Taxpresso is switched on.',
       ],
       [
         'Say hello',
-        'Open a new chat and write the sentence below. The first time, Claude asks for your permission to use Taxpresso: allow it.',
+        'Write this in a new chat. The first time, Claude asks to use Taxpresso: allow it.',
       ],
       [
-        'Answer and add your documents',
-        'Claude asks a few simple questions, one at a time, starting with your canton. To answer by clicking or to drop in your documents, ask Claude to open your dashboard.',
+        'Answer',
+        'A few simple questions, one at a time. Add your documents whenever you have them. Prefer to click? Ask Claude to open your dashboard.',
       ],
       [
         'File',
-        'When everything is ready, Claude fills in your canton’s official online declaration in Claude in Chrome or its built-in browser. You sign in, check it and submit it yourself.',
+        'Claude fills in your canton’s official declaration with you, in the browser. You sign in, check it and submit it yourself.',
       ],
     ],
     prompt: 'Help me with my taxes using Taxpresso.',
     promptLabel: 'Write this in Claude',
     mockInstall: 'Install',
-    mockExtension: 'Your tax return, on your computer.',
+    notesTitle: 'Good to know',
     notes: [
       [
         'Your settings',
@@ -703,7 +657,7 @@ const de: Copy = {
 
   tagline: 'Deine Steuern, erledigt bei einem Espresso.',
   lead: 'Beantworte ein paar Fragen in Claude oder ChatGPT. Taxpresso macht den Rest.',
-  addOn: 'Eine kostenlose Erweiterung für Claude Desktop, und als Beta für ChatGPT.',
+  addOn: 'Eine kostenlose Erweiterung für Claude und ChatGPT.',
   available: 'Verfügbar für die Steuererklärung 2026.',
   getStarted: 'Loslegen',
   seeHow: 'So funktioniert’s',
@@ -764,7 +718,7 @@ const de: Copy = {
     },
     tip: {
       title: 'Die Trinkgeld-Karte',
-      note: 'Jedes Trinkgeld geht an Precious Plastic Bugoma, einen gemeinnützigen Verein aus Genf, der rund um den Bugoma-Wald in Uganda arbeitet. Taxpresso behält nichts.',
+      note: `Jedes Trinkgeld geht an ${PPB}, einen gemeinnützigen Verein aus Genf, der rund um den Bugoma-Wald in Uganda arbeitet. Taxpresso behält nichts.`,
       button: 'Trinkgeld geben',
       review: {
         label: 'Eine Bewertung abgeben',
@@ -788,7 +742,7 @@ const de: Copy = {
         ['Nach deinem Geschmack', 'Betrag nach Wahl'],
       ],
     },
-    ppb: `Precious Plastic Bugoma ist ein Verein ohne Gewinnzweck mit Sitz in Vernier, Genf ([eingetragen unter CHE-185.673.320](${PPB_REGISTER})). Er recycelt Plastikabfall rund um den Bugoma-Wald in Uganda. Taxpresso wird von Mitgliedern seines Teams entwickelt.`,
+    ppb: `${PPB} ist ein Verein ohne Gewinnzweck mit Sitz in Vernier, Genf ([eingetragen unter CHE-185.673.320](${PPB_REGISTER})). Er recycelt Plastikabfall rund um den Bugoma-Wald in Uganda. Taxpresso wird von Mitgliedern seines Teams entwickelt.`,
   },
 
   contribute: {
@@ -830,7 +784,7 @@ const de: Copy = {
     items: [
       [
         'Brauche ich Claude?',
-        'Du brauchst Claude oder ChatGPT. Taxpresso wird in [Claude Desktop](https://claude.com/download) (Linux, macOS oder Windows) installiert und läuft mit deinem eigenen Claude-Konto. Als Beta läuft es auch in der ChatGPT-App für den Mac: [so geht es](/de/start/#chatgpt).',
+        'Du brauchst Claude oder ChatGPT. Taxpresso wird in [Claude Desktop](https://claude.com/download) (Linux, macOS oder Windows) installiert und läuft mit deinem eigenen Claude-Konto. Es läuft auch in der ChatGPT-App für den Mac: [so geht es](/de/start/#chatgpt).',
       ],
       ['Welche Kantone funktionieren?', cantonsAnswer('de')],
       [
@@ -866,14 +820,13 @@ const de: Copy = {
     metaDescription:
       'Installiere Taxpresso in Claude Desktop und erstelle deine Schweizer Steuererklärung, Schritt für Schritt.',
     title: 'Loslegen',
-    lead: 'Taxpresso ist eine Erweiterung für Claude Desktop. Sie ist in einer Minute installiert, und deine Dateien bleiben auf deinem Computer: Claude sieht nur, was du ihm zeigst. Auch für ChatGPT, als Beta.',
     download: 'Taxpresso herunterladen',
     downloadNote: 'Kostenlos. Eine Datei, für Claude Desktop.',
     downloadFor: 'Download für',
     chatgpt: {
-      tag: 'Beta',
+      tag: 'Mac',
       title: 'Taxpresso für ChatGPT',
-      text: 'Taxpresso läuft in der ChatGPT-App für den Mac. Es ist eine Beta: Zum Installieren fügst du zwei Zeilen ins Terminal ein. In unseren Tests hat ein kostenloses ChatGPT-Konto gereicht.',
+      text: 'Taxpresso läuft in der ChatGPT-App für den Mac. Zum Installieren fügst du zwei Zeilen ins Terminal ein. In unseren Tests hat ein kostenloses ChatGPT-Konto gereicht.',
       steps: [
         'Installiere die ChatGPT-App für den Mac und melde dich an.',
         'Lade Taxpresso für ChatGPT herunter und entpacke die Datei. Lass den Ordner taxpresso-chatgpt in deinen Downloads: ChatGPT merkt sich, wo er liegt.',
@@ -885,51 +838,36 @@ const de: Copy = {
       close: 'Schliessen',
     },
     platforms: ['Linux (Beta)', 'macOS', 'Windows'],
-    needsTitle: 'Was du brauchst',
-    guides:
-      'Welche Dokumente du sammelst, Säule 3a, TOU, deine Veranlagung: [Unsere Ratgeber](/de/guides/) erklären das Wichtigste für Genf, mit den offiziellen Links.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Auf Linux, macOS oder Windows, angemeldet mit deinem Claude-Konto. [Claude Desktop herunterladen](https://claude.com/download)',
-      ],
-      ['Deine Dokumente', 'Als PDF oder Foto, sobald du sie hast. Du kannst auch ohne anfangen.'],
-      [
-        'Einen Browser für Claude',
-        'Zum Ausfüllen der offiziellen Erklärung: Claude in Chrome oder der integrierte Browser von Claude.',
-      ],
-    ],
+    need: 'Du brauchst [Claude Desktop](https://claude.com/download) und ein Claude-Konto. Deine Dokumente können warten.',
+    guides: 'Schweizer Steuern sind neu für dich? [Lies unsere Ratgeber](/de/guides/).',
     stepsTitle: 'In sechs Schritten',
     steps: [
+      ['Herunterladen', 'Eine einzige kostenlose Datei, taxpresso.mcpb.'],
       [
-        'Lade Taxpresso herunter',
-        'Eine einzige kostenlose Datei, taxpresso.mcpb. Klick auf den Button, und der Download startet sofort.',
-      ],
-      [
-        'Installiere es',
-        'Öffne Claude Desktop und doppelklicke auf die Datei. Claude Desktop zeigt dir Taxpresso und seine Werkzeuge: Klick auf Installieren. Passiert nichts? Öffne Einstellungen, dann Erweiterungen, und zieh die Datei auf diese Seite.',
+        'Installieren',
+        'Doppelklick auf die Datei, dann auf Installieren. Passiert nichts? Öffne in Claude Desktop Einstellungen, dann Erweiterungen, und zieh die Datei auf diese Seite.',
       ],
       [
         'Behalte deinen Ordner',
-        'Claude Desktop schlägt dir einen Ordner für deine Steuerdokumente vor: Dokumente/Taxpresso. Behalte ihn. Deine Antworten und Dokumente bleiben dort, auf deinem Computer. Prüf kurz, ob Taxpresso eingeschaltet ist.',
+        'Claude Desktop schlägt Dokumente/Taxpresso vor. Deine Antworten und Dokumente bleiben dort, auf deinem Computer. Prüf kurz, ob Taxpresso eingeschaltet ist.',
       ],
       [
         'Sag Hallo',
-        'Öffne einen neuen Chat und schreib den Satz unten. Beim ersten Mal fragt Claude, ob es Taxpresso nutzen darf: Erlaube es.',
+        'Schreib das in einen neuen Chat. Beim ersten Mal fragt Claude, ob es Taxpresso nutzen darf: Erlaube es.',
       ],
       [
-        'Antworte und füg deine Dokumente hinzu',
-        'Claude stellt dir ein paar einfache Fragen, eine nach der anderen, angefangen mit deinem Kanton. Willst du per Klick antworten oder Dokumente ablegen? Bitte Claude, dein Dashboard zu öffnen.',
+        'Antworten',
+        'Ein paar einfache Fragen, eine nach der anderen. Deine Dokumente gibst du dazu, wenn du sie hast. Lieber klicken? Bitte Claude, dein Dashboard zu öffnen.',
       ],
       [
-        'Reich deine Erklärung ein',
-        'Wenn alles bereit ist, füllt Claude die offizielle Online-Erklärung deines Kantons in Claude in Chrome oder im integrierten Browser aus. Du meldest dich an, prüfst alles und reichst sie selbst ein.',
+        'Einreichen',
+        'Claude füllt die offizielle Erklärung deines Kantons mit dir im Browser aus. Du meldest dich an, prüfst alles und reichst sie selbst ein.',
       ],
     ],
     prompt: 'Hilf mir mit Taxpresso bei meinen Steuern.',
     promptLabel: 'Schreib das in Claude',
     mockInstall: 'Installieren',
-    mockExtension: 'Deine Steuererklärung, auf deinem Computer.',
+    notesTitle: 'Gut zu wissen',
     notes: [
       [
         'Deine Einstellungen',
@@ -987,7 +925,7 @@ const it: Copy = {
 
   tagline: 'Le tue tasse, il tempo di un espresso.',
   lead: 'Rispondi a qualche domanda in Claude o ChatGPT. Al resto ci pensa Taxpresso.',
-  addOn: 'Un’estensione gratuita per Claude Desktop, e in beta per ChatGPT.',
+  addOn: 'Un’estensione gratuita per Claude e ChatGPT.',
   available: 'Disponibile per le dichiarazioni 2026.',
   getStarted: 'Inizia',
   seeHow: 'Scopri come funziona',
@@ -1048,7 +986,7 @@ const it: Copy = {
     },
     tip: {
       title: 'Il menu delle mance',
-      note: 'Ogni mancia va a Precious Plastic Bugoma, un’associazione senza scopo di lucro di Ginevra attiva intorno alla foresta di Bugoma, in Uganda. Taxpresso non tiene niente per sé.',
+      note: `Ogni mancia va a ${PPB}, un’associazione senza scopo di lucro di Ginevra attiva intorno alla foresta di Bugoma, in Uganda. Taxpresso non tiene niente per sé.`,
       button: 'Lascia una mancia',
       review: {
         label: 'Lascia una recensione',
@@ -1072,7 +1010,7 @@ const it: Copy = {
         ['A piacere', 'l’importo che vuoi'],
       ],
     },
-    ppb: `Precious Plastic Bugoma è un’associazione senza scopo di lucro con sede a Vernier, Ginevra ([iscritta con il numero CHE-185.673.320](${PPB_REGISTER})). Ricicla i rifiuti di plastica intorno alla foresta di Bugoma, in Uganda. Taxpresso è realizzato da membri del suo team.`,
+    ppb: `${PPB} è un’associazione senza scopo di lucro con sede a Vernier, Ginevra ([iscritta con il numero CHE-185.673.320](${PPB_REGISTER})). Ricicla i rifiuti di plastica intorno alla foresta di Bugoma, in Uganda. Taxpresso è realizzato da membri del suo team.`,
   },
 
   contribute: {
@@ -1106,7 +1044,7 @@ const it: Copy = {
     items: [
       [
         'Mi serve Claude?',
-        'Ti serve Claude o ChatGPT. Taxpresso si installa in [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) e funziona con il tuo account Claude. In beta funziona anche nell’app ChatGPT per Mac: [ecco come](/it/start/#chatgpt).',
+        'Ti serve Claude o ChatGPT. Taxpresso si installa in [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) e funziona con il tuo account Claude. Funziona anche nell’app ChatGPT per Mac: [ecco come](/it/start/#chatgpt).',
       ],
       ['Quali cantoni funzionano?', cantonsAnswer('it')],
       [
@@ -1142,14 +1080,13 @@ const it: Copy = {
     metaDescription:
       'Installa Taxpresso in Claude Desktop e prepara la tua dichiarazione d’imposta svizzera, passo dopo passo.',
     title: 'Inizia',
-    lead: 'Taxpresso è un’estensione per Claude Desktop. Si installa in un minuto, e i tuoi file restano sul tuo computer: Claude vede solo quello che gli mostri. Anche per ChatGPT, in beta.',
     download: 'Scarica Taxpresso',
     downloadNote: 'Gratis. Un solo file, per Claude Desktop.',
     downloadFor: 'Scarica per',
     chatgpt: {
-      tag: 'Beta',
+      tag: 'Mac',
       title: 'Taxpresso per ChatGPT',
-      text: 'Taxpresso funziona nell’app ChatGPT per Mac. È una beta: per installarlo incolli due righe nel Terminale. Nelle nostre prove è bastato un account ChatGPT gratuito.',
+      text: 'Taxpresso funziona nell’app ChatGPT per Mac. Per installarlo incolli due righe nel Terminale. Nelle nostre prove è bastato un account ChatGPT gratuito.',
       steps: [
         'Installa l’app ChatGPT per Mac e accedi.',
         'Scarica Taxpresso per ChatGPT e decomprimi il file. Lascia la cartella taxpresso-chatgpt nei tuoi Download: ChatGPT ricorda dove si trova.',
@@ -1161,51 +1098,36 @@ const it: Copy = {
       close: 'Chiudi',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Cosa ti serve',
-    guides:
-      'Quali documenti raccogliere, il pilastro 3a, la TOU, la tua tassazione: [le nostre guide](/it/guides/) spiegano l’essenziale per Ginevra, con i link ufficiali.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Su Linux, macOS o Windows, collegato al tuo account Claude. [Scarica Claude Desktop](https://claude.com/download)',
-      ],
-      ['I tuoi documenti', 'In PDF o in foto, appena li hai. Puoi anche iniziare senza.'],
-      [
-        'Un browser per Claude',
-        'Per compilare la dichiarazione ufficiale: Claude in Chrome, o il browser integrato di Claude.',
-      ],
-    ],
+    need: 'Ti servono [Claude Desktop](https://claude.com/download) e un account Claude. I documenti possono aspettare.',
+    guides: 'Le imposte svizzere sono una novità per te? [Leggi le nostre guide](/it/guides/).',
     stepsTitle: 'In sei passi',
     steps: [
+      ['Scarica', 'Un solo file gratuito, taxpresso.mcpb.'],
       [
-        'Scarica Taxpresso',
-        'Un solo file gratuito, taxpresso.mcpb. Clicca sul pulsante e il download parte subito.',
-      ],
-      [
-        'Installalo',
-        'Apri Claude Desktop, poi fai doppio clic sul file. Claude Desktop ti mostra Taxpresso e i suoi strumenti: clicca su Installa. Se non succede niente, apri Impostazioni, poi Estensioni, e trascina il file su quella pagina.',
+        'Installa',
+        'Fai doppio clic sul file, poi clicca su Installa. Non succede niente? In Claude Desktop apri Impostazioni, poi Estensioni, e trascina il file su quella pagina.',
       ],
       [
         'Tieni la tua cartella',
-        'Claude Desktop ti propone una cartella per i tuoi documenti fiscali, Documenti/Taxpresso. Tienila: le tue risposte e i tuoi documenti restano lì, sul tuo computer. Controlla che Taxpresso sia attivo.',
+        'Claude Desktop propone Documenti/Taxpresso. Le tue risposte e i tuoi documenti restano lì, sul tuo computer. Controlla che Taxpresso sia attivo.',
       ],
       [
         'Saluta Claude',
-        'Apri una nuova conversazione e scrivi la frase qui sotto. La prima volta, Claude ti chiede il permesso di usare Taxpresso: accetta.',
+        'Scrivi questo in una nuova conversazione. La prima volta, Claude chiede di usare Taxpresso: accetta.',
       ],
       [
-        'Rispondi e aggiungi i tuoi documenti',
-        'Claude ti fa qualche domanda semplice, una alla volta, a cominciare dal tuo cantone. Per rispondere con un clic o aggiungere i tuoi documenti, chiedi a Claude di aprire la tua dashboard.',
+        'Rispondi',
+        'Qualche domanda semplice, una alla volta. Aggiungi i documenti quando li hai. Preferisci cliccare? Chiedi a Claude di aprire la tua dashboard.',
       ],
       [
         'Trasmetti',
-        'Quando è tutto pronto, Claude compila la dichiarazione online ufficiale del tuo cantone in Claude in Chrome o nel suo browser integrato. Tu accedi, controlli e la invii tu.',
+        'Claude compila con te la dichiarazione ufficiale del tuo cantone, nel browser. Tu accedi, controlli e la invii tu.',
       ],
     ],
     prompt: 'Aiutami con le mie tasse usando Taxpresso.',
     promptLabel: 'Scrivi questo in Claude',
     mockInstall: 'Installa',
-    mockExtension: 'La tua dichiarazione d’imposta, sul tuo computer.',
+    notesTitle: 'Buono a sapersi',
     notes: [
       [
         'Le tue impostazioni',
@@ -1262,7 +1184,7 @@ const es: Copy = {
 
   tagline: 'Tus impuestos, mientras te tomas un espresso.',
   lead: 'Responde unas preguntas en Claude o ChatGPT. Taxpresso se encarga del resto.',
-  addOn: 'Una extensión gratuita para Claude Desktop, y en beta para ChatGPT.',
+  addOn: 'Una extensión gratuita para Claude y ChatGPT.',
   available: 'Disponible para las declaraciones de 2026.',
   getStarted: 'Empieza',
   seeHow: 'Mira cómo funciona',
@@ -1323,7 +1245,7 @@ const es: Copy = {
     },
     tip: {
       title: 'La carta de propinas',
-      note: 'Cada propina va a Precious Plastic Bugoma, una asociación sin ánimo de lucro de Ginebra que trabaja en torno al bosque de Bugoma, en Uganda. Taxpresso no se queda con nada.',
+      note: `Cada propina va a ${PPB}, una asociación sin ánimo de lucro de Ginebra que trabaja en torno al bosque de Bugoma, en Uganda. Taxpresso no se queda con nada.`,
       button: 'Deja una propina',
       review: {
         label: 'Deja una reseña',
@@ -1347,7 +1269,7 @@ const es: Copy = {
         ['A tu gusto', 'el importe que quieras'],
       ],
     },
-    ppb: `Precious Plastic Bugoma es una asociación sin ánimo de lucro con sede en Vernier, Ginebra ([inscrita con el número CHE-185.673.320](${PPB_REGISTER})). Recicla residuos plásticos alrededor del bosque de Bugoma, en Uganda. Taxpresso lo desarrollan miembros de su equipo.`,
+    ppb: `${PPB} es una asociación sin ánimo de lucro con sede en Vernier, Ginebra ([inscrita con el número CHE-185.673.320](${PPB_REGISTER})). Recicla residuos plásticos alrededor del bosque de Bugoma, en Uganda. Taxpresso lo desarrollan miembros de su equipo.`,
   },
 
   contribute: {
@@ -1377,7 +1299,7 @@ const es: Copy = {
     items: [
       [
         '¿Necesito Claude?',
-        'Necesitas Claude o ChatGPT. Taxpresso se instala en [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) y funciona con tu propia cuenta de Claude. En beta, también funciona en la app de ChatGPT para Mac: [mira cómo](/es/start/#chatgpt).',
+        'Necesitas Claude o ChatGPT. Taxpresso se instala en [Claude Desktop](https://claude.com/download) (Linux, macOS o Windows) y funciona con tu propia cuenta de Claude. También funciona en la app de ChatGPT para Mac: [mira cómo](/es/start/#chatgpt).',
       ],
       ['¿Qué cantones funcionan?', cantonsAnswer('es')],
       [
@@ -1413,14 +1335,13 @@ const es: Copy = {
     metaDescription:
       'Instala Taxpresso en Claude Desktop y prepara tu declaración de impuestos suiza, paso a paso.',
     title: 'Empieza',
-    lead: 'Taxpresso es una extensión para Claude Desktop. Se instala en un minuto, y tus archivos se quedan en tu ordenador: Claude solo ve lo que le muestras. También para ChatGPT, en beta.',
     download: 'Descarga Taxpresso',
     downloadNote: 'Gratis. Un solo archivo, para Claude Desktop.',
     downloadFor: 'Descarga para',
     chatgpt: {
-      tag: 'Beta',
+      tag: 'Mac',
       title: 'Taxpresso para ChatGPT',
-      text: 'Taxpresso funciona en la app de ChatGPT para Mac. Es una beta: para instalarlo, pegas dos líneas en la Terminal. En nuestras pruebas bastó una cuenta gratuita de ChatGPT.',
+      text: 'Taxpresso funciona en la app de ChatGPT para Mac. Para instalarlo, pegas dos líneas en la Terminal. En nuestras pruebas bastó una cuenta gratuita de ChatGPT.',
       steps: [
         'Instala la app de ChatGPT para Mac e inicia sesión.',
         'Descarga Taxpresso para ChatGPT y descomprime el archivo. Deja la carpeta taxpresso-chatgpt en tus Descargas: ChatGPT recuerda dónde está.',
@@ -1432,51 +1353,36 @@ const es: Copy = {
       close: 'Cerrar',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Qué necesitas',
-    guides:
-      'Qué documentos reunir, el pilar 3a, la TOU, tu liquidación: [nuestras guías](/es/guides/) explican lo esencial para Ginebra, con los enlaces oficiales.',
-    needs: [
-      [
-        'Claude Desktop',
-        'En Linux, macOS o Windows, con la sesión iniciada en tu cuenta de Claude. [Descarga Claude Desktop](https://claude.com/download)',
-      ],
-      ['Tus documentos', 'En PDF o en foto, cuando los tengas. Puedes empezar sin ellos.'],
-      [
-        'Un navegador para Claude',
-        'Para rellenar la declaración oficial: Claude in Chrome, o el navegador integrado de Claude.',
-      ],
-    ],
+    need: 'Necesitas [Claude Desktop](https://claude.com/download) y una cuenta de Claude. Tus documentos pueden esperar.',
+    guides: '¿Los impuestos suizos son nuevos para ti? [Lee nuestras guías](/es/guides/).',
     stepsTitle: 'En seis pasos',
     steps: [
+      ['Descarga', 'Un solo archivo gratuito, taxpresso.mcpb.'],
       [
-        'Descarga Taxpresso',
-        'Un solo archivo gratuito, taxpresso.mcpb. Haz clic en el botón y la descarga empieza enseguida.',
-      ],
-      [
-        'Instálalo',
-        'Abre Claude Desktop y haz doble clic en el archivo. Claude Desktop te muestra Taxpresso y sus herramientas: haz clic en Instalar. Si no pasa nada, abre Configuración, luego Extensiones, y arrastra el archivo a esa página.',
+        'Instala',
+        'Haz doble clic en el archivo y luego en Instalar. ¿No pasa nada? En Claude Desktop, abre Configuración, luego Extensiones, y arrastra el archivo a esa página.',
       ],
       [
         'Conserva tu carpeta',
-        'Claude Desktop te propone una carpeta para tus documentos fiscales, Documentos/Taxpresso. Quédate con ella: tus respuestas y tus documentos se guardan ahí, en tu ordenador. Comprueba que Taxpresso está activado.',
+        'Claude Desktop propone Documentos/Taxpresso. Tus respuestas y tus documentos se quedan ahí, en tu ordenador. Comprueba que Taxpresso está activado.',
       ],
       [
         'Saluda a Claude',
-        'Abre una conversación nueva y escribe la frase de abajo. La primera vez, Claude te pide permiso para usar Taxpresso: dáselo.',
+        'Escribe esto en una conversación nueva. La primera vez, Claude te pide usar Taxpresso: acepta.',
       ],
       [
-        'Responde y añade tus documentos',
-        'Claude te hace unas preguntas sencillas, una a una, empezando por tu cantón. Para responder con clics o añadir tus documentos, pídele a Claude que abra tu panel.',
+        'Responde',
+        'Unas preguntas sencillas, una a una. Añade tus documentos cuando los tengas. ¿Prefieres hacer clic? Pídele a Claude que abra tu panel.',
       ],
       [
-        'Presenta tu declaración',
-        'Cuando todo esté listo, Claude rellena la declaración oficial en línea de tu cantón en Claude in Chrome o en su navegador integrado. Inicias sesión, la revisas y la envías tú.',
+        'Presenta',
+        'Claude rellena contigo la declaración oficial de tu cantón, en el navegador. Inicias sesión, la revisas y la envías tú.',
       ],
     ],
     prompt: 'Ayúdame con mis impuestos usando Taxpresso.',
     promptLabel: 'Escribe esto en Claude',
     mockInstall: 'Instalar',
-    mockExtension: 'Tu declaración de impuestos, en tu ordenador.',
+    notesTitle: 'Conviene saberlo',
     notes: [
       [
         'Tu configuración',
@@ -1534,7 +1440,7 @@ const pt: Copy = {
 
   tagline: 'Os teus impostos, no tempo de um expresso.',
   lead: 'Responde a algumas perguntas no Claude ou no ChatGPT. O Taxpresso trata do resto.',
-  addOn: 'Uma extensão gratuita para o Claude Desktop, e em beta para o ChatGPT.',
+  addOn: 'Uma extensão gratuita para o Claude e o ChatGPT.',
   available: 'Disponível para as declarações de 2026.',
   getStarted: 'Começa',
   seeHow: 'Vê como funciona',
@@ -1595,7 +1501,7 @@ const pt: Copy = {
     },
     tip: {
       title: 'A ementa das gorjetas',
-      note: 'Cada gorjeta vai para a Precious Plastic Bugoma, uma associação sem fins lucrativos de Genebra que trabalha à volta da floresta de Bugoma, no Uganda. O Taxpresso não fica com nada.',
+      note: `Cada gorjeta vai para a ${PPB}, uma associação sem fins lucrativos de Genebra que trabalha à volta da floresta de Bugoma, no Uganda. O Taxpresso não fica com nada.`,
       button: 'Deixa uma gorjeta',
       review: {
         label: 'Deixa uma opinião',
@@ -1619,7 +1525,7 @@ const pt: Copy = {
         ['A teu gosto', 'o valor que quiseres'],
       ],
     },
-    ppb: `A Precious Plastic Bugoma é uma associação sem fins lucrativos sediada em Vernier, Genebra ([registada com o número CHE-185.673.320](${PPB_REGISTER})). Recicla resíduos de plástico à volta da floresta de Bugoma, no Uganda. O Taxpresso é feito por membros da sua equipa.`,
+    ppb: `A ${PPB} é uma associação sem fins lucrativos sediada em Vernier, Genebra ([registada com o número CHE-185.673.320](${PPB_REGISTER})). Recicla resíduos de plástico à volta da floresta de Bugoma, no Uganda. O Taxpresso é feito por membros da sua equipa.`,
   },
 
   contribute: {
@@ -1657,7 +1563,7 @@ const pt: Copy = {
     items: [
       [
         'Preciso do Claude?',
-        'Precisas do Claude ou do ChatGPT. O Taxpresso instala-se no [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) e funciona com a tua própria conta Claude. Em beta, também funciona na app do ChatGPT para Mac: [vê como](/pt/start/#chatgpt).',
+        'Precisas do Claude ou do ChatGPT. O Taxpresso instala-se no [Claude Desktop](https://claude.com/download) (Linux, macOS ou Windows) e funciona com a tua própria conta Claude. Também funciona na app do ChatGPT para Mac: [vê como](/pt/start/#chatgpt).',
       ],
       ['Que cantões funcionam?', cantonsAnswer('pt')],
       [
@@ -1693,14 +1599,13 @@ const pt: Copy = {
     metaDescription:
       'Instala o Taxpresso no Claude Desktop e prepara a tua declaração de impostos suíça, passo a passo.',
     title: 'Começa',
-    lead: 'O Taxpresso é uma extensão para o Claude Desktop. Instala-se num minuto, e os teus ficheiros ficam no teu computador: o Claude só vê o que lhe mostras. Também para o ChatGPT, em beta.',
     download: 'Descarrega o Taxpresso',
     downloadNote: 'Grátis. Um só ficheiro, para o Claude Desktop.',
     downloadFor: 'Descarrega para o',
     chatgpt: {
-      tag: 'Beta',
+      tag: 'Mac',
       title: 'Taxpresso para o ChatGPT',
-      text: 'O Taxpresso funciona na app do ChatGPT para Mac. É uma beta: para o instalar, colas duas linhas no Terminal. Nos nossos testes, bastou uma conta gratuita do ChatGPT.',
+      text: 'O Taxpresso funciona na app do ChatGPT para Mac. Para o instalar, colas duas linhas no Terminal. Nos nossos testes, bastou uma conta gratuita do ChatGPT.',
       steps: [
         'Instala a app do ChatGPT para Mac e inicia sessão.',
         'Descarrega o Taxpresso para o ChatGPT e descomprime o ficheiro. Deixa a pasta taxpresso-chatgpt nas tuas Transferências: o ChatGPT lembra-se de onde está.',
@@ -1712,51 +1617,36 @@ const pt: Copy = {
       close: 'Fechar',
     },
     platforms: ['Linux (beta)', 'macOS', 'Windows'],
-    needsTitle: 'Do que precisas',
-    guides:
-      'Que documentos juntar, o pilar 3a, a TOU, a tua liquidação: [os nossos guias](/pt/guides/) explicam o essencial para Genebra, com as ligações oficiais.',
-    needs: [
-      [
-        'Claude Desktop',
-        'Em Linux, macOS ou Windows, com sessão iniciada na tua conta Claude. [Descarrega o Claude Desktop](https://claude.com/download)',
-      ],
-      ['Os teus documentos', 'Em PDF ou fotografia, quando os tiveres. Podes começar sem eles.'],
-      [
-        'Um navegador para o Claude',
-        'Para preencher a declaração oficial: o Claude in Chrome, ou o navegador integrado do Claude.',
-      ],
-    ],
+    need: 'Precisas do [Claude Desktop](https://claude.com/download) e de uma conta Claude. Os teus documentos podem esperar.',
+    guides: 'Os impostos suíços são novos para ti? [Lê os nossos guias](/pt/guides/).',
     stepsTitle: 'Em seis passos',
     steps: [
+      ['Descarrega', 'Um só ficheiro gratuito, taxpresso.mcpb.'],
       [
-        'Descarrega o Taxpresso',
-        'Um só ficheiro gratuito, taxpresso.mcpb. Clica no botão e a descarga começa logo.',
-      ],
-      [
-        'Instala-o',
-        'Abre o Claude Desktop e faz duplo clique no ficheiro. O Claude Desktop mostra-te o Taxpresso e as suas ferramentas: clica em Instalar. Se nada acontecer, abre Configurações, depois Extensões, e arrasta o ficheiro para essa página.',
+        'Instala',
+        'Faz duplo clique no ficheiro e depois clica em Instalar. Não acontece nada? No Claude Desktop, abre Configurações, depois Extensões, e arrasta o ficheiro para essa página.',
       ],
       [
         'Mantém a tua pasta',
-        'O Claude Desktop propõe uma pasta para os teus documentos fiscais, Documentos/Taxpresso. Mantém-na: as tuas respostas e documentos ficam lá, no teu computador. Confirma que o Taxpresso está ativado.',
+        'O Claude Desktop propõe Documentos/Taxpresso. As tuas respostas e documentos ficam lá, no teu computador. Confirma que o Taxpresso está ativado.',
       ],
       [
         'Diz olá',
-        'Abre uma nova conversa e escreve a frase abaixo. Da primeira vez, o Claude pede-te autorização para usar o Taxpresso: autoriza.',
+        'Escreve isto numa nova conversa. Da primeira vez, o Claude pede para usar o Taxpresso: autoriza.',
       ],
       [
-        'Responde e junta os teus documentos',
-        'O Claude faz-te algumas perguntas simples, uma de cada vez, a começar pelo teu cantão. Para responderes com cliques ou juntares os teus documentos, pede ao Claude que abra o teu painel.',
+        'Responde',
+        'Algumas perguntas simples, uma de cada vez. Junta os documentos quando os tiveres. Preferes clicar? Pede ao Claude que abra o teu painel.',
       ],
       [
         'Envia',
-        'Quando estiver tudo pronto, o Claude preenche a declaração online oficial do teu cantão no Claude in Chrome ou no navegador integrado. Inicias sessão, verificas tudo e quem a envia és tu.',
+        'O Claude preenche contigo a declaração oficial do teu cantão, no navegador. Inicias sessão, verificas tudo e quem a envia és tu.',
       ],
     ],
     prompt: 'Ajuda-me com os meus impostos usando o Taxpresso.',
     promptLabel: 'Escreve isto no Claude',
     mockInstall: 'Instalar',
-    mockExtension: 'A tua declaração de impostos, no teu computador.',
+    notesTitle: 'Bom saber',
     notes: [
       [
         'As tuas configurações',

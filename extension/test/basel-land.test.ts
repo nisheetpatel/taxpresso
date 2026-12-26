@@ -245,7 +245,7 @@ describe('a Basel-Landschaft return', () => {
     expect(text).toMatch(/Staats-, Gemeinde- und Kirchensteuer/);
     expect(text).toMatch(/Kirchensteuer/);
     expect(text).toMatch(/direkte Bundessteuer/);
-    expect(text).toMatch(/Basel-Landschaft is a preview/);
+    expect(text).toMatch(/The rules Basel-Landschaft’s documents don’t spell out/);
 
     // With detail, every item with its source, in both columns.
     const detail = await call('compute_tax', { detail: true });
@@ -316,14 +316,14 @@ describe('a Basel-Landschaft return', () => {
     expect(ws.ledger.get('bl.main_upkeep')?.value).toBe(true);
   });
 
-  it('fails closed where its rules do: spouses in different churches are not computed', async () => {
+  it('leaves the church tax out for spouses in different churches: the tax is a floor', async () => {
     await muster(['catholic', 'reformed']);
-    const out = (await call('compute_tax')).structuredContent as Omit<TaxOut, 'icc'> & {
-      icc: null;
-    };
+    const res = await call('compute_tax');
+    const out = res.structuredContent as TaxOut & { floor: string[] };
     expect(out.computed).toBe(true);
-    expect(out.icc).toBeNull();
-    expect(out.unsupported.join(' ')).toMatch(/not members of the same church/);
+    expect(out.icc).not.toBeNull();
+    expect(out.floor.join(' ')).toMatch(/not members of the same church/);
+    expect(texts(res)).toMatch(/^Total: at least CHF /m);
     const s = await state();
     expect(s.estimate?.computed).toBe(true);
   });
@@ -381,14 +381,16 @@ describe('a Basel-Landschaft return', () => {
     expect(text).toMatch(/pillar 3a \(Säule 3a\)/);
     expect(text).toMatch(/Einkäufe 2\. Säule \(Pensionskasse\)/);
     expect(text).toMatch(/For Basel-Landschaft, taxation at source \(Quellensteuer\)/);
-    expect(text).toMatch(/Basel-Landschaft is a preview/);
+    expect(text).toMatch(/The rules Basel-Landschaft’s documents don’t spell out/);
     const decided = await call('decide_optimization', {
       id: 'tou',
       choice: 'decline',
       confirmed: false,
     });
     expect(decided.isError).toBe(true);
-    expect(texts(decided)).toMatch(/TOU is Geneva’s procedure\. For Basel-Landschaft/);
+    expect(texts(decided)).toMatch(
+      /Taxpresso works out this choice for Geneva only\. For Basel-Landschaft/,
+    );
   });
 
   it('gives the values to type page by page, in the chat and the dashboard', async () => {

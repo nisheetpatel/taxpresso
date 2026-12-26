@@ -21,10 +21,14 @@ import {
 } from './i18n-planning';
 import { pg } from './i18n-pages';
 import { aboutFrancs, francs } from './money';
+import { t3a } from './i18n-pillar3a';
 import type { PlannedState, State } from './types';
 import type { Estimate, PlanningField, PlanningState } from './types-planning';
 
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
+/** A year that is over keeps its TOU choice, without the plans before 31 December. */
+type WithPlanning = State & { planning: PlanningState };
+
 interface Props {
   /** A year whose plans before 31 December apply (types.ts, isPlanned). */
   state: PlannedState;
@@ -162,7 +166,12 @@ export function touReasonText(tou: PlanningState['tou'], id: string, lang: Langu
  * The TOU choice, inside its card of "Pay less" (three-pages.md, A5) when it is a real choice: the
  * comparison, the deadline, that it can't be undone, and an explicit decision.
  */
-export function TouCard({ state, lang, act }: Props): JSX.Element | null {
+/** TOU outlives its year (open until 31 March of the next one): a year that is over shows it too. */
+export function TouCard({
+  state,
+  lang,
+  act,
+}: Omit<Props, 'state'> & { state: WithPlanning }): JSX.Element | null {
   const planning: PlanningState = state.planning;
   const tou = planning.tou;
   const [understood, setUnderstood] = useState(false);
@@ -465,11 +474,11 @@ export function LppCard({ state, lang, act }: Props) {
         </p>
       ) : lpp.saving ? (
         <Saving saving={lpp.saving} lang={lang} canton={canton} />
-      ) : (
+      ) : lpp.held === 'tou_costs_more' ? null : (
         <p class="pl-hint">
           {lpp.problem === 'no_tax'
             ? lpp.assumptions.map((a) => assumption(lang, a)).join(' ')
-            : lpp.problem === 'not_computed'
+            : lpp.problem === 'not_computed' || lpp.held
               ? pg(lang, 'save.notComputed')
               : tp(lang, lpp.problem === 'no_income' ? 'lppNoSalary' : 'lppNoAmount')}
         </p>
@@ -507,9 +516,11 @@ export function CatchUpCard({ state, lang, act }: Props) {
           const status =
             !r || r.status === 'unknown'
               ? tp(lang, 'cuUnknown')
-              : r.status === 'no_gap'
-                ? tp(lang, 'cuNoGap')
-                : tp(lang, r.isMaximum ? 'cuPossibleMax' : 'cuPossible', { amount });
+              : r.status === 'not_allowed'
+                ? t3a(lang, 'catchUpNotAllowed')
+                : r.status === 'no_gap'
+                  ? tp(lang, 'cuNoGap')
+                  : tp(lang, r.isMaximum ? 'cuPossibleMax' : 'cuPossible', { amount });
           return (
             <li key={i.person}>
               {couple ? <strong>{whoLabel(i.person, couple, lang)}: </strong> : null}

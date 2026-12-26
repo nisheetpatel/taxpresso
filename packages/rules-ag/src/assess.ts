@@ -11,7 +11,18 @@
 // whole CHF 100, Tarif A or B, rounded down to the franc) and on wealth (in whole CHF 1,000); the
 // canton, the commune and the church each levy a percentage of the same einfache Steuer; the income
 // and wealth taxes of all three are cut to the maximum burden when they are higher.
-import { chf, roundCentime, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  roundCentime,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  PART_YEAR_MAXIMUM,
+  yearRateLine,
+  type PartYear,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import {
   churchRate,
   churchRates,
@@ -34,7 +45,16 @@ import {
 } from './rubrics.js';
 import { round10 } from './rules.js';
 import { incomeSimpleTax, wealthSimpleTax, type StepTariff } from './tariff.js';
-import type { AgIccResult, CommuneRef, Item, ItemAmount, Line, Text } from './types.js';
+import type {
+  AgTaxResult,
+  AgIccResult,
+  CommuneRef,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+} from './types.js';
+import { AG_PART_YEAR, AG_RATE } from './part-year.js';
 
 export class AgInputError extends Error {}
 
@@ -68,6 +88,8 @@ export interface AgAssessInput {
    * buy-ins deducted. Default: the Reineinkommen.
    */
   maxBurdenBase?: Line;
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<AgTaxResult>;
   /**
    * The low-income deduction's last change of step below the household's base (§ 42 Abs. 1bis): the
    * taxable income there, and how far above it the household's base is, in centimes. The marginal
@@ -258,11 +280,14 @@ function simpleLine(
   label: Text,
   how: (taxed: number, amount: number) => Text,
   extraSources: readonly string[],
+  /** A tax due for the days of a part year only (wealth). */
+  py?: PartYear,
 ): Line {
   const tr = new Trace().from(base).src(...extraSources);
   const tariff = tr.p(param);
   const taxed = Math.floor(Math.max(0, base.amount) / unit) * unit;
-  const amount = compute(tariff, taxed);
+  const yearly = compute(tariff, taxed);
+  const amount = py ? forDaysTax(yearly, 1, py, 1, 'near') : yearly;
   return tr.line(amount, label, how(taxed, amount));
 }
 
@@ -284,22 +309,45 @@ export function assess(input: AgAssessInput): AgIccResult {
     : t('Tarif A (StG § 43 Abs. 1)', 'le Tarif A (LI § 43 al. 1)');
 
   // The einfache Steuer.
-  const simpleIncome = simpleLine(
-    P.incomeTariff,
-    totals.taxableIncome,
-    steps.value.income,
-    (tariff, c) => incomeSimpleTax(tariff, c, input.tariff),
-    t(
-      'Simple income tax (einfache Einkommenssteuer)',
-      'Impôt simple sur le revenu (einfache Einkommenssteuer)',
-    ),
-    (taxed, amount) =>
-      t(
-        `${tariffName.en} on the taxable income ${chf(totals.taxableIncome.amount)}, taken as ${chf(taxed)} (in whole CHF 100)${B ? ': twice the tax on half of it' : ''}, rounded down to the franc: ${chf(amount)}.`,
-        `${tariffName.fr} sur le revenu imposable ${chf(totals.taxableIncome.amount)}, pris pour ${chf(taxed)} (par CHF 100 entiers)${B ? `${NB}: le double de l’impôt sur sa moitié` : ''}, arrondi au franc inférieur${NB}: ${chf(amount)}.`,
-      ),
-    [steps.source, ...(input.tariffSources ?? [])],
+  const run = input.run;
+  const incomeLabel = t(
+    'Simple income tax (einfache Einkommenssteuer)',
+    'Impôt simple sur le revenu (einfache Einkommenssteuer)',
   );
+  const simpleIncome = run
+    ? yearRateLine({
+        base: totals.taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: steps.value.income,
+        tariff: (c) => [incomeSimpleTax(P.incomeTariff.value, c, input.tariff), 1],
+        tariffName,
+        decimals: AG_RATE.decimals,
+        rateRound: 'down',
+        step: 100,
+        round: 'down',
+        label: incomeLabel,
+        sources: [
+          P.incomeTariff.source,
+          steps.source,
+          AG_PART_YEAR.sources.income,
+          AG_RATE.source,
+          ...(input.tariffSources ?? []),
+        ],
+      })
+    : simpleLine(
+        P.incomeTariff,
+        totals.taxableIncome,
+        steps.value.income,
+        (tariff, c) => incomeSimpleTax(tariff, c, input.tariff),
+        incomeLabel,
+        (taxed, amount) =>
+          t(
+            `${tariffName.en} on the taxable income ${chf(totals.taxableIncome.amount)}, taken as ${chf(taxed)} (in whole CHF 100)${B ? ': twice the tax on half of it' : ''}, rounded down to the franc: ${chf(amount)}.`,
+            `${tariffName.fr} sur le revenu imposable ${chf(totals.taxableIncome.amount)}, pris pour ${chf(taxed)} (par CHF 100 entiers)${B ? `${NB}: le double de l’impôt sur sa moitié` : ''}, arrondi au franc inférieur${NB}: ${chf(amount)}.`,
+          ),
+        [steps.source, ...(input.tariffSources ?? [])],
+      );
+  const days = run ? daysText(run.py) : t('', '');
   const simpleWealth = simpleLine(
     P.wealthTariff,
     wealth.taxableWealth,
@@ -311,10 +359,11 @@ export function assess(input: AgAssessInput): AgIccResult {
     ),
     (taxed, amount) =>
       t(
-        `The wealth tariff (StG § 55) on the taxable wealth ${chf(wealth.taxableWealth.amount)}, taken as ${chf(taxed)} (in whole CHF 1,000): ${chf(amount)}.`,
-        `Le barème de la fortune (LI § 55) sur la fortune imposable ${chf(wealth.taxableWealth.amount)}, prise pour ${chf(taxed)} (par CHF 1’000 entiers)${NB}: ${chf(amount)}.`,
+        `The wealth tariff (StG § 55) on the taxable wealth ${chf(wealth.taxableWealth.amount)}, taken as ${chf(taxed)} (in whole CHF 1,000)${days.en}: ${chf(amount)}.`,
+        `Le barème de la fortune (LI § 55) sur la fortune imposable ${chf(wealth.taxableWealth.amount)}, prise pour ${chf(taxed)} (par CHF 1’000 entiers)${days.fr}${NB}: ${chf(amount)}.`,
       ),
-    [steps.source],
+    [steps.source, ...(run ? [AG_PART_YEAR.sources.wealth] : [])],
+    run?.py,
   );
   const simpleAmount = simpleIncome.amount + simpleWealth.amount;
   const simple = new Trace()
@@ -410,6 +459,9 @@ export function assess(input: AgAssessInput): AgIccResult {
       levy(simpleAmount, cantonalRate) +
       levy(simpleAmount, C.rate) +
       (k ? levy(simpleAmount, k) : 0);
+    // Whether the period's income and tax are compared, or a full year's, isn't said (§ 56, § 58).
+    if (run && (levied(churchForChecks) > limit || run.year.icc!.taxes.maxBurden))
+      throw new AgUnsupported(PART_YEAR_MAXIMUM);
     if (!input.church && levied(churchForChecks) > limit)
       throw new AgUnsupported(NOTE.churchForCap);
     if (before > limit) {

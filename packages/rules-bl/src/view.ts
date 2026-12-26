@@ -95,8 +95,7 @@ export const view: ResultView<BlTaxResult> = {
   german: true,
   where: (r) =>
     `canton of Basel-Landschaft, commune ${r.commune.name} (Steuerfuss ${pc(r.commune.rate, 'en')} of the state tax)`,
-  previewNote:
-    "Basel-Landschaft is a preview: the rules the documents don't spell out are listed below.",
+  previewNote: 'The rules Basel-Landschaft’s documents don’t spell out are listed below.',
   cantonal(icc) {
     const x = icc.taxes;
     return [

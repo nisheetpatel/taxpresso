@@ -103,6 +103,8 @@ describe('Fribourg questionnaire 2026', () => {
       'child_care',
       'commune',
       'moved',
+      'arrival_date',
+      'departure_date',
       'church',
       'parish',
       'income_sources',
@@ -336,6 +338,10 @@ describe('Fribourg questionnaire 2026', () => {
     // A move from another canton is supported: Fribourg taxes the whole year.
     e.answer(ledger, 'moved', 'from_other_canton', USER);
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.slotId)).not.toContain('moved');
+    // An arrival from abroad too: the day is asked.
+    e.answer(ledger, 'moved', 'from_abroad', USER);
+    expect(e.notSupported(e.snapshot(ledger)).map((n) => n.slotId)).not.toContain('moved');
+    expect(slotIds(e, ledger)).toContain('arrival_date:p1');
     expect(() => e.answer(ledger, 'moved', 'within_lu', USER)).toThrow(QuestionnaireError);
   });
 });

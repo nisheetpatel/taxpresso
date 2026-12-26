@@ -18,6 +18,7 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  partYearReturn,
 } from '@taxpresso/rules-ch';
 import { FrInputError } from './assess.js';
 import { communesFor, slugOf } from './communes.js';
@@ -25,6 +26,7 @@ import { computeReturn } from './compute.js';
 import { frKeys } from './keys.js';
 import { FR_TAX_YEARS, frParamsFor, type FrTaxYear } from './params.js';
 import type { ChildInput, FrEngineInput, FrTaxResult, MovableOwner, PersonInput } from './types.js';
+import { FR_PART_YEAR } from './part-year.js';
 
 /** What only Fribourg asks for. */
 export interface FribourgCantonal extends Pick<FrEngineInput, 'church'> {
@@ -62,7 +64,11 @@ function person(p: HouseholdPerson): PersonInput {
   return {
     ...rest,
     ...(p.employments
-      ? { employments: p.employments.map((e) => without(e, ['workCommune'])) }
+      ? {
+          employments: p.employments.map((e) =>
+            without(e, ['workCommune', 'nonPeriodic', 'otherBenefits']),
+          ),
+        }
       : {}),
   };
 }
@@ -73,6 +79,8 @@ const isOwner = (o: string): o is MovableOwner =>
 /** Fribourg's engine input for a household; throws for what Fribourg cannot compute faithfully. */
 export function fribourgInput(input: HouseholdInput<FribourgCantonal>): FrEngineInput {
   frParamsFor(input.taxYear); // throws for a year without official values
+  // A part year goes through rules.computeReturn, which runs the engine twice (./part-year.ts).
+  if (input.period) refuse('Part of a year (period)');
   if (input.household?.accidentPremiums) {
     refuse(
       'Private accident and loss-of-earnings premiums (household.accidentPremiums; Fribourg deducts basic health and accident insurance as a flat amount, code 4.110, and life, pure-risk and daily-allowance premiums as lifeInsurancePremiums, code 4.120)',
@@ -163,7 +171,9 @@ export const rules: CantonRules<FribourgCantonal, FrTaxResult> = {
   canton: 'FR',
   taxYears: FR_TAX_YEARS,
   communes,
-  computeReturn: (input) => computeReturn(fribourgInput(input)),
+  computeReturn: (input) =>
+    partYearReturn(input, FR_PART_YEAR, (h, run) => computeReturn(fribourgInput(h), run)),
+  partYear: FR_PART_YEAR,
   keys: (taxYear) => {
     frParamsFor(taxYear);
     return frKeys(taxYear);

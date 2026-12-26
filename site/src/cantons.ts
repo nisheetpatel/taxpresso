@@ -5,7 +5,10 @@
 
 import type { Lang } from './content.ts';
 
-/** Complete: every rule of the return is covered. Preview: works, with the gaps the app says. */
+/**
+ * Complete: also covers people who own their home, the self-employed and the options of people taxed
+ * at source. Preview: works for employees, retirees and families, with the gaps the app says.
+ */
 export type CantonStatus = 'complete' | 'preview';
 
 export interface Canton {

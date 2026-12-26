@@ -601,9 +601,20 @@ describe('fails closed', () => {
       civilStatus: 'married',
       people: [{ id: 'p1', pensionAvs: amt(20_000) }, { id: 'p2' }],
     };
-    expect(
-      computeReturn({ ...couple, church: { p1: 'catholic', p2: 'reformed' } }).unsupported,
-    ).toEqual([NOTE.churchMixed]);
+    // Different churches: the church tax is left out, and the total is a floor.
+    const earning: FrEngineInput = {
+      ...couple,
+      people: [{ id: 'p1', employments: [{ gross: amt(90_000) }] }, { id: 'p2' }],
+    };
+    const mixed = computeReturn({ ...earning, church: { p1: 'catholic', p2: 'reformed' } });
+    expect([mixed.unsupported, mixed.floor, mixed.complete]).toEqual([
+      [],
+      [NOTE.churchMixed],
+      false,
+    ]);
+    expect(mixed.total).toBe(
+      computeReturn({ ...earning, church: { p1: 'none', p2: 'none' } }).total,
+    );
     expect(
       computeReturn({ ...base, people: [{ id: 'p1', employments: [{ gross: amt(1_500) }] }] })
         .unsupported,

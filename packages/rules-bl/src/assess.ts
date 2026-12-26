@@ -10,7 +10,7 @@
 // left is the normal state tax on income, which the canton levies at its multiplier and the commune
 // at its Steuerfuss. The wealth tariff gives the state tax on wealth, which the commune levies at the
 // same Steuerfuss. The Roman Catholic church, when asked for, levies its rate on the state tax.
-import { chf, roundTo, Trace, type Cited } from '@taxpresso/rules-ch';
+import { chf, roundTo, Trace, type Cited, daysText, type PartYearRun } from '@taxpresso/rules-ch';
 import { communeByName, type BlCommune } from './communes.js';
 import {
   childRule,
@@ -31,8 +31,17 @@ import {
   SOCIAL,
   wealthRubric,
 } from './rubrics.js';
-import { incomeTariffTax } from './tariff.js';
-import type { BlIccResult, CommuneRef, Item, ItemAmount, Line, Text } from './types.js';
+import { incomeTariffTax, taxAtRate } from './tariff.js';
+import type {
+  BlTaxResult,
+  BlIccResult,
+  CommuneRef,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+} from './types.js';
+import { BL_PART_YEAR, blPeriodParams } from './part-year.js';
 
 export class BlInputError extends Error {}
 
@@ -76,6 +85,8 @@ export interface BlAssessInput {
   churchRate?: number | null;
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<BlTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -130,7 +141,8 @@ export function communeRef(taxYear: BlTaxYear, name: string): CommuneRef {
 
 export function assess(input: BlAssessInput): BlIccResult {
   const y = input.taxYear;
-  const P = blParamsFor(y);
+  const run = input.run;
+  const P = run ? blPeriodParams(blParamsFor(y), run.py) : blParamsFor(y);
   const C = communeOf(y, input.commune);
   const items = input.incomeItems.map(asIncomeItem);
   const wealthItems = input.wealthItems.map(asWealthItem);
@@ -197,8 +209,18 @@ export function assess(input: BlAssessInput): BlIccResult {
   // The rate and the tariff tax.
   const formula = P.income;
   const f = formula.value;
-  const tariff = incomeTariffTax(f, taxable, input.splitting);
-  const trRate = new Trace().from(taxableIncome).src(...(input.familySources ?? []));
+  // For part of a year, the rate of the full year's income (§ 87 Abs. 3).
+  const rated = run ? run.year.icc!.taxableIncome : taxableIncome;
+  const byRated = incomeTariffTax(f, rated.amount, input.splitting);
+  const tariff = run ? { ...byRated, tax: taxAtRate(byRated.rate, taxable / 100) } : byRated;
+  const trRate = new Trace().from(rated).src(...(input.familySources ?? []));
+  if (run) trRate.src(BL_PART_YEAR.sources.income);
+  const ratedText = run
+    ? t(
+        `the taxable income of a full year (${chf(rated.amount)})`,
+        `du revenu imposable d’une année entière (${chf(rated.amount)})`,
+      )
+    : t('the taxable income', 'du revenu imposable');
   trRate.p(formula);
   if (input.splitting) trRate.p(splittingRule(y));
   const rateIncome = trRate.line(
@@ -206,12 +228,16 @@ export function assess(input: BlAssessInput): BlIccResult {
     t('Income that sets the rate', 'Revenu déterminant le taux'),
     input.splitting
       ? t(
-          `Vollsplitting (married couple or single parent): half the taxable income, rounded down to the franc: ${chf(tariff.rateIncome * 100)}.`,
-          `Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié du revenu imposable, arrondie au franc inférieur${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          `Vollsplitting (married couple or single parent): half ${ratedText.en}, rounded down to the franc: ${chf(tariff.rateIncome * 100)}.`,
+          `Vollsplitting (couple marié ou famille monoparentale)${NB}: la moitié ${ratedText.fr}, arrondie au franc inférieur${NB}: ${chf(tariff.rateIncome * 100)}.`,
         )
       : t(
-          `The taxable income itself: ${chf(tariff.rateIncome * 100)}.`,
-          `Le revenu imposable lui-même${NB}: ${chf(tariff.rateIncome * 100)}.`,
+          run
+            ? `The taxable income of a full year: ${chf(tariff.rateIncome * 100)}.`
+            : `The taxable income itself: ${chf(tariff.rateIncome * 100)}.`,
+          run
+            ? `Le revenu imposable d’une année entière${NB}: ${chf(tariff.rateIncome * 100)}.`
+            : `Le revenu imposable lui-même${NB}: ${chf(tariff.rateIncome * 100)}.`,
         ),
   );
   const trTariff = new Trace().from(rateIncome, taxableIncome);
@@ -357,7 +383,11 @@ export function assess(input: BlAssessInput): BlIccResult {
   const trWt = new Trace().from(taxableWealth);
   const w = trWt.p(P.wealth);
   const wealthTaxAmount =
-    taxableWealthAmount < w.exemptBelow ? 0 : wealthTax(w.scale, taxableWealthAmount);
+    taxableWealthAmount < w.exemptBelow
+      ? 0
+      : wealthTax(w.scale, taxableWealthAmount, run?.py.days ?? 360);
+  if (run) trWt.src(BL_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const cantonalWealth = trWt.line(
     wealthTaxAmount,
     {
@@ -370,8 +400,8 @@ export function assess(input: BlAssessInput): BlIccResult {
           `Fortune imposable inférieure à CHF ${thousands(w.exemptBelow / 100)}${NB}: pas d’impôt sur la fortune (StG § 51 al. 1).`,
         )
       : t(
-          `${chf(taxableWealthAmount)}: 1.1 per mille up to CHF 150’000, 2.9 per mille up to CHF 350’000, 3.3 per mille above, to 5 centimes: ${chf(wealthTaxAmount)}.`,
-          `${chf(taxableWealthAmount)}${NB}: 1,1 pour mille jusqu’à CHF 150’000, 2,9 pour mille jusqu’à CHF 350’000, 3,3 pour mille au-delà, à 5 centimes près${NB}: ${chf(wealthTaxAmount)}.`,
+          `${chf(taxableWealthAmount)}: 1.1 per mille up to CHF 150’000, 2.9 per mille up to CHF 350’000, 3.3 per mille above${days.en}, to 5 centimes: ${chf(wealthTaxAmount)}.`,
+          `${chf(taxableWealthAmount)}${NB}: 1,1 pour mille jusqu’à CHF 150’000, 2,9 pour mille jusqu’à CHF 350’000, 3,3 pour mille au-delà${days.fr}, à 5 centimes près${NB}: ${chf(wealthTaxAmount)}.`,
         ),
   );
   const communalWealth = communalLine(cantonalWealth, t('wealth', 'la fortune'));
@@ -456,11 +486,13 @@ export function assess(input: BlAssessInput): BlIccResult {
 
 /**
  * The wealth tax on a taxable wealth in centimes, whole francs: each bracket's part at its rate,
- * added up exactly, then to the nearest 5 centimes (the documents give no rounding: NOTE.rounding).
+ * added up exactly, for the days of tax liability (360: the whole year), then to the nearest 5
+ * centimes (the documents give no rounding: NOTE.rounding).
  */
 export function wealthTax(
   scale: { denominator: number; brackets: readonly (readonly [number, number])[] },
   taxableWealth: number,
+  days = 360,
 ): number {
   const chfs = Math.floor(Math.max(0, taxableWealth) / 100);
   let previous = 0;
@@ -472,7 +504,7 @@ export function wealthTax(
     previous = upper;
   }
   // numerator / denominator CHF = numerator x 100 / denominator centimes.
-  return roundTo(numerator * 100, scale.denominator, 5);
+  return roundTo(numerator * 100 * days, scale.denominator * 360, 5);
 }
 
 /** For the sources test: the cited rules this module applies. */

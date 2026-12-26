@@ -11,6 +11,8 @@ import { ck, isMessageKey, type MessageKey, t } from './i18n';
 import { tj } from './i18n-journey';
 import { pg, type PagesMessageKey } from './i18n-pages';
 import { assumptionList, day, onlyWith, tp } from './i18n-planning';
+import { th } from './i18n-held';
+import { t3a } from './i18n-pillar3a';
 import { ty } from './i18n-years';
 import { aboutFrancs, francs, roughFrancs } from './money';
 import type { PageProps } from './page-props';
@@ -58,6 +60,13 @@ function Counted({ lang }: { lang: PageProps['lang'] }) {
   return <span class="chip chip-verified">{pg(lang, 'save.counted')}</span>;
 }
 
+/**
+ * Taxed at source, and TOU on its own costs more: a card doesn't show what its payment alone saves,
+ * the line about TOU gives what is left in the end, or says that nothing is.
+ */
+const heldByTou = (planning: Planned['state']['planning']): boolean =>
+  (planning.touNet?.paidCentimes ?? 0) < 0;
+
 function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const { state, lang, act } = p;
   const { inputs, result } = state.plan;
@@ -68,6 +77,16 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   const noTax = result.assumptions
     .map((a) => `assume.${a}`)
     .find((k): k is MessageKey => k.endsWith('_no_tax') && isMessageKey(k));
+  if (result.held === 'left') {
+    return (
+      <section class="card save-card" aria-labelledby="p3a-title">
+        <div class="save-head">
+          <h2 id="p3a-title">{pg(lang, 'p3a.title')}</h2>
+        </div>
+        <p class="muted">{th(lang, 'left')}</p>
+      </section>
+    );
+  }
   // The reason there is no saving is on the card already: not again under "How it works".
   const how = assumptionList(
     lang,
@@ -77,6 +96,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
     r.capIsMaximum
       ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes) })
       : francs(r.roomCentimes);
+  // Only employees and the self-employed may pay in (extension/src/pillar3a-right.ts).
+  const may = result.people.filter((r) => !r.no3a);
   return (
     <section class={`card save-card${counted ? ' save-card-on' : ''}`} aria-labelledby="p3a-title">
       <div class="save-head">
@@ -84,7 +105,14 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         {counted ? <Counted lang={lang} /> : null}
       </div>
       <div class="save-room">
-        {result.roomCentimes === 0 ? (
+        {result.people.map((r) =>
+          r.no3a ? (
+            <p class="muted" key={r.person}>
+              {couple ? t3a(lang, `${r.no3a}_of`, { who: who(r.person) }) : t3a(lang, r.no3a)}
+            </p>
+          ) : null,
+        )}
+        {!may.length ? null : result.roomCentimes === 0 ? (
           <p class="muted">{pg(lang, 'p3a.full', { year })}</p>
         ) : !couple && result.people[0] ? (
           <p class="muted">{pg(lang, 'p3a.room', { amount: room(result.people[0]) })}</p>
@@ -100,8 +128,15 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
             ))
         )}
       </div>
+      {inputs.map((i) =>
+        i.noFundAssumed && may.some((r) => r.person === i.person) ? (
+          <p class="muted small-text" key={i.person}>
+            {t3a(lang, couple ? 'fundAssumedOf' : 'fundAssumed', { who: who(i.person) })}
+          </p>
+        ) : null,
+      )}
       <PlanQuestions p={p} id="pillar3a" />
-      {result.roomCentimes === 0 ? null : result.saving ? (
+      {result.roomCentimes === 0 || heldByTou(state.planning) ? null : result.saving ? (
         <p class="saving">
           {pg(lang, 'save.saves', {
             amount: aboutFrancs(result.saving.totalCentimes),
@@ -111,7 +146,12 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
         <p class="muted small-text">{t(lang, noTax)}</p>
       ) : (
         <p class="muted small-text">
-          {pg(lang, result.notComputed ? 'save.notComputed' : 'save.needIncome')}
+          {pg(
+            lang,
+            result.notComputed || result.held === 'tax_not_computed'
+              ? 'save.notComputed'
+              : 'save.needIncome',
+          )}
         </p>
       )}
       {state.planning.needsTou ? (
@@ -144,21 +184,25 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
                     onSave={(v) => void act(() => api.plan(input.person, 'paid', v, lang))}
                   />
                 )}
-                <span class="field-label" id={fund}>
-                  {pg(lang, 'p3a.fund')}
-                </span>
-                <Segmented
-                  labelledBy={fund}
-                  options={[
-                    { value: 'yes', label: pg(lang, 'yes') },
-                    { value: 'no', label: pg(lang, 'no') },
-                  ]}
-                  value={input.hasPensionFund ? 'yes' : 'no'}
-                  onPick={(v) =>
-                    (v === 'yes') !== input.hasPensionFund &&
-                    void act(() => api.plan(input.person, 'pensionFund', v === 'yes', lang))
-                  }
-                />
+                {may.some((r) => r.person === input.person) ? (
+                  <>
+                    <span class="field-label" id={fund}>
+                      {pg(lang, 'p3a.fund')}
+                    </span>
+                    <Segmented
+                      labelledBy={fund}
+                      options={[
+                        { value: 'yes', label: pg(lang, 'yes') },
+                        { value: 'no', label: pg(lang, 'no') },
+                      ]}
+                      value={input.hasPensionFund ? 'yes' : 'no'}
+                      onPick={(v) =>
+                        ((v === 'yes') !== input.hasPensionFund || input.noFundAssumed) &&
+                        void act(() => api.plan(input.person, 'pensionFund', v === 'yes', lang))
+                      }
+                    />
+                  </>
+                ) : null}
               </div>
             );
           })}
@@ -254,6 +298,29 @@ function PlanCard({
   );
 }
 
+/** The ordinary assessment asked for afterwards (TOU), when it is a real choice. */
+function TouPlan({
+  p,
+  state,
+}: {
+  p: PageProps;
+  state: Parameters<typeof TouCard>[0]['state'];
+}): JSX.Element {
+  const { lang, act } = p;
+  return (
+    <PlanCard
+      p={p}
+      id="tou"
+      title={tp(lang, 'touTitle')}
+      lead={pg(lang, 'tou.lead', { date: day(state.planning.tou.deadline, lang) })}
+      saving={undefined}
+      counted={false}
+    >
+      <TouCard state={state} lang={lang} act={act} />
+    </PlanCard>
+  );
+}
+
 /** The cards that apply, biggest saving first, those without a figure after. */
 export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Element }[] {
   const { state, lang, act } = p;
@@ -265,30 +332,32 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
       saving: state.plan.result.saving?.totalCentimes ?? 0,
       el: <Pillar3aCard p={p} />,
     },
-    {
-      id: 'lpp',
-      saving: planning.lpp.saving?.totalCentimes ?? 0,
-      el: (
-        <PlanCard
-          p={p}
-          id="lpp"
-          title={pg(lang, 'lpp.title')}
-          lead={pg(lang, 'lpp.lead')}
-          saving={planning.lpp.saving?.totalCentimes}
-          counted={parts.includes('lpp_buyin')}
-        >
-          <>
-            <PlanQuestions p={p} id="lpp_buyin" />
-            <LppCard state={state} lang={lang} act={act} />
-            <button type="button" class="ghost" onClick={() => p.add()}>
-              {pg(lang, 'lpp.add')}
-            </button>
-          </>
-        </PlanCard>
-      ),
-    },
   ];
-  if (planning.catchUp.people.some((r) => r.status !== 'no_gap')) {
+  // They have left Switzerland: nothing to pay in anymore, the first card says it.
+  if (state.plan.result.held === 'left') return cards;
+  cards.push({
+    id: 'lpp',
+    saving: planning.lpp.saving?.totalCentimes ?? 0,
+    el: (
+      <PlanCard
+        p={p}
+        id="lpp"
+        title={pg(lang, 'lpp.title')}
+        lead={pg(lang, 'lpp.lead')}
+        saving={heldByTou(planning) ? undefined : planning.lpp.saving?.totalCentimes}
+        counted={parts.includes('lpp_buyin')}
+      >
+        <>
+          <PlanQuestions p={p} id="lpp_buyin" />
+          <LppCard state={state} lang={lang} act={act} />
+          <button type="button" class="ghost" onClick={() => p.add()}>
+            {pg(lang, 'lpp.add')}
+          </button>
+        </>
+      </PlanCard>
+    ),
+  });
+  if (planning.catchUp.people.some((r) => r.status !== 'no_gap' && r.status !== 'not_allowed')) {
     cards.push({
       id: 'catchup',
       saving: planning.catchUp.saving?.totalCentimes ?? 0,
@@ -298,7 +367,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
           id="cu"
           title={pg(lang, 'cu.title')}
           lead={pg(lang, 'cu.lead')}
-          saving={planning.catchUp.saving?.totalCentimes}
+          saving={heldByTou(planning) ? undefined : planning.catchUp.saving?.totalCentimes}
           counted={parts.includes('pillar3a_catchup')}
         >
           <CatchUpCard state={state} lang={lang} act={act} />
@@ -310,18 +379,7 @@ export function saveCards(p: Planned): { id: string; saving: number; el: JSX.Ele
     cards.push({
       id: 'tou',
       saving: Math.max(0, planning.tou.differenceCentimes ?? 0),
-      el: (
-        <PlanCard
-          p={p}
-          id="tou"
-          title={tp(lang, 'touTitle')}
-          lead={pg(lang, 'tou.lead', { date: day(planning.tou.deadline, lang) })}
-          saving={undefined}
-          counted={false}
-        >
-          <TouCard state={state} lang={lang} act={act} />
-        </PlanCard>
-      ),
+      el: <TouPlan p={p} state={state} />,
     });
   }
   return cards.sort((a, b) => b.saving - a.saving);
@@ -507,13 +565,31 @@ export function PayLess(p: PageProps): JSX.Element {
   const { state, pages, lang, act } = p;
   const year = state.taxYear;
   if (state.yearOver || !isPlanned(state)) {
-    const plans = state.yearOver?.plansIn ?? year + 1;
+    const over = state.yearOver;
+    const plans = over?.plansIn ?? year + 1;
+    // The year running may not be prepared yet: then only what a payment made now counts for.
     const canOpen = state.years.some((y) => y.year === plans);
+    const couple = state.people.length > 1;
+    // TOU is still open after the year's end, until 31 March: a choice to make, not a saving.
+    const planning = state.planning;
     return (
       <>
         <TaxStrip state={state} pages={pages} lang={lang} />
         <section class="card plain-card">
-          <p>{pg(lang, 'save.over', { year: plans })}</p>
+          <p>
+            {over?.plansPrepared === false
+              ? ty(lang, 'paidNow', { year, plans })
+              : pg(lang, 'save.over', { year: plans })}
+          </p>
+          {(over?.paid ?? []).map((r) => (
+            <p class="muted" key={r.person}>
+              {ty(lang, couple ? 'paidOf' : 'paid', {
+                year,
+                who: pg(lang, r.person === 'p2' ? 'partner' : 'you'),
+                amount: francs(r.centimes),
+              })}
+            </p>
+          ))}
           {canOpen ? (
             <button
               type="button"
@@ -529,6 +605,9 @@ export function PayLess(p: PageProps): JSX.Element {
             </button>
           ) : null}
         </section>
+        {planning && (state.journey.touChoice || planning.tou.decision) ? (
+          <TouPlan p={p} state={{ ...state, planning }} />
+        ) : null}
         <Costs {...p} />
       </>
     );
@@ -540,7 +619,7 @@ export function PayLess(p: PageProps): JSX.Element {
   return (
     <>
       <TaxStrip state={state} pages={pages} lang={lang}>
-        {total !== null && saving > 0 ? (
+        {total !== null && saving > 0 && !state.journey.savings?.touCostCentimes ? (
           <>
             <span class="strip-arrow" aria-hidden="true">
               <Icon.arrow />
@@ -561,6 +640,17 @@ export function PayLess(p: PageProps): JSX.Element {
         <h1>{pg(lang, 'save.title')}</h1>
         <p class="lead">{pg(lang, 'save.lead', { year })}</p>
       </div>
+      {state.notSupported.length ? (
+        // First, before any saving: what these figures leave out (as "Your tax" does).
+        <section class="banner banner-fix" aria-labelledby="without-title">
+          <strong id="without-title">{th(lang, 'without')}</strong>
+          <ul class="plain-list">
+            {state.notSupported.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {saveCards(planned).map((c) => (
         <div key={c.id}>{c.el}</div>
       ))}
