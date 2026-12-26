@@ -12,7 +12,14 @@ interface Picture {
 const INK = '#2a170e';
 
 /** Text on as many lines as it needs; returns the height it took. */
-function lines(c: CanvasRenderingContext2D, s: string, x: number, y: number, w: number, h: number) {
+export function lines(
+  c: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   let line = '';
   let top = y;
   for (const word of s.split(' ')) {
@@ -72,4 +79,13 @@ export async function drawPicture(p: Picture): Promise<Blob> {
   return new Promise((done, fail) =>
     canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'),
   );
+}
+
+/** Hands the visitor a picture as a file. */
+export function save(blob: Blob, name: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }

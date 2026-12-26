@@ -50,6 +50,7 @@ export interface CommunesCopy {
   noScript: string;
   share: string;
   copied: string;
+  /** What "Share" writes: the rank, never the amount, which would give the salary away. */
   shared: string;
   shareLowest: string;
   /** Under the beans. */
@@ -82,7 +83,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Same salary. ${COUNT} tax bills.`,
     salary: 'Gross salary, per year',
     commune: 'Commune',
-    missing: 'Pick your commune from the list.',
+    missing: 'Pick your commune from the list. Fourteen cantons aren’t here yet.',
     said: 'income tax a year in {commune}',
     gap: '{amount} more than in {low}, the lowest.',
     lowest: 'The lowest of them all.',
@@ -92,7 +93,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Turn on JavaScript to try your own salary and commune.',
     share: 'Share',
     copied: 'Copied',
-    shared: 'In {commune} I pay {amount} more tax a year than I would in {low}. And you?',
+    shared: '{commune}: {less} communes tax my salary less, {more} tax it more. And yours?',
     shareLowest: 'In {commune}, my salary is taxed less than in any other commune here. And you?',
     legend: ['Your commune', 'The rest of its canton', 'Everywhere else'],
     hint: 'One bean, one commune. Tap one to go there.',
@@ -124,7 +125,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'What is counted?',
-        'Federal, cantonal and communal income tax for 2026, with the usual deductions of an employee. No wealth, no church tax, no pillar 3a. The sums are the app’s own.',
+        'Income tax for 2026: federal, cantonal and communal. From the gross salary we take off 12\u00a0% for social insurance and pension fund, then the standard deductions. Church tax, wealth, pillar 3a and rent are left out. In Zug and Vaud, tenants can deduct part of their rent and pay less than shown. It’s an estimate, made with the app’s own engine.',
       ],
       [
         'Why are a few communes there more than once?',
@@ -141,7 +142,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Un salaire. ${COUNT} impôts.`,
     salary: 'Salaire brut, par an',
     commune: 'Commune',
-    missing: 'Choisissez votre commune dans la liste.',
+    missing: 'Choisissez votre commune dans la liste. Quatorze cantons n’y sont pas encore.',
     said: 'd’impôt sur le revenu par an à {commune}',
     gap: '{amount} de plus qu’à {low}, la moins chère.',
     lowest: 'La moins chère de toutes.',
@@ -151,7 +152,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Activez JavaScript pour essayer votre salaire et votre commune.',
     share: 'Partager',
     copied: 'Copié',
-    shared: `À {commune}, je paie {amount} d’impôt de plus par an qu’à {low}. Et vous${NB}?`,
+    shared: `{commune}${NB}: {less} communes imposent moins mon salaire, {more} l’imposent plus. Et la vôtre${NB}?`,
     shareLowest: `À {commune}, mon salaire est moins imposé que dans toutes les autres communes ici. Et vous${NB}?`,
     legend: ['Votre commune', 'Le reste de son canton', 'Partout ailleurs'],
     hint: 'Un grain, une commune. Touchez-en un pour y aller.',
@@ -183,7 +184,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         `Qu’est-ce qui est compté${NB}?`,
-        'L’impôt fédéral, cantonal et communal sur le revenu 2026, avec les déductions habituelles d’une personne salariée. Ni fortune, ni impôt ecclésiastique, ni 3e pilier A. Les calculs sont ceux de l’application.',
+        'L’impôt sur le revenu 2026, fédéral, cantonal et communal. Du salaire brut, nous retirons 12\u00a0% pour les assurances sociales et la caisse de pension, puis les déductions forfaitaires. Sans impôt ecclésiastique, ni fortune, ni pilier 3a, ni loyer. À Zoug et dans le canton de Vaud, les locataires peuvent déduire une partie du leur et paient moins qu’indiqué. C’est une estimation, faite avec le moteur de l’app.',
       ],
       [
         `Pourquoi quelques communes apparaissent-elles plusieurs fois${NB}?`,
@@ -200,7 +201,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Ein Lohn. ${COUNT} Steuern.`,
     salary: 'Bruttolohn pro Jahr',
     commune: 'Gemeinde',
-    missing: 'Wähle deine Gemeinde aus der Liste.',
+    missing: 'Wähle deine Gemeinde aus der Liste. Vierzehn Kantone sind noch nicht dabei.',
     said: 'Einkommenssteuer pro Jahr in {commune}',
     gap: '{amount} mehr als in {low}, der günstigsten Gemeinde.',
     lowest: 'Die günstigste von allen.',
@@ -210,7 +211,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Schalte JavaScript ein, um deinen Lohn und deine Gemeinde auszuprobieren.',
     share: 'Teilen',
     copied: 'Kopiert',
-    shared: 'In {commune} zahle ich {amount} mehr Steuern pro Jahr als in {low}. Und du?',
+    shared: '{commune}: {less} Gemeinden besteuern meinen Lohn tiefer, {more} höher. Und deine?',
     shareLowest:
       'In {commune} wird mein Lohn tiefer besteuert als in jeder anderen Gemeinde hier. Und du?',
     legend: ['Deine Gemeinde', 'Der Rest ihres Kantons', 'Überall sonst'],
@@ -243,7 +244,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'Was ist eingerechnet?',
-        'Die Einkommenssteuer 2026 von Bund, Kanton und Gemeinde, mit den üblichen Abzügen einer angestellten Person. Kein Vermögen, keine Kirchensteuer, keine Säule 3a. Gerechnet wird wie in der App.',
+        'Die Einkommenssteuer 2026 von Bund, Kanton und Gemeinde. Vom Bruttolohn ziehen wir 12\u00a0% für Sozialversicherungen und Pensionskasse ab, dann die Pauschalabzüge. Ohne Kirchensteuer, Vermögen, Säule 3a und Miete. In Zug und in der Waadt können Mieterinnen und Mieter einen Teil der Miete abziehen und zahlen weniger als hier gezeigt. Es ist eine Schätzung, gerechnet mit dem Rechenkern der App.',
       ],
       [
         'Warum kommen ein paar Gemeinden mehrmals vor?',
@@ -260,7 +261,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Uno stipendio. ${COUNT} imposte.`,
     salary: 'Stipendio lordo, all’anno',
     commune: 'Comune',
-    missing: 'Scegli il tuo comune dalla lista.',
+    missing: 'Scegli il tuo comune dalla lista. Quattordici Cantoni non ci sono ancora.',
     said: 'd’imposta sul reddito all’anno a {commune}',
     gap: '{amount} in più che a {low}, il comune meno caro.',
     lowest: 'Il meno caro di tutti.',
@@ -270,7 +271,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Attiva JavaScript per provare il tuo stipendio e il tuo comune.',
     share: 'Condividi',
     copied: 'Copiato',
-    shared: 'A {commune} pago {amount} d’imposte in più all’anno che a {low}. E tu?',
+    shared:
+      '{commune}: {less} comuni tassano meno il mio stipendio, {more} lo tassano di più. E il tuo?',
     shareLowest:
       'A {commune} il mio stipendio è tassato meno che in tutti gli altri comuni qui. E tu?',
     legend: ['Il tuo comune', 'Il resto del suo Cantone', 'Tutti gli altri'],
@@ -303,7 +305,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'Che cosa è compreso?',
-        'L’imposta federale, cantonale e comunale sul reddito 2026, con le deduzioni abituali di una persona dipendente. Niente sostanza, niente imposta di culto, niente pilastro 3a. I calcoli sono quelli dell’app.',
+        'L’imposta sul reddito 2026, federale, cantonale e comunale. Dallo stipendio lordo togliamo il 12\u00a0% per assicurazioni sociali e cassa pensioni, poi le deduzioni forfettarie. Senza imposta di culto, sostanza, pilastro 3a e affitto. Nei Cantoni di Zugo e Vaud chi è in affitto può dedurne una parte e paga meno di quanto mostrato. È una stima, fatta con il motore dell’app.',
       ],
       [
         'Perché alcuni comuni compaiono più volte?',
@@ -320,7 +322,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Un sueldo. ${COUNT} impuestos.`,
     salary: 'Sueldo bruto, al año',
     commune: 'Municipio',
-    missing: 'Elige tu municipio en la lista.',
+    missing: 'Elige tu municipio en la lista. Catorce cantones todavía no están.',
     said: 'de impuesto sobre la renta al año en {commune}',
     gap: '{amount} más que en {low}, el municipio más barato.',
     lowest: 'El más barato de todos.',
@@ -330,7 +332,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Activa JavaScript para probar tu sueldo y tu municipio.',
     share: 'Compartir',
     copied: 'Copiado',
-    shared: 'En {commune} pago {amount} más de impuestos al año que en {low}. ¿Y tú?',
+    shared:
+      '{commune}: {less} municipios cobran menos impuestos por mi sueldo, {more} cobran más. ¿Y el tuyo?',
     shareLowest:
       'En {commune} mi sueldo paga menos impuestos que en cualquier otro municipio de aquí. ¿Y tú?',
     legend: ['Tu municipio', 'El resto de su cantón', 'Todos los demás'],
@@ -363,7 +366,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         '¿Qué se cuenta?',
-        'El impuesto federal, cantonal y municipal sobre la renta de 2026, con las deducciones habituales de una persona asalariada. Sin patrimonio, sin impuesto eclesiástico, sin pilar 3a. Los cálculos son los de la aplicación.',
+        'El impuesto sobre la renta de 2026: federal, cantonal y municipal. Del sueldo bruto quitamos un 12\u00a0% para los seguros sociales y la caja de pensiones, y luego las deducciones fijas. Sin impuesto eclesiástico, patrimonio, pilar 3a ni alquiler. En Zug y en Vaud, quien vive de alquiler puede deducir una parte y paga menos de lo que se muestra. Es una estimación, hecha con el motor de la app.',
       ],
       [
         '¿Por qué algunos municipios salen más de una vez?',
@@ -380,7 +383,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     title: `Um salário. ${COUNT} impostos.`,
     salary: 'Salário bruto, por ano',
     commune: 'Município',
-    missing: 'Escolhe o teu município na lista.',
+    missing: 'Escolhe o teu município na lista. Catorze cantões ainda não estão aqui.',
     said: 'de imposto sobre o rendimento por ano em {commune}',
     gap: '{amount} a mais do que em {low}, o município mais barato.',
     lowest: 'O mais barato de todos.',
@@ -390,7 +393,8 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     noScript: 'Ativa o JavaScript para experimentar o teu salário e o teu município.',
     share: 'Partilhar',
     copied: 'Copiado',
-    shared: 'Em {commune} pago {amount} a mais de impostos por ano do que em {low}. E tu?',
+    shared:
+      '{commune}: {less} municípios cobram menos impostos pelo meu salário, {more} cobram mais. E o teu?',
     shareLowest:
       'Em {commune} o meu salário paga menos impostos do que em qualquer outro município daqui. E tu?',
     legend: ['O teu município', 'O resto do seu cantão', 'Todos os outros'],
@@ -423,7 +427,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
       ],
       [
         'O que é contado?',
-        'O imposto federal, cantonal e municipal sobre o rendimento de 2026, com as deduções habituais de uma pessoa assalariada. Sem património, sem imposto da igreja, sem pilar 3a. As contas são as da aplicação.',
+        'O imposto sobre o rendimento de 2026: federal, cantonal e municipal. Do salário bruto tiramos 12\u00a0% para os seguros sociais e a caixa de pensões, depois as deduções fixas. Sem imposto eclesiástico, património, pilar 3a nem renda da casa. Em Zug e em Vaud, quem arrenda pode deduzir uma parte da renda e paga menos do que aqui se mostra. É uma estimativa, feita com o motor da app.',
       ],
       [
         'Porque é que alguns municípios aparecem mais de uma vez?',

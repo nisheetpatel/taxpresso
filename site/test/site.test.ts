@@ -79,6 +79,8 @@ import {
   PLACE_LINKS,
   startsIn,
 } from '../src/communes.ts';
+import { drawn, heavyGeist, lay, picture } from '../share/pictures.ts';
+import { SHARE, SHARE_PAGES, sharePath } from '../src/share.ts';
 import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
 import { renderCommunes } from '../src/render-communes.ts';
@@ -877,13 +879,17 @@ describe('search', () => {
     new RegExp(`<meta ${attr} content="([^"]*)">`).exec(html)?.[1];
 
   it('gives every page a canonical link to itself, a description and Open Graph tags', () => {
-    for (const { path: p, html } of pages) {
+    for (const { lang, path: p, html } of pages) {
       const url = `${BASE_URL}${p}`;
       expect(linkHref(html, 'rel="canonical"'), p).toBe(url);
       expect(meta(html, 'property="og:url"'), p).toBe(url);
       expect(meta(html, 'name="description"')?.length ?? 0, p).toBeGreaterThan(40);
       expect(meta(html, 'property="og:title"'), p).toBe(/<title>(.*?)<\/title>/.exec(html)?.[1]);
       expect(meta(html, 'property="og:description"'), p).toBe(meta(html, 'name="description"'));
+      expect(meta(html, 'property="og:image"'), p).toMatch(
+        new RegExp(`^${BASE_URL}/share/(?:${SHARE_PAGES.join('|')})-${lang}\\.png$`),
+      );
+      expect(meta(html, 'name="twitter:card"'), p).toBe('summary_large_image');
     }
   });
 
@@ -1196,10 +1202,12 @@ describe('site: the communes page', () => {
         [t.said, ['{commune}']],
         [t.gap, ['{amount}', '{low}']],
         [t.rank, ['{less}', '{more}']],
-        [t.shared, ['{amount}', '{commune}', '{low}']],
+        [t.shared, ['{commune}', '{less}', '{more}']],
         [t.shareLowest, ['{commune}']],
       ] as const)
         for (const word of words) expect(s, lang).toContain(word);
+      // Shared with the commune's name, an amount would give the salary away.
+      for (const s of [t.shared, t.shareLowest]) expect(s, lang).not.toContain('{amount}');
     }
   });
 
@@ -1229,6 +1237,75 @@ describe('site: the communes page', () => {
       LANGS.map((l) => communesPath(l.path)).sort(),
     );
     expect(rules.at(-1)!.destination).toBe('/en/communes/');
+  });
+});
+
+describe('site: an address without a language', () => {
+  it('opens in the reader’s own language, and in English for every other', async () => {
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as {
+      redirects: {
+        source: string;
+        destination: string;
+        permanent: boolean;
+        has?: { value: string }[];
+      }[];
+    };
+    for (const [short, at] of [
+      ['/', (p: string) => p],
+      ['/start{/}?', startPath],
+      ['/download{/}?', downloadPath],
+      ['/3a{/}?', threeAPath],
+      ['/married{/}?', marriedPath],
+      ['/communes{/}?', communesPath],
+      ['/demo{/}?', demoPath],
+    ] as const) {
+      const rules = vercel.redirects.filter((r) => r.source === short);
+      // What Vercel does: the first rule whose pattern matches the whole header.
+      const sent = (header: string) =>
+        rules.find((r) => !r.has || new RegExp(`^${r.has[0]!.value}$`).test(header))?.destination;
+      for (const { lang, path: p } of LANGS)
+        expect(sent(`${lang}-CH,${lang};q=0.9,en;q=0.8`), `${short} ${lang}`).toBe(at(p));
+      for (const other of ['', 'nl-NL,nl;q=0.9,fr;q=0.5', '*'])
+        expect(sent(other), `${short} "${other}"`).toBe(at('/en/'));
+      // A browser keeps a permanent redirect, whatever language it is set to later.
+      expect(
+        rules.every((r) => !r.permanent),
+        short,
+      ).toBe(true);
+    }
+  });
+});
+
+describe('site: the pictures shared links show', () => {
+  it('has the title in full and the address on each, and is a PNG of the size announced', async () => {
+    const font = await heavyGeist();
+    for (const page of SHARE_PAGES)
+      for (const { lang } of LANGS) {
+        const { title, address } = SHARE[page](lang);
+        const { lines, size } = lay(font, title, { width: 590, height: 420 });
+        expect(lines.join(' '), `${page} ${lang}`).toBe(title.replaceAll('\u00a0', ' '));
+        expect(size, `${page} ${lang}`).toBeGreaterThan(60);
+        expect(address).toMatch(/^taxpresso\.ch(?:\/\w+)?$/);
+      }
+    const png = await picture(drawn(font, 'communes', 'fr', [6000, 9000, 18_000]));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it('gives every page with a short address its own', () => {
+    const pages = builtPages();
+    for (const { lang, path: p } of LANGS)
+      for (const [page, at] of [
+        ['3a', threeAPath(p)],
+        ['married', marriedPath(p)],
+        ['communes', communesPath(p)],
+        ['demo', demoPath(p)],
+      ] as const)
+        expect(pages.find((x) => x.path === at)!.html(), at).toContain(
+          `<meta property="og:image" content="${BASE_URL}${sharePath(page, lang)}">`,
+        );
   });
 });
 

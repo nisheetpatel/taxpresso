@@ -40,6 +40,7 @@ import { TESTIMONIALS } from './testimonials.ts';
 import { DEMO, demoPath } from './demo.ts';
 import { PLACES_COPY, communesPath } from './communes.ts';
 import { MARRIED, marriedPath } from './married.ts';
+import { SHARE, SHARE_SIZE, type SharePage, sharePath } from './share.ts';
 import { THREE_A, threeAPath } from './three-a.ts';
 import {
   frenchSpacing,
@@ -147,6 +148,8 @@ interface Meta {
   description: string;
   /** The page's path from a language's prefix ('/en/' -> '/en/start/'). */
   at: (prefix: string) => string;
+  /** The picture a link to the page shows (share.ts); the home page's when left out. */
+  share?: SharePage;
   /** Open Graph type: 'article' for the guides, 'website' for the rest. */
   type?: 'website' | 'article';
   /** Structured data (JSON-LD), one block per object. */
@@ -188,6 +191,7 @@ export function head(lang: Lang, meta: Meta, cssVersion: string) {
   const here = LANGS.find((l) => l.lang === lang)!;
   const url = absoluteUrl(meta.at(here.path));
   const others = LANGS.filter((l) => l.lang !== lang);
+  const share = meta.share ?? 'home';
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -208,6 +212,11 @@ ${alternates(meta.at)
 <meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:url" content="${url}">
+<meta property="og:image" content="${absoluteUrl(sharePath(share, lang))}">
+<meta property="og:image:width" content="${SHARE_SIZE.width}">
+<meta property="og:image:height" content="${SHARE_SIZE.height}">
+<meta property="og:image:alt" content="${esc(SHARE[share](lang).title)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="${OG_LOCALE[lang]}">
 ${others.map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l.lang]}">`).join('\n')}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

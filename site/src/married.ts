@@ -91,7 +91,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     metaDescription:
       'Type two salaries and compare the tax of a married couple with that of two single people, in twelve Swiss cantons. It runs in your browser and sends nothing.',
     nav: 'Married or not?',
-    title: 'What does “I do” cost?',
+    title: `What does “I${NB}do” cost?`,
     you: 'Your gross salary, per year',
     partner: 'Your partner’s gross salary',
     canton: 'Canton',
@@ -144,7 +144,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       ['What about a registered partnership?', 'It is [taxed like a marriage](together).'],
       [
         'What is counted?',
-        'Federal, cantonal and communal income tax for 2026, with the usual deductions of two employees. No wealth, no church tax, no pillar 3a. The sums are the app’s own.',
+        'Income tax for 2026: federal, cantonal and communal. From the gross salaries we take off 12\u00a0% for social insurance and pension fund, then the standard deductions. Church tax, wealth, pillar 3a and rent are left out. In Zug and Vaud, tenants can deduct part of their rent and pay less than shown. It’s an estimate, made with the app’s own engine.',
       ],
     ],
     ctaTitle: 'Married or not, it’s one espresso.',
@@ -209,7 +209,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       [`Et le partenariat enregistré${NB}?`, 'Il est [imposé comme un mariage](together).'],
       [
         `Qu’est-ce qui est compté${NB}?`,
-        'L’impôt fédéral, cantonal et communal sur le revenu 2026, avec les déductions habituelles de deux salariés. Ni fortune, ni impôt ecclésiastique, ni pilier 3a. Les calculs sont ceux de l’application.',
+        'L’impôt sur le revenu 2026, fédéral, cantonal et communal. Des salaires bruts, nous retirons 12\u00a0% pour les assurances sociales et la caisse de pension, puis les déductions forfaitaires. Sans impôt ecclésiastique, ni fortune, ni pilier 3a, ni loyer. À Zoug et dans le canton de Vaud, les locataires peuvent déduire une partie du leur et paient moins qu’indiqué. C’est une estimation, faite avec le moteur de l’app.',
       ],
     ],
     ctaTitle: 'Mariés ou pas, c’est un espresso.',
@@ -275,7 +275,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       ['Und die eingetragene Partnerschaft?', 'Sie wird [wie eine Ehe besteuert](together).'],
       [
         'Was ist eingerechnet?',
-        'Einkommenssteuer 2026 von Bund, Kanton und Gemeinde, mit den üblichen Abzügen von zwei Angestellten. Kein Vermögen, keine Kirchensteuer, keine Säule 3a. Gerechnet wird mit der App selbst.',
+        'Die Einkommenssteuer 2026 von Bund, Kanton und Gemeinde. Von den Bruttolöhnen ziehen wir 12\u00a0% für Sozialversicherungen und Pensionskasse ab, dann die Pauschalabzüge. Ohne Kirchensteuer, Vermögen, Säule 3a und Miete. In Zug und in der Waadt können Mieterinnen und Mieter einen Teil der Miete abziehen und zahlen weniger als hier gezeigt. Es ist eine Schätzung, gerechnet mit dem Rechenkern der App.',
       ],
     ],
     ctaTitle: 'Verheiratet oder nicht: ein Espresso.',
@@ -340,7 +340,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       ['E l’unione domestica registrata?', 'È [tassata come un matrimonio](together).'],
       [
         'Che cosa è compreso?',
-        'L’imposta federale, cantonale e comunale sul reddito 2026, con le deduzioni abituali di due dipendenti. Niente sostanza, imposta di culto o pilastro 3a. I calcoli sono quelli dell’app.',
+        'L’imposta sul reddito 2026, federale, cantonale e comunale. Dagli stipendi lordi togliamo il 12\u00a0% per assicurazioni sociali e cassa pensioni, poi le deduzioni forfettarie. Senza imposta di culto, sostanza, pilastro 3a e affitto. Nei Cantoni di Zugo e Vaud chi è in affitto può dedurne una parte e paga meno di quanto mostrato. È una stima, fatta con il motore dell’app.',
       ],
     ],
     ctaTitle: 'Sposati o no, è un espresso.',
@@ -405,7 +405,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       ['¿Y la pareja registrada?', 'Tributa [como un matrimonio](together).'],
       [
         '¿Qué se cuenta?',
-        'El impuesto federal, cantonal y municipal sobre la renta de 2026, con las deducciones habituales de dos empleados. Sin patrimonio, impuesto eclesiástico ni pilar 3a. Los cálculos son los de la app.',
+        'El impuesto sobre la renta de 2026: federal, cantonal y municipal. De los sueldos brutos quitamos un 12\u00a0% para los seguros sociales y la caja de pensiones, y luego las deducciones fijas. Sin impuesto eclesiástico, patrimonio, pilar 3a ni alquiler. En Zug y en Vaud, quien vive de alquiler puede deducir una parte y paga menos de lo que se muestra. Es una estimación, hecha con el motor de la app.',
       ],
     ],
     ctaTitle: 'Casados o no, es un espresso.',
@@ -470,7 +470,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
       ['E a parceria registada?', 'É [tributada como um casamento](together).'],
       [
         'O que é contado?',
-        'O imposto federal, cantonal e municipal sobre o rendimento de 2026, com as deduções habituais de dois empregados. Sem património, imposto eclesiástico nem pilar 3a. Os cálculos são os da app.',
+        'O imposto sobre o rendimento de 2026: federal, cantonal e municipal. Dos salários brutos tiramos 12\u00a0% para os seguros sociais e a caixa de pensões, depois as deduções fixas. Sem imposto eclesiástico, património, pilar 3a nem renda da casa. Em Zug e em Vaud, quem arrenda pode deduzir uma parte da renda e paga menos do que aqui se mostra. É uma estimativa, feita com o motor da app.',
       ],
     ],
     ctaTitle: 'Casados ou não, é um espresso.',

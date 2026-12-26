@@ -52,6 +52,7 @@ export function renderCommunes(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: communesPath,
+      share: 'communes',
       script: COMMUNES_SCRIPT,
       data: [
         {
@@ -97,7 +98,7 @@ ${header(lang, communesPath, true, 'sky')}
 <div class="c-result">
 <p class="c-answer" aria-live="polite"><strong id="g-amount">${chf(you.tax)}</strong> <b id="g-said">${esc(fill(t.said, { commune: you.name }))}</b></p>
 <p class="g-gap"><span id="g-gap">${esc(fill(t.gap, { amount: chf(you.tax - low.tax), low: low.name }))}</span> <span id="g-rank">${esc(fill(t.rank, { less: grouped(you.less), more: grouped(you.more) }))}</span></p>
-<p class="c-buttons"><button class="p-btn" type="button" id="g-share">${esc(t.share)}</button></p>
+<p class="c-buttons"><button class="p-btn" type="button" id="g-share">${esc(t.share)}</button><button class="c-quiet" type="button" id="g-picture">${esc(THREE_A[lang].picture)}</button></p>
 </div>
 </section>
 
