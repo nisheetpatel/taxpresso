@@ -6753,5 +6753,85 @@
     "content_type": "application/zip",
     "retrieved_at": "2026-12-26T06:13:53.640Z",
     "status": "ok"
+  },
+  "zg-na-other-berechnungshilfe-efh": {
+    "url": "https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:c03858d1-653b-4c20-9c32-4270a30afc3c/Einfamilienhaus%20(EFH).xlsx",
+    "file": "zg/files/zg-na-other-berechnungshilfe-efh.xlsx",
+    "bytes": 23674,
+    "sha256": "42bd17cd7f6c0adbc2f8023fa6128bfdd0e5e87a8bfa9f7cfa4086c834fdfa65",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.889Z",
+    "status": "ok"
+  },
+  "zg-na-other-berechnungshilfe-stwe": {
+    "url": "https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:b18af610-a69b-4ffe-ba98-36c863f6c2bc/Stockwerkeigentum%20(StWE).xlsx",
+    "file": "zg/files/zg-na-other-berechnungshilfe-stwe.xlsx",
+    "bytes": 22935,
+    "sha256": "ad8f0563f5b60d2f8febb98d15f260504f3d84d96009cfc17b1b3f5551fadb86",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.891Z",
+    "status": "ok"
+  },
+  "zg-na-guide-immobilienbesteuerung": {
+    "url": "https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf",
+    "final_url": "https://cdn.zg.ch/dam/jcr:39bca91d-36cc-4416-ab0d-6fe44e0be3b3/Immobilienbesteuerung.pdf",
+    "file": "zg/files/zg-na-guide-immobilienbesteuerung.pdf",
+    "bytes": 148577,
+    "sha256": "91590de9d6506be359ea3f894c0f319605fce5173df3de7ce6eea660bed3b157",
+    "content_type": "application/pdf;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:02.934Z",
+    "status": "ok"
+  },
+  "zg-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26zg.zip",
+    "file": "zg/files/zg-2026-source-tariff-ascii.zip",
+    "bytes": 903909,
+    "sha256": "2fa45429d7335b15d5a86ad0e0b321aebf3fcf22ded73905eef95ddaeacea89d",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T06:16:04.010Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-schuldzinsen": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-30-allgemeine-abzuege-unabhaengig-von-der-einkommenshoehe/private-schuldzinsen/beschraenkung-des-privaten-schuldzinsabzuges",
+    "file": "zg/files/zg-na-deductions-steuerbuch-schuldzinsen.html",
+    "bytes": 352430,
+    "sha256": "73d6a9a69404cdcf14d1740195a56eb89618b32d5237210fe2cb6a7472e23ca4",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.273Z",
+    "status": "ok"
+  },
+  "zg-na-source-tax-quasi-berechnung": {
+    "url": "https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx",
+    "final_url": "https://cdn.zg.ch/dam/jcr:19959371-80eb-4bce-b397-a2d46e4cd54b/2027%20NOV-Berechnungstabelle%20f%C3%BCr%20Quasians%C3%A4ssige%20def.2.12.26.xlsx",
+    "file": "zg/files/zg-na-source-tax-quasi-berechnung.xlsx",
+    "bytes": 22436,
+    "sha256": "bb4bc8eee75bd0d145905898acf1f57863df46eb993a8edb5d4f7593bb996fbe",
+    "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.325Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/pauschalabzug-gebaeudeunterhaltskosten",
+    "file": "zg/files/zg-na-deductions-steuerbuch-pauschalabzug-liegenschaft.html",
+    "bytes": 346779,
+    "sha256": "a60bdbe9f01b382171213b3d80b98372396dc3de952e4e72f60a2f3ba49748f2",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:04.570Z",
+    "status": "ok"
+  },
+  "zg-na-deductions-steuerbuch-unternutzung": {
+    "url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug",
+    "final_url": "https://wissen.zg.ch/steuerbuch/erlaeuterung-zu-a7-29-kosten-fuer-das-bewegliche-unbewegliche-privatvermoegen/gebaeudeunterhaltskosten/unternutzungsabzug",
+    "file": "zg/files/zg-na-deductions-steuerbuch-unternutzung.html",
+    "bytes": 346838,
+    "sha256": "3e3058a4695e7f1414d5f5652ee4928e880ef9f8fc765c2b2cb8b5c42fcd8331",
+    "content_type": "text/html;charset=UTF-8",
+    "retrieved_at": "2026-12-26T06:16:05.358Z",
+    "status": "ok"
   }
 }
