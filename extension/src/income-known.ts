@@ -1,6 +1,7 @@
 // Whose income is still unknown: they said what they live on (a salary, a pension, benefits, their own
 // business) and no figure of it is in, rough or from a document. A tax without it would be shown as
-// "about CHF 39" to someone who earns a salary, because a home or a bank account was known first.
+// "about CHF 39" to someone who earns a salary, because a home or a bank account was known first; and
+// as "CHF 0.00" to a couple who had not been asked yet.
 import type { Fact } from '@taxpresso/ledger';
 import type { TaxResult, Text } from '@taxpresso/rules-ch';
 
@@ -27,7 +28,7 @@ const FROM_DOCUMENT = /^(salary|pension|replacement|business)\./;
 export interface IncomeKnown {
   /** The people who live on something, and gave no figure of it yet. */
   unknown: PersonId[];
-  /** Nobody who lives on something gave a figure: there is no tax to show yet. */
+  /** No income figure is in, and someone earns one, or wasn't asked: there is no tax to show yet. */
   none: boolean;
 }
 
@@ -49,16 +50,16 @@ export function incomeKnown(
     const sources = answers.get(`profile.income_sources|${p}`);
     return Array.isArray(sources) && sources.some((s) => hasFigure(s, business));
   });
-  const unknown = earning.filter(
-    (p) =>
-      !facts.some(
-        (f) =>
-          f.person === p &&
-          typeof f.value === 'number' &&
-          (INCOME_KEYS.has(f.key) || FROM_DOCUMENT.test(f.key)),
-      ),
-  );
-  return { unknown, none: unknown.length > 0 && unknown.length === earning.length };
+  const gave = (p: string) =>
+    facts.some(
+      (f) =>
+        f.person === p &&
+        typeof f.value === 'number' &&
+        (INCOME_KEYS.has(f.key) || FROM_DOCUMENT.test(f.key)),
+    );
+  const unknown = earning.filter((p) => !gave(p));
+  const notAsked = people.some((p) => !Array.isArray(answers.get(`profile.income_sources|${p}`)));
+  return { unknown, none: !people.some(gave) && (unknown.length > 0 || notAsked) };
 }
 
 const LEFT_OUT: Record<PersonId, Text> = {

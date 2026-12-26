@@ -268,6 +268,44 @@ describe('the next step and the stages', () => {
     );
   });
 
+  // A couple who had said where they live, and nothing of what they live on, was told "Total: CHF
+  // 0.00" in the chat (found with invented households, 26 December 2026).
+  it('show no tax before anyone said what they live on, nor a total in the chat', async () => {
+    const call = await connect();
+    for (const [id, value] of [
+      ['canton', 'FR'],
+      ['civil_status', 'married'],
+      ['children', 0],
+      ['commune', 'Fribourg'],
+    ] as const)
+      await ws.answer(id, value, 'chat');
+    let said = text(await call('compute_tax'));
+    expect(said).toMatch(/^Not their tax yet: no figure of what they earn is in\./m);
+    expect(said).not.toMatch(/^(Total:|Counted for now)/m);
+    // Their savings are known first: still no tax of theirs, in the chat or in the dashboard.
+    const { document } = await ws.addDocument(
+      Buffer.from('%PDF-1.7 synthetic bank attestation, before any income'),
+      'bank.pdf',
+      'dashboard',
+    );
+    await ws.proposeExtraction(
+      document.id,
+      { kind: 'bank_attestation', person: 'household', issuer: 'Banque Exemple', taxYear: 2026 },
+      [{ key: 'bank.balance', value: "400'000.00", page: 1 }],
+    );
+    await ws.confirmDocument(document.id, 'dashboard');
+    said = text(await call('compute_tax'));
+    expect(said).toMatch(/^Not their tax yet/m);
+    expect(said).not.toMatch(/^Total:/m);
+    expect((await state()).journey.hasFigures).toBe(false);
+    // One pay is a first figure, whatever the other person lives on.
+    await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 95_000 });
+    said = text(await call('compute_tax'));
+    expect(said).not.toMatch(/Not their tax yet/);
+    expect(said).toMatch(/^Total: about CHF/m);
+    expect((await state()).journey.hasFigures).toBe(true);
+  });
+
   it('wait for no figure that has no place to go: alimony is said apart', async () => {
     const call = await connect();
     for (const [id, value] of KELLER)
