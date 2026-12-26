@@ -76,6 +76,8 @@ async function noa(canton: string, extra: [string, unknown][] = []) {
     ['children', 0],
     ['commune', commune],
     ['income_sources:p1', ['salary']],
+    // Vaud computes no tax without the rent (its housing deduction).
+    ...(canton === 'VD' ? ([['rent', 0]] as [string, unknown][]) : []),
     ...extra,
   ]);
   const res = await call('set_fact', { key: 'plan.gross_salary', person: 'p1', value: 80_000 });

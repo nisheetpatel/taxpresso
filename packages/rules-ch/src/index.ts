@@ -146,6 +146,7 @@ export {
   partYearSaid,
   yearHousehold,
   yearRateLine,
+  yearShare,
   type PartYearLaw,
   type PartYearRun,
   type YearRate,

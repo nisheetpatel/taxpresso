@@ -97,6 +97,8 @@ describe('Vaud questionnaire 2026', () => {
       'commune',
       'commune_part',
       'moved',
+      'arrival_date',
+      'departure_date',
       'income_sources',
       'employers',
       'residence',
@@ -488,13 +490,13 @@ describe('Vaud questionnaire 2026', () => {
       children: 0,
       commune: 'Yverdon-les-Bains',
       moved: 'from_abroad',
+      'arrival_date:p1': '2026-05-01',
       'income_sources:p1': ['salary', 'self_employment'],
       'employers:p1': 1,
       'residence:p1': 'permit_other',
     });
     expect(ledger.get('profile.commune')?.value).toBe('yverdon-les-bains');
     expect(e.notSupported(e.snapshot(ledger)).map((n) => n.what.de)).toEqual([
-      'Ein Zuzug aus dem Ausland während des Jahres (arrivée de l’étranger)',
       'Die selbständige Erwerbstätigkeit (activité indépendante, Codes 180 bis 190)',
       'Die Quellensteuer im Kanton Waadt (impôt à la source) und die nachträgliche ordentliche Veranlagung (taxation ordinaire ultérieure, TOU)',
     ]);

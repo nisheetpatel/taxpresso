@@ -88,6 +88,7 @@ export type { Cited } from '@taxpresso/rules-ch';
 export type * from './types.js';
 // Vaud behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, vaudInput, type VaudCantonal } from './canton.js';
+export { VD_PART_YEAR, vdPeriodParams } from './part-year.js';
 // The federal tax on the guide's worksheet.
 export { FEDERAL_NOTE, federalReturn, federalTotals } from './ifd.js';
 // The ledger read into Vaud's household input, Vaud's keys and the communes and parts its

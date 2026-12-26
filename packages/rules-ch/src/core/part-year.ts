@@ -221,6 +221,30 @@ export function forPeriod<P extends Cited<unknown>>(
   };
 }
 
+/**
+ * A deduction that depends on the income of the year (a low-income or a housing deduction, one cut
+ * above an income): for the period, the full year's as computed for the rate, in proportion to the
+ * days. Undefined when the year has none.
+ */
+export function yearShare(
+  year: Line | undefined,
+  py: PartYear,
+  source: string,
+): { trace: Trace; amount: number; how: Text } | undefined {
+  if (!year?.amount) return undefined;
+  const full = Math.abs(year.amount);
+  const amount = forDays(full, py.days);
+  if (!amount) return undefined;
+  return {
+    trace: new Trace().src(...year.sources, source).from(year),
+    amount: Math.sign(year.amount) * amount,
+    how: {
+      en: `${chf(full)} for a full year${daysText(py).en}: ${chf(amount)}.`,
+      fr: `${chf(full)} pour une année entière${daysText(py).fr}${NB}: ${chf(amount)}.`,
+    },
+  };
+}
+
 /** The federal amounts of the year, reduced for the period when there is one. */
 export function ifdParamsOf(taxYear: number, run?: PartYearRun): IfdParams {
   const F = ifdParamsFor(taxYear);
@@ -273,6 +297,8 @@ export interface YearRate {
   tariff: (centimes: number) => readonly [number, number];
   /** The tariff's name in a sentence: "basic tariff (Grundtarif)". */
   tariffName: Text;
+  /** What `year` is, when it isn't simply the year's income: "a full year’s income per part". */
+  yearName?: Text;
   /** The rate in percent has this many decimals; absent: the documents don't round it. */
   decimals?: number;
   rateRound?: 'down' | 'near';
@@ -307,12 +333,13 @@ export function yearRateLine(r: YearRate): Line {
         ? mulDiv([here, num], [den, at], r.step, r.round)
         : mulDiv([here, rate], [100, 10 ** r.decimals], r.step, r.round);
   const pc = rateText(rate, shown);
+  const on = r.yearName ?? { en: 'a full year’s income', fr: 'un revenu annuel' };
   return new Trace()
     .src(...r.sources)
     .from(r.base, r.year)
     .line(amount, r.label, {
-      en: `On a full year’s income of ${chf(at)}, the ${r.tariffName.en} takes ${pc.en}; ${chf(here)}, the income of your time here, at that rate: ${chf(amount)}.`,
-      fr: `Sur un revenu annuel de ${chf(at)}, le ${r.tariffName.fr} prend ${pc.fr}${NB}; ${chf(here)}, votre revenu de la période ici, à ce taux${NB}: ${chf(amount)}.`,
+      en: `On ${on.en} of ${chf(at)}, the ${r.tariffName.en} takes ${pc.en}; ${chf(here)}, the income of your time here, at that rate: ${chf(amount)}.`,
+      fr: `Sur ${on.fr} de ${chf(at)}, le ${r.tariffName.fr} prend ${pc.fr}${NB}; ${chf(here)}, votre revenu de la période ici, à ce taux${NB}: ${chf(amount)}.`,
     });
 }
 

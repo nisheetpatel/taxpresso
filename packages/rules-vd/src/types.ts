@@ -11,6 +11,7 @@ import type {
   LimitApplied,
   Line,
   Text,
+  PartYearRates,
 } from '@taxpresso/rules-ch';
 import type { VdTaxYear } from './params.js';
 
@@ -313,4 +314,6 @@ export interface VdTaxResult {
   unverifiedRules: Text[];
   /** Every cap, threshold, minimum or choice a rule applied, in both taxes (SPEC.md 10.0). */
   limits: LimitApplied[];
+  /** Part of the year only: the period and the income for the rate (./part-year.ts). */
+  partYear?: PartYearRates;
 }

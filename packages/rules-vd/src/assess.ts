@@ -13,12 +13,23 @@
 // base tax, the income part first reduced by the LRIPP percentage; the commune levies its rate on
 // the unreduced base tax. Each step is rounded to 5 centimes, as the guide's examples are. The
 // maxima of LICom art. 8 are checked, and the tax is not computed when they could apply.
-import { chf, round5, roundTo, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  daysText,
+  forDaysTax,
+  round5,
+  roundTo,
+  Trace,
+  yearRateLine,
+  type Cited,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import type { Floor } from './amounts.js';
 import { communeByName, communeRate, type VdCommune } from './communes.js';
 import { NOTE } from './explain.js';
 import { amountSteps, communalTax, fractions, maxima, rateRule } from './law.js';
 import { vdParamsFor, type VdTaxYear, type VdYearParams } from './params.js';
+import { VD_PART_YEAR } from './part-year.js';
 import {
   ASSETS,
   DEBTS,
@@ -31,7 +42,7 @@ import {
 } from './rubrics.js';
 import { atRate, ratePpm, rateDeterminingIncome } from './rules.js';
 import { scaleTax } from './tariff.js';
-import type { CommuneRef, Item, ItemAmount, Text, VdIccResult } from './types.js';
+import type { CommuneRef, Item, ItemAmount, Text, VdIccResult, VdTaxResult } from './types.js';
 
 export class VdInputError extends Error {}
 
@@ -82,6 +93,8 @@ export interface VdAssessInput {
   partsSources?: readonly string[];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<VdTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -243,7 +256,14 @@ export function assess(input: VdAssessInput): Omit<VdIccResult, 'declared'> {
   trRate.p(rateRule(input.taxYear));
   let rateIncomeAmount = taxable;
   let rateHow: Text;
-  if (parts === 100) {
+  const run = input.run;
+  if (run) {
+    // A full year's income gives the rate (LI art. 79 al. 2), its parts already applied.
+    const year = run.year.icc!.rateIncome;
+    trRate.src(VD_PART_YEAR.sources.income).from(year);
+    rateIncomeAmount = year.amount;
+    rateHow = t(`For a full year. ${year.how.en}`, `Pour une année entière. ${year.how.fr}`);
+  } else if (parts === 100) {
     rateHow = t(
       `One part (1): the taxable income itself, ${chf(taxable)}.`,
       `Une part (1)${NB}: le revenu imposable lui-même, ${chf(taxable)}.`,
@@ -305,7 +325,31 @@ export function assess(input: VdAssessInput): Omit<VdIccResult, 'declared'> {
   trBase.p(rateRule(input.taxYear));
   let incomeBaseAmount: number;
   let baseHow: Text;
-  if (parts === 100) {
+  if (run) {
+    const atYear = yearRateLine({
+      base: taxableIncome,
+      year: rateIncome,
+      unit: 10_000,
+      tariff: (c) => [scaleTax(scale, c), 1],
+      tariffName: t('income scale (LI art. 47)', 'barème du revenu (LI art. 47)'),
+      ...(parts === 100
+        ? {}
+        : {
+            yearName: t(
+              `a full year’s income divided by ${partsText(parts)} parts`,
+              `un revenu annuel divisé par ${partsText(parts, 'fr')} parts`,
+            ),
+          }),
+      decimals: 6,
+      step: 5,
+      round: 'near',
+      label: rateIncome.label,
+      sources: [],
+    });
+    trBase.src(VD_PART_YEAR.sources.income);
+    incomeBaseAmount = atYear.amount;
+    baseHow = atYear.how;
+  } else if (parts === 100) {
     incomeBaseAmount = scaleTax(scale, taxable);
     baseHow = t(
       `The income scale (LI art. 47, ${input.taxYear}) at ${chf(taxable)}: ${chf(incomeBaseAmount)}.`,
@@ -399,10 +443,13 @@ export function assess(input: VdAssessInput): Omit<VdIccResult, 'declared'> {
       `Fortune imposable ${chf(taxableWealthAmount)} inférieure à ${chf(free)}${NB}: pas d’impôt sur la fortune.`,
     );
   } else {
-    wealthBaseAmount = scaleTax(trWb.p(P.wealthScale), taxableWealthAmount);
+    const full = scaleTax(trWb.p(P.wealthScale), taxableWealthAmount);
+    wealthBaseAmount = run ? forDaysTax(full, 1, run.py, 5, 'near') : full;
+    if (run) trWb.src(VD_PART_YEAR.sources.wealth);
+    const days = run ? daysText(run.py) : t('', '');
     wealthHow = t(
-      `The wealth scale (LI art. 59, ${input.taxYear}) at ${chf(taxableWealthAmount)}, to 5 centimes: ${chf(wealthBaseAmount)}.`,
-      `Le barème de la fortune (LI art. 59, ${input.taxYear}) à ${chf(taxableWealthAmount)}, à 5 centimes près${NB}: ${chf(wealthBaseAmount)}.`,
+      `The wealth scale (LI art. 59, ${input.taxYear}) at ${chf(taxableWealthAmount)}${days.en}, to 5 centimes: ${chf(wealthBaseAmount)}.`,
+      `Le barème de la fortune (LI art. 59, ${input.taxYear}) à ${chf(taxableWealthAmount)}${days.fr}, à 5 centimes près${NB}: ${chf(wealthBaseAmount)}.`,
     );
   }
   const wealthBase = trWb.line(
@@ -453,7 +500,10 @@ export function assess(input: VdAssessInput): Omit<VdIccResult, 'declared'> {
   const wealthYield =
     sum(items.filter((i) => i.code === '410')) +
     sum(items.filter((i) => i.code === '490' || i.code === '610'));
-  const yieldFloor = Math.floor((taxableWealthAmount * mx.wealthYieldBp) / 10_000);
+  // For part of a year, the yield of its days; the full year's own maxima are checked in its run.
+  const yieldFloor = Math.floor(
+    (taxableWealthAmount * mx.wealthYieldBp * (run?.py.days ?? 360)) / (360 * 10_000),
+  );
   const shareBase = s.net + party + Math.max(0, yieldFloor - wealthYield);
   // Amounts x hundredths of a percent: compare at the scale of 10,000.
   if (

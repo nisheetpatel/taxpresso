@@ -9,8 +9,27 @@ import { CANTONS, type CantonEntry } from '../src/cantons.js';
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.partYear && c.plan);
 
+/** Vaud's 2026 guide isn't published yet (transport, rents, the cap for children): its 2025 there. */
+const yearOf = (c: CantonEntry) => (c.code === 'VD' ? 2025 : 2026);
+
+/** What a canton asks beside the shared household: rents (for `days` of the year), ages. */
+const own = (c: CantonEntry, kids: number, days = 360): Pick<HouseholdInput, 'cantonal'> => {
+  const rent = amt((12_000 * days) / 360);
+  const each = <T>(x: T) => Array.from({ length: kids }, () => x);
+  const cantonal: Partial<Record<string, object>> = {
+    VD: { rent },
+    SG: { children: each({ stage: 'preschool', minor: true }) },
+    TI: { childrenMinor: each(true) },
+    FR: { children: each({ age: 'child', under14: true }) },
+    BS: { childrenMinor: each(true) },
+    ZG: { rent, children: each({ under15: true, minor: true }) },
+  };
+  const x = cantonal[c.code];
+  return x ? { cantonal: x } : {};
+};
+
 const single = (c: CantonEntry): HouseholdInput => ({
-  taxYear: 2026,
+  taxYear: yearOf(c),
   commune: c.plan!.defaultCommune,
   civilStatus: 'single',
   people: [
@@ -27,13 +46,17 @@ const single = (c: CantonEntry): HouseholdInput => ({
   ],
   household: { healthPremiums: amt(3_000), donations: amt(200) },
   movable: [{ owner: 'p1', value: amt(400_000), income: amt(1_000) }],
+  ...own(c, 0),
 });
 
 const family = (c: CantonEntry): HouseholdInput => ({
-  taxYear: 2026,
+  taxYear: yearOf(c),
   commune: c.plan!.defaultCommune,
   civilStatus: 'married',
-  children: [{ custody: 'full' }, { custody: 'full' }],
+  children: [
+    { custody: 'full', livesWithYou: true, under14: true },
+    { custody: 'full', livesWithYou: true, under14: true },
+  ],
   people: [
     {
       id: 'p1',
@@ -51,10 +74,35 @@ const family = (c: CantonEntry): HouseholdInput => ({
   ],
   household: { healthPremiums: amt(6_000), childcare: amt(300) },
   movable: [{ owner: 'p1', value: amt(500_000), income: amt(1_500) }],
+  ...own(c, 2),
 });
 
-const ARRIVALS = ['2026-02-01', '2026-04-16', '2026-07-01', '2026-10-01'];
-const DEPARTURES = ['2026-01-15', '2026-03-31', '2026-06-30', '2026-09-15', '2026-11-30'];
+/** The household with the same monthly pay, premiums and costs for `days` of the year. */
+function shareOf(c: CantonEntry, h: HouseholdInput, days: number): HouseholdInput {
+  const part = (a: { value: number }) => ({ value: Math.round((a.value * days) / 360) });
+  return {
+    ...h,
+    ...own(c, h.children?.length ?? 0, days),
+    people: h.people.map((p) => ({
+      ...p,
+      employments: p.employments!.map((e) => ({
+        gross: part(e.gross),
+        socialContributions: part(e.socialContributions!),
+        pensionFund: part(e.pensionFund!),
+      })),
+      ...(p.commuteCost ? { commuteCost: part(p.commuteCost) } : {}),
+      ...(p.mealDays ? { mealDays: Math.round((p.mealDays * days) / 360) } : {}),
+    })),
+    household: {
+      ...h.household,
+      healthPremiums: part(h.household!.healthPremiums!),
+      ...(h.household!.childcare ? { childcare: part(h.household!.childcare) } : {}),
+    },
+  };
+}
+
+const ARRIVALS = ['02-01', '04-16', '07-01', '10-01'];
+const DEPARTURES = ['02-15', '03-31', '06-30', '09-15', '11-30'];
 
 /** Every amount of a result, wherever it is. */
 function amounts(x: unknown, out: number[] = []): number[] {
@@ -69,6 +117,7 @@ function amounts(x: unknown, out: number[] = []): number[] {
 }
 
 for (const c of ENTRIES) {
+  const y = yearOf(c);
   const compute = (input: HouseholdInput): TaxResult => c.plan!.computeReturn(input);
   describe(`${c.code}: part of a year`, () => {
     for (const [name, household] of [
@@ -79,8 +128,8 @@ for (const c of ENTRIES) {
         const whole = compute(household);
         expect(whole.total, whole.unsupported.map((t) => t.en).join(' ')).not.toBeNull();
         for (const period of [
-          { kind: 'arrival', date: '2026-01-01' },
-          { kind: 'departure', date: '2026-12-31' },
+          { kind: 'arrival', date: `${y}-01-01` },
+          { kind: 'departure', date: `${y}-12-31` },
         ] as const) {
           expect(compute({ ...household, period })).toEqual(whole);
         }
@@ -91,17 +140,18 @@ for (const c of ENTRIES) {
           ['arrival', ARRIVALS],
           ['departure', DEPARTURES],
         ] as const) {
-          for (const date of dates) {
-            const r = compute({ ...household, period: { kind, date } });
+          for (const monthDay of dates) {
+            const date = `${y}-${monthDay}`;
+            const days =
+              kind === 'arrival' ? days360(date, `${y}-12-31`) : days360(`${y}-01-01`, date);
+            const r = compute({ ...shareOf(c, household, days), period: { kind, date } });
             expect(
               r.unsupported.map((t) => t.en),
               date,
             ).toEqual([]);
             for (const a of amounts(r)) expect(Number.isInteger(a), `${date}: ${a}`).toBe(true);
             const p = r.partYear!;
-            expect(p.days).toBe(
-              kind === 'arrival' ? days360(date, '2026-12-31') : days360('2026-01-01', date),
-            );
+            expect(p.days).toBe(days);
             for (const tax of ['icc', 'ifd'] as const) {
               expect(r[tax]!.taxableIncome.amount).toBeLessThanOrEqual(p[tax]!.rateTotal.amount);
             }
@@ -111,46 +161,22 @@ for (const c of ENTRIES) {
       });
 
       it(`${name}: the tax grows with the days, for the same pay by month`, () => {
-        // The same monthly pay, premiums and costs, from later and later in the year.
-        const share = (days: number): HouseholdInput => {
-          const part = (a?: { value: number }) =>
-            a && { value: Math.round((a.value * days) / 360) };
-          return {
-            ...household,
-            people: household.people.map((p) => ({
-              ...p,
-              pillar3a: undefined,
-              employments: p.employments!.map((e) => ({
-                gross: part(e.gross)!,
-                socialContributions: part(e.socialContributions)!,
-                pensionFund: part(e.pensionFund)!,
-              })),
-              ...(p.commuteCost ? { commuteCost: part(p.commuteCost)! } : {}),
-              ...(p.mealDays ? { mealDays: Math.round((p.mealDays * days) / 360) } : {}),
-            })),
-            household: {
-              healthPremiums: part(household.household!.healthPremiums)!,
-              ...(household.household!.childcare
-                ? { childcare: part(household.household!.childcare)! }
-                : {}),
-            },
-          };
-        };
-        const strip = (h: HouseholdInput): HouseholdInput => ({
-          ...h,
-          people: h.people.map((p) => {
+        // The same monthly pay, premiums and costs, from later and later in the year, without 3a.
+        const h: HouseholdInput = {
+          ...household,
+          people: household.people.map((p) => {
             const q = { ...p };
-            if (q.pillar3a === undefined) delete q.pillar3a;
+            delete q.pillar3a;
             return q;
           }),
-        });
+        };
         let last = -1;
         let rate = 0;
         for (const month of [12, 11, 10, 8, 6, 4, 3, 2]) {
           const days = (13 - month) * 30;
           const r = compute({
-            ...strip(share(days)),
-            period: { kind: 'arrival', date: `2026-${String(month).padStart(2, '0')}-01` },
+            ...shareOf(c, h, days),
+            period: { kind: 'arrival', date: `${y}-${String(month).padStart(2, '0')}-01` },
           });
           expect(r.total, `${month}: ${r.unsupported.map((t) => t.en).join(' ')}`).not.toBeNull();
           expect(r.total!).toBeGreaterThanOrEqual(last);
@@ -159,14 +185,15 @@ for (const c of ENTRIES) {
           rate ||= r.partYear!.icc!.rateTotal.amount;
           expect(Math.abs(r.partYear!.icc!.rateTotal.amount - rate)).toBeLessThan(50_000);
         }
-        const whole = compute(strip(share(360)));
+        const whole = compute(shareOf(c, h, 360));
         expect(whole.total!).toBeGreaterThanOrEqual(last);
       });
     }
 
     it('says how it was computed, in four languages, without an em-dash', () => {
-      const r = compute({ ...family(c), period: { kind: 'arrival', date: '2026-07-01' } });
-      expect(r.assumptions[0]!.en).toMatch(/arrived from abroad on 1 July 2026/);
+      const r = compute({ ...family(c), period: { kind: 'arrival', date: `${y}-07-01` } });
+      expect(r.unsupported.map((t) => t.en)).toEqual([]);
+      expect(r.assumptions[0]!.en).toContain(`arrived from abroad on 1 July ${y}`);
       for (const t of [...r.assumptions.slice(0, 3), ...r.unverifiedRules]) {
         for (const lang of ['en', 'fr'] as const) expect(t[lang]).not.toMatch(/[\u2014]/);
       }
@@ -181,7 +208,7 @@ for (const c of ENTRIES) {
       const r = compute({
         ...base,
         people: base.people.map((p) => ({ ...p, selfEmploymentProfit: amt(20_000) })),
-        period: { kind: 'arrival', date: '2026-07-01' },
+        period: { kind: 'arrival', date: `${y}-07-01` },
       });
       expect(r).toMatchObject({ icc: null, ifd: null, total: null });
       expect(r.unsupported[0]!.en).toMatch(/Self-employment in the year you arrived/);
