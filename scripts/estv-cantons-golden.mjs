@@ -7,7 +7,10 @@
 //   on income and on wealth, by BFS number;
 // - `cases`: the taxes of made-up cases in the canton's capital, from the taxable income of each
 //   tax and the taxable wealth: four households, a range of incomes and of wealth, and the three
-//   churches.
+//   churches;
+// - `communes`, in Valais only: what a person alone pays in every commune on a few taxable incomes.
+//   A Valais commune has a coefficient and an index of its own that widens the classes of the scale
+//   (loi fiscale, art. 178), and the calculator's list of multipliers gives the coefficient only.
 //
 // Each canton's engine is then compared with its file offline (packages/rules-<canton>/test).
 // SPEC.md section 13, item 2: a dev-time cross-check, never called at runtime; the extension itself
@@ -51,6 +54,13 @@ const CANTONS = {
   ag: { id: 1, capital: 4001, name: 'Aarau' },
   sg: { id: 16, capital: 3203, name: 'St. Gallen' },
   zg: { id: 25, capital: 1711, name: 'Zug' },
+  vs: {
+    id: 24,
+    capital: 6266,
+    name: 'Sion',
+    years: [2026],
+    everyCommune: [30_000, 60_000, 100_000, 150_000, 1_000_000],
+  },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),
@@ -146,7 +156,7 @@ const KEEP = [
 await mkdir(outDir, { recursive: true });
 for (const code of cantons) {
   const canton = CANTONS[code];
-  for (const taxYear of years) {
+  for (const taxYear of years.filter((y) => canton.years?.includes(y) ?? true)) {
     const rows = await post('API_exportManySimpleRates', {
       SimKey: null,
       TaxYear: taxYear,
@@ -198,6 +208,40 @@ for (const code of cantons) {
       cases.push({ ...c, estv });
     }
 
+    // The taxes of one person alone in every commune: the simple tax by the commune's own scale and
+    // the communal tax (`tax`: that times the coefficient), and the tax on a wealth of one million.
+    const communes = [];
+    for (const row of canton.everyCommune
+      ? rows.sort((a, b) => a.Location.BfsID - b.Location.BfsID)
+      : []) {
+      const incomes = [];
+      let wealth;
+      let personal;
+      for (const income of canton.everyCommune) {
+        const r = await post('API_calculateSimpleTaxes', {
+          SimKey: null,
+          TaxYear: taxYear,
+          TaxLocationID: row.Location.TaxLocationID,
+          ...HOUSEHOLDS.single,
+          TaxableIncomeCanton: income,
+          TaxableIncomeFed: income,
+          TaxableFortune: 1_000_000,
+        });
+        if (r.Location?.BfsID !== row.Location.BfsID)
+          throw new Error(`${code} ${taxYear}: answered for another commune.`);
+        incomes.push({ income, simple: r.IncomeSimpleTaxCity, tax: r.IncomeTaxCity });
+        wealth = r.FortuneTaxCity;
+        personal = r.PersonalTax;
+      }
+      communes.push({
+        bfs: row.Location.BfsID,
+        name: row.Location.BfsName,
+        incomes,
+        wealthOfOneMillion: wealth,
+        personal,
+      });
+    }
+
     const head = JSON.stringify(
       {
         what: 'What the Federal Tax Administration’s calculator holds and computes: the multipliers of every commune of the canton, in percent, and the taxes of made-up cases in its capital, from the taxable income of each tax and the taxable wealth, in whole francs.',
@@ -217,7 +261,9 @@ for (const code of cantons) {
     const file = path.join(outDir, `${code}-${taxYear}.json`);
     await writeFile(
       file,
-      `${head},\n  "rates": [\n${list(rates)}\n  ],\n  "cases": [\n${list(cases)}\n  ]\n}\n`,
+      `${head},\n  "rates": [\n${list(rates)}\n  ],\n  "cases": [\n${list(cases)}\n  ]${
+        communes.length ? `,\n  "communes": [\n${list(communes)}\n  ]` : ''
+      }\n}\n`,
     );
     console.error(
       `${code} ${taxYear}: ${rates.length} communes, ${cases.length} cases written to ${path.relative(repoRoot, file)}`,
