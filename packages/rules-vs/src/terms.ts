@@ -5,7 +5,7 @@
 // vs-2025-guide-declaration). The extension builds the final check's words from them, with the
 // canton's name and software from its registry.
 import type { CantonTerms } from '@taxpresso/rules-ch';
-import { VS_OFFICIAL_DOCUMENTS } from './official-documents.js';
+import { VS_CITED_DOCUMENTS } from './official-documents.js';
 import { rubric, wealthRubric } from './rubrics.js';
 
 export const VS_TERMS: CantonTerms = {
@@ -43,5 +43,5 @@ export const VS_TERMS: CantonTerms = {
   sourceTax: 'impôt à la source',
   sourceTaxAssessment: 'TOU (taxation ordinaire ultérieure)',
   /** The official documents of Valais, for the links of each rule cited. */
-  documents: VS_OFFICIAL_DOCUMENTS,
+  documents: VS_CITED_DOCUMENTS,
 };

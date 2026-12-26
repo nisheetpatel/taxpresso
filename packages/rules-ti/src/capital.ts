@@ -27,15 +27,14 @@ import {
   roundTo,
   text as t,
   Trace,
-  type CapitalInput,
+  yearlyAnnuity,
   type Cited,
-  type EnginePerson,
   type LumpSumLaw,
   type LumpSumWorked,
   type Text,
   type TextLang,
 } from '@taxpresso/rules-ch';
-import { ANNUITY_PER_THOUSAND, annuityPerThousand, type AnnuityColumn } from './annuities.js';
+import { ANNUITY_PER_THOUSAND } from './annuities.js';
 import { communeOf } from './assess.js';
 import type { TicinoCantonal } from './canton.js';
 import { cantonalTax, communalTax, tariffRule } from './law.js';
@@ -72,18 +71,6 @@ const ONE_AGE: Text = t(
   'Für alle Kapitalleistungen einer Person zählt ihr Alter bei der letzten Auszahlung. Mit einem Geburtstag zwischen zwei Auszahlungen ist die Kantons- und Gemeindesteuer etwas tiefer.',
   'Per tutti i capitali di una persona conta la sua età all’ultimo versamento. Con un compleanno tra due versamenti, l’imposta cantonale e comunale è un po’ più bassa.',
 );
-
-/** The annuities per CHF 1,000 a person's lump sum may give: one when the answers settle it. */
-function factorsOf(who: NonNullable<CapitalInput['annuitant']>[EnginePerson] | undefined) {
-  const { age, column } = who ?? {};
-  const columns: AnnuityColumn[] = column ? [column] : ['men', 'women'];
-  const rows =
-    age === undefined
-      ? ANNUITY_PER_THOUSAND.value.map((_, a) => a)
-      : [Math.min(age, ANNUITY_PER_THOUSAND.value.length - 1)];
-  const all = rows.flatMap((a) => columns.map((c) => annuityPerThousand(a, c)));
-  return { low: Math.min(...all), high: Math.max(...all) };
-}
 
 /** The rate at a yearly annuity, in ten-thousandths of a percent, within the law's two limits. */
 export function tiLumpSumRate(tariff: CategoryTariff, annuity: number) {
@@ -126,31 +113,11 @@ export const TI_LUMP_SUM: LumpSumLaw<TicinoCantonal, TiTaxResult> = {
     const tariff = icc.incomeTariff === 'family' ? P.income.family : P.income.single;
     // Each lump sum as an annuity: centimes a year for CHF 1,000. Without an age or a column, the
     // lowest and the highest the table gives.
-    const annuities = (which: 'low' | 'high') =>
-      benefits.map((b) => ({
-        b,
-        factor: factorsOf(annuitant?.[b.person])[which],
-      }));
-    const yearly = (list: ReturnType<typeof annuities>) =>
-      list.reduce((s, x) => s + roundTo(x.b.amount.value * x.factor, 100_000, 1), 0);
-    const low = annuities('low');
-    const annuity = yearly(low);
-    const highest = yearly(annuities('high'));
+    const { each: low, low: annuity, high: highest, younger } = yearlyAnnuity(benefits, annuitant);
     const at = tiLumpSumRate(tariff.value, annuity);
     const settled = annuity === highest;
     if (!settled && tiLumpSumRate(tariff.value, highest).rate !== at.rate)
       return { unsupported: [TI_LUMP_SUM_AGE] };
-    // Paid before the person's last one of the year: they may have been a year younger.
-    const last = (person: EnginePerson) =>
-      benefits.reduce((d, b) => (b.person === person && (b.date ?? '') > d ? b.date! : d), '');
-    const younger = yearly(
-      low.map((x) => {
-        const age = annuitant?.[x.b.person]?.age;
-        return age && x.b.date && x.b.date < last(x.b.person)
-          ? { ...x, factor: factorsOf({ ...annuitant?.[x.b.person], age: age - 1 }).low }
-          : x;
-      }),
-    );
     const oneAge = tiLumpSumRate(tariff.value, younger).rate !== at.rate;
     const { atLeast, atMost } = TI_LUMP_SUM_RATE.value;
     const worth = new Trace()

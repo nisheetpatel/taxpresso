@@ -11,9 +11,11 @@ import {
   ATTESTATION_FIELDS_2026,
   BUSINESS_DOCUMENT_FIELDS_2026,
   businessReturn,
+  CAPITAL_FIELDS_2026,
   DOCUMENT_FIELDS_WEALTH_2026,
   homeFields,
   homeReturn,
+  lumpSumReturn,
   partYearReturn,
   SALARY_CERTIFICATE_FIELDS_2026,
   type Amount,
@@ -26,6 +28,7 @@ import {
 } from '@taxpresso/rules-ch';
 import { VsInputError } from './assess.js';
 import { VS_BUSINESS } from './business.js';
+import { VS_LUMP_SUM } from './capital.js';
 import { communesFor, slugOf } from './communes.js';
 import { computeReturn } from './compute.js';
 import { VS_HOME } from './home.js';
@@ -163,6 +166,7 @@ function documents(taxYear: number): DocumentRule[] {
     ...DOCUMENT_FIELDS_WEALTH_2026,
     ...homeFields(false),
     ...BUSINESS_DOCUMENT_FIELDS_2026,
+    ...CAPITAL_FIELDS_2026,
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -175,14 +179,17 @@ export const rules: CantonRules<ValaisCantonal, VsTaxResult> = {
   taxYears: VS_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    businessReturn(input, VS_BUSINESS, (own) =>
-      homeReturn(own, VS_HOME, (x) =>
-        partYearReturn(x, VS_PART_YEAR, (h, run) => computeReturn(valaisInput(h), run)),
+    lumpSumReturn(input, VS_LUMP_SUM, (all) =>
+      businessReturn(all, VS_BUSINESS, (own) =>
+        homeReturn(own, VS_HOME, (x) =>
+          partYearReturn(x, VS_PART_YEAR, (h, run) => computeReturn(valaisInput(h), run)),
+        ),
       ),
     ),
   partYear: VS_PART_YEAR,
   home: VS_HOME,
   business: VS_BUSINESS,
+  lumpSum: VS_LUMP_SUM,
   keys: (taxYear) => {
     vsParamsFor(taxYear);
     return vsKeys(taxYear);

@@ -9,6 +9,7 @@ import {
   type Amount,
   type CantonLedgerInput,
   type CantonLedgerReading,
+  type CapitalInput,
   type MovableWealth,
   type Text,
 } from '@taxpresso/rules-ch';
@@ -85,6 +86,20 @@ export const VALAIS_READING: CantonLedgerReading<ValaisCantonal> = {
       if (typeof reached === 'boolean') referenceAge[id] = reached;
     }
     if (Object.keys(referenceAge).length) out.referenceAge = referenceAge;
+    return out;
+  },
+  // A lump sum's rate goes by the age and sex of the person who received it (./capital.ts).
+  annuitant({ input, answer }) {
+    const out: NonNullable<CapitalInput['annuitant']> = {};
+    for (const { id } of input.people) {
+      const age = answer('vs.capital_age', id);
+      const column = answer('vs.capital_column', id);
+      if (typeof age === 'number' || column === 'men' || column === 'women')
+        out[id] = {
+          ...(typeof age === 'number' ? { age } : {}),
+          ...(column === 'men' || column === 'women' ? { column } : {}),
+        };
+    }
     return out;
   },
 };

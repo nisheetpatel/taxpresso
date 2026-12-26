@@ -4,7 +4,15 @@
 // same return, with the official French terms of the Valais return. Valais is bilingual: the taxes'
 // names are in German too. The extension's generic views (compute_tax, the estimate card, the final
 // check, the plans) read it; nothing is computed here.
-import { chf, type ResultView, type Text, type ViewLine, type ViewRow } from '@taxpresso/rules-ch';
+import {
+  chf,
+  lumpSumView,
+  type ResultView,
+  type Text,
+  type ViewLine,
+  type ViewRow,
+} from '@taxpresso/rules-ch';
+import { VS_LUMP_SUM } from './capital.js';
 import { allLines } from './compute.js';
 import type { VsTaxResult } from './types.js';
 
@@ -108,7 +116,7 @@ function lines(r: VsTaxResult): ViewLine[] {
   return out;
 }
 
-export const view: ResultView<VsTaxResult> = {
+const own: ResultView<VsTaxResult> = {
   canton: 'VS',
   preview: true,
   german: true,
@@ -198,3 +206,5 @@ export const view: ResultView<VsTaxResult> = {
     };
   },
 };
+
+export const view: ResultView<VsTaxResult> = lumpSumView(own, VS_LUMP_SUM);

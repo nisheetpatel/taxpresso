@@ -5,7 +5,7 @@
 // amounts and scales of 2026 cite documents of 2026; the 2025 guide and form are cited for what is
 // not indexed, as the 2026 ones come out early in 2027.
 import { readFileSync } from 'node:fs';
-import { ifdParamsFor } from '@taxpresso/rules-ch';
+import { ANNUITY_PER_THOUSAND, ifdParamsFor } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';
 import {
   ESTIMATE_TEXT,
@@ -15,6 +15,10 @@ import {
   NOTE,
   NOTE_VALUABLES,
   RUBRICS,
+  VS_CITED_DOCUMENTS,
+  VS_LUMP_SUM,
+  VS_LUMP_SUM_CUT,
+  VS_LUMP_SUM_RATE,
   VS_OFFICIAL_DOCUMENTS,
   VS_RULES,
   VS_TERMS,
@@ -143,5 +147,24 @@ describe('the official Valais documents linked', () => {
       const m = manifest.find((x) => x.id === id)!;
       expect(doc, id).toEqual({ title: m.title, url: m.url, pdf: m.format === 'pdf' });
     }
+  });
+
+  it('and the circular of Ticino that prints the federal table of annuities', () => {
+    const all = JSON.parse(
+      readFileSync(new URL('../../../docs/sources/manifest.json', import.meta.url), 'utf8'),
+    ) as { entries: { id: string; title: string; url: string; format: string }[] };
+    const more = Object.entries(VS_CITED_DOCUMENTS).filter(
+      ([id]) => !(id in VS_OFFICIAL_DOCUMENTS),
+    );
+    expect(more.map(([id]) => id)).toEqual(['ti-na-circolare-3-2009-prestazioni-capitale']);
+    for (const [id, doc] of more) {
+      const m = all.entries.find((x) => x.id === id)!;
+      expect(doc, id).toEqual({ title: m.title, url: m.url, pdf: m.format === 'pdf' });
+      expect(ANNUITY_PER_THOUSAND.source).toContain(id);
+    }
+    expect(VS_TERMS.documents).toBe(VS_CITED_DOCUMENTS);
+    expectCited(VS_LUMP_SUM.source, 'lump sums');
+    expectCited(VS_LUMP_SUM_CUT.source, 'the 2 % less');
+    expectCited(VS_LUMP_SUM_RATE.source, 'the 2 and 4 %');
   });
 });

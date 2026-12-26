@@ -19,6 +19,7 @@ import {
   KEYS_WEALTH_2026,
 } from '@taxpresso/rules-ch';
 import { VS_BUSINESS_KEYS } from './business.js';
+import { VS_LUMP_SUM_KEYS } from './capital.js';
 import { communesFor } from './communes.js';
 import { VS_HOME_KEYS } from './home.js';
 import { CHILDREN, CHURCH_TAX, TAX_CUT } from './law.js';
@@ -195,6 +196,35 @@ function own(taxYear: number): KeyRegistry {
       official: 'Âge de référence AVS',
       source: `${LAW} art. 31 al. 1 let. j (p. 28), art. 32 al. 3 let. d (p. 30)`,
     },
+    // A lump sum from the 2nd pillar or pillar 3a: its rate goes by the yearly annuity it is worth,
+    // which the Federal Tax Administration's table gives by age and sex (./capital.ts).
+    'vs.capital_age': {
+      type: 'integer',
+      perPerson: true,
+      min: 0,
+      max: 120,
+      label: {
+        en: 'Age when the pension capital was paid',
+        fr: 'Age au versement du capital de prévoyance',
+        de: 'Alter bei der Auszahlung der Kapitalleistung',
+        it: 'Età al momento del versamento del capitale',
+      },
+      official: 'Âge',
+      source: 'vs-2026-afc-prestations-capital p. 3 (VS)',
+    },
+    'vs.capital_column': {
+      type: 'enum',
+      values: ['men', 'women'],
+      perPerson: true,
+      label: {
+        en: 'Column of the annuity table for pension capital',
+        fr: 'Colonne de la table des rentes pour le capital de prévoyance',
+        de: 'Spalte der Rententabelle für die Kapitalleistung',
+        it: 'Colonna della tabella delle rendite per il capitale di previdenza',
+      },
+      official: 'Hommes, femmes',
+      source: 'vs-2026-afc-prestations-capital p. 3 (VS)',
+    },
   };
 }
 
@@ -227,6 +257,7 @@ export function vsKeys(taxYear: number): KeyRegistry {
     ...DOCUMENT_KEYS_WEALTH_2026,
     ...VS_HOME_KEYS,
     ...VS_BUSINESS_KEYS,
+    ...VS_LUMP_SUM_KEYS,
     ...KEY_CHECK_NOTE_2026,
     ...KEYS_ECH0196_2026,
   };

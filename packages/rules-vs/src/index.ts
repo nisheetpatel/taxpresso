@@ -76,6 +76,7 @@ export type * from './types.js';
 // Valais behind the canton interface (packages/rules-ch, canton.ts).
 export { rules, valaisInput, type ValaisCantonal } from './canton.js';
 export { VS_BUSINESS } from './business.js';
+export { VS_LUMP_SUM, VS_LUMP_SUM_CUT, VS_LUMP_SUM_RATE, vsLumpSumRate } from './capital.js';
 export { VS_HOME, VS_RENTAL_VALUE, VS_TURNS_TEN } from './home.js';
 export { VS_PART_YEAR, vsPeriodParams } from './part-year.js';
 // The federal tax, as the tax office derives it from the return.
@@ -102,4 +103,8 @@ export {
 // How a Valais result reads in the generic views, and the official terms of the return.
 export { view } from './view.js';
 export { VS_TERMS } from './terms.js';
-export { VS_OFFICIAL_DOCUMENTS, type OfficialDocument } from './official-documents.js';
+export {
+  VS_CITED_DOCUMENTS,
+  VS_OFFICIAL_DOCUMENTS,
+  type OfficialDocument,
+} from './official-documents.js';

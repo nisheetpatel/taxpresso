@@ -122,3 +122,16 @@ export const VS_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     pdf: false,
   },
 };
+
+/**
+ * With the one document of another canton that Valais's rules cite: Ticino's circular, which prints
+ * the federal table of annuities (packages/rules-ch, capital/annuities.ts).
+ */
+export const VS_CITED_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = {
+  ...VS_OFFICIAL_DOCUMENTS,
+  'ti-na-circolare-3-2009-prestazioni-capitale': {
+    title: "Circolare n. 3/2009, Modalità d'imposizione delle liquidazioni in capitale",
+    url: 'https://www4.ti.ch/fileadmin/DFE/DC/DOC-CIRC/circ_2009_03.pdf',
+    pdf: true,
+  },
+};
