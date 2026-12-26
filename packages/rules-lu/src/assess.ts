@@ -11,7 +11,16 @@
 // (Steuer je Einheit) on income, in whole CHF 100, and on wealth, in whole CHF 1,000; the state, the
 // commune and the parish of a church member each levy so many units of it; the income and the
 // wealth tax of all three are cut to the maximum burden when higher; the Personalsteuer is added.
-import { chf, roundCentime, Trace, type Cited } from '@taxpresso/rules-ch';
+import {
+  chf,
+  roundCentime,
+  Trace,
+  type Cited,
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { communeByName, type LuCommune } from './communes.js';
 import { NOTE } from './explain.js';
 import { churchShares, maxBurden, multipliers, personalTax, tariffSteps } from './law.js';
@@ -27,7 +36,17 @@ import {
   WEALTH_FREE,
 } from './rubrics.js';
 import { stepsTotal, unitTaxFraction, wealthTaxFraction, type UnitTariff } from './tariff.js';
-import type { CommuneRef, Confession, Item, ItemAmount, Line, LuIccResult, Text } from './types.js';
+import type {
+  LuTaxResult,
+  CommuneRef,
+  Confession,
+  Item,
+  ItemAmount,
+  Line,
+  LuIccResult,
+  Text,
+} from './types.js';
+import { LU_PART_YEAR, LU_RATE } from './part-year.js';
 
 export class LuInputError extends Error {}
 
@@ -56,6 +75,8 @@ export interface LuAssessInput {
   church?: readonly Confession[];
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<LuTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -267,6 +288,11 @@ export function wealthTotals(items: readonly Item[]) {
 }
 
 /** The tax per unit on income, the taxable income taken in whole CHF 100. */
+const INCOME_UNIT = t(
+  'Tax per unit on income (Steuer je Einheit, Einkommen)',
+  'Impôt par unité sur le revenu (Steuer je Einheit, Einkommen)',
+);
+
 function incomeUnitLine(
   param: Cited<UnitTariff>,
   base: Line,
@@ -293,14 +319,7 @@ function incomeUnitLine(
     throw new LuInputError('The tariff steps do not end where the top rate starts.');
   }
   return {
-    line: tr.line(
-      amount,
-      t(
-        'Tax per unit on income (Steuer je Einheit, Einkommen)',
-        'Impôt par unité sur le revenu (Steuer je Einheit, Einkommen)',
-      ),
-      how,
-    ),
+    line: tr.line(amount, INCOME_UNIT, how),
     taxed,
   };
 }
@@ -337,20 +356,50 @@ export function assess(input: LuAssessInput): LuIccResult {
   const steps = tariffSteps(y);
 
   // The tax per unit (Steuer je Einheit).
-  const income = incomeUnitLine(
-    family ? P.incomeTariff.family : P.incomeTariff.single,
-    totals.taxableIncome,
-    steps,
-    tariffName,
-    input.tariffSources ?? [],
-  );
+  const run = input.run;
+  const incomeTariff = family ? P.incomeTariff.family : P.incomeTariff.single;
+  const income = run
+    ? {
+        // At the rate of the full year's income (§ 54 Abs. 4).
+        line: yearRateLine({
+          base: totals.taxableIncome,
+          year: run.year.icc!.taxableIncome,
+          unit: steps.value.income,
+          tariff: (c) => [unitTaxFraction(incomeTariff.value, c), 10_000],
+          tariffName,
+          decimals: LU_RATE.decimals,
+          step: 1,
+          round: 'near',
+          label: INCOME_UNIT,
+          sources: [
+            incomeTariff.source,
+            steps.source,
+            LU_PART_YEAR.sources.income,
+            LU_RATE.source(y),
+            ...(input.tariffSources ?? []),
+          ],
+        }),
+        taxed: Math.floor(totals.taxableIncome.amount / steps.value.income) * steps.value.income,
+      }
+    : incomeUnitLine(
+        incomeTariff,
+        totals.taxableIncome,
+        steps,
+        tariffName,
+        input.tariffSources ?? [],
+      );
   const incomePerUnit = income.line;
   const wTr = new Trace().from(wealth.taxableWealth);
   const wealthRate = wTr.p(P.wealthTariff).rate;
   const wealthStep = wTr.p(steps).wealth;
   const wealthTaxed =
     Math.floor(Math.max(0, wealth.taxableWealth.amount) / wealthStep) * wealthStep;
-  const wealthAmount = roundCentime(wealthTaxFraction({ rate: wealthRate }, wealthTaxed), 100_000);
+  const wealthTax = wealthTaxFraction({ rate: wealthRate }, wealthTaxed);
+  const wealthAmount = run
+    ? forDaysTax(wealthTax, 100_000, run.py, 1, 'near')
+    : roundCentime(wealthTax, 100_000);
+  if (run) wTr.src(LU_PART_YEAR.sources.wealth);
+  const days = run ? daysText(run.py) : t('', '');
   const wealthPerUnit = wTr.line(
     wealthAmount,
     t(
@@ -358,8 +407,8 @@ export function assess(input: LuAssessInput): LuIccResult {
       'Impôt par unité sur la fortune (Steuer je Einheit, Vermögen)',
     ),
     t(
-      `0.75 per mille (§ 60 Abs. 1) of the taxable wealth of ${chf(wealth.taxableWealth.amount)}, taken as ${chf(wealthTaxed)} (in whole CHF 1,000): ${chf(wealthAmount)}.`,
-      `0,75 pour mille (§ 60 al. 1) de la fortune imposable de ${chf(wealth.taxableWealth.amount)}, prise pour ${chf(wealthTaxed)} (par tranches entières de CHF 1’000)${NB}: ${chf(wealthAmount)}.`,
+      `0.75 per mille (§ 60 Abs. 1) of the taxable wealth of ${chf(wealth.taxableWealth.amount)}, taken as ${chf(wealthTaxed)} (in whole CHF 1,000)${days.en}: ${chf(wealthAmount)}.`,
+      `0,75 pour mille (§ 60 al. 1) de la fortune imposable de ${chf(wealth.taxableWealth.amount)}, prise pour ${chf(wealthTaxed)} (par tranches entières de CHF 1’000)${days.fr}${NB}: ${chf(wealthAmount)}.`,
     ),
   );
   const perUnitAmount = incomePerUnit.amount + wealthPerUnit.amount;
@@ -459,7 +508,11 @@ export function assess(input: LuAssessInput): LuIccResult {
     income.taxed * (family ? mb.value.familyBp : mb.value.singleBp),
     10_000,
   );
-  const wealthAllowed = roundCentime(wealthTaxed * mb.value.wealth, 100_000);
+  const wealthMost = wealthTaxed * mb.value.wealth;
+  // The wealth tax is the days' part of the year's (§ 55 Abs. 3), its maximum with it.
+  const wealthAllowed = run
+    ? forDaysTax(wealthMost, 100_000, run.py, 1, 'near')
+    : roundCentime(wealthMost, 100_000);
   if (!input.church) {
     const highest = Math.max(...Object.values(parishUnits));
     const worst = allUnits(highest, 1);
@@ -488,7 +541,10 @@ export function assess(input: LuAssessInput): LuIccResult {
             `${family ? '22.4' : '22.8'} % of the taxable income`,
             `${family ? '22,4' : '22,8'}${NB}% du revenu imposable`,
           )
-        : t('3.0 per mille of the taxable wealth', '3,0 pour mille de la fortune imposable');
+        : t(
+            `3.0 per mille of the taxable wealth${days.en}`,
+            `3,0 pour mille de la fortune imposable${days.fr}`,
+          );
     return tr.line(
       -cut,
       what === 'income'
@@ -511,13 +567,20 @@ export function assess(input: LuAssessInput): LuIccResult {
 
   const pTr = new Trace();
   const pt = pTr.p(personalTax(y));
+  // Due by whoever is taxable in the canton at the end of the year (§ 230 Abs. 1).
+  const left = run?.py.kind === 'departure';
   const personal = pTr.line(
-    pt.amount,
+    left ? 0 : pt.amount,
     t('Personal tax (Personalsteuer)', 'Impôt personnel (Personalsteuer)'),
-    t(
-      `${chf(pt.amount)} a year, once for the return (spouses pay one together).`,
-      `${chf(pt.amount)} par an, une fois pour la déclaration (les époux en paient un ensemble).`,
-    ),
+    left
+      ? t(
+          'Due by people taxable in the canton at the end of the year (StG § 230): none, you had left.',
+          'Dû par les personnes imposables dans le canton à la fin de l’année (StG § 230)\u00a0: aucun, vous étiez parti.',
+        )
+      : t(
+          `${chf(pt.amount)} a year, once for the return (spouses pay one together).`,
+          `${chf(pt.amount)} par an, une fois pour la déclaration (les époux en paient un ensemble).`,
+        ),
   );
 
   const totalAmount =
