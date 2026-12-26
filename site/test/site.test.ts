@@ -69,6 +69,9 @@ import {
 } from '../src/render.ts';
 import { plain } from '../src/seo.ts';
 import { renderThreeA } from '../src/render-three-a.ts';
+import { AMOUNTS, appLang, DEMO, DEMO_SHORT, demoPath, TURN_STEPS } from '../src/demo.ts';
+import { tj } from '../../ui/src/dashboard/i18n-journey.ts';
+import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
 import { LIMITS, LINKS, THREE_A, THREE_A_SHORT, threeAPath } from '../src/three-a.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -92,12 +95,13 @@ const strings = (v: unknown): string[] =>
         : [];
 
 /** The visit counter, on every page, the tutorial's player, on the home page, and the sums of the
- * pillar 3a page, on that page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
+ * pillar 3a page, on that page, and the demo's conversation, on its page: nothing else may run. JSON-LD data blocks are scripts by name only, browsers never run them. */
 const COUNTER = '<script defer src="/_vercel/insights/script.js"></script>';
 const PLAYER = /<script type="module" src="\/film\.js(?:\?v=\w+)?"><\/script>/;
 const SUMS = /<script type="module" src="\/3a\.js(?:\?v=\w+)?"><\/script>/;
+const TALK = /<script type="module" src="\/demo\.js(?:\?v=\w+)?"><\/script>/;
 const RUNNABLE_SCRIPT =
-  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a)\.js(?:\?v=\w+)?"><\/script>)/i;
+  /<script(?![^>]*\btype="application\/ld\+json")(?! defer src="\/_vercel\/insights\/script\.js"><\/script>)(?! type="module" src="\/(?:film|3a|demo)\.js(?:\?v=\w+)?"><\/script>)/i;
 
 /** The JSON-LD blocks of a page, parsed. */
 const structured = (html: string) =>
@@ -951,7 +955,7 @@ describe('search', () => {
         expect(body).not.toContain('<');
   });
 
-  it('runs only its own three scripts, and lets nothing load from or talk to another site', async () => {
+  it('runs only its own four scripts, and lets nothing load from or talk to another site', async () => {
     const vercel = JSON.parse(
       await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
     ) as { headers: { headers: { key: string; value: string }[] }[] };
@@ -971,6 +975,11 @@ describe('search', () => {
       expect(PLAYER.test(html), p).toBe(LANGS.some((l) => l.path === p));
       // Only the pillar 3a page has its sums.
       expect(SUMS.test(html), p).toBe(LANGS.some((l) => threeAPath(l.path) === p));
+      // Only the demo page has its conversation, and may show a frame: the site's own.
+      const demo = LANGS.some((l) => demoPath(l.path) === p);
+      expect(TALK.test(html), p).toBe(demo);
+      expect(html.includes("frame-src 'self';"), p).toBe(demo);
+      expect(html.includes('<iframe'), p).toBe(demo);
     }
   });
 });
@@ -1040,5 +1049,78 @@ describe('site: the pillar 3a page', () => {
       rules.slice(0, -1).map((r) => threeAPath(`/${r.has![0]!.value.slice(0, 2)}/`)),
     );
     expect(rules).toHaveLength(LANGS.length);
+  });
+});
+
+describe('site: the demo page', () => {
+  it('has the same structure in every language as in French, with no en or em dashes', () => {
+    for (const { lang } of LANGS) {
+      expect(shape(DEMO[lang]), lang).toEqual(shape(DEMO.fr));
+      expect(DEMO[lang].turns, lang).toHaveLength(TURN_STEPS.length);
+      for (const s of strings(DEMO[lang])) expect(s, `${lang}: ${s}`).not.toMatch(DASHES);
+    }
+  });
+
+  it('says the amounts the dashboard beside it shows, and names its page as it does', () => {
+    expect(AMOUNTS).toEqual({
+      tax: 'CHF\u00a010\u2019700',
+      room: 'CHF\u00a07\u2019258',
+      saving: 'CHF\u00a01\u2019850',
+      after: 'CHF\u00a08\u2019900',
+    });
+    for (const { lang } of LANGS) {
+      const html = renderDemo(lang);
+      for (const amount of Object.values(AMOUNTS)) expect(html, lang).toContain(amount);
+      expect(html, lang).toContain(tj(appLang(lang), 'page.file'));
+      expect(html, lang).not.toMatch(/\{\w+\}/);
+    }
+  });
+
+  it('says who is invented and what is recorded, and that you send the declaration yourself', () => {
+    for (const { lang } of LANGS) {
+      const html = renderDemo(lang);
+      expect(html, lang).toContain(DEMO[lang].intro);
+      expect(html, lang).toContain(DEMO[lang].note);
+      expect(DEMO[lang].note, lang).toMatch(/2026/);
+    }
+    expect(DEMO.en.turns.at(-1)![1]).toMatch(/^No, that stays yours/);
+  });
+
+  it('keeps the frame out of search results, and lets it load only the site\u2019s own files', () => {
+    const html = demoAppHtml('abc');
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).toContain("script-src 'self'; connect-src 'self'; base-uri 'none'");
+    for (const pattern of REMOTE_LOAD) expect(html).not.toMatch(pattern);
+  });
+
+  it('is one click from the home page and every footer, has a short address, and may be framed here only', async () => {
+    for (const { lang, path: p } of LANGS) {
+      const link = `href="${demoPath(p)}"`;
+      expect(render(lang).split(link), lang).toHaveLength(3);
+      expect(renderThreeA(lang).split(link), lang).toHaveLength(2);
+    }
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as {
+      redirects: { source: string; destination: string }[];
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    expect(DEMO_SHORT).toBe(`${BASE_URL}/demo`);
+    const rules = vercel.redirects.filter((r) => r.source === '/demo{/}?');
+    expect(rules.map((r) => r.destination).sort()).toEqual(
+      LANGS.map((l) => demoPath(l.path)).sort(),
+    );
+    expect(rules.at(-1)!.destination).toBe('/en/demo/');
+    // One policy per address: the frame's own on /demo/app/, the site's everywhere else.
+    const policies = (at: string) =>
+      vercel.headers
+        .filter((h) => new RegExp(`^${h.source}$`).test(at))
+        .map((h) => h.headers.find((x) => x.key === 'Content-Security-Policy')!.value);
+    for (const at of ['/', '/en/', '/en/demo/', '/demo.js', '/demo/states/en.json']) {
+      expect(policies(at), at).toHaveLength(1);
+      expect(policies(at)[0], at).toContain("frame-ancestors 'none'");
+    }
+    expect(policies('/demo/app/')).toHaveLength(1);
+    expect(policies('/demo/app/')[0]).toContain("frame-ancestors 'self'");
   });
 });

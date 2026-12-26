@@ -496,7 +496,7 @@ taxpresso/
     filing-ag/          the Aargau return as the guide numbers it (the main form 101.01 is not
                         published: provisional, codes to check against the form or eTAX AARGAU)
   ui/                   Vite app; views reused as MCP Apps resources
-  site/                 static website (EN, FR, DE, IT, ES, PT), no cookies, fonts bundled; three scripts of its own
+  site/                 static website (EN, FR, DE, IT, ES, PT), no cookies, fonts bundled; four scripts of its own
                         address: the tutorial's player, the 3a page's sums and the visit counter (section 11b)
   README.md, CONTRIBUTING.md, LICENSE   (AGPL-3.0-or-later, section 12)
   data/ch/2026/         the questions every canton shares (the canton first), EN, FR, DE, IT

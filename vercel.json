@@ -5,11 +5,32 @@
   "outputDirectory": "site/dist",
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!demo/app).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        }
+      ]
+    },
+    {
+      "source": "/demo/app(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -95,6 +116,71 @@
     {
       "source": "/3a{/}?",
       "destination": "/en/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/demo/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/demo/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/demo/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/demo/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/demo/",
+      "permanent": false
+    },
+    {
+      "source": "/demo{/}?",
+      "destination": "/en/demo/",
       "permanent": false
     },
     {
