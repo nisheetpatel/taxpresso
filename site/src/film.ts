@@ -202,7 +202,7 @@ ${Array.from({ length: FORM_ROWS }, (_, i) => `<g class="f-row" transform="trans
         `<span class="f-button f-button-send"><span class="f-b1">${esc(t.send)}</span></span>` +
         art(
           'hands',
-          `<g class="f-robot"><g>${POINTER}</g><g transform="translate(44 74)"><rect width="190" height="66" rx="33" fill="#d97b4f"/><text x="95" y="44" text-anchor="middle" class="f-tag">Claude</text></g></g>
+          `<g class="f-copying"><g>${POINTER}</g><g transform="translate(44 74)"><rect width="150" height="66" rx="33" fill="#1f5a46"/><text x="75" y="44" text-anchor="middle" class="f-tag">${esc(t.you)}</text></g></g>
 <g class="f-human"><g>${POINTER}</g><g transform="translate(44 74)"><rect width="150" height="66" rx="33" fill="#1f5a46"/><text x="75" y="44" text-anchor="middle" class="f-tag">${esc(t.you)}</text></g></g>
 <circle class="f-click f-click-4" cx="1450" cy="880" r="110"/>
 <g class="f-letter"><rect x="-190" y="-125" width="380" height="250" rx="16" fill="#fff"/><path d="M-182-116L0 26l182-142" fill="none" stroke="#2a170e" stroke-width="12" stroke-linejoin="round"/><circle cy="30" r="44" fill="#e5472e"/><path d="M-19 31l13 13 27-29" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>`,

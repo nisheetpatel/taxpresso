@@ -70,7 +70,7 @@ const fr: PrivacyCopy = frenchSpacing({
     {
       h: 'Quand vous transmettez',
       p: [
-        'Pour transmettre, Claude remplit dans un navigateur la déclaration en ligne officielle de votre canton, sur le site de son administration fiscale (à Genève, e-démarches). Ce que Claude y voit fait partie de votre conversation. Vous vous connectez vous-même et vous transmettez vous-même : Claude ne tape jamais vos mots de passe. Ce que vous transmettez va à l’administration fiscale de votre canton (à Genève, l’Administration fiscale cantonale, AFC), comme pour toute déclaration.',
+        'Pour transmettre, vous vous connectez vous-même à la déclaration officielle de votre canton, sur le site de son administration fiscale ou dans son logiciel (à Genève, e-démarches ou GeTax), vous y copiez les montants et vous transmettez vous-même. Si vous demandez à Claude de regarder cette page dans un navigateur, ce qu’il y voit fait partie de votre conversation. Claude ne tape jamais vos mots de passe. Ce que vous transmettez va à l’administration fiscale de votre canton (à Genève, l’Administration fiscale cantonale, AFC), comme pour toute déclaration.',
       ],
     },
     {
@@ -140,7 +140,7 @@ const en: PrivacyCopy = {
     {
       h: 'When you file',
       p: [
-        'To file, Claude fills in your canton’s official online declaration in a browser, on its tax office’s own site (in Geneva, e-démarches). What Claude sees there is part of your conversation. You sign in yourself and you submit it yourself: Claude never types your passwords. What you submit goes to your canton’s tax office (in Geneva, the AFC), as with any return.',
+        'To file, you sign in to your canton’s official declaration yourself, on its tax office’s own site or in its software (in Geneva, e-démarches or GeTax), copy in the amounts and submit it yourself. If you ask Claude to look at that page in a browser, what it sees there is part of your conversation. Claude never types your passwords. What you submit goes to your canton’s tax office (in Geneva, the AFC), as with any return.',
       ],
     },
     {
@@ -210,7 +210,7 @@ const de: PrivacyCopy = {
     {
       h: 'Wenn du einreichst',
       p: [
-        'Zum Einreichen füllt Claude die offizielle Online-Steuererklärung deines Kantons in einem Browser aus, auf der Website seiner Steuerverwaltung (in Genf: e-démarches). Was Claude dort sieht, gehört zu deiner Unterhaltung. Du meldest dich selbst an und reichst selbst ein: Claude tippt nie deine Passwörter. Was du übermittelst, geht an die Steuerverwaltung deines Kantons (in Genf: die AFC), wie bei jeder Steuererklärung.',
+        'Zum Einreichen meldest du dich selbst bei der offiziellen Steuererklärung deines Kantons an, auf der Website seiner Steuerverwaltung oder in deren Software (in Genf: e-démarches oder GeTax), kopierst die Beträge hinein und reichst selbst ein. Wenn du Claude bittest, diese Seite in einem Browser anzusehen, gehört das, was Claude dort sieht, zu deiner Unterhaltung. Claude tippt nie deine Passwörter. Was du übermittelst, geht an die Steuerverwaltung deines Kantons (in Genf: die AFC), wie bei jeder Steuererklärung.',
       ],
     },
     {
@@ -280,7 +280,7 @@ const it: PrivacyCopy = {
     {
       h: 'Quando invii la dichiarazione',
       p: [
-        'Per inviarla, Claude compila in un browser la dichiarazione online ufficiale del tuo cantone, sul sito della sua amministrazione fiscale (a Ginevra, e-démarches). Ciò che Claude vede lì fa parte della tua conversazione. Accedi tu e la invii tu: Claude non digita mai le tue password. Ciò che trasmetti va all’amministrazione fiscale del tuo cantone (a Ginevra, l’AFC), come per ogni dichiarazione.',
+        'Per inviarla, accedi tu alla dichiarazione ufficiale del tuo cantone, sul sito della sua amministrazione fiscale o nel suo software (a Ginevra, e-démarches o GeTax), copi gli importi e la invii tu. Se chiedi a Claude di guardare quella pagina in un browser, ciò che vede lì fa parte della tua conversazione. Claude non digita mai le tue password. Ciò che trasmetti va all’amministrazione fiscale del tuo cantone (a Ginevra, l’AFC), come per ogni dichiarazione.',
       ],
     },
     {
@@ -350,7 +350,7 @@ const es: PrivacyCopy = {
     {
       h: 'Cuando presentas la declaración',
       p: [
-        'Para presentarla, Claude rellena en un navegador la declaración online oficial de tu cantón, en el sitio de su administración fiscal (en Ginebra, e-démarches). Lo que Claude ve ahí forma parte de tu conversación. Inicias sesión tú y la envías tú: Claude nunca escribe tus contraseñas. Lo que envías va a la administración fiscal de tu cantón (en Ginebra, la AFC), como cualquier declaración.',
+        'Para presentarla, inicias sesión tú en la declaración oficial de tu cantón, en el sitio de su administración fiscal o en su programa (en Ginebra, e-démarches o GeTax), copias los importes y la envías tú. Si le pides a Claude que mire esa página en un navegador, lo que ve ahí forma parte de tu conversación. Claude nunca escribe tus contraseñas. Lo que envías va a la administración fiscal de tu cantón (en Ginebra, la AFC), como cualquier declaración.',
       ],
     },
     {
@@ -420,7 +420,7 @@ const pt: PrivacyCopy = {
     {
       h: 'Quando envias a declaração',
       p: [
-        'Para a enviar, o Claude preenche num navegador a declaração online oficial do teu cantão, no site da sua administração fiscal (em Genebra, e-démarches). O que o Claude vê lá faz parte da tua conversa. És tu quem inicia sessão e quem a envia: o Claude nunca escreve as tuas palavras-passe. O que envias vai para a administração fiscal do teu cantão (em Genebra, a AFC), como qualquer declaração.',
+        'Para a enviar, inicias sessão tu mesmo na declaração oficial do teu cantão, no site da sua administração fiscal ou no programa dela (em Genebra, e-démarches ou GeTax), copias os valores e envias. Se pedires ao Claude que veja essa página num navegador, o que ele vê lá faz parte da tua conversa. O Claude nunca escreve as tuas palavras-passe. O que envias vai para a administração fiscal do teu cantão (em Genebra, a AFC), como qualquer declaração.',
       ],
     },
     {
