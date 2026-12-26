@@ -12,6 +12,7 @@
       ],
       "about": [],
       "hasFigures": false,
+      "incomeGiven": false,
       "savings": null,
       "touChoice": false,
       "documentsIn": false,
@@ -136,7 +137,7 @@
           "person": "household",
           "type": "multi",
           "text": "Trifft 2026 etwas davon auf dich zu?",
-          "explain": "Die meisten davon brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März. Ein eigenes Zuhause, in dem du wohnst, ist die Ausnahme: Taxpresso bereitet es vor und stellt dir ein paar Fragen dazu.",
+          "explain": "Die meisten davon brauchen Abklärungen, die Taxpresso noch nicht kann. Besser jetzt wissen als im März. Ein eigenes Zuhause, in dem du wohnst, und Kapital aus deiner Pensionskasse oder der Säule 3a sind die Ausnahmen: Taxpresso bereitet sie vor und stellt dir ein paar Fragen dazu.",
           "learnMore": {
             "url": "https://www.estv.admin.ch/dam/fr/sd-web/oQ0wWcDmCJTS/2a-2026-fr.pdf#page=4",
             "label": "Wegleitung direkte Bundessteuer 2026, S. 4: übrige Einkünfte und Liegenschaften, auf Französisch"
@@ -165,7 +166,7 @@
             {
               "value": "pension_capital",
               "label": "Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)",
-              "notSupported": true
+              "notSupported": false
             }
           ],
           "none": "Nichts davon",
@@ -256,7 +257,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.2.5",
+    "version": "0.3.0",
     "taxYear": 2026,
     "years": [
       {
@@ -538,7 +539,7 @@
           "capacityFromFund": "ch-na-law-lpp p. 65 (art. 79b al. 1)",
           "threeYearRule": "ch-na-law-lpp p. 66 (art. 79b al. 3); ge-2025-guide-declaration-pp p. 18",
           "homeWithdrawalFirst": "ch-na-law-lpp p. 66 (art. 79b al. 3)",
-          "paidInYear": "ge-2025-guide-declaration-pp p. 18",
+          "paidInYear": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d), p. 33 (art. 40 al. 1); ge-2025-guide-declaration-pp p. 18",
           "deductible": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d); ge-na-law-lipp art. 31 let. b",
           "attestation": "ge-2025-guide-declaration-pp p. 10, p. 18"
         },
@@ -681,7 +682,7 @@
       "catchUpPaid2025": {}
     },
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. Die kostenlose Steuersoftware deines Kantons oder eine Treuhand kann es.",
-    "activity": [{ "at": "2026-12-26T09:57:59.928Z", "by": "claude", "what": "dashboard" }],
+    "activity": [{ "at": "2026-12-26T12:20:42.004Z", "by": "claude", "what": "dashboard" }],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
         {
@@ -860,6 +861,7 @@
       ],
       "about": [],
       "hasFigures": true,
+      "incomeGiven": true,
       "savings": {
         "cantonalCentimes": 163635,
         "federalCentimes": 21680,
@@ -1374,7 +1376,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.2.5",
+    "version": "0.3.0",
     "taxYear": 2026,
     "years": [
       {
@@ -1399,6 +1401,7 @@
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
     ],
     "yearOver": null,
+    "filingDeadline": "Deine Steuererklärung 2026 ist bis am 31. März 2027 fällig. Brauchst du länger, verlang vorher mehr Zeit (prolongation du délai).",
     "canton": { "code": "GE", "name": "Genf", "from": "answer", "because": [] },
     "lang": "de",
     "csrf": "",
@@ -1509,7 +1512,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "barcode",
@@ -1521,7 +1524,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "claude",
@@ -1532,7 +1535,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "barcode",
@@ -1592,7 +1595,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ce3d09a0fa114361",
+            "factId": "f_989348e9db354268",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -1606,7 +1609,7 @@
             "entered": false
           },
           {
-            "factId": "f_1a459e0a074945b1",
+            "factId": "f_949446bc311a4a90",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -1620,7 +1623,7 @@
             "entered": false
           },
           {
-            "factId": "f_434f55c8390c4141",
+            "factId": "f_0eb7b9be2a134e3b",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -1634,7 +1637,7 @@
             "entered": false
           },
           {
-            "factId": "f_aadd742a51084af5",
+            "factId": "f_1eb7c42c68d84dc6",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -1648,7 +1651,7 @@
             "entered": false
           },
           {
-            "factId": "f_c7bd0ddb7b3c4151",
+            "factId": "f_f15811b9ed054378",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -1662,7 +1665,7 @@
             "entered": false
           },
           {
-            "factId": "f_757d1d84bf2c452b",
+            "factId": "f_f5afcccf64244975",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -1675,7 +1678,7 @@
             "entered": false
           },
           {
-            "factId": "f_6cdef3e1a20a41cc",
+            "factId": "f_cbf9847b5e834465",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -1704,7 +1707,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_b7bf8829013d469e",
+            "factId": "f_8a3294ac58cb466a",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -1735,7 +1738,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ee847d99a2314347",
+            "factId": "f_05067becc3a34d48",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -1748,7 +1751,7 @@
             "entered": false
           },
           {
-            "factId": "f_981e6ebd9d9e4096",
+            "factId": "f_20371a133b5948cf",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -1761,7 +1764,7 @@
             "entered": false
           },
           {
-            "factId": "f_fc29d4f61c404a9d",
+            "factId": "f_f72944de515f4210",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -1774,7 +1777,7 @@
             "entered": false
           },
           {
-            "factId": "f_987a42130d6c4122",
+            "factId": "f_c23f48c6e88b40e8",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -1787,7 +1790,7 @@
             "entered": false
           },
           {
-            "factId": "f_200c302f4deb4d8f",
+            "factId": "f_6d8bf30428ad48dc",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -2396,7 +2399,7 @@
           ]
         },
         {
-          "id": "needs_ok:f_b7bf8829013d469e",
+          "id": "needs_ok:f_8a3294ac58cb466a",
           "kind": "needs_ok",
           "status": "needs_ok",
           "code": "52.21",
@@ -2582,7 +2585,16 @@
           }
         ],
         "roomCentimes": 725800,
-        "saving": { "totalCentimes": 185315, "cantonalCentimes": 163635, "federalCentimes": 21680 },
+        "saving": {
+          "totalCentimes": 185315,
+          "cantonalCentimes": 163635,
+          "federalCentimes": 21680,
+          "smaller": [
+            { "paidInCentimes": 100000, "savingCentimes": 25520 },
+            { "paidInCentimes": 300000, "savingCentimes": 76555 },
+            { "paidInCentimes": 500000, "savingCentimes": 127575 }
+          ]
+        },
         "assumptions": ["home_commune_rate"],
         "sources": [
           "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)",
@@ -2646,7 +2658,7 @@
           "capacityFromFund": "ch-na-law-lpp p. 65 (art. 79b al. 1)",
           "threeYearRule": "ch-na-law-lpp p. 66 (art. 79b al. 3); ge-2025-guide-declaration-pp p. 18",
           "homeWithdrawalFirst": "ch-na-law-lpp p. 66 (art. 79b al. 3)",
-          "paidInYear": "ge-2025-guide-declaration-pp p. 18",
+          "paidInYear": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d), p. 33 (art. 40 al. 1); ge-2025-guide-declaration-pp p. 18",
           "deductible": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d); ge-na-law-lipp art. 31 let. b",
           "attestation": "ge-2025-guide-declaration-pp p. 10, p. 18"
         },
@@ -2901,6 +2913,7 @@
       "needsOk": 2,
       "notes": [],
       "complete": true,
+      "taken": [],
       "lastYear": []
     },
     "holdings": {
@@ -3032,71 +3045,71 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T09:58:00.117Z",
+        "at": "2026-12-26T12:20:42.391Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T09:58:00.091Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T09:57:59.983Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.983Z",
+        "at": "2026-12-26T12:20:42.226Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.982Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.981Z",
+        "at": "2026-12-26T12:20:42.215Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.981Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.980Z",
+        "at": "2026-12-26T12:20:42.204Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T09:57:59.979Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.979Z",
+        "at": "2026-12-26T12:20:42.194Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T09:57:59.978Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.978Z",
+        "at": "2026-12-26T12:20:42.185Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitstage mit auswärtigem Mittagessen: 0"
       },
-      { "at": "2026-12-26T09:57:59.978Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.176Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.977Z",
+        "at": "2026-12-26T12:20:42.175Z",
         "by": "claude",
         "what": "answer",
         "detail": "Öffentlicher Verkehr zur Arbeit, im Jahr bezahlt: CHF 500.00"
       },
-      { "at": "2026-12-26T09:57:59.976Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.166Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.976Z",
+        "at": "2026-12-26T12:20:42.165Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitsweg: Öffentlicher Verkehr"
       },
-      { "at": "2026-12-26T09:57:59.975Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.157Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.974Z",
+        "at": "2026-12-26T12:20:42.156Z",
         "by": "claude",
         "what": "answer",
         "detail": "Einkauf in die Pensionskasse: Nein"
       },
-      { "at": "2026-12-26T09:57:59.973Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.147Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.972Z",
+        "at": "2026-12-26T12:20:42.146Z",
         "by": "claude",
         "what": "answer",
         "detail": "In die Säule 3a einbezahlt: Ja"
@@ -3280,6 +3293,7 @@
       ],
       "about": [],
       "hasFigures": true,
+      "incomeGiven": true,
       "savings": {
         "cantonalCentimes": 163635,
         "federalCentimes": 21680,
@@ -3794,7 +3808,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.2.5",
+    "version": "0.3.0",
     "taxYear": 2026,
     "years": [
       {
@@ -3819,6 +3833,7 @@
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
     ],
     "yearOver": null,
+    "filingDeadline": "Deine Steuererklärung 2026 ist bis am 31. März 2027 fällig. Brauchst du länger, verlang vorher mehr Zeit (prolongation du délai).",
     "canton": { "code": "GE", "name": "Genf", "from": "answer", "because": [] },
     "lang": "de",
     "csrf": "",
@@ -3929,7 +3944,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "user",
@@ -3941,7 +3956,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "user",
@@ -3952,7 +3967,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "user",
@@ -4012,7 +4027,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ce3d09a0fa114361",
+            "factId": "f_989348e9db354268",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -4026,7 +4041,7 @@
             "entered": false
           },
           {
-            "factId": "f_1a459e0a074945b1",
+            "factId": "f_949446bc311a4a90",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -4040,7 +4055,7 @@
             "entered": false
           },
           {
-            "factId": "f_434f55c8390c4141",
+            "factId": "f_0eb7b9be2a134e3b",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -4054,7 +4069,7 @@
             "entered": false
           },
           {
-            "factId": "f_aadd742a51084af5",
+            "factId": "f_1eb7c42c68d84dc6",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -4068,7 +4083,7 @@
             "entered": false
           },
           {
-            "factId": "f_c7bd0ddb7b3c4151",
+            "factId": "f_f15811b9ed054378",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -4082,7 +4097,7 @@
             "entered": false
           },
           {
-            "factId": "f_757d1d84bf2c452b",
+            "factId": "f_f5afcccf64244975",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -4095,7 +4110,7 @@
             "entered": false
           },
           {
-            "factId": "f_6cdef3e1a20a41cc",
+            "factId": "f_cbf9847b5e834465",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -4124,7 +4139,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_255d252deec242a7",
+            "factId": "f_9fc56b54be414b64",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -4156,7 +4171,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ee847d99a2314347",
+            "factId": "f_05067becc3a34d48",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -4169,7 +4184,7 @@
             "entered": false
           },
           {
-            "factId": "f_981e6ebd9d9e4096",
+            "factId": "f_20371a133b5948cf",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -4182,7 +4197,7 @@
             "entered": false
           },
           {
-            "factId": "f_fc29d4f61c404a9d",
+            "factId": "f_f72944de515f4210",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -4195,7 +4210,7 @@
             "entered": false
           },
           {
-            "factId": "f_987a42130d6c4122",
+            "factId": "f_c23f48c6e88b40e8",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -4208,7 +4223,7 @@
             "entered": false
           },
           {
-            "factId": "f_200c302f4deb4d8f",
+            "factId": "f_6d8bf30428ad48dc",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -4993,7 +5008,16 @@
           }
         ],
         "roomCentimes": 725800,
-        "saving": { "totalCentimes": 185315, "cantonalCentimes": 163635, "federalCentimes": 21680 },
+        "saving": {
+          "totalCentimes": 185315,
+          "cantonalCentimes": 163635,
+          "federalCentimes": 21680,
+          "smaller": [
+            { "paidInCentimes": 100000, "savingCentimes": 25520 },
+            { "paidInCentimes": 300000, "savingCentimes": 76555 },
+            { "paidInCentimes": 500000, "savingCentimes": 127575 }
+          ]
+        },
         "assumptions": ["home_commune_rate"],
         "sources": [
           "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)",
@@ -5057,7 +5081,7 @@
           "capacityFromFund": "ch-na-law-lpp p. 65 (art. 79b al. 1)",
           "threeYearRule": "ch-na-law-lpp p. 66 (art. 79b al. 3); ge-2025-guide-declaration-pp p. 18",
           "homeWithdrawalFirst": "ch-na-law-lpp p. 66 (art. 79b al. 3)",
-          "paidInYear": "ge-2025-guide-declaration-pp p. 18",
+          "paidInYear": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d), p. 33 (art. 40 al. 1); ge-2025-guide-declaration-pp p. 18",
           "deductible": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d); ge-na-law-lipp art. 31 let. b",
           "attestation": "ge-2025-guide-declaration-pp p. 10, p. 18"
         },
@@ -5312,6 +5336,7 @@
       "needsOk": 0,
       "notes": [],
       "complete": true,
+      "taken": [],
       "lastYear": []
     },
     "holdings": {
@@ -5443,80 +5468,80 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T09:58:00.148Z",
+        "at": "2026-12-26T12:20:42.480Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.139Z",
+        "at": "2026-12-26T12:20:42.454Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.130Z",
+        "at": "2026-12-26T12:20:42.425Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.117Z",
+        "at": "2026-12-26T12:20:42.391Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T09:58:00.091Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T09:57:59.983Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.983Z",
+        "at": "2026-12-26T12:20:42.226Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.982Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.981Z",
+        "at": "2026-12-26T12:20:42.215Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.981Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.980Z",
+        "at": "2026-12-26T12:20:42.204Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T09:57:59.979Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.979Z",
+        "at": "2026-12-26T12:20:42.194Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T09:57:59.978Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.978Z",
+        "at": "2026-12-26T12:20:42.185Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitstage mit auswärtigem Mittagessen: 0"
       },
-      { "at": "2026-12-26T09:57:59.978Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.176Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.977Z",
+        "at": "2026-12-26T12:20:42.175Z",
         "by": "claude",
         "what": "answer",
         "detail": "Öffentlicher Verkehr zur Arbeit, im Jahr bezahlt: CHF 500.00"
       },
-      { "at": "2026-12-26T09:57:59.976Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.166Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.976Z",
+        "at": "2026-12-26T12:20:42.165Z",
         "by": "claude",
         "what": "answer",
         "detail": "Arbeitsweg: Öffentlicher Verkehr"
       },
-      { "at": "2026-12-26T09:57:59.975Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T12:20:42.157Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [
@@ -5696,6 +5721,7 @@
       ],
       "about": [],
       "hasFigures": true,
+      "incomeGiven": true,
       "savings": null,
       "touChoice": false,
       "documentsIn": true,
@@ -6195,7 +6221,7 @@
       "people": [{ "person": "p1", "amount": null, "kind": null, "figures": [] }],
       "moved": null
     },
-    "version": "0.2.5",
+    "version": "0.3.0",
     "taxYear": 2026,
     "years": [
       {
@@ -6220,6 +6246,7 @@
       { "year": 2025, "open": false, "over": true, "cantons": [{ "code": "GE", "name": "Genf" }] }
     ],
     "yearOver": null,
+    "filingDeadline": "Deine Steuererklärung 2026 ist bis am 31. März 2027 fällig. Brauchst du länger, verlang vorher mehr Zeit (prolongation du délai).",
     "canton": { "code": "GE", "name": "Genf", "from": "answer", "because": [] },
     "lang": "de",
     "csrf": "",
@@ -6330,7 +6357,7 @@
         "id": "d_32a9511f1021",
         "filename": "01-certificat-salaire-sophie-2026.pdf",
         "bytes": 16255,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "salary_certificate",
         "kindLabel": "Lohnausweis",
         "kindSource": "user",
@@ -6342,7 +6369,7 @@
         "id": "d_6a7ec534d5aa",
         "filename": "03-primes-assurance-maladie-2026.pdf",
         "bytes": 1323,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "health_premiums",
         "kindLabel": "Krankenkassenprämien",
         "kindSource": "user",
@@ -6353,7 +6380,7 @@
         "id": "d_00df24c1d200",
         "filename": "04-releve-fiscal-banque-exemple-sa-2026.pdf",
         "bytes": 6391,
-        "addedAt": "2026-12-26T09:57:59.984Z",
+        "addedAt": "2026-12-26T12:20:42.228Z",
         "kind": "ech0196_statement",
         "kindLabel": "eSteuerauszug",
         "kindSource": "user",
@@ -6365,7 +6392,7 @@
         "id": "d_d38b78d9eb0c",
         "filename": "02-attestation-3a-sophie-2026.pdf",
         "bytes": 1280,
-        "addedAt": "2026-12-26T09:58:00.158Z",
+        "addedAt": "2026-12-26T12:20:42.492Z",
         "kind": "pillar3a_attestation",
         "kindLabel": "Bescheinigung Säule 3a",
         "kindSource": "user",
@@ -6424,7 +6451,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ce3d09a0fa114361",
+            "factId": "f_989348e9db354268",
             "key": "salary.base",
             "person": "p1",
             "label": "Lohn",
@@ -6438,7 +6465,7 @@
             "entered": false
           },
           {
-            "factId": "f_1a459e0a074945b1",
+            "factId": "f_949446bc311a4a90",
             "key": "salary.gross",
             "person": "p1",
             "label": "Bruttolohn total",
@@ -6452,7 +6479,7 @@
             "entered": false
           },
           {
-            "factId": "f_434f55c8390c4141",
+            "factId": "f_0eb7b9be2a134e3b",
             "key": "salary.social_contributions",
             "person": "p1",
             "label": "Beiträge AHV/IV/EO/ALV/NBUV",
@@ -6466,7 +6493,7 @@
             "entered": false
           },
           {
-            "factId": "f_aadd742a51084af5",
+            "factId": "f_1eb7c42c68d84dc6",
             "key": "salary.lpp_ordinary",
             "person": "p1",
             "label": "Ordentliche Beiträge an die Pensionskasse (2. Säule)",
@@ -6480,7 +6507,7 @@
             "entered": false
           },
           {
-            "factId": "f_c7bd0ddb7b3c4151",
+            "factId": "f_f15811b9ed054378",
             "key": "salary.net",
             "person": "p1",
             "label": "Nettolohn",
@@ -6494,7 +6521,7 @@
             "entered": false
           },
           {
-            "factId": "f_757d1d84bf2c452b",
+            "factId": "f_f5afcccf64244975",
             "key": "salary.free_transport",
             "person": "p1",
             "label": "Unentgeltliche Beförderung zur Arbeit (Feld F angekreuzt)",
@@ -6507,7 +6534,7 @@
             "entered": false
           },
           {
-            "factId": "f_6cdef3e1a20a41cc",
+            "factId": "f_cbf9847b5e834465",
             "key": "salary.canteen",
             "person": "p1",
             "label": "Kantinenverpflegung oder Lunch-Checks (Feld G angekreuzt)",
@@ -6536,7 +6563,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_255d252deec242a7",
+            "factId": "f_9fc56b54be414b64",
             "key": "health.premiums",
             "person": "household",
             "label": "Bezahlte Krankenkassenprämien",
@@ -6568,7 +6595,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_ee847d99a2314347",
+            "factId": "f_05067becc3a34d48",
             "key": "tax_statement.income_subject_ia",
             "person": "household",
             "label": "Bruttoertrag mit Verrechnungssteuer",
@@ -6581,7 +6608,7 @@
             "entered": false
           },
           {
-            "factId": "f_981e6ebd9d9e4096",
+            "factId": "f_20371a133b5948cf",
             "key": "tax_statement.income_not_subject_ia",
             "person": "household",
             "label": "Bruttoertrag ohne Verrechnungssteuer",
@@ -6594,7 +6621,7 @@
             "entered": false
           },
           {
-            "factId": "f_fc29d4f61c404a9d",
+            "factId": "f_f72944de515f4210",
             "key": "tax_statement.taxable_value",
             "person": "household",
             "label": "Steuerwert am 31. Dezember",
@@ -6607,7 +6634,7 @@
             "entered": false
           },
           {
-            "factId": "f_987a42130d6c4122",
+            "factId": "f_c23f48c6e88b40e8",
             "key": "tax_statement.withholding_swiss",
             "person": "household",
             "label": "Schweizer Verrechnungssteuer (impôt anticipé)",
@@ -6620,7 +6647,7 @@
             "entered": false
           },
           {
-            "factId": "f_200c302f4deb4d8f",
+            "factId": "f_6d8bf30428ad48dc",
             "key": "accounts.value_chf",
             "person": "household",
             "label": "Saldo am 31. Dezember, in CHF",
@@ -6650,7 +6677,7 @@
         "enterable": true,
         "values": [
           {
-            "factId": "f_5c06c4dd46b24ed1",
+            "factId": "f_2c7aaf80d6c047b5",
             "key": "pillar3a.paid",
             "person": "p1",
             "label": "In die Säule 3a einbezahlt",
@@ -7526,7 +7553,7 @@
           "capacityFromFund": "ch-na-law-lpp p. 65 (art. 79b al. 1)",
           "threeYearRule": "ch-na-law-lpp p. 66 (art. 79b al. 3); ge-2025-guide-declaration-pp p. 18",
           "homeWithdrawalFirst": "ch-na-law-lpp p. 66 (art. 79b al. 3)",
-          "paidInYear": "ge-2025-guide-declaration-pp p. 18",
+          "paidInYear": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d), p. 33 (art. 40 al. 1); ge-2025-guide-declaration-pp p. 18",
           "deductible": "ch-na-law-lifd p. 25 (art. 33 al. 1 let. d); ge-na-law-lipp art. 31 let. b",
           "attestation": "ge-2025-guide-declaration-pp p. 10, p. 18"
         },
@@ -7790,6 +7817,7 @@
       "needsOk": 0,
       "notes": [],
       "complete": true,
+      "taken": [],
       "lastYear": []
     },
     "holdings": {
@@ -7921,90 +7949,90 @@
     "notSupportedMessage": "Diesen Teil kann Taxpresso noch nicht vorbereiten. GeTax, die kostenlose Software des Kantons, oder eine Treuhand kann es.",
     "activity": [
       {
-        "at": "2026-12-26T09:58:00.189Z",
+        "at": "2026-12-26T12:20:42.633Z",
         "by": "you",
         "what": "confirm",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.183Z",
+        "at": "2026-12-26T12:20:42.609Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.178Z",
+        "at": "2026-12-26T12:20:42.584Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.173Z",
+        "at": "2026-12-26T12:20:42.557Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.169Z",
+        "at": "2026-12-26T12:20:42.533Z",
         "by": "claude",
         "what": "extract",
         "detail": "02-attestation-3a-sophie-2026.pdf"
       },
-      { "at": "2026-12-26T09:58:00.164Z", "by": "claude", "what": "scan", "detail": "1" },
+      { "at": "2026-12-26T12:20:42.506Z", "by": "claude", "what": "scan", "detail": "1" },
       {
-        "at": "2026-12-26T09:58:00.148Z",
+        "at": "2026-12-26T12:20:42.480Z",
         "by": "you",
         "what": "confirm",
         "detail": "04-releve-fiscal-banque-exemple-sa-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.139Z",
+        "at": "2026-12-26T12:20:42.454Z",
         "by": "you",
         "what": "confirm",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.130Z",
+        "at": "2026-12-26T12:20:42.425Z",
         "by": "you",
         "what": "confirm",
         "detail": "01-certificat-salaire-sophie-2026.pdf"
       },
       {
-        "at": "2026-12-26T09:58:00.117Z",
+        "at": "2026-12-26T12:20:42.391Z",
         "by": "claude",
         "what": "extract",
         "detail": "03-primes-assurance-maladie-2026.pdf"
       },
-      { "at": "2026-12-26T09:58:00.091Z", "by": "claude", "what": "scan", "detail": "3" },
-      { "at": "2026-12-26T09:57:59.983Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.346Z", "by": "claude", "what": "scan", "detail": "3" },
+      { "at": "2026-12-26T12:20:42.227Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.983Z",
+        "at": "2026-12-26T12:20:42.226Z",
         "by": "claude",
         "what": "answer",
         "detail": "Besondere Situationen: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.982Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.216Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.981Z",
+        "at": "2026-12-26T12:20:42.215Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kosten, die du bezahlt hast: Nichts davon"
       },
-      { "at": "2026-12-26T09:57:59.981Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.205Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.980Z",
+        "at": "2026-12-26T12:20:42.204Z",
         "by": "claude",
         "what": "answer",
         "detail": "Kryptowährungen: Nein"
       },
-      { "at": "2026-12-26T09:57:59.979Z", "by": "claude", "what": "questions" },
+      { "at": "2026-12-26T12:20:42.195Z", "by": "claude", "what": "questions" },
       {
-        "at": "2026-12-26T09:57:59.979Z",
+        "at": "2026-12-26T12:20:42.194Z",
         "by": "claude",
         "what": "answer",
         "detail": "Banken, bei denen du Konten hast: 1"
       },
-      { "at": "2026-12-26T09:57:59.978Z", "by": "claude", "what": "questions" }
+      { "at": "2026-12-26T12:20:42.186Z", "by": "claude", "what": "questions" }
     ],
     "cited": {
       "ch-2026-ifd-instructions-personnes-physiques p. 7 (chiffre 13)": [

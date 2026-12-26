@@ -1905,7 +1905,9 @@ describe('offline end to end', { timeout: 240_000 }, () => {
       assert.equal(status.structuredContent.canton, null, 'the canton is asked again for 2025');
       assert.match(status.content[0].text, /Tax year 2025 is open/);
       const q = await y.callTool({ name: 'next_questions', arguments: {} });
-      assert.match(q.content[0].text, /31 décembre 2025/);
+      // Before the canton is known, in English only: its forms' language isn't known yet either.
+      assert.match(q.content[0].text, /31 December 2025/);
+      assert.doesNotMatch(q.content[0].text, /décembre/);
       assert.match(q.content[0].text, /ZH = Canton of Zurich \[not supported yet\]/);
       // Ana-like single household in Meyrin, answered question by question as Claude asks them.
       const given = {
