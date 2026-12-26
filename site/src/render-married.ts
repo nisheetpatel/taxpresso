@@ -48,6 +48,7 @@ export function renderMarried(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: marriedPath,
+      share: 'married',
       script: MARRIED_SCRIPT,
       data: [
         {

@@ -52,6 +52,7 @@ export function renderCommunes(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: communesPath,
+      share: 'communes',
       script: COMMUNES_SCRIPT,
       data: [
         {

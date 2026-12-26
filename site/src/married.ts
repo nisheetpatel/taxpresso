@@ -91,7 +91,7 @@ export const MARRIED: Record<Lang, MarriedCopy> = {
     metaDescription:
       'Type two salaries and compare the tax of a married couple with that of two single people, in twelve Swiss cantons. It runs in your browser and sends nothing.',
     nav: 'Married or not?',
-    title: 'What does “I do” cost?',
+    title: `What does “I${NB}do” cost?`,
     you: 'Your gross salary, per year',
     partner: 'Your partner’s gross salary',
     canton: 'Canton',

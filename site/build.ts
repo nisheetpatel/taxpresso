@@ -22,6 +22,9 @@ const { llms } = await import('./src/llms.ts');
 const { demoAppHtml } = await import('./src/render-demo.ts');
 const { DEMO_APP } = await import('./src/demo.ts');
 const { calendar, calendarPath } = await import('./src/calendar.ts');
+const { PLACES } = await import('./src/communes-example.ts');
+const { SHARE_PAGES, sharePath } = await import('./src/share.ts');
+const { drawn, heavyGeist, picture } = await import('./share/pictures.ts');
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -98,6 +101,21 @@ for (const page of pages) {
   await writeFile(path.join(dir, 'index.html'), page.html());
 }
 for (const l of LANGS) await writeFile(path.join(dist, calendarPath(l.path)), calendar(l.lang));
+// The pictures shared links show, drawn from the pages' own words (share/pictures.ts).
+const engine = (await import(
+  `data:text/javascript;base64,${Buffer.from(await bundle('engine.ts')).toString('base64')}`
+)) as typeof import('./calc/engine.ts');
+const taxes = engine.CODES.flatMap((canton) =>
+  engine.communes(canton).flatMap((c) => engine.taxIn(canton, c.slug, PLACES.salary) ?? []),
+);
+const font = await heavyGeist();
+await mkdir(path.join(dist, 'share'));
+for (const page of SHARE_PAGES)
+  for (const { lang } of LANGS)
+    await writeFile(
+      path.join(dist, sharePath(page, lang)),
+      await picture(drawn(font, page, lang, taxes)),
+    );
 const map = sitemap();
 await writeFile(path.join(dist, 'sitemap.xml'), map);
 await writeFile(path.join(dist, 'robots.txt'), robots());

@@ -23,6 +23,7 @@ export function renderDemo(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: demoPath,
+      share: 'demo',
       script: DEMO_SCRIPT,
       frame: true,
     },

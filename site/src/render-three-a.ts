@@ -69,6 +69,7 @@ export function renderThreeA(lang: Lang, cssVersion = ''): string {
       title: t.htmlTitle,
       description: t.metaDescription,
       at: threeAPath,
+      share: '3a',
       script: THREE_A_SCRIPT,
       data: [
         {

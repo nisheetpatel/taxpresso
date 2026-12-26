@@ -79,6 +79,8 @@ import {
   PLACE_LINKS,
   startsIn,
 } from '../src/communes.ts';
+import { drawn, heavyGeist, lay, picture } from '../share/pictures.ts';
+import { SHARE, SHARE_PAGES, sharePath } from '../src/share.ts';
 import { COUPLE_LINKS, MARRIED, MARRIED_SHORT, marriedPath } from '../src/married.ts';
 import { demoAppHtml, renderDemo } from '../src/render-demo.ts';
 import { renderCommunes } from '../src/render-communes.ts';
@@ -877,13 +879,17 @@ describe('search', () => {
     new RegExp(`<meta ${attr} content="([^"]*)">`).exec(html)?.[1];
 
   it('gives every page a canonical link to itself, a description and Open Graph tags', () => {
-    for (const { path: p, html } of pages) {
+    for (const { lang, path: p, html } of pages) {
       const url = `${BASE_URL}${p}`;
       expect(linkHref(html, 'rel="canonical"'), p).toBe(url);
       expect(meta(html, 'property="og:url"'), p).toBe(url);
       expect(meta(html, 'name="description"')?.length ?? 0, p).toBeGreaterThan(40);
       expect(meta(html, 'property="og:title"'), p).toBe(/<title>(.*?)<\/title>/.exec(html)?.[1]);
       expect(meta(html, 'property="og:description"'), p).toBe(meta(html, 'name="description"'));
+      expect(meta(html, 'property="og:image"'), p).toMatch(
+        new RegExp(`^${BASE_URL}/share/(?:${SHARE_PAGES.join('|')})-${lang}\\.png$`),
+      );
+      expect(meta(html, 'name="twitter:card"'), p).toBe('summary_large_image');
     }
   });
 
@@ -1229,6 +1235,37 @@ describe('site: the communes page', () => {
       LANGS.map((l) => communesPath(l.path)).sort(),
     );
     expect(rules.at(-1)!.destination).toBe('/en/communes/');
+  });
+});
+
+describe('site: the pictures shared links show', () => {
+  it('has the title in full and the address on each, and is a PNG of the size announced', async () => {
+    const font = await heavyGeist();
+    for (const page of SHARE_PAGES)
+      for (const { lang } of LANGS) {
+        const { title, address } = SHARE[page](lang);
+        const { lines, size } = lay(font, title, { width: 590, height: 420 });
+        expect(lines.join(' '), `${page} ${lang}`).toBe(title.replaceAll('\u00a0', ' '));
+        expect(size, `${page} ${lang}`).toBeGreaterThan(60);
+        expect(address).toMatch(/^taxpresso\.ch(?:\/\w+)?$/);
+      }
+    const png = await picture(drawn(font, 'communes', 'fr', [6000, 9000, 18_000]));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it('gives every page with a short address its own', () => {
+    const pages = builtPages();
+    for (const { lang, path: p } of LANGS)
+      for (const [page, at] of [
+        ['3a', threeAPath(p)],
+        ['married', marriedPath(p)],
+        ['communes', communesPath(p)],
+        ['demo', demoPath(p)],
+      ] as const)
+        expect(pages.find((x) => x.path === at)!.html(), at).toContain(
+          `<meta property="og:image" content="${BASE_URL}${sharePath(page, lang)}">`,
+        );
   });
 });
 
