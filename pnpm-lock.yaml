@@ -1044,6 +1044,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

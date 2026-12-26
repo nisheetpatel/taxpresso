@@ -11,6 +11,7 @@ import { GUIDE_IDS, guidePath, guides, guidesPath } from './guides.ts';
 import { privacy, privacyPath } from './privacy.ts';
 import { say, words } from './render.ts';
 import { absoluteUrl, plain } from './seo.ts';
+import { THREE_A, threeAPath } from './three-a.ts';
 
 const EN = '/en/';
 const link = (title: string, path: string, text = '') =>
@@ -44,6 +45,12 @@ ${link('Download', downloadPath(EN))}
 ## How it works
 
 ${t.start.steps.map(([title, text]) => `- ${title}: ${plain(text)}`).join('\n')}
+
+## Pillar 3a: what a payment saves in tax
+
+${link(THREE_A.en.title, threeAPath(EN), THREE_A.en.metaDescription)}
+
+${THREE_A.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 
 ## Guides
 

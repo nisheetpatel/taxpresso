@@ -1,0 +1,580 @@
+/* On the home page, above the hero. */
+.p-strip {
+  display: block;
+  padding: 14px var(--side);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.p-strip:hover {
+  color: var(--butter);
+}
+
+/* The pillar 3a page: the calculator and its cup, twelve cantons as bars, and four posters. */
+.c-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 5vw;
+  min-height: min(860px, calc(100vh - 80px));
+  padding: clamp(16px, 2.4vw, 40px) var(--side) 0;
+}
+
+.posters .c-hero h1 {
+  margin-bottom: clamp(20px, 2.4vw, 36px);
+  font-size: clamp(2.6rem, 5.1vw, 5.2rem);
+}
+
+.c-form {
+  align-self: start;
+  padding-bottom: 48px;
+}
+
+.c-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 15em);
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+  border-top: 2px solid rgb(42 23 14 / 0.16);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.c-row[hidden] {
+  display: none;
+}
+
+.c-row-big {
+  border-top: 0;
+}
+
+.c-money {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.c-form :is(input[inputmode], select) {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-form input[inputmode] {
+  text-align: right;
+}
+
+.c-form .c-row select {
+  appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position:
+    right 21px top 20px,
+    right 14px top 20px;
+  background-size: 7px 7px;
+  background-repeat: no-repeat;
+}
+
+.c-row-big input[inputmode] {
+  height: 66px;
+  border-radius: 16px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.c-form :is(input, select):focus-visible,
+.c-home input:focus-visible + span,
+.c-quiet:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.c-home {
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin: 14px 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(42 23 14 / 0.14);
+}
+
+.c-home label {
+  cursor: pointer;
+}
+
+.c-home input,
+.c-hidden {
+  position: absolute;
+  opacity: 0;
+}
+
+.c-home span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.c-home input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.posters .c-hero .c-private {
+  margin: 18px 0 0;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.c-result {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.posters section > .c-result .c-answer {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.2rem, 1.9vw, 1.75rem);
+  font-weight: 650;
+}
+
+.c-answer strong {
+  display: block;
+  font-size: clamp(4.2rem, 9.6vw, 9.6rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.075em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.c-answer b {
+  display: block;
+  margin: 12px 0 8px;
+  font-size: clamp(1.9rem, 3.5vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.posters section > .c-result .c-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 24px 0 0;
+}
+
+.c-buttons button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.c-buttons button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.c-quiet {
+  padding: 12px 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* The cup stands below the amount and runs off the poster's bottom edge. */
+.c-cup {
+  display: block;
+  width: min(100%, 640px);
+  margin: 40px 0 -90px auto;
+}
+
+.c-cup text {
+  fill: var(--paper);
+  font-family: 'Geist Variable', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.c-label {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.c-left {
+  font-size: 52px;
+  font-weight: 800;
+}
+
+#c-crema {
+  transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.c-saved,
+.c-kept {
+  transition:
+    width 0.4s,
+    x 0.4s;
+}
+
+.c-cantons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 5vw;
+  padding: clamp(56px, 7vw, 112px) var(--side);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.posters .c-cantons h2 {
+  font-size: clamp(2.3rem, 4.6vw, 4.6rem);
+}
+
+.posters .c-cantons .c-source {
+  font-size: 16px;
+}
+
+.c-cantons a {
+  color: var(--butter);
+}
+
+.c-cantons table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.c-cantons thead :is(th, td) {
+  padding-left: 18px;
+  padding-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.c-cantons :is(th, td) {
+  padding: 5px 0;
+  text-align: right;
+}
+
+.c-cantons :is(th:first-child) {
+  padding-left: 0;
+  padding-right: 18px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.c-bar {
+  width: 50%;
+}
+
+.c-bar svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+}
+
+.c-kept {
+  fill: #9a7256;
+}
+
+.c-saved {
+  fill: var(--butter);
+}
+
+.c-cantons .c-tax {
+  padding-left: 18px;
+}
+
+.c-cantons .c-less {
+  padding-left: 18px;
+  color: var(--butter);
+  font-weight: 700;
+}
+
+.c-cantons .is-you > * {
+  font-weight: 800;
+}
+
+.c-cantons .is-you .c-kept {
+  fill: var(--tomato);
+}
+
+/* Four posters, each with its drawing at the bottom. */
+.t-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.posters .t-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 720px;
+  padding: clamp(36px, 4.4vw, 72px) var(--side) 0;
+  color: var(--ink);
+}
+
+.posters .t-card:nth-child(odd) {
+  padding-right: 4vw;
+}
+
+.posters .t-card:nth-child(even) {
+  padding-left: 4vw;
+}
+
+.posters .t-card h2 {
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+}
+
+.posters .t-card a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.t-agent {
+  background: var(--tomato);
+}
+
+.posters section > .t-ours {
+  align-self: start;
+  margin: 0 0 20px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.t-card > .p-art {
+  margin: auto auto 0;
+}
+
+.t-stamps {
+  max-width: 560px;
+  padding: 36px 0 40px;
+  transform: rotate(-3deg);
+}
+
+.t-year {
+  fill: var(--ink);
+  font:
+    750 21px 'Geist Variable',
+    sans-serif;
+}
+
+.t-phone {
+  max-width: 330px;
+  margin-top: 40px !important;
+}
+
+.t-leak {
+  max-width: 470px;
+  padding: 32px 0 24px;
+}
+
+.t-nothanks {
+  max-width: 440px;
+  margin-top: 40px !important;
+}
+
+.t-x {
+  fill: #e5472e;
+  font:
+    800 64px 'Geist Variable',
+    sans-serif;
+}
+
+.t-law {
+  margin: 28px 0 0;
+  max-width: 34em;
+  padding-left: 18px;
+  border-left: 4px solid var(--ink);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.t-law :is(blockquote, p) {
+  margin: 0;
+}
+
+.t-law figcaption {
+  margin-top: 8px;
+}
+
+.t-kept {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  list-style: none;
+}
+
+.t-kept li {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.t-kept li + li {
+  background: none;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.posters .t-note {
+  margin: 0;
+  padding: 28px var(--side);
+  background: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.t-guides {
+  display: grid;
+  gap: 10px;
+  margin: 32px 0 0;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.t-sources {
+  margin-top: 32px;
+  font-size: 15px;
+}
+
+.t-sources h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.t-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.t-cta {
+  padding: clamp(56px, 7vw, 112px) var(--side);
+  background: var(--butter);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .t-drip {
+    animation: t-drip 1.8s ease-in 3;
+  }
+
+  @supports (animation-timeline: view()) {
+    .t-late {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: t-stamp linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 45%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #c-crema,
+  .c-saved,
+  .c-kept {
+    transition: none;
+  }
+}
+
+@keyframes t-drip {
+  from {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes t-stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 860px) {
+  .c-hero,
+  .c-cantons,
+  .t-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .c-form {
+    padding-bottom: 12px;
+  }
+  .c-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .c-row-big {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .c-answer strong {
+    font-size: 20vw;
+  }
+  .c-cup {
+    margin: 32px -12vw -60px auto;
+    width: 96vw;
+  }
+  .c-cantons table {
+    font-size: 16px;
+  }
+  .c-bar {
+    width: 30%;
+  }
+  .posters .t-card:nth-child(n) {
+    min-height: 0;
+    padding-inline: var(--side);
+  }
+}

@@ -158,3 +158,64 @@ ${[140, 206, 272]
 <rect x="104" y="350" width="372" height="74" rx="37" fill="#1f5a46"/><path d="${TICK}" transform="translate(290 387)" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M0 0v74l19-17 14 32 17-8-14-31h27z" transform="translate(410 384) scale(1.15)" fill="#fff" stroke="#2a170e" stroke-width="7" stroke-linejoin="round"/>`,
 );
+
+// ---- Pillar 3a (three-a.ts) --------------------------------------------------------------------
+
+/** The coffee's height in MUG, all of which is the year's tax. */
+export const MUG_FULL = 470;
+
+/** The year's tax as a cup of coffee: the crema on top is what 3a takes off it (site/calc/main.ts). */
+export const mug = (share: number, label: string, left: string) =>
+  `<svg id="c-cup" class="c-cup" viewBox="0 0 860 640" data-full="${MUG_FULL}" aria-hidden="true" focusable="false"><defs><clipPath id="c-in"><path d="M50 60h520l-30 ${MUG_FULL}q-3 40-44 40H124q-41 0-44-40z"/></clipPath></defs>
+<ellipse class="p-shade" cx="330" cy="612" rx="330" ry="26"/><path d="M580 150h86q120 0 120 125t-120 125h-100" fill="none" stroke="#fbf6ee" stroke-width="54"/><path d="M0 20h620l-38 520q-6 70-76 70H114q-70 0-76-70z" fill="#fbf6ee"/>
+<g clip-path="url(#c-in)"><rect y="60" width="620" height="560" fill="#5a3422"/><rect id="c-crema" y="60" width="620" height="${Math.round(share * MUG_FULL)}" fill="#d7a86e"/></g><text x="310" y="350" text-anchor="middle" class="c-label">${label}</text><text x="310" y="408" text-anchor="middle" class="c-left" id="c-left">${left}</text></svg>`;
+
+/** The café's loyalty card: the year that was missed gets its stamp later. */
+export const STAMPS = svg(
+  'p-art t-stamps',
+  '0 0 720 420',
+  `<rect class="p-shade" x="34" y="44" width="660" height="376" rx="26"/><rect x="10" y="16" width="660" height="376" rx="26" fill="#fbf6ee"/>
+${[2025, 2026, 2027, 2028, 2029, 2030]
+  .map((year, i) => {
+    const at = `translate(${130 + (i % 3) * 210} ${122 + Math.floor(i / 3) * 172})`;
+    const cup = `<circle r="56" fill="#2a170e"/><circle r="38" fill="#5a3422"/><path d="${TICK}" fill="none" stroke="#f8c640" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const face =
+      i === 1
+        ? `<circle r="56" fill="none" stroke="#2a170e" stroke-width="5" stroke-dasharray="11 11"/><g class="t-late" transform="rotate(-14)"><circle r="58" fill="#e5472e"/><path d="${TICK}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="scale(1.2)"/></g>`
+        : i < 3
+          ? cup
+          : '<circle r="56" fill="none" stroke="#2a170e" stroke-opacity=".28" stroke-width="5" stroke-dasharray="11 11"/>';
+    return `<g transform="${at}">${face}<text y="86" text-anchor="middle" class="t-year">${year}</text></g>`;
+  })
+  .join('\n')}`,
+);
+
+/** A phone with a cup that fills by itself. */
+export const PHONE = svg(
+  'p-art t-phone',
+  '0 0 420 620',
+  `<rect class="p-shade" x="52" y="34" width="350" height="640" rx="54"/><rect x="20" y="10" width="350" height="640" rx="54" fill="#2a170e"/><rect x="42" y="34" width="306" height="640" rx="34" fill="#fbf6ee"/><rect x="140" y="50" width="110" height="26" rx="13" fill="#2a170e"/>
+<rect x="72" y="112" width="150" height="16" rx="8" fill="#2a170e"/><rect x="72" y="142" width="96" height="12" rx="6" fill="#eadccb"/>
+<g fill="#1f5a46"><rect x="72" y="306" width="34" height="60" rx="8"/><rect x="118" y="276" width="34" height="90" rx="8"/><rect x="164" y="286" width="34" height="80" rx="8"/><rect x="210" y="232" width="34" height="134" rx="8"/><rect x="256" y="190" width="34" height="176" rx="8"/></g>
+<g transform="translate(72 404)"><rect width="246" height="76" rx="22" fill="#f8c640"/><circle cx="42" cy="38" r="20" fill="#2a170e"/><rect x="78" y="22" width="110" height="13" rx="6" fill="#2a170e"/><rect x="78" y="44" width="70" height="11" rx="5" fill="#b98549"/></g>
+<g transform="translate(72 496)"><rect width="246" height="76" rx="22" fill="#eadccb"/><circle cx="42" cy="38" r="20" fill="#1f5a46"/><rect x="78" y="22" width="92" height="13" rx="6" fill="#2a170e"/><rect x="78" y="44" width="120" height="11" rx="5" fill="#b98549"/></g>`,
+);
+
+/** A cup with a hole in it: the coins that drop out were yours. */
+const coin = (x: number, y: number, r: number, turn: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn})"><circle r="${r}" fill="#b98549"/><circle cx="-4" cy="-4" r="${r}" fill="#f8c640"/><path d="M${-r * 0.42} -4H${r * 0.42 - 8}M-4 ${-r * 0.42 - 4}V${r * 0.42 - 4}" stroke="#2a170e" stroke-width="7" stroke-linecap="round"/></g>`;
+export const LEAK = svg(
+  'p-art t-leak',
+  '-20 0 700 540',
+  `<ellipse class="p-shade" cx="380" cy="500" rx="260" ry="24"/><path d="M560 150h40q86 0 86 88t-86 88h-60" fill="none" stroke="#fbf6ee" stroke-width="40"/><path d="M150 60h440l-26 330q-5 56-58 56H234q-53 0-58-56z" fill="#fbf6ee"/>
+<path d="M183 190h374l-15 190q-3 28-32 28H230q-29 0-32-28z" fill="#5a3422"/><circle cx="183" cy="318" r="34" fill="#ef5a3e"/>
+<g class="t-drip">${coin(132, 330, 30, 12)}${coin(66, 384, 30, -18)}${coin(24, 470, 30, 30)}${coin(104, 486, 30, -8)}</g>`,
+);
+
+/** The offer with too much in it, politely left on the counter. */
+export const NO_THANKS = svg(
+  'p-art t-nothanks',
+  '0 0 560 440',
+  `<path class="p-shade" d="M60 70h400l34 370H60z"/><g transform="rotate(-5 240 220)"><rect x="30" y="20" width="390" height="430" rx="14" fill="#fff"/><rect x="66" y="58" width="170" height="26" rx="8" fill="#2a170e"/><g fill="#eadccb"><rect x="66" y="116" width="310" height="13" rx="6"/><rect x="66" y="144" width="280" height="13" rx="6"/><rect x="66" y="172" width="318" height="13" rx="6"/><rect x="66" y="200" width="240" height="13" rx="6"/><rect x="66" y="228" width="300" height="13" rx="6"/><rect x="66" y="256" width="270" height="13" rx="6"/></g><path d="M66 372h170" stroke="#2a170e" stroke-width="5" stroke-linecap="round"/><text x="66" y="352" class="t-x">×</text></g>
+<g transform="translate(420 330) rotate(24)"><rect x="-20" y="-190" width="40" height="250" rx="14" fill="#1f5a46"/><rect x="-20" y="-150" width="40" height="14" fill="#f8c640"/><path d="M-20 60h40L0 110z" fill="#fbf6ee"/><path d="M-6 94h12L0 110z" fill="#2a170e"/></g>`,
+);

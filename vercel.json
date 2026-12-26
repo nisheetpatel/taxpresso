@@ -33,6 +33,71 @@
       "permanent": false
     },
     {
+      "source": "/3a{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/3a{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/3a{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/3a{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/3a{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/3a/",
+      "permanent": false
+    },
+    {
+      "source": "/3a{/}?",
+      "destination": "/en/3a/",
+      "permanent": false
+    },
+    {
       "source": "/start{/}?",
       "destination": "/fr/start/",
       "permanent": true
