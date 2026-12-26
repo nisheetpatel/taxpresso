@@ -47,6 +47,30 @@ const unpacked = {
   },
 };
 
+/**
+ * What a page never reads, so that a phone doesn't load it: the pages work out 2026 only, and
+ * Geneva's own source-tax tables serve one page (`asks`), for 2026.
+ */
+const unread = (asks) => ({
+  name: 'unread',
+  setup(b) {
+    b.onLoad(
+      { filter: /rules-(ag|be|bl|bs|fr|lu|sg|ti|vd|zg|zh)[/\\]src[/\\]2025[/\\]communes\.ts$/ },
+      async (a) => {
+        const names = [...(await readFile(a.path, 'utf8')).matchAll(/^export const (\w+)/gm)];
+        if (!names.length) throw new Error(`${a.path}: no list to leave out`);
+        const empty = names.map(([, n]) => `export const ${n} = { source: '', value: [] };`);
+        return { contents: empty.join('\n'), loader: 'js' };
+      },
+    );
+    const tables = asks ? '2025' : '20\\d\\d';
+    const filter = new RegExp(
+      `data[/\\\\]ge[/\\\\]${tables}[/\\\\]source-tax[/\\\\]tariffs\\.json$`,
+    );
+    b.onLoad({ filter }, () => ({ contents: '{"church":[],"tariffs":{}}', loader: 'json' }));
+  },
+});
+
 /** The text of the bundle: `entry` is main.ts for the page, engine.ts for its numbers at build time. */
 export async function bundle(entry) {
   const r = await build({
@@ -60,7 +84,7 @@ export async function bundle(entry) {
     legalComments: 'none',
     write: false,
     logLevel: 'error',
-    plugins: [without, unpacked],
+    plugins: [without, unread(entry.startsWith('ask')), unpacked],
     // pack.ts hands the packed text to inflateRawSync through Buffer: here it goes as it is.
     define: { 'Buffer.from': '__text' },
     banner: { js: 'const __text=(s)=>s;' },
