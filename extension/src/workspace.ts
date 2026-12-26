@@ -43,6 +43,7 @@ import {
 } from '@taxpresso/rules-ge';
 import {
   businessYear,
+  periodFromFacts,
   type PersonInput as SharedPerson,
   type SupportedCanton,
   type TaxResult as SharedTaxResult,
@@ -856,25 +857,44 @@ export class Workspace {
     const commune = canton.communeOf?.(answer('profile.commune'), taxYear);
     const known = canton.household?.(ctx).input;
     const custody = answer('profile.children_custody');
+    // A year of arrival or departure: at the real rate where the canton's rules have it, once its
+    // day is known; otherwise no saving, never a whole year's.
+    const moved = movedKind(answer('profile.moved'));
+    const period =
+      moved && canton.rules.partYear
+        ? (known?.period ??
+          periodFromFacts(
+            taxYear,
+            ctx.facts,
+            ctx.documents,
+            ctx.people.map((id) => ({ id })),
+          ).period)
+        : undefined;
+    const noTax: HouseholdNoTax | undefined =
+      !moved || period
+        ? undefined
+        : canton.rules.partYear
+          ? 'day_unknown_no_tax'
+          : 'part_year_no_tax';
     return {
       canton: canton.code,
-      // The canton's engine computes a whole year: nothing for a year of arrival or departure.
-      ...(movedKind(answer('profile.moved')) ? { noTax: 'part_year_no_tax' as const } : {}),
+      ...(noTax ? { noTax } : {}),
       ...(answer('profile.civil_status') === undefined ? { householdAssumed: true } : {}),
       ...(taxYear === 2025 || taxYear === 2026 ? { taxYear } : {}),
       other: {
         plan,
         ...(commune !== undefined ? { commune } : {}),
-        ...(known
+        ...(known || period
           ? {
               known: {
-                ...(known.household ? { household: known.household } : {}),
-                ...(known.movable ? { movable: known.movable } : {}),
-                ...(known.childSupport ? { childSupport: known.childSupport } : {}),
-                ...(known.ifdParentalScale !== undefined
+                ...(known?.household ? { household: known.household } : {}),
+                ...(known?.movable ? { movable: known.movable } : {}),
+                ...(known?.childSupport ? { childSupport: known.childSupport } : {}),
+                ...(known?.ifdParentalScale !== undefined
                   ? { ifdParentalScale: known.ifdParentalScale }
                   : {}),
-                ...(known.cantonal ? { cantonal: known.cantonal } : {}),
+                ...(known?.cantonal ? { cantonal: known.cantonal } : {}),
+                ...(period ? { period } : {}),
               },
             }
           : {}),

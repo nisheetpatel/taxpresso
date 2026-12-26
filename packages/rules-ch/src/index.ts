@@ -52,12 +52,14 @@ export {
   cantonInputFromFacts,
   factsOfYear,
   householdFromFacts,
+  periodFromFacts,
   type CantonAnswers,
   type CantonLedgerInput,
   type CantonLedgerReading,
   type CantonReading,
   type HouseholdReading,
   type MovableWealth,
+  type PeriodReading,
 } from './core/from-ledger.js';
 // The federal direct tax (IFD): the constants of each year, the federal deductions keyed by
 // concept, and the tax on a taxable income.
@@ -118,6 +120,7 @@ export { ifdTax } from './ifd/assess.js';
 export {
   days360,
   forDays,
+  forDaysEach,
   ifdPartYearParams,
   ifdTaxPartYear,
   partYear,
@@ -128,6 +131,25 @@ export {
   type PartYear,
   type PartYearKind,
 } from './ifd/part-year.js';
+// The same year for a canton's own tax: the canton's rules run twice, a full year for the rate and
+// the period, and what its documents say of it (PartYearLaw).
+export {
+  daysText,
+  dayWords,
+  forDaysTax,
+  forPeriod,
+  ifdParamsOf,
+  ifdTaxOf,
+  mulDiv,
+  partYearRefusals,
+  partYearReturn,
+  partYearSaid,
+  yearHousehold,
+  yearRateLine,
+  type PartYearLaw,
+  type PartYearRun,
+  type YearRate,
+} from './core/part-year.js';
 // The federal tax on lump sums from the 2nd pillar and pillar 3a (art. 38 LIFD).
 export { IFD_CAPITAL_FIFTH, IFD_CAPITAL_NOTE, ifdCapitalTax } from './ifd/capital.js';
 export { IFD_OBJECTION, type ObjectionRule } from './ifd/objection.js';

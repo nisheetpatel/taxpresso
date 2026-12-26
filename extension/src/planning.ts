@@ -1084,7 +1084,7 @@ export function planningText(
       : view.needsTou
         ? [touNeededText(view)]
         : []),
-    ...partYearText(view, other === undefined),
+    ...partYearText(view, other === undefined || other.rules.partYear !== undefined),
     ...lppText(view.lpp, by, other),
     ...catchUpText(view.catchUp, year, other),
     ...(view.tou.applies ? touText(view.tou, view.sourceTax) : []),

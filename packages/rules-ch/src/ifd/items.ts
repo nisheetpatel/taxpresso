@@ -463,7 +463,8 @@ export function insurancePremiums(
       : ins.otherNone;
   const halfChild = ins.perChild / 2;
   if (shared) insTrace.src(`${CIRCULAR30} p. 11 and 32 (ch. 7, 14.4.1)`);
-  const cap = base + ins.perChild * full + halfChild * shared;
+  // Whole francs already for a full year; for part of one, the sum is rounded (./part-year.ts).
+  const cap = roundFranc(base + ins.perChild * full + halfChild * shared);
   const v = Math.min(insurance, cap);
   const plus = (perChild: number, n: number, en: string, fr: string) =>
     n
@@ -813,7 +814,7 @@ export function childDeduction(
 ): RuleResult<'child'> {
   const tf = new Trace().src(...sources);
   const per = tf.p(F.child);
-  const vf = per * full + (per / 2) * shared;
+  const vf = roundFranc(per * full + (per / 2) * shared);
   return {
     deduction: {
       concept: 'child',

@@ -112,7 +112,8 @@ questions:
   # (childcare.costs) above the smallest limit of a child, 25,300 (2,530,000 centimes) or 12,650
   # (1,265,000) in shared custody without child support, with several children: how they split
   # decides the deduction, so it is asked per child, and only then (packages/rules-zh, the
-  # engine's NOTE.childcareSplit; a test keeps these amounts equal to the engine's).
+  # engine's NOTE.childcareSplit; a test keeps these amounts equal to the engine's). For part of a
+  # year the limits are reduced to the days here (part-year.ts), so any invoice asks it.
   - id: child_care
     key: zh.child_care
     group: deduction
@@ -126,15 +127,18 @@ questions:
         - any:
             - { key: childcare.costs, gt: 2530000 }
             - all:
+                - { key: profile.moved, in: [from_abroad, leaving_switzerland] }
+                - { key: childcare.costs, gt: 0 }
+            - all:
                 - { key: profile.children_custody, eq: shared }
                 - key: profile.child_support
                   in: [none_i_earn_more, none_other_earns_more, none_unsure]
                 - { key: childcare.costs, gt: 1265000 }
     explain:
-      en: 'Your childcare invoices come to more than one child’s limit, and the limit is per child (Abzug für fremdbetreute Kinder), so how they split between your children changes the deduction. Until Taxpresso knows it, the tax is not computed.'
-      fr: 'Vos factures de frais de garde dépassent la limite d’un enfant, et la limite est par enfant (Abzug für fremdbetreute Kinder) : leur répartition entre vos enfants change la déduction. Tant que Taxpresso ne la connaît pas, l’impôt n’est pas calculé.'
-      de: 'Deine Rechnungen für die Kinderbetreuung übersteigen den Höchstbetrag für ein Kind, und der Abzug für fremdbetreute Kinder gilt pro Kind: Die Aufteilung auf deine Kinder ändert den Abzug. Solange Taxpresso sie nicht kennt, wird die Steuer nicht berechnet.'
-      it: 'Le tue fatture per la custodia dei figli superano il limite per un figlio, e il limite vale per ogni figlio (Abzug für fremdbetreute Kinder): la ripartizione tra i tuoi figli cambia la deduzione. Finché Taxpresso non la conosce, l’imposta non è calcolata.'
+      en: 'The limit on childcare is per child (Abzug für fremdbetreute Kinder), so how your invoices split between your children can change the deduction. Until Taxpresso knows it, the tax is not computed.'
+      fr: 'La limite des frais de garde est par enfant (Abzug für fremdbetreute Kinder) : la répartition de vos factures entre vos enfants peut changer la déduction. Tant que Taxpresso ne la connaît pas, l’impôt n’est pas calculé.'
+      de: 'Der Höchstbetrag für die Kinderbetreuung gilt pro Kind (Abzug für fremdbetreute Kinder): Die Aufteilung deiner Rechnungen auf deine Kinder kann den Abzug ändern. Solange Taxpresso sie nicht kennt, wird die Steuer nicht berechnet.'
+      it: 'Il limite per la custodia dei figli vale per ogni figlio (Abzug für fremdbetreute Kinder): la ripartizione delle tue fatture tra i tuoi figli può cambiare la deduzione. Finché Taxpresso non la conosce, l’imposta non è calcolata.'
     learnMore:
       url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=18'
       label:
@@ -185,7 +189,7 @@ questions:
       it: 'Uster e Turbenthal hanno due parti (Teil 1 e Teil 2, numerate così dalla tabella ufficiale, senza nome): non sai qual è la tua? L’ufficio di tassazione del tuo Comune (Gemeindesteueramt) lo sa, e la tua ultima fattura d’imposta indica il moltiplicatore.'
 
   # zh-2025-guide-natuerliche-personen p. 5 and 6: arriving from another canton, Zurich taxes the
-  # whole year; from abroad, only from the arrival (part-year liability, not covered by rules-zh).
+  # whole year; from abroad, only from the arrival (packages/rules-zh, part-year.ts).
   - id: moved
     key: profile.moved
     group: special
@@ -247,12 +251,12 @@ questions:
             de: 'Ja, ich bin aus dem Ausland zugezogen',
             it: 'Sì, dall’estero',
           }
-        notSupported:
+        chip:
           {
-            en: 'Arriving from abroad during the year (Zuzug aus dem Ausland)',
-            fr: 'Une arrivée de l’étranger en cours d’année (Zuzug aus dem Ausland)',
-            de: 'Ein Zuzug aus dem Ausland während des Jahres',
-            it: 'L’arrivo dall’estero durante l’anno (Zuzug aus dem Ausland)',
+            en: 'Arrived in 2026',
+            fr: 'Arrivé(e) en 2026',
+            de: 'Zuzug 2026',
+            it: 'Arrivo nel 2026',
           }
       - value: leaving_switzerland
         label:
@@ -262,13 +266,32 @@ questions:
             de: 'Ich habe die Schweiz verlassen oder verlasse sie',
             it: 'Ho lasciato la Svizzera, o sto per lasciarla',
           }
-        notSupported:
+        chip:
           {
-            en: 'Leaving Switzerland',
-            fr: 'Un départ de Suisse',
-            de: 'Ein Wegzug aus der Schweiz',
-            it: 'La partenza dalla Svizzera',
+            en: 'Leaving Switzerland in 2026',
+            fr: 'Départ de Suisse en 2026',
+            de: 'Wegzug aus der Schweiz 2026',
+            it: 'Partenza dalla Svizzera nel 2026',
           }
+
+  # The day: zh-2025-guide-natuerliche-personen p. 5 (Zuzug), zh-2026-guide-unterjaehrig p. 4 (Wegzug).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2025/est-wegleitungen/305_Wegleitung_ZH_2025_HA%20bf%20DEF.pdf#page=5'
+      label:
+        en: 'Zurich tax guide 2025, p. 5: arriving from abroad'
+        fr: 'Guide fiscal zurichois 2025, p. 5 : Arrivée de l’étranger'
+        de: 'Wegleitung zur Steuererklärung 2025, S. 5: Zuzug aus dem Ausland'
+        it: 'Guida fiscale di Zurigo 2025, p. 5: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/natuerlichepersonen/2026/est-wegleitungen-uj/305%20Wegleitung%20ZH%202026%20UJ%20bf.pdf#page=4'
+      label:
+        en: 'Zurich guide for part of a year 2026, p. 4: leaving Switzerland'
+        fr: 'Guide zurichois pour une partie de l’année 2026, p. 4 : Départ de Suisse'
+        de: 'Wegleitung zur Steuererklärung 2026 unterjährig, S. 4: Wegzug aus der Schweiz'
+        it: 'Guida di Zurigo per una parte dell’anno 2026, p. 4: partenza dalla Svizzera'
 
   # Church tax (Kirchensteuer): levied by the parishes of the three recognised churches, a
   # percentage of the simple cantonal tax; spouses of two churches each owe half (StG § 201 and

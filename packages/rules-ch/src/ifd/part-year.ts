@@ -25,11 +25,15 @@
 //   for an activity of part of the year (ch-na-ordonnance-frais-professionnels art. 7 al. 2, p. 3;
 //   Form. 2a p. 6), without saying how: Taxpresso reduces its minimum and maximum in proportion to
 //   the days, as the other deductions, and says so.
+// - the yearly amounts for the trip to work (its maximum, the bike flat) and the meals (their yearly
+//   maximums): Form. 2a doesn't name them; the federal column of Zurich's official example reduces
+//   them to the days (zh-2026-guide-unterjaehrig p. 36), and St. Gallen's and Basel-Landschaft's
+//   documents say the same (docs/sources/ch/NOTES.md).
 // - pillar 3a: its maximum is "par année" (ch-na-law-opp3 art. 7 al. 1, p. 6) and Form. 2a p. 1
 //   doesn't list it among the deductions adapted for part of a year: the whole year's maximum.
 //
 // Pure functions on centimes. What isn't spelled out is flagged by the caller, or fails closed.
-import { chf, federalScaleTax, roundFranc, Trace } from '../core/calc.js';
+import { chf, federalScaleTax, roundFranc, roundTo, Trace } from '../core/calc.js';
 import type { Param } from '../core/cited.js';
 import type { IfdScale, IfdTax, Line, Text } from '../core/types.js';
 import type { IfdParams } from './params.js';
@@ -113,6 +117,8 @@ export function partYearSources(taxYear: number) {
     childReduction: 'ch-na-circulaire-30-epoux-famille p. 26 (ch. 13.4.6)',
     /** The flat professional deduction "réduite de manière appropriée". */
     professionalFlat: `ch-na-ordonnance-frais-professionnels art. 7 al. 2 (p. 3); ${instructions} p. 6`,
+    /** The yearly amounts for the trip to work and the meals (the federal column, 150 of 360 days). */
+    yearlyCosts: 'zh-2026-guide-unterjaehrig p. 36',
     /** Pillar 3a: a yearly maximum, not among the deductions adapted. */
     pillar3a: `ch-na-law-opp3 art. 7 al. 1 (p. 6); ${instructions} p. 1`,
   } as const;
@@ -121,6 +127,15 @@ export function partYearSources(taxYear: number) {
 /** A yearly amount for the days of tax liability: x days / 360, to the franc. */
 export function forDays(centimes: number, days: number): number {
   return roundFranc(centimes * days, 360);
+}
+
+/**
+ * A yearly amount per child for the days, to the centime: it is the sum over the children that is
+ * rounded to the franc (zh-2026-guide-unterjaehrig p. 37: 13'600 : 360 x 150 = 5'667 for two children,
+ * not twice 2'833; p. 36: 583 of 1'400).
+ */
+export function forDaysEach(centimes: number, days: number): number {
+  return roundTo(centimes * days, 360, 1);
 }
 
 /** An amount of the period converted to a year: x 360 / days, to the centime. */
@@ -137,12 +152,15 @@ function scaled<T>(p: Param<T>, f: (v: T) => T, source: string): Param<T> {
 /**
  * The federal amounts reduced in proportion for a part year (the module's header): the insurance
  * maximums, the two-earner minimum and maximum, the child and married couple deductions, the
- * childcare maximum per child and the flat professional deduction's minimum and maximum. The others
- * stay as they are (Form. 2a p. 1 lists only these; pillar 3a has a yearly maximum).
+ * childcare maximum per child and the flat professional deduction's minimum and maximum, as Form. 2a
+ * says; and the yearly amounts for the trip to work and the meals, which Form. 2a doesn't name but
+ * the federal column of Zurich's official example reduces (its bike flat 700 to 292, its canteen
+ * meals 1'600 to 667). Pillar 3a, whose maximum is a year's, and the others stay as they are.
  */
 export function ifdPartYearParams(F: IfdParams, py: PartYear, taxYear: number): IfdParams {
   const s = partYearSources(taxYear);
   const d = (c: number) => forDays(c, py.days);
+  const each = (c: number) => forDaysEach(c, py.days);
   return {
     ...F,
     insurance: scaled(
@@ -152,14 +170,21 @@ export function ifdPartYearParams(F: IfdParams, py: PartYear, taxYear: number): 
         marriedNone: d(v.marriedNone),
         other: d(v.other),
         otherNone: d(v.otherNone),
-        perChild: d(v.perChild),
+        perChild: each(v.perChild),
       }),
       s.deductions,
     ),
     twoEarner: scaled(F.twoEarner, (v) => ({ ...v, min: d(v.min), max: d(v.max) }), s.deductions),
-    child: scaled(F.child, d, s.deductions),
+    child: scaled(F.child, each, s.deductions),
     married: scaled(F.married, d, s.deductions),
     childcareMax: scaled(F.childcareMax, d, s.childcare),
+    commuteMax: scaled(F.commuteMax, d, s.yearlyCosts),
+    commuteBike: scaled(F.commuteBike, d, s.yearlyCosts),
+    meals: scaled(
+      F.meals,
+      (v) => ({ ...v, perYear: d(v.perYear), halfPerYear: d(v.halfPerYear) }),
+      s.yearlyCosts,
+    ),
     professionalFlat: scaled(
       F.professionalFlat,
       (v) => ({ ...v, min: d(v.min), max: d(v.max) }),

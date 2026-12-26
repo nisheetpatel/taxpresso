@@ -18,8 +18,8 @@ import {
   federalScale,
   francTotal,
   IFD_NOTE,
-  ifdParamsFor,
-  ifdTax,
+  ifdParamsOf,
+  ifdTaxOf,
   insurancePremiums,
   marriedCouple,
   mealsCosts,
@@ -34,6 +34,7 @@ import {
   type FederalConcept,
   type IfdParams,
   type LimitApplied,
+  type PartYearRun,
   type RuleResult,
 } from '@taxpresso/rules-ch';
 import {
@@ -410,15 +411,16 @@ const LINE_310 = t('of the net income (line 310)', 'du revenu net (ligne 310)');
 
 /**
  * The federal tax of a Zurich household, or null with why it is not computed. `persons` are the
- * people, sorted, each with their line 100/101.
+ * people, sorted, each with their line 100/101; `run` the period of a part year (./part-year.ts).
  */
 export function federalReturn(
   f: FederalInput,
   persons: readonly { input: PersonInput; salary: Item | undefined }[],
+  run?: PartYearRun,
 ): { ifd: ZhIfdResult | null; notes: FederalNotes } {
   const notes = none();
   const { input, couple } = f;
-  const F = ifdParamsFor(input.taxYear);
+  const F = ifdParamsOf(input.taxYear, run);
   if (persons.some((p) => (p.input.employments ?? []).some((e) => e.side))) {
     add(notes.unsupported, NOTE.sideJob);
   }
@@ -574,7 +576,15 @@ export function federalReturn(
   const scaleSources = f.childSources.length
     ? [...f.childSources, `${CIRCULAR30} p. 23 (ch. 13.4.1)`]
     : [];
-  const tax = ifdTax(F, totals.taxableIncome, scale.scale, scale.childReductions, scaleSources);
+  const tax = ifdTaxOf(
+    F,
+    totals.taxableIncome,
+    scale.scale,
+    scale.childReductions,
+    scaleSources,
+    input.taxYear,
+    run,
+  );
   return { ifd: { items, ...totals, ...tax }, notes };
 }
 

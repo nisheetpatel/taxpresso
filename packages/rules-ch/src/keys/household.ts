@@ -429,6 +429,29 @@ export const KEYS_HOUSEHOLD_2026 = {
     },
     official: 'cotisations 3e pilier A',
   },
+  // A year of arrival from abroad or of departure abroad: the day, per person (a couple taxed
+  // together must give the same day), since the income of those days is taxed at the rate of a full
+  // year's income (LIFD art. 40 al. 3; each canton's law, core/part-year.ts).
+  'profile.arrival_date': {
+    type: 'date',
+    perPerson: true,
+    label: {
+      en: 'Day you arrived in Switzerland',
+      fr: 'Date d’arrivée en Suisse',
+      de: 'Tag des Zuzugs in die Schweiz',
+    },
+    source: 'ch-na-law-lifd art. 8 al. 1 (p. 5) and art. 40 al. 3 (p. 33)',
+  },
+  'profile.departure_date': {
+    type: 'date',
+    perPerson: true,
+    label: {
+      en: 'Day you left Switzerland',
+      fr: 'Date de départ de Suisse',
+      de: 'Tag des Wegzugs aus der Schweiz',
+    },
+    source: 'ch-na-law-lifd art. 8 al. 2 (p. 5) and art. 40 al. 3 (p. 33)',
+  },
 } as const satisfies KeyRegistry;
 
 export type HouseholdKey = keyof typeof KEYS_HOUSEHOLD_2026;

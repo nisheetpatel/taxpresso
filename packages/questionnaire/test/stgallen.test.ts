@@ -132,7 +132,10 @@ describe('St. Gallen questionnaire 2026', () => {
       'church_area',
     ]);
     // Every shared question and document is taken (in the return's order, not the shared file's).
-    expect(ids.filter((id) => shared.has(id)).sort()).toEqual([...shared].sort());
+    expect(ids.filter((id) => shared.has(id)).sort()).toEqual(
+      // The day of an arrival or a departure: asked where the canton's rules compute part of a year.
+      [...shared].filter((id) => id !== 'arrival_date' && id !== 'departure_date').sort(),
+    );
     expect(file.requirements.map((r) => r.id)).toEqual(
       sharedQuestionnaire2026().requirements.map((r) => r.id),
     );

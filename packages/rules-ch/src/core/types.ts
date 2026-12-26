@@ -75,6 +75,17 @@ export interface EmploymentInput {
   workCommune?: string;
   /** Zurich: a side job (Nebenerwerb, line 102/103), whose costs are the 20 % flat only. */
   side?: boolean;
+  /**
+   * Of the gross salary, box 3 of the certificate (unregelmässige Leistungen, prestations non
+   * périodiques: a bonus). Read for part of a year only: it is not converted to a year for the rate
+   * (./part-year.ts).
+   */
+  nonPeriodic?: Amount;
+  /**
+   * Of the gross salary, boxes 4 to 7 of the certificate (capital, participations, board fees, other
+   * benefits). Read for part of a year only, which can't be computed with them (./part-year.ts).
+   */
+  otherBenefits?: Amount;
 }
 
 /**
@@ -253,6 +264,20 @@ export interface HouseholdAmounts {
 export type CivilStatus = 'single' | 'married' | 'separated' | 'divorced' | 'widowed';
 
 /**
+ * A year of arrival from abroad or of departure abroad: the tax liability covers part of the year
+ * only (unterjährige Steuerpflicht, assujettissement inférieur à une année). The amounts of the
+ * household are then those of that period only.
+ */
+export interface PeriodInput {
+  /** arrival: from `date` to 31 December. departure: from 1 January to `date`. */
+  kind: 'arrival' | 'departure';
+  /** The day of arrival in Switzerland, or the last day of residence, YYYY-MM-DD. */
+  date: string;
+  /** Why the ledger can't be read into one period (./from-ledger.ts, periodFromFacts). */
+  refused?: readonly Text[];
+}
+
+/**
  * The household for one tax year, as every canton's engine reads it (CantonRules.computeReturn).
  * What only one canton asks for (Geneva: splitting, the état des titres; Zurich: the commune's
  * part, the church tax) is under `cantonal`, typed by that canton.
@@ -282,6 +307,8 @@ export interface HouseholdInput<Cantonal = unknown> {
   household?: HouseholdAmounts;
   movable?: readonly MovableAsset[];
   cantonal?: Cantonal;
+  /** Part of the year only: arrived from abroad or left. Absent: here the whole year. */
+  period?: PeriodInput;
 }
 
 /** A computed figure with its explanation. */
@@ -430,6 +457,21 @@ export interface CantonalResult {
   taxes: { total: Line };
 }
 
+/**
+ * A year of arrival from abroad or of departure abroad, as the taxes were computed: the period, and
+ * for each tax the income that gives the rate, a full year's (./part-year.ts).
+ */
+export interface PartYearRates {
+  kind: 'arrival' | 'departure';
+  /** The first and the last day taxed here, YYYY-MM-DD. */
+  from: string;
+  to: string;
+  /** Days counted 30 to a month, 360 to a year. */
+  days: number;
+  icc?: { rateTotal: Line };
+  ifd?: { rateTotal: Line };
+}
+
 /** What every canton's computeReturn gives (docs/design/cantons.md, section 2). */
 export interface TaxResult<Icc extends CantonalResult = CantonalResult> {
   taxYear: number;
@@ -483,4 +525,6 @@ export interface TaxResult<Icc extends CantonalResult = CantonalResult> {
    * 10.0): what the final check reads for values at or near a limit. Absent: none reported.
    */
   limits?: LimitApplied[];
+  /** Part of the year only: the period and the income for the rate. Absent for a whole year. */
+  partYear?: PartYearRates;
 }

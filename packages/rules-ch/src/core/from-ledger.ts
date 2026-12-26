@@ -16,6 +16,7 @@ import type {
   HouseholdInput,
   InputStatus,
   MovableAsset,
+  PeriodInput,
   PersonInput,
   Text,
 } from './types.js';
@@ -68,6 +69,11 @@ export interface CantonReading {
    * alone by default; Vaud's 200 also takes the allowances for military service (APG).
    */
   unemploymentKinds?: readonly string[];
+  /**
+   * The canton's rules take a year of arrival from abroad or of departure abroad (./part-year.ts):
+   * the day is read, and asked for when it isn't answered.
+   */
+  partYear?: boolean;
 }
 
 const statusOf = (s: FactStatus): InputStatus => (s === 'computed' ? 'verified' : s);
@@ -431,6 +437,148 @@ export function householdFromFacts(
   };
 }
 
+/** Box 3 of a salary certificate, and boxes 4 to 7: pay that isn't monthly salary. */
+const BOX_3 = ['salary.non_periodic'] as const;
+const BOXES_4_TO_7 = [
+  'salary.capital',
+  'salary.participations',
+  'salary.board_fees',
+  'salary.other_benefits',
+] as const;
+
+/** A year of arrival from abroad or of departure abroad, read from the answers and documents. */
+export interface PeriodReading {
+  period?: PeriodInput;
+  /** The people, each certificate's boxes 3 to 7 read apart. */
+  people: PersonInput[];
+  missing: Text[];
+}
+
+/**
+ * The year of arrival from abroad or of departure abroad, from the answers: the move (profile.moved)
+ * and each person's day (profile.arrival_date, profile.departure_date). A couple taxed together
+ * must have the same day: how a couple is taxed when they came or left on different days is not
+ * spelled out (fail closed). A salary certificate that starts before the arrival, or ends after the
+ * departure, shows pay for a time abroad that Switzerland may tax at source (fail closed). Each
+ * certificate's boxes 3 to 7 are read, for a part year only.
+ */
+export function periodFromFacts(
+  taxYear: number,
+  facts: readonly Fact[],
+  documents: readonly VaultDocument[],
+  people: readonly PersonInput[],
+): PeriodReading {
+  const answer = (key: string, person: Fact['person']) =>
+    facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;
+  const moved = answer('profile.moved', 'household');
+  const kind =
+    moved === 'from_abroad' ? 'arrival' : moved === 'leaving_switzerland' ? 'departure' : undefined;
+  if (!kind) return { people: [...people], missing: [] };
+  const arrival = kind === 'arrival';
+  const dates = people.map((p) =>
+    answer(arrival ? 'profile.arrival_date' : 'profile.departure_date', p.id),
+  );
+  if (dates.some((d) => typeof d !== 'string')) {
+    return {
+      people: [...people],
+      missing: [
+        arrival
+          ? {
+              en: 'the day you arrived in Switzerland',
+              fr: 'le jour de votre arrivée en Suisse',
+              de: 'der Tag, an dem du in die Schweiz gezogen bist',
+              it: 'il giorno del tuo arrivo in Svizzera',
+            }
+          : {
+              en: 'the day you left Switzerland',
+              fr: 'le jour de votre départ de Suisse',
+              de: 'der Tag, an dem du die Schweiz verlassen hast',
+              it: 'il giorno della tua partenza dalla Svizzera',
+            },
+      ],
+    };
+  }
+  const date = dates[0] as string;
+  const refused: Text[] = [];
+  if (dates.some((d) => d !== date)) {
+    refused.push(
+      arrival
+        ? {
+            en: 'You and your spouse or partner arrived in Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
+            fr: `Vous et votre conjoint ou partenaire êtes arrivés en Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            de: 'Ihr seid nicht am gleichen Tag in die Schweiz gezogen: Die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, darum wird keine Steuer berechnet.',
+            it: 'Tu e il tuo coniuge o partner siete arrivati in Svizzera in giorni diversi: i documenti non dicono come è tassata allora una coppia tassata insieme, quindi non è calcolata alcuna imposta.',
+          }
+        : {
+            en: 'You and your spouse or partner left Switzerland on different days: the documents don’t say how a couple taxed together is taxed then, so no tax is computed.',
+            fr: `Vous et votre conjoint ou partenaire avez quitté la Suisse à des dates différentes${NB}: les documents ne disent pas comment un couple imposé ensemble l’est alors, aucun impôt n’est donc calculé.`,
+            de: 'Ihr habt die Schweiz nicht am gleichen Tag verlassen: Die Dokumente sagen nicht, wie ein gemeinsam besteuertes Paar dann besteuert wird, darum wird keine Steuer berechnet.',
+            it: 'Tu e il tuo coniuge o partner avete lasciato la Svizzera in giorni diversi: i documenti non dicono come è tassata allora una coppia tassata insieme, quindi non è calcolata alcuna imposta.',
+          },
+    );
+  }
+  // A certificate for days outside the period: pay for a time abroad (a cross-border worker before
+  // arriving or after leaving), which Switzerland taxes at source and Taxpresso doesn't prepare.
+  const outside = documents.some(
+    (d) =>
+      d.kind === 'salary_certificate' &&
+      !d.replacedBy &&
+      (d.taxYear === undefined || d.taxYear === taxYear) &&
+      (arrival
+        ? d.periodFrom !== undefined && d.periodFrom < date
+        : d.periodTo !== undefined && d.periodTo > date),
+  );
+  if (outside) {
+    refused.push(
+      arrival
+        ? {
+            en: 'A salary certificate starts before the day you arrived: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
+            fr: `Un certificat de salaire commence avant le jour de votre arrivée${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            de: 'Ein Lohnausweis beginnt vor dem Tag deines Zuzugs: Lohn aus einer Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert. Das bereitet Taxpresso noch nicht vor, darum wird keine Steuer berechnet.',
+            it: 'Un certificato di salario inizia prima del giorno del tuo arrivo: il salario di un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, ciò che Taxpresso non prepara ancora, quindi non è calcolata alcuna imposta.',
+          }
+        : {
+            en: 'A salary certificate ends after the day you left: pay for a time you lived abroad and worked in Switzerland is taxed at source, which Taxpresso doesn’t prepare yet, so no tax is computed.',
+            fr: `Un certificat de salaire se termine après le jour de votre départ${NB}: le salaire d’une période où vous viviez à l’étranger en travaillant en Suisse est imposé à la source, ce que Taxpresso ne prépare pas encore, aucun impôt n’est donc calculé.`,
+            de: 'Ein Lohnausweis endet nach dem Tag deines Wegzugs: Lohn aus einer Zeit, in der du im Ausland gewohnt und in der Schweiz gearbeitet hast, wird an der Quelle besteuert. Das bereitet Taxpresso noch nicht vor, darum wird keine Steuer berechnet.',
+            it: 'Un certificato di salario termina dopo il giorno della tua partenza: il salario di un periodo in cui abitavi all’estero e lavoravi in Svizzera è tassato alla fonte, ciò che Taxpresso non prepara ancora, quindi non è calcolata alcuna imposta.',
+          },
+    );
+  }
+  const docs = new Set(documents.map((d) => d.id));
+  const boxes = (keys: readonly string[], p: PersonInput, e: EmploymentInput) => {
+    const a = amountOf(
+      facts.filter(
+        (f) =>
+          keys.includes(f.key) &&
+          f.person === p.id &&
+          (f.instance ?? f.id) === e.id &&
+          (!f.source.docId || docs.has(f.source.docId)),
+      ),
+    );
+    return a && a.value > 0 ? a : undefined;
+  };
+  return {
+    period: { kind, date, ...(refused.length ? { refused } : {}) },
+    people: people.map((p) => {
+      if (!p.employments) return p;
+      return {
+        ...p,
+        employments: p.employments.map((e) => {
+          const once = boxes(BOX_3, p, e);
+          const other = boxes(BOXES_4_TO_7, p, e);
+          return {
+            ...e,
+            ...(once ? { nonPeriodic: once } : {}),
+            ...(other ? { otherBenefits: other } : {}),
+          };
+        }),
+      };
+    }),
+    missing: [],
+  };
+}
+
 /**
  * Accounts, securities and the other movable wealth, read for a canton's lines by the caller (the
  * securities rules are the same in every canton; the extension reads them with the état des titres
@@ -495,8 +643,25 @@ export function cantonInputFromFacts<Cantonal extends object>(
   canton: CantonLedgerReading<Cantonal>,
   wealth: MovableWealth = {},
 ): CantonLedgerInput<Cantonal> {
-  const { input, missing, notes, leftOut } = householdFromFacts(taxYear, facts, documents, canton);
-  if (!input) return { input: null, missing, notes, leftOut };
+  const {
+    input: read,
+    missing,
+    notes,
+    leftOut,
+  } = householdFromFacts(taxYear, facts, documents, canton);
+  // Part of the year only: its day, and what the certificates show for it. Without the day, no input.
+  const part = canton.partYear
+    ? periodFromFacts(taxYear, facts, documents, read?.people ?? [])
+    : undefined;
+  if (!read || part?.missing.length) {
+    return {
+      input: null,
+      missing: [...missing, ...(read && part ? part.missing : [])],
+      notes,
+      leftOut,
+    };
+  }
+  const input = part?.period ? { ...read, people: part.people, period: part.period } : read;
   const note = (x: Text) => notes.some((n) => n.en === x.en) || notes.push(x);
   const answer = (key: string, person: Owner = 'household') =>
     facts.find((f) => f.key === key && f.person === person && f.status !== 'extracted')?.value;

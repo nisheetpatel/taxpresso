@@ -20,13 +20,30 @@
 // the commune and the church is rounded to 5 centimes (Rz 78). The lines of the return itself
 // (390, 490) stay as declared, in whole francs.
 import { chf, pct, roundTo, Trace } from './calc.js';
-import type { Cited } from '@taxpresso/rules-ch';
+import {
+  daysText,
+  forDaysTax,
+  yearRateLine,
+  type Cited,
+  type PartYear,
+  type PartYearRun,
+} from '@taxpresso/rules-ch';
 import { pick } from './communes.js';
 import { billRounding, churchSplit, multipliers, personalTax } from './law.js';
 import { zhParamsFor, type ZhTaxYear } from './params.js';
+import { ZH_PART_YEAR, ZH_PERSONAL_TAX_DAYS, ZH_RATE } from './part-year.js';
 import { ASSETS, DEBTS, DEDUCTIONS, EXTRA, INCOME, rubric, SOCIAL } from './rubrics.js';
 import { stepsTotal, tariffFraction, type StepTariff } from './tariff.js';
-import type { CommuneRef, Confession, Item, ItemAmount, Line, Text, ZhIccResult } from './types.js';
+import type {
+  CommuneRef,
+  Confession,
+  Item,
+  ItemAmount,
+  Line,
+  Text,
+  ZhIccResult,
+  ZhTaxResult,
+} from './types.js';
 
 export class ZhInputError extends Error {}
 
@@ -48,6 +65,8 @@ export interface ZhAssessInput {
   church?: { members: readonly Confession[]; parish?: number };
   incomeItems: readonly (Item | ItemAmount)[];
   wealthItems: readonly (Item | ItemAmount)[];
+  /** The period of a part year: its income at the year's rate, its wealth tax for the days. */
+  run?: PartYearRun<ZhTaxResult>;
 }
 
 /** An amount as printed, as an item with its line's label. */
@@ -174,23 +193,27 @@ function tariffLine(
   what: Text,
   tariffName: Text,
   extraSources: readonly string[],
+  /** A tax due for the days of a part year only (wealth). */
+  py?: PartYear,
 ): Line {
   const tr = new Trace().from(base).src(...extraSources);
   const tariff = tr.p(param);
   const rounding = tr.p(billRounding());
   const taxed = Math.floor(Math.max(0, base.amount) / unit) * unit;
   // Exact centimes x denominator; whole francs, the rest dropped.
-  const amount =
-    Math.floor(tariffFraction(tariff, taxed) / (tariff.denominator * rounding.simpleTax)) *
-    rounding.simpleTax;
+  const amount = py
+    ? forDaysTax(tariffFraction(tariff, taxed), tariff.denominator, py, rounding.simpleTax, 'down')
+    : Math.floor(tariffFraction(tariff, taxed) / (tariff.denominator * rounding.simpleTax)) *
+      rounding.simpleTax;
+  const days = py ? daysText(py) : t('', '');
   const top = stepsTotal(tariff);
   const per = chf(unit).replace(/\.00$/, '');
   return tr.line(
     amount,
     label,
     t(
-      `The ${tariffName.en} applied to ${what.en} of ${chf(base.amount)}, taken as ${chf(taxed)} (rounded down to ${per}), step by step${taxed > top * 100 ? `, the part above ${chf(top * 100)} at the top rate` : ''}, in whole francs: ${chf(amount)}.`,
-      `Le ${tariffName.fr} appliqué ${what.fr} de ${chf(base.amount)}, pris pour ${chf(taxed)} (arrondi vers le bas à ${per}), tranche par tranche${taxed > top * 100 ? `, la part au-delà de ${chf(top * 100)} au taux maximal` : ''}, en francs entiers${NB}: ${chf(amount)}.`,
+      `The ${tariffName.en} applied to ${what.en} of ${chf(base.amount)}, taken as ${chf(taxed)} (rounded down to ${per}), step by step${taxed > top * 100 ? `, the part above ${chf(top * 100)} at the top rate` : ''}${days.en}, in whole francs: ${chf(amount)}.`,
+      `Le ${tariffName.fr} appliqué ${what.fr} de ${chf(base.amount)}, pris pour ${chf(taxed)} (arrondi vers le bas à ${per}), tranche par tranche${taxed > top * 100 ? `, la part au-delà de ${chf(top * 100)} au taux maximal` : ''}${days.fr}, en francs entiers${NB}: ${chf(amount)}.`,
     ),
   );
 }
@@ -292,18 +315,42 @@ export function assess(input: ZhAssessInput): ZhIccResult {
 
   // The einfache Staatssteuer.
   const rounding = billRounding().value;
-  const simpleIncome = tariffLine(
-    married ? P.incomeTariff.married : P.incomeTariff.basic,
-    totals.taxableIncome,
-    rounding.income,
-    t(
-      'Simple tax on income (einfache Staatssteuer, Einkommen)',
-      'Impôt simple sur le revenu (einfache Staatssteuer, Einkommen)',
-    ),
-    t('the taxable income', 'au revenu imposable'),
-    tariffName,
-    tariffSources,
+  const run = input.run;
+  const py = run?.py;
+  const incomeTariff = married ? P.incomeTariff.married : P.incomeTariff.basic;
+  const incomeLabel = t(
+    'Simple tax on income (einfache Staatssteuer, Einkommen)',
+    'Impôt simple sur le revenu (einfache Staatssteuer, Einkommen)',
   );
+  const simpleIncome = run
+    ? yearRateLine({
+        base: totals.taxableIncome,
+        year: run.year.icc!.taxableIncome,
+        unit: rounding.income,
+        tariff: (c) => [tariffFraction(incomeTariff.value, c), incomeTariff.value.denominator],
+        tariffName,
+        decimals: ZH_RATE.decimals,
+        rateRound: 'down',
+        step: rounding.simpleTax,
+        round: 'down',
+        label: incomeLabel,
+        sources: [
+          incomeTariff.source,
+          ZH_PART_YEAR.sources.income,
+          ZH_RATE.source,
+          billRounding().source,
+          ...tariffSources,
+        ],
+      })
+    : tariffLine(
+        incomeTariff,
+        totals.taxableIncome,
+        rounding.income,
+        incomeLabel,
+        t('the taxable income', 'au revenu imposable'),
+        tariffName,
+        tariffSources,
+      );
   const simpleWealth = tariffLine(
     married ? P.wealthTariff.married : P.wealthTariff.basic,
     taxableWealth,
@@ -314,7 +361,8 @@ export function assess(input: ZhAssessInput): ZhIccResult {
     ),
     t('the taxable wealth', 'à la fortune imposable'),
     tariffName,
-    tariffSources,
+    [...tariffSources, ...(py ? [ZH_PART_YEAR.sources.wealth] : [])],
+    py,
   );
   const simpleAmount = simpleIncome.amount + simpleWealth.amount;
   const simple = new Trace()
@@ -387,13 +435,17 @@ export function assess(input: ZhAssessInput): ZhIccResult {
 
   const ptTrace = new Trace();
   const perPerson = ptTrace.p(personalTax(input.taxYear)).perPerson;
-  const ptAmount = perPerson * input.adults;
+  const ptAmount = py
+    ? forDaysTax(perPerson * input.adults, 1, py, rounding.tax, 'near')
+    : perPerson * input.adults;
+  if (py) ptTrace.src(ZH_PERSONAL_TAX_DAYS);
+  const ptDays = py ? daysText(py) : t('', '');
   const personal = ptTrace.line(
     ptAmount,
     t('Personal tax (Personalsteuer)', 'Taxe personnelle (Personalsteuer)'),
     t(
-      `${chf(perPerson)} a year for each taxpayer of age${input.adults === 2 ? ', and spouses each owe it' : ''}: ${chf(ptAmount)}.`,
-      `${chf(perPerson)} par an et par contribuable majeur${input.adults === 2 ? ', due par chacun des époux' : ''}${NB}: ${chf(ptAmount)}.`,
+      `${chf(perPerson)} a year for each taxpayer of age${input.adults === 2 ? ', and spouses each owe it' : ''}${ptDays.en}: ${chf(ptAmount)}.`,
+      `${chf(perPerson)} par an et par contribuable majeur${input.adults === 2 ? ', due par chacun des époux' : ''}${ptDays.fr}${NB}: ${chf(ptAmount)}.`,
     ),
   );
 

@@ -1,31 +1,33 @@
-// A year of arrival from abroad or of departure abroad in Geneva (SPEC.md section 1, the owner's
-// decision of 14 October 2026): what the extension says about it beside the engine. Simple first
-// (docs/design/simple.md): no card and no field of its own. The day is an answer (the questions
-// arrival_date and departure_date); the fact is a sentence in "About you" (journey.ts); Claude's
-// guidance sits in the next step (partYearHint) and in compute_tax's result (partYearGuide).
+// A year of arrival from abroad or of departure abroad, in Geneva and in every canton whose rules
+// compute one (rules-ch, PartYearLaw; elsewhere no tax is computed, ./moved.ts): what the extension
+// says about it beside the engine. Simple first (docs/design/simple.md): no card and no field of its
+// own. The day is an answer (the questions arrival_date and departure_date); the fact is a sentence
+// in "About you" (journey.ts); the assistant's guidance sits in the next step (partYearHint) and in
+// compute_tax's result (partYearGuide).
 import { dayText } from '@taxpresso/questionnaire';
-import type { Text } from '@taxpresso/rules-ch';
-import type { TaxResult } from '@taxpresso/rules-ge';
+import type { PartYearRates, Text } from '@taxpresso/rules-ch';
+import type { CantonEntry } from './cantons.js';
+import { movedKind, type MovedKind } from './moved.js';
 import { sourceTaxOf } from './source-tax.js';
 import type { Workspace } from './workspace.js';
 
 type Lang = 'en' | 'fr' | 'de' | 'it';
 const LANGS: readonly Lang[] = ['en', 'fr', 'de', 'it'];
 
-/** The household's year of arrival or departure, as the answers give it (Geneva only). */
+/** The household's year of arrival or departure, as the answers give it. */
 export interface PartYearAnswers {
-  kind: 'arrival' | 'departure';
+  kind: MovedKind;
   /** Each person's day, when answered: the same for a couple, or not supported. */
   days: string[];
   couple: boolean;
 }
 
+/** Undefined for a full year, and in a canton whose rules don't compute part of one. */
 export function partYearAnswers(ws: Workspace): PartYearAnswers | undefined {
-  if (ws.canton().canton?.code !== 'GE') return undefined;
+  const canton = ws.canton().canton;
+  if (!canton || (canton.code !== 'GE' && !canton.rules.partYear)) return undefined;
   const snap = ws.snapshot();
-  const moved = snap.answers.get('profile.moved|household');
-  const kind =
-    moved === 'from_abroad' ? 'arrival' : moved === 'leaving_switzerland' ? 'departure' : undefined;
+  const kind = movedKind(snap.answers.get('profile.moved|household'));
   if (!kind) return undefined;
   const key = kind === 'arrival' ? 'profile.arrival_date' : 'profile.departure_date';
   const people = snap.people.filter((p) => p === 'p1' || p === 'p2');
@@ -55,42 +57,106 @@ const francs = (centimes: number) =>
 const inEach = (f: (lang: Lang) => string) =>
   Object.fromEntries(LANGS.map((l) => [l, f(l)])) as Required<Text>;
 
-/**
- * "About you" for a year of arrival or departure: the day, and that Geneva taxes the income of the
- * period at the rate of a full year's income (with that rate's income once the engine has it); or,
- * when Taxpresso can't prepare it, the engine's reason. Nothing otherwise, or before the day.
- */
-export function partYearFacts(ws: Workspace): PartYearFact[] {
-  const a = partYearAnswers(ws);
-  if (!a || !a.days.length) return [];
-  const r = ws.estimate().result as TaxResult | null;
-  const arrival = a.kind === 'arrival';
-  const source = arrival
-    ? 'ge-2025-guide-declaration-pp p. 53; ge-na-law-lipp art. 62 al. 3; ch-na-law-lifd art. 40 al. 3 (p. 33)'
-    : 'ge-2025-guide-declaration-pp p. 54; ge-na-law-lipp art. 62 al. 3 and 64 al. 1; ch-na-law-lifd art. 40 al. 3 (p. 33)';
-  // Not prepared (fail closed): the engine's own reasons about this year, in its words, after the
-  // fact itself (the pension capital's are its own: ./journey.ts says them with the capital).
-  const year = arrival ? /arrived|part of a year/i : /left Switzerland|part of a year/i;
-  const stopped: PartYearFact[] = (r?.unsupported ?? [])
+/** What a result says of the part year, and what stops it: the same in every canton. */
+interface PartYearResult {
+  unsupported?: readonly Text[];
+  partYear?: PartYearRates;
+}
+
+/** The income for the rate, once the engine has it, in brackets: "(CHF 70’590 for the rate, term)". */
+function rateText(rate: number | undefined, term: string, lang: Lang): string {
+  if (rate === undefined) return '';
+  return {
+    en: ` (${francs(rate)} for the rate, ${term})`,
+    fr: ` (${francs(rate)} pour le taux, ${term})`,
+    de: ` (${francs(rate)} für den Satz, ${term})`,
+    it: ` (${francs(rate)} per l’aliquota, ${term})`,
+  }[lang];
+}
+
+/** The reasons that are about this year, in the engine's words (the pension capital's are apart). */
+function stoppedBy(r: PartYearResult | null, kind: MovedKind, source: string): PartYearFact[] {
+  const year =
+    kind === 'arrival'
+      ? /arrived|part of a year/i
+      : /left Switzerland|the day you left|part of a year/i;
+  return (r?.unsupported ?? [])
     .filter((u) => year.test(u.en) && !/pension capital/i.test(u.en))
     .map((u) => ({
       id: 'part_year' as const,
       text: { en: u.en, fr: u.fr, de: u.de ?? u.en, it: u.it ?? u.en },
       source,
     }));
+}
+
+/**
+ * "About you" in a canton read through the shared rules (PartYearLaw): the day, and how the canton
+ * taxes the period, with its name and the documents that say it.
+ */
+function cantonFacts(
+  a: PartYearAnswers,
+  r: PartYearResult | null,
+  law: NonNullable<CantonEntry['rules']['partYear']>,
+): PartYearFact[] {
+  const arrival = a.kind === 'arrival';
+  const source = `${arrival ? law.sources.arrival : law.sources.departure}; ${law.sources.income}; ch-na-law-lifd art. 40 al. 3 (p. 33)`;
+  const day = a.days[0]!;
+  const both = a.couple && a.days.length > 1;
+  const within = (l: Lang) => law.name[l].charAt(0).toLowerCase() + law.name[l].slice(1);
+  const text = (lang: Lang): string => {
+    const d = dayText(day, lang);
+    const c = within(lang);
+    return arrival
+      ? {
+          en: `${both ? 'You both arrived' : 'You arrived'} on ${d}: ${c} taxes your income from that day.`,
+          fr: `${both ? 'Vous êtes arrivés tous les deux' : 'Vous êtes arrivé'} le ${d}${NB}: ${c} impose votre revenu dès cette date.`,
+          de: `${both ? 'Ihr seid beide' : 'Du bist'} am ${d} zugezogen: ${c} besteuert dein Einkommen ab diesem Tag.`,
+          it: `${both ? 'Siete arrivati entrambi' : 'Sei arrivato'} il ${d}: ${c} tassa il tuo reddito da quel giorno.`,
+        }[lang]
+      : {
+          en: `${both ? 'You both leave' : 'You leave'} Switzerland on ${d}: ${c} taxes your income up to that day.`,
+          fr: `${both ? 'Vous quittez tous les deux' : 'Vous quittez'} la Suisse le ${d}${NB}: ${c} impose votre revenu jusqu’à cette date.`,
+          de: `${both ? 'Ihr verlasst beide' : 'Du verlässt'} die Schweiz am ${d}: ${c} besteuert dein Einkommen bis zu diesem Tag.`,
+          it: `${both ? 'Lasciate entrambi' : 'Lasci'} la Svizzera il ${d}: ${c} tassa il tuo reddito fino a quel giorno.`,
+        }[lang];
+  };
+  const why = (lang: Lang): string => {
+    const rate = rateText(r?.partYear?.icc?.rateTotal.amount, law.rateTerm, lang);
+    return {
+      en: `Your income is taxed at the rate of a full year’s income${rate}, and your wealth as it is on ${arrival ? '31 December' : 'that day'}, for the days you were here.`,
+      fr: `Votre revenu est imposé au taux d’un revenu annuel${rate}, et votre fortune telle qu’elle est ${arrival ? 'au 31 décembre' : 'ce jour-là'}, pour les jours passés ici.`,
+      de: `Dein Einkommen wird zum Satz eines ganzen Jahreseinkommens besteuert${rate}, dein Vermögen nach dem Stand ${arrival ? 'am 31. Dezember' : 'an diesem Tag'}, für die Tage hier.`,
+      it: `Il tuo reddito è tassato all’aliquota di un reddito annuo${rate}, la tua sostanza secondo il suo stato ${arrival ? 'al 31 dicembre' : 'a quel giorno'}, per i giorni passati qui.`,
+    }[lang];
+  };
+  return [
+    { id: 'part_year', text: inEach(text), why: inEach(why), source },
+    ...stoppedBy(r, a.kind, source),
+  ];
+}
+
+/**
+ * "About you" for a year of arrival or departure: the day, and that the canton taxes the income of
+ * the period at the rate of a full year's income (with that rate's income once the engine has it);
+ * or, when Taxpresso can't prepare it, the engine's reason. Nothing otherwise, or before the day.
+ */
+export function partYearFacts(ws: Workspace): PartYearFact[] {
+  const a = partYearAnswers(ws);
+  if (!a || !a.days.length) return [];
+  const r = ws.estimate().result as PartYearResult | null;
+  const law = ws.canton().canton?.rules.partYear;
+  if (law) return cantonFacts(a, r, law);
+  const arrival = a.kind === 'arrival';
+  const source = arrival
+    ? 'ge-2025-guide-declaration-pp p. 53; ge-na-law-lipp art. 62 al. 3; ch-na-law-lifd art. 40 al. 3 (p. 33)'
+    : 'ge-2025-guide-declaration-pp p. 54; ge-na-law-lipp art. 62 al. 3 and 64 al. 1; ch-na-law-lifd art. 40 al. 3 (p. 33)';
+  // Not prepared (fail closed): the engine's own reasons about this year, in its words, after the
+  // fact itself (the pension capital's are its own: ./journey.ts says them with the capital).
+  const stopped = stoppedBy(r, a.kind, source);
   const day = a.days[0]!;
   const left = !arrival && ws.today() > day;
   const both = a.couple && a.days.length > 1;
   const rate = r?.partYear?.icc?.rateTotal.amount;
-  const rateText = (lang: Lang) =>
-    rate === undefined
-      ? ''
-      : {
-          en: ` (${francs(rate)} for the rate, revenu net pour le taux)`,
-          fr: ` (${francs(rate)} pour le taux, revenu net pour le taux)`,
-          de: ` (${francs(rate)} für den Satz, revenu net pour le taux)`,
-          it: ` (${francs(rate)} per l’aliquota, revenu net pour le taux)`,
-        }[lang];
   // The day first, in one sentence; how Geneva taxes the period behind "Why?". Leaving, the
   // sentence is what to do: the tax office's departure form, at least 15 days before.
   const text = (lang: Lang): string => {
@@ -120,7 +186,7 @@ export function partYearFacts(ws: Workspace): PartYearFact[] {
     }[lang];
   };
   const why = (lang: Lang): string => {
-    const rt = rateText(lang);
+    const rt = rateText(rate, 'revenu net pour le taux', lang);
     if (arrival) {
       return {
         en: `Your income is taxed at the rate of a full year’s income${rt}, and your wealth as it is on 31 December.`,
@@ -180,12 +246,15 @@ export function partYearHint(ws: Workspace): string {
   return ' They leave Switzerland this year: every figure is from 1 January to the day they leave, never a full year’s, and their accounts and debts on that day, never on 31 December; a rough salary saved with set_fact (plan.gross_salary) is what they earn until then.';
 }
 
-/** compute_tax's line for a year of arrival or departure, only when the result has one. */
-export function partYearGuide(r: TaxResult): string {
+/**
+ * compute_tax's line for a year of arrival or departure, only when the result has one. `term`: the
+ * canton's own name of the income for the rate; Geneva's by default, with its rubric.
+ */
+export function partYearGuide(r: PartYearResult, term = 'revenu net pour le taux, 95.00'): string {
   const p = r.partYear;
   if (!p) return '';
   const icc = p.icc?.rateTotal.amount;
   const ifd = p.ifd?.rateTotal.amount;
   const chf = (c: number) => `CHF ${Math.round(c / 100).toLocaleString('en-US')}`;
-  return `A year of ${p.kind === 'arrival' ? 'arrival from abroad' : 'departure abroad'}: the taxes are on the income of ${p.from} to ${p.to} (${p.days} of 360 days), at the rate of a full year's income${icc !== undefined ? ` (revenu net pour le taux, 95.00: ${chf(icc)} cantonal${ifd !== undefined ? `, ${chf(ifd)} federal` : ''})` : ''}. Say it as it is; never present a full year's tax, and say the readings it lists as not spelled out.`;
+  return `A year of ${p.kind === 'arrival' ? 'arrival from abroad' : 'departure abroad'}: the taxes are on the income of ${p.from} to ${p.to} (${p.days} of 360 days), at the rate of a full year's income${icc !== undefined ? ` (${term}: ${chf(icc)} cantonal${ifd !== undefined ? `, ${chf(ifd)} federal` : ''})` : ''}. Say it as it is; never present a full year's tax, and say the readings it lists as not spelled out.`;
 }
