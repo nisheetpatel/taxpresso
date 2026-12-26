@@ -53,7 +53,7 @@ const unpacked = {
  * engine's explanations, the forms' lines nor the list of official documents (calc.test.ts
  * compares the figures with the engine's).
  */
-const unread = (asks) => ({
+const unread = (asks, pays) => ({
   name: 'unread',
   setup(b) {
     b.onLoad(
@@ -87,9 +87,11 @@ const unread = (asks) => ({
         loader: 'js',
       };
     });
-    // The tax on a lump sum from the 2nd pillar or pillar 3a, a tax apart that no page shows: the
-    // eleven cantons' laws, and the engine they share, which then gives the return as it is.
-    b.onLoad(
+    // The tax on a lump sum from the 2nd pillar or pillar 3a, a tax apart that one page shows
+    // (`pays`): the eleven cantons' laws, and the engine they share, which then gives the return
+    // as it is.
+    const laws = (options, load) => pays || b.onLoad(options, load);
+    laws(
       { filter: /rules-(ag|be|bl|bs|fr|lu|sg|ti|vd|zg|zh)[/\\]src[/\\]capital\.ts$/ },
       async (a) => {
         const names = [
@@ -102,7 +104,7 @@ const unread = (asks) => ({
         };
       },
     );
-    b.onLoad({ filter: /rules-ch[/\\]src[/\\]capital[/\\]in-canton\.ts$/ }, async (a) => {
+    laws({ filter: /rules-ch[/\\]src[/\\]capital[/\\]in-canton\.ts$/ }, async (a) => {
       const passes = {
         lumpSumReturn: '(input, _law, compute) => compute(input)',
         lumpSumView: '(view) => view',
@@ -152,7 +154,7 @@ export async function bundle(entry) {
     legalComments: 'none',
     write: false,
     logLevel: 'error',
-    plugins: [without, unread(entry.startsWith('ask')), unpacked],
+    plugins: [without, unread(entry.startsWith('ask'), entry.startsWith('payout')), unpacked],
     // pack.ts hands the packed text to inflateRawSync through Buffer: here it goes as it is.
     define: { 'Buffer.from': '__text' },
     banner: { js: 'const __text=(s)=>s;' },

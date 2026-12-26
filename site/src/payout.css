@@ -1,0 +1,129 @@
+/* The payout page: five glasses, one per number of years, each with its whole tax in it. The rest is
+   the pillar 3a page's and the couples page's. */
+.posters .y-hero h1 {
+  max-width: 8em;
+}
+
+.y-hero .c-result {
+  padding-bottom: 56px;
+}
+
+/* The figure fills its column, however long: --n is how many signs it has (site/calc/payout.ts). */
+.y-hero .c-answer {
+  container-type: inline-size;
+}
+
+.y-hero .c-answer strong {
+  --n: 10;
+  font-size: min(9.6rem, 100cqi / (var(--n) * 0.505));
+}
+
+.y-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 clamp(4px, 1vw, 16px);
+  min-width: 0;
+  margin: 30px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.y-years legend {
+  padding: 0 0 18px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.y-year {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 14px 4px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.y-year input {
+  position: absolute;
+  opacity: 0;
+}
+
+.y-glass {
+  width: 100%;
+  max-width: 118px;
+  margin-bottom: 12px;
+}
+
+.y-tax {
+  fill: #5a3422;
+  transition:
+    height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    y 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.y-between {
+  stroke: #fbf6ee;
+  stroke-width: 4;
+}
+
+.y-year b {
+  font-size: clamp(1.05rem, 1.75vw, 1.7rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.y-year span {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.y-year:hover {
+  background: rgb(42 23 14 / 0.07);
+}
+
+.y-year:has(input:checked) {
+  background: rgb(42 23 14 / 0.14);
+}
+
+.y-year:has(input:checked) .y-tax {
+  fill: var(--tomato);
+}
+
+.y-year:has(input:focus-visible) {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.posters section > .c-result .y-over {
+  max-width: none;
+  margin: 24px 0 0;
+  font-size: clamp(1.2rem, 1.9vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.y-spill,
+.y-jars {
+  max-width: 560px;
+  padding: 32px 0 44px;
+}
+
+.y-hour {
+  max-width: 340px;
+  padding: 32px 0 44px;
+}
+
+@media (max-width: 860px) {
+  .y-years legend {
+    padding-bottom: 8px;
+  }
+  .y-year {
+    padding-inline: 2px;
+  }
+}

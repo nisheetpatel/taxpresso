@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXAMPLE } from '../src/three-a-example.ts';
 import { askedEverywhere } from '../calc/ask-engine.ts';
 import { chf, grouped } from '../calc/francs.ts';
+import { payoutEverywhere, payoutTax, spread, YEARS } from '../calc/payout-engine.ts';
 import {
   answer,
   CODES,
@@ -14,6 +15,7 @@ import {
 } from '../calc/engine.ts';
 import { PLACES, townOf } from '../src/communes-example.ts';
 import { COUPLE } from '../src/married-example.ts';
+import { PAYOUT } from '../src/payout-example.ts';
 import { bundle } from '../calc/build.mjs';
 import { GLASS, levels } from '../src/posters.ts';
 
@@ -196,11 +198,62 @@ describe('every commune of the twelve cantons', () => {
   });
 });
 
+describe('the payout page: sums', () => {
+  const once = { canton: 'GE', amount: PAYOUT.amount, married: false } as const;
+
+  it('gives the example the engine’s own figures', () => {
+    expect(YEARS.map((n) => spread(once, n)?.tax)).toEqual(PAYOUT.years);
+    expect(payoutEverywhere(once)).toEqual(PAYOUT.rows);
+    const all = CODES.flatMap((canton) =>
+      communes(canton).map(({ slug, name }) => ({
+        canton,
+        name,
+        tax: payoutTax({ ...once, canton, commune: slug })!.tax,
+      })),
+    ).sort((a, b) => a.tax - b.tax);
+    expect(new Set(all.map((p) => p.canton + p.name.split(',')[0])).size).toBe(PAYOUT.count);
+    expect(all[0]).toEqual(PAYOUT.low);
+    expect(all.at(-1)).toEqual(PAYOUT.high);
+  });
+
+  it('never taxes it more in parts than at once, from a small sum to a large one', () => {
+    const odd: string[] = [];
+    for (const canton of CODES)
+      for (const amount of [40_000, 120_000, 350_000, 900_000, 2_500_000])
+        for (const married of [false, true]) {
+          const taxes = YEARS.map((n) => spread({ canton, amount, married }, n)?.tax ?? NaN);
+          // Small parts can be free (Geneva, Fribourg under CHF 10'000); a few francs of rounding.
+          if (!(taxes[0]! > 0 && taxes.every((t, i) => t >= 0 && t <= taxes[0]! + 2 * i)))
+            odd.push(`${canton} ${amount} ${married}: ${taxes.join(' ')}`);
+        }
+    expect(odd).toEqual([]);
+  });
+
+  it('asks Ticino’s age and sex, and no other canton’s', () => {
+    for (const canton of CODES) {
+      const at = (age: number, woman: boolean) =>
+        payoutTax({ canton, amount: 400_000, married: false, age, woman })!.tax;
+      expect(at(60, false) === at(65, false), canton).toBe(canton !== 'TI');
+      expect(at(65, true) === at(65, false), canton).toBe(canton !== 'TI');
+    }
+  });
+
+  it('says when the law leaves a small federal tax open', () => {
+    expect(payoutTax({ ...once, amount: 25_000 })!.small).toBe(true);
+    expect(payoutTax(once)!.small).toBe(false);
+  });
+});
+
 describe('what the browser loads', () => {
-  const load = async (entry: 'engine.ts' | 'ask-engine.ts') => {
+  // What a phone loads for one page, before compression.
+  const most = {
+    'engine.ts': 1_900_000,
+    'payout-engine.ts': 2_000_000,
+    'ask-engine.ts': 2_800_000,
+  };
+  const load = async (entry: keyof typeof most) => {
     const code = await bundle(entry);
-    // What a phone loads for one page, before compression.
-    expect(code.length, entry).toBeLessThan(entry === 'engine.ts' ? 1_900_000 : 2_800_000);
+    expect(code.length, entry).toBeLessThan(most[entry]);
     return (await import(
       `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
     )) as unknown;
@@ -213,6 +266,14 @@ describe('what the browser loads', () => {
     const two = { canton: 'BE', salaries: [100_000, 80_000] } as const;
     expect(page.pairEverywhere(two)).toEqual(pairEverywhere(two));
     for (const c of CODES) expect(page.communes(c), c).toEqual(communes(c));
+  });
+
+  it('gives the same tax on a lump sum', async () => {
+    const page = (await load('payout-engine.ts')) as typeof import('../calc/payout-engine.ts');
+    for (const married of [false, true])
+      expect(page.payoutEverywhere({ canton: 'BE', amount: 300_000, married })).toEqual(
+        payoutEverywhere({ canton: 'BE', amount: 300_000, married }),
+      );
   });
 
   it('gives the same tables for tax at source', async () => {

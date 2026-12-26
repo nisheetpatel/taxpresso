@@ -309,6 +309,71 @@
       "permanent": false
     },
     {
+      "source": "/payout{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/payout/",
+      "permanent": false
+    },
+    {
+      "source": "/payout{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/payout/",
+      "permanent": false
+    },
+    {
+      "source": "/payout{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/payout/",
+      "permanent": false
+    },
+    {
+      "source": "/payout{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/payout/",
+      "permanent": false
+    },
+    {
+      "source": "/payout{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/payout/",
+      "permanent": false
+    },
+    {
+      "source": "/payout{/}?",
+      "destination": "/en/payout/",
+      "permanent": false
+    },
+    {
       "source": "/source-tax{/}?",
       "has": [
         {

@@ -15,6 +15,7 @@ import { ASK, askPath } from './ask.ts';
 import { DEMO, demoPath } from './demo.ts';
 import { PLACES_COPY, communesPath } from './communes.ts';
 import { MARRIED, marriedPath } from './married.ts';
+import { PAYOUT_COPY, payoutPath } from './payout.ts';
 import { THREE_A, threeAPath } from './three-a.ts';
 
 const EN = '/en/';
@@ -68,6 +69,12 @@ ${PLACES_COPY.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 ${link(MARRIED.en.title, marriedPath(EN), MARRIED.en.metaDescription)}
 
 ${MARRIED.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
+
+## A pension taken in cash: the tax on it
+
+${link(PAYOUT_COPY.en.title, payoutPath(EN), PAYOUT_COPY.en.metaDescription)}
+
+${PAYOUT_COPY.en.faq.map(([q, a]) => `### ${q}\n\n${plain(a)}`).join('\n\n')}
 
 ## Taxed at source: should you ask for a tax return?
 
