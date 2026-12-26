@@ -19,7 +19,7 @@ When a document and the code, the spec or Claude's own knowledge disagree, the d
 - `manifest.json`: all entries merged. Regenerate with `node scripts/merge-manifests.mjs`.
 - `lock.json`: size, sha256 and retrieval time of every downloaded file (created by the fetch script).
 
-Folders: `ge` `vd` `vs` `fr` `ne` `ju` `be` `ti` `bs` `bl` `zh` `lu` `ag` `sg` `zg`, plus `ch` (federal: IFD tariffs and deductions, source tax, withholding tax) and `standards` (eCH-0196, eCH-0270, eCH-0278, eCH-0119, salary certificate guide).
+Folders: `ge` `vd` `vs` `fr` `ne` `ju` `be` `ti` `bs` `bl` `zh` `lu` `ag` `sg` `zg` `so`, plus `ch` (federal: IFD tariffs and deductions, source tax, withholding tax) and `standards` (eCH-0196, eCH-0270, eCH-0278, eCH-0119, salary certificate guide).
 
 ## Getting the files
 
@@ -53,6 +53,7 @@ The script checks that each file really is what the manifest says (a PDF starts 
 | ag | 35 | 17 | 24 | 14 |
 | sg | 39 | 22 | 34 | 9 |
 | zg | 46 | 22 | 25 | 17 |
+| so | 21 | 13 | 20 | 10 |
 | ch | 39 | 28 | 34 | 11 |
 | standards | 14 | 9 | 8 | 0 |
 

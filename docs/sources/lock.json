@@ -7233,5 +7233,215 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T13:45:26.264Z",
     "status": "ok"
+  },
+  "so-na-efiling-steuerverordnung-21-etax": {
+    "url": "https://bgs.so.ch/api/de/versions/5539/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5539/pdf_file_with_annexes",
+    "file": "so/files/so-na-efiling-steuerverordnung-21-etax.pdf",
+    "bytes": 176608,
+    "sha256": "6ca7e1da701e325a0a04187a0016c48adddaae1cb0f650ea16e01b335c6d06d8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.240Z",
+    "status": "ok"
+  },
+  "so-2026-law-steuerverordnung-13-berufskosten": {
+    "url": "https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes",
+    "file": "so/files/so-2026-law-steuerverordnung-13-berufskosten.pdf",
+    "bytes": 405253,
+    "sha256": "5bb81cf1bb55cc859102caf727d33bfcc964e156b85d89f85e0d918ab7e5df78",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.331Z",
+    "status": "ok"
+  },
+  "so-2026-law-steuerverordnung-15-mietwert": {
+    "url": "https://bgs.so.ch/api/de/versions/5639/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5639/pdf_file_with_annexes",
+    "file": "so/files/so-2026-law-steuerverordnung-15-mietwert.pdf",
+    "bytes": 725110,
+    "sha256": "5b32d4dc92bf1eb1257634998c03ebb463737ef4676d034850420fc31fc9b458",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.635Z",
+    "status": "ok"
+  },
+  "so-2026-law-vollzugsverordnung": {
+    "url": "https://bgs.so.ch/api/de/versions/5632/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5632/pdf_file_with_annexes",
+    "file": "so/files/so-2026-law-vollzugsverordnung.pdf",
+    "bytes": 1330331,
+    "sha256": "52992a344f398c03b0dbbed2fe27e586cc25dc2cc2363d0393268e42884f2b94",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.701Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-10-bezug": {
+    "url": "https://bgs.so.ch/api/de/versions/5385/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5385/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-10-bezug.pdf",
+    "bytes": 351021,
+    "sha256": "dfd34081d61e0c5572305746e04a8e26200190d6804366f93e02a435d618594b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.778Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-12-berufliche-vorsorge": {
+    "url": "https://bgs.so.ch/api/de/versions/3414/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/3414/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-12-berufliche-vorsorge.pdf",
+    "bytes": 138777,
+    "sha256": "44f6d652e56bc81a83a8f7a46cdc1fb6736c58630200bc8c6d0c49f7410db660",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.830Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-16-liegenschaftskosten": {
+    "url": "https://bgs.so.ch/api/de/versions/4884/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/4884/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-16-liegenschaftskosten.pdf",
+    "bytes": 166203,
+    "sha256": "1a6755a63dae8f4811cc802258bc583accb04de808e306c36b60495569150bd2",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.941Z",
+    "status": "ok"
+  },
+  "so-2026-law-steuergesetz": {
+    "url": "https://bgs.so.ch/api/de/versions/5504/pdf_file",
+    "final_url": "https://bgs.so.ch/api/de/versions/5504/pdf_file",
+    "file": "so/files/so-2026-law-steuergesetz.pdf",
+    "bytes": 5908651,
+    "sha256": "d71e4ac7f107e8751412ee68e5c624c26e295cfaf605d573a3688a3ef1554697",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:50.944Z",
+    "status": "ok"
+  },
+  "so-2026-estv-kapitalleistungen": {
+    "url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "file": "so/files/so-2026-estv-kapitalleistungen.pdf",
+    "bytes": 158146,
+    "sha256": "29ea8b3a27b5848cec1b254f4597344b08bf202de4e506732dbd47478a8b6bd9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:51.857Z",
+    "status": "ok"
+  },
+  "so-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26so.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26so.zip",
+    "file": "so/files/so-2026-source-tariff-ascii.zip",
+    "bytes": 656141,
+    "sha256": "74afaba906b548a0c427e80618c0d41807a81b902de8c0a170d4d400fc4fd117",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T20:34:52.094Z",
+    "status": "ok"
+  },
+  "so-2026-estv-kantonsblatt": {
+    "url": "https://www.estv2.admin.ch/stp/kb/so-de.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/kb/so-de.pdf",
+    "file": "so/files/so-2026-estv-kantonsblatt.pdf",
+    "bytes": 540645,
+    "sha256": "7caa069bccb06f589aa5faaea9a771173ea349c78af72cb7bab36b4751e343fa",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.116Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-3-quellensteuer": {
+    "url": "https://bgs.so.ch/api/de/versions/5537/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5537/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-3-quellensteuer.pdf",
+    "bytes": 192569,
+    "sha256": "bc0004d0b0644a7a7c94173cb5794798044696a3f21da58287734616ba6e4717",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.123Z",
+    "status": "ok"
+  },
+  "so-2026-tariff-steuerverordnung-20": {
+    "url": "https://bgs.so.ch/api/de/versions/5578/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5578/pdf_file_with_annexes",
+    "file": "so/files/so-2026-tariff-steuerverordnung-20.pdf",
+    "bytes": 393529,
+    "sha256": "82d4744dfdbf80d3e2da0b155bc8c9805d03643021ac74df669a1306c688eaf3",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.241Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-14-naturalbezuege": {
+    "url": "https://bgs.so.ch/api/de/versions/481/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/481/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-14-naturalbezuege.pdf",
+    "bytes": 94836,
+    "sha256": "2e7a02441644567b297fdc7d8afd483438ea635ec5437cccef34f9f21ab999fe",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.263Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-2-grundstueckgewinn": {
+    "url": "https://bgs.so.ch/api/de/versions/5634/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5634/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-2-grundstueckgewinn.pdf",
+    "bytes": 227559,
+    "sha256": "b2df52ec8ca09d080d9f44626759fda002c1e39c37fb3148d7ea357a97078d50",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.380Z",
+    "status": "ok"
+  },
+  "so-na-law-steuerverordnung-23-einheitsbezug": {
+    "url": "https://bgs.so.ch/api/de/versions/5533/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5533/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-steuerverordnung-23-einheitsbezug.pdf",
+    "bytes": 222647,
+    "sha256": "c4ba2f6ca20e425ce3d21a39160f52af9ab661981dbe54dfe10a18c6d78df03b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.396Z",
+    "status": "ok"
+  },
+  "so-2026-estv-steuerfuss": {
+    "url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-de.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-de.pdf",
+    "file": "so/files/so-2026-estv-steuerfuss.pdf",
+    "bytes": 836918,
+    "sha256": "477381009c636a518e088e0504f78f9366e00f42fadc862a5c17f4c591934d37",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.445Z",
+    "status": "ok"
+  },
+  "so-na-law-verordnung-katasterschaetzung": {
+    "url": "https://bgs.so.ch/api/de/versions/5532/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5532/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-verordnung-katasterschaetzung.pdf",
+    "bytes": 319870,
+    "sha256": "b7cc288c5c3297a74fed5b83faf5314fb57de8db95f44f92aacb4a6af6361d63",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.522Z",
+    "status": "ok"
+  },
+  "so-na-law-vollzugsverordnung-dbst": {
+    "url": "https://bgs.so.ch/api/de/versions/5630/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/5630/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-vollzugsverordnung-dbst.pdf",
+    "bytes": 280940,
+    "sha256": "abcb640007b0c6d0925f1b636ffb249c5993b7872d96902ae8ae455467ddd1ca",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.531Z",
+    "status": "ok"
+  },
+  "so-na-law-weisung-ii-katasterschaetzung": {
+    "url": "https://bgs.so.ch/api/de/versions/181/pdf_file_with_annexes",
+    "final_url": "https://bgs.so.ch/api/de/versions/181/pdf_file_with_annexes",
+    "file": "so/files/so-na-law-weisung-ii-katasterschaetzung.pdf",
+    "bytes": 127208,
+    "sha256": "1b7629b6c47822ff0479bf858d81b35dc209505c461cef62cfdbab3fcfb74fd4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.686Z",
+    "status": "ok"
+  },
+  "so-2026-estv-eigenmietwert": {
+    "url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "file": "so/files/so-2026-estv-eigenmietwert.pdf",
+    "bytes": 252909,
+    "sha256": "cbcaf150c37c7184748666d8953f7147500f4080b41853bed38caccc420eab4e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T20:34:52.702Z",
+    "status": "ok"
   }
 }
