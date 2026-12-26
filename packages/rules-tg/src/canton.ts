@@ -16,11 +16,14 @@ import {
   type DocumentRule,
   type HouseholdInput,
   type PersonInput as HouseholdPerson,
+  homeFields,
+  homeReturn,
   partYearReturn,
 } from '@taxpresso/rules-ch';
 import { TgInputError } from './assess.js';
 import { communesFor, slugOf, type Confession } from './communes.js';
 import { computeReturn } from './compute.js';
+import { TG_HOME } from './home.js';
 import { tgKeys } from './keys.js';
 import { TG_TAX_YEARS, tgParamsFor, type TgTaxYear } from './params.js';
 import { TG_PART_YEAR } from './part-year.js';
@@ -161,6 +164,7 @@ function documents(taxYear: number): DocumentRule[] {
     salary_certificate: SALARY_CERTIFICATE_FIELDS_2026,
     ...ATTESTATION_FIELDS_2026,
     ...DOCUMENT_FIELDS_WEALTH_2026,
+    ...homeFields(false),
   };
   return (Object.entries(fields) as [DocumentKind, readonly string[]][]).map(([kind, keys]) => ({
     kind,
@@ -173,8 +177,11 @@ export const rules: CantonRules<ThurgauCantonal, TgTaxResult> = {
   taxYears: TG_TAX_YEARS,
   communes,
   computeReturn: (input) =>
-    partYearReturn(input, TG_PART_YEAR, (h, run) => computeReturn(thurgauInput(h), run)),
+    homeReturn(input, TG_HOME, (x) =>
+      partYearReturn(x, TG_PART_YEAR, (h, run) => computeReturn(thurgauInput(h), run)),
+    ),
   partYear: TG_PART_YEAR,
+  home: TG_HOME,
   keys: (taxYear) => {
     tgParamsFor(taxYear);
     return tgKeys(taxYear);

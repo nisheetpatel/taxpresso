@@ -82,23 +82,29 @@ describe('someone taxed at source who owns their home', () => {
     },
   );
 
-  it('SG: no amount is published, so it may be compulsory, and says why', async () => {
-    await household('SG', HOME, [salary(84_000), ...NO, ...HOME_VALUES], async (t) => {
-      const s = await t.state();
-      expect(s.planning!.tou.mode).toBe('check');
-      expect(reason(s.planning!, 'other_income')).toMatchObject({
-        status: 'check',
-        why: 'not_published',
+  it.each([
+    ['SG', 'St. Gallen'],
+    ['TG', 'Thurgau'],
+  ] as const)(
+    '%s: no amount is published, so it may be compulsory, and says why',
+    async (c, name) => {
+      await household(c, HOME, [salary(84_000), ...NO, ...HOME_VALUES], async (t) => {
+        const s = await t.state();
+        expect(s.planning!.tou.mode).toBe('check');
+        expect(reason(s.planning!, 'other_income')).toMatchObject({
+          status: 'check',
+          why: 'not_published',
+        });
+        const no = await decline(t);
+        expect(no.error).toBe(true);
+        expect(no.text).toMatch(/may be compulsory here/);
+        expect((await t.state()).planning!.tou.decision).toBeUndefined();
+        const text = await said(t);
+        expect(text).toContain(`${name} publishes no amount from which it counts`);
+        expect(text).not.toMatch(/stays final|tax for the year;/);
       });
-      const no = await decline(t);
-      expect(no.error).toBe(true);
-      expect(no.text).toMatch(/may be compulsory here/);
-      expect((await t.state()).planning!.tou.decision).toBeUndefined();
-      const text = await said(t);
-      expect(text).toMatch(/St\. Gallen publishes no amount from which it counts/);
-      expect(text).not.toMatch(/stays final|tax for the year;/);
-    });
-  });
+    },
+  );
 
   it('is open until the rental value is known, and never says who owns nothing', async () => {
     await household('BE', HOME, [salary(84_000), ...NO], async (t) => {

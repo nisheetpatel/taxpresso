@@ -1013,11 +1013,6 @@ questions:
           fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger'
           de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland'
           it: 'Possiedo un immobile, in Svizzera o all’estero'
-        notSupported:
-          en: 'Property'
-          fr: 'Un bien immobilier'
-          de: 'Eine Liegenschaft'
-          it: 'Un immobile'
       - value: inheritance_or_gift
         label:
           en: 'I received an inheritance or a large gift'
@@ -1062,6 +1057,53 @@ questions:
           fr: 'Un retrait de capital de prévoyance'
           de: 'Ein Bezug von Vorsorgekapital'
           it: 'Un prelievo di capitale di previdenza'
+
+  # The home they own and live in (packages/rules-tg, home.ts): StG § 23 (p. 13 and 14), StP 23 Nr.
+  # 1.
+  - use: swiss_property
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 7: interest on private debts'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 7 : intérêts des dettes privées'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
 
 # The documents, with the tax administration's instruction on each.
 requirements:
@@ -1176,6 +1218,46 @@ requirements:
     source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 11 (p. 19); tg-na-stp-34-23-zuwendungen'
 
   - use: loan_interest
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 7: interest on private debts'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 7 : intérêts des dettes privées'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 3 (p. 18); tg-na-stp-34-7-schuldzinsen'
+
+  - use: property_values_home
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-3-verkehrswert-liegenschaften'
+      label:
+        en: 'Thurgau tax practice, StP 43 Nr. 3: the tax value of property'
+        fr: 'Pratique fiscale thurgovienne, StP 43 Nr. 3 : valeur fiscale des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 43 Nr. 3: Verkehrswert Liegenschaften'
+        it: 'Prassi fiscale turgoviese, StP 43 Nr. 3: valore fiscale degli immobili'
+    source: 'tg-na-law-steuergesetz § 23 (p. 13 and 14) and § 43 (p. 24); tg-na-stp-23-1-unbewegliches-vermoegen; tg-na-stp-43-3-liegenschaften'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+    source: 'tg-na-law-steuerverordnung § 9 (p. 5); tg-na-stp-34-1-liegenschaftsunterhalt'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+    source: 'tg-na-law-steuerverordnung § 9 (p. 5); tg-na-stp-34-1-liegenschaftsunterhalt'
+
+  - use: property_mortgage
     learnMore:
       url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
       label:
