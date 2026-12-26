@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXAMPLE } from '../src/three-a-example.ts';
 import { askedEverywhere } from '../calc/ask-engine.ts';
 import { chf, grouped } from '../calc/francs.ts';
-import { payoutEverywhere, payoutTax, spread, YEARS } from '../calc/payout-engine.ts';
+import { BY_AGE, payoutEverywhere, payoutTax, spread, YEARS } from '../calc/payout-engine.ts';
 import {
   answer,
   CODES,
@@ -230,12 +230,12 @@ describe('the payout page: sums', () => {
     expect(odd).toEqual([]);
   });
 
-  it('asks Ticino’s age and sex, and no other canton’s', () => {
+  it('asks age and sex where the rate goes by them, and nowhere else', () => {
     for (const canton of CODES) {
       const at = (age: number, woman: boolean) =>
         payoutTax({ canton, amount: 400_000, married: false, age, woman })!.tax;
-      expect(at(60, false) === at(65, false), canton).toBe(canton !== 'TI');
-      expect(at(65, true) === at(65, false), canton).toBe(canton !== 'TI');
+      expect(at(60, false) === at(65, false), canton).toBe(!BY_AGE.includes(canton));
+      expect(at(65, true) === at(65, false), canton).toBe(!BY_AGE.includes(canton));
     }
   });
 

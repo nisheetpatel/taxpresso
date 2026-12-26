@@ -96,6 +96,8 @@ export const messages = {
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your Jura return, compare what you typed in JuraTax with the values to type above. You transmit your declaration yourself.',
     notAvailableNe:
       'Taxpresso checks the PDF of Geneva declarations only, for now. For your Neuchâtel return, compare what you typed in Clic&Tax with the values to type above. You transmit your declaration yourself.',
+    notAvailableVs:
+      'Taxpresso checks the PDF of Geneva declarations only, for now. For your Valais return, compare what you typed in VSTax with the values to type above. You transmit your declaration yourself.',
   },
   fr: {
     title: 'Vérifier avant de transmettre',
@@ -174,6 +176,8 @@ export const messages = {
       'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration jurassienne, comparez vous-même ce que vous avez saisi dans JuraTax avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
     notAvailableNe:
       'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration neuchâteloise, comparez vous-même ce que vous avez saisi dans Clic&Tax avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
+    notAvailableVs:
+      'Pour l’instant, Taxpresso ne vérifie que le PDF des déclarations genevoises. Pour votre déclaration valaisanne, comparez vous-même ce que vous avez saisi dans VSTax avec les valeurs à saisir ci-dessus. Vous transmettez votre déclaration vous-même.',
   },
   de: {
     title: 'Vor dem Übermitteln prüfen',
@@ -264,6 +268,8 @@ export const messages = {
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine jurassische Steuererklärung vergleiche selbst, was du in JuraTax eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
     notAvailableNe:
       'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine Neuenburger Steuererklärung vergleiche selbst, was du in Clic&Tax eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
+    notAvailableVs:
+      'Taxpresso prüft vorerst nur das PDF von Genfer Steuererklärungen. Für deine Walliser Steuererklärung vergleiche selbst, was du in VSTax eingetragen hast, mit den Werten zum Eintragen oben. Du übermittelst deine Steuererklärung selbst.',
   },
   it: {
     title: 'Controlla prima di trasmettere',
@@ -354,6 +360,8 @@ export const messages = {
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione giurassiana, confronta quello che hai inserito in JuraTax con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
     notAvailableNe:
       'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione di Neuchâtel, confronta quello che hai inserito in Clic&Tax con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
+    notAvailableVs:
+      'Per ora Taxpresso controlla solo il PDF delle dichiarazioni ginevrine. Per la tua dichiarazione vallesana, confronta quello che hai inserito in VSTax con i valori da inserire qui sopra. La tua dichiarazione la trasmetti tu.',
   },
 } as const;
 

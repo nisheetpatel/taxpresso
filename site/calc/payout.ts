@@ -5,6 +5,7 @@ import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
 import { between, poured, TUMBLER } from '../src/posters.js';
 import { chf, grouped } from './francs.js';
 import {
+  BY_AGE,
   communes,
   mainCommune,
   type Payout,
@@ -29,7 +30,7 @@ const chosen = (group: string) =>
 /** What someone typed, as whole francs: "85’000", "85 000.-" and "85000.50" are all fine. */
 const francs = (s: string) =>
   Math.min(Number(s.replace(/[.,]\d{0,2}\D*$/, '').replace(/\D/g, '')) || 0, 20_000_000);
-/** Ticino's table of annuities, by age. */
+/** The tables of annuities, by age. */
 const years = () => Math.min(Math.max(Number(age.value.replace(/\D/g, '')) || 65, 18), 99);
 
 let shared = '';
@@ -40,7 +41,7 @@ function fillCommunes() {
   commune.replaceChildren(
     ...communes(code).map((c) => new Option(c.name, c.slug, false, c.slug === main)),
   );
-  $<HTMLElement>('y-ticino').hidden = code !== 'TI';
+  $<HTMLElement>('y-who').hidden = !BY_AGE.includes(code);
 }
 
 const read = (): Payout => ({

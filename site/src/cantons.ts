@@ -139,6 +139,11 @@ export const CANTONS: readonly (Canton & { status: CantonStatus })[] = [
       pt: 'Neuchâtel',
     },
   },
+  {
+    code: 'VS',
+    status: 'preview',
+    name: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese', es: 'Valais', pt: 'Valais' },
+  },
 ];
 
 /** When a canton that doesn't work yet should come: the next ones, then the ones after. */

@@ -164,6 +164,18 @@ const CASES: Partial<Record<CantonCode, Case>> = {
     tenant: { rent: "24'000" },
     tax: [/The home they own and live in/],
   },
+  VS: {
+    commune: 'Martigny',
+    answers: {},
+    letter: { 'property.tax_value': "500'000", 'property.rental_value': "14'400" },
+    // Built in 1994: 20 % of 14,400 is 2,880; the invoices, 6,000, with the commune's impôt foncier, 1
+    // per mille of 500,000 = 500, are more.
+    form: [
+      ['1110', '7900'],
+      ['2920', '500000'],
+    ],
+    tax: [/The home they own and live in/, /property tax, CHF 500/],
+  },
   FR: {
     commune: 'Romont (FR)',
     answers: {},

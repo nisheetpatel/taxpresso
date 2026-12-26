@@ -7,7 +7,10 @@
 //   on income and on wealth, by BFS number;
 // - `cases`: the taxes of made-up cases in the canton's capital, from the taxable income of each
 //   tax and the taxable wealth: four households, a range of incomes and of wealth, and the three
-//   churches.
+//   churches;
+// - `communes`, in Valais only: what a person alone pays in every commune on a few taxable incomes.
+//   A Valais commune has a coefficient and an index of its own that widens the classes of the scale
+//   (loi fiscale, art. 178), and the calculator's list of multipliers gives the coefficient only.
 //
 // Each canton's engine is then compared with its file offline (packages/rules-<canton>/test).
 // SPEC.md section 13, item 2: a dev-time cross-check, never called at runtime; the extension itself
@@ -53,6 +56,21 @@ const CANTONS = {
   zg: { id: 25, capital: 1711, name: 'Zug' },
   ju: { id: 11, capital: 6711, name: 'Delémont' },
   ne: { id: 13, capital: 6458, name: 'Neuchâtel' },
+  vs: {
+    id: 24,
+    capital: 6266,
+    name: 'Sion',
+    years: [2026],
+    everyCommune: [30_000, 60_000, 100_000, 150_000, 1_000_000],
+    // Its church tax is a share of the communal tax, so the tax cut changes it, and a couple of whom
+    // one belongs to the church pays half of it: households for both.
+    households: {
+      marriedCatholic: [2, [], 2],
+      married2Catholic: [2, [5, 9], 2],
+      single1Catholic: [1, [5], 2],
+      marriedOneCatholic: [2, [], 2, 5],
+    },
+  },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),
@@ -86,10 +104,10 @@ async function post(operation, body) {
  * Households as the calculator takes them. Relationship 1 is a person alone, 2 a married couple.
  * Confession: 1 reformed, 2 Roman Catholic, 3 Christian Catholic, 5 other or none (no church tax).
  */
-const household = (relationship, children, confession = 5) => ({
+const household = (relationship, children, confession = 5, spouse = confession) => ({
   Relationship: relationship,
   Confession1: confession,
-  Confession2: relationship === 2 ? confession : 0,
+  Confession2: relationship === 2 ? spouse : 0,
   Children: children.map((Age) => ({ Age })),
 });
 const HOUSEHOLDS = {
@@ -114,13 +132,19 @@ const WEALTH = [
   3_000_000, 5_000_000, 10_000_000,
 ];
 
-function grid() {
+function grid(own) {
   const cases = [];
   for (const h of ['single', 'married', 'married2', 'single1'])
     for (const income of INCOMES) cases.push({ household: h, income, wealth: 0 });
   for (const h of ['single', 'married'])
     for (const wealth of WEALTH) cases.push({ household: h, income: 60_000, wealth });
-  for (const h of ['singleReformed', 'singleCatholic', 'singleChristCatholic', 'marriedReformed'])
+  for (const h of [
+    'singleReformed',
+    'singleCatholic',
+    'singleChristCatholic',
+    'marriedReformed',
+    ...own,
+  ])
     for (const [income, wealth] of [
       [60_000, 0],
       [150_000, 500_000],
@@ -148,7 +172,7 @@ const KEEP = [
 await mkdir(outDir, { recursive: true });
 for (const code of cantons) {
   const canton = CANTONS[code];
-  for (const taxYear of years) {
+  for (const taxYear of years.filter((y) => canton.years?.includes(y) ?? true)) {
     const rows = await post('API_exportManySimpleRates', {
       SimKey: null,
       TaxYear: taxYear,
@@ -177,14 +201,18 @@ for (const code of cantons) {
     const capital = rows.find((r) => r.Location.BfsID === canton.capital);
     if (!capital) throw new Error(`${code} ${taxYear}: no ${canton.name} (BFS ${canton.capital}).`);
 
+    const own = Object.fromEntries(
+      Object.entries(canton.households ?? {}).map(([h, args]) => [h, household(...args)]),
+    );
+    const households = { ...HOUSEHOLDS, ...own };
     const cases = [];
-    const todo = grid();
+    const todo = grid(Object.keys(own));
     for (const [n, c] of todo.entries()) {
       const response = await post('API_calculateSimpleTaxes', {
         SimKey: null,
         TaxYear: taxYear,
         TaxLocationID: capital.Location.TaxLocationID,
-        ...HOUSEHOLDS[c.household],
+        ...households[c.household],
         TaxableIncomeCanton: c.income,
         TaxableIncomeFed: c.income,
         TaxableFortune: c.wealth,
@@ -200,6 +228,40 @@ for (const code of cantons) {
       cases.push({ ...c, estv });
     }
 
+    // The taxes of one person alone in every commune: the simple tax by the commune's own scale and
+    // the communal tax (`tax`: that times the coefficient), and the tax on a wealth of one million.
+    const communes = [];
+    for (const row of canton.everyCommune
+      ? rows.sort((a, b) => a.Location.BfsID - b.Location.BfsID)
+      : []) {
+      const incomes = [];
+      let wealth;
+      let personal;
+      for (const income of canton.everyCommune) {
+        const r = await post('API_calculateSimpleTaxes', {
+          SimKey: null,
+          TaxYear: taxYear,
+          TaxLocationID: row.Location.TaxLocationID,
+          ...HOUSEHOLDS.single,
+          TaxableIncomeCanton: income,
+          TaxableIncomeFed: income,
+          TaxableFortune: 1_000_000,
+        });
+        if (r.Location?.BfsID !== row.Location.BfsID)
+          throw new Error(`${code} ${taxYear}: answered for another commune.`);
+        incomes.push({ income, simple: r.IncomeSimpleTaxCity, tax: r.IncomeTaxCity });
+        wealth = r.FortuneTaxCity;
+        personal = r.PersonalTax;
+      }
+      communes.push({
+        bfs: row.Location.BfsID,
+        name: row.Location.BfsName,
+        incomes,
+        wealthOfOneMillion: wealth,
+        personal,
+      });
+    }
+
     const head = JSON.stringify(
       {
         what: 'What the Federal Tax Administration’s calculator holds and computes: the multipliers of every commune of the canton, in percent, and the taxes of made-up cases in its capital, from the taxable income of each tax and the taxable wealth, in whole francs.',
@@ -208,7 +270,7 @@ for (const code of cantons) {
         writtenBy: 'node scripts/estv-cantons-golden.mjs',
         canton: code.toUpperCase(),
         capital: { bfs: canton.capital, name: canton.name },
-        households: HOUSEHOLDS,
+        households,
         taxYear,
         retrievedOn: new Date().toISOString().slice(0, 10),
       },
@@ -219,7 +281,9 @@ for (const code of cantons) {
     const file = path.join(outDir, `${code}-${taxYear}.json`);
     await writeFile(
       file,
-      `${head},\n  "rates": [\n${list(rates)}\n  ],\n  "cases": [\n${list(cases)}\n  ]\n}\n`,
+      `${head},\n  "rates": [\n${list(rates)}\n  ],\n  "cases": [\n${list(cases)}\n  ]${
+        communes.length ? `,\n  "communes": [\n${list(communes)}\n  ]` : ''
+      }\n}\n`,
     );
     console.error(
       `${code} ${taxYear}: ${rates.length} communes, ${cases.length} cases written to ${path.relative(repoRoot, file)}`,

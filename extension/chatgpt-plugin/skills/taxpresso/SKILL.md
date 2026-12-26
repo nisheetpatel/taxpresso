@@ -1,6 +1,6 @@
 ---
 name: taxpresso
-description: Prepare or check a Swiss tax return (déclaration d'impôt, Steuererklärung, dichiarazione d'imposta) with Taxpresso's tools, for Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura or Neuchâtel. Use when the user wants to do their Swiss taxes, add or check their tax documents, know what is missing or what their tax is, see what a pillar 3a payment or a pension fund buy-in would save before 31 December, compare TOU (taxation ordinaire ultérieure) when taxed at source, or review last year's return or tax bill.
+description: Prepare or check a Swiss tax return (déclaration d'impôt, Steuererklärung, dichiarazione d'imposta) with Taxpresso's tools, for Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel or Valais. Use when the user wants to do their Swiss taxes, add or check their tax documents, know what is missing or what their tax is, see what a pillar 3a payment or a pension fund buy-in would save before 31 December, compare TOU (taxation ordinaire ultérieure) when taxed at source, or review last year's return or tax bill.
 ---
 
 # Taxpresso

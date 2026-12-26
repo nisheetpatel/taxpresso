@@ -213,6 +213,15 @@ questions:
             it: 'Cantone di Neuchâtel',
           }
         chip: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' }
+      - value: VS
+        label:
+          {
+            en: 'Canton of Valais',
+            fr: 'Canton du Valais',
+            de: 'Kanton Wallis',
+            it: 'Cantone Vallese',
+          }
+        chip: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' }
       # The cantons Taxpresso covers are named from the options above ({cantonsOr}, {cantons}:
       # packages/questionnaire, schema.ts), so adding a canton adds its option only.
       - value: other

@@ -9,12 +9,12 @@ export const townOf = (name: string) => name.split(',')[0]!;
 export const PLACES = {
   salary: 100_000,
   /** The communes of the cantons that work, each once. */
-  count: 1583,
+  count: 1705,
   /** Where the page starts, and how many communes ask less and more than there. */
   you: {
-    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 706, more: 877 },
-    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1395 },
-    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 591, more: 989 },
+    GE: { canton: 'GE', name: 'Genève', tax: 14937, less: 772, more: 933 },
+    ZH: { canton: 'ZH', name: 'Zürich', tax: 11409, less: 183, more: 1517 },
+    TI: { canton: 'TI', name: 'Bellinzona', tax: 13942, less: 619, more: 1083 },
   },
   /** Every canton's lowest and highest commune, the lowest first. */
   rows: [
@@ -30,6 +30,7 @@ export const PLACES = {
     { canton: 'TI', low: { name: 'Porza', tax: 11575 }, high: { name: 'Verzasca', tax: 14390 } },
     { canton: 'FR', low: { name: 'Greng', tax: 11991 }, high: { name: 'Jaun', tax: 17514 } },
     { canton: 'BS', low: { name: 'Bettingen', tax: 12639 }, high: { name: 'Basel', tax: 14216 } },
+    { canton: 'VS', low: { name: 'Bister', tax: 13187 }, high: { name: 'Grächen', tax: 16722 } },
     { canton: 'GE', low: { name: 'Cologny', tax: 13386 }, high: { name: 'Chancy', tax: 15354 } },
     {
       canton: 'JU',

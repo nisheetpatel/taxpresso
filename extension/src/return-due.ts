@@ -35,10 +35,11 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   TI: 'proroga',
   JU: 'prolongation de délai',
   NE: 'prolongation de délai',
+  VS: 'prolongation de délai',
 };
 
 /** The French word is a noun to ask for: "demandez une prolongation". */
-const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU', 'NE']);
+const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU', 'NE', 'VS']);
 
 /** What a canton gives by itself, from the document that gives its day. */
 const GIVEN: Partial<Record<SupportedCanton, Four>> = {
@@ -60,6 +61,13 @@ const GIVEN: Partial<Record<SupportedCanton, Four>> = {
     fr: 'Bâle-Campagne accorde ensuite deux mois de plus, sans demande et sans frais.',
     de: 'Baselland gewährt danach automatisch und kostenlos zwei weitere Monate.',
     it: 'Basilea Campagna concede poi altri due mesi, senza richiesta e gratis.',
+  },
+  // vs-2025-guide-declaration p. 8: "le paiement seul suffit".
+  VS: {
+    en: 'If you need longer, pay the CHF 20 fee before then with the payment slip that comes with your return: that is enough (prolongation de délai). You then have until 31 July as a rule, or 31 October if you are mainly self-employed.',
+    fr: `S’il vous faut plus de temps, payez avant cette date l’émolument de 20 francs avec le bulletin de versement joint à votre déclaration${NB}: ce paiement suffit (prolongation de délai). Vous avez alors en principe jusqu’au 31 juillet, ou jusqu’au 31 octobre avec une activité indépendante principale.`,
+    de: 'Brauchst du länger, bezahl vorher die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt (prolongation de délai). Du hast dann in der Regel Zeit bis am 31. Juli, oder bis am 31. Oktober, wenn du hauptberuflich selbständig bist.',
+    it: 'Se ti serve più tempo, paga prima di quella data la tassa di 20 franchi con la polizza di versamento allegata alla dichiarazione: basta questo (prolongation de délai). Hai poi di regola tempo fino al 31 luglio, o fino al 31 ottobre se sei soprattutto indipendente.',
   },
 };
 

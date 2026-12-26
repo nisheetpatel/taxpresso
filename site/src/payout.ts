@@ -37,7 +37,7 @@ export interface PayoutCopy {
   amount: string;
   canton: string;
   commune: string;
-  /** Asked in Ticino only, whose rate goes by them, with the sentence that says so. */
+  /** Asked only where the rate goes by them (BY_AGE), with the sentence that says so. */
   age: string;
   person: string;
   woman: string;
@@ -90,7 +90,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Canton',
     commune: 'Commune',
     age: 'Your age when it’s paid',
-    person: 'In Ticino, the rate goes by age and sex.',
+    person: 'In this canton, the rate goes by age and sex.',
     woman: 'Woman',
     man: 'Man',
     said: 'tax, all in one year',
@@ -166,7 +166,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Canton',
     commune: 'Commune',
     age: 'Votre âge au versement',
-    person: 'Au Tessin, le taux dépend de l’âge et du sexe.',
+    person: 'Dans ce canton, le taux dépend de l’âge et du sexe.',
     woman: 'Femme',
     man: 'Homme',
     said: 'd’impôt, tout en une année',
@@ -227,7 +227,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         `Qu’est-ce qui est compté${NB}?`,
-        `L’impôt fédéral, cantonal et communal aux taux 2026, pour un capital versé à la retraite, pour votre logement ou pour vous mettre à votre compte. Sans enfant ni impôt d’Église. Sur plusieurs années${NB}: des parts égales, toujours aux mêmes taux. Au Tessin, le taux dépend de l’âge et du sexe, et le tableau prend un homme de 65 ans. C’est une estimation, faite avec le moteur de l’application.`,
+        `L’impôt fédéral, cantonal et communal aux taux 2026, pour un capital versé à la retraite, pour votre logement ou pour vous mettre à votre compte. Sans enfant ni impôt d’Église. Sur plusieurs années${NB}: des parts égales, toujours aux mêmes taux. Dans ce canton, le taux dépend de l’âge et du sexe, et le tableau prend un homme de 65 ans. C’est une estimation, faite avec le moteur de l’application.`,
       ],
     ],
     ctaTitle: `Un retrait cette année${NB}?`,
@@ -243,7 +243,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Kanton',
     commune: 'Gemeinde',
     age: 'Dein Alter beim Bezug',
-    person: 'Im Tessin hängt der Satz von Alter und Geschlecht ab.',
+    person: 'In diesem Kanton hängt der Satz von Alter und Geschlecht ab.',
     woman: 'Frau',
     man: 'Mann',
     said: 'Steuer, alles in einem Jahr',
@@ -304,7 +304,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Was ist eingerechnet?',
-        'Bundes-, Kantons- und Gemeindesteuer zu den Sätzen von 2026, für Geld, das bei der Pensionierung, für dein Eigenheim oder für den Start in die Selbständigkeit ausbezahlt wird. Ohne Kinder und Kirchensteuer. Über mehrere Jahre: gleiche Teile, immer zu denselben Sätzen. Im Tessin hängt der Satz von Alter und Geschlecht ab, und die Tabelle nimmt einen Mann von 65 Jahren. Es ist eine Schätzung, gerechnet mit dem Motor der App.',
+        'Bundes-, Kantons- und Gemeindesteuer zu den Sätzen von 2026, für Geld, das bei der Pensionierung, für dein Eigenheim oder für den Start in die Selbständigkeit ausbezahlt wird. Ohne Kinder und Kirchensteuer. Über mehrere Jahre: gleiche Teile, immer zu denselben Sätzen. In diesem Kanton hängt der Satz von Alter und Geschlecht ab, und die Tabelle nimmt einen Mann von 65 Jahren. Es ist eine Schätzung, gerechnet mit dem Motor der App.',
       ],
     ],
     ctaTitle: 'Dieses Jahr etwas bezogen?',
@@ -320,7 +320,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Cantone',
     commune: 'Comune',
     age: 'La tua età al versamento',
-    person: 'In Ticino il tasso dipende da età e sesso.',
+    person: 'In questo cantone il tasso dipende da età e sesso.',
     woman: 'Donna',
     man: 'Uomo',
     said: 'd’imposta, tutto in un anno',
@@ -381,7 +381,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Che cosa è contato?',
-        'L’imposta federale, cantonale e comunale ai tassi 2026, per un capitale versato al pensionamento, per la tua casa o per metterti in proprio. Senza figli né imposta di culto. In più anni: parti uguali, sempre agli stessi tassi. In Ticino il tasso dipende da età e sesso, e la tabella prende un uomo di 65 anni. È una stima, fatta con il motore dell’app.',
+        'L’imposta federale, cantonale e comunale ai tassi 2026, per un capitale versato al pensionamento, per la tua casa o per metterti in proprio. Senza figli né imposta di culto. In più anni: parti uguali, sempre agli stessi tassi. In questo cantone il tasso dipende da età e sesso, e la tabella prende un uomo di 65 anni. È una stima, fatta con il motore dell’app.',
       ],
     ],
     ctaTitle: 'Ne hai ritirato quest’anno?',
@@ -396,7 +396,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Cantón',
     commune: 'Municipio',
     age: 'Tu edad al cobrarlo',
-    person: 'En el Tesino, el tipo depende de la edad y el sexo.',
+    person: 'En este cantón, el tipo depende de la edad y el sexo.',
     woman: 'Mujer',
     man: 'Hombre',
     said: 'de impuesto, en un año',
@@ -472,7 +472,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     canton: 'Cantão',
     commune: 'Comuna',
     age: 'A tua idade ao receber',
-    person: 'No Ticino, a taxa depende da idade e do sexo.',
+    person: 'Neste cantão, a taxa depende da idade e do sexo.',
     woman: 'Mulher',
     man: 'Homem',
     said: 'de imposto, tudo num ano',

@@ -1,0 +1,24 @@
+{
+  "name": "@taxpresso/rules-vs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic Valais cantonal and communal income and wealth tax (impôts cantonal et communal, each commune with its own indexed scale and coefficient, and the communal personal tax), and the federal tax the authority derives from the same return, every constant cited (SPEC.md section 7). Wired into the extension as a preview (docs/design/cantons.md).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@taxpresso/rules-ge": "workspace:*",
+    "@taxpresso/rules-zh": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@taxpresso/ledger": "workspace:*",
+    "@taxpresso/rules-ch": "workspace:*"
+  }
+}

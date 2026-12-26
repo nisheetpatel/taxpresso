@@ -10,6 +10,9 @@ import { CALC_YEAR, CODES, communes, mainCommune, ownAnswers } from './engine.js
 
 export { CODES, communes, mainCommune };
 
+/** Where the rate goes by the age and sex of the person paid: the lump sum counts as an annuity. */
+export const BY_AGE: readonly string[] = ['TI', 'VS'];
+
 export interface Payout {
   canton: SupportedCanton;
   /** A commune of the canton, by the value `communes` gives; absent, the canton's main one. */
@@ -18,7 +21,7 @@ export interface Payout {
   amount: number;
   /** A couple filing together. */
   married: boolean;
-  /** Ticino's rate goes by the age and sex of the person paid (lump sum turned into an annuity). */
+  /** These two count in the cantons of BY_AGE only. */
   age?: number;
   woman?: boolean;
 }

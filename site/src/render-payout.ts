@@ -110,7 +110,7 @@ ${header(lang, payoutPath, true, 'butter')}
   ])}</div>
 <div class="c-row"><label for="y-canton">${esc(t.canton)}</label><select id="y-canton">${cantons}</select></div>
 <div class="c-row"><label for="y-commune">${esc(t.commune)}</label><select id="y-commune"><option value="">${esc(name(PAYOUT.canton))}</option></select></div>
-<div id="y-ticino" hidden>
+<div id="y-who" hidden>
 <div class="c-row"><label for="y-age">${esc(t.age)}</label><input id="y-age" inputmode="numeric" maxlength="2" value="65"></div>
 <div class="c-row c-home">${either('y-woman', [
     ['', t.man],

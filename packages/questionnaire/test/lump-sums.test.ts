@@ -5,9 +5,15 @@ import { readFileSync } from 'node:fs';
 import { Ledger } from '@taxpresso/ledger';
 import { KEYS_CANTON_2026 } from '@taxpresso/rules-ch';
 import { communeOptions, tiKeys } from '@taxpresso/rules-ti';
+import { communeOptions as valaisCommunes, vsKeys } from '@taxpresso/rules-vs';
 import { describe, expect, it } from 'vitest';
 import * as Q from '../src/index.js';
-import { QuestionnaireEngine, tiQuestionnaire2026, type QuestionnaireFile } from '../src/index.js';
+import {
+  QuestionnaireEngine,
+  tiQuestionnaire2026,
+  vsQuestionnaire2026,
+  type QuestionnaireFile,
+} from '../src/index.js';
 
 const files = Object.entries(Q)
   .filter(([name, f]) => /^[a-z]{2}Questionnaire2026$/.test(name) && typeof f === 'function')
@@ -25,7 +31,7 @@ const ATTESTATIONS = ['lpp_capital', 'pillar3a_capital'];
 describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', () => {
   it('is asked in every canton but Geneva', () => {
     expect(files.map(([c]) => c).sort()).toEqual(
-      ['AG', 'BE', 'BL', 'BS', 'FR', 'JU', 'NE', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
+      ['AG', 'BE', 'BL', 'BS', 'FR', 'JU', 'NE', 'VS', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
     );
   });
 
@@ -59,16 +65,19 @@ describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', ()
   });
 });
 
-describe('what Ticino asks besides', () => {
-  const KEYS = { ...KEYS_CANTON_2026, ...tiKeys(2026) };
+describe.each([
+  ['TI', tiQuestionnaire2026, tiKeys(2026), communeOptions(2026)],
+  ['VS', vsQuestionnaire2026, vsKeys(2026), valaisCommunes(2026)],
+] as const)('what %s asks besides', (canton, questionnaire, keys, communes) => {
+  const KEYS = { ...KEYS_CANTON_2026, ...keys };
   const slots = (answers: Record<string, unknown>) => {
-    const e = new QuestionnaireEngine(tiQuestionnaire2026(), KEYS, communeOptions(2026));
+    const e = new QuestionnaireEngine(questionnaire(), KEYS, communes);
     const ledger = new Ledger(2026, KEYS);
     for (const [id, value] of Object.entries(answers))
       e.answer(ledger, id, value, { method: 'user' });
     return e.snapshot(ledger).slots.map((s) => s.id);
   };
-  const COUPLE = { canton: 'TI', civil_status: 'married', special: ['pension_capital'] };
+  const COUPLE = { canton, civil_status: 'married', special: ['pension_capital'] };
 
   it('is the age and the column of its annuity table, for a person with a lump sum', () => {
     const asked = slots({

@@ -11,6 +11,7 @@ import {
 import { filing as aargauFiling } from '@taxpresso/filing-ag';
 import { filing as bernFiling } from '@taxpresso/filing-be';
 import { filing as baselLandFiling } from '@taxpresso/filing-bl';
+import { filing as valaisFiling } from '@taxpresso/filing-vs';
 import { filing as vaudFiling } from '@taxpresso/filing-vd';
 import { filing as baselFiling } from '@taxpresso/filing-bs';
 import { filing as fribourgFiling } from '@taxpresso/filing-fr';
@@ -39,6 +40,7 @@ import {
   sharedQuestionnaire,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
+  vsQuestionnaire2026,
   zgQuestionnaire2026,
   zhQuestionnaire2026,
   type QuestionnaireFile,
@@ -116,6 +118,17 @@ import {
   type VaudCantonal,
   type VdTaxResult,
 } from '@taxpresso/rules-vd';
+import {
+  communeOptions as valaisCommunes,
+  NOTE_VALUABLES as VS_NOTE_VALUABLES,
+  rules as valaisRules,
+  VALAIS_READING,
+  view as valaisView,
+  VS_TERMS,
+  vsParamsFor,
+  type ValaisCantonal,
+  type VsTaxResult,
+} from '@taxpresso/rules-vs';
 import {
   BASEL_READING,
   BS_TERMS,
@@ -235,6 +248,7 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   AG: 'de',
   JU: 'fr',
   NE: 'fr',
+  VS: 'fr',
 };
 
 /** A canton's name in the UI languages. */
@@ -1021,6 +1035,44 @@ const NEUCHATEL: CantonEntry = {
   tou: false,
 };
 
+const VALAIS: CantonEntry = {
+  code: 'VS',
+  name: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' },
+  // VSTax, the canton's free program, which can send the return online (vs-2025-efiling-vstax).
+  software: 'VSTax',
+  rules: valaisRules,
+  // Its first year (data/vs/2026; packages/rules-vs, VS_TAX_YEARS).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? vsQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...valaisRules.keys(taxYear) }),
+  communes: (taxYear) => valaisCommunes(taxYear).map((c) => ({ slug: c.slug, name: c.name })),
+  // The return has one line for cash, gold, vehicles and collections (3300): the note says so.
+  ...sharedLedger(VALAIS_READING, valaisRules, VS_NOTE_VALUABLES),
+  view: valaisView,
+  filing: valaisFiling,
+  terms: VS_TERMS,
+  plan: {
+    computeReturn: (input) => valaisRules.computeReturn(input as HouseholdInput<ValaisCantonal>),
+    incomeTax: (r) => valaisView.incomeTax(r as VsTaxResult),
+    // Sion, the capital, by its BFS number.
+    defaultCommune: 6266,
+    communeName: { en: 'Sion', fr: 'Sion', it: 'Sion', de: 'Sitten' },
+    sources(taxYear) {
+      // The documents a Valais household's income tax rests on, for the year.
+      const P = vsParamsFor(taxYear);
+      return [
+        P.income.canton.source,
+        P.income.communes.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'vs_preview', communeDefault: 'vs_commune_default' },
+    catchUpRule: 'vs-2026-law-loi-fiscale p. 24 (art. 29 al. 1 let. f)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -1036,6 +1088,7 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   AG: AARGAU,
   JU: JURA,
   NE: NEUCHATEL,
+  VS: VALAIS,
 };
 
 /**

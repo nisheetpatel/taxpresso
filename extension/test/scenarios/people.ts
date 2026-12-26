@@ -44,6 +44,7 @@ export type CantonCode =
   | 'ZG'
   | 'JU'
   | 'NE'
+  | 'VS'
   | 'other';
 
 export interface Person {
@@ -1332,6 +1333,79 @@ export const PEOPLE: Person[] = [
         values: {
           'capital.amount': "115'000.00",
           'capital.date': '30.06.2026',
+          'capital.reason': 'retirement',
+        },
+      },
+    ],
+    neverAsk: NO_CHILD,
+  },
+
+  // --- Valais -------------------------------------------------------------------------------------
+  {
+    id: 'vs-unmarried-parents',
+    story:
+      'Dora Fictif lives in Naters with her partner, unmarried, and their daughter of 5; she has a job and pays a crèche.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'single',
+      living: 'partner',
+      children: 1,
+      children_custody: 'with_household',
+      child_support: 'none',
+      'child_age:child1': 5,
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 7_000,
+      own_childcare: false,
+      commune: 'Naters',
+      'income_sources:p1': ['salary'],
+    },
+    rough: [salary(72_000)],
+  },
+  {
+    id: 'vs-retired-couple',
+    story:
+      'Emil and Flora Beispiel, retired in Savièse, both Catholic, both past the reference age, he with a pension fund.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'married',
+      children: 0,
+      commune: 'Savièse',
+      'church:p1': 'catholic',
+      'church:p2': 'catholic',
+      'income_sources:p1': ['pension'],
+      'income_sources:p2': ['pension'],
+      'residence:p1': 'swiss',
+      'avs_age:p1': true,
+      'avs_age:p2': true,
+    },
+    rough: [pension(52_000), pension(21_000, 'p2')],
+    neverAsk: [...NO_JOB, ...NO_CHILD, 'pillar3a', 'living'],
+  },
+  {
+    id: 'vs-lump-sum-moved',
+    story:
+      'Gion Muster, 65, moved from Sierre to Monthey in the autumn, after he took his pension fund out.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'single',
+      living: 'alone',
+      children: 0,
+      commune: 'Monthey',
+      moved: 'within_vs',
+      'income_sources:p1': ['salary'],
+      special: ['pension_capital'],
+      'pension_capital:p1': ['pillar2'],
+      'capital_age:p1': 65,
+      'capital_column:p1': 'men',
+    },
+    rough: [salary(68_000)],
+    papers: [
+      {
+        kind: 'lpp_capital_attestation',
+        person: 'p1',
+        values: {
+          'capital.amount': "240'000.00",
+          'capital.date': '31.05.2026',
           'capital.reason': 'retirement',
         },
       },

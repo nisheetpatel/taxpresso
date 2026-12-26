@@ -327,6 +327,13 @@ export {
   type CapitalKey,
   type CapitalTerms,
 } from './keys/capital.js';
+export {
+  ANNUITY_PER_THOUSAND,
+  annuityPerThousand,
+  yearlyAnnuity,
+  type AnnuityColumn,
+  type YearlyAnnuity,
+} from './capital/annuities.js';
 export { lumpSumTariff, type LumpSumTariff, type TariffTax } from './capital/tariff.js';
 export {
   CAPITAL_ROUGH,

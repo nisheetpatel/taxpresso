@@ -35,7 +35,7 @@ describe('who may pay into pillar 3a', () => {
 
   it('on benefits only, follows the canton’s document, or says it isn’t settled', () => {
     const benefits = { sources: ['replacement_income'], grossCentimes: undefined, earns: false };
-    for (const canton of ['BE', 'BL', 'FR', 'LU', 'NE', 'VD', 'ZG'] as const) {
+    for (const canton of ['BE', 'BL', 'FR', 'LU', 'NE', 'VS', 'VD', 'ZG'] as const) {
       expect(right({ ...benefits, canton }).no3a, canton).toBeUndefined();
     }
     for (const canton of ['GE', 'ZH', 'BS', 'SG', 'TI', 'AG', undefined] as const) {

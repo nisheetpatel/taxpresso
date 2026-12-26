@@ -109,6 +109,7 @@ export const OFFICIAL_HOSTS = [
   'ti.ch', // www4.ti.ch (instructions, forms, multipliers, eTax PF), m3.ti.ch (laws), m4.ti.ch
   'ag.ch', // www.ag.ch (guide, lists, leaflets), gesetzessammlungen.ag.ch (laws)
   'ne.ch', // www.ne.ch (Neuchâtel's guide, forms, Clic&Tax and tax pages), rsn.ne.ch (laws)
+  'vs.ch', // www.vs.ch (guide, forms, tables, VSTax), lex.vs.ch (laws)
   'ch.ch',
   'admin.ch', // estv.admin.ch, fedlex.admin.ch, bsv.admin.ch
 ] as const;

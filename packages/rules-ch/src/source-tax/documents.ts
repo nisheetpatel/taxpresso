@@ -331,6 +331,27 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21049_TOU_Formulaire_WEB.pdf',
     pdf: true,
   },
+  'vs-2025-guide-declaration': {
+    title: "Guide de la déclaration d'impôts 2025",
+    url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final',
+    pdf: true,
+  },
+  'vs-2026-law-loi-fiscale': {
+    title: 'Loi fiscale du 10 mars 1976 (LF), RS 642.1, état au 1er janvier 2026, avec ses annexes',
+    url: 'https://lex.vs.ch/api/fr/versions/3446/pdf_file_with_annexes',
+    pdf: true,
+  },
+  'vs-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton du Valais, fichier pour programmes de salaires (tar26vs)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26vs.zip',
+    pdf: false,
+  },
+  'vs-na-tou-request': {
+    title: 'Demander une taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.vs.ch/web/scc/tou-2024',
+    pdf: false,
+  },
   'zg-2026-law-steuergesetz': {
     title: 'Steuergesetz (BGS 632.1), Stand 1. Januar 2026',
     url: 'https://bgs.zg.ch/api/de/versions/2956/pdf_file',

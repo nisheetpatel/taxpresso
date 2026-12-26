@@ -76,6 +76,7 @@ export const LIMIT_TEXTS = [
   'childThird',
   'childFromThree',
   'childBands',
+  'childAges',
   'taxReduction',
 ] as const;
 export type LimitText = (typeof LIMIT_TEXTS)[number];
@@ -97,7 +98,7 @@ export interface Deduction {
 }
 
 /** How the communal tax is worked out, which decides the words around the table. */
-export type How = 'percent' | 'multiple' | 'units' | 'shares';
+export type How = 'percent' | 'multiple' | 'units' | 'shares' | 'indexed';
 
 /**
  * Church columns, named in each language: a rate on the same base as the commune's; a rate in
@@ -114,6 +115,7 @@ export const CHURCHES = [
   'reformedOnIncome',
   'catholicOfCantonTax',
   'reformedOfCantonTax',
+  'catholicOfCommuneTax',
 ] as const;
 export type Church = (typeof CHURCHES)[number];
 

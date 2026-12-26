@@ -21,9 +21,10 @@ describe('the language of the official words', () => {
         'AG',
         'JU',
         'NE',
+        'VS',
         undefined,
       ].filter((c) => formLang(c) === l);
-    expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'JU', 'NE', undefined]);
+    expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'JU', 'NE', 'VS', undefined]);
     expect(by('it')).toEqual(['TI']);
     expect(by('de')).toEqual(['ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG']);
   });

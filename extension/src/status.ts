@@ -328,6 +328,7 @@ const FORM_TERMS: Record<SupportedCanton, string> = {
   SG: 'German',
   AG: 'German',
   JU: 'French',
+  VS: 'French',
 };
 
 /** "Zurich (official terms in German)": the canton, for Claude. */

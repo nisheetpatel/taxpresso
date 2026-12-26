@@ -10,6 +10,7 @@ export const COUPLE = {
   equal: 1964,
   one: -7259,
   rows: [
+    { canton: 'VS', more: 206 },
     { canton: 'LU', more: 717 },
     { canton: 'BE', more: 784 },
     { canton: 'JU', more: 912 },
