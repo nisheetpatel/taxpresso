@@ -6983,5 +6983,35 @@
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T11:09:42.478Z",
     "status": "ok"
+  },
+  "ju-2026-law-li": {
+    "url": "https://www.lexfind.ch/tolv/258218/fr",
+    "final_url": "https://www.lexfind.ch/tolv/258218/fr",
+    "file": "ju/files/ju-2026-law-li.pdf",
+    "bytes": 1113707,
+    "sha256": "4157265cf721767e9159ef4cf915409b703b782db0153d432732566a810c65a6",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:27.346Z",
+    "status": "ok"
+  },
+  "ju-2025-arrete-indexation": {
+    "url": "https://www.lexfind.ch/tolv/251683/fr",
+    "final_url": "https://www.lexfind.ch/tolv/251683/fr",
+    "file": "ju/files/ju-2025-arrete-indexation.pdf",
+    "bytes": 190767,
+    "sha256": "d76e22ee3d4ea79489bf0b1cc5f6744d85e80bedcb5cc4a234112d4313a48d4d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:26.023Z",
+    "status": "ok"
+  },
+  "ju-2026-arrete-indexation": {
+    "url": "https://www.lexfind.ch/tolv/259611/fr",
+    "final_url": "https://www.lexfind.ch/tolv/259611/fr",
+    "file": "ju/files/ju-2026-arrete-indexation.pdf",
+    "bytes": 147401,
+    "sha256": "f7ea6f79361c0d6b3ac579e865298dc14986d257f9e22a07384ccdd66e3e1b0e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:26.063Z",
+    "status": "ok"
   }
 }

@@ -3155,6 +3155,38 @@
       "notes": "Table by district (Delémont, Franches-Montagnes, Porrentruy). PPH column is for personnes physiques, PMO for personnes morales. Read via bare URL."
     },
     {
+      "id": "ju-2026-arrete-indexation",
+      "canton": "JU",
+      "doc_type": "deductions",
+      "title": "Arrêté portant adaptation des déductions et des taux unitaires, année fiscale 2026 (RSJU 641.111.24)",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/259611/fr",
+      "format": "pdf",
+      "publisher": "République et Canton du Jura (RSJU), through LexFind",
+      "published": "2026-02-24",
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The indexed deductions and scales for 2026: income (art. 24, 31, 32, 34, 35 LI), lump sums (art. 37), wealth (art. 47, 48)",
+      "notes": "LexFind, text of law 35417, version since 01.01.2026. Dated 24 February 2026."
+    },
+    {
+      "id": "ju-2025-arrete-indexation",
+      "canton": "JU",
+      "doc_type": "deductions",
+      "title": "Arrêté portant adaptation des déductions et des taux unitaires, année fiscale 2025 (RSJU 641.111.23)",
+      "tax_year": 2025,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/251683/fr",
+      "format": "pdf",
+      "publisher": "République et Canton du Jura (RSJU), through LexFind",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "The indexed deductions and scales for 2025",
+      "notes": "LexFind, text of law 35027, version since 01.01.2025."
+    },
+    {
       "id": "ju-2025-efiling-juratax-logiciel",
       "canton": "JU",
       "doc_type": "efiling_rules",
@@ -3249,6 +3281,22 @@
       "priority": "core",
       "why_needed": "Official general filing guide for natural persons, tax year 2025 (deadlines, deductions, JuraTax)",
       "notes": "Cover heading: Votre déclaration d'impôt électronique. Read via bare URL; the named URL returned binary. A second copy (hash fbfe342f...) is linked from the Service des contributions page and was not verified."
+    },
+    {
+      "id": "ju-2026-law-li",
+      "canton": "JU",
+      "doc_type": "law",
+      "title": "Loi d'impôt (LI), RSJU 641.11, version in force on 1 January 2026",
+      "tax_year": 2026,
+      "language": "fr",
+      "url": "https://www.lexfind.ch/tolv/258218/fr",
+      "format": "pdf",
+      "publisher": "République et Canton du Jura (RSJU), through LexFind",
+      "published": null,
+      "verified_on": "2026-12-26",
+      "priority": "core",
+      "why_needed": "Cantonal income and wealth tax law: deductions, scales, lump sums, lodging, source tax",
+      "notes": "LexFind (the cantons' shared law collection) serves the RSJU's own PDF; text of law 9034, version since 01.01.2026. The canton's own site (rsju.jura.ch) refuses automated reading."
     },
     {
       "id": "ju-na-law-li-641-11",

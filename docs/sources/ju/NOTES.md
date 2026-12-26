@@ -54,3 +54,10 @@ Fetch note: named PDF URLs (with filename and ?download=1) returned binary to We
 - Annex PDFs (Formules 2 to 11, 3P, 120, 140), the self-employed guide, and source-tax B, C, G barèmes: linked but not read
 - Second copy of Guide général 2025 (hash fbfe342f...) linked from the Service des contributions page: not verified
 - Guichet service page for the extension request (id=10): shows as inaccessible in the catalogue
+## The law and the 2026 amounts, read on 26 December 2026
+- `www.jura.ch` and `rsju.jura.ch` answer automated requests with 403 or drop them. LexFind, the cantons' shared law collection, serves the RSJU's own PDFs and doesn't: `ju-2026-law-li` (LI, in force 1 January 2026), `ju-2025-arrete-indexation`, `ju-2026-arrete-indexation`.
+- The amounts and rates printed in the LI are older than the year: each year's arrêté restates them (LI art. 2a to 2d). For 2026 read `ju-2026-arrete-indexation`, never the LI's figures: income art. 24, 31, 32, 34 and 35 (p. 1 to 4), lump sums art. 37 (p. 4 and 5), wealth art. 47 and 48 (p. 5).
+- Both scales are unit rates (taux unitaires): the State's tax is the unit tax times its quotité (2.85 in 2026, `ju-2026-communal-rates`), the commune's is the unit tax times the commune's. `ju-2026-tariff` prints the State's tax with the 2.85 already in it.
+- Lump sums: taxed apart, a full year's tax, none of the personal deductions of art. 34 (LI art. 37).
+- Conditions are those at the end of the tax period (LI art. 34 al. 2, 35); the commune's quotité is fixed yearly with its budget (art. 106).
+- Yearly tax falls due at the end of February of the following year (LI art. 178 al. 1).
