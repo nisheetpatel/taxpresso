@@ -130,7 +130,7 @@ interface Fact {
   value: number | string | boolean | string[];  // centimes for money; string[] for multiple choice
   status: FactStatus;
   source: {
-    method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user'
+    method: 'barcode' | 'pdf_text' | 'official_pdf' | 'claude' | 'user' | 'export' | 'earlier_year'
       | 'export';         // a structured export file, e.g. a broker's CSV or XML (5.7)
     docId?: string;
     page?: number;

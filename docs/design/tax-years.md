@@ -15,6 +15,7 @@ Everything else stays derived, never stored (CLAUDE.md): which years exist (the 
 ## 2. Keeping the years apart
 
 - Each year is its own folder: `<Taxpresso>/2025/` and `<Taxpresso>/2026/`, each with its ledger (every fact carries its `taxYear`, SPEC.md section 4), its documents, the skipped questions and optional documents (`questionnaire.json`), the "Entered" ticks (`entered.json`) and the TOU decisions (`decisions.json`).
+- A year opened for the first time offers the household of the year before (canton, commune, civil status, children, kinds of income, permit), read from its answers: suggestions to confirm (`extracted`, source `earlier_year`), never answers, and never an amount. The basics card lists every one of them before its "Yes, all still right", so nothing is confirmed that wasn't shown. A year that already holds an answer or a document gets none, and a value the new canton doesn't have (a commune, after a move) is dropped.
 - Each year has its own `Workspace` object, with its own canton registry, questionnaire and caches (the decisions, the last export, the activity). `TaxYears` keeps one per year, made on first use.
 - A tool call or a dashboard request takes the open year's workspace once, when it starts, and finishes on it even if the user switches meanwhile.
 - The dashboard sends the year it shows with every change (`?year=`). If the user switched in the chat meanwhile, the change is refused (409, in the page's language) and the page shows the open year: nothing lands in a year the user wasn't looking at.

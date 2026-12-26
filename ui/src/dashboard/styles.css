@@ -459,6 +459,32 @@ h2 {
   font-weight: 600;
 }
 
+/* What one yes confirms: every answer carried over, before it is pressed. */
+.carried {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 15px;
+}
+
+.carried div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 6px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.carried dt {
+  flex: 1 1 55%;
+}
+
+.carried dd {
+  flex: 0 1 auto;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
 .note-card .ghost {
   color: inherit;
   border-color: currentColor;

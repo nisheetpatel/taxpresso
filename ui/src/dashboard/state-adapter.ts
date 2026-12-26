@@ -53,10 +53,20 @@ export interface RoughView {
 }
 
 /** The fields GET /state has for the three pages. */
+/** An answer carried over from the year before, in words, waiting for one yes. */
+export interface CarriedAnswer {
+  id: string;
+  label: string;
+  who?: string;
+  says: string;
+}
+
 export interface PagesFields {
   page: PageView;
   confidence: Confidence | null;
   groups: Groups;
+  /** What one yes confirms in the basics card, all of it shown there. */
+  carried: CarriedAnswer[];
   rough: RoughView;
 }
 
@@ -94,7 +104,13 @@ export function withCommunes(state: State, options: Question['options']): PagesF
     commune && options
       ? (Object.fromEntries(GROUPS.map((g) => [g, state.groups[g].map(fill)])) as Groups)
       : state.groups;
-  return { page: state.page, confidence: state.confidence, groups, rough: state.rough };
+  return {
+    page: state.page,
+    confidence: state.confidence,
+    groups,
+    carried: state.carried,
+    rough: state.rough,
+  };
 }
 
 /**

@@ -2,14 +2,16 @@
 // page itself (./journey.ts, pageOf): how sure the tax is, the questions by where they are asked,
 // and each person's rough income for the basics card. Derived on every read, never stored; the
 // same rules engine result, requirements and questions as everything else.
-import type { Fact, VaultDocument } from '@taxpresso/ledger';
+import { invalidValue, type Fact, type VaultDocument } from '@taxpresso/ledger';
 import {
   QUESTION_GROUPS,
   type Lang,
   type QuestionGroup,
   type RenderedQuestion,
 } from '@taxpresso/questionnaire';
+import { isSupportedCanton } from '@taxpresso/rules-ch';
 import { BARCODE_PENDING, isBarcodeDocument } from './barcode.js';
+import { CANTONS } from './cantons.js';
 import type { Journey } from './journey.js';
 import type { PlanKey, Workspace } from './workspace.js';
 
@@ -148,6 +150,56 @@ export function groupsOf(ws: Workspace, lang: Lang): Record<QuestionGroup, Group
   return groups;
 }
 
+/** An answer carried over from the year before, in words, waiting for the user's yes. */
+export interface CarriedAnswer {
+  id: string;
+  label: string;
+  /** Whose it is, when both of a couple have one. */
+  who?: string;
+  says: string;
+}
+
+/**
+ * Everything one yes confirms when a year starts from the one before (Workspace.suggestFrom): each
+ * answer still waiting, those whose question comes up only once another is confirmed included (the
+ * commune after the canton), so nothing is confirmed that the page didn't show.
+ */
+export function carriedOf(ws: Workspace, lang: Lang): CarriedAnswer[] {
+  const waiting = ws.ledger
+    .view()
+    .filter((f) => f.status === 'extracted' && f.source.method === 'earlier_year');
+  if (!waiting.length) return [];
+  // The canton the user gave, or else the one that waits: its questions say what the values mean.
+  const suggested = waiting.find((f) => f.key === 'profile.canton')?.value;
+  const canton =
+    ws.canton().canton ??
+    (isSupportedCanton(suggested) && ws.cantons.offered.includes(suggested)
+      ? CANTONS[suggested]
+      : undefined);
+  const engine = ws.cantons.engine(canton);
+  const both = waiting.some((f) => f.person === 'p2');
+  return engine.file.questions.flatMap((question) =>
+    waiting
+      .filter((f) => f.key === question.key)
+      .flatMap((f): CarriedAnswer[] => {
+        const def = engine.keys[f.key];
+        if (!def || invalidValue(def, f.value)) return [];
+        const id = question.perPerson ? `${question.id}:${f.person}` : question.id;
+        const says = engine.describe({ id, question, person: f.person }, lang, f.value);
+        return [
+          {
+            id,
+            label: def.label[lang] ?? def.label.en,
+            ...(both && (f.person === 'p1' || f.person === 'p2')
+              ? { who: engine.file.people[f.person][lang] ?? engine.file.people[f.person].en }
+              : {}),
+            says,
+          },
+        ];
+      }),
+  );
+}
+
 /** One rough income figure of one person. */
 export interface RoughFigure {
   kind: RoughKind;
@@ -264,6 +316,7 @@ export function pagesState(ws: Workspace, j: Journey, lang: Lang) {
   return {
     confidence,
     groups: groupsOf(ws, lang),
+    carried: carriedOf(ws, lang),
     rough: roughOf(ws, inputs, confidence),
   };
 }

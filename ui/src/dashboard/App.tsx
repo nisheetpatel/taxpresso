@@ -210,7 +210,8 @@ export function App({ menuExtra }: { menuExtra?: ComponentChildren } = {}): JSX.
           confirmAll: () =>
             void act(
               async () =>
-                (await confirmEvery(pages.groups.basics, (w) => runWrites(w, L))) ?? api.state(L),
+                (await confirmEvery(pages.groups.basics, pages.carried, (w) => runWrites(w, L))) ??
+                api.state(L),
             ),
           close: () => {
             setBasics(false);

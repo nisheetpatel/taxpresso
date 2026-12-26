@@ -324,6 +324,7 @@ function household(change: Record<string, unknown> = {}): State {
     page: { current: 'tax', tabs: true },
     confidence: 'rough',
     groups: groups(),
+    carried: [],
     rough: rough([{ person: 'p1', amount: 9_500_000, kind: 'salary' }]),
     ...change,
   } as unknown as State;
@@ -559,7 +560,11 @@ describe('the basics card', () => {
       return { ...s, groups: { ...s.groups, basics } };
     };
     const runs: Write[][] = [];
-    const last = await confirmEvery([canton], (writes) => {
+    const listed = [
+      { id: 'canton', label: 'Canton', says: 'Canton of Geneva' },
+      { id: 'commune', label: 'Commune', says: 'Lancy' },
+    ];
+    const last = await confirmEvery([canton], listed, (writes) => {
       runs.push(writes);
       // The commune is asked only once the canton is known; it stays suggested to the end here, as
       // when the server refuses it: it is never sent twice.
@@ -570,9 +575,16 @@ describe('the basics card', () => {
       [{ answer: { id: 'commune', value: 'Lancy' } }],
     ]);
     expect(last?.groups.basics).toHaveLength(2);
-    expect(await confirmEvery([], () => Promise.reject(new Error('nothing to send')))).toBe(
-      undefined,
-    );
+    expect(
+      await confirmEvery([], listed, () => Promise.reject(new Error('nothing to send'))),
+    ).toBeUndefined();
+    // What the note never listed waits for its own yes.
+    runs.length = 0;
+    await confirmEvery([canton], [], (writes) => {
+      runs.push(writes);
+      return Promise.resolve(after([commune]));
+    });
+    expect(runs).toEqual([[{ answer: { id: 'canton', value: 'GE' } }]]);
   });
 
   it('answers with each tap: who is filing, the children, the permit', () => {

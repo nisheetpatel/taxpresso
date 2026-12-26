@@ -12,6 +12,7 @@ import type {
   RoughKind,
   RoughPerson,
   RoughView,
+  CarriedAnswer,
 } from './state-adapter';
 import type { State, Value } from './types';
 import { AmountInput, Icon, Segmented, Stepper } from './ui';
@@ -99,17 +100,23 @@ const chosen = (q: GroupQuestion): string =>
 
 /**
  * One yes for every suggestion: an answer can bring up the next one (the canton its commune, the
- * couple the partner's), so it goes on until none waits. `run` saves and gives the page's new state.
+ * couple the partner's), so it goes on until none waits. Only what the card showed is confirmed: the
+ * suggestions in its questions and those its note listed. `run` saves and gives the new state.
  */
 export async function confirmEvery(
   basics: GroupQuestion[],
+  listed: readonly CarriedAnswer[],
   run: (writes: Write[]) => Promise<State>,
 ): Promise<State | undefined> {
   const done = new Set<string>();
+  const seen = new Set([
+    ...confirmAll(basics).flatMap((w) => ('answer' in w ? [w.answer.id] : [])),
+    ...listed.map((c) => c.id),
+  ]);
   let state: State | undefined;
   for (;;) {
     const waiting = confirmAll(state ? state.groups.basics : basics).filter(
-      (w) => 'answer' in w && !done.has(w.answer.id),
+      (w) => 'answer' in w && seen.has(w.answer.id) && !done.has(w.answer.id),
     );
     if (!waiting.length) return state;
     for (const w of waiting) if ('answer' in w) done.add(w.answer.id);
@@ -183,6 +190,19 @@ export function BasicsCard({
       {pending.length ? (
         <div class="note-card" role="note">
           <p>{pg(lang, 'basics.lastYear')}</p>
+          {pages.carried.length ? (
+            <dl class="carried">
+              {pages.carried.map((c) => (
+                <div key={c.id}>
+                  <dt>
+                    {c.label}
+                    {c.who ? ` · ${c.who}` : ''}
+                  </dt>
+                  <dd>{c.says}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           <button type="button" class="ghost" disabled={busy} onClick={actions.confirmAll}>
             {pg(lang, 'basics.allRight')}
           </button>
