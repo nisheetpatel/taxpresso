@@ -1,0 +1,26 @@
+{
+  "name": "@taxpresso/rules-ne",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic Neuchâtel cantonal and communal income and wealth tax (impôt direct cantonal et communal) and the federal tax the tax office derives from the return, every constant cited (SPEC.md section 7). Wired into the extension as a preview (docs/design/cantons.md).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@taxpresso/rules-be": "workspace:*",
+    "@taxpresso/rules-fr": "workspace:*",
+    "@taxpresso/rules-ge": "workspace:*",
+    "@taxpresso/rules-vd": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@taxpresso/ledger": "workspace:*",
+    "@taxpresso/rules-ch": "workspace:*"
+  }
+}
