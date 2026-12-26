@@ -12,7 +12,7 @@ describe('someone leaving Switzerland on 30 September', () => {
   it('before: what to bring and when, and plans that end on that day', async () => {
     const w = await walk(person('ge-leaving-in-september'), '2026-08-20');
     expect(facts(w.status)).toMatch(
-      /You leave Switzerland on 30 September 2026: go to the tax office at least 15 days before, with its departure form \(questionnaire de départ\) and this year’s return, filled in up to that day\./,
+      /You leave Switzerland on 30 September 2026: go to the tax office at least 15 days before, with its departure form \(questionnaire de départ\) and the 2026 return, filled in up to that day\./,
     );
     // Their return comes first: its documents, never "after 31 December".
     expect(w.next.id).toBe('documents');

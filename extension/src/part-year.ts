@@ -106,17 +106,17 @@ export function partYearFacts(ws: Workspace): PartYearFact[] {
     // Once the day has passed: what was asked for, and what to do if it wasn't done.
     if (left) {
       return {
-        en: `${both ? 'You both left' : 'You left'} Switzerland on ${d}. The tax office asks for the departure form (questionnaire de départ) and this year’s return at least 15 days before leaving: if it doesn’t have them yet, contact it now.`,
-        fr: `${both ? 'Vous avez tous les deux quitté' : 'Vous avez quitté'} la Suisse le ${d}. L’administration fiscale demande le questionnaire de départ et la déclaration de cette année au moins 15 jours avant le départ${NB}: si elle ne les a pas encore, contactez-la maintenant.`,
-        de: `${both ? 'Ihr habt beide' : 'Du hast'} die Schweiz am ${d} verlassen. Die Steuerverwaltung verlangt das Wegzugsformular (questionnaire de départ) und die Steuererklärung für dieses Jahr mindestens 15 Tage vor dem Wegzug: Falls sie sie noch nicht hat, ${both ? 'meldet euch' : 'melde dich'} jetzt bei ihr.`,
-        it: `${both ? 'Avete lasciato entrambi' : 'Hai lasciato'} la Svizzera il ${d}. L’amministrazione fiscale chiede il questionario di partenza (questionnaire de départ) e la dichiarazione di quest’anno almeno 15 giorni prima della partenza: se non li ha ancora, ${both ? 'contattatela' : 'contattala'} adesso.`,
+        en: `${both ? 'You both left' : 'You left'} Switzerland on ${d}. The tax office asks for the departure form (questionnaire de départ) and the ${ws.taxYear} return at least 15 days before leaving: if it doesn’t have them yet, contact it now.`,
+        fr: `${both ? 'Vous avez tous les deux quitté' : 'Vous avez quitté'} la Suisse le ${d}. L’administration fiscale demande le questionnaire de départ et la déclaration ${ws.taxYear} au moins 15 jours avant le départ${NB}: si elle ne les a pas encore, contactez-la maintenant.`,
+        de: `${both ? 'Ihr habt beide' : 'Du hast'} die Schweiz am ${d} verlassen. Die Steuerverwaltung verlangt das Wegzugsformular (questionnaire de départ) und die Steuererklärung ${ws.taxYear} mindestens 15 Tage vor dem Wegzug: Falls sie sie noch nicht hat, ${both ? 'meldet euch' : 'melde dich'} jetzt bei ihr.`,
+        it: `${both ? 'Avete lasciato entrambi' : 'Hai lasciato'} la Svizzera il ${d}. L’amministrazione fiscale chiede il questionario di partenza (questionnaire de départ) e la dichiarazione ${ws.taxYear} almeno 15 giorni prima della partenza: se non li ha ancora, ${both ? 'contattatela' : 'contattala'} adesso.`,
       }[lang];
     }
     return {
-      en: `${both ? 'You both leave' : 'You leave'} Switzerland on ${d}: go to the tax office at least 15 days before, with its departure form (questionnaire de départ) and this year’s return, filled in up to that day.`,
-      fr: `${both ? 'Vous quittez tous les deux' : 'Vous quittez'} la Suisse le ${d}${NB}: présentez-vous à l’administration fiscale au moins 15 jours avant, avec son questionnaire de départ et la déclaration de cette année, remplie jusqu’à ce jour.`,
-      de: `${both ? 'Ihr verlasst beide' : 'Du verlässt'} die Schweiz am ${d}: ${both ? 'Geht' : 'Geh'} mindestens 15 Tage vorher zur Steuerverwaltung, mit dem Wegzugsformular (questionnaire de départ) und der Steuererklärung für dieses Jahr, ausgefüllt bis zu diesem Tag.`,
-      it: `${both ? 'Lasciate entrambi' : 'Lasci'} la Svizzera il ${d}: ${both ? 'presentatevi' : 'presentati'} all’amministrazione fiscale almeno 15 giorni prima, con il suo questionario di partenza (questionnaire de départ) e la dichiarazione di quest’anno, compilata fino a quel giorno.`,
+      en: `${both ? 'You both leave' : 'You leave'} Switzerland on ${d}: go to the tax office at least 15 days before, with its departure form (questionnaire de départ) and the ${ws.taxYear} return, filled in up to that day.`,
+      fr: `${both ? 'Vous quittez tous les deux' : 'Vous quittez'} la Suisse le ${d}${NB}: présentez-vous à l’administration fiscale au moins 15 jours avant, avec son questionnaire de départ et la déclaration ${ws.taxYear}, remplie jusqu’à ce jour.`,
+      de: `${both ? 'Ihr verlasst beide' : 'Du verlässt'} die Schweiz am ${d}: ${both ? 'Geht' : 'Geh'} mindestens 15 Tage vorher zur Steuerverwaltung, mit dem Wegzugsformular (questionnaire de départ) und der Steuererklärung ${ws.taxYear}, ausgefüllt bis zu diesem Tag.`,
+      it: `${both ? 'Lasciate entrambi' : 'Lasci'} la Svizzera il ${d}: ${both ? 'presentatevi' : 'presentati'} all’amministrazione fiscale almeno 15 giorni prima, con il suo questionario di partenza (questionnaire de départ) e la dichiarazione ${ws.taxYear}, compilata fino a quel giorno.`,
     }[lang];
   };
   const why = (lang: Lang): string => {

@@ -2,6 +2,7 @@
 // the years whose official guide gives the day. Before it, the day; after it, that it has passed.
 import { dayText } from '@taxpresso/questionnaire';
 import type { Text } from '@taxpresso/rules-ch';
+import { movedKind } from './moved.js';
 import type { Workspace } from './workspace.js';
 
 /** The day each canton's guide gives, by canton and tax year, YYYY-MM-DD, with its source. */
@@ -21,6 +22,8 @@ const NB = '\u00a0';
 /** Once the year is over: when its return is, or was, due. Nothing where no document says it. */
 export function returnDueFacts(ws: Workspace): ReturnDueFact[] {
   if (!ws.yearOver()) return [];
+  // Leaving Switzerland, it was due before they left (./part-year.ts says so).
+  if (movedKind(ws.snapshot().answers.get('profile.moved|household')) === 'departure') return [];
   const due = DUE[ws.canton().canton?.code ?? '']?.[ws.taxYear];
   if (!due) return [];
   const [en, fr, de, it] = (['en', 'fr', 'de', 'it'] as const).map((l) => dayText(due.day, l));

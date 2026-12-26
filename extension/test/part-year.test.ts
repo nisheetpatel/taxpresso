@@ -501,7 +501,7 @@ describe('Jonas Lindqvist, leaving Switzerland on 30 September 2026', () => {
     // What to do in the sentence; how Geneva taxes the period behind "Why?".
     const fact = s.journey.about.find((f) => f.id === 'part_year')!;
     expect(fact.text!.en).toBe(
-      'You left Switzerland on 30 September 2026. The tax office asks for the departure form (questionnaire de départ) and this year’s return at least 15 days before leaving: if it doesn’t have them yet, contact it now.',
+      'You left Switzerland on 30 September 2026. The tax office asks for the departure form (questionnaire de départ) and the 2026 return at least 15 days before leaving: if it doesn’t have them yet, contact it now.',
     );
     expect(fact.why!.en).toMatch(/^Geneva taxes your income from 1 January to that day/);
     const rows = rowsOf(s);
