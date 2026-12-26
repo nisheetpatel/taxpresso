@@ -50,6 +50,66 @@
   "redirects": [
     {
       "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/",
+      "permanent": false
+    },
+    {
+      "source": "/",
       "destination": "/en/",
       "permanent": false
     },
@@ -315,8 +375,68 @@
     },
     {
       "source": "/start{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
       "destination": "/fr/start/",
-      "permanent": true
+      "permanent": false
+    },
+    {
+      "source": "/start{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/start/",
+      "permanent": false
+    },
+    {
+      "source": "/start{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/start/",
+      "permanent": false
+    },
+    {
+      "source": "/start{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/start/",
+      "permanent": false
+    },
+    {
+      "source": "/start{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/start/",
+      "permanent": false
+    },
+    {
+      "source": "/start{/}?",
+      "destination": "/en/start/",
+      "permanent": false
     },
     {
       "source": "/guides{/}?",
@@ -336,6 +456,66 @@
     {
       "source": "/download/taxpresso-chatgpt.zip",
       "destination": "https://github.com/nisheetpatel/taxpresso/releases/latest/download/taxpresso-chatgpt.zip",
+      "permanent": false
+    },
+    {
+      "source": "/download{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "fr.*"
+        }
+      ],
+      "destination": "/fr/download/",
+      "permanent": false
+    },
+    {
+      "source": "/download{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "de.*"
+        }
+      ],
+      "destination": "/de/download/",
+      "permanent": false
+    },
+    {
+      "source": "/download{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "it.*"
+        }
+      ],
+      "destination": "/it/download/",
+      "permanent": false
+    },
+    {
+      "source": "/download{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "es.*"
+        }
+      ],
+      "destination": "/es/download/",
+      "permanent": false
+    },
+    {
+      "source": "/download{/}?",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "pt.*"
+        }
+      ],
+      "destination": "/pt/download/",
       "permanent": false
     },
     {

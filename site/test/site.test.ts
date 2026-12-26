@@ -1238,6 +1238,44 @@ describe('site: the communes page', () => {
   });
 });
 
+describe('site: an address without a language', () => {
+  it('opens in the reader’s own language, and in English for every other', async () => {
+    const vercel = JSON.parse(
+      await readFile(path.join(here, '..', '..', 'vercel.json'), 'utf8'),
+    ) as {
+      redirects: {
+        source: string;
+        destination: string;
+        permanent: boolean;
+        has?: { value: string }[];
+      }[];
+    };
+    for (const [short, at] of [
+      ['/', (p: string) => p],
+      ['/start{/}?', startPath],
+      ['/download{/}?', downloadPath],
+      ['/3a{/}?', threeAPath],
+      ['/married{/}?', marriedPath],
+      ['/communes{/}?', communesPath],
+      ['/demo{/}?', demoPath],
+    ] as const) {
+      const rules = vercel.redirects.filter((r) => r.source === short);
+      // What Vercel does: the first rule whose pattern matches the whole header.
+      const sent = (header: string) =>
+        rules.find((r) => !r.has || new RegExp(`^${r.has[0]!.value}$`).test(header))?.destination;
+      for (const { lang, path: p } of LANGS)
+        expect(sent(`${lang}-CH,${lang};q=0.9,en;q=0.8`), `${short} ${lang}`).toBe(at(p));
+      for (const other of ['', 'nl-NL,nl;q=0.9,fr;q=0.5', '*'])
+        expect(sent(other), `${short} "${other}"`).toBe(at('/en/'));
+      // A browser keeps a permanent redirect, whatever language it is set to later.
+      expect(
+        rules.every((r) => !r.permanent),
+        short,
+      ).toBe(true);
+    }
+  });
+});
+
 describe('site: the pictures shared links show', () => {
   it('has the title in full and the address on each, and is a PNG of the size announced', async () => {
     const font = await heavyGeist();
