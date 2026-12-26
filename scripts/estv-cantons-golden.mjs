@@ -51,6 +51,7 @@ const CANTONS = {
   ag: { id: 1, capital: 4001, name: 'Aarau' },
   sg: { id: 16, capital: 3203, name: 'St. Gallen' },
   zg: { id: 25, capital: 1711, name: 'Zug' },
+  ne: { id: 13, capital: 6458, name: 'Neuchâtel' },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),
