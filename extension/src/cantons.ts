@@ -15,6 +15,7 @@ import { filing as vaudFiling } from '@taxpresso/filing-vd';
 import { filing as baselFiling } from '@taxpresso/filing-bs';
 import { filing as fribourgFiling } from '@taxpresso/filing-fr';
 import { filing as lucerneFiling } from '@taxpresso/filing-lu';
+import { filing as neuchatelFiling } from '@taxpresso/filing-ne';
 import { filing as stGallenFiling } from '@taxpresso/filing-sg';
 import { filing as ticinoFiling } from '@taxpresso/filing-ti';
 import { filing as zugFiling } from '@taxpresso/filing-zg';
@@ -30,6 +31,7 @@ import {
   GE_QUESTIONNAIRE_YEARS,
   geQuestionnaire,
   luQuestionnaire2026,
+  neQuestionnaire2026,
   sgQuestionnaire2026,
   QuestionnaireEngine,
   sharedQuestionnaire,
@@ -189,6 +191,17 @@ import {
   type AargauCantonal,
   type AgTaxResult,
 } from '@taxpresso/rules-ag';
+import {
+  communeOptions as neuchatelCommunes,
+  NE_TERMS,
+  neParamsFor,
+  NEUCHATEL_READING,
+  NOTE_VALUABLES as NE_NOTE_VALUABLES,
+  rules as neuchatelRules,
+  view as neuchatelView,
+  type NeTaxResult,
+  type NeuchatelCantonal,
+} from '@taxpresso/rules-ne';
 import { named } from './config.js';
 import { movedKind, PART_YEAR_NOT_COMPUTED } from './moved.js';
 import { movableWealth } from './wealth.js';
@@ -207,6 +220,7 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   FR: 'fr',
   TI: 'it',
   AG: 'de',
+  NE: 'fr',
 };
 
 /** A canton's name in the UI languages. */
@@ -908,6 +922,52 @@ const AARGAU: CantonEntry = {
   tou: false,
 };
 
+const NEUCHATEL: CantonEntry = {
+  code: 'NE',
+  name: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' },
+  // Clic&Tax, the canton's free program installed on the computer, whose return goes through the
+  // Guichet unique (ne-na-efiling-clictax-page; ne-2025-guide-instructions-generales-pp p. 7).
+  software: 'Clic&Tax',
+  rules: neuchatelRules,
+  // Its questions are 2026's only (data/ne/2026): 2025 is not offered yet (tax-years.md).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? neQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...neuchatelRules.keys(taxYear) }),
+  communes: (taxYear) => neuchatelCommunes(taxYear),
+  // The return has lines of its own for cash and gold (3.3) and vehicles (5.3): say they are
+  // together.
+  ...sharedLedger(NEUCHATEL_READING, neuchatelRules, NE_NOTE_VALUABLES),
+  view: neuchatelView,
+  filing: neuchatelFiling,
+  terms: NE_TERMS,
+  plan: {
+    computeReturn: (input) =>
+      neuchatelRules.computeReturn(input as HouseholdInput<NeuchatelCantonal>),
+    incomeTax: (r) => neuchatelView.incomeTax(r as NeTaxResult),
+    // The town of Neuchâtel, the capital, by its BFS number.
+    defaultCommune: 6458,
+    communeName: {
+      en: 'Town of Neuchâtel',
+      fr: 'Ville de Neuchâtel',
+      it: 'Città di Neuchâtel',
+      de: 'Stadt Neuenburg',
+    },
+    sources(taxYear) {
+      // The documents a Neuchâtel household's income tax rests on, for the year.
+      const P = neParamsFor(taxYear);
+      return [
+        P.incomeScale.source,
+        P.coefficient.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'ne_preview', communeDefault: 'ne_commune_default' },
+    catchUpRule: 'ne-na-law-lcdir p. 19 (art. 36 al. 1 let. f)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -921,6 +981,7 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   FR: FRIBOURG,
   TI: TICINO,
   AG: AARGAU,
+  NE: NEUCHATEL,
 };
 
 /**

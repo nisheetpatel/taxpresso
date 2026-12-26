@@ -4,6 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./yaml.d.ts" />
 import ag2026 from '../../../data/ag/2026/questionnaire.yaml';
+import ne2026 from '../../../data/ne/2026/questionnaire.yaml';
 import be2026 from '../../../data/be/2026/questionnaire.yaml';
 import bl2026 from '../../../data/bl/2026/questionnaire.yaml';
 import bs2026 from '../../../data/bs/2026/questionnaire.yaml';
@@ -163,4 +164,12 @@ export function tiQuestionnaire2026(): QuestionnaireFile {
  */
 export function agQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(ag2026, cantons2026);
+}
+
+/**
+ * The Neuchâtel questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the
+ * 2026 guide and forms are not published yet (data/ne/2026/questionnaire.yaml).
+ */
+export function neQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(ne2026, cantons2026);
 }

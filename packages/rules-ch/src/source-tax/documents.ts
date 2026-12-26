@@ -198,6 +198,32 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://steuern.lu.ch/natuerlichepersonen/Steuerarten/quellensteuer/Steuererklaerung_NOV',
     pdf: false,
   },
+  'ne-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton de Neuchâtel, fichier pour programmes de salaires (tar26ne)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip',
+    pdf: false,
+  },
+  'ne-na-law-lcdir': {
+    title: 'Loi sur les contributions directes (LCdir)',
+    url: 'https://rsn.ne.ch/DATA/program/books/rsne/pdf/6310.pdf',
+    pdf: true,
+  },
+  'ne-na-law-reglement-is': {
+    title: "Règlement concernant l'imposition à la source (RSN 631.31)",
+    url: 'https://www.lexfind.ch/tolv/262848/fr',
+    pdf: true,
+  },
+  'ne-na-source-tou-form': {
+    title: 'Demande de taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.ne.ch/sites/default/files/2025-09/SCCO_DemandeTOU_IS.pdf',
+    pdf: true,
+  },
+  'ne-na-source-tou-page': {
+    title: 'Taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.ne.ch/themes/impots/impot-la-source-et-frontaliers/taxation-ordinaire-ulterieure-tou',
+    pdf: false,
+  },
   'sg-2026-law-steuergesetz': {
     title: 'Steuergesetz vom 9. April 1998 (sGS 811.1), Stand 1. Januar 2026',
     url: 'https://www.gesetzessammlung.sg.ch/api/de/versions/3822/pdf_file',

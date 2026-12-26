@@ -82,6 +82,10 @@ export const messages = {
       'On the Ticino forms, the taxpayer (contribuente) is {a} and the spouse (coniuge/partner registrato) is {b}. If your forms have them the other way round, swap the values.',
     coupleAg:
       'On the Aargau forms, Person 1 is {a} and Person 2 is {b}. If your form has them the other way round, swap the values.',
+    leadNe:
+      'Type each value into Clic&Tax, the canton’s free program on your computer, or on the paper return, line by line in this order: annex 1 (the securities list), annex 2 (professional costs, pension savings, debts) and the other annexes first, their totals carry to page 2. Amounts are whole francs, rounded down, without separators. Clic&Tax works some lines out itself (the flat amounts, the totals): only check those. There is no federal part: the tax office works out the federal tax. Tick each value once it is in.',
+    coupleNe:
+      'On the Neuchâtel return, column A (contribuable colonne A) is {a} and column B (colonne B) is {b}. If your return’s address names them the other way round, swap the values.',
   },
   fr: {
     lead: 'Recopiez chaque valeur dans la déclaration officielle (e-démarches ou GeTax), page par page dans l’ordre du formulaire. Les montants sont en francs entiers, sans centimes ni séparateurs, comme le demande le formulaire. Cochez chaque valeur une fois saisie.',
@@ -137,6 +141,9 @@ export const messages = {
     coupleTi:
       'Sur les formulaires tessinois, le contribuable (contribuente) est {a} et le conjoint (coniuge/partner registrato) est {b}. Si vos formulaires les inversent, inversez les valeurs.',
     coupleAg: `Sur les formulaires argoviens, la Person 1 est {a} et la Person 2 est {b}. Si votre formulaire les inverse, inversez les valeurs.`,
+    leadNe: `Recopiez chaque valeur dans Clic&Tax, le programme gratuit du canton sur votre ordinateur, ou sur la déclaration papier, chiffre par chiffre dans cet ordre${NB}: d’abord l’annexe 1 (état des titres), l’annexe 2 (dépenses professionnelles, prévoyance, dettes) et les autres annexes, dont les totaux sont reportés en page 2. Les montants sont en francs entiers, arrondis vers le bas, sans séparateurs. Clic&Tax calcule lui-même certaines lignes (les forfaits, les totaux)${NB}: vérifiez-les seulement. Il n’y a pas de partie fédérale${NB}: l’administration calcule l’impôt fédéral. Cochez chaque valeur une fois saisie.`,
+    coupleNe:
+      'Sur la déclaration neuchâteloise, le contribuable colonne A est {a} et la colonne B est {b}. Si l’adresse de votre déclaration les nomme dans l’autre ordre, inversez les valeurs.',
   },
   de: {
     lead: 'Tippe jeden Wert in die offizielle Steuererklärung (e-démarches oder GeTax), Seite für Seite in der Reihenfolge des Formulars. Beträge in ganzen Franken, ohne Rappen und ohne Trennzeichen, wie das Formular es verlangt. Hake jeden Wert ab, sobald er drin ist.',
@@ -214,6 +221,10 @@ export const messages = {
       'Auf den Tessiner Formularen ist der Steuerpflichtige (contribuente) {a} und der Ehegatte (coniuge/partner registrato) {b}. Wenn deine Formulare sie umgekehrt haben, tausche die Werte.',
     coupleAg:
       'Auf den Aargauer Formularen ist Person 1 {a} und Person 2 {b}. Wenn dein Formular sie umgekehrt hat, tausche die Werte.',
+    leadNe:
+      'Tippe jeden Wert in Clic&Tax, das kostenlose Programm des Kantons auf deinem Computer, oder in die Papiersteuererklärung, Ziffer für Ziffer in dieser Reihenfolge: zuerst die Beilage 1 (état des titres, Wertschriftenverzeichnis), die Beilage 2 (Berufskosten, Vorsorge, Schulden) und die anderen Beilagen, deren Totale auf die Seite 2 übertragen werden. Beträge in ganzen Franken, abgerundet, ohne Trennzeichen. Manche Zeilen berechnet Clic&Tax selbst (die Pauschalen, die Totale): Prüf sie nur. Einen Teil für die Bundessteuer gibt es nicht: Das Steueramt berechnet sie. Hake jeden Wert ab, sobald er drin ist.',
+    coupleNe:
+      'Auf der Neuenburger Steuererklärung ist die Spalte A (contribuable colonne A) {a} und die Spalte B (colonne B) {b}. Nennt die Adresse deiner Steuererklärung euch umgekehrt, tausche die Werte.',
   },
   it: {
     lead: 'Inserisci ogni valore nella dichiarazione ufficiale (e-démarches o GeTax), pagina per pagina nell’ordine del modulo. Gli importi sono in franchi interi, senza centesimi né separatori, come chiede il modulo. Spunta ogni valore una volta inserito.',
@@ -291,6 +302,10 @@ export const messages = {
       'Sui moduli ticinesi, il contribuente è {a} e il coniuge/partner registrato è {b}. Se i tuoi moduli li hanno al contrario, scambia i valori.',
     coupleAg:
       'Sui moduli argoviesi, Person 1 è {a} e Person 2 è {b}. Se il tuo modulo li ha al contrario, scambia i valori.',
+    leadNe:
+      'Inserisci ogni valore in Clic&Tax, il programma gratuito del Cantone sul tuo computer, o sulla dichiarazione cartacea, cifra per cifra in quest’ordine: prima l’allegato 1 (état des titres, l’elenco dei titoli), l’allegato 2 (spese professionali, previdenza, debiti) e gli altri allegati, i cui totali vanno alla pagina 2. Gli importi sono in franchi interi, arrotondati per difetto, senza separatori. Alcune righe Clic&Tax le calcola da sé (gli importi forfettari, i totali): controllale soltanto. Non c’è una parte federale: l’imposta federale la calcola l’ufficio delle imposte. Spunta ogni valore una volta inserito.',
+    coupleNe:
+      'Sulla dichiarazione di Neuchâtel, la colonna A (contribuable colonne A) è {a} e la colonna B (colonne B) è {b}. Se l’indirizzo della tua dichiarazione li indica al contrario, scambia i valori.',
   },
 } as const;
 

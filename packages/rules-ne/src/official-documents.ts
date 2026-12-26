@@ -41,6 +41,12 @@ export const NE_OFFICIAL_DOCUMENTS: Readonly<Record<string, OfficialDocument>> =
     url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I759_InstructionsGeneralesIntermediaires_PP.pdf',
     pdf: true,
   },
+  'ne-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton de Neuchâtel, fichier pour programmes de salaires (tar26ne)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip',
+    pdf: false,
+  },
   'ne-2026-tariff-afc-feuille-cantonale': {
     title: 'Feuille cantonale Neuchâtel, état en février 2026',
     url: 'https://www.estv2.admin.ch/stp/kb/ne-fr.pdf',

@@ -33,6 +33,7 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   SG: 'Fristverlängerung',
   LU: 'Fristerstreckung',
   TI: 'proroga',
+  NE: 'prolongation de délai',
 };
 
 /** What a canton gives by itself, from the document that gives its day. */
@@ -91,7 +92,7 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   const longer: Four = {
     en: `If you need longer, ask for more time before then (${term}).`,
     fr:
-      canton === 'GE' || canton === 'FR'
+      canton === 'GE' || canton === 'FR' || canton === 'NE'
         ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
         : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
     de: `Brauchst du länger, verlang vorher mehr Zeit (${term}).`,

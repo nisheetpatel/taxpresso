@@ -23,11 +23,14 @@ describe('when the return is due', () => {
     expect(filingDeadline(canton, 2025).kind).toBe('day');
   });
 
-  it.each(['BL', 'SG', 'LU'] as const)('%s: printed on the return, never a guess', (canton) => {
-    const due = filingDeadline(canton, 2026);
-    expect(due.kind).toBe('printed');
-    expect(due.date).toBeUndefined();
-  });
+  it.each(['BL', 'SG', 'LU', 'NE'] as const)(
+    '%s: printed on the return, never a guess',
+    (canton) => {
+      const due = filingDeadline(canton, 2026);
+      expect(due.kind).toBe('printed');
+      expect(due.date).toBeUndefined();
+    },
+  );
 
   it('is later for the self-employed where the canton says so', () => {
     expect(filingDeadline('BE', 2026, { selfEmployed: true }).date).toBe('2027-05-15');

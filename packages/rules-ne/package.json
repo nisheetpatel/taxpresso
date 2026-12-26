@@ -12,10 +12,7 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "@taxpresso/rules-be": "workspace:*",
-    "@taxpresso/rules-fr": "workspace:*",
     "@taxpresso/rules-ge": "workspace:*",
-    "@taxpresso/rules-vd": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   },

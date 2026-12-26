@@ -220,6 +220,7 @@ describe('how the pay came', () => {
     ['VD', 521_220],
     ['BS', 504_000],
     ['FR', 562_800],
+    ['NE', 598_080], // 14.24 % of 7,000 (A0N, the federal file of the canton's tariffs), six times
     ['BL', 482_160],
     ['LU', 431_760],
     ['AG', 382_200],

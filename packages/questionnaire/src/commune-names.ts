@@ -25,6 +25,7 @@ const OTHER_NAMES: Record<string, readonly string[]> = {
   lausanne: ['Losanna'],
   luzern: ['Lucerne', 'Lucerna'],
   murten: ['Morat'],
+  neuchatel: ['Neuenburg'],
   'st gallen': ['Saint-Gall', 'Sankt Gallen', 'San Gallo'],
   zug: ['Zoug', 'Zugo'],
   zurich: ['Zurigo'],

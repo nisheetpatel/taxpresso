@@ -12,7 +12,8 @@ import { QuestionnaireEngine, tiQuestionnaire2026, type QuestionnaireFile } from
 const files = Object.entries(Q)
   .filter(([name, f]) => /^[a-z]{2}Questionnaire2026$/.test(name) && typeof f === 'function')
   .map(([name, f]) => [name.slice(0, 2).toUpperCase(), (f as () => QuestionnaireFile)()] as const)
-  .filter(([canton]) => canton !== 'GE');
+  // Neuchâtel's come with its tax on them.
+  .filter(([canton]) => canton !== 'GE' && canton !== 'NE');
 /** The addresses of a canton's own official documents. */
 const official = (canton: string) => {
   const path = `../../../docs/sources/${canton.toLowerCase()}/manifest.json`;

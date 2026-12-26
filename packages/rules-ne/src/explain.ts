@@ -168,12 +168,6 @@ export const NOTE = {
     de: 'Die Pauschale für Berufskosten gilt für ein ganzes Jahr mit vollem Pensum. Die Verordnung des Kantons verlangt eine Kürzung bei einem Teil des Jahres oder Teilzeit, sagt aber nicht, um wie viel; Taxpresso kürzt sie nicht.',
     it: 'Il forfait per le spese professionali vale per un anno intero a tempo pieno. Il regolamento del Cantone chiede di ridurlo per una parte dell’anno o per il tempo parziale, senza dire di quanto; Taxpresso non lo riduce.',
   },
-  under14: {
-    en: 'Childcare: the children are taken as under 14, unless their age was given.',
-    fr: `Frais de garde${NB}: les enfants sont comptés comme ayant moins de 14 ans, sauf si leur âge est indiqué.`,
-    de: 'Kinderbetreuung: Die Kinder gelten als unter 14, ausser ihr Alter wurde angegeben.',
-    it: 'Custodia dei figli: i figli sono considerati di meno di 14 anni, a meno che sia stata indicata la loro età.',
-  },
   wholeYear: {
     en: 'You lived in the same Neuchâtel commune all year. After a move between Neuchâtel communes, the tax is split between them by the time in each, which Taxpresso does not compute yet.',
     fr: `Vous avez habité la même commune neuchâteloise toute l’année. Après un déménagement entre communes neuchâteloises, l’impôt se répartit entre elles selon le temps passé dans chacune, ce que Taxpresso ne calcule pas encore.`,

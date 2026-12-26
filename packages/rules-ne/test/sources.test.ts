@@ -2,8 +2,8 @@
 // (SPEC.md section 13, item 8b): each manifest id in a citation has status "ok" in
 // docs/sources/lock.json and is followed by where to look (page, article, sheet or the part of a
 // document). The citations written into the rules (the return's lines, the laws' rules) too. A 2026
-// constant cites 2026 documents, or documents valid for every year, or the LICD in its version in
-// force from 2025, which the BDLF lists as current in 2026 (docs/sources/ne/manifest.json).
+// constant cites 2026 documents, or documents valid for every year, or the LCdir and its regulation in
+// the version in force, which the canton's law collection gives (docs/sources/ne/manifest.json).
 import { readdirSync, readFileSync } from 'node:fs';
 import { ifdParamsFor } from '@taxpresso/rules-ch';
 import { describe, expect, it } from 'vitest';

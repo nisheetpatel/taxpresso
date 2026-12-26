@@ -123,9 +123,10 @@ describe('the texts in German and Italian', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('name every line of the twelve forms', () => {
-    for (const { filing } of Object.values(CANTONS))
-      for (const year of [2025, 2026]) filing.formMap(year);
+  it('name every line of the forms', () => {
+    // Neuchâtel's form is read for 2026 only (packages/filing-ne).
+    for (const { code, filing } of Object.values(CANTONS))
+      for (const year of code === 'NE' ? [2026] : [2025, 2026]) filing.formMap(year);
     expect([...UNLISTED].sort()).toEqual([]);
   });
 

@@ -34,6 +34,8 @@ export const messages = {
       'A document won’t arrive in time? Ask the tax office (Divisione delle contribuzioni) for more time to file (proroga), online at www.ti.ch/pf-proroga with your registry number',
     moreTimeAg:
       'A document won’t arrive in time? Ask your commune’s tax office (Gemeindesteueramt) for more time to file (Fristverlängerung), online at www.ag.ch/fristerstreckung',
+    moreTimeNe:
+      'A document won’t arrive in time? Ask the tax office (Service des contributions) for more time to file (prolongation de délai) before the date on your return, in the Guichet unique or at www.ne.ch/impots: filing after 30 April costs CHF 25, after 30 June CHF 40',
   },
   fr: {
     source: 'Source',
@@ -52,6 +54,7 @@ export const messages = {
     moreTimeFr: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai au Service cantonal des contributions (SCC)${NB}: 20 francs avec la facture QR jointe à votre déclaration`,
     moreTimeTi: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai (proroga) à la Division des contributions (Divisione delle contribuzioni), en ligne sur www.ti.ch/pf-proroga avec votre numéro de registre`,
     moreTimeAg: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation du délai (Fristverlängerung) au service des impôts de votre commune (Gemeindesteueramt), en ligne sur www.ag.ch/fristerstreckung`,
+    moreTimeNe: `Un document n’arrivera pas à temps${NB}? Demandez une prolongation de délai au Service des contributions avant la date indiquée sur votre déclaration, au Guichet unique ou sur www.ne.ch/impots${NB}: 25 francs pour un dépôt après le 30 avril, 40 francs après le 30 juin`,
   },
   de: {
     source: 'Quelle',
@@ -82,6 +85,8 @@ export const messages = {
       'Kommt ein Dokument nicht rechtzeitig? Beantrage bei der kantonalen Steuerverwaltung (Divisione delle contribuzioni) eine Fristerstreckung (proroga), online unter www.ti.ch/pf-proroga mit deiner Registernummer',
     moreTimeAg:
       'Kommt ein Dokument nicht rechtzeitig? Beantrage beim Gemeindesteueramt eine Fristverlängerung, online unter www.ag.ch/fristerstreckung',
+    moreTimeNe:
+      'Kommt ein Dokument nicht rechtzeitig? Beantrage beim Steueramt (Service des contributions) eine Fristverlängerung (prolongation de délai), vor dem Datum auf deiner Steuererklärung, im Guichet unique oder auf www.ne.ch/impots: Reichst du nach dem 30. April ein, kostet das 25 Franken, nach dem 30. Juni 40 Franken',
   },
   it: {
     source: 'Fonte',
@@ -112,6 +117,8 @@ export const messages = {
       'Un documento non arriverà in tempo? Chiedi una proroga alla Divisione delle contribuzioni, online su www.ti.ch/pf-proroga con il tuo numero di registro',
     moreTimeAg:
       'Un documento non arriverà in tempo? Chiedi all’ufficio delle imposte del tuo comune (Gemeindesteueramt) una proroga del termine (Fristverlängerung), online su www.ag.ch/fristerstreckung',
+    moreTimeNe:
+      'Un documento non arriverà in tempo? Chiedi all’amministrazione fiscale (Service des contributions) una proroga del termine (prolongation de délai) prima della data indicata sulla tua dichiarazione, nel Guichet unique o su www.ne.ch/impots: consegnarla dopo il 30 aprile costa 25 franchi, dopo il 30 giugno 40 franchi',
   },
 } as const;
 

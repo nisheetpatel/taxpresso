@@ -30,7 +30,20 @@ export interface Paper {
 }
 
 export type CantonCode =
-  'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'FR' | 'TI' | 'LU' | 'AG' | 'SG' | 'ZG' | 'other';
+  | 'GE'
+  | 'ZH'
+  | 'BE'
+  | 'VD'
+  | 'BS'
+  | 'BL'
+  | 'FR'
+  | 'TI'
+  | 'LU'
+  | 'AG'
+  | 'SG'
+  | 'ZG'
+  | 'NE'
+  | 'other';
 
 export interface Person {
   id: string;
@@ -1124,6 +1137,41 @@ export const PEOPLE: Person[] = [
       life_insurance: 0,
     },
     rough: [salary(52_000), salary(18_000, 'p2')],
+  },
+
+  // --- Neuchâtel ----------------------------------------------------------------------------------
+  {
+    id: 'ne-family-creche',
+    story: 'Lou and Sami Beispiel, 2 and 6, two salaries, a crèche for the younger, in Le Locle.',
+    canton: 'NE',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 6,
+      'child_age:child2': 2,
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 0,
+      'child_care:child2': 11_000,
+      commune: 'Le Locle',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+    },
+    rough: [salary(74_000), salary(41_000, 'p2')],
+  },
+  {
+    id: 'ne-moved-within',
+    story: 'Mika Modèle moved from Boudry to Neuchâtel in May, both in the canton.',
+    canton: 'NE',
+    answers: {
+      civil_status: 'single',
+      children: 0,
+      commune: 'Neuchâtel',
+      moved: 'within_ne',
+      'income_sources:p1': ['salary'],
+    },
+    rough: [salary(69_000)],
+    neverAsk: NO_CHILD,
   },
 
   // --- Ticino -------------------------------------------------------------------------------------

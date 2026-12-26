@@ -41,6 +41,7 @@ export const FILING_DEADLINES: Readonly<Record<SupportedCanton, Rule>> = {
   LU: { source: 'lu-2025-guide-informationen-steuererklaerung p. 1' },
   FR: { day: [3, 31], of: 2025, source: 'fr-2025-guide-instructions-generales p. 7' },
   TI: { day: [4, 30], of: 2025, source: 'ti-2025-press-release-declaration' },
+  NE: { source: 'ne-2026-guide-depart-deces-pp p. 2' },
 };
 
 export interface FilingDeadline {

@@ -241,6 +241,9 @@ importers:
       '@taxpresso/filing-lu':
         specifier: workspace:*
         version: link:../packages/filing-lu
+      '@taxpresso/filing-ne':
+        specifier: workspace:*
+        version: link:../packages/filing-ne
       '@taxpresso/filing-sg':
         specifier: workspace:*
         version: link:../packages/filing-sg
@@ -292,6 +295,9 @@ importers:
       '@taxpresso/rules-lu':
         specifier: workspace:*
         version: link:../packages/rules-lu
+      '@taxpresso/rules-ne':
+        specifier: workspace:*
+        version: link:../packages/rules-ne
       '@taxpresso/rules-sg':
         specifier: workspace:*
         version: link:../packages/rules-sg
@@ -476,6 +482,28 @@ importers:
       '@taxpresso/rules-lu':
         specifier: workspace:*
         version: link:../rules-lu
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.1
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/filing-ne:
+    dependencies:
+      '@taxpresso/filing-ge':
+        specifier: workspace:*
+        version: link:../filing-ge
+      '@taxpresso/ledger':
+        specifier: workspace:*
+        version: link:../ledger
+      '@taxpresso/rules-ch':
+        specifier: workspace:*
+        version: link:../rules-ch
+      '@taxpresso/rules-ne':
+        specifier: workspace:*
+        version: link:../rules-ne
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -677,6 +705,9 @@ importers:
       '@taxpresso/rules-lu':
         specifier: workspace:*
         version: link:../rules-lu
+      '@taxpresso/rules-ne':
+        specifier: workspace:*
+        version: link:../rules-ne
       '@taxpresso/rules-sg':
         specifier: workspace:*
         version: link:../rules-sg
@@ -908,18 +939,9 @@ importers:
         specifier: workspace:*
         version: link:../rules-ch
     devDependencies:
-      '@taxpresso/rules-be':
-        specifier: workspace:*
-        version: link:../rules-be
-      '@taxpresso/rules-fr':
-        specifier: workspace:*
-        version: link:../rules-fr
       '@taxpresso/rules-ge':
         specifier: workspace:*
         version: link:../rules-ge
-      '@taxpresso/rules-vd':
-        specifier: workspace:*
-        version: link:../rules-vd
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1

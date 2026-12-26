@@ -316,6 +316,7 @@ const FORM_TERMS: Record<SupportedCanton, string> = {
   GE: 'French',
   VD: 'French',
   FR: 'French',
+  NE: 'French',
   TI: 'Italian',
   ZH: 'German',
   // The Bern form is bilingual.

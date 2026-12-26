@@ -20,6 +20,7 @@
     "@taxpresso/rules-fr": "workspace:*",
     "@taxpresso/rules-ge": "workspace:*",
     "@taxpresso/rules-lu": "workspace:*",
+    "@taxpresso/rules-ne": "workspace:*",
     "@taxpresso/rules-sg": "workspace:*",
     "@taxpresso/rules-ti": "workspace:*",
     "@taxpresso/rules-vd": "workspace:*",

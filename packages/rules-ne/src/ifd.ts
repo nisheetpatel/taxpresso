@@ -239,10 +239,10 @@ const EARNING_COSTS = new Set([
 
 /** The base of the medical costs and the donations: the federal 6.16. */
 const BASE_NAME = t(
-  'of the net income for the federal tax (6.16)',
+  'the net income for the federal tax (6.16)',
   'du revenu net pour l’impôt fédéral (6.16)',
-  'des Nettoeinkommens für die Bundessteuer (6.16)',
-  'del reddito netto per l’imposta federale (6.16)',
+  'dem Nettoeinkommen für die Bundessteuer (6.16)',
+  'reddito netto per l’imposta federale (6.16)',
 );
 
 /**
