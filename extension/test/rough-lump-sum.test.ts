@@ -20,6 +20,7 @@ const TOWNS = {
   LU: 'Luzern',
   FR: 'Fribourg',
   TI: 'Lugano',
+  VS: 'Sierre',
 } as const;
 type Canton = keyof typeof TOWNS;
 
@@ -33,8 +34,8 @@ async function retired(canton: Canton): Promise<Workspace> {
   await ws.setPlan('p1', 'plan.pension_income', 60_000, 'chat');
   await ws.answer('special', ['pension_capital'], 'chat');
   await ws.answer('pension_capital:p1', ['pillar2'], 'chat');
-  // Ticino's rate depends on the age and the sex when it was paid.
-  if (canton === 'TI') {
+  // Ticino's and Valais's rate depends on the age and the sex when it was paid.
+  if (canton === 'TI' || canton === 'VS') {
     await ws.answer('capital_age:p1', 65, 'chat');
     await ws.answer('capital_column:p1', 'men', 'chat');
   }

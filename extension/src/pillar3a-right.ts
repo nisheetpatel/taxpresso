@@ -20,6 +20,7 @@ const ON_BENEFITS: Partial<Record<SupportedCanton, string>> = {
   FR: 'fr-2025-guide-instructions-generales p. 25 (code 4.130)',
   LU: 'lu-2026-deductions-steuerbuch-band1 p. 169-170',
   VD: 'vd-2025-guide p. 30 (code 310)',
+  VS: 'vs-2025-guide-declaration p. 31',
   ZG: 'zg-2025-guide-wegleitung p. 36',
 };
 

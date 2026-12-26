@@ -24,6 +24,7 @@
     "@taxpresso/filing-sg": "workspace:*",
     "@taxpresso/filing-ti": "workspace:*",
     "@taxpresso/filing-vd": "workspace:*",
+    "@taxpresso/filing-vs": "workspace:*",
     "@taxpresso/filing-zg": "workspace:*",
     "@taxpresso/filing-zh": "workspace:*",
     "@taxpresso/intake": "workspace:*",
@@ -41,6 +42,7 @@
     "@taxpresso/rules-sg": "workspace:*",
     "@taxpresso/rules-ti": "workspace:*",
     "@taxpresso/rules-vd": "workspace:*",
+    "@taxpresso/rules-vs": "workspace:*",
     "@taxpresso/rules-zg": "workspace:*",
     "@taxpresso/rules-zh": "workspace:*",
     "zod": "catalog:"

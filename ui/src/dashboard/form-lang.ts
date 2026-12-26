@@ -2,7 +2,7 @@
 // printed in, whatever the page's.
 export type OfficialLang = 'fr' | 'de' | 'it';
 
-const FRENCH = new Set(['GE', 'VD', 'FR']);
+const FRENCH = new Set(['GE', 'VD', 'FR', 'VS']);
 
 /** The language a canton's form is printed in; Geneva's before the canton is known. */
 export function formLang(canton: string | undefined): OfficialLang {

@@ -167,6 +167,10 @@ export const messages = {
       'Your fund confirms the payment with a certificate (Bescheinigung): it goes with your return.',
     cuRuleIncomeTi: 'You must have had earned income subject to AVS in 2025.',
     cuRuleIncomeAg: 'You must have had earned income subject to AHV in 2025.',
+    splitVs: 'Valais {icc} · federal {ifd}',
+    lppAttestationVs:
+      'Your fund confirms the payment with an attestation: attach it to your return.',
+    cuRuleIncomeVs: 'You must have had earned income subject to AVS in 2025.',
   },
   fr: {
     saving: 'Impôt économisé, environ',
@@ -298,6 +302,9 @@ export const messages = {
     lppAttestationAg: `Votre caisse confirme le versement par une attestation (Bescheinigung)${NB}: joignez-la à votre déclaration.`,
     cuRuleIncomeTi: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
     cuRuleIncomeAg: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS (AHV).',
+    splitVs: 'Valais {icc} · fédéral {ifd}',
+    lppAttestationVs: `Votre caisse confirme le versement par une attestation${NB}: joignez-la à votre déclaration.`,
+    cuRuleIncomeVs: 'Vous devez avoir eu en 2025 un revenu d’activité soumis à l’AVS.',
   },
   de: {
     saving: 'Steuern, die du sparst, etwa',
@@ -457,6 +464,10 @@ export const messages = {
       'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung: Sie gehört zu deiner Steuererklärung.',
     cuRuleIncomeTi: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
     cuRuleIncomeAg: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
+    splitVs: 'Wallis {icc} · Bund {ifd}',
+    lppAttestationVs:
+      'Deine Kasse bestätigt die Zahlung mit einer Bescheinigung (attestation): Leg sie deiner Steuererklärung bei.',
+    cuRuleIncomeVs: 'Du musst 2025 ein AHV-pflichtiges Erwerbseinkommen gehabt haben.',
   },
   it: {
     saving: 'Imposte che risparmieresti, circa',
@@ -616,6 +627,10 @@ export const messages = {
       'La tua cassa conferma il versamento con un’attestazione (Bescheinigung): allegala alla tua dichiarazione.',
     cuRuleIncomeTi: 'Nel 2025 devi aver avuto un reddito da attività lucrativa soggetto all’AVS.',
     cuRuleIncomeAg: 'Nel 2025 devi aver avuto un reddito da lavoro soggetto all’AVS (AHV).',
+    splitVs: 'Vallese {icc} · federale {ifd}',
+    lppAttestationVs:
+      'La tua cassa conferma il versamento con un’attestazione (attestation): allegala alla tua dichiarazione.',
+    cuRuleIncomeVs: 'Nel 2025 devi aver avuto un reddito da attività lucrativa soggetto all’AVS.',
   },
 } as const;
 

@@ -6,10 +6,23 @@ import { adds, documentLang, formLang, glossOf } from './form-lang';
 describe('the language of the official words', () => {
   it('is that of the canton’s form', () => {
     const by = (l: string) =>
-      ['GE', 'VD', 'FR', 'TI', 'ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG', undefined].filter(
-        (c) => formLang(c) === l,
-      );
-    expect(by('fr')).toEqual(['GE', 'VD', 'FR', undefined]);
+      [
+        'GE',
+        'VD',
+        'FR',
+        'TI',
+        'ZH',
+        'BE',
+        'BS',
+        'BL',
+        'ZG',
+        'LU',
+        'SG',
+        'AG',
+        'VS',
+        undefined,
+      ].filter((c) => formLang(c) === l);
+    expect(by('fr')).toEqual(['GE', 'VD', 'FR', 'VS', undefined]);
     expect(by('it')).toEqual(['TI']);
     expect(by('de')).toEqual(['ZH', 'BE', 'BS', 'BL', 'ZG', 'LU', 'SG', 'AG']);
   });

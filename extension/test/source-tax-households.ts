@@ -88,6 +88,12 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     wealth:
       /^Taxable wealth of CHF 80,000 or more on 31 December \(CHF 160,000 or more for a couple\)/,
   },
+  VS: {
+    commune: 'Sierre',
+    otherIncome: /of more than CHF 1,000 in the year/,
+    wealth:
+      /^Taxable wealth of more than CHF 60,000 on 31 December \(more than CHF 120,000 for a couple\)/,
+  },
   VD: {
     commune: 'Lausanne',
     otherIncome: /not taxed at source in the year, of any amount/,
@@ -162,6 +168,8 @@ export const REST = {
   health_subsidy: 0,
   life_insurance: 0,
   status_change: 'no',
+  living: 'alone',
+  own_childcare: false,
 };
 
 /** A salaried person with a B permit; `p` is p1 or p2. */

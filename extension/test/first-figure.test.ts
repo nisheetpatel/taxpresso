@@ -21,6 +21,7 @@ const TOWNS = {
   LU: 'Luzern',
   FR: 'Fribourg',
   TI: 'Lugano',
+  VS: 'Sion',
 } as const;
 type Canton = keyof typeof TOWNS;
 /** As the sentence says it. */
@@ -243,6 +244,9 @@ describe('the age of each child, asked once', () => {
     ['FR', 13, { 'fr.child_age': 'under14' }],
     ['FR', 17, { 'fr.child_age': 'minor' }],
     ['FR', 25, { 'fr.child_age': 'young' }],
+    ['VS', 5, { 'vs.child_age': 'under6' }],
+    ['VS', 13, { 'vs.child_age': 'from6' }],
+    ['VS', 16, { 'vs.child_age': 'from16' }],
   ] as const)('in %s, at %i', async (canton, age, want) => {
     const { ws, derived } = await settled(canton, age);
     if (canton === 'LU') await ws.answer('child_lives_with_you:child1', true, 'chat');
@@ -253,7 +257,7 @@ describe('the age of each child, asked once', () => {
   });
 
   // People say "a girl of 12" in their first message, long before the question comes.
-  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI'] as const)(
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'VS'] as const)(
     'said before its question comes, is kept and counted in %s',
     async (canton) => {
       const early = await household(canton, 'married', 1, 'salary');
