@@ -374,12 +374,14 @@ export class QuestionnaireEngine {
   /**
    * What an estimate takes for the questions still open (Question.assume), given what the user's
    * other answers already say (`from`, as in `snapshot`): the values, with those they settle, and
-   * the sentences that tell the user. A value read from a document, even unconfirmed, comes first.
+   * the sentences that tell the user, and the questions themselves (`open`), which take an answer
+   * already. A value read from a document, even unconfirmed, comes first.
    */
   assumptions(
     ledger: Ledger,
     from: Readonly<Record<string, FactValue>> = {},
-  ): { values: { key: string; person: Owner; value: FactValue }[]; say: Text[] } {
+  ): { values: { key: string; person: Owner; value: FactValue }[]; say: Text[]; open: Slot[] } {
+    const asked: Slot[] = [];
     const taken: Record<string, FactValue> = { ...from };
     const said = new Map<string, Text>();
     const real = this.snapshot(ledger, from).answers;
@@ -395,8 +397,10 @@ export class QuestionnaireEngine {
             .filter((s) => !real.has(slotKey(s.question.key, s.person)))
             .map((s) => ({ key: s.question.key, person: s.person, value: s.value! })),
           say: [...said.values()],
+          open: asked,
         };
       }
+      asked.push(...open);
       for (const s of open) {
         const { value, say: text } = s.question.assume!;
         taken[slotKey(s.question.key, s.person)] = value;

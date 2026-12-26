@@ -661,11 +661,16 @@ export class Workspace {
     return this.#assumed().facts;
   }
 
-  #assumed(): { facts: Fact[]; say: Text[] } {
+  /** The questions an estimate stands in for (`assumedFacts`): each takes an answer already. */
+  openForNow(): Slot[] {
+    return this.#assumed().open;
+  }
+
+  #assumed(): { facts: Fact[]; say: Text[]; open: Slot[] } {
     return this.memo('assumed', '', () => {
       const premiums = this.#assumedPremiums();
       const say = premiums.length ? [PREMIUMS_NOTE] : [];
-      if (!this.canton().canton) return { facts: premiums, say };
+      if (!this.canton().canton) return { facts: premiums, say, open: [] };
       // Someone who gave a pay, a pension or a profit has that kind of income.
       const from: Record<string, FactValue> = { ...this.#taken() };
       for (const f of this.countedFacts()) {
@@ -691,6 +696,7 @@ export class Workspace {
           })),
         ],
         say: [...open.say, ...say],
+        open: open.open,
       };
     });
   }

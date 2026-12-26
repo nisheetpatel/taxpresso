@@ -17,6 +17,7 @@ import {
   type ViewLine,
   type YearComparisonRow,
 } from '@taxpresso/rules-ch';
+import type { Slot } from '@taxpresso/questionnaire';
 import { INCOME_KEYS } from './income-known.js';
 import { say, type UiLang } from './lang.js';
 import type { Workspace } from './workspace.js';
@@ -27,6 +28,12 @@ import { homeHint } from './property.js';
 /** An amount no one should read as exact: "CHF 9’728". */
 const wholeFrancs = (centimes: number) =>
   chf(Math.round(centimes / 100) * 100).replace(/\.00$/, '');
+
+/** A question by its id and what it takes: "children_custody (with_household | shared)". */
+const takes = ({ id, question: q }: Slot): string =>
+  q.options?.length
+    ? `${id} (${q.options.map((o) => o.value).join(' | ')})`
+    : `${id}${q.type === 'number' ? ' (a number)' : q.type === 'yesno' ? ' (true | false)' : ''}`;
 
 const WHO: Record<string, Text> = {
   p1: { en: 'you', fr: 'vous', de: 'du', it: 'tu' },
@@ -249,6 +256,10 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
     say.push(
       `Counted for now, until they say: ${en(taken).join(' ')} Tell them this with the tax, in one short sentence, and that the figure moves as they answer.`,
     );
+    // What they say next is saved at once, whatever question comes first on the list.
+    const open = ws.openForNow().filter((s) => s.question.group !== 'special');
+    if (open.length)
+      say.push(`answer_question takes these already, in any order: ${open.map(takes).join('; ')}.`);
   }
   const capital = view.capital?.(r);
   if (capital && r.capital) say.push(capitalText(capital, r.capital), capitalGuide(ws));

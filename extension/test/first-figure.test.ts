@@ -172,6 +172,10 @@ describe('how the first figure is told', () => {
           /^Counted for now, until they say: .*No commune yet: .*No health premiums/m,
         );
         expect(structured.countedForNow).toContainEqual(expect.stringMatching(/^No commune yet/));
+        // Whatever they say next is saved at once, without asking for its question first.
+        expect(text).toMatch(
+          /^answer_question takes these already, in any order: .*children_custody \(with_household \| shared \| elsewhere\).*; commune.*\.$/m,
+        );
         // The rules only a specialist would ask about wait until they do.
         expect(text).not.toContain('Say so once');
         if (canton !== 'GE') expect(text).toContain('say them only if they ask');

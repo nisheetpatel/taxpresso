@@ -767,7 +767,7 @@ describe('from the ledger: answers and the business’s documents', () => {
       value: chf(86_000),
       status: 'estimate',
     });
-    expect(notes.map((n) => n.en).join(' ')).toMatch(/your rough profit is used as an estimate/);
+    expect(notes.map((n) => n.en).join(' ')).toMatch(/the rough profit is used as an estimate/);
     const r = computeReturn(input!);
     const profit = r.icc!.items.find((i) => i.code === '12.01')!;
     expect(profit.amount).toBe(chf(86_000));
