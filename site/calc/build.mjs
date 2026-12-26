@@ -48,8 +48,10 @@ const unpacked = {
 };
 
 /**
- * What a page never reads, so that a phone doesn't load it: the pages work out 2026 only, and
- * Geneva's own source-tax tables serve one page (`asks`), for 2026.
+ * What a page never reads, so that a phone doesn't load it: the pages work out 2026 only, Geneva's
+ * own source-tax tables serve one page (`asks`), for 2026, and a page shows figures: never the
+ * engine's explanations, the forms' lines nor the list of official documents (calc.test.ts
+ * compares the figures with the engine's).
  */
 const unread = (asks) => ({
   name: 'unread',
@@ -60,6 +62,41 @@ const unread = (asks) => ({
         const names = [...(await readFile(a.path, 'utf8')).matchAll(/^export const (\w+)/gm)];
         if (!names.length) throw new Error(`${a.path}: no list to leave out`);
         const empty = names.map(([, n]) => `export const ${n} = { source: '', value: [] };`);
+        return { contents: empty.join('\n'), loader: 'js' };
+      },
+    );
+    // The names of the forms' lines, in German and Italian.
+    b.onLoad({ filter: /rules-ch[/\\]src[/\\]words[/\\]label-list\.ts$/ }, () => ({
+      contents: 'export const LABELS = {};',
+      loader: 'js',
+    }));
+    // The explanations: sentences, or functions that give one.
+    b.onLoad({ filter: /rules-[a-z]{2}[/\\]src[/\\](engine[/\\])?explain\.ts$/ }, async (a) => {
+      const names = [
+        ...(await readFile(a.path, 'utf8')).matchAll(/^export (?:const|function) (\w+)/gm),
+      ];
+      if (!names.length) throw new Error(`${a.path}: no text to leave out`);
+      return {
+        contents: [
+          "const none = { en: '', fr: '', de: '', it: '' };",
+          'const any = new Proxy(() => none, {',
+          "  get: (_, k) => (k === Symbol.toPrimitive ? () => '' : typeof k === 'string' ? any : undefined),",
+          '});',
+          ...names.map(([, n]) => `export const ${n} = any;`),
+        ].join('\n'),
+        loader: 'js',
+      };
+    });
+    // The list of official documents, and Geneva's links to them.
+    b.onLoad(
+      { filter: /rules-[a-z]{2}[/\\]src[/\\](law[/\\])?official-documents\.ts$/ },
+      async (a) => {
+        const source = await readFile(a.path, 'utf8');
+        const names = [...source.matchAll(/^export (const|function) (\w+)/gm)];
+        if (!names.length) throw new Error(`${a.path}: no list to leave out`);
+        const empty = names.map(
+          ([, kind, n]) => `export const ${n} = ${kind === 'const' ? '{}' : '() => []'};`,
+        );
         return { contents: empty.join('\n'), loader: 'js' };
       },
     );

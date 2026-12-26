@@ -877,6 +877,14 @@ describe('canton reference pages', () => {
 
 describe('search', () => {
   const pages = builtPages().map((page) => ({ ...page, html: page.html() }));
+
+  it('groups Swiss amounts with the same sign on every page', () => {
+    // Node's own Swiss formats give a straight apostrophe or a curly one, depending on its version.
+    const straight = pages.flatMap(({ path, html }) =>
+      [...html.matchAll(/\d(?:'|&#39;|&#x27;)\d{3}/g)].map(([m]) => `${path}: ${m}`),
+    );
+    expect(straight).toEqual([]);
+  });
   const linkHref = (html: string, attrs: string) =>
     new RegExp(`<link ${attrs} href="([^"]+)">`).exec(html)?.[1];
   const meta = (html: string, attr: string) =>

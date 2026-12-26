@@ -810,6 +810,11 @@ const decimal = (n: number, places: number) => {
 
 /** A figure written for the page's language: "CHF 7’258", "7 258 CHF", "20%", "45.49". */
 function figure(lang: Lang, f: Figure): string {
+  // Node's Swiss formats group with a straight apostrophe or a curly one, depending on its version.
+  return formatted(lang, f).replaceAll("'", '’');
+}
+
+function formatted(lang: Lang, f: Figure): string {
   const loc = LOCALE[lang];
   if ('chf' in f) {
     const cents = f.chf % 100 !== 0;
@@ -863,7 +868,7 @@ function citeLinks(sources: Citation[]): { html: string; documents: number } {
   for (const c of sources) byDocument.set(c.id, [...(byDocument.get(c.id) ?? []), c]);
   const html = [...byDocument.values()]
     .map((cs) => {
-      const places = cs.map((c) => c.at).filter(Boolean);
+      const places = cs.map((c) => c.at.replace(/(\d)'(?=\d{3})/g, '$1’')).filter(Boolean);
       return `<a ${out(cs[0]!.href)}>${esc(cs[0]!.title)}</a>${places.length ? `, ${esc(places.join(', '))}` : ''}`;
     })
     .join('; ');
