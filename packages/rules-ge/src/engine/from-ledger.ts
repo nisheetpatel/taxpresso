@@ -45,6 +45,8 @@ export interface LedgerInput {
   missing: Text[];
   /** How the ledger was read: what was left out or assumed. */
   notes: Text[];
+  /** What the household said it has and no amount can be taken for (HouseholdReading.leftOut). */
+  leftOut: Text[];
 }
 
 /** How Geneva reads the shared answers: its communes by slug, its form's lines. */
@@ -318,8 +320,13 @@ export function engineInputFromFacts(
   facts: readonly Fact[],
   documents: readonly VaultDocument[],
 ): LedgerInput {
-  const { input, missing, notes } = householdFromFacts(taxYear, facts, documents, GENEVA_READING);
-  if (!input) return { input: null, missing, notes };
+  const { input, missing, notes, leftOut } = householdFromFacts(
+    taxYear,
+    facts,
+    documents,
+    GENEVA_READING,
+  );
+  if (!input) return { input: null, missing, notes, leftOut };
 
   // Accounts, securities, other movable wealth, life insurance and private debts: the état des
   // titres as the securities rules compute it (../2026/etat-des-titres.ts), by rubric and person.
@@ -337,7 +344,8 @@ export function engineInputFromFacts(
   const work = workCommunes(input.people as PersonInput[], facts);
   notes.push(...work.notes);
   const self = selfEmployment(work.people, counted);
-  if (self.missing.length) return { input: null, missing: [...missing, ...self.missing], notes };
+  if (self.missing.length)
+    return { input: null, missing: [...missing, ...self.missing], notes, leftOut };
   notes.push(...self.notes);
 
   // Lump sums from the 2nd pillar and pillar 3a, taxed apart (./capital.ts).
@@ -359,21 +367,21 @@ export function engineInputFromFacts(
   // A home or land abroad (./abroad.ts): the answers, then its documents or the user's figures.
   const abroad = abroadFromFacts(taxYear, facts, documents, people, notes);
   if (abroad.missing.length) {
-    return { input: null, missing: [...missing, ...abroad.missing], notes };
+    return { input: null, missing: [...missing, ...abroad.missing], notes, leftOut };
   }
 
   // A property in Geneva (./property.ts): the answers, then its documents or the user's figures;
   // a mortgage known only from the user's words goes with the securities list's debts.
   const property = propertyFromFacts(taxYear, facts, documents, people, notes);
   if (property.missing.length) {
-    return { input: null, missing: [...missing, ...property.missing], notes };
+    return { input: null, missing: [...missing, ...property.missing], notes, leftOut };
   }
   wealthItems.push(...property.mortgage);
   // A year of arrival from abroad or of departure abroad (./part-year.ts): the day, the pay that
   // isn't monthly salary on each certificate, and what can't be prepared yet.
   const period = periodFromFacts(taxYear, counted, documents, self.people);
   if (period.missing.length) {
-    return { input: null, missing: [...missing, ...period.missing], notes };
+    return { input: null, missing: [...missing, ...period.missing], notes, leftOut };
   }
   if (period.input?.kind === 'departure') {
     // Lump sums of a year of departure: taxed at source around a departure (./capital.ts).
@@ -415,6 +423,7 @@ export function engineInputFromFacts(
     },
     missing,
     notes,
+    leftOut,
   };
 }
 

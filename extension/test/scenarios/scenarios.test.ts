@@ -159,17 +159,20 @@ holds('list_optimizations never shows a saving without what isn’t supported', 
 );
 
 holds(
-  'compute_tax says when alimony isn’t in the tax, and never that such a tax is too high',
+  'compute_tax says which alimony isn’t in the tax, as what isn’t counted, and never that a tax without income received is too high',
   (w) => {
+    const counted = line(w.tax, 'Not counted') ?? '';
+    const pays = w.person.answers['payments'];
+    if (
+      Array.isArray(pays) &&
+      pays.includes('alimony_paid') &&
+      !/child support you pay/.test(counted)
+    )
+      // prettier-ignore
+      return 'alimony paid is left out without a word';
     if (!sources(w, 'p1').includes('alimony')) return undefined;
-    if (!/Alimony and child support/.test(w.tax)) return 'alimony is left out without a word';
+    if (!/child support you receive/.test(counted)) return 'alimony is left out without a word';
     return /so the tax shown is higher than it will be/.exec(w.tax)?.[0];
-  },
-  {
-    broken: {
-      by: ['ge-single-mother'],
-      because: 'the alimony received is left out, so the tax may be too low, not too high',
-    },
   },
 );
 
