@@ -492,7 +492,7 @@ export function federalTotals(items: readonly Item[]) {
 
 /** The base of the illness costs and donations shares: the Nettoeinkommen, 20., federal amounts. */
 const LINE_20 = t(
-  'of the Nettoeinkommen (20., federal tax)',
+  'the Nettoeinkommen (20., federal tax)',
   'du revenu net (Nettoeinkommen, 20., impôt fédéral)',
   'des Nettoeinkommens (20., direkte Bundessteuer)',
   'del reddito netto (Nettoeinkommen, 20., imposta federale)',

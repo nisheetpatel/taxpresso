@@ -1,6 +1,6 @@
 // What the page for people taxed at source shows before its script has run, and to search engines:
 // one employee without children in Geneva with a full pillar 3a, in whole francs, the least to
-// deduct first. site/test/ask.test.ts compares every figure with the engine's own; print them again
+// deduct first. site/test/ask.test.ts compares every figure with the engine's own; write them again
 // with `node site/calc/example.mjs`.
 export const ASK_EXAMPLE = {
   canton: 'GE',
@@ -15,7 +15,9 @@ export const ASK_EXAMPLE = {
     { canton: 'LU', need: 0 },
     { canton: 'BS', need: 2400 },
     { canton: 'FR', need: 2700 },
+    { canton: 'VS', need: 4500 },
     { canton: 'GE', need: 4800 },
+    { canton: 'NE', need: 5300 },
     { canton: 'AG', need: 5400 },
     { canton: 'BE', need: 5500 },
     { canton: 'SG', need: 6800 },

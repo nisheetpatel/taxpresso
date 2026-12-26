@@ -1,7 +1,8 @@
 // The payout page (/en/payout/): the tax on money taken out of a pension fund or pillar 3a, all in
-// one year or over several, in every commune of the twelve cantons, worked out in the browser by the
+// one year or over several, in every commune of the cantons that work, worked out in the browser by the
 // app's own engine (site/calc). The rules rest on the laws named in PAYOUT_LINKS.
 import { chf, grouped } from '../calc/francs.ts';
+import { CANTONS, HOW_MANY, HOW_MANY_MISSING as MISSING } from './cantons.ts';
 import type { Lang } from './content.ts';
 import { PAYOUT } from './payout-example.ts';
 
@@ -36,7 +37,7 @@ export interface PayoutCopy {
   amount: string;
   canton: string;
   commune: string;
-  /** Asked in Ticino only, whose rate goes by them, with the sentence that says so. */
+  /** Asked only where the rate goes by them (BY_AGE), with the sentence that says so. */
   age: string;
   person: string;
   woman: string;
@@ -81,16 +82,15 @@ const [LEAST, MOST] = [chf(low.tax), chf(high.tax)];
 
 export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
   en: {
-    htmlTitle: 'Tax on a pension taken in cash in Switzerland: 12 cantons compared · Taxpresso',
-    metaDescription:
-      'What tax comes off a pension fund or pillar 3a payout? Type the amount: every commune of twelve Swiss cantons, in one year or over several. Nothing is sent.',
+    htmlTitle: `Tax on a pension taken in cash in Switzerland: ${CANTONS.length} cantons compared · Taxpresso`,
+    metaDescription: `What tax comes off a pension fund or pillar 3a payout? Type the amount: every commune of ${HOW_MANY.en} Swiss cantons, in one year or over several. Nothing is sent.`,
     nav: 'Pension in cash',
     title: 'Your pension in cash. Minus what?',
     amount: 'Paid out, in total',
     canton: 'Canton',
     commune: 'Commune',
     age: 'Your age when it’s paid',
-    person: 'In Ticino, the rate goes by age and sex.',
+    person: 'In this canton, the rate goes by age and sex.',
     woman: 'Woman',
     man: 'Man',
     said: 'tax, all in one year',
@@ -107,7 +107,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Copied',
     shareLess: `Over {years} years instead of one, my pension in cash is taxed {percent}${NB}% less. And yours?`,
     shareTry: 'How much tax comes off a pension taken in cash? Try yours.',
-    cantonsTitle: 'Same money, twelve cantons.',
+    cantonsTitle: `Same money, ${HOW_MANY.en} cantons.`,
     cantonsText: 'The tax on it in each main town, all in one year, in francs.',
     columns: ['Canton', 'Tax'],
     why: [
@@ -135,11 +135,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Where is it taxed least?',
-        `On ${AMOUNT} in one year, single, of these ${COUNT} communes: ${low.name} (${low.canton}), with ${LEAST}. Most: ${high.name} (${high.canton}), with ${MOST}. The other fourteen cantons aren’t here yet.`,
+        `On ${AMOUNT} in one year, single, of these ${COUNT} communes: ${low.name} (${low.canton}), with ${LEAST}. Most: ${high.name} (${high.canton}), with ${MOST}. The other ${MISSING.en} cantons aren’t here yet.`,
       ],
       [
         'We’re married. Does it count together?',
-        'What you both take out in the same year is added up, for the federal tax and in ten of these cantons. The two Basels tax each of you apart. In different years, each payout is taxed on its own.',
+        'What you both take out in the same year is added up, for the federal tax and in most of these cantons. The two Basels tax each of you apart. In different years, each payout is taxed on its own.',
       ],
       [
         'Can my pension fund pay in parts?',
@@ -158,15 +158,15 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     ctaText: 'Tell Taxpresso how much. It goes on your tax return, on the right line. Free.',
   },
   fr: {
-    htmlTitle: `Impôt sur le retrait en capital du 2e et du 3e pilier${NB}: 12 cantons comparés · Taxpresso`,
-    metaDescription: `Quel impôt sur un capital du 2e pilier ou du pilier 3a${NB}? Entrez le montant${NB}: chaque commune de douze cantons suisses, en une année ou en plusieurs. Rien n’est envoyé.`,
+    htmlTitle: `Impôt sur le retrait en capital du 2e et du 3e pilier${NB}: ${CANTONS.length} cantons comparés · Taxpresso`,
+    metaDescription: `Quel impôt sur un capital du 2e pilier ou du pilier 3a${NB}? Entrez le montant${NB}: chaque commune de ${HOW_MANY.fr} cantons suisses, en une année ou en plusieurs. Rien n’est envoyé.`,
     nav: 'Retraite en capital',
     title: `Votre retraite en capital. Moins combien${NB}?`,
     amount: 'Montant versé, en tout',
     canton: 'Canton',
     commune: 'Commune',
     age: 'Votre âge au versement',
-    person: 'Au Tessin, le taux dépend de l’âge et du sexe.',
+    person: 'Dans ce canton, le taux dépend de l’âge et du sexe.',
     woman: 'Femme',
     man: 'Homme',
     said: 'd’impôt, tout en une année',
@@ -183,7 +183,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Copié',
     shareLess: `Sur {years} ans au lieu d’un, ma retraite en capital est imposée {percent}${NB}% de moins. Et la vôtre${NB}?`,
     shareTry: `Combien d’impôt sur une retraite prise en capital${NB}? Essayez avec la vôtre.`,
-    cantonsTitle: 'Même capital, douze cantons.',
+    cantonsTitle: `Même capital, ${HOW_MANY.fr} cantons.`,
     cantonsText: 'L’impôt dans chaque chef-lieu, tout en une année, en francs.',
     columns: ['Canton', 'Impôt'],
     why: [
@@ -211,11 +211,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         `Où l’impôt est-il le plus bas${NB}?`,
-        `Sur ${AMOUNT} en une année, pour une personne seule, dans ces ${COUNT} communes${NB}: ${low.name} (${low.canton}), avec ${LEAST}. Le plus haut${NB}: ${high.name} (${high.canton}), avec ${MOST}. Les quatorze autres cantons ne sont pas encore là.`,
+        `Sur ${AMOUNT} en une année, pour une personne seule, dans ces ${COUNT} communes${NB}: ${low.name} (${low.canton}), avec ${LEAST}. Le plus haut${NB}: ${high.name} (${high.canton}), avec ${MOST}. Les ${MISSING.fr} autres cantons ne sont pas encore là.`,
       ],
       [
         `Nous sommes mariés. Est-ce compté ensemble${NB}?`,
-        'Ce que vous retirez tous les deux la même année s’additionne, pour l’impôt fédéral et dans dix de ces cantons. Les deux Bâle imposent chacun à part. En des années différentes, chaque versement est imposé seul.',
+        'Ce que vous retirez tous les deux la même année s’additionne, pour l’impôt fédéral et dans la plupart de ces cantons. Les deux Bâle imposent chacun à part. En des années différentes, chaque versement est imposé seul.',
       ],
       [
         `Ma caisse de pension peut-elle verser en plusieurs fois${NB}?`,
@@ -227,7 +227,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         `Qu’est-ce qui est compté${NB}?`,
-        `L’impôt fédéral, cantonal et communal aux taux 2026, pour un capital versé à la retraite, pour votre logement ou pour vous mettre à votre compte. Sans enfant ni impôt d’Église. Sur plusieurs années${NB}: des parts égales, toujours aux mêmes taux. Au Tessin, le taux dépend de l’âge et du sexe, et le tableau prend un homme de 65 ans. C’est une estimation, faite avec le moteur de l’application.`,
+        `L’impôt fédéral, cantonal et communal aux taux 2026, pour un capital versé à la retraite, pour votre logement ou pour vous mettre à votre compte. Sans enfant ni impôt d’Église. Sur plusieurs années${NB}: des parts égales, toujours aux mêmes taux. Dans ce canton, le taux dépend de l’âge et du sexe, et le tableau prend un homme de 65 ans. C’est une estimation, faite avec le moteur de l’application.`,
       ],
     ],
     ctaTitle: `Un retrait cette année${NB}?`,
@@ -235,17 +235,15 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       'Dites à Taxpresso combien. Il le met à la bonne ligne de votre déclaration. Gratuitement.',
   },
   de: {
-    htmlTitle:
-      'Kapitalbezugssteuer 2026: Pensionskasse und Säule 3a, 12 Kantone im Vergleich · Taxpresso',
-    metaDescription:
-      'Wie viel Steuern kostet ein Kapitalbezug aus Pensionskasse oder Säule 3a? Gib den Betrag ein: jede Gemeinde von zwölf Kantonen, in einem Jahr oder gestaffelt. Nichts wird gesendet.',
+    htmlTitle: `Kapitalbezugssteuer 2026: Pensionskasse und Säule 3a, ${CANTONS.length} Kantone im Vergleich · Taxpresso`,
+    metaDescription: `Wie viel Steuern kostet ein Kapitalbezug aus Pensionskasse oder Säule 3a? Gib den Betrag ein: jede Gemeinde von ${HOW_MANY.de} Kantonen, in einem Jahr oder gestaffelt. Nichts wird gesendet.`,
     nav: 'Kapitalbezug',
     title: 'Kapital statt Rente. Minus wie viel?',
     amount: 'Bezug, insgesamt',
     canton: 'Kanton',
     commune: 'Gemeinde',
     age: 'Dein Alter beim Bezug',
-    person: 'Im Tessin hängt der Satz von Alter und Geschlecht ab.',
+    person: 'In diesem Kanton hängt der Satz von Alter und Geschlecht ab.',
     woman: 'Frau',
     man: 'Mann',
     said: 'Steuer, alles in einem Jahr',
@@ -262,7 +260,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Kopiert',
     shareLess: `Über {years} Jahre statt in einem kostet mein Kapitalbezug {percent}${NB}% weniger Steuern. Und deiner?`,
     shareTry: 'Wie viel Steuern kostet ein Kapitalbezug? Rechne deinen.',
-    cantonsTitle: 'Gleiches Geld, zwölf Kantone.',
+    cantonsTitle: `Gleiches Geld, ${HOW_MANY.de} Kantone.`,
     cantonsText: 'Die Steuer darauf im Hauptort, alles in einem Jahr, in Franken.',
     columns: ['Kanton', 'Steuer'],
     why: [
@@ -290,11 +288,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Wo ist die Steuer am tiefsten?',
-        `Auf ${AMOUNT} in einem Jahr, allein, in diesen ${COUNT} Gemeinden: ${low.name} (${low.canton}) mit ${LEAST}. Am höchsten: ${high.name} (${high.canton}) mit ${MOST}. Die anderen vierzehn Kantone fehlen hier noch.`,
+        `Auf ${AMOUNT} in einem Jahr, allein, in diesen ${COUNT} Gemeinden: ${low.name} (${low.canton}) mit ${LEAST}. Am höchsten: ${high.name} (${high.canton}) mit ${MOST}. Die anderen ${MISSING.de} Kantone fehlen hier noch.`,
       ],
       [
         'Wir sind verheiratet. Zählt es zusammen?',
-        'Was ihr beide im selben Jahr bezieht, wird zusammengezählt, bei der Bundessteuer und in zehn dieser Kantone. Die beiden Basel besteuern euch getrennt. In verschiedenen Jahren wird jeder Bezug für sich besteuert.',
+        'Was ihr beide im selben Jahr bezieht, wird zusammengezählt, bei der Bundessteuer und in den meisten dieser Kantone. Die beiden Basel besteuern euch getrennt. In verschiedenen Jahren wird jeder Bezug für sich besteuert.',
       ],
       [
         'Kann die Pensionskasse gestaffelt auszahlen?',
@@ -306,7 +304,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Was ist eingerechnet?',
-        'Bundes-, Kantons- und Gemeindesteuer zu den Sätzen von 2026, für Geld, das bei der Pensionierung, für dein Eigenheim oder für den Start in die Selbständigkeit ausbezahlt wird. Ohne Kinder und Kirchensteuer. Über mehrere Jahre: gleiche Teile, immer zu denselben Sätzen. Im Tessin hängt der Satz von Alter und Geschlecht ab, und die Tabelle nimmt einen Mann von 65 Jahren. Es ist eine Schätzung, gerechnet mit dem Motor der App.',
+        'Bundes-, Kantons- und Gemeindesteuer zu den Sätzen von 2026, für Geld, das bei der Pensionierung, für dein Eigenheim oder für den Start in die Selbständigkeit ausbezahlt wird. Ohne Kinder und Kirchensteuer. Über mehrere Jahre: gleiche Teile, immer zu denselben Sätzen. In diesem Kanton hängt der Satz von Alter und Geschlecht ab, und die Tabelle nimmt einen Mann von 65 Jahren. Es ist eine Schätzung, gerechnet mit dem Motor der App.',
       ],
     ],
     ctaTitle: 'Dieses Jahr etwas bezogen?',
@@ -314,17 +312,15 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       'Sag Taxpresso, wie viel. Es kommt an die richtige Stelle deiner Steuererklärung. Gratis.',
   },
   it: {
-    htmlTitle:
-      'Imposta sul ritiro in capitale di cassa pensione e pilastro 3a: 12 cantoni · Taxpresso',
-    metaDescription:
-      'Quanta imposta su un capitale della cassa pensione o del pilastro 3a? Scrivi l’importo: ogni comune di dodici cantoni svizzeri, in un anno o in più anni. Niente viene inviato.',
+    htmlTitle: `Imposta sul ritiro in capitale di cassa pensione e pilastro 3a: ${CANTONS.length} cantoni · Taxpresso`,
+    metaDescription: `Quanta imposta su un capitale della cassa pensione o del pilastro 3a? Scrivi l’importo: ogni comune di ${HOW_MANY.it} cantoni svizzeri, in un anno o in più anni. Niente viene inviato.`,
     nav: 'Pensione in capitale',
     title: 'La tua pensione in capitale. Meno quanto?',
     amount: 'Importo ritirato, in tutto',
     canton: 'Cantone',
     commune: 'Comune',
     age: 'La tua età al versamento',
-    person: 'In Ticino il tasso dipende da età e sesso.',
+    person: 'In questo cantone il tasso dipende da età e sesso.',
     woman: 'Donna',
     man: 'Uomo',
     said: 'd’imposta, tutto in un anno',
@@ -341,7 +337,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Copiato',
     shareLess: `In {years} anni invece di uno, la mia pensione in capitale paga il {percent}${NB}% in meno d’imposta. E la tua?`,
     shareTry: 'Quanta imposta su una pensione presa in capitale? Prova con la tua.',
-    cantonsTitle: 'Stesso capitale, dodici cantoni.',
+    cantonsTitle: `Stesso capitale, ${HOW_MANY.it} cantoni.`,
     cantonsText: 'L’imposta in ogni capoluogo, tutto in un anno, in franchi.',
     columns: ['Cantone', 'Imposta'],
     why: [
@@ -369,11 +365,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Dove l’imposta è più bassa?',
-        `Su ${AMOUNT} in un anno, per una persona sola, in questi ${COUNT} comuni: ${low.name} (${low.canton}), con ${LEAST}. La più alta: ${high.name} (${high.canton}), con ${MOST}. Gli altri quattordici cantoni non ci sono ancora.`,
+        `Su ${AMOUNT} in un anno, per una persona sola, in questi ${COUNT} comuni: ${low.name} (${low.canton}), con ${LEAST}. La più alta: ${high.name} (${high.canton}), con ${MOST}. Gli altri ${MISSING.it} cantoni non ci sono ancora.`,
       ],
       [
         'Siamo sposati. Si conta insieme?',
-        'Quello che ritirate tutti e due nello stesso anno si somma, per l’imposta federale e in dieci di questi cantoni. I due Basilea tassano ognuno per conto suo. In anni diversi, ogni versamento è tassato da solo.',
+        'Quello che ritirate tutti e due nello stesso anno si somma, per l’imposta federale e nella maggior parte di questi cantoni. I due Basilea tassano ognuno per conto suo. In anni diversi, ogni versamento è tassato da solo.',
       ],
       [
         'La cassa pensione può versare a tappe?',
@@ -385,24 +381,22 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Che cosa è contato?',
-        'L’imposta federale, cantonale e comunale ai tassi 2026, per un capitale versato al pensionamento, per la tua casa o per metterti in proprio. Senza figli né imposta di culto. In più anni: parti uguali, sempre agli stessi tassi. In Ticino il tasso dipende da età e sesso, e la tabella prende un uomo di 65 anni. È una stima, fatta con il motore dell’app.',
+        'L’imposta federale, cantonale e comunale ai tassi 2026, per un capitale versato al pensionamento, per la tua casa o per metterti in proprio. Senza figli né imposta di culto. In più anni: parti uguali, sempre agli stessi tassi. In questo cantone il tasso dipende da età e sesso, e la tabella prende un uomo di 65 anni. È una stima, fatta con il motore dell’app.',
       ],
     ],
     ctaTitle: 'Ne hai ritirato quest’anno?',
     ctaText: 'Di’ a Taxpresso quanto. Lo mette alla riga giusta della tua dichiarazione. Gratis.',
   },
   es: {
-    htmlTitle:
-      'Impuesto al cobrar en capital la pensión suiza (2.º pilar y 3a): 12 cantones · Taxpresso',
-    metaDescription:
-      '¿Cuánto impuesto paga un capital de la caja de pensiones o del pilar 3a? Escribe el importe: todos los municipios de doce cantones suizos, en un año o en varios. No se envía nada.',
+    htmlTitle: `Impuesto al cobrar en capital la pensión suiza (2.º pilar y 3a): ${CANTONS.length} cantones · Taxpresso`,
+    metaDescription: `¿Cuánto impuesto paga un capital de la caja de pensiones o del pilar 3a? Escribe el importe: todos los municipios de ${HOW_MANY.es} cantones suizos, en un año o en varios. No se envía nada.`,
     nav: 'Pensión en capital',
     title: 'Tu pensión en capital. ¿Menos cuánto?',
     amount: 'Importe cobrado, en total',
     canton: 'Cantón',
     commune: 'Municipio',
     age: 'Tu edad al cobrarlo',
-    person: 'En el Tesino, el tipo depende de la edad y el sexo.',
+    person: 'En este cantón, el tipo depende de la edad y el sexo.',
     woman: 'Mujer',
     man: 'Hombre',
     said: 'de impuesto, en un año',
@@ -419,7 +413,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Copiado',
     shareLess: `En {years} años en vez de uno, mi pensión en capital paga un {percent}${NB}% menos de impuesto. ¿Y la tuya?`,
     shareTry: '¿Cuánto impuesto paga una pensión cobrada en capital? Prueba con la tuya.',
-    cantonsTitle: 'El mismo dinero, doce cantones.',
+    cantonsTitle: `El mismo dinero, ${HOW_MANY.es} cantones.`,
     cantonsText: 'El impuesto en cada capital, todo en un año, en francos.',
     columns: ['Cantón', 'Impuesto'],
     why: [
@@ -447,11 +441,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         '¿Dónde se paga menos?',
-        `Por ${AMOUNT} en un año, una persona sola, en estos ${COUNT} municipios: ${low.name} (${low.canton}), con ${LEAST}. Donde más: ${high.name} (${high.canton}), con ${MOST}. Los otros catorce cantones aún no están.`,
+        `Por ${AMOUNT} en un año, una persona sola, en estos ${COUNT} municipios: ${low.name} (${low.canton}), con ${LEAST}. Donde más: ${high.name} (${high.canton}), con ${MOST}. Los otros ${MISSING.es} cantones aún no están.`,
       ],
       [
         'Estamos casados. ¿Se cuenta junto?',
-        'Lo que cobráis los dos en el mismo año se suma, para el impuesto federal y en diez de estos cantones. Las dos Basileas gravan a cada uno por separado. En años distintos, cada cobro paga su propio impuesto.',
+        'Lo que cobráis los dos en el mismo año se suma, para el impuesto federal y en la mayoría de estos cantones. Las dos Basileas gravan a cada uno por separado. En años distintos, cada cobro paga su propio impuesto.',
       ],
       [
         '¿Puede la caja de pensiones pagar por partes?',
@@ -470,17 +464,15 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     ctaText: 'Dile a Taxpresso cuánto. Lo pone en la línea correcta de tu declaración. Gratis.',
   },
   pt: {
-    htmlTitle:
-      'Imposto ao receber em capital a pensão suíça (2.º pilar e 3a): 12 cantões · Taxpresso',
-    metaDescription:
-      'Quanto imposto paga um capital da caixa de pensões ou do pilar 3a? Escreve o valor: todas as comunas de doze cantões suíços, num ano ou em vários. Nada é enviado.',
+    htmlTitle: `Imposto ao receber em capital a pensão suíça (2.º pilar e 3a): ${CANTONS.length} cantões · Taxpresso`,
+    metaDescription: `Quanto imposto paga um capital da caixa de pensões ou do pilar 3a? Escreve o valor: todas as comunas de ${HOW_MANY.pt} cantões suíços, num ano ou em vários. Nada é enviado.`,
     nav: 'Pensão em capital',
     title: 'A tua pensão em capital. Menos quanto?',
     amount: 'Valor recebido, no total',
     canton: 'Cantão',
     commune: 'Comuna',
     age: 'A tua idade ao receber',
-    person: 'No Ticino, a taxa depende da idade e do sexo.',
+    person: 'Neste cantão, a taxa depende da idade e do sexo.',
     woman: 'Mulher',
     man: 'Homem',
     said: 'de imposto, tudo num ano',
@@ -497,7 +489,7 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
     copied: 'Copiado',
     shareLess: `Em {years} anos em vez de um, a minha pensão em capital paga menos {percent}${NB}% de imposto. E a tua?`,
     shareTry: 'Quanto imposto paga uma pensão recebida em capital? Experimenta com a tua.',
-    cantonsTitle: 'O mesmo dinheiro, doze cantões.',
+    cantonsTitle: `O mesmo dinheiro, ${HOW_MANY.pt} cantões.`,
     cantonsText: 'O imposto em cada capital, tudo num ano, em francos.',
     columns: ['Cantão', 'Imposto'],
     why: [
@@ -525,11 +517,11 @@ export const PAYOUT_COPY: Record<Lang, PayoutCopy> = {
       ],
       [
         'Onde se paga menos?',
-        `Por ${AMOUNT} num ano, uma pessoa sozinha, nestas ${COUNT} comunas: ${low.name} (${low.canton}), com ${LEAST}. Onde mais: ${high.name} (${high.canton}), com ${MOST}. Os outros catorze cantões ainda não estão aqui.`,
+        `Por ${AMOUNT} num ano, uma pessoa sozinha, nestas ${COUNT} comunas: ${low.name} (${low.canton}), com ${LEAST}. Onde mais: ${high.name} (${high.canton}), com ${MOST}. Os outros ${MISSING.pt} cantões ainda não estão aqui.`,
       ],
       [
         'Somos casados. Conta em conjunto?',
-        'O que os dois recebem no mesmo ano soma-se, para o imposto federal e em dez destes cantões. As duas Basileias tributam cada um à parte. Em anos diferentes, cada pagamento é tributado sozinho.',
+        'O que os dois recebem no mesmo ano soma-se, para o imposto federal e na maioria destes cantões. As duas Basileias tributam cada um à parte. Em anos diferentes, cada pagamento é tributado sozinho.',
       ],
       [
         'A caixa de pensões pode pagar por partes?',

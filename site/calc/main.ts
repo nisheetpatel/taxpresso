@@ -1,5 +1,5 @@
 // The pillar 3a page's script (/en/3a/): reads the form, asks the engine, writes the cup, the
-// amounts and the twelve cantons. It says nothing of its own: every sentence is in the page, in its
+// amounts and the every canton. It says nothing of its own: every sentence is in the page, in its
 // language, as text or as a data attribute (src/render.ts). Nothing is kept, sent or put in the address.
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';
 import {
@@ -74,7 +74,7 @@ function show() {
   if (earns) bars(ask);
 }
 
-/** The twelve cantons, least tax first; the ones without an answer last, with a question mark. */
+/** The every canton, least tax first; the ones without an answer last, with a question mark. */
 function bars(ask: Ask) {
   const rows = everywhere(ask);
   const most = Math.max(...rows.map((r) => r.tax), 1);

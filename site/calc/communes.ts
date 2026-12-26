@@ -1,4 +1,4 @@
-// The communes page's script (/en/communes/): one salary in every commune of the twelve cantons, a
+// The communes page's script (/en/communes/): one salary in every commune of the cantons that work, a
 // coffee bean each. Every sentence is in the page, in its language (src/render-communes.ts).
 // Nothing is kept, sent or put in the address.
 import type { SupportedCanton } from '../../packages/rules-ch/src/index.js';

@@ -11,10 +11,13 @@ import {
 import { filing as aargauFiling } from '@taxpresso/filing-ag';
 import { filing as bernFiling } from '@taxpresso/filing-be';
 import { filing as baselLandFiling } from '@taxpresso/filing-bl';
+import { filing as valaisFiling } from '@taxpresso/filing-vs';
 import { filing as vaudFiling } from '@taxpresso/filing-vd';
 import { filing as baselFiling } from '@taxpresso/filing-bs';
 import { filing as fribourgFiling } from '@taxpresso/filing-fr';
+import { filing as juraFiling } from '@taxpresso/filing-ju';
 import { filing as lucerneFiling } from '@taxpresso/filing-lu';
+import { filing as neuchatelFiling } from '@taxpresso/filing-ne';
 import { filing as stGallenFiling } from '@taxpresso/filing-sg';
 import { filing as ticinoFiling } from '@taxpresso/filing-ti';
 import { filing as zugFiling } from '@taxpresso/filing-zg';
@@ -29,12 +32,15 @@ import {
   frQuestionnaire2026,
   GE_QUESTIONNAIRE_YEARS,
   geQuestionnaire,
+  juQuestionnaire2026,
   luQuestionnaire2026,
+  neQuestionnaire2026,
   sgQuestionnaire2026,
   QuestionnaireEngine,
   sharedQuestionnaire,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
+  vsQuestionnaire2026,
   zgQuestionnaire2026,
   zhQuestionnaire2026,
   type QuestionnaireFile,
@@ -113,6 +119,17 @@ import {
   type VdTaxResult,
 } from '@taxpresso/rules-vd';
 import {
+  communeOptions as valaisCommunes,
+  NOTE_VALUABLES as VS_NOTE_VALUABLES,
+  rules as valaisRules,
+  VALAIS_READING,
+  view as valaisView,
+  VS_TERMS,
+  vsParamsFor,
+  type ValaisCantonal,
+  type VsTaxResult,
+} from '@taxpresso/rules-vs';
+import {
   BASEL_READING,
   BS_TERMS,
   bsParamsFor,
@@ -179,6 +196,17 @@ import {
   type TiTaxResult,
 } from '@taxpresso/rules-ti';
 import {
+  communeOptions as juraCommunes,
+  JU_TERMS,
+  juParamsFor,
+  type JuTaxResult,
+  JURA_READING,
+  type JuraCantonal,
+  NOTE_VALUABLES as JU_NOTE_VALUABLES,
+  rules as juraRules,
+  view as juraView,
+} from '@taxpresso/rules-ju';
+import {
   AARGAU_READING,
   AG_TERMS,
   agParamsFor,
@@ -189,6 +217,17 @@ import {
   type AargauCantonal,
   type AgTaxResult,
 } from '@taxpresso/rules-ag';
+import {
+  communeOptions as neuchatelCommunes,
+  NE_TERMS,
+  neParamsFor,
+  NEUCHATEL_READING,
+  NOTE_VALUABLES as NE_NOTE_VALUABLES,
+  rules as neuchatelRules,
+  view as neuchatelView,
+  type NeTaxResult,
+  type NeuchatelCantonal,
+} from '@taxpresso/rules-ne';
 import { named } from './config.js';
 import { movedKind, PART_YEAR_NOT_COMPUTED } from './moved.js';
 import { movableWealth } from './wealth.js';
@@ -207,6 +246,9 @@ export const FORM_LANGUAGE: Readonly<Record<SupportedCanton, 'fr' | 'de' | 'it'>
   FR: 'fr',
   TI: 'it',
   AG: 'de',
+  JU: 'fr',
+  NE: 'fr',
+  VS: 'fr',
 };
 
 /** A canton's name in the UI languages. */
@@ -908,6 +950,129 @@ const AARGAU: CantonEntry = {
   tou: false,
 };
 
+const JURA: CantonEntry = {
+  code: 'JU',
+  name: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura' },
+  // JuraTax: online on the canton's Guichet virtuel, signed with SwissID, or its free program for
+  // Windows, macOS and Linux (ju-2025-efiling-juratax-online, ju-2025-efiling-juratax-logiciel).
+  software: 'JuraTax',
+  rules: juraRules,
+  // Its questions are 2026's only (data/ju/2026): 2025 is not offered yet (tax-years.md).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? juQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...juraRules.keys(taxYear) }),
+  communes: (taxYear) => juraCommunes(taxYear),
+  // The return has codes of its own for cash and gold, and vehicles: say they are together.
+  ...sharedLedger(JURA_READING, juraRules, JU_NOTE_VALUABLES),
+  view: juraView,
+  filing: juraFiling,
+  terms: JU_TERMS,
+  plan: {
+    computeReturn: (input) => juraRules.computeReturn(input as HouseholdInput<JuraCantonal>),
+    incomeTax: (r) => juraView.incomeTax(r as JuTaxResult),
+    // Delémont, the capital, by its BFS number.
+    defaultCommune: 6711,
+    communeName: { en: 'Delémont', fr: 'Delémont', it: 'Delémont', de: 'Delsberg' },
+    sources(taxYear) {
+      // The documents a Jura household's income tax rests on, for the year.
+      const P = juParamsFor(taxYear);
+      return [
+        ...new Set([P.incomeScale.single.source, P.incomeScale.family.source]),
+        P.stateRate.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'ju_preview', communeDefault: 'ju_commune_default' },
+    catchUpRule: 'ju-2026-law-li p. 20 (art. 31 let. b)',
+  },
+  tou: false,
+};
+
+const NEUCHATEL: CantonEntry = {
+  code: 'NE',
+  name: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' },
+  // Clic&Tax, the canton's free program installed on the computer, whose return goes through the
+  // Guichet unique (ne-na-efiling-clictax-page; ne-2025-guide-instructions-generales-pp p. 7).
+  software: 'Clic&Tax',
+  rules: neuchatelRules,
+  // Its questions are 2026's only (data/ne/2026): 2025 is not offered yet (tax-years.md).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? neQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...neuchatelRules.keys(taxYear) }),
+  communes: (taxYear) => neuchatelCommunes(taxYear),
+  // The return has lines of its own for cash and gold (3.3) and vehicles (5.3): say they are
+  // together.
+  ...sharedLedger(NEUCHATEL_READING, neuchatelRules, NE_NOTE_VALUABLES),
+  view: neuchatelView,
+  filing: neuchatelFiling,
+  terms: NE_TERMS,
+  plan: {
+    computeReturn: (input) =>
+      neuchatelRules.computeReturn(input as HouseholdInput<NeuchatelCantonal>),
+    incomeTax: (r) => neuchatelView.incomeTax(r as NeTaxResult),
+    // The town of Neuchâtel, the capital, by its BFS number.
+    defaultCommune: 6458,
+    communeName: {
+      en: 'Town of Neuchâtel',
+      fr: 'Ville de Neuchâtel',
+      it: 'Città di Neuchâtel',
+      de: 'Stadt Neuenburg',
+    },
+    sources(taxYear) {
+      // The documents a Neuchâtel household's income tax rests on, for the year.
+      const P = neParamsFor(taxYear);
+      return [
+        P.incomeScale.source,
+        P.coefficient.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'ne_preview', communeDefault: 'ne_commune_default' },
+    catchUpRule: 'ne-na-law-lcdir p. 19 (art. 36 al. 1 let. f)',
+  },
+  tou: false,
+};
+
+const VALAIS: CantonEntry = {
+  code: 'VS',
+  name: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' },
+  // VSTax, the canton's free program, which can send the return online (vs-2025-efiling-vstax).
+  software: 'VSTax',
+  rules: valaisRules,
+  // Its first year (data/vs/2026; packages/rules-vs, VS_TAX_YEARS).
+  years: [2026],
+  questionnaire: (taxYear) => (taxYear === 2026 ? vsQuestionnaire2026() : undefined),
+  keys: (taxYear) => ({ ...KEYS_CANTON_2026, ...valaisRules.keys(taxYear) }),
+  communes: (taxYear) => valaisCommunes(taxYear).map((c) => ({ slug: c.slug, name: c.name })),
+  // The return has one line for cash, gold, vehicles and collections (3300): the note says so.
+  ...sharedLedger(VALAIS_READING, valaisRules, VS_NOTE_VALUABLES),
+  view: valaisView,
+  filing: valaisFiling,
+  terms: VS_TERMS,
+  plan: {
+    computeReturn: (input) => valaisRules.computeReturn(input as HouseholdInput<ValaisCantonal>),
+    incomeTax: (r) => valaisView.incomeTax(r as VsTaxResult),
+    // Sion, the capital, by its BFS number.
+    defaultCommune: 6266,
+    communeName: { en: 'Sion', fr: 'Sion', it: 'Sion', de: 'Sitten' },
+    sources(taxYear) {
+      // The documents a Valais household's income tax rests on, for the year.
+      const P = vsParamsFor(taxYear);
+      return [
+        P.income.canton.source,
+        P.income.communes.source,
+        P.communes.source,
+        'ch-2026-ifd-progression-deductions p. 2, p. 4',
+      ];
+    },
+    assumptions: { preview: 'vs_preview', communeDefault: 'vs_commune_default' },
+    catchUpRule: 'vs-2026-law-loi-fiscale p. 24 (art. 29 al. 1 let. f)',
+  },
+  tou: false,
+};
+
 export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   GE: GENEVA,
   ZH: ZURICH,
@@ -921,6 +1086,9 @@ export const CANTONS: Readonly<Record<SupportedCanton, CantonEntry>> = {
   FR: FRIBOURG,
   TI: TICINO,
   AG: AARGAU,
+  JU: JURA,
+  NE: NEUCHATEL,
+  VS: VALAIS,
 };
 
 /**

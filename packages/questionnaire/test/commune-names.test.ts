@@ -1,6 +1,7 @@
 // A commune found by the name people give it (../src/commune-names.ts), on the cantons' own lists.
 import * as be from '@taxpresso/rules-be';
 import * as fr from '@taxpresso/rules-fr';
+import * as ju from '@taxpresso/rules-ju';
 import * as sg from '@taxpresso/rules-sg';
 import * as vd from '@taxpresso/rules-vd';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +25,8 @@ describe('a commune by the name people give it', () => {
   it('takes a town’s name in another language', () => {
     expect(named(be, 'Berne')).toEqual(['Bern']);
     expect(named(sg, 'Saint-Gall')).toEqual(['St. Gallen']);
+    expect(named(ju, 'Delsberg')).toEqual(['Delémont']);
+    expect(named(ju, 'Pruntrut')).toEqual(['Porrentruy']);
   });
 
   it('takes the first words of a longer name, when one commune starts with them', () => {

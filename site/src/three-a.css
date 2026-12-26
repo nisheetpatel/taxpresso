@@ -16,7 +16,7 @@
   color: var(--butter);
 }
 
-/* The pillar 3a page: the calculator and its cup, twelve cantons as bars, and four posters. */
+/* The pillar 3a page: the calculator and its cup, every canton as bars, and four posters. */
 .c-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);

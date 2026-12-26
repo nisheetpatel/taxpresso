@@ -4,6 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./yaml.d.ts" />
 import ag2026 from '../../../data/ag/2026/questionnaire.yaml';
+import ne2026 from '../../../data/ne/2026/questionnaire.yaml';
 import be2026 from '../../../data/be/2026/questionnaire.yaml';
 import bl2026 from '../../../data/bl/2026/questionnaire.yaml';
 import bs2026 from '../../../data/bs/2026/questionnaire.yaml';
@@ -13,10 +14,12 @@ import selfEmployment2026 from '../../../data/ch/2026/self-employment.yaml';
 import sourceTax2026 from '../../../data/ch/2026/source-tax.yaml';
 import fr2026 from '../../../data/fr/2026/questionnaire.yaml';
 import ge2026 from '../../../data/ge/2026/questionnaire.yaml';
+import ju2026 from '../../../data/ju/2026/questionnaire.yaml';
 import lu2026 from '../../../data/lu/2026/questionnaire.yaml';
 import sg2026 from '../../../data/sg/2026/questionnaire.yaml';
 import ti2026 from '../../../data/ti/2026/questionnaire.yaml';
 import vd2026 from '../../../data/vd/2026/questionnaire.yaml';
+import vs2026 from '../../../data/vs/2026/questionnaire.yaml';
 import zg2026 from '../../../data/zg/2026/questionnaire.yaml';
 import zh2026 from '../../../data/zh/2026/questionnaire.yaml';
 import { parseQuestionnaire, servedYears, type QuestionnaireFile } from './schema.js';
@@ -163,4 +166,28 @@ export function tiQuestionnaire2026(): QuestionnaireFile {
  */
 export function agQuestionnaire2026(): QuestionnaireFile {
   return parseQuestionnaire(ag2026, cantons2026);
+}
+
+/**
+ * The Jura questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the 2026
+ * guide is not published yet (data/ju/2026/questionnaire.yaml).
+ */
+export function juQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(ju2026, cantons2026);
+}
+
+/**
+ * The Neuchâtel questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the
+ * 2026 guide and forms are not published yet (data/ne/2026/questionnaire.yaml).
+ */
+export function neQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(ne2026, cantons2026);
+}
+
+/**
+ * The Valais questionnaire for tax year 2026, validated. Its wording follows the 2025 guide: the
+ * 2026 guide is not published yet (data/vs/2026/questionnaire.yaml).
+ */
+export function vsQuestionnaire2026(): QuestionnaireFile {
+  return parseQuestionnaire(vs2026, cantons2026);
 }

@@ -3,7 +3,8 @@
 // Administration's own calculator (swisstaxcalculator.estv.admin.ch, "capital benefits from
 // pension provision") computes on a lump sum, into test/golden/estv/capital-<canton>-<year>.json:
 // made-up round amounts, a person alone, a married couple and a parent alone, with and without a
-// church, in three communes of each canton. In Ticino the age and the sex of the person count too.
+// church, in three communes of each canton. In Ticino and Valais the age and the sex of the person
+// count too.
 //
 // Each canton's engine is then compared with its file offline (packages/rules-<canton>/test).
 // SPEC.md section 13, item 2: a dev-time cross-check, never called at runtime; the extension itself
@@ -47,6 +48,9 @@ const CANTONS = {
   ag: { id: 1, communes: [4001, 4021, 4045] },
   sg: { id: 16, communes: [3203, 3340, 3427] },
   zg: { id: 25, communes: [1711, 1701, 1709] },
+  ju: { id: 11, communes: [6711, 6800, 6757] },
+  ne: { id: 13, communes: [6458, 6421, 6416] },
+  vs: { id: 24, communes: [6266, 6002, 6136] },
 };
 const cantons = (opt('--canton')?.split(',') ?? Object.keys(CANTONS)).map((c) =>
   c.trim().toLowerCase(),
@@ -114,8 +118,9 @@ function grid(code) {
     for (const amount of [10_000, 50_000, 250_000, 800_000]) add(h, amount);
   for (const h of Object.keys(HOUSEHOLDS).slice(4))
     for (const amount of [50_000, 250_000, 800_000]) add(h, amount);
-  // Ticino converts the lump sum into a yearly annuity by age and sex (LT art. 38 cpv. 2).
-  if (code === 'ti')
+  // Ticino and Valais convert the lump sum into a yearly annuity by age and sex (LT art. 38 cpv. 2;
+  // LF art. 33b al. 1).
+  if (code === 'ti' || code === 'vs')
     for (const h of ['single', 'married'])
       for (const [age, gender] of [
         [40, 1],

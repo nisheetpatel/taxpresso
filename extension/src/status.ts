@@ -316,6 +316,7 @@ const FORM_TERMS: Record<SupportedCanton, string> = {
   GE: 'French',
   VD: 'French',
   FR: 'French',
+  NE: 'French',
   TI: 'Italian',
   ZH: 'German',
   // The Bern form is bilingual.
@@ -326,6 +327,8 @@ const FORM_TERMS: Record<SupportedCanton, string> = {
   LU: 'German',
   SG: 'German',
   AG: 'German',
+  JU: 'French',
+  VS: 'French',
 };
 
 /** "Zurich (official terms in German)": the canton, for Claude. */

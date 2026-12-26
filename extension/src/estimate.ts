@@ -233,7 +233,8 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
   say.push(
     `Tax year ${r.taxYear}, ${view.where(r)}. ${estimated ? 'An estimate: see "Estimates" below.' : 'From official values only.'}${view.previewNote ? ` ${view.previewNote} ${rough ? 'It is a first figure: say them only if they ask how it is worked out.' : 'Say so once, with those rules.'}` : ''}`,
   );
-  if (ws.incomeKnown().none && !hasFigures(ws)) {
+  const notYet = ws.incomeKnown().none && !hasFigures(ws);
+  if (notYet) {
     const next = ws.yearOver()
       ? 'Ask for the document that says it (the salary certificate, the pension or benefits attestation).'
       : 'Ask roughly what they earn this year and save it with set_fact (plan.gross_salary, an estimate); a document says it better once it is in.';
@@ -252,7 +253,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
     );
   }
   const bound = boundOf(r);
-  if (r.total !== null) {
+  if (r.total !== null && !notYet) {
     const limit = bound === 'most' ? 'at most ' : bound && r.floor?.length ? 'at least ' : '';
     say.push(
       estimated
@@ -260,7 +261,7 @@ export function computeTaxOutput(ws: Workspace, detail: boolean) {
         : `Total: ${limit}${chf(r.total)}.`,
     );
   }
-  if (taken.length && r.total !== null) {
+  if (taken.length && r.total !== null && !notYet) {
     say.push(
       `Counted for now, until they say: ${en(taken).join(' ')} Tell them this with the tax, in one short sentence, and that the figure moves as they answer.`,
     );

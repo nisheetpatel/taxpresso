@@ -742,7 +742,7 @@ export function federalReturn(
       {
         line: base,
         name: t(
-          'of the net income (Reineinkommen)',
+          'the net income (Reineinkommen)',
           'du revenu net (Reineinkommen)',
           'des Reineinkommens',
           'del reddito netto (Reineinkommen)',

@@ -499,16 +499,6 @@
     "retrieved_at": "2026-10-13T11:50:32.944Z",
     "status": "ok"
   },
-  "vs-na-law-loi-fiscale": {
-    "url": "https://lex.vs.ch/api/fr/versions/354/pdf_file",
-    "final_url": "https://lex.vs.ch/api/fr/versions/354/pdf_file",
-    "file": "vs/files/vs-na-law-loi-fiscale.pdf",
-    "bytes": 610472,
-    "sha256": "72241b10eaaf82e47508cb533979376553874fb68b3dfc199d2a2f50ef5aed09",
-    "content_type": "application/pdf",
-    "retrieved_at": "2026-10-13T11:50:33.089Z",
-    "status": "ok"
-  },
   "vs-2026-tariff-canton-communes-page": {
     "url": "https://www.vs.ch/fr/web/scc/baremes-canton-communes",
     "final_url": "https://www.vs.ch/fr/web/scc/baremes-canton-communes",
@@ -543,7 +533,7 @@
     "url": "https://lex.vs.ch/frontend/materials/1124?locale=fr",
     "status": "failed",
     "error": "HTTP 404",
-    "tried_at": "2026-10-13T11:53:20.899Z"
+    "tried_at": "2026-12-26T13:45:25.859Z"
   },
   "vs-2025-guide-simplifie": {
     "url": "https://www.vs.ch/documents/d/scc/guide_simplifie_2025_f",
@@ -6982,6 +6972,266 @@
     "sha256": "e531ea3f3cd633f9200ec6e5ca15507fa9c757c2758e87b468737a329479a742",
     "content_type": "application/pdf",
     "retrieved_at": "2026-12-26T11:09:42.478Z",
+    "status": "ok"
+  },
+  "ju-2026-law-li": {
+    "url": "https://www.lexfind.ch/tolv/258218/fr",
+    "final_url": "https://www.lexfind.ch/tolv/258218/fr",
+    "file": "ju/files/ju-2026-law-li.pdf",
+    "bytes": 1113707,
+    "sha256": "4157265cf721767e9159ef4cf915409b703b782db0153d432732566a810c65a6",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:27.346Z",
+    "status": "ok"
+  },
+  "ju-2025-arrete-indexation": {
+    "url": "https://www.lexfind.ch/tolv/251683/fr",
+    "final_url": "https://www.lexfind.ch/tolv/251683/fr",
+    "file": "ju/files/ju-2025-arrete-indexation.pdf",
+    "bytes": 190767,
+    "sha256": "d76e22ee3d4ea79489bf0b1cc5f6744d85e80bedcb5cc4a234112d4313a48d4d",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:26.023Z",
+    "status": "ok"
+  },
+  "ju-2026-arrete-indexation": {
+    "url": "https://www.lexfind.ch/tolv/259611/fr",
+    "final_url": "https://www.lexfind.ch/tolv/259611/fr",
+    "file": "ju/files/ju-2026-arrete-indexation.pdf",
+    "bytes": 147401,
+    "sha256": "f7ea6f79361c0d6b3ac579e865298dc14986d257f9e22a07384ccdd66e3e1b0e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:52:26.063Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-calcul-dans-le-temps": {
+    "url": "https://www.lexfind.ch/tolv/46146/fr",
+    "final_url": "https://www.lexfind.ch/tolv/46146/fr",
+    "file": "ju/files/ju-na-ordonnance-calcul-dans-le-temps.pdf",
+    "bytes": 19436,
+    "sha256": "930f6f17ceaa5b654018e2c1efcee24c0d425610460379e2cdf4b47c22b0301b",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.594Z",
+    "status": "ok"
+  },
+  "ju-na-decret-taxation": {
+    "url": "https://www.lexfind.ch/tolv/45964/fr",
+    "final_url": "https://www.lexfind.ch/tolv/45964/fr",
+    "file": "ju/files/ju-na-decret-taxation.pdf",
+    "bytes": 121271,
+    "sha256": "fe9a46f45b2e23419e00a7f4d197c4745005aac622683d6cc6573271fd7bbf8e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.689Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-entretien-immeubles": {
+    "url": "https://www.lexfind.ch/tolv/234664/fr",
+    "final_url": "https://www.lexfind.ch/tolv/234664/fr",
+    "file": "ju/files/ju-na-ordonnance-entretien-immeubles.pdf",
+    "bytes": 158098,
+    "sha256": "75b84bf71f1ec2d54064c4488eda045cef68fb6573dad9c1aa88ff4046060ddb",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.852Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-impot-source": {
+    "url": "https://www.lexfind.ch/tolv/193822/fr",
+    "final_url": "https://www.lexfind.ch/tolv/193822/fr",
+    "file": "ju/files/ju-na-ordonnance-impot-source.pdf",
+    "bytes": 317593,
+    "sha256": "5fc804ac64d0a628a893343b20c98e0d834e69b1131955886635694c8e8776ab",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:03.965Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-prevoyance": {
+    "url": "https://www.lexfind.ch/tolv/206399/fr",
+    "final_url": "https://www.lexfind.ch/tolv/206399/fr",
+    "file": "ju/files/ju-na-ordonnance-prevoyance.pdf",
+    "bytes": 144564,
+    "sha256": "39502946da926502eaf3079d5dbe2cd5e4093d6c7dace62a035f0997e1989fb7",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:04.003Z",
+    "status": "ok"
+  },
+  "ju-na-ordonnance-frais-professionnels": {
+    "url": "https://www.lexfind.ch/tolv/213211/fr",
+    "final_url": "https://www.lexfind.ch/tolv/213211/fr",
+    "file": "ju/files/ju-na-ordonnance-frais-professionnels.pdf",
+    "bytes": 159412,
+    "sha256": "64027ea46e7ce5bc546be83a17eb803724d0b57288e4769cef2698071d168514",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:12:04.038Z",
+    "status": "ok"
+  },
+  "ju-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip",
+    "file": "ju/files/ju-2026-source-tariff-ascii.zip",
+    "bytes": 470927,
+    "sha256": "0299282a0423a2d402c2ee753dfde0ed694b9a5f831b92fca72376ea41788ab4",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T13:46:51.675Z",
+    "status": "ok"
+  },
+  "ne-na-law-reglement-is": {
+    "url": "https://www.lexfind.ch/tolv/262848/fr",
+    "final_url": "https://www.lexfind.ch/tolv/262848/fr",
+    "file": "ne/files/ne-na-law-reglement-is.pdf",
+    "bytes": 183520,
+    "sha256": "476890524d52fa8135314dc0aaa4a383c40daa6c2694cd9c72773fb222d47ce4",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.279Z",
+    "status": "ok"
+  },
+  "ne-na-law-relcdir": {
+    "url": "https://www.lexfind.ch/tolv/254368/fr",
+    "final_url": "https://www.lexfind.ch/tolv/254368/fr",
+    "file": "ne/files/ne-na-law-relcdir.pdf",
+    "bytes": 398827,
+    "sha256": "3d525514f62bd3e19bfb043eaca95502f3a685bc1943f5d2cfb78fbcd9827205",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.315Z",
+    "status": "ok"
+  },
+  "ne-2026-tariff-afc-feuille-cantonale": {
+    "url": "https://www.estv2.admin.ch/stp/kb/ne-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/kb/ne-fr.pdf",
+    "file": "ne/files/ne-2026-tariff-afc-feuille-cantonale.pdf",
+    "bytes": 364720,
+    "sha256": "51a84d30ed63ce080351ace045c16fec5cb3a2e02b579a0c7e3cf5e08c9106d2",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.397Z",
+    "status": "ok"
+  },
+  "ne-na-law-perception": {
+    "url": "https://www.lexfind.ch/tolv/254393/fr",
+    "final_url": "https://www.lexfind.ch/tolv/254393/fr",
+    "file": "ne/files/ne-na-law-perception.pdf",
+    "bytes": 187361,
+    "sha256": "ed6000acc628fb52b6d3968793085926d5f82c7e78451d78ac28d2fa124e70a8",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:23.588Z",
+    "status": "ok"
+  },
+  "ne-2026-tariff-afc-taux-coefficients": {
+    "url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/ds/e-steuersatz-steuerfuss-fr.pdf",
+    "file": "ne/files/ne-2026-tariff-afc-taux-coefficients.pdf",
+    "bytes": 859020,
+    "sha256": "d02c5544c38a6d92ecd6fa3f1d587b582fe67a4009057fa9ef190ddf73b52d8f",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T12:54:24.348Z",
+    "status": "ok"
+  },
+  "ne-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip",
+    "file": "ne/files/ne-2026-source-tariff-ascii.zip",
+    "bytes": 448264,
+    "sha256": "12f04fe2e2f8a58bfb3282df52a48f8db2c1cf73184f51c11105991ce2cd07fe",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T13:39:31.698Z",
+    "status": "ok"
+  },
+  "vs-na-law-ordonnance-confiscatoire": {
+    "url": "https://lex.vs.ch/api/fr/versions/1925/pdf_file",
+    "final_url": "https://lex.vs.ch/api/fr/versions/1925/pdf_file",
+    "file": "vs/files/vs-na-law-ordonnance-confiscatoire.pdf",
+    "bytes": 175202,
+    "sha256": "3dbf7d6e351fea1eb17d26cbe8d290f96e9060afd7d5e3488815d330b0f32e37",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:34.820Z",
+    "status": "ok"
+  },
+  "vs-na-law-ralf": {
+    "url": "https://lex.vs.ch/api/fr/versions/2742/pdf_file",
+    "final_url": "https://lex.vs.ch/api/fr/versions/2742/pdf_file",
+    "file": "vs/files/vs-na-law-ralf.pdf",
+    "bytes": 509072,
+    "sha256": "24aa538bafd59c8b99e74eb9033d2fedb9f8f027c44df3afdb3a0308710b1db6",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:35.177Z",
+    "status": "ok"
+  },
+  "vs-2026-law-loi-fiscale": {
+    "url": "https://lex.vs.ch/api/fr/versions/3446/pdf_file_with_annexes",
+    "final_url": "https://lex.vs.ch/api/fr/versions/3446/pdf_file_with_annexes",
+    "file": "vs/files/vs-2026-law-loi-fiscale.pdf",
+    "bytes": 1101749,
+    "sha256": "859fd0e4c75c0180d4e5bedaf982e4dd6516521c3fb0fc85ad74648e30276061",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:35.262Z",
+    "status": "ok"
+  },
+  "vs-2026-afc-feuille-cantonale": {
+    "url": "https://www.estv2.admin.ch/stp/kb/vs-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/kb/vs-fr.pdf",
+    "file": "vs/files/vs-2026-afc-feuille-cantonale.pdf",
+    "bytes": 662988,
+    "sha256": "d46b23b026459e960021e24512aa11cfb263cd2adba0c425aa8cce58b2435f57",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:35.885Z",
+    "status": "ok"
+  },
+  "vs-2026-afc-prestations-capital": {
+    "url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/kapitalleistungen-saeulen-de-fr.pdf",
+    "file": "vs/files/vs-2026-afc-prestations-capital.pdf",
+    "bytes": 158146,
+    "sha256": "29ea8b3a27b5848cec1b254f4597344b08bf202de4e506732dbd47478a8b6bd9",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:35.980Z",
+    "status": "ok"
+  },
+  "vs-2026-source-tariff-ascii": {
+    "url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vs.zip",
+    "final_url": "https://www.estv2.admin.ch/qst/2026/loehne/tar26vs.zip",
+    "file": "vs/files/vs-2026-source-tariff-ascii.zip",
+    "bytes": 468524,
+    "sha256": "b695c7d3abc05319dc24f0960882ab3f61360560e6b5391f4e20d6e95b5e723f",
+    "content_type": "application/zip",
+    "retrieved_at": "2026-12-26T13:02:36.245Z",
+    "status": "ok"
+  },
+  "vs-2026-afc-valeur-locative": {
+    "url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "final_url": "https://www.estv2.admin.ch/stp/sm/eigenmietwert-de-fr.pdf",
+    "file": "vs/files/vs-2026-afc-valeur-locative.pdf",
+    "bytes": 252909,
+    "sha256": "cbcaf150c37c7184748666d8953f7147500f4080b41853bed38caccc420eab4e",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:36.559Z",
+    "status": "ok"
+  },
+  "vs-na-law-emoluments": {
+    "url": "https://www.lexfind.ch/tolv/244418/fr",
+    "final_url": "https://www.lexfind.ch/tolv/244418/fr",
+    "file": "vs/files/vs-na-law-emoluments.pdf",
+    "bytes": 163953,
+    "sha256": "491e7500f92fdcecd24779208bfbf49d3087021dbb251be58e3d2e095de3f8ce",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:36.823Z",
+    "status": "ok"
+  },
+  "vs-2026-law-steuergesetz-de": {
+    "url": "https://www.lexfind.ch/tolv/257554/de",
+    "final_url": "https://www.lexfind.ch/tolv/257554/de",
+    "file": "vs/files/vs-2026-law-steuergesetz-de.pdf",
+    "bytes": 1080596,
+    "sha256": "dd3e6d50f29f7d41d5d94fb20fd38a09e06377494f3f1d39a75f195e5d6aef28",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:02:37.112Z",
+    "status": "ok"
+  },
+  "vs-na-law-lree": {
+    "url": "https://lex.vs.ch/api/fr/versions/1674/pdf_file",
+    "final_url": "https://lex.vs.ch/api/fr/versions/1674/pdf_file",
+    "file": "vs/files/vs-na-law-lree.pdf",
+    "bytes": 218710,
+    "sha256": "492c2a6fd3af406db6cc66dabdf7eaf4b852318690f441785ae6c6233e6c3159",
+    "content_type": "application/pdf",
+    "retrieved_at": "2026-12-26T13:45:26.264Z",
     "status": "ok"
   }
 }

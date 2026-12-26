@@ -41,6 +41,11 @@ export const FILING_DEADLINES: Readonly<Record<SupportedCanton, Rule>> = {
   LU: { source: 'lu-2025-guide-informationen-steuererklaerung p. 1' },
   FR: { day: [3, 31], of: 2025, source: 'fr-2025-guide-instructions-generales p. 7' },
   TI: { day: [4, 30], of: 2025, source: 'ti-2025-press-release-declaration' },
+  // "Jusqu'à la fin du mois de février qui suit l'année fiscale": a day later in a leap year.
+  JU: { day: [2, 28], source: 'ju-2026-law-li p. 83 (art. 154 al. 1)' },
+  NE: { source: 'ne-2026-guide-depart-deces-pp p. 2' },
+  // "jusqu'au 31 mars de l'année suivant la période fiscale": every year's.
+  VS: { day: [3, 31], source: 'vs-2025-guide-declaration p. 8' },
 };
 
 export interface FilingDeadline {

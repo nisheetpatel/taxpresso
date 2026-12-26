@@ -1075,7 +1075,7 @@ questions:
         en: 'Vaud tax guide 2025, p. 55: lump sums, in French'
         fr: 'Instructions générales 2025, p. 55 : Prestations en capital'
         de: 'Wegleitung Waadt 2025, S. 55: Kapitalleistungen, auf Französisch'
-        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale'
+        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale, in francese'
 
   # The home they own and live in (annex 07; vd-2025-guide-propriete-immobiliere): the rental value is
   # worked out from the regulation’s tables (packages/rules-vd, home.ts), so its three figures are asked.
@@ -1588,7 +1588,7 @@ requirements:
         en: 'Vaud tax guide 2025, p. 55: lump sums, in French'
         fr: 'Instructions générales 2025, p. 55 : Prestations en capital'
         de: 'Wegleitung Waadt 2025, S. 55: Kapitalleistungen, auf Französisch'
-        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale'
+        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale, in francese'
     source: 'vd-2025-guide p. 55'
 
   - use: pillar3a_capital
@@ -1598,7 +1598,7 @@ requirements:
         en: 'Vaud tax guide 2025, p. 55: lump sums, in French'
         fr: 'Instructions générales 2025, p. 55 : Prestations en capital'
         de: 'Wegleitung Waadt 2025, S. 55: Kapitalleistungen, auf Französisch'
-        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale'
+        it: 'Guida fiscale di Vaud 2025, p. 55: prestazioni in capitale, in francese'
     source: 'vd-2025-guide p. 55'
 
   - use: alimony

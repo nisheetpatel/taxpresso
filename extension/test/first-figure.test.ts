@@ -21,6 +21,9 @@ const TOWNS = {
   LU: 'Luzern',
   FR: 'Fribourg',
   TI: 'Lugano',
+  JU: 'Delémont',
+  NE: 'Neuchâtel',
+  VS: 'Sion',
 } as const;
 type Canton = keyof typeof TOWNS;
 /** As the sentence says it. */
@@ -243,6 +246,15 @@ describe('the age of each child, asked once', () => {
     ['FR', 13, { 'fr.child_age': 'under14' }],
     ['FR', 17, { 'fr.child_age': 'minor' }],
     ['FR', 25, { 'fr.child_age': 'young' }],
+    ['JU', 13, { 'ju.child_age': 'under14' }],
+    ['JU', 17, { 'ju.child_age': 'minor' }],
+    ['JU', 25, { 'ju.child_age': 'young' }],
+    ['NE', 3, { 'ne.child_age': 'under4' }],
+    ['NE', 13, { 'ne.child_age': 'under14' }],
+    ['NE', 14, { 'ne.child_age': 'from14' }],
+    ['VS', 5, { 'vs.child_age': 'under6' }],
+    ['VS', 13, { 'vs.child_age': 'from6' }],
+    ['VS', 16, { 'vs.child_age': 'from16' }],
   ] as const)('in %s, at %i', async (canton, age, want) => {
     const { ws, derived } = await settled(canton, age);
     if (canton === 'LU') await ws.answer('child_lives_with_you:child1', true, 'chat');
@@ -253,7 +265,7 @@ describe('the age of each child, asked once', () => {
   });
 
   // People say "a girl of 12" in their first message, long before the question comes.
-  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI'] as const)(
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE', 'VS'] as const)(
     'said before its question comes, is kept and counted in %s',
     async (canton) => {
       const early = await household(canton, 'married', 1, 'salary');
@@ -266,6 +278,20 @@ describe('the age of each child, asked once', () => {
       expect(early.estimate().result!.total).toBe(late.estimate().result!.total);
       await early.answer('children_custody', 'with_household', 'chat');
       expect(open(early)).not.toContain('child_age:child1');
+    },
+  );
+
+  it.each(['AG', 'ZG', 'SG', 'LU', 'FR', 'BS', 'TI', 'JU', 'NE'] as const)(
+    'in %s, no childcare is asked for a child of 15: it counts until the 14th birthday',
+    async (canton) => {
+      const ws = await household(canton, 'married', 2, 'salary');
+      await ws.answer('children_custody', 'with_household', 'chat');
+      await ws.answer('child_age:child1', 15, 'chat');
+      await ws.answer('child_age:child2', 14, 'chat');
+      await ws.answer('childcare', 'creche_or_daycare', 'chat');
+      expect(open(ws)).not.toContain('child_care:child1');
+      // 14 during the year: what was paid before the birthday counts.
+      expect(open(ws)).toContain('child_care:child2');
     },
   );
 

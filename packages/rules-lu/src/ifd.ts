@@ -345,7 +345,7 @@ export function federalTotals(items: readonly Item[]) {
 
 /** The base of the medical costs and the donations: Ziffer 12 of the sheet. */
 const LINE_12 = t(
-  'of the Nettoeinkommen of the Ergänzungsblatt (Ziffer 12)',
+  'the Nettoeinkommen of the Ergänzungsblatt (Ziffer 12)',
   'du revenu net de l’Ergänzungsblatt (Ziffer 12)',
   'des Nettoeinkommens des Ergänzungsblatts (Ziffer 12)',
   'del reddito netto (Nettoeinkommen) dell’Ergänzungsblatt (Ziffer 12)',

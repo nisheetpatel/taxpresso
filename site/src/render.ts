@@ -1174,7 +1174,9 @@ function cantonCommunesHtml(lang: Lang, f: CantonFigures, vars: Record<string, s
     .join('\n');
   const church = f.communes.columns.some((col) => 'church' in col.label) || f.wide.length > 0;
   const parts = f.communes.rows.some((r) => r.cells.some((cell) => cell.length > 1));
-  const empty = f.communes.rows.some((r) => r.cells.some((cell) => cell.length === 0));
+  // Valais: a church tax in a few communes only, so an empty cell isn't a rate that is missing.
+  const few = f.how === 'indexed';
+  const empty = !few && f.communes.rows.some((r) => r.cells.some((cell) => cell.length === 0));
 
   const canton = f.canton
     ? `<p>${esc(say(t.canton, { term: f.canton.term }))}</p>
@@ -1203,7 +1205,7 @@ ${cites(lang, uniqueSources(f.wide.flatMap((w) => w.sources)))}`
 
   return `<section id="communes" aria-labelledby="communes-title">
 <h2 id="communes-title">${esc(say(t.title, vars))}</h2>
-<p>${esc(say(t.how[f.how], vars))}${church ? ` ${esc(t.church)}` : ''}</p>
+<p>${esc(say(t.how[f.how], vars))}${church ? ` ${esc(few ? t.churchFew : t.church)}` : ''}</p>
 ${canton}
 ${wide}
 <div class="ref-scroll" role="region" aria-labelledby="communes-title" tabindex="0">

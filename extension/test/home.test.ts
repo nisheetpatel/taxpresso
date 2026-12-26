@@ -164,6 +164,18 @@ const CASES: Partial<Record<CantonCode, Case>> = {
     tenant: { rent: "24'000" },
     tax: [/The home they own and live in/],
   },
+  VS: {
+    commune: 'Martigny',
+    answers: {},
+    letter: { 'property.tax_value': "500'000", 'property.rental_value': "14'400" },
+    // Built in 1994: 20 % of 14,400 is 2,880; the invoices, 6,000, with the commune's impôt foncier, 1
+    // per mille of 500,000 = 500, are more.
+    form: [
+      ['1110', '7900'],
+      ['2920', '500000'],
+    ],
+    tax: [/The home they own and live in/, /property tax, CHF 500/],
+  },
   FR: {
     commune: 'Romont (FR)',
     answers: {},
@@ -176,6 +188,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['4.310', '7494'],
     ],
     tax: [/The home they own and live in/, /The yearly property tax, CHF 1.494/],
+  },
+  NE: {
+    commune: 'La Chaux-de-Fonds',
+    answers: {},
+    // The rental value follows from the estimation cadastrale, as the guide's example has it (p. 28):
+    // 600,000 gives 20,800; 20 % of it is 4,160; the invoices, 6,000, count instead: 14,800 net.
+    letter: { 'property.tax_value': "600'000", 'property.rental_value': "20'800" },
+    form: [
+      ['5', '20800'],
+      ['5', '6000'],
+      ['4.1', '14800'],
+      ['4.1', '600000'],
+    ],
+    tax: [/The home they own and live in/],
   },
   TI: {
     commune: 'LUGANO',
@@ -193,6 +219,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       /The yearly property tax, CHF 260/,
       /90 % of the income/,
     ],
+  },
+  JU: {
+    commune: 'Delémont',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    letter: { 'property.tax_value': "480'000", 'property.rental_value': "14'400" },
+    // 20 % of 14,400 is 2,880; the invoices, 6,000, with the taxe immobilière, 1.5 per mille of
+    // 480,000 = 720, are more. Line 300 is what is left: 14,400 - 6,720.
+    form: [
+      ['300', '7680'],
+      ['530', '9800'],
+      ['700', '480000'],
+      ['800', '560000'],
+    ],
+    tax: [/The home they own and live in/, /The yearly property tax, CHF 720/],
   },
 };
 

@@ -1,4 +1,4 @@
-// The couples page (/en/married/): two salaries, two glasses, twelve cantons, and why. The page is
+// The couples page (/en/married/): two salaries, two glasses, every canton, and why. The page is
 // complete without its script, for one example (married-example.ts); with it, site/calc/married.ts
 // pours again as you type.
 import { chf, grouped } from '../calc/francs.ts';

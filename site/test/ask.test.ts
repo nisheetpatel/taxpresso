@@ -21,7 +21,8 @@ const two = (canton: string, a: number, b: number) =>
 
 describe('the page for people taxed at source: sums', () => {
   it('offers every canton whose table Taxpresso has', () => {
-    expect(ASKING).toEqual(CODES.filter((c) => c !== 'TI'));
+    // Ticino's table isn't in the app, and Jura's always has the church tax in it.
+    expect(ASKING).toEqual(CODES.filter((c) => c !== 'TI' && c !== 'JU'));
     expect(asked(one('TI', 90_000))).toBeUndefined();
   });
 

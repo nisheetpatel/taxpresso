@@ -34,6 +34,12 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     otherIncome: /Fribourg publishes no amount from which it counts/,
     wealth: /^Taxable wealth on 31 December\. Fribourg publishes no amount/,
   },
+  JU: {
+    commune: 'Delémont',
+    church: { yes: 'catholic', no: 'none' },
+    otherIncome: /Jura publishes no amount from which it counts/,
+    wealth: /^Taxable wealth on 31 December\. Jura publishes no amount/,
+  },
   ZG: {
     commune: 'Zug',
     church: { yes: 'catholic', no: 'none' },
@@ -87,6 +93,18 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     otherIncome: /of CHF 3,000 or more in the year.*Verrechnungssteuer/,
     wealth:
       /^Taxable wealth of CHF 80,000 or more on 31 December \(CHF 160,000 or more for a couple\)/,
+  },
+  NE: {
+    commune: 'Neuchâtel',
+    otherIncome: /of any amount.*owning a property makes it compulsory too/,
+    wealth:
+      /^Wealth of more than CHF 50,000 on 31 December \(more than CHF 100,000 for a couple\)\. .*movable wealth/,
+  },
+  VS: {
+    commune: 'Sierre',
+    otherIncome: /of more than CHF 1,000 in the year/,
+    wealth:
+      /^Taxable wealth of more than CHF 60,000 on 31 December \(more than CHF 120,000 for a couple\)/,
   },
   VD: {
     commune: 'Lausanne',
@@ -162,6 +180,8 @@ export const REST = {
   health_subsidy: 0,
   life_insurance: 0,
   status_change: 'no',
+  living: 'alone',
+  own_childcare: false,
 };
 
 /** A salaried person with a B permit; `p` is p1 or p2. */

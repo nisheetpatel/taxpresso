@@ -723,8 +723,8 @@ export function capPerChild(
     how: t(
       `Per child under 14, what was paid, at most ${chf(max)}: ${parts('counted')} = ${chf(counted)}.`,
       `Par enfant de moins de 14 ans, ce qui a été payé, au plus ${chf(max)}${NB}: ${parts('compté')} = ${chf(counted)}.`,
-      `Pro Kind unter 14 Jahren, was bezahlt wurde, höchstens ${chf(max)}: ${parts('counted')} = ${chf(counted)}.`,
-      `Per figlio sotto i 14 anni, quanto pagato, al massimo ${chf(max)}: ${parts('counted')} = ${chf(counted)}.`,
+      `Pro Kind unter 14 Jahren, was bezahlt wurde, höchstens ${chf(max)}: ${parts('gezählt')} = ${chf(counted)}.`,
+      `Per figlio sotto i 14 anni, quanto pagato, al massimo ${chf(max)}: ${parts('contati')} = ${chf(counted)}.`,
     ),
   };
 }
@@ -850,8 +850,8 @@ export function donations(
       how: t(
         `Donations ${chf(gifts)} (at least ${chf(d.min)} in the year); at most 20 % of ${base.name.en} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
         `Dons ${chf(gifts)} (au moins ${chf(d.min)} dans l’année)${NB}; au plus 20${NB}% ${base.name.fr} (${chf(base.line.amount)}), ${chf(capF)}${NB}: ${chf(vf)}.`,
-        `Spenden ${chf(gifts)} (mindestens ${chf(d.min)} im Jahr); höchstens 20 % von ${base.name.de} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
-        `Donazioni ${chf(gifts)} (almeno ${chf(d.min)} nell’anno); al massimo 20 % di ${base.name.it} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
+        `Spenden ${chf(gifts)} (mindestens ${chf(d.min)} im Jahr); höchstens 20 % ${base.name.de} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
+        `Donazioni ${chf(gifts)} (almeno ${chf(d.min)} nell’anno); al massimo 20 % ${base.name.it} (${chf(base.line.amount)}), ${chf(capF)}: ${chf(vf)}.`,
       ),
     };
   else if (gifts < d.min)

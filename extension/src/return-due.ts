@@ -33,10 +33,23 @@ const MORE_TIME: Readonly<Record<SupportedCanton, string>> = {
   SG: 'Fristverlängerung',
   LU: 'Fristerstreckung',
   TI: 'proroga',
+  JU: 'prolongation de délai',
+  NE: 'prolongation de délai',
+  VS: 'prolongation de délai',
 };
+
+/** The French word is a noun to ask for: "demandez une prolongation". */
+const A_NOUN: ReadonlySet<SupportedCanton> = new Set(['GE', 'FR', 'JU', 'NE', 'VS']);
 
 /** What a canton gives by itself, from the document that gives its day. */
 const GIVEN: Partial<Record<SupportedCanton, Four>> = {
+  // ju-2025-guide-general p. 8
+  JU: {
+    en: 'For 2025, Jura took returns until 30 June, or until 31 July if sent online, without a request for more time.',
+    fr: 'Pour 2025, le canton du Jura acceptait les déclarations jusqu’au 30 juin, ou jusqu’au 31 juillet par internet, sans demande de prolongation.',
+    de: 'Für 2025 nahm der Jura Steuererklärungen ohne Gesuch bis am 30. Juni an, online bis am 31. Juli.',
+    it: 'Per il 2025 il Giura accettava le dichiarazioni fino al 30 giugno, o fino al 31 luglio online, senza richiesta di proroga.',
+  },
   VD: {
     en: 'For 2025, Vaud took returns until 30 June without a request for more time.',
     fr: 'Pour 2025, le canton de Vaud acceptait les déclarations jusqu’au 30 juin sans demande de délai.',
@@ -48,6 +61,13 @@ const GIVEN: Partial<Record<SupportedCanton, Four>> = {
     fr: 'Bâle-Campagne accorde ensuite deux mois de plus, sans demande et sans frais.',
     de: 'Baselland gewährt danach automatisch und kostenlos zwei weitere Monate.',
     it: 'Basilea Campagna concede poi altri due mesi, senza richiesta e gratis.',
+  },
+  // vs-2025-guide-declaration p. 8: "le paiement seul suffit".
+  VS: {
+    en: 'If you need longer, pay the CHF 20 fee before then with the payment slip that comes with your return: that is enough (prolongation de délai). You then have until 31 July as a rule, or 31 October if you are mainly self-employed.',
+    fr: `S’il vous faut plus de temps, payez avant cette date l’émolument de 20 francs avec le bulletin de versement joint à votre déclaration${NB}: ce paiement suffit (prolongation de délai). Vous avez alors en principe jusqu’au 31 juillet, ou jusqu’au 31 octobre avec une activité indépendante principale.`,
+    de: 'Brauchst du länger, bezahl vorher die Gebühr von 20 Franken mit dem Einzahlungsschein, der deiner Steuererklärung beiliegt: Das genügt (prolongation de délai). Du hast dann in der Regel Zeit bis am 31. Juli, oder bis am 31. Oktober, wenn du hauptberuflich selbständig bist.',
+    it: 'Se ti serve più tempo, paga prima di quella data la tassa di 20 franchi con la polizza di versamento allegata alla dichiarazione: basta questo (prolongation de délai). Hai poi di regola tempo fino al 31 luglio, o fino al 31 ottobre se sei soprattutto indipendente.',
   },
 };
 
@@ -90,10 +110,9 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
   const term = MORE_TIME[canton];
   const longer: Four = {
     en: `If you need longer, ask for more time before then (${term}).`,
-    fr:
-      canton === 'GE' || canton === 'FR'
-        ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
-        : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
+    fr: A_NOUN.has(canton)
+      ? `S’il vous faut plus de temps, demandez une ${term} avant cette date.`
+      : `S’il vous faut plus de temps, demandez-le avant cette date (${term}).`,
     de: `Brauchst du länger, verlang vorher mehr Zeit (${term}).`,
     it: `Se ti serve più tempo, chiedilo prima di quella data (${term}).`,
   };
@@ -149,7 +168,7 @@ export function returnDue(ws: Workspace): ReturnDueFact | undefined {
         de: `Deine Steuererklärung ${y} ist bis am ${days.de} fällig.`,
         it: `La tua dichiarazione ${y} va consegnata entro il ${days.it}.`,
       },
-      longer,
+      GIVEN[canton] ?? longer,
     );
   }
   return {

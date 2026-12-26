@@ -305,6 +305,15 @@ questions:
       all:
         - { key: profile.children_count, gt: 1 }
         - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: 0
+        because:
+          en: 'Childcare counts until a child’s 14th birthday, and this child had it before {year}.'
+          fr: 'Les frais de garde comptent jusqu’au 14e anniversaire de l’enfant, et celui-ci l’a eu avant {year}.'
+          de: 'Kinderbetreuung zählt bis zum 14. Geburtstag, und den hatte dieses Kind vor {year}.'
+          it: 'Le spese di custodia contano fino al 14° compleanno, e questo figlio l’ha compiuto prima del {year}.'
+        source: 'ch-na-law-lifd p. 27 (art. 33 al. 3); ch-na-law-lhid p. 16 (art. 9 al. 2 let. m)'
     explain:
       en: 'Zug’s limit on childcare is per child, and for a child under 15 the deduction for your own care applies when it is higher, so the split between your children can change the deduction. Your invoices give the total.'
       fr: 'La limite de Zoug pour les frais de garde est par enfant, et pour un enfant de moins de 15 ans la déduction pour la garde par les parents s’applique quand elle est plus élevée : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'

@@ -1,12 +1,15 @@
-// The communes page (/en/communes/): one salary in every commune of the twelve cantons, a coffee
+// The communes page (/en/communes/): one salary in every commune of the cantons that work, a coffee
 // bean each, worked out in the browser by the app's own engine (site/calc). The rules rest on the
 // law named in PLACE_LINKS.
 import { chf, grouped } from '../calc/francs.ts';
 import { PLACES } from './communes-example.ts';
+import { HOW_MANY, HOW_MANY_MISSING as MISSING } from './cantons.ts';
 import type { Lang } from './content.ts';
 import { marriedPath } from './married.ts';
 
 const NB = '\u00a0';
+
+const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
 export const communesPath = (p: string) => `${p}communes/`;
 /** The address people share: vercel.json sends it to the reader's own language. */
@@ -78,12 +81,12 @@ const [BEST, WORST] = [chf(LOW.tax), chf(TOP.high.tax)];
 export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   en: {
     htmlTitle: `Income tax by commune in Switzerland: the same salary in ${COUNT} communes · Taxpresso`,
-    metaDescription: `Type a salary and see its income tax in ${COUNT} communes of twelve Swiss cantons, from the lowest to the highest. It runs in your browser and sends nothing.`,
+    metaDescription: `Type a salary and see its income tax in ${COUNT} communes of ${HOW_MANY.en} Swiss cantons, from the lowest to the highest. It runs in your browser and sends nothing.`,
     nav: 'Tax by commune',
     title: `Same salary. ${COUNT} tax bills.`,
     salary: 'Gross salary, per year',
     commune: 'Commune',
-    missing: 'Pick your commune from the list. Fourteen cantons aren’t here yet.',
+    missing: `Pick your commune from the list. ${capital(MISSING.en)} cantons aren’t here yet.`,
     said: 'income tax a year in {commune}',
     gap: '{amount} more than in {low}, the lowest.',
     lowest: 'The lowest of them all.',
@@ -117,7 +120,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         'Which commune has the lowest income tax?',
-        `Of these ${COUNT}, ${LOW.name}: ${BEST} in 2026 on a salary of ${SALARY}, single and without children. The highest is ${TOP.high.name}, with ${WORST}. The other fourteen cantons aren’t here yet.`,
+        `Of these ${COUNT}, ${LOW.name}: ${BEST} in 2026 on a salary of ${SALARY}, single and without children. The highest is ${TOP.high.name}, with ${WORST}. The other ${MISSING.en} cantons aren’t here yet.`,
       ],
       [
         'And for a couple, or with children?',
@@ -137,12 +140,12 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   },
   fr: {
     htmlTitle: `Impôt sur le revenu par commune en Suisse${NB}: le même salaire dans ${COUNT} communes · Taxpresso`,
-    metaDescription: `Entrez un salaire et voyez son impôt sur le revenu dans ${COUNT} communes de douze cantons suisses, de la moins chère à la plus chère. Tout se calcule dans votre navigateur, rien n’est envoyé.`,
+    metaDescription: `Entrez un salaire et voyez son impôt sur le revenu dans ${COUNT} communes de ${HOW_MANY.fr} cantons suisses, de la moins chère à la plus chère. Tout se calcule dans votre navigateur, rien n’est envoyé.`,
     nav: 'L’impôt par commune',
     title: `Un salaire. ${COUNT} impôts.`,
     salary: 'Salaire brut, par an',
     commune: 'Commune',
-    missing: 'Choisissez votre commune dans la liste. Quatorze cantons n’y sont pas encore.',
+    missing: `Choisissez votre commune dans la liste. ${capital(MISSING.fr)} cantons n’y sont pas encore.`,
     said: 'd’impôt sur le revenu par an à {commune}',
     gap: '{amount} de plus qu’à {low}, la moins chère.',
     lowest: 'La moins chère de toutes.',
@@ -176,7 +179,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         `Quelle commune a l’impôt sur le revenu le plus bas${NB}?`,
-        `Sur ces ${COUNT}, ${LOW.name}${NB}: ${BEST} en 2026 pour un salaire de ${SALARY}, célibataire et sans enfant. La plus chère est ${TOP.high.name}, avec ${WORST}. Les quatorze autres cantons ne sont pas encore là.`,
+        `Sur ces ${COUNT}, ${LOW.name}${NB}: ${BEST} en 2026 pour un salaire de ${SALARY}, célibataire et sans enfant. La plus chère est ${TOP.high.name}, avec ${WORST}. Les ${MISSING.fr} autres cantons ne sont pas encore là.`,
       ],
       [
         `Et pour un couple, ou avec des enfants${NB}?`,
@@ -196,12 +199,12 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   },
   de: {
     htmlTitle: `Einkommenssteuer nach Gemeinde: derselbe Lohn in ${COUNT} Schweizer Gemeinden · Taxpresso`,
-    metaDescription: `Gib einen Lohn ein und sieh seine Einkommenssteuer in ${COUNT} Gemeinden von zwölf Kantonen, von der tiefsten bis zur höchsten. Alles läuft in deinem Browser, nichts wird gesendet.`,
+    metaDescription: `Gib einen Lohn ein und sieh seine Einkommenssteuer in ${COUNT} Gemeinden von ${HOW_MANY.de} Kantonen, von der tiefsten bis zur höchsten. Alles läuft in deinem Browser, nichts wird gesendet.`,
     nav: 'Steuern nach Gemeinde',
     title: `Ein Lohn. ${COUNT} Steuern.`,
     salary: 'Bruttolohn pro Jahr',
     commune: 'Gemeinde',
-    missing: 'Wähle deine Gemeinde aus der Liste. Vierzehn Kantone sind noch nicht dabei.',
+    missing: `Wähle deine Gemeinde aus der Liste. ${capital(MISSING.de)} Kantone sind noch nicht dabei.`,
     said: 'Einkommenssteuer pro Jahr in {commune}',
     gap: '{amount} mehr als in {low}, der günstigsten Gemeinde.',
     lowest: 'Die günstigste von allen.',
@@ -236,7 +239,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         'Welche Gemeinde hat die tiefste Einkommenssteuer?',
-        `Von diesen ${COUNT} ist es ${LOW.name}: ${BEST} im Jahr 2026 auf einem Lohn von ${SALARY}, ledig und ohne Kinder. Am teuersten ist ${TOP.high.name} mit ${WORST}. Die anderen vierzehn Kantone sind noch nicht dabei.`,
+        `Von diesen ${COUNT} ist es ${LOW.name}: ${BEST} im Jahr 2026 auf einem Lohn von ${SALARY}, ledig und ohne Kinder. Am teuersten ist ${TOP.high.name} mit ${WORST}. Die anderen ${MISSING.de} Kantone sind noch nicht dabei.`,
       ],
       [
         'Und für ein Paar oder mit Kindern?',
@@ -256,12 +259,12 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   },
   it: {
     htmlTitle: `Imposta sul reddito per comune in Svizzera: lo stesso stipendio in ${COUNT} comuni · Taxpresso`,
-    metaDescription: `Inserisci uno stipendio e guarda la sua imposta sul reddito in ${COUNT} comuni di dodici Cantoni svizzeri, dalla più bassa alla più alta. Tutto si calcola nel tuo browser, niente viene inviato.`,
+    metaDescription: `Inserisci uno stipendio e guarda la sua imposta sul reddito in ${COUNT} comuni di ${HOW_MANY.it} Cantoni svizzeri, dalla più bassa alla più alta. Tutto si calcola nel tuo browser, niente viene inviato.`,
     nav: 'Le imposte per comune',
     title: `Uno stipendio. ${COUNT} imposte.`,
     salary: 'Stipendio lordo, all’anno',
     commune: 'Comune',
-    missing: 'Scegli il tuo comune dalla lista. Quattordici Cantoni non ci sono ancora.',
+    missing: `Scegli il tuo comune dalla lista. ${capital(MISSING.it)} Cantoni non ci sono ancora.`,
     said: 'd’imposta sul reddito all’anno a {commune}',
     gap: '{amount} in più che a {low}, il comune meno caro.',
     lowest: 'Il meno caro di tutti.',
@@ -297,7 +300,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         'Quale comune ha l’imposta sul reddito più bassa?',
-        `Tra questi ${COUNT} è ${LOW.name}: ${BEST} nel 2026 per uno stipendio di ${SALARY}, senza matrimonio e senza figli. Il più caro è ${TOP.high.name}, con ${WORST}. Gli altri quattordici Cantoni non ci sono ancora.`,
+        `Tra questi ${COUNT} è ${LOW.name}: ${BEST} nel 2026 per uno stipendio di ${SALARY}, senza matrimonio e senza figli. Il più caro è ${TOP.high.name}, con ${WORST}. Gli altri ${MISSING.it} Cantoni non ci sono ancora.`,
       ],
       [
         'E per una coppia, o con figli?',
@@ -317,12 +320,12 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   },
   es: {
     htmlTitle: `Impuesto sobre la renta por municipio en Suiza: el mismo sueldo en ${COUNT} municipios · Taxpresso`,
-    metaDescription: `Escribe un sueldo y mira su impuesto sobre la renta en ${COUNT} municipios de doce cantones suizos, del más bajo al más alto. Todo se calcula en tu navegador y no se envía nada.`,
+    metaDescription: `Escribe un sueldo y mira su impuesto sobre la renta en ${COUNT} municipios de ${HOW_MANY.es} cantones suizos, del más bajo al más alto. Todo se calcula en tu navegador y no se envía nada.`,
     nav: 'Impuestos por municipio',
     title: `Un sueldo. ${COUNT} impuestos.`,
     salary: 'Sueldo bruto, al año',
     commune: 'Municipio',
-    missing: 'Elige tu municipio en la lista. Catorce cantones todavía no están.',
+    missing: `Elige tu municipio en la lista. ${capital(MISSING.es)} cantones todavía no están.`,
     said: 'de impuesto sobre la renta al año en {commune}',
     gap: '{amount} más que en {low}, el municipio más barato.',
     lowest: 'El más barato de todos.',
@@ -358,7 +361,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         '¿Qué municipio tiene el impuesto sobre la renta más bajo?',
-        `De estos ${COUNT}, ${LOW.name}: ${BEST} en 2026 con un sueldo de ${SALARY}, sin matrimonio ni hijos. El más caro es ${TOP.high.name}, con ${WORST}. Los otros catorce cantones todavía no están.`,
+        `De estos ${COUNT}, ${LOW.name}: ${BEST} en 2026 con un sueldo de ${SALARY}, sin matrimonio ni hijos. El más caro es ${TOP.high.name}, con ${WORST}. Los otros ${MISSING.es} cantones todavía no están.`,
       ],
       [
         '¿Y para una pareja, o con hijos?',
@@ -378,12 +381,12 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
   },
   pt: {
     htmlTitle: `Imposto sobre o rendimento por município na Suíça: o mesmo salário em ${COUNT} municípios · Taxpresso`,
-    metaDescription: `Escreve um salário e vê o seu imposto sobre o rendimento em ${COUNT} municípios de doze cantões suíços, do mais baixo ao mais alto. Tudo é calculado no teu navegador e nada é enviado.`,
+    metaDescription: `Escreve um salário e vê o seu imposto sobre o rendimento em ${COUNT} municípios de ${HOW_MANY.pt} cantões suíços, do mais baixo ao mais alto. Tudo é calculado no teu navegador e nada é enviado.`,
     nav: 'Impostos por município',
     title: `Um salário. ${COUNT} impostos.`,
     salary: 'Salário bruto, por ano',
     commune: 'Município',
-    missing: 'Escolhe o teu município na lista. Catorze cantões ainda não estão aqui.',
+    missing: `Escolhe o teu município na lista. ${capital(MISSING.pt)} cantões ainda não estão aqui.`,
     said: 'de imposto sobre o rendimento por ano em {commune}',
     gap: '{amount} a mais do que em {low}, o município mais barato.',
     lowest: 'O mais barato de todos.',
@@ -419,7 +422,7 @@ export const PLACES_COPY: Record<Lang, CommunesCopy> = {
     faq: [
       [
         'Que município tem o imposto sobre o rendimento mais baixo?',
-        `Destes ${COUNT}, ${LOW.name}: ${BEST} em 2026 com um salário de ${SALARY}, sem casamento nem filhos. O mais caro é ${TOP.high.name}, com ${WORST}. Os outros catorze cantões ainda não estão aqui.`,
+        `Destes ${COUNT}, ${LOW.name}: ${BEST} em 2026 com um salário de ${SALARY}, sem casamento nem filhos. O mais caro é ${TOP.high.name}, com ${WORST}. Os outros ${MISSING.pt} cantões ainda não estão aqui.`,
       ],
       [
         'E para um casal, ou com filhos?',

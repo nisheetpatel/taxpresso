@@ -1,6 +1,6 @@
 // What the payout page shows before its script has run, and to search engines: CHF 500'000 taken out
 // of a pension fund in Geneva by a single person, in whole francs. site/test/calc.test.ts compares
-// every figure with the engine's own; print them again with `node site/calc/example.mjs`.
+// every figure with the engine's own; write them again with `node site/calc/example.mjs`.
 import { PLACES } from './communes-example.ts';
 
 export const PAYOUT = {
@@ -13,8 +13,8 @@ export const PAYOUT = {
   chosen: 3,
   /** Of every commune, all in one year: the least tax, and the most. */
   low: { canton: 'LU', name: 'Meggen', tax: 26105 },
-  high: { canton: 'FR', name: 'Jaun', tax: 50501 },
-  /** The twelve main towns, the least tax first. */
+  high: { canton: 'JU', name: 'Basse-Allaine', tax: 51752 },
+  /** Every main town, the least tax first. */
   rows: [
     { canton: 'ZG', tax: 28253 },
     { canton: 'LU', tax: 29757 },
@@ -26,7 +26,10 @@ export const PAYOUT = {
     { canton: 'AG', tax: 39898 },
     { canton: 'BE', tax: 41259 },
     { canton: 'VD', tax: 41946 },
+    { canton: 'NE', tax: 42276 },
+    { canton: 'VS', tax: 43916 },
     { canton: 'FR', tax: 46501 },
     { canton: 'BS', tax: 47251 },
+    { canton: 'JU', tax: 48182 },
   ],
 } as const;

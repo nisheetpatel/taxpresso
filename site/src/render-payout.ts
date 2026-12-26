@@ -1,5 +1,5 @@
 // The payout page (/en/payout/): a sum out of the pension fund or pillar 3a, one glass per number of
-// years with the tax in it, twelve cantons, and why. The page is complete without its script, for
+// years with the tax in it, every canton, and why. The page is complete without its script, for
 // one example (payout-example.ts); with it, site/calc/payout.ts pours again as you type.
 import { chf, grouped } from '../calc/francs.ts';
 import { fill } from '../calc/words.ts';
@@ -110,7 +110,7 @@ ${header(lang, payoutPath, true, 'butter')}
   ])}</div>
 <div class="c-row"><label for="y-canton">${esc(t.canton)}</label><select id="y-canton">${cantons}</select></div>
 <div class="c-row"><label for="y-commune">${esc(t.commune)}</label><select id="y-commune"><option value="">${esc(name(PAYOUT.canton))}</option></select></div>
-<div id="y-ticino" hidden>
+<div id="y-who" hidden>
 <div class="c-row"><label for="y-age">${esc(t.age)}</label><input id="y-age" inputmode="numeric" maxlength="2" value="65"></div>
 <div class="c-row c-home">${either('y-woman', [
     ['', t.man],

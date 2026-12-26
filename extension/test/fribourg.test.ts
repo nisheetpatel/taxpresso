@@ -104,7 +104,6 @@ async function berset() {
     ['child_age:child1', 15],
     ['child_age:child2', 9],
     ['childcare', 'creche_or_daycare'],
-    ['child_care:child1', 0],
     ['child_care:child2', 9_000],
     ['commune', 'Bulle'],
     ['moved', 'no'],

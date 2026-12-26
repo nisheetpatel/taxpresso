@@ -14,7 +14,9 @@ import {
   frQuestionnaire2026,
   geQuestionnaire,
   GE_QUESTIONNAIRE_YEARS,
+  juQuestionnaire2026,
   luQuestionnaire2026,
+  neQuestionnaire2026,
   QUESTION_GROUPS,
   resolveShared,
   parseQuestionnaire,
@@ -22,6 +24,7 @@ import {
   sharedQuestionnaire2026,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
+  vsQuestionnaire2026,
   zgQuestionnaire2026,
   zhQuestionnaire2026,
   type QuestionnaireFile,
@@ -59,11 +62,14 @@ const RESOLVED: Record<string, QuestionnaireFile> = {
   VD: vdQuestionnaire2026(),
   BS: bsQuestionnaire2026(),
   ZG: zgQuestionnaire2026(),
+  JU: juQuestionnaire2026(),
   LU: luQuestionnaire2026(),
   SG: sgQuestionnaire2026(),
   FR: frQuestionnaire2026(),
   TI: tiQuestionnaire2026(),
   AG: agQuestionnaire2026(),
+  NE: neQuestionnaire2026(),
+  VS: vsQuestionnaire2026(),
 };
 
 /** The design note's table: each example question and its group. */

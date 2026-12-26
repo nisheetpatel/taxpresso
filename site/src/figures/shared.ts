@@ -37,8 +37,10 @@ export type DeductionId = (typeof DEDUCTION_IDS)[number];
 /** The sentences a limit is written with; each language has them all (../canton-pages.ts). */
 export const LIMIT_TEXTS = [
   'shareMinMax',
+  'shareLowSalary',
   'baseShareMax',
   'flat',
+  'flatOrShare',
   'perYear',
   'meals',
   'mealsYear',
@@ -60,9 +62,11 @@ export const LIMIT_TEXTS = [
   'debtInterest',
   'twoEarnerMax',
   'twoEarnerShare',
+  'twoEarnerShareMax',
   'twoEarnerBoth',
   'twoEarnerFixed',
   'donations',
+  'donationsShare',
   'medical',
   'child',
   'childAge',
@@ -70,6 +74,9 @@ export const LIMIT_TEXTS = [
   'childSchool',
   'childOlder',
   'childThird',
+  'childFromThree',
+  'childBands',
+  'childAges',
   'taxReduction',
 ] as const;
 export type LimitText = (typeof LIMIT_TEXTS)[number];
@@ -91,12 +98,12 @@ export interface Deduction {
 }
 
 /** How the communal tax is worked out, which decides the words around the table. */
-export type How = 'percent' | 'multiple' | 'units' | 'shares';
+export type How = 'percent' | 'multiple' | 'units' | 'shares' | 'indexed';
 
 /**
  * Church columns, named in each language: a rate on the same base as the commune's; a rate in
  * percent of the taxable income (Basel-Landschaft); a parish's coefficient on the income tax, which
- * has another on the wealth tax (Fribourg).
+ * has another on the wealth tax (Fribourg); a rate in percent of the canton's own tax (Jura).
  */
 export const CHURCHES = [
   'reformed',
@@ -106,6 +113,9 @@ export const CHURCHES = [
   'christCatholicOfIncome',
   'catholicOnIncome',
   'reformedOnIncome',
+  'catholicOfCantonTax',
+  'reformedOfCantonTax',
+  'catholicOfCommuneTax',
 ] as const;
 export type Church = (typeof CHURCHES)[number];
 

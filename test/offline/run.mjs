@@ -3075,6 +3075,271 @@ describe('offline end to end', { timeout: 240_000 }, () => {
     }
   });
 
+  test('a Jura return: its questions, its tax and the values to type, offline', async () => {
+    // Another household in its own folder, in its own server process with the same guard: Luc
+    // Exemple, single, in Delémont, with the synthetic salary certificate read from its barcode.
+    const juVault = path.join(work, 'Jura');
+    const juTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: juVault,
+        TAXPRESSO_UI_LANGUAGE: 'fr',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    juTransport.stderr?.on('data', (d) => (stderr += d));
+    const ju = new Client({ name: 'taxpresso-offline-test-ju', version: '0.0.0' });
+    await ju.connect(juTransport);
+    try {
+      const answers = [
+        ['canton', 'JU'],
+        ['civil_status', 'single'],
+        ['children', 0],
+        ['commune', 'Delémont'],
+        ['moved', 'no'],
+        ['church:p1', 'none'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['work_rate:p1', 100],
+        ['residence:p1', 'swiss'],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 1200],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await ju.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await ju.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'JU');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(juVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await ju.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await ju.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'JU');
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      assert.equal(tax.structuredContent.commune.bfs, 6711);
+      assert.equal(tax.structuredContent.commune.name, 'Delémont');
+      assert.ok(tax.structuredContent.icc.total > 0, tax.content[0].text);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(
+        tax.structuredContent.total,
+        tax.structuredContent.icc.total + tax.structuredContent.ifd.tax,
+      );
+      assert.match(tax.content[0].text, /impôts d’Etat et communal/);
+
+      const sections = await ju.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['P2', 'P3'],
+      );
+      assert.equal(sections.structuredContent.provisional, true);
+      const deductions = await ju.callTool({
+        name: 'get_form_values',
+        arguments: { section: 'P3' },
+      });
+      assert.match(deductions.content[0].text, /- 500 Frais d’obtention du revenu salarié/);
+
+      const check = await ju.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      const pdf = await ju.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await ju.close();
+    }
+  });
+
+  test('a Neuchâtel return: its questions, its tax and the values to type, offline', async () => {
+    // Another household in its own folder, in its own server process with the same guard: Nora
+    // Perret, single, in Neuchâtel, with the synthetic salary certificate read from its barcode.
+    // The city's coefficient for 2026 is 65 % and the canton's 124 %
+    // (ne-na-tariff-coefficients-baremes-page); the churches' contribution is voluntary.
+    const neVault = path.join(work, 'Neuchatel');
+    const neTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: neVault,
+        TAXPRESSO_UI_LANGUAGE: 'fr',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    neTransport.stderr?.on('data', (d) => (stderr += d));
+    const ne = new Client({ name: 'taxpresso-offline-test-ne', version: '0.0.0' });
+    await ne.connect(neTransport);
+    try {
+      const answers = [
+        ['canton', 'NE'],
+        ['civil_status', 'single'],
+        ['children', 0],
+        ['commune', 'Neuchâtel'],
+        ['moved', 'no'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['residence:p1', 'swiss'],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 800],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await ne.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await ne.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'NE');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(neVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await ne.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await ne.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'NE');
+      assert.equal(tax.structuredContent.commune.bfs, 6458);
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      assert.equal(tax.structuredContent.commune.rate, 6500);
+      const neIcc = tax.structuredContent.icc;
+      assert.ok(neIcc.cantonalIncome > 0, tax.content[0].text);
+      // Both taxes are a percentage of the same base tax, each to 5 centimes.
+      assert.ok(Math.abs(neIcc.communalIncome - (neIcc.cantonalIncome * 65) / 124) <= 5);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(tax.structuredContent.total, neIcc.total + tax.structuredContent.ifd.tax);
+      assert.match(tax.content[0].text, /contribution ecclésiastique\) is voluntary/);
+
+      const sections = await ne.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['A2', 'P2'],
+      );
+      const income = await ne.callTool({ name: 'get_form_values', arguments: { section: 'P2' } });
+      assert.match(income.content[0].text, /- 1\.11 Revenu d’une activité dépendante principale/);
+
+      const check = await ne.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      const pdf = await ne.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await ne.close();
+    }
+  });
+
+  test('a Valais return: its questions, its tax and the values to type, offline', async () => {
+    // Another household in its own folder, in its own server process with the same guard: Nora
+    // Zufferey, single, in Sion, Roman Catholic, with the synthetic salary certificate read from its
+    // barcode. The canton and the commune each have their own scale; Sion levies a church tax, 3 % of
+    // the communal tax.
+    const vsVault = path.join(work, 'Valais');
+    const vsTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: serverArgs(),
+      env: {
+        ...process.env,
+        TAXPRESSO_VAULT_PATH: vsVault,
+        TAXPRESSO_UI_LANGUAGE: 'fr',
+        TAXPRESSO_NET_GUARD_LOG: guardLog,
+      },
+      stderr: 'pipe',
+    });
+    vsTransport.stderr?.on('data', (d) => (stderr += d));
+    const vs = new Client({ name: 'taxpresso-offline-test-vs', version: '0.0.0' });
+    await vs.connect(vsTransport);
+    try {
+      const answers = [
+        ['canton', 'VS'],
+        ['civil_status', 'single'],
+        ['living', 'alone'],
+        ['children', 0],
+        ['commune', 'Sion'],
+        ['moved', 'no'],
+        ['church:p1', 'catholic'],
+        ['income_sources:p1', ['salary']],
+        ['employers:p1', 1],
+        ['residence:p1', 'swiss'],
+        ['commute:p1', 'public_transport'],
+        ['commute_transit_cost:p1', 800],
+        ['meal_days:p1', 0],
+        ['banks', 0],
+        ['crypto', false],
+        ['pillar3a:p1', false],
+        ['lpp_buyin:p1', false],
+        ['payments', []],
+        ['special', []],
+      ];
+      for (const [id, value] of answers) {
+        const res = await vs.callTool({ name: 'answer_question', arguments: { id, value } });
+        assert.ok(!res.isError, `${id}: ${res.content?.[0]?.text}`);
+      }
+      const status = await vs.callTool({ name: 'get_status', arguments: {} });
+      assert.equal(status.structuredContent.canton, 'VS');
+      const name = 'dupont-certificat-salaire-2026-code-barres.pdf';
+      writeFileSync(
+        path.join(vsVault, '2026', name),
+        readFileSync(path.join(root, 'test', 'fixtures', 'barcodes', name)),
+      );
+      const ingest = await vs.callTool({ name: 'ingest_vault', arguments: {} });
+      assert.ok(!ingest.isError, ingest.content?.[0]?.text);
+
+      const tax = await vs.callTool({ name: 'compute_tax', arguments: {} });
+      assert.ok(!tax.isError, tax.content?.[0]?.text);
+      assert.equal(tax.structuredContent.canton, 'VS');
+      assert.equal(tax.structuredContent.commune.bfs, 6266);
+      assert.equal(tax.structuredContent.computed, true, tax.content[0].text);
+      const vsIcc = tax.structuredContent.icc;
+      assert.ok(vsIcc.total > 0, tax.content[0].text);
+      assert.ok(vsIcc.cantonalIncome > 0 && vsIcc.communalIncome > 0);
+      // No wealth here: the church tax is 3 % of the communal tax on income, to 5 centimes.
+      assert.ok(Math.abs(vsIcc.church - vsIcc.communalIncome * 0.03) <= 5);
+      assert.ok(tax.structuredContent.ifd.tax > 0);
+      assert.equal(tax.structuredContent.total, vsIcc.total + tax.structuredContent.ifd.tax);
+      assert.match(tax.content[0].text, /commune Sion \(BFS 6266; communal coefficient/);
+
+      const sections = await vs.callTool({ name: 'get_form_values', arguments: {} });
+      assert.deepEqual(
+        sections.structuredContent.sections.map((s) => s.page),
+        ['A5-1', 'P2', 'P3'],
+      );
+      const income = await vs.callTool({ name: 'get_form_values', arguments: { section: 'A5-1' } });
+      assert.match(income.content[0].text, /Total des salaires à reporter sous code 310/);
+
+      const check = await vs.callTool({ name: 'final_check', arguments: {} });
+      assert.ok(!check.isError, check.content?.[0]?.text);
+      // Every answer is in, the certificate is verified by its barcode and the tax is computed: only
+      // the insurer's certificate of the health premiums is missing.
+      assert.equal(check.structuredContent.fix.length, 1, check.content[0].text);
+      assert.match(check.structuredContent.fix[0].id, /health_premiums/);
+      const pdf = await vs.callTool({ name: 'reconcile_official_pdf', arguments: {} });
+      assert.match(pdf.content[0].text, /reads Geneva declarations only/);
+    } finally {
+      await vs.close();
+    }
+  });
+
   test('a filing kit, the Thônex retirees (2025), to the centime, offline', async () => {
     // test/fixtures/households/fictif-thonex: invented documents (two Swissdec barcodes, an
     // eCH-0196 statement, letters Claude reads), the household's answers, and the tax worked out

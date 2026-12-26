@@ -5,10 +5,13 @@ import { BE } from './be.js';
 import { BL } from './bl.js';
 import { BS } from './bs.js';
 import { FR } from './fr.js';
+import { JU } from './ju.js';
 import { LU } from './lu.js';
+import { NE } from './ne.js';
 import { SG } from './sg.js';
 import { TI } from './ti.js';
 import { VD } from './vd.js';
+import { VS } from './vs.js';
 import { ZG } from './zg.js';
 import { ZH } from './zh.js';
 
@@ -18,10 +21,13 @@ export const SOURCE_TAX_LAWS: Record<SourceTaxCanton, SourceTaxLaw> = {
   BL,
   BS,
   FR,
+  JU,
   LU,
+  NE,
   SG,
   TI,
   VD,
+  VS,
   ZG,
   ZH,
 };

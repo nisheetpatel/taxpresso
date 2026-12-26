@@ -63,8 +63,10 @@ questions:
   # p. 11 (Zuzug aus einem anderen Kanton: für das ganze Steuerjahr 2025 im Kanton St.Gallen
   # steuerpflichtig), fr-2025-guide-instructions-generales p. 4 (arriving from another canton:
   # taxable for the whole year), ti-2025-guide-istruzioni-pf-pdf p. 10 (Arrivo in Ticino di
-  # contribuenti provenienti da altri cantoni: assoggettato per l'intero anno) and
-  # ag-2025-guide-wegleitung p. 7 and 8 (Wer füllt eine Steuererklärung aus?; Wohnsitzverlegung).
+  # contribuenti provenienti da altri cantoni: assoggettato per l'intero anno),
+  # ag-2025-guide-wegleitung p. 7 and 8 (Wer füllt eine Steuererklärung aus?; Wohnsitzverlegung),
+  # ju-2025-guide-general p. 50 (Départ dans un autre canton, Arrivée d'un autre canton) and
+  # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile).
   - id: canton
     key: profile.canton
     group: basics
@@ -198,6 +200,28 @@ questions:
             it: 'Cantone di Argovia',
           }
         chip: { en: 'Aargau', fr: 'Argovie', de: 'Aargau', it: 'Argovia' }
+      - value: JU
+        label:
+          { en: 'Canton of Jura', fr: 'Canton du Jura', de: 'Kanton Jura', it: 'Cantone del Giura' }
+        chip: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura' }
+      - value: NE
+        label:
+          {
+            en: 'Canton of Neuchâtel',
+            fr: 'Canton de Neuchâtel',
+            de: 'Kanton Neuenburg',
+            it: 'Cantone di Neuchâtel',
+          }
+        chip: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' }
+      - value: VS
+        label:
+          {
+            en: 'Canton of Valais',
+            fr: 'Canton du Valais',
+            de: 'Kanton Wallis',
+            it: 'Cantone Vallese',
+          }
+        chip: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' }
       # The cantons Taxpresso covers are named from the options above ({cantonsOr}, {cantons}:
       # packages/questionnaire, schema.ts), so adding a canton adds its option only.
       - value: other

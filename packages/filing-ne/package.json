@@ -1,0 +1,24 @@
+{
+  "name": "@taxpresso/filing-ne",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Neuchâtel return (lines 1.11 to 11 of its page 2, annexes 1, 2 and 5) and the values to type on it, in the form's order (SPEC.md section 10).",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@taxpresso/filing-ge": "workspace:*",
+    "@taxpresso/ledger": "workspace:*",
+    "@taxpresso/rules-ch": "workspace:*",
+    "@taxpresso/rules-ne": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

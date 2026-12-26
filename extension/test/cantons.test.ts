@@ -1,13 +1,13 @@
 // The canton question (docs/design/cantons.md, section 3): asked first, nothing computed without
 // it, a canton Taxpresso doesn't cover said plainly, and a Geneva return started before the
 // question kept as Geneva's, saying so. Synthetic households only.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApi, type DashboardState } from '../src/api.js';
-import { CantonRegistry, mergeKeys } from '../src/cantons.js';
+import { CantonRegistry, CANTONS, mergeKeys } from '../src/cantons.js';
 import { readConfig } from '../src/config.js';
 import { Dashboard } from '../src/dashboard.js';
 import { createTaxpressoServer } from '../src/server.js';
@@ -85,12 +85,12 @@ describe('the canton question', () => {
     expect(saved.isError).toBe(true);
     const other = await call('answer_question', { id: 'canton', value: 'other' });
     expect(text(other)).toMatch(
-      /Not supported yet: A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino or Aargau/,
+      /Not supported yet: A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel or Valais/,
     );
     const status = structured<Status>(await call('get_status'));
     expect(status.canton).toBeNull();
     expect(status.notSupported).toEqual([
-      'A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino or Aargau',
+      'A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel or Valais',
     ]);
     expect(status.nextStep).toMatch(/their canton's free tax software or a fiduciary/);
     expect(structured<{ computed: boolean }>(await call('compute_tax')).computed).toBe(false);
@@ -183,7 +183,7 @@ describe('the canton question', () => {
     // The answers stay in the ledger; the canton question says it is not covered.
     expect(ws.ledger.get('profile.commune')?.value).toBe('carouge');
     expect(structured<Status>(await call('get_status')).notSupported).toEqual([
-      'A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino or Aargau',
+      'A canton other than Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel or Valais',
     ]);
     await call('answer_question', { id: 'canton', value: 'GE' });
     expect(structured<Status>(await call('get_status')).progress.questionsAnswered).toBe(4);
@@ -244,6 +244,30 @@ describe('the canton question', () => {
   });
 });
 
+describe('the texts shipped beside the app', () => {
+  it.each([
+    'extension/manifest.json',
+    'extension/plugin/README.md',
+    'extension/plugin/skills/taxpresso/SKILL.md',
+    'extension/chatgpt-plugin/README.md',
+    'extension/chatgpt-plugin/skills/taxpresso/SKILL.md',
+    'README.md',
+  ])('name every canton that works: %s', async (file) => {
+    const text = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
+    // Each list of cantons, from Geneva to the end of its sentence ("St." doesn't end one).
+    const plain = (t: string) => t.replaceAll(/\s+/g, ' ').replaceAll('St. ', 'St ');
+    const lists = plain(text).match(/Geneva, Zurich, Bern, .*?(?=\.( |"|$)|[;)])/g);
+    expect(lists?.length).toBeGreaterThan(0);
+    for (const list of lists!)
+      expect(
+        Object.values(CANTONS)
+          .map((c) => plain(c.name.en))
+          .filter((name) => !list.includes(name)),
+        list,
+      ).toEqual([]);
+  });
+});
+
 describe('the canton registry', () => {
   it('gives the ledger every key of every canton, joining the choices of a shared key', () => {
     const r = new CantonRegistry(2026);
@@ -260,6 +284,9 @@ describe('the canton registry', () => {
       'FR',
       'TI',
       'AG',
+      'JU',
+      'NE',
+      'VS',
       'other',
     ]);
     expect(r.ledgerKeys['salary.gross']?.type).toBe('money');

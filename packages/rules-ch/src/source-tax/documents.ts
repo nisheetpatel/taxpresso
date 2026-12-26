@@ -168,6 +168,27 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     url: 'https://www.fr.ch/document/610386',
     pdf: true,
   },
+  'ju-2025-source-tax-tou-form': {
+    title: 'Demande de taxation ordinaire ultérieure 2025 (TOU)',
+    url: 'https://www.jura.ch/Htdocs/Files/v/f2704f0a9ef813d691e3e0e3ab185ab082bd77e84336c4202db3ab741ea4dff9.pdf',
+    pdf: true,
+  },
+  'ju-2026-law-li': {
+    title: "Loi d'impôt (LI), RSJU 641.11, version in force on 1 January 2026",
+    url: 'https://www.lexfind.ch/tolv/258218/fr',
+    pdf: true,
+  },
+  'ju-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton du Jura, fichier pour programmes de salaires (tar26ju)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ju.zip',
+    pdf: false,
+  },
+  'ju-na-ordonnance-impot-source': {
+    title: "Ordonnance sur l'imposition à la source, RSJU 641.711",
+    url: 'https://www.lexfind.ch/tolv/193822/fr',
+    pdf: true,
+  },
   'lu-2025-source-tax-merkblatt-nov': {
     title: 'Nachträgliche ordentliche Veranlagung (NOV)',
     url: 'https://steuern.lu.ch/-/media/Steuern/Dokumente/Publikationen/2025/930498_Merkblatt_2025_Nachtrgliche_ordentliche_Veranlagung_NOV.pdf',
@@ -196,6 +217,32 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
   'lu-na-source-tax-nov': {
     title: 'Steuererklärung (NOV)',
     url: 'https://steuern.lu.ch/natuerlichepersonen/Steuerarten/quellensteuer/Steuererklaerung_NOV',
+    pdf: false,
+  },
+  'ne-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton de Neuchâtel, fichier pour programmes de salaires (tar26ne)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26ne.zip',
+    pdf: false,
+  },
+  'ne-na-law-lcdir': {
+    title: 'Loi sur les contributions directes (LCdir)',
+    url: 'https://rsn.ne.ch/DATA/program/books/rsne/pdf/6310.pdf',
+    pdf: true,
+  },
+  'ne-na-law-reglement-is': {
+    title: "Règlement concernant l'imposition à la source (RSN 631.31)",
+    url: 'https://www.lexfind.ch/tolv/262848/fr',
+    pdf: true,
+  },
+  'ne-na-source-tou-form': {
+    title: 'Demande de taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.ne.ch/sites/default/files/2025-09/SCCO_DemandeTOU_IS.pdf',
+    pdf: true,
+  },
+  'ne-na-source-tou-page': {
+    title: 'Taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.ne.ch/themes/impots/impot-la-source-et-frontaliers/taxation-ordinaire-ulterieure-tou',
     pdf: false,
   },
   'sg-2026-law-steuergesetz': {
@@ -283,6 +330,27 @@ export const SOURCE_TAX_DOCUMENTS: Readonly<Record<string, OfficialDocument>> = 
     title: 'Demande de taxation ordinaire ultérieure (TOU)',
     url: 'https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21049_TOU_Formulaire_WEB.pdf',
     pdf: true,
+  },
+  'vs-2025-guide-declaration': {
+    title: "Guide de la déclaration d'impôts 2025",
+    url: 'https://www.vs.ch/documents/d/scc/guide-2025_f_final',
+    pdf: true,
+  },
+  'vs-2026-law-loi-fiscale': {
+    title: 'Loi fiscale du 10 mars 1976 (LF), RS 642.1, état au 1er janvier 2026, avec ses annexes',
+    url: 'https://lex.vs.ch/api/fr/versions/3446/pdf_file_with_annexes',
+    pdf: true,
+  },
+  'vs-2026-source-tariff-ascii': {
+    title:
+      "Barèmes de l'impôt à la source 2026 du canton du Valais, fichier pour programmes de salaires (tar26vs)",
+    url: 'https://www.estv2.admin.ch/qst/2026/loehne/tar26vs.zip',
+    pdf: false,
+  },
+  'vs-na-tou-request': {
+    title: 'Demander une taxation ordinaire ultérieure (TOU)',
+    url: 'https://www.vs.ch/web/scc/tou-2024',
+    pdf: false,
   },
   'zg-2026-law-steuergesetz': {
     title: 'Steuergesetz (BGS 632.1), Stand 1. Januar 2026',

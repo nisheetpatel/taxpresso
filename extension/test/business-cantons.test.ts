@@ -19,7 +19,7 @@ import { walk } from './scenarios/runner.js';
 
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.business && c.plan);
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'];
+const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'JU', 'NE', 'VS'];
 
 it('is computed in the cantons whose documents settle it', () => {
   expect(ENTRIES.map((c) => c.code).sort()).toEqual([...CODES].sort());
@@ -53,12 +53,14 @@ const STUDIO: BusinessInput = {
 
 /**
  * Taxes some cantons' documents don't settle, with a business or without: Vaud's legal maximum and
- * the 2026 cap on the children's parts, Basel-Stadt's reductions of the wealth tax (StG § 51, § 52).
+ * the 2026 cap on the children's parts, Basel-Stadt's reductions of the wealth tax (StG § 51, § 52), and Valais's cut of the taxes on wealth
+ * against the income (its guide p. 48).
  */
 const NEVER_COMPUTED: Partial<Record<string, RegExp>> = {
   VD: /legal maximum|\(code 820\) not computed/,
   BS: /StG § 5[12]\)/,
   TI: /higher than your salary|which income counts|60 %/,
+  VS: /^Your taxes on wealth may be cut/,
 };
 
 for (const c of ENTRIES) {
@@ -218,7 +220,10 @@ for (const c of ENTRIES) {
         ...['partnership', 'vat', 'own_pension', 'spouse_works', 'farm', 'taxed_at_source'].map(
           (v) => [own(single, { refused: [BUSINESS_OUTSIDE[v]!] }), BUSINESS_OUTSIDE[v]!] as const,
         ),
-        [{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const,
+        // Jura, Neuchâtel and Valais start with 2026: no year before it to refuse.
+        ...(c.rules.taxYears.includes(2025)
+          ? [[{ ...own(single, STUDIO), taxYear: 2025 }, BUSINESS_REFUSED.year] as const]
+          : []),
       ]) {
         const r = compute(h);
         expect([r.icc, r.ifd, r.total]).toEqual([null, null, null]);
@@ -375,6 +380,30 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['33.2', '15000'],
     ],
   },
+  NE: {
+    commune: 'Neuchâtel',
+    answers: {},
+    // Mira is column B: the profit and the equity (40,000 - 15,000) on 1.22, the losses on 6.6.
+    form: [
+      ['1.22', '65000'],
+      ['1.22', '25000'],
+      ['6.6', '5000'],
+      ['1.13', '3000'],
+      ['6.1', '8000'],
+    ],
+  },
+  VS: {
+    commune: 'Martigny',
+    answers: {},
+    // 92,000 less 21,000 = 71,000; the year's AVS contributions, 6,000, apart.
+    form: [
+      ['100a', '71000'],
+      ['120a', '6000'],
+      ['220a', '3000'],
+      ['3020', '40000'],
+      ['3600', '15000'],
+    ],
+  },
   AG: {
     commune: 'Baden',
     answers: { 'church:p1': 'none', 'church:p2': 'none' },
@@ -385,6 +414,20 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['15.6', '5000'],
       ['22.2', '40000'],
       ['34', '15000'],
+    ],
+  },
+  // The return has its own lines for the contributions (182) and the losses (180).
+  JU: {
+    commune: 'Porrentruy',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    form: [
+      ['140C', '71000'],
+      ['180C', '5000'],
+      ['182C', '6000'],
+      ['190C', '3000'],
+      ['520C', '8000'],
+      ['735', '40000'],
+      ['810', '15000'],
     ],
   },
 };

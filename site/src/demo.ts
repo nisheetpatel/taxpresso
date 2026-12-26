@@ -3,6 +3,7 @@
 // say one thing and the dashboard another. The lines are written; nothing here is an assistant.
 import { readFileSync } from 'node:fs';
 import { chf } from '../calc/francs.ts';
+import { HOW_MANY } from './cantons.ts';
 import { BASE_URL, type Lang } from './content.ts';
 
 /** The short address, for telling a friend: the reader's own language (vercel.json). */
@@ -95,7 +96,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'The Taxpresso dashboard of Sophie Essai, an invented person',
     note: 'The conversation is written in advance and shortened. The dashboard is the real one, recorded in December 2026.',
     noScript: 'To click through the dashboard, turn on JavaScript.',
-    end: ['That was it. Now yours.', 'Free, on your computer, in twelve cantons.'],
+    end: ['That was it. Now yours.', `Free, on your computer, in ${HOW_MANY.en} cantons.`],
   },
   fr: {
     htmlTitle: `Essayer Taxpresso sans rien installer${NB}: une déclaration d’impôt suisse en cinq clics`,
@@ -132,7 +133,10 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'Le tableau de bord Taxpresso de Sophie Essai, une personne inventée',
     note: 'La conversation est écrite d’avance et raccourcie. Le tableau de bord est le vrai, enregistré en décembre 2026.',
     noScript: 'Pour parcourir le tableau de bord, activez JavaScript.',
-    end: ['Voilà, c’était tout. À vous.', 'Gratuit, sur votre ordinateur, dans douze cantons.'],
+    end: [
+      'Voilà, c’était tout. À vous.',
+      `Gratuit, sur votre ordinateur, dans ${HOW_MANY.fr} cantons.`,
+    ],
   },
   de: {
     htmlTitle: 'Taxpresso ausprobieren, ohne zu installieren: eine Steuererklärung in fünf Klicks',
@@ -170,7 +174,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'Das Taxpresso-Dashboard von Sophie Essai, einer erfundenen Person',
     note: 'Das Gespräch ist im Voraus geschrieben und gekürzt. Das Dashboard ist das echte, aufgenommen im Dezember 2026.',
     noScript: 'Um dich durchs Dashboard zu klicken, schalte JavaScript ein.',
-    end: ['Das war’s. Jetzt deine.', 'Gratis, auf deinem Computer, in zwölf Kantonen.'],
+    end: ['Das war’s. Jetzt deine.', `Gratis, auf deinem Computer, in ${HOW_MANY.de} Kantonen.`],
   },
   it: {
     htmlTitle: 'Prova Taxpresso senza installare niente: una dichiarazione in cinque clic',
@@ -208,7 +212,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'La dashboard Taxpresso di Sophie Essai, una persona inventata',
     note: 'La conversazione è scritta in anticipo e accorciata. La dashboard è quella vera, registrata a dicembre 2026.',
     noScript: 'Per usare la dashboard, attiva JavaScript.',
-    end: ['Tutto qui. Ora la tua.', 'Gratis, sul tuo computer, in dodici cantoni.'],
+    end: ['Tutto qui. Ora la tua.', `Gratis, sul tuo computer, in ${HOW_MANY.it} cantoni.`],
   },
   es: {
     htmlTitle: 'Prueba Taxpresso sin instalar nada: una declaración suiza en cinco clics',
@@ -246,7 +250,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'El panel de Taxpresso de Sophie Essai, una persona inventada',
     note: 'La conversación está escrita de antemano y abreviada. El panel es el real, grabado en diciembre de 2026, aquí en inglés.',
     noScript: 'Para usar el panel, activa JavaScript.',
-    end: ['Eso fue todo. Ahora la tuya.', 'Gratis, en tu ordenador, en doce cantones.'],
+    end: ['Eso fue todo. Ahora la tuya.', `Gratis, en tu ordenador, en ${HOW_MANY.es} cantones.`],
   },
   pt: {
     htmlTitle: 'Experimenta o Taxpresso sem instalar nada: uma declaração suíça em cinco cliques',
@@ -284,7 +288,7 @@ export const DEMO: Record<Lang, DemoCopy> = {
     frame: 'O painel Taxpresso de Sophie Essai, uma pessoa inventada',
     note: 'A conversa está escrita de antemão e abreviada. O painel é o verdadeiro, gravado em dezembro de 2026, aqui em inglês.',
     noScript: 'Para usar o painel, ativa o JavaScript.',
-    end: ['Foi só isto. Agora a tua.', 'Grátis, no teu computador, em doze cantões.'],
+    end: ['Foi só isto. Agora a tua.', `Grátis, no teu computador, em ${HOW_MANY.pt} cantões.`],
   },
 };
 

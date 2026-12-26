@@ -1,0 +1,1538 @@
+# Jura questionnaire for tax year 2026 (SPEC.md section 6; docs/design/cantons.md). Data, not code:
+# packages/questionnaire reads it, and every key and value must exist in Jura's keys
+# (packages/rules-ju, src/keys.ts; a test checks).
+#
+# The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), in the order
+# of the Jura return as its guide explains it code by code (ju-2025-guide-general: families, p. 10 to
+# 13; the personal situation, p. 15; the income of work 100 to 170, p. 19 and 20; pensions 200 to 260,
+# p. 21 and 22; wealth income 300 to 380, p. 23 to 27; the deductions 500 to 585, p. 28 to 34; the
+# personal deductions 600 to 680, p. 35 to 38; the wealth 700 to 890, p. 39 to 41; lump sums, p. 42),
+# with Jura's own explanations and official pages. The questions only Jura asks are written out here,
+# as packages/rules-ju reads them (JuraCantonal): each person's work rate (the general costs are in
+# proportion to it); whether a parent keeps house alone with their children (the family scale) and
+# whether children who live elsewhere visit (code 600); each child's age band (the insurance maximum,
+# code 525, and childcare under 14, code 555) and the childcare paid for each child (the limit is per
+# child); the commune by name and the move; each adult's church and, in seven merged communes, the
+# former commune whose Catholic rate still applies.
+#
+# Wording and documents follow the Jura guide for 2025 (Guide général, the latest published): the
+# 2026 guide is not published yet (docs/sources/ju/NOTES.md, Gaps). "p." is the page of the PDF file,
+# as in the links; the guide prints one less.
+#
+# The guide is in French only: the official terms are its French ones, next to the gloss in English,
+# German and Italian. German: informal "du", Swiss spelling (ss). French: write plain spaces before
+# ? ! : ; and the loader makes them non-breaking.
+
+taxYear: 2026
+
+place: { en: 'Jura', fr: 'Jura', de: 'Jura', it: 'Giura' }
+
+people:
+  p1: { en: 'You', fr: 'Vous', de: 'Du', it: 'Tu' }
+  p2:
+    {
+      en: 'Your spouse or partner',
+      fr: 'Votre conjoint ou partenaire',
+      de: 'Dein Partner oder deine Partnerin',
+      it: 'Il tuo coniuge o partner',
+    }
+  p2Chip: { en: 'Partner', fr: 'Conjoint', de: 'Partner', it: 'Partner' }
+  child: { en: 'Child {n}', fr: 'Enfant {n}', de: 'Kind {n}', it: 'Figlio {n}' }
+
+# JuraTax is the canton's free program, online (JuraTax Online, by the Guichet virtuel) or on the
+# computer (JuraTax Logiciel): docs/sources/ju/NOTES.md, Filing channels; ju-2025-efiling-juratax-online.
+notSupported:
+  en: 'Taxpresso can’t prepare this part yet. JuraTax, the canton’s free program (juratax.ch), or a fiduciary can.'
+  fr: 'Taxpresso ne peut pas encore préparer cette partie. JuraTax, le programme gratuit du canton (juratax.ch), ou une fiduciaire le peuvent.'
+  de: 'Diesen Teil kann Taxpresso noch nicht vorbereiten. JuraTax, das kostenlose Programm des Kantons (juratax.ch), oder eine Treuhand kann es.'
+  it: 'Taxpresso non può ancora preparare questa parte. Può farlo JuraTax, il programma gratuito del Cantone (juratax.ch), o una fiduciaria.'
+
+questions:
+  - use: canton
+
+  # ju-2025-guide-general p. 15 (situation personnelle, professionnelle et familiale au 31 décembre).
+  - use: civil_status
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=15'
+      label:
+        en: 'Jura tax guide 2025, p. 15: personal and family situation'
+        fr: 'Guide général 2025, p. 15 : Situation personnelle, professionnelle et familiale'
+        de: 'Wegleitung Jura 2025, S. 15: persönliche und familiäre Verhältnisse, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 15: situazione personale e familiare'
+    help:
+      en: 'What counts is your situation on 31 December. A registered partnership files like a married couple, on one return.'
+      fr: 'C’est votre situation au 31 décembre qui compte. Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration.'
+      de: 'Es zählt deine Situation am 31. Dezember. Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus.'
+      it: 'Conta la tua situazione al 31 dicembre. Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata.'
+
+  # ju-2025-guide-general p. 35 (code 620: children under 18, or in an apprenticeship or studies, whose
+  # upkeep you bear).
+  - use: children
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=35'
+      label:
+        en: 'Jura tax guide 2025, p. 35: child deduction (code 620)'
+        fr: 'Guide général 2025, p. 35 : Enfants à charge (code 620)'
+        de: 'Wegleitung Jura 2025, S. 35: Kinderabzug (code 620), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 35: deduzione per i figli (codice 620)'
+    help:
+      en: 'Children under 18, and older ones in an apprenticeship or studies whose upkeep you bear. On the return: code 620, enfants à charge.'
+      fr: 'Les enfants de moins de 18 ans, et les plus âgés en apprentissage ou aux études dont vous assumez l’entretien. Sur la déclaration : code 620, enfants à charge.'
+      de: 'Kinder unter 18 und ältere in Lehre oder Studium, für deren Unterhalt du aufkommst. Auf der Steuererklärung: Code 620, enfants à charge (Kinder, für die du aufkommst).'
+      it: 'I figli sotto i 18 anni, e quelli più grandi in apprendistato o agli studi che mantieni tu. Nella dichiarazione: codice 620, enfants à charge.'
+
+  # ju-2025-guide-general p. 10 to 13 (who counts the children, case by case).
+  - use: children_custody
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=12'
+      label:
+        en: 'Jura tax guide 2025, p. 12: parents taxed apart'
+        fr: 'Guide général 2025, p. 12 : Parents séparés, divorcés ou non mariés'
+        de: 'Wegleitung Jura 2025, S. 12: getrennt besteuerte Eltern, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 12: genitori tassati separatamente'
+    help:
+      en: 'Shared custody (garde alternée): the children live with each parent in turn, about half the time each.'
+      fr: 'Garde alternée : les enfants vivent tour à tour chez chaque parent, environ la moitié du temps chacun.'
+      de: 'Geteilte Obhut (garde alternée): Die Kinder leben abwechselnd bei jedem Elternteil, etwa je die Hälfte der Zeit.'
+      it: 'Custodia alternata (garde alternée): i figli vivono a turno con ciascun genitore, circa metà del tempo ciascuno.'
+
+  # Shared custody: the parent who receives child support counts the children, the one who pays deducts
+  # it; without child support, each takes half of the deductions (ju-2025-guide-general p. 10 to 13;
+  # ju-2026-law-li art. 34, p. 23 and 24).
+  - use: child_support
+    assume:
+      value: i_pay
+      say:
+        en: 'No answer on child support yet: the children are counted with the other parent.'
+        fr: 'Pas encore de réponse sur la contribution d’entretien : les enfants sont comptés chez l’autre parent.'
+        de: 'Noch keine Antwort zu den Unterhaltsbeiträgen: Die Kinder sind beim anderen Elternteil gezählt.'
+        it: 'Ancora nessuna risposta sui contributi di mantenimento: i figli sono contati presso l’altro genitore.'
+    explain:
+      en: 'With shared custody (garde alternée), child support (contribution d’entretien) decides who counts the children. The parent who receives it counts them; the one who pays it deducts what was paid instead. Without child support, each parent takes half of the deductions for the children, and the one with the lower income has the lower tax scale.'
+      fr: 'En garde alternée, la contribution d’entretien décide qui compte les enfants. Le parent qui la reçoit les compte ; celui qui la verse déduit à la place ce qu’il a versé. Sans contribution d’entretien, chaque parent prend la moitié des déductions pour les enfants, et celui dont le revenu est le plus faible a le barème le plus bas.'
+      de: 'Bei geteilter Obhut (garde alternée) entscheiden die Unterhaltsbeiträge (contribution d’entretien), wer die Kinder zählt. Wer sie erhält, zählt sie; wer sie bezahlt, zieht stattdessen das Bezahlte ab. Ohne Unterhaltsbeiträge nimmt jeder Elternteil die Hälfte der Abzüge für die Kinder, und der mit dem tieferen Einkommen hat den tieferen Tarif.'
+      it: 'Con la custodia alternata (garde alternée), sono i contributi di mantenimento (contribution d’entretien) a decidere chi conta i figli. Li conta il genitore che li riceve; chi li versa deduce invece quanto ha versato. Senza contributi di mantenimento, ogni genitore prende metà delle deduzioni per i figli, e quello con il reddito più basso ha la tariffa più bassa.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=12'
+      label:
+        en: 'Jura tax guide 2025, p. 12: shared custody'
+        fr: 'Guide général 2025, p. 12 : garde alternée'
+        de: 'Wegleitung Jura 2025, S. 12: geteilte Obhut (garde alternée), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 12: custodia alternata'
+
+  # A widowed, separated, divorced or single parent who keeps house alone with dependent children has the
+  # married scale (ju-2026-law-li art. 35 al. 1, p. 25; ju-2025-guide-general p. 10 and 45): living with
+  # another adult gives the scale of the others.
+  - id: own_household
+    key: ju.alone
+    group: detail
+    type: yesno
+    assume:
+      value: true
+      say:
+        en: 'Counted as living alone with your children, without a partner.'
+        fr: 'Compte comme vivant seul(e) avec vos enfants, sans vie de couple.'
+        de: 'Gerechnet wird, dass du allein mit deinen Kindern lebst, ohne Konkubinat.'
+        it: 'Conta come se vivessi da solo o da sola con i tuoi figli, senza convivenza.'
+    when:
+      all:
+        - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'A parent who isn’t married and keeps a household alone with their children is taxed at the lower scale of married couples (tenir seul ménage indépendant avec des enfants à charge). Living with a partner means no, even with your children.'
+      fr: 'Un parent non marié qui tient seul ménage indépendant avec ses enfants à charge est imposé au barème plus bas des couples mariés. Vivre en concubinage signifie non, même avec vos enfants.'
+      de: 'Ein nicht verheirateter Elternteil, der allein mit seinen Kindern einen eigenen Haushalt führt (tenir seul ménage indépendant avec des enfants à charge), wird zum tieferen Tarif der Verheirateten besteuert. Wer mit einem Partner oder einer Partnerin zusammenlebt, antwortet Nein, auch mit den Kindern.'
+      it: 'Un genitore non sposato che tiene un’economia domestica propria da solo con i suoi figli (tenir seul ménage indépendant avec des enfants à charge) è tassato con la tariffa più bassa delle coppie sposate. Se vivi in coppia, la risposta è no, anche con i tuoi figli.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=10'
+      label:
+        en: 'Jura tax guide 2025, p. 10: families, case by case'
+        fr: 'Guide général 2025, p. 10 : situations familiales'
+        de: 'Wegleitung Jura 2025, S. 10: Familien, Fall für Fall, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 10: famiglie, caso per caso'
+    text:
+      en: 'On 31 December 2026, did you keep a household of your own, alone with your children?'
+      fr: 'Au 31 décembre 2026, teniez-vous un ménage indépendant seul ou seule avec vos enfants ?'
+      de: 'Hast du am 31. Dezember 2026 allein mit deinen Kindern einen eigenen Haushalt geführt?'
+      it: 'Il 31 dicembre 2026, tenevi un’economia domestica propria, da solo o da sola con i tuoi figli?'
+    chip:
+      en: 'Single-parent family'
+      fr: 'Famille monoparentale'
+      de: 'Einelternfamilie'
+      it: 'Famiglia monoparentale'
+
+  # Code 600: a divorced or separated person (formerly married) who keeps their own household without
+  # dependent children, and whose minor children visit; not with another adult in the household
+  # (ju-2025-guide-general p. 35; ju-2026-law-li art. 34, p. 23).
+  - id: visiting_children
+    key: ju.visiting_children
+    group: deduction
+    type: yesno
+    when:
+      all:
+        - { key: profile.civil_status, in: [separated, divorced] }
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [elsewhere] }
+    explain:
+      en: 'Jura has a deduction for a divorced or separated parent who keeps their own household and has the right to have their minor children to stay (ménage indépendant avec droit d’accueil, code 600). It doesn’t apply when you live with another adult.'
+      fr: 'Le Jura accorde une déduction au parent divorcé ou séparé qui tient ménage indépendant et a le droit d’accueillir chez lui ses enfants mineurs (droit d’accueil, code 600). Elle ne s’applique pas si vous vivez avec un tiers.'
+      de: 'Der Jura kennt einen Abzug für geschiedene oder getrennte Eltern, die einen eigenen Haushalt führen und ihre minderjährigen Kinder zu Besuch haben dürfen (ménage indépendant avec droit d’accueil, Code 600). Er gilt nicht, wenn du mit einer anderen erwachsenen Person zusammenlebst.'
+      it: 'Il Giura prevede una deduzione per il genitore divorziato o separato che tiene un’economia domestica propria e ha il diritto di accogliere i figli minorenni (ménage indépendant avec droit d’accueil, codice 600). Non vale se vivi con un altro adulto.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=35'
+      label:
+        en: 'Jura tax guide 2025, p. 35: code 600, children who visit'
+        fr: 'Guide général 2025, p. 35 : code 600, droit d’accueil'
+        de: 'Wegleitung Jura 2025, S. 35: Code 600, Kinder auf Besuch, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 35: codice 600, figli in visita'
+    text:
+      en: 'Do you live without another adult, and do your minor children have the right to stay with you?'
+      fr: 'Vivez-vous sans autre adulte, avec le droit d’accueillir chez vous vos enfants mineurs ?'
+      de: 'Lebst du ohne andere erwachsene Person, und dürfen deine minderjährigen Kinder zu dir auf Besuch kommen?'
+      it: 'Vivi senza un altro adulto, e i tuoi figli minorenni hanno il diritto di stare da te?'
+    chip:
+      en: 'Children visit'
+      fr: 'Droit d’accueil'
+      de: 'Kinder auf Besuch'
+      it: 'Diritto di visita'
+
+  - use: child_age
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=30'
+      label:
+        en: 'Jura tax guide 2025, p. 30: health and accident insurance'
+        fr: 'Guide général 2025, p. 30 : Assurances-maladie et accidents'
+        de: 'Wegleitung Jura 2025, S. 30: Kranken- und Unfallversicherung, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 30: assicurazione malattia e infortuni'
+
+  # The age band of each child at the end of the year: the insurance maximum counts a child up to the year
+  # they turn 18 and a young adult in training from 18 to 25 (ju-2025-guide-general p. 30, code 525);
+  # childcare, a child up to their 14th birthday (p. 33, code 555).
+  - id: child_age_band
+    key: ju.child_age
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 25 }
+        value: adult
+        because:
+          en: '26 or older on 31 December, by the age you gave.'
+          fr: '26 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 26 oder älter, nach dem angegebenen Alter.'
+          it: '26 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'ju-2025-guide-general p. 30 (code 525)'
+      - when: { key: profile.child_age, gt: 18 }
+        value: young
+        because:
+          en: '19 to 25 on 31 December, by the age you gave, and in training, as you support them.'
+          fr: 'De 19 à 25 ans au 31 décembre, selon l’âge indiqué, et en formation, puisque vous en avez la charge.'
+          de: 'Am 31. Dezember 19 bis 25, nach dem angegebenen Alter, und in Ausbildung, da du für das Kind aufkommst.'
+          it: 'Da 19 a 25 anni il 31 dicembre, secondo l’età indicata, e in formazione, dato che è a tuo carico.'
+        source: 'ju-2025-guide-general p. 30 (code 525)'
+      - when: { key: profile.child_age, gt: 13 }
+        value: minor
+        because:
+          en: '14 to 18 on 31 December, by the age you gave.'
+          fr: 'De 14 à 18 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 bis 18, nach dem angegebenen Alter.'
+          it: 'Da 14 a 18 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ju-2025-guide-general p. 30 (code 525)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under14
+        because:
+          en: 'Under 14 on 31 December, by the age you gave.'
+          fr: 'Moins de 14 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 14, nach dem angegebenen Alter.'
+          it: 'Meno di 14 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ju-2025-guide-general p. 30 (code 525)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'Jura’s maximum for insurance premiums and interest on savings (code 525) grows with each child, more for a young adult in training. Childcare (frais de garde, code 555) counts up to a child’s 14th birthday.'
+      fr: 'Le maximum jurassien pour les primes d’assurances et les intérêts de l’épargne (code 525) augmente avec chaque enfant, davantage pour un jeune en formation. Les frais de garde (code 555) comptent jusqu’au 14e anniversaire de l’enfant.'
+      de: 'Der jurassische Höchstbetrag für Versicherungsprämien und Sparzinsen (Code 525) steigt mit jedem Kind, stärker für junge Erwachsene in Ausbildung. Die Betreuungskosten (frais de garde, Code 555) zählen bis zum 14. Geburtstag des Kindes.'
+      it: 'Il massimo del Giura per i premi assicurativi e gli interessi sui risparmi (codice 525) aumenta con ogni figlio, di più per un giovane in formazione. Le spese di custodia (frais de garde, codice 555) contano fino al 14° compleanno del figlio.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=30'
+      label:
+        en: 'Jura tax guide 2025, p. 30: health and accident insurance'
+        fr: 'Guide général 2025, p. 30 : Assurances-maladie et accidents'
+        de: 'Wegleitung Jura 2025, S. 30: Kranken- und Unfallversicherung, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 30: assicurazione malattia e infortuni'
+    text:
+      en: 'How old was child {n} at the end of 2026?'
+      fr: 'Quel âge avait l’enfant {n} à la fin de 2026 ?'
+      de: 'Wie alt war Kind {n} Ende 2026?'
+      it: 'Quanti anni aveva il figlio {n} alla fine del 2026?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: under14
+        label:
+          en: 'Under 14'
+          fr: 'Moins de 14 ans'
+          de: 'Unter 14'
+          it: 'Meno di 14 anni'
+        chip:
+          en: 'Under 14'
+          fr: 'Moins de 14 ans'
+          de: 'Unter 14'
+          it: 'Meno di 14 anni'
+      - value: minor
+        label:
+          en: '14 to 18'
+          fr: 'De 14 à 18 ans'
+          de: '14 bis 18'
+          it: 'Da 14 a 18 anni'
+        chip:
+          en: '14 to 18'
+          fr: '14 à 18 ans'
+          de: '14 bis 18'
+          it: 'Da 14 a 18 anni'
+      - value: young
+        label:
+          en: '19 to 25, in training'
+          fr: 'De 19 à 25 ans, en formation'
+          de: '19 bis 25, in Ausbildung'
+          it: 'Da 19 a 25 anni, in formazione'
+        chip:
+          en: '19 to 25'
+          fr: '19 à 25 ans'
+          de: '19 bis 25'
+          it: 'Da 19 a 25 anni'
+      - value: adult
+        label:
+          en: 'Over 25'
+          fr: 'Plus de 25 ans'
+          de: 'Über 25'
+          it: 'Più di 25 anni'
+        notSupported:
+          en: 'A child over 25 at your charge (the insurance maximum, code 525, has no amount for them)'
+          fr: 'Un enfant de plus de 25 ans à charge (le maximum pour les assurances, code 525, n’a pas de montant pour lui)'
+          de: 'Ein Kind über 25, für das du aufkommst (der Höchstbetrag für Versicherungen, Code 525, hat keinen Betrag dafür)'
+          it: 'Un figlio con più di 25 anni a tuo carico (il massimo per le assicurazioni, codice 525, non ha un importo per lui)'
+
+  # ju-2025-guide-general p. 33 (555: childcare for each child up to their 14th birthday, when both parents
+  # work, or the only one does; an au pair up to a fixed amount per child).
+  - use: childcare
+    explain:
+      en: 'What you paid so someone else looks after your children under 14 while you work: a crèche, day care or a day mother (frais de garde, code 555).'
+      fr: 'Ce que vous avez payé pour faire garder vos enfants de moins de 14 ans pendant que vous travaillez : crèche, garderie ou maman de jour (frais de garde, code 555).'
+      de: 'Was du bezahlt hast, damit jemand anderes deine Kinder unter 14 betreut, während du arbeitest: Kita, Hort oder Tagesmutter (frais de garde, Code 555).'
+      it: 'Quello che hai pagato perché qualcun altro custodisca i tuoi figli sotto i 14 anni mentre lavori: un asilo nido, un centro diurno o una mamma diurna (frais de garde, codice 555).'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=33'
+      label:
+        en: 'Jura tax guide 2025, p. 33: childcare'
+        fr: 'Guide général 2025, p. 33 : Frais de garde'
+        de: 'Wegleitung Jura 2025, S. 33: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 33: custodia dei figli'
+    help:
+      en: 'Crèche, day care, after-school care or a day mother. Without travel and meals. Keep the contract and the invoices.'
+      fr: 'Crèche, garderie, accueil parascolaire ou maman de jour. Sans les déplacements ni les repas. Gardez le contrat et les factures.'
+      de: 'Kita, Hort, Tagesstruktur oder Tagesmutter. Ohne Fahrten und Mahlzeiten. Bewahr den Vertrag und die Rechnungen auf.'
+      it: 'Asilo nido, centro diurno, accoglienza parascolastica o mamma diurna. Senza trasporti né pasti. Conserva il contratto e le fatture.'
+
+  # The limit of 555 is per child (ju-2025-guide-general p. 33): with several children, how the invoices'
+  # total splits can decide the deduction. Asked per child.
+  - id: child_care
+    key: ju.child_care
+    group: deduction
+    type: money
+    perChild: true
+    when:
+      all:
+        - { key: profile.children_count, gt: 1 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: 0
+        because:
+          en: 'Childcare counts until a child’s 14th birthday, and this child had it before {year}.'
+          fr: 'Les frais de garde comptent jusqu’au 14e anniversaire de l’enfant, et celui-ci l’a eu avant {year}.'
+          de: 'Kinderbetreuung zählt bis zum 14. Geburtstag, und den hatte dieses Kind vor {year}.'
+          it: 'Le spese di custodia contano fino al 14° compleanno, e questo figlio l’ha compiuto prima del {year}.'
+        source: 'ch-na-law-lifd p. 27 (art. 33 al. 3); ch-na-law-lhid p. 16 (art. 9 al. 2 let. m)'
+    explain:
+      en: 'Jura’s limit for childcare (frais de garde, code 555) is per child, so the split between your children can change the deduction. Your invoices give the total.'
+      fr: 'La limite jurassienne des frais de garde (code 555) est par enfant : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'
+      de: 'Der jurassische Höchstbetrag für Kinderbetreuung (frais de garde, Code 555) gilt pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
+      it: 'Il limite del Giura per la custodia dei figli (frais de garde, codice 555) vale per ogni figlio: la ripartizione tra i tuoi figli può quindi cambiare la deduzione. Le tue fatture danno il totale.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=33'
+      label:
+        en: 'Jura tax guide 2025, p. 33: childcare'
+        fr: 'Guide général 2025, p. 33 : Frais de garde'
+        de: 'Wegleitung Jura 2025, S. 33: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 33: custodia dei figli'
+    text:
+      en: 'How much of the childcare you paid in 2026 was for child {n}?'
+      fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
+      de: 'Wie viel der 2026 bezahlten Betreuungskosten (frais de garde) war für Kind {n}?'
+      it: 'Quanto delle spese di custodia pagate nel 2026 era per il figlio {n}?'
+    help:
+      en: 'In CHF, 0 if child {n} had none. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'En CHF, 0 si l’enfant {n} n’en a pas eu. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'In CHF, 0, wenn Kind {n} keine hatte. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'In CHF, 0 se il figlio {n} non ne ha avute. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
+  # The commune of 31 December taxes the whole year (ju-2026-law-li art. 106, p. 63). The list is Jura's
+  # 2026 communes by their federal number (packages/rules-ju, communeOptions(2026)), each with its rate
+  # (ju-2026-communal-rates).
+  - id: commune
+    key: profile.commune
+    group: basics
+    type: commune
+    assume:
+      value: '6711'
+      say:
+        en: 'No commune yet: the rate of the town of Delémont is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Delémont est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Delémont.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Delémont.'
+    explain:
+      en: 'Each commune sets its own rate (quotité d’impôt), a multiple of the base tax, the same on income and wealth. The commune you lived in on 31 December taxes your whole year.'
+      fr: 'Chaque commune fixe sa propre quotité d’impôt, un multiple de l’impôt de base, la même sur le revenu et la fortune. La commune où vous habitiez au 31 décembre vous impose pour toute l’année.'
+      de: 'Jede Gemeinde legt ihren eigenen Steuerfuss (quotité d’impôt) fest, ein Vielfaches der einfachen Steuer, gleich auf Einkommen und Vermögen. Die Gemeinde, in der du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr.'
+      it: 'Ogni Comune fissa il proprio moltiplicatore (quotité d’impôt), un multiplo dell’imposta di base, lo stesso sul reddito e sulla sostanza. Il Comune in cui abitavi il 31 dicembre ti tassa per tutto l’anno.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/df8873b29ac94b19ca37ba3cd2342e441d1d36d69901ca072f0552c0edab3822.pdf'
+      label:
+        en: 'Jura: communal and church tax rates 2026, in French'
+        fr: 'Quotités d’impôt 2026 des communes et des paroisses'
+        de: 'Jura: Steuerfüsse 2026 der Gemeinden und Pfarreien, auf Französisch'
+        it: 'Giura: moltiplicatori 2026 dei Comuni e delle parrocchie, in francese'
+    text:
+      en: 'Which commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'The official name, such as Delémont, Porrentruy or Moutier, which is part of Jura since 2026.'
+      fr: 'Le nom officiel, par exemple Delémont, Porrentruy ou Moutier, jurassienne depuis 2026.'
+      de: 'Der offizielle Name, zum Beispiel Delémont, Porrentruy oder Moutier, das seit 2026 zum Jura gehört.'
+      it: 'Il nome ufficiale, per esempio Delémont, Porrentruy o Moutier, che dal 2026 fa parte del Giura.'
+
+  # Arriving from another canton, or moving within Jura: the commune of 31 December, the whole year
+  # (ju-2026-law-li art. 106, p. 63). Arriving from abroad or leaving Switzerland means part of the year
+  # only (ju-2025-guide-general p. 18): packages/rules-ju, part-year.ts.
+  - id: moved
+    key: profile.moved
+    group: special
+    type: choice
+    explain:
+      en: 'A move within Jura, or from another canton, changes nothing: the commune you lived in on 31 December taxes your whole year. Arriving from abroad, or leaving Switzerland, means you were taxed here for part of the year only.'
+      fr: 'Un déménagement dans le Jura, ou depuis un autre canton, ne change rien : la commune où vous habitiez au 31 décembre vous impose pour toute l’année. Arriver de l’étranger, ou quitter la Suisse, signifie que vous n’étiez imposé ici qu’une partie de l’année.'
+      de: 'Ein Umzug innerhalb des Juras oder aus einem anderen Kanton ändert nichts: Die Gemeinde, in der du am 31. Dezember gewohnt hast, besteuert dein ganzes Jahr. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
+      it: 'Un trasloco all’interno del Giura, o da un altro Cantone, non cambia niente: il Comune in cui abitavi il 31 dicembre ti tassa per tutto l’anno. Arrivare dall’estero, o lasciare la Svizzera, significa che qui hai pagato le imposte solo per una parte dell’anno.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=18'
+      label:
+        en: 'Jura tax guide 2025, p. 18: part of a year'
+        fr: 'Guide général 2025, p. 18 : Assujettissement inférieur à 12 mois'
+        de: 'Wegleitung Jura 2025, S. 18: weniger als 12 Monate steuerpflichtig, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 18: meno di 12 mesi di assoggettamento'
+    text:
+      en: 'Did you move in 2026?'
+      fr: 'Avez-vous déménagé en 2026 ?'
+      de: 'Bist du 2026 umgezogen?'
+      it: 'Hai traslocato nel 2026?'
+    options:
+      - value: 'no'
+        label:
+          en: 'No'
+          fr: 'Non'
+          de: 'Nein'
+          it: 'No'
+      - value: within_ju
+        label:
+          en: 'Yes, from another commune in Jura'
+          fr: 'Oui, depuis une autre commune jurassienne'
+          de: 'Ja, aus einer anderen Gemeinde im Jura'
+          it: 'Sì, da un altro Comune del Giura'
+        chip:
+          en: 'Moved within Jura'
+          fr: 'Déménagé(e) dans le Jura'
+          de: 'Umzug im Jura'
+          it: 'Trasloco nel Giura'
+      - value: from_other_canton
+        label:
+          en: 'Yes, from another canton'
+          fr: 'Oui, depuis un autre canton'
+          de: 'Ja, aus einem anderen Kanton'
+          it: 'Sì, da un altro Cantone'
+        chip:
+          en: 'Moved from another canton'
+          fr: 'Arrivé(e) d’un autre canton'
+          de: 'Zuzug aus einem anderen Kanton'
+          it: 'Arrivo da un altro Cantone'
+      - value: from_abroad
+        label:
+          en: 'Yes, I arrived from abroad'
+          fr: 'Oui, je suis arrivé(e) de l’étranger'
+          de: 'Ja, ich bin aus dem Ausland zugezogen'
+          it: 'Sì, sono arrivato o arrivata dall’estero'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
+      - value: leaving_switzerland
+        label:
+          en: 'I left, or I’m leaving, Switzerland'
+          fr: 'J’ai quitté ou je quitte la Suisse'
+          de: 'Ich habe die Schweiz verlassen oder verlasse sie'
+          it: 'Ho lasciato o sto per lasciare la Svizzera'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=18'
+      label:
+        en: 'Jura tax guide 2025, p. 18: arriving from abroad'
+        fr: 'Guide général 2025, p. 18 : arrivée de l’étranger'
+        de: 'Wegleitung Jura 2025, S. 18: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 18: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=18'
+      label:
+        en: 'Jura tax guide 2025, p. 18: leaving for abroad'
+        fr: 'Guide général 2025, p. 18 : départ pour l’étranger'
+        de: 'Wegleitung Jura 2025, S. 18: Wegzug ins Ausland, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 18: partenza per l’estero'
+
+  # Church tax (impôt ecclésiastique): the parish's rate, in percent of the cantonal tax
+  # (ju-2025-guide-general p. 49; ju-2026-communal-rates). Two churches levy it, the Roman Catholic and the
+  # Evangelical Reformed. Opt-in: Taxpresso adds it only for members. Spouses of different churches: left
+  # out, the tax a floor (packages/rules-ju, NOTE.churchMixed).
+  - id: church
+    key: ju.church
+    group: detail
+    type: choice
+    perPerson: true
+    explain:
+      en: 'Members of the Roman Catholic or Evangelical Reformed church pay church tax (impôt ecclésiastique) at their parish’s rate. Taxpresso adds it only for members.'
+      fr: 'Les membres de l’Église catholique romaine ou réformée évangélique paient l’impôt ecclésiastique au taux de leur paroisse. Taxpresso ne l’ajoute que pour les membres.'
+      de: 'Mitglieder der römisch-katholischen oder der evangelisch-reformierten Kirche zahlen Kirchensteuer (impôt ecclésiastique) zum Satz ihrer Pfarrei. Taxpresso rechnet sie nur für Mitglieder dazu.'
+      it: 'I membri della Chiesa cattolica romana o evangelica riformata pagano l’imposta di culto (impôt ecclésiastique) con l’aliquota della loro parrocchia. Taxpresso la aggiunge solo per chi ne è membro.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=49'
+      label:
+        en: 'Jura tax guide 2025, p. 49: church tax'
+        fr: 'Guide général 2025, p. 49 : Impôt ecclésiastique'
+        de: 'Wegleitung Jura 2025, S. 49: Kirchensteuer, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 49: imposta di culto'
+    text:
+      p1:
+        en: 'On 31 December 2026, were you a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, étiez-vous membre de l’une de ces Églises ?'
+        de: 'Warst du am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026, eri membro di una di queste Chiese?'
+      p2:
+        en: 'On 31 December 2026, was your spouse or partner a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, votre conjoint ou partenaire était-il membre de l’une de ces Églises ?'
+        de: 'War dein Partner oder deine Partnerin am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026, il tuo coniuge o partner era membro di una di queste Chiese?'
+    help:
+      en: 'Another religion, or none, pays no church tax. You are a member until you formally leave.'
+      fr: 'Une autre religion, ou aucune, ne paie pas d’impôt ecclésiastique. Vous êtes membre tant que vous n’êtes pas formellement sorti de l’Église.'
+      de: 'Eine andere Religion oder keine zahlt keine Kirchensteuer. Du bist Mitglied, bis du formell austrittst.'
+      it: 'Con un’altra religione, o nessuna, non si paga l’imposta di culto. Resti membro finché non esci formalmente.'
+    options:
+      - value: catholic
+        label:
+          en: 'Roman Catholic (catholique romaine)'
+          fr: 'Catholique romaine'
+          de: 'Römisch-katholisch (catholique romaine)'
+          it: 'Cattolica romana (catholique romaine)'
+        chip:
+          en: 'Catholic'
+          fr: 'Catholique'
+          de: 'Katholisch'
+          it: 'Chiesa cattolica'
+      - value: reformed
+        label:
+          en: 'Evangelical Reformed (réformée évangélique)'
+          fr: 'Réformée évangélique'
+          de: 'Evangelisch-reformiert (réformée évangélique)'
+          it: 'Evangelica riformata (réformée évangélique)'
+        chip:
+          en: 'Reformed'
+          fr: 'Réformé(e)'
+          de: 'Reformiert'
+          it: 'Chiesa riformata'
+      - value: none
+        label:
+          en: 'None of these'
+          fr: 'Aucune de ces Églises'
+          de: 'Keine davon'
+          it: 'Nessuna di queste'
+
+  # Seven merged communes keep several Catholic rates, one per former commune (ju-2026-communal-rates):
+  # asked only there, of a Catholic. The options are packages/rules-ju's partOptions(2026), each offered
+  # only in its own commune; a test keeps them equal. The names are the table's.
+  - id: commune_part
+    key: ju.commune_part
+    group: detail
+    type: choice
+    when:
+      all:
+        - { key: profile.commune, in: ['6729', '6730', '6751', '6753', '6807', '6808', '6812'] }
+        - { key: ju.church, in: [catholic], anyPerson: true }
+    explain:
+      en: 'Your commune is a merger, and the Catholic church tax (impôt ecclésiastique) still differs between its former communes. Choose the one you lived in on 31 December.'
+      fr: 'Votre commune est issue d’une fusion, et l’impôt ecclésiastique catholique diffère encore entre ses anciennes communes. Choisissez celle où vous habitiez au 31 décembre.'
+      de: 'Deine Gemeinde ist aus einer Fusion entstanden, und die katholische Kirchensteuer (impôt ecclésiastique) ist in den früheren Gemeinden noch verschieden. Wähl die, in der du am 31. Dezember gewohnt hast.'
+      it: 'Il tuo Comune è nato da una fusione, e l’imposta di culto cattolica (impôt ecclésiastique) è ancora diversa tra i vecchi Comuni. Scegli quello in cui abitavi il 31 dicembre.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/df8873b29ac94b19ca37ba3cd2342e441d1d36d69901ca072f0552c0edab3822.pdf'
+      label:
+        en: 'Jura: communal and church tax rates 2026, in French'
+        fr: 'Quotités d’impôt 2026 des communes et des paroisses'
+        de: 'Jura: Steuerfüsse 2026 der Gemeinden und Pfarreien, auf Französisch'
+        it: 'Giura: moltiplicatori 2026 dei Comuni e delle parrocchie, in francese'
+    text:
+      en: 'Which former commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle ancienne commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher früheren Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale vecchio Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'Not sure? Your parish or your commune knows.'
+      fr: 'Un doute ? Votre paroisse ou votre commune le sait.'
+      de: 'Unsicher? Deine Pfarrei oder deine Gemeinde weiss es.'
+      it: 'Hai un dubbio? Lo sa la tua parrocchia o il tuo Comune.'
+    options:
+      - value: '6729:Haute-Sorne'
+        label:
+          en: 'Haute-Sorne: the rest of the commune'
+          fr: 'Haute-Sorne : le reste de la commune'
+          de: 'Haute-Sorne: die übrige Gemeinde'
+          it: 'Haute-Sorne: il resto del Comune'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6729:Courfaivre'
+        label:
+          en: 'Haute-Sorne: Courfaivre'
+          fr: 'Haute-Sorne : Courfaivre'
+          de: 'Haute-Sorne: Courfaivre'
+          it: 'Haute-Sorne: Courfaivre'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6729:Glovelier'
+        label:
+          en: 'Haute-Sorne: Glovelier'
+          fr: 'Haute-Sorne : Glovelier'
+          de: 'Haute-Sorne: Glovelier'
+          it: 'Haute-Sorne: Glovelier'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6729:Sceut'
+        label:
+          en: 'Haute-Sorne: Sceut'
+          fr: 'Haute-Sorne : Sceut'
+          de: 'Haute-Sorne: Sceut'
+          it: 'Haute-Sorne: Sceut'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6729:Soulce'
+        label:
+          en: 'Haute-Sorne: Soulce'
+          fr: 'Haute-Sorne : Soulce'
+          de: 'Haute-Sorne: Soulce'
+          it: 'Haute-Sorne: Soulce'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6729:Undervelier'
+        label:
+          en: 'Haute-Sorne: Undervelier'
+          fr: 'Haute-Sorne : Undervelier'
+          de: 'Haute-Sorne: Undervelier'
+          it: 'Haute-Sorne: Undervelier'
+        when: { key: profile.commune, eq: '6729' }
+      - value: '6730:Val Terbi'
+        label:
+          en: 'Val Terbi: the rest of the commune'
+          fr: 'Val Terbi : le reste de la commune'
+          de: 'Val Terbi: die übrige Gemeinde'
+          it: 'Val Terbi: il resto del Comune'
+        when: { key: profile.commune, eq: '6730' }
+      - value: '6730:Corban'
+        label:
+          en: 'Val Terbi: Corban'
+          fr: 'Val Terbi : Corban'
+          de: 'Val Terbi: Corban'
+          it: 'Val Terbi: Corban'
+        when: { key: profile.commune, eq: '6730' }
+      - value: '6730:Montsevelier'
+        label:
+          en: 'Val Terbi: Montsevelier'
+          fr: 'Val Terbi : Montsevelier'
+          de: 'Val Terbi: Montsevelier'
+          it: 'Val Terbi: Montsevelier'
+        when: { key: profile.commune, eq: '6730' }
+      - value: '6730:Vermes'
+        label:
+          en: 'Val Terbi: Vermes'
+          fr: 'Val Terbi : Vermes'
+          de: 'Val Terbi: Vermes'
+          it: 'Val Terbi: Vermes'
+        when: { key: profile.commune, eq: '6730' }
+      - value: '6751:Montfaucon'
+        label:
+          en: 'Montfaucon: the rest of the commune'
+          fr: 'Montfaucon : le reste de la commune'
+          de: 'Montfaucon: die übrige Gemeinde'
+          it: 'Montfaucon: il resto del Comune'
+        when: { key: profile.commune, eq: '6751' }
+      - value: '6751:Montfavergier'
+        label:
+          en: 'Montfaucon: Montfavergier'
+          fr: 'Montfaucon : Montfavergier'
+          de: 'Montfaucon: Montfavergier'
+          it: 'Montfaucon: Montfavergier'
+        when: { key: profile.commune, eq: '6751' }
+      - value: '6753:Muriaux'
+        label:
+          en: 'Muriaux: the rest of the commune'
+          fr: 'Muriaux : le reste de la commune'
+          de: 'Muriaux: die übrige Gemeinde'
+          it: 'Muriaux: il resto del Comune'
+        when: { key: profile.commune, eq: '6753' }
+      - value: '6753:Le Cerneux-Veusil, Le Peuchapatte'
+        label:
+          en: 'Muriaux: Le Cerneux-Veusil, Le Peuchapatte'
+          fr: 'Muriaux : Le Cerneux-Veusil, Le Peuchapatte'
+          de: 'Muriaux: Le Cerneux-Veusil, Le Peuchapatte'
+          it: 'Muriaux: Le Cerneux-Veusil, Le Peuchapatte'
+        when: { key: profile.commune, eq: '6753' }
+      - value: '6807:Basse-Allaine'
+        label:
+          en: 'Basse-Allaine: the rest of the commune'
+          fr: 'Basse-Allaine : le reste de la commune'
+          de: 'Basse-Allaine: die übrige Gemeinde'
+          it: 'Basse-Allaine: il resto del Comune'
+        when: { key: profile.commune, eq: '6807' }
+      - value: '6807:Buix'
+        label:
+          en: 'Basse-Allaine: Buix'
+          fr: 'Basse-Allaine : Buix'
+          de: 'Basse-Allaine: Buix'
+          it: 'Basse-Allaine: Buix'
+        when: { key: profile.commune, eq: '6807' }
+      - value: '6807:Montignez'
+        label:
+          en: 'Basse-Allaine: Montignez'
+          fr: 'Basse-Allaine : Montignez'
+          de: 'Basse-Allaine: Montignez'
+          it: 'Basse-Allaine: Montignez'
+        when: { key: profile.commune, eq: '6807' }
+      - value: '6808:Clos du Doubs'
+        label:
+          en: 'Clos du Doubs: the rest of the commune'
+          fr: 'Clos du Doubs : le reste de la commune'
+          de: 'Clos du Doubs: die übrige Gemeinde'
+          it: 'Clos du Doubs: il resto del Comune'
+        when: { key: profile.commune, eq: '6808' }
+      - value: '6808:Epauvillers-Epiquerez'
+        label:
+          en: 'Clos du Doubs: Epauvillers-Epiquerez'
+          fr: 'Clos du Doubs : Epauvillers-Epiquerez'
+          de: 'Clos du Doubs: Epauvillers-Epiquerez'
+          it: 'Clos du Doubs: Epauvillers-Epiquerez'
+        when: { key: profile.commune, eq: '6808' }
+      - value: '6812:Beurnevésin'
+        label:
+          en: 'Basse-Vendline: Beurnevésin'
+          fr: 'Basse-Vendline : Beurnevésin'
+          de: 'Basse-Vendline: Beurnevésin'
+          it: 'Basse-Vendline: Beurnevésin'
+        when: { key: profile.commune, eq: '6812' }
+      - value: '6812:Bonfol'
+        label:
+          en: 'Basse-Vendline: Bonfol'
+          fr: 'Basse-Vendline : Bonfol'
+          de: 'Basse-Vendline: Bonfol'
+          it: 'Basse-Vendline: Bonfol'
+        when: { key: profile.commune, eq: '6812' }
+
+  # ju-2025-guide-general p. 19 (100: the net salary of the certificate), p. 21 and 22 (200 to 240,
+  # pensions and allowances), p. 22 (250, alimony received), p. 20 (140, self-employment).
+  - use: income_sources
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=19'
+      label:
+        en: 'Jura tax guide 2025, p. 19: income from work'
+        fr: 'Guide général 2025, p. 19 : Revenus du travail'
+        de: 'Wegleitung Jura 2025, S. 19: Einkommen aus Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 19: reddito da lavoro'
+    options:
+      - value: salary
+        label:
+          en: 'A salary'
+          fr: 'Un salaire'
+          de: 'Ein Lohn'
+          it: 'Un salario'
+      - value: replacement_income
+        label:
+          en: 'Unemployment, sickness or accident benefits'
+          fr: 'Des indemnités (chômage, maladie, accident)'
+          de: 'Taggelder (Arbeitslosigkeit, Krankheit, Unfall)'
+          it: 'Indennità di disoccupazione, malattia o infortunio'
+        chip:
+          en: 'Benefits'
+          fr: 'Indemnités'
+          de: 'Taggelder'
+          it: 'Indennità'
+      - value: pension
+        label:
+          en: 'A pension (AVS, AI or pension fund)'
+          fr: 'Une rente (AVS, AI ou caisse de pension)'
+          de: 'Eine Rente (AHV, IV oder Pensionskasse)'
+          it: 'Una rendita (AVS, AI o cassa pensione)'
+        chip:
+          en: 'Pension'
+          fr: 'Rente'
+          de: 'Rente'
+          it: 'Rendita'
+      - value: alimony
+        label:
+          en: 'Alimony or child support received'
+          fr: 'Une pension alimentaire reçue'
+          de: 'Erhaltene Unterhaltsbeiträge'
+          it: 'Alimenti o contributi di mantenimento ricevuti'
+        chip:
+          en: 'Receives alimony'
+          fr: 'Reçoit une pension'
+          de: 'Erhält Unterhalt'
+          it: 'Riceve alimenti'
+      - value: self_employment
+        label:
+          en: 'Income from self-employment'
+          fr: 'Un revenu d’activité indépendante'
+          de: 'Einkommen aus selbständiger Erwerbstätigkeit'
+          it: 'Reddito da attività lucrativa indipendente'
+        chip:
+          en: 'Self-employed'
+          fr: 'Indépendant(e)'
+          de: 'Selbständig'
+          it: 'Indipendente'
+
+  - use: employers
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=19'
+      label:
+        en: 'Jura tax guide 2025, p. 19: income from employment (code 100)'
+        fr: 'Guide général 2025, p. 19 : Revenu de l’activité dépendante (code 100)'
+        de: 'Wegleitung Jura 2025, S. 19: Einkommen aus unselbständiger Arbeit (Code 100), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 19: reddito da attività dipendente (codice 100)'
+    help:
+      en: 'Each one gives you a salary certificate (certificat de salaire).'
+      fr: 'Chacun vous remet un certificat de salaire.'
+      de: 'Jeder gibt dir einen Lohnausweis (certificat de salaire).'
+      it: 'Ognuno ti dà un certificato di salario (certificat de salaire).'
+
+  # Form 7: the general costs of the cantonal tax are in proportion to the work rate and the time worked
+  # (ju-2025-guide-general p. 54, dépenses professionnelles générales).
+  - id: work_rate
+    key: ju.work_rate
+    group: detail
+    type: number
+    perPerson: true
+    min: 1
+    max: 100
+    assume:
+      value: 100
+      say:
+        en: 'No work rate yet: full-time work is counted.'
+        fr: 'Pas encore de taux d’activité : un plein temps est compté.'
+        de: 'Noch kein Arbeitspensum: Gerechnet wird mit 100 Prozent.'
+        it: 'Ancora nessun grado di occupazione: è contato un tempo pieno.'
+    when: { key: profile.income_sources, includes: salary }
+    explain:
+      en: 'Jura deducts a fixed amount for general work expenses (dépenses professionnelles générales, form 7), in proportion to your work rate.'
+      fr: 'Le Jura déduit un montant fixe pour les dépenses professionnelles générales (formule 7), en proportion de votre taux d’occupation.'
+      de: 'Der Jura zieht einen festen Betrag für allgemeine Berufskosten ab (dépenses professionnelles générales, Formular 7), im Verhältnis zu deinem Arbeitspensum.'
+      it: 'Il Giura deduce un importo fisso per le spese professionali generali (dépenses professionnelles générales, modulo 7), in proporzione al tuo grado di occupazione.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: general work expenses'
+        fr: 'Guide général 2025, p. 54 : Dépenses professionnelles générales'
+        de: 'Wegleitung Jura 2025, S. 54: allgemeine Berufskosten, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: spese professionali generali'
+    text:
+      p1:
+        en: 'At what work rate did you work in 2026, in percent of full time?'
+        fr: 'À quel taux d’occupation avez-vous travaillé en 2026, en pour-cent d’un plein temps ?'
+        de: 'Zu welchem Arbeitspensum hast du 2026 gearbeitet, in Prozent einer Vollzeitstelle?'
+        it: 'Con quale grado di occupazione hai lavorato nel 2026, in percentuale di un tempo pieno?'
+      p2:
+        en: 'At what work rate did your spouse or partner work in 2026, in percent of full time?'
+        fr: 'À quel taux d’occupation votre conjoint ou partenaire a-t-il travaillé en 2026, en pour-cent d’un plein temps ?'
+        de: 'Zu welchem Arbeitspensum hat dein Partner oder deine Partnerin 2026 gearbeitet, in Prozent einer Vollzeitstelle?'
+        it: 'Con quale grado di occupazione ha lavorato il tuo coniuge o partner nel 2026, in percentuale di un tempo pieno?'
+    help:
+      en: 'A whole number, 100 for full time. With several jobs, add them up, at most 100. Worked only part of the year? Count it over the whole year: full time for three months is 25.'
+      fr: 'Un nombre entier, 100 pour un plein temps. Avec plusieurs emplois, additionnez-les, au plus 100. Vous n’avez travaillé qu’une partie de l’année ? Comptez sur l’année entière : un plein temps de trois mois donne 25.'
+      de: 'Eine ganze Zahl, 100 für Vollzeit. Bei mehreren Stellen zusammenzählen, höchstens 100. Nur einen Teil des Jahres gearbeitet? Rechne es aufs ganze Jahr: Vollzeit während drei Monaten ist 25.'
+      it: 'Un numero intero, 100 per un tempo pieno. Con più impieghi, sommali, al massimo 100. Hai lavorato solo una parte dell’anno? Contalo sull’anno intero: un tempo pieno di tre mesi è 25.'
+
+  # Swiss, a C permit or another permit: whether tax is taken at source follows from it and the
+  # income (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
+  - use: residence
+
+  # Tax at source (impôt à la source): ju-na-source-tax-overview; the ordinary assessment afterwards,
+  # ju-na-ordonnance-impot-source.
+  - use: taxed_at_source
+    learnMore:
+      url: 'https://www.jura.ch/DFI/CTR/Impots-speciaux/Impot-a-la-source.html'
+      label:
+        en: 'Jura: tax at source, in French'
+        fr: 'Impôt à la source'
+        de: 'Jura: Quellensteuer, auf Französisch'
+        it: 'Giura: imposta alla fonte, in francese'
+    help:
+      en: 'If so, it shows on the salary certificate (certificat de salaire).'
+      fr: 'Si c’est le cas, cela figure sur le certificat de salaire.'
+      de: 'Wenn ja, steht es auf dem Lohnausweis (certificat de salaire).'
+      it: 'Se è così, lo trovi sul certificato di salario (certificat de salaire).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/ju.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
+
+  # Travel to work (form 7): ju-2025-guide-general p. 54 (what it cost; a private vehicle only without
+  # usable public transport: none, a disability, an unsuitable timetable or another good reason).
+  - use: commute
+    explain:
+      en: 'Getting to work is deducted as travel costs (frais de déplacement, form 7), for the cantonal tax and, up to its own yearly limit, the federal tax. How you get there decides how they are counted.'
+      fr: 'Le trajet pour le travail se déduit comme frais de déplacement (formule 7), pour l’impôt cantonal et, jusqu’à sa propre limite annuelle, pour l’impôt fédéral. Votre moyen de transport décide comment ils sont comptés.'
+      de: 'Der Arbeitsweg wird als Fahrkosten (frais de déplacement, Formular 7) abgezogen, bei der Kantonssteuer und, bis zu ihrem eigenen jährlichen Höchstbetrag, bei der Bundessteuer. Wie du hinkommst, entscheidet, wie sie gezählt werden.'
+      it: 'Il tragitto per andare al lavoro si deduce come spese di trasporto (frais de déplacement, modulo 7), per l’imposta cantonale e, fino al suo limite annuo, per l’imposta federale. Il mezzo che usi decide come vengono calcolate.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: travel to work'
+        fr: 'Guide général 2025, p. 54 : Déplacement jusqu’au lieu de travail'
+        de: 'Wegleitung Jura 2025, S. 54: Arbeitsweg, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: tragitto casa-lavoro'
+    help:
+      en: 'Choose how you went on most work days.'
+      fr: 'Choisissez comment vous y alliez la plupart des jours de travail.'
+      de: 'Wähl, wie du an den meisten Arbeitstagen hingekommen bist.'
+      it: 'Scegli come ci andavi nella maggior parte dei giorni di lavoro.'
+    options:
+      - value: public_transport
+        label:
+          en: 'Public transport'
+          fr: 'Transports publics'
+          de: 'Öffentlicher Verkehr'
+          it: 'Trasporti pubblici'
+      - value: car
+        label:
+          en: 'Car'
+          fr: 'Voiture'
+          de: 'Auto'
+          it: 'Auto'
+      - value: motorbike
+        label:
+          en: 'Motorbike or scooter with a white number plate'
+          fr: 'Moto ou scooter à plaque blanche'
+          de: 'Motorrad oder Roller mit weissem Kontrollschild'
+          it: 'Moto o scooter con targa bianca'
+      - value: bike
+        label:
+          en: 'Bike, e-bike or moped with a yellow number plate'
+          fr: 'Vélo, vélo électrique ou cyclomoteur à plaque jaune'
+          de: 'Velo, E-Bike oder Mofa mit gelbem Kontrollschild'
+          it: 'Bicicletta, e-bike o ciclomotore con targa gialla'
+      - value: walk
+        label:
+          en: 'On foot'
+          fr: 'À pied'
+          de: 'Zu Fuss'
+          it: 'A piedi'
+      - value: mostly_home
+        label:
+          en: 'From home, almost every day'
+          fr: 'Depuis chez moi, presque tous les jours'
+          de: 'Von zu Hause, fast jeden Tag'
+          it: 'Da casa, quasi tutti i giorni'
+        chip:
+          en: 'Works from home'
+          fr: 'Télétravail'
+          de: 'Homeoffice'
+          it: 'Telelavoro'
+
+  - use: commute_transit_cost
+    explain:
+      en: 'You deduct what public transport to work cost you (frais de déplacement, form 7), for the cantonal tax and, up to its own yearly limit, the federal tax.'
+      fr: 'Vous déduisez ce que les transports publics vous ont coûté pour aller au travail (frais de déplacement, formule 7), pour l’impôt cantonal et, jusqu’à sa propre limite annuelle, pour l’impôt fédéral.'
+      de: 'Du ziehst ab, was dich der öffentliche Verkehr zur Arbeit gekostet hat (frais de déplacement, Formular 7), bei der Kantonssteuer und, bis zu ihrem eigenen jährlichen Höchstbetrag, bei der Bundessteuer.'
+      it: 'Deduci quanto ti sono costati i trasporti pubblici per andare al lavoro (frais de déplacement, modulo 7), per l’imposta cantonale e, fino al suo limite annuo, per l’imposta federale.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: travel to work'
+        fr: 'Guide général 2025, p. 54 : Déplacement jusqu’au lieu de travail'
+        de: 'Wegleitung Jura 2025, S. 54: Arbeitsweg, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: tragitto casa-lavoro'
+
+  - use: commute_transit_usable
+    explain:
+      en: 'The kilometres of a car or motorbike count only if there is no public transport for the trip or you can’t use it: a disability, a timetable that doesn’t fit, or another good reason. Flexible hours alone aren’t one. Otherwise you deduct what public transport would have cost.'
+      fr: 'Les kilomètres d’une voiture ou d’une moto ne comptent que s’il n’y a pas de transport public pour ce trajet ou si vous ne pouvez pas l’utiliser : infirmité, horaire défavorable ou autre motif justifié. L’horaire libre ne suffit pas. Sinon, vous déduisez ce qu’auraient coûté les transports publics.'
+      de: 'Die Kilometer mit Auto oder Motorrad zählen nur, wenn es für diesen Weg keinen öffentlichen Verkehr gibt oder du ihn nicht benutzen kannst: eine Behinderung, ein ungünstiger Fahrplan oder ein anderer guter Grund. Gleitzeit allein genügt nicht. Sonst ziehst du ab, was der öffentliche Verkehr gekostet hätte.'
+      it: 'I chilometri in auto o in moto contano solo se per quel tragitto non ci sono trasporti pubblici o se non puoi usarli: una disabilità, un orario che non va bene o un altro motivo valido. L’orario flessibile da solo non basta. Altrimenti deduci quanto sarebbero costati i trasporti pubblici.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: travel to work'
+        fr: 'Guide général 2025, p. 54 : Déplacement jusqu’au lieu de travail'
+        de: 'Wegleitung Jura 2025, S. 54: Arbeitsweg, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: tragitto casa-lavoro'
+    options:
+      - value: 'yes'
+        label:
+          en: 'Yes, I could have used public transport'
+          fr: 'Oui, j’aurais pu prendre les transports publics'
+          de: 'Ja, ich hätte den öffentlichen Verkehr nutzen können'
+          it: 'Sì, avrei potuto usare i trasporti pubblici'
+      - value: 'no'
+        label:
+          en: 'No: none for the trip, a disability, or the timetable'
+          fr: 'Non : aucun pour ce trajet, une infirmité ou l’horaire'
+          de: 'Nein: keiner für diesen Weg, eine Behinderung oder der Fahrplan'
+          it: 'No: non ce ne sono per quel tragitto, una disabilità o l’orario'
+
+  - use: commute_transit_equivalent
+    explain:
+      en: 'That price is what you deduct for driving to work (frais de déplacement, form 7), for the cantonal tax and, up to its own yearly limit, the federal tax.'
+      fr: 'C’est ce prix que vous déduisez pour le trajet en véhicule (frais de déplacement, formule 7), pour l’impôt cantonal et, jusqu’à sa propre limite annuelle, pour l’impôt fédéral.'
+      de: 'Diesen Preis ziehst du für die Fahrt zur Arbeit ab (frais de déplacement, Formular 7), bei der Kantonssteuer und, bis zu ihrem eigenen jährlichen Höchstbetrag, bei der Bundessteuer.'
+      it: 'È questo prezzo che deduci per andare al lavoro con il tuo veicolo (frais de déplacement, modulo 7), per l’imposta cantonale e, fino al suo limite annuo, per l’imposta federale.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: travel to work'
+        fr: 'Guide général 2025, p. 54 : Déplacement jusqu’au lieu de travail'
+        de: 'Wegleitung Jura 2025, S. 54: Arbeitsweg, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: tragitto casa-lavoro'
+
+  - use: commute_distance
+    explain:
+      en: 'With a reason to drive, Jura counts a rate per kilometre, lower for a long yearly mileage; the federal tax counts its own, up to a yearly limit.'
+      fr: 'Avec une raison de prendre le véhicule, le Jura compte un montant par kilomètre, plus bas pour un long kilométrage annuel ; l’impôt fédéral compte le sien, jusqu’à une limite annuelle.'
+      de: 'Mit einem Grund fürs Fahren zählt der Jura einen Betrag pro Kilometer, tiefer bei vielen Kilometern im Jahr; die Bundessteuer zählt ihren eigenen, bis zu einem jährlichen Höchstbetrag.'
+      it: 'Se hai un motivo per usare il veicolo, il Giura conta un importo per chilometro, più basso se percorri molti chilometri all’anno; l’imposta federale conta il proprio, fino a un limite annuo.'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: travel by car'
+        fr: 'Guide général 2025, p. 54 : Déplacement jusqu’au lieu de travail'
+        de: 'Wegleitung Jura 2025, S. 54: Fahrten mit dem Auto, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: tragitto in auto'
+
+  - use: commute_drive_days
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: working days'
+        fr: 'Guide général 2025, p. 54 : jours ouvrables'
+        de: 'Wegleitung Jura 2025, S. 54: Arbeitstage, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: giorni lavorativi'
+    help:
+      en: 'The days you actually worked there; a full year of work counts 225 days in general. Leave out holidays, sick days and days worked from home.'
+      fr: 'Les jours effectivement travaillés sur place ; une année entière compte en général 225 jours. Sans les vacances, les jours de maladie et les jours de télétravail.'
+      de: 'Die effektiven Arbeitstage am Arbeitsort; ein ganzes Jahr zählt in der Regel 225 Tage. Ohne Ferien, Krankheitstage und Tage im Homeoffice.'
+      it: 'I giorni in cui hai effettivamente lavorato sul posto; un anno intero di lavoro conta in genere 225 giorni. Senza le vacanze, i giorni di malattia e i giorni di telelavoro.'
+
+  - use: meal_days
+    explain:
+      en: 'Lunch away from home because of work counts as a fixed amount per day, up to a yearly limit (repas pris hors du domicile, form 7), for both taxes; half of it when your employer pays part of the meal (box G of your salary certificate).'
+      fr: 'Le repas de midi pris hors du domicile à cause du travail compte pour un montant fixe par jour, jusqu’à une limite annuelle (formule 7), pour les deux impôts ; la moitié quand l’employeur paie une partie du repas (case G du certificat de salaire).'
+      de: 'Das Mittagessen auswärts wegen der Arbeit zählt mit einem festen Betrag pro Tag, bis zu einem jährlichen Höchstbetrag (repas pris hors du domicile, Formular 7), bei beiden Steuern; die Hälfte, wenn dein Arbeitgeber einen Teil bezahlt (Feld G des Lohnausweises).'
+      it: 'Il pranzo fuori casa per motivi di lavoro conta come un importo fisso al giorno, fino a un limite annuo (repas pris hors du domicile, modulo 7), per entrambe le imposte; la metà quando il tuo datore di lavoro paga una parte del pasto (casella G del tuo certificato di salario).'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=54'
+      label:
+        en: 'Jura tax guide 2025, p. 54: lunch away from home'
+        fr: 'Guide général 2025, p. 54 : Repas pris hors du domicile'
+        de: 'Wegleitung Jura 2025, S. 54: Mahlzeiten auswärts, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 54: pranzo fuori casa'
+
+  # ju-2025-guide-general p. 23 (form 5A, état des titres: accounts, securities, crypto-assets).
+  - use: banks
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: securities and accounts'
+        fr: 'Guide général 2025, p. 23 : Titres et autres placements de capitaux'
+        de: 'Wegleitung Jura 2025, S. 23: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: titoli e conti'
+    help:
+      en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. On the return: form 5A, état des titres.'
+      fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Sur la déclaration : formule 5A, état des titres.'
+      de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Auf der Steuererklärung: Formular 5A, état des titres (Wertschriftenverzeichnis).'
+      it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Nella dichiarazione: modulo 5A, état des titres.'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: what to declare on form 5A, crypto-assets included'
+        fr: 'Guide général 2025, p. 23 : L’état des titres doit contenir'
+        de: 'Wegleitung Jura 2025, S. 23: was ins Formular 5A gehört, Kryptowährungen inbegriffen, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: cosa dichiarare nel modulo 5A, criptovalute comprese'
+
+  # ju-2025-guide-general p. 30 (520: only with the attestation).
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=30'
+      label:
+        en: 'Jura tax guide 2025, p. 30: pillar 3a'
+        fr: 'Guide général 2025, p. 30 : Contributions de prévoyance individuelle, 3e pilier A'
+        de: 'Wegleitung Jura 2025, S. 30: Säule 3a, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 30: pilastro 3a'
+    help:
+      en: 'Your bank or insurer sends an attestation: attach it to your return. On the return: code 520, prévoyance individuelle, 3e pilier A.'
+      fr: 'Votre banque ou votre assurance vous envoie une attestation : joignez-la à votre déclaration. Sur la déclaration : code 520, prévoyance individuelle, 3e pilier A.'
+      de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung: Leg sie der Steuererklärung bei. Auf der Steuererklärung: Code 520, prévoyance individuelle, 3e pilier A (Säule 3a).'
+      it: 'La tua banca o la tua assicurazione ti manda un’attestazione: allegala alla dichiarazione. Nella dichiarazione: codice 520, prévoyance individuelle, 3e pilier A.'
+
+  # ju-2025-guide-general p. 29 (515: buy-ins, with the pension fund's calculation and attestation). The
+  # certificate's box 10.2 is added back to the salary (100) and deducted here: Taxpresso does both.
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=29'
+      label:
+        en: 'Jura tax guide 2025, p. 29: pension fund buy-ins'
+        fr: 'Guide général 2025, p. 29 : Rachat d’années d’assurances'
+        de: 'Wegleitung Jura 2025, S. 29: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 29: riscatti nella cassa pensione'
+    help:
+      en: 'A voluntary payment on top of the usual contributions. Count only a buy-in your salary certificate doesn’t show (box 10.2). On the return: code 515.'
+      fr: 'Un versement volontaire en plus des cotisations habituelles. Ne comptez qu’un rachat que votre certificat de salaire n’indique pas (chiffre 10.2). Sur la déclaration : code 515.'
+      de: 'Eine freiwillige Zahlung zusätzlich zu den üblichen Beiträgen. Zähl nur einen Einkauf, den dein Lohnausweis nicht zeigt (Ziffer 10.2). Auf der Steuererklärung: Code 515.'
+      it: 'Un versamento volontario oltre ai contributi abituali. Conta solo un riscatto che il tuo certificato di salario non indica (cifra 10.2). Nella dichiarazione: codice 515.'
+
+  # ju-2025-guide-general p. 32 (530, 540), p. 33 (570 to 580), p. 34 (585).
+  - use: payments
+    explain:
+      en: 'Each of these can lower your tax if you keep the proof: debt interest (intérêts passifs, code 530), alimony paid (pensions alimentaires, 540), medical and dental costs (frais de maladie, 580) and donations (dons, 585).'
+      fr: 'Chacun de ces frais peut diminuer votre impôt si vous en gardez la preuve : intérêts passifs (code 530), pensions alimentaires versées (540), frais de maladie et dentaires (580) et dons (585).'
+      de: 'Jede dieser Ausgaben kann deine Steuer senken, wenn du den Beleg aufbewahrst: Schuldzinsen (intérêts passifs, Code 530), bezahlte Unterhaltsbeiträge (pensions alimentaires, 540), Arzt- und Zahnarztkosten (frais de maladie, 580) und Spenden (dons, 585).'
+      it: 'Ognuna di queste spese può ridurre le tue imposte se ne conservi la prova: interessi passivi (intérêts passifs, codice 530), alimenti versati (pensions alimentaires, 540), spese mediche e dentarie (frais de maladie, 580) e donazioni (dons, 585).'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=28'
+      label:
+        en: 'Jura tax guide 2025, p. 28: the main deductions'
+        fr: 'Guide général 2025, p. 28 : Tableau des principales déductions'
+        de: 'Wegleitung Jura 2025, S. 28: die wichtigsten Abzüge, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 28: le deduzioni principali'
+    help:
+      en: 'Choose all that apply. Leasing payments don’t count as loan interest.'
+      fr: 'Choisissez tout ce qui s’applique. Les versements d’un leasing ne comptent pas comme intérêts d’emprunt.'
+      de: 'Wähl alles, was zutrifft. Leasingraten zählen nicht als Schuldzinsen.'
+      it: 'Scegli tutto quello che vale per te. Le rate di leasing non contano come interessi passivi.'
+
+  # What Taxpresso can't prepare for Jura yet: property but the home below, inheritances and gifts, income
+  # from abroad. JuraTax is the canton's free program (ju-2025-efiling-juratax-online).
+  - use: special
+    learnMore:
+      url: 'https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/JuraTax/JuraTax.html'
+      label:
+        en: 'JuraTax, the canton’s free program, in French'
+        fr: 'JuraTax, le programme gratuit du canton'
+        de: 'JuraTax, das kostenlose Programm des Kantons, auf Französisch'
+        it: 'JuraTax, il programma gratuito del Cantone, in francese'
+    options:
+      - value: real_estate
+        label:
+          en: 'I own real estate, in Switzerland or abroad'
+          fr: 'Je suis propriétaire d’un bien immobilier, en Suisse ou à l’étranger'
+          de: 'Ich besitze eine Liegenschaft, in der Schweiz oder im Ausland'
+          it: 'Sono proprietario o proprietaria di un immobile, in Svizzera o all’estero'
+      - value: inheritance_or_gift
+        label:
+          en: 'I received an inheritance or a large gift'
+          fr: 'J’ai reçu un héritage ou une donation importante'
+          de: 'Ich habe eine Erbschaft oder eine grosse Schenkung erhalten'
+          it: 'Ho ricevuto un’eredità o una donazione importante'
+        notSupported:
+          en: 'An inheritance or a gift'
+          fr: 'Un héritage ou une donation'
+          de: 'Eine Erbschaft oder Schenkung'
+          it: 'Un’eredità o una donazione'
+      - value: foreign_income
+        label:
+          en: 'I had income from abroad (salary, pension, rent)'
+          fr: 'J’ai eu des revenus de l’étranger (salaire, rente, loyer)'
+          de: 'Ich hatte Einkünfte aus dem Ausland (Lohn, Rente, Miete)'
+          it: 'Ho avuto redditi dall’estero (salario, rendita, affitto)'
+        notSupported:
+          en: 'Income from abroad'
+          fr: 'Des revenus de l’étranger'
+          de: 'Einkünfte aus dem Ausland'
+          it: 'Redditi dall’estero'
+      # What a legitimation card changes is in none of the official documents Taxpresso holds: no tax
+      # is computed (extension/src/official-status.ts), and no rule is stated.
+      - value: legitimation_card
+        label:
+          en: 'My spouse or I have a legitimation card, or work for an international organisation, an embassy or a consulate'
+          fr: 'Mon conjoint ou moi avons une carte de légitimation, ou travaillons pour une organisation internationale, une ambassade ou un consulat'
+          de: 'Mein Partner, meine Partnerin oder ich haben eine Legitimationskarte oder arbeiten für eine internationale Organisation, eine Botschaft oder ein Konsulat'
+          it: 'Il mio coniuge o io abbiamo una carta di legittimazione, o lavoriamo per un’organizzazione internazionale, un’ambasciata o un consolato'
+        notSupported:
+          en: 'A legitimation card (carte de légitimation), or a job at an international organisation, an embassy or a consulate'
+          fr: 'Une carte de légitimation, ou un emploi dans une organisation internationale, une ambassade ou un consulat'
+          de: 'Eine Legitimationskarte (carte de légitimation) oder eine Stelle bei einer internationalen Organisation, einer Botschaft oder einem Konsulat'
+          it: 'Una carta di legittimazione (carte de légitimation), o un impiego presso un’organizzazione internazionale, un’ambasciata o un consolato'
+      - value: pension_capital
+        label:
+          en: 'I withdrew pension capital (2nd or 3rd pillar)'
+          fr: 'J’ai retiré un capital de prévoyance (2e ou 3e pilier)'
+          de: 'Ich habe Vorsorgekapital bezogen (2. Säule oder Säule 3a)'
+          it: 'Ho prelevato un capitale di previdenza (2° o 3° pilastro)'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-ju, capital.ts): ju-2025-guide-general p. 42
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=42'
+      label:
+        en: 'Jura tax guide 2025, p. 42: lump sums (code 905)'
+        fr: 'Guide général 2025, p. 42 : Prestations en capital (code 905)'
+        de: 'Wegleitung Jura 2025, S. 42: Kapitalleistungen (prestations en capital, Code 905), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 42: prestazioni in capitale (codice 905)'
+
+  # The home they own and live in (form 4, codes 300 to 330 and 700 to 710; ju-2025-guide-general p. 23,
+  # 39 and 51): the rental value and the official value are on the tax decision (décision de taxation).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: income from property (codes 300 to 330)'
+        fr: 'Guide général 2025, p. 23 : Rendement de la fortune immobilière (codes 300 à 330)'
+        de: 'Wegleitung Jura 2025, S. 23: Ertrag aus Liegenschaften (Codes 300 bis 330), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: reddito degli immobili (codici da 300 a 330)'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: income from property (codes 300 to 330)'
+        fr: 'Guide général 2025, p. 23 : Rendement de la fortune immobilière (codes 300 à 330)'
+        de: 'Wegleitung Jura 2025, S. 23: Ertrag aus Liegenschaften (Codes 300 bis 330), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: reddito degli immobili (codici da 300 a 330)'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=51'
+      label:
+        en: 'Jura tax guide 2025, p. 51: upkeep of property'
+        fr: 'Guide général 2025, p. 51 : Frais d’entretien d’immeubles'
+        de: 'Wegleitung Jura 2025, S. 51: Unterhaltskosten von Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 51: spese di manutenzione degli immobili'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: income from property (codes 300 to 330)'
+        fr: 'Guide général 2025, p. 23 : Rendement de la fortune immobilière (codes 300 à 330)'
+        de: 'Wegleitung Jura 2025, S. 23: Ertrag aus Liegenschaften (Codes 300 bis 330), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: reddito degli immobili (codici da 300 a 330)'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=32'
+      label:
+        en: 'Jura tax guide 2025, p. 32: debt interest (code 530)'
+        fr: 'Guide général 2025, p. 32 : Intérêts passifs (code 530)'
+        de: 'Wegleitung Jura 2025, S. 32: Schuldzinsen (Code 530), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 32: interessi passivi (codice 530)'
+
+  # One sole proprietorship: ju-2025-guide-general p. 20.
+  - use: business_form
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=20'
+      label:
+        en: 'Jura tax guide 2025, p. 20: self-employment (code 140)'
+        fr: 'Guide général 2025, p. 20 : Activité indépendante (code 140)'
+        de: 'Wegleitung Jura 2025, S. 20: Selbständige Erwerbstätigkeit (Code 140), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 20: attività indipendente (codice 140)'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=20'
+      label:
+        en: 'Jura tax guide 2025, p. 20: losses of earlier years (codes 170 and 180)'
+        fr: 'Guide général 2025, p. 20 : Pertes (codes 170 et 180)'
+        de: 'Wegleitung Jura 2025, S. 20: Verluste aus Vorjahren (Codes 170 und 180), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 20: perdite degli anni precedenti (codici 170 e 180)'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=20'
+      label:
+        en: 'Jura tax guide 2025, p. 20: losses of earlier years (codes 170 and 180)'
+        fr: 'Guide général 2025, p. 20 : Pertes (codes 170 et 180)'
+        de: 'Wegleitung Jura 2025, S. 20: Verluste aus Vorjahren (Codes 170 und 180), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 20: perdite degli anni precedenti (codici 170 e 180)'
+
+  - use: business_losses_ifd
+
+# The documents, with the page of the Jura guide for 2025.
+requirements:
+  - use: salary_certificate
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=19'
+      label:
+        en: 'Jura tax guide 2025, p. 19: income from employment (code 100)'
+        fr: 'Guide général 2025, p. 19 : Revenu de l’activité dépendante (code 100)'
+        de: 'Wegleitung Jura 2025, S. 19: Einkommen aus unselbständiger Arbeit (Code 100), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 19: reddito da attività dipendente (codice 100)'
+    source: 'ju-2025-guide-general p. 19'
+
+  - use: replacement_income
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=22'
+      label:
+        en: 'Jura tax guide 2025, p. 22: loss-of-earnings allowances (code 240)'
+        fr: 'Guide général 2025, p. 22 : Indemnités pour perte de gain (code 240)'
+        de: 'Wegleitung Jura 2025, S. 22: Erwerbsausfallentschädigungen (Code 240), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 22: indennità per perdita di guadagno (codice 240)'
+    source: 'ju-2025-guide-general p. 22'
+
+  - use: pension
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=21'
+      label:
+        en: 'Jura tax guide 2025, p. 21: pensions (codes 200 to 230)'
+        fr: 'Guide général 2025, p. 21 : Rentes et pensions (codes 200 à 230)'
+        de: 'Wegleitung Jura 2025, S. 21: Renten (Codes 200 bis 230), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 21: rendite (codici da 200 a 230)'
+    source: 'ju-2025-guide-general p. 21'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=30'
+      label:
+        en: 'Jura tax guide 2025, p. 30: pillar 3a'
+        fr: 'Guide général 2025, p. 30 : Contributions de prévoyance individuelle, 3e pilier A'
+        de: 'Wegleitung Jura 2025, S. 30: Säule 3a, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 30: pilastro 3a'
+    source: 'ju-2025-guide-general p. 30'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=29'
+      label:
+        en: 'Jura tax guide 2025, p. 29: pension fund buy-ins'
+        fr: 'Guide général 2025, p. 29 : Rachat d’années d’assurances'
+        de: 'Wegleitung Jura 2025, S. 29: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 29: riscatti nella cassa pensione'
+    source: 'ju-2025-guide-general p. 29'
+
+  - use: health_premiums
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=30'
+      label:
+        en: 'Jura tax guide 2025, p. 30: health and accident insurance'
+        fr: 'Guide général 2025, p. 30 : Assurances-maladie et accidents'
+        de: 'Wegleitung Jura 2025, S. 30: Kranken- und Unfallversicherung, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 30: assicurazione malattia e infortuni'
+    source: 'ju-2025-guide-general p. 30'
+
+  - use: banks
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: securities and accounts'
+        fr: 'Guide général 2025, p. 23 : Titres et autres placements de capitaux'
+        de: 'Wegleitung Jura 2025, S. 23: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: titoli e conti'
+    source: 'ju-2025-guide-general p. 23'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=23'
+      label:
+        en: 'Jura tax guide 2025, p. 23: what to declare on form 5A, crypto-assets included'
+        fr: 'Guide général 2025, p. 23 : L’état des titres doit contenir'
+        de: 'Wegleitung Jura 2025, S. 23: was ins Formular 5A gehört, Kryptowährungen inbegriffen, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 23: cosa dichiarare nel modulo 5A, criptovalute comprese'
+    source: 'ju-2025-guide-general p. 23'
+
+  - use: childcare
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=33'
+      label:
+        en: 'Jura tax guide 2025, p. 33: childcare'
+        fr: 'Guide général 2025, p. 33 : Frais de garde'
+        de: 'Wegleitung Jura 2025, S. 33: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 33: custodia dei figli'
+    source: 'ju-2025-guide-general p. 33'
+
+  - use: medical
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=33'
+      label:
+        en: 'Jura tax guide 2025, p. 33: medical costs'
+        fr: 'Guide général 2025, p. 33 : Frais de maladie'
+        de: 'Wegleitung Jura 2025, S. 33: Krankheitskosten, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 33: spese di malattia'
+    source: 'ju-2025-guide-general p. 33'
+
+  - use: donations
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=34'
+      label:
+        en: 'Jura tax guide 2025, p. 34: donations'
+        fr: 'Guide général 2025, p. 34 : Dons'
+        de: 'Wegleitung Jura 2025, S. 34: Spenden, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 34: donazioni'
+    source: 'ju-2025-guide-general p. 34'
+
+  - use: loan_interest
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=32'
+      label:
+        en: 'Jura tax guide 2025, p. 32: debt interest (code 530)'
+        fr: 'Guide général 2025, p. 32 : Intérêts passifs (code 530)'
+        de: 'Wegleitung Jura 2025, S. 32: Schuldzinsen (Code 530), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 32: interessi passivi (codice 530)'
+    source: 'ju-2025-guide-general p. 32'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: your last tax decision (décision de taxation)'
+      fr: 'Votre logement : votre dernière décision de taxation'
+      de: 'Dein Zuhause: deine letzte Veranlagungsverfügung (décision de taxation)'
+      it: 'La tua abitazione: l’ultima decisione di tassazione (décision de taxation)'
+    explain:
+      en: 'It gives both figures you need: the rental value (valeur locative) and the official value (valeur officielle) for the wealth tax. They hold until the canton changes them.'
+      fr: 'Elle donne les deux montants qu’il vous faut : la valeur locative et la valeur officielle, pour l’impôt sur la fortune. Ils valent jusqu’à ce que le canton les change.'
+      de: 'Sie zeigt beide Zahlen, die du brauchst: den Eigenmietwert (valeur locative) und den amtlichen Wert (valeur officielle) für die Vermögenssteuer. Sie gelten, bis der Kanton sie ändert.'
+      it: 'Dà i due importi che ti servono: il valore locativo (valeur locative) e il valore ufficiale (valeur officielle) per l’imposta sulla sostanza. Valgono finché il Cantone non li cambia.'
+    reason:
+      en: 'From the tax office (Service des contributions).'
+      fr: 'Du Service des contributions.'
+      de: 'Vom Steueramt (Service des contributions).'
+      it: 'Dall’amministrazione delle imposte (Service des contributions).'
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=39'
+      label:
+        en: 'Jura tax guide 2025, p. 39: official value (codes 700 to 710)'
+        fr: 'Guide général 2025, p. 39 : Valeur officielle (codes 700 à 710)'
+        de: 'Wegleitung Jura 2025, S. 39: amtlicher Wert (Codes 700 bis 710), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 39: valore ufficiale (codici da 700 a 710)'
+    source: 'ju-2025-guide-general p. 23, p. 39'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=51'
+      label:
+        en: 'Jura tax guide 2025, p. 51: upkeep of property'
+        fr: 'Guide général 2025, p. 51 : Frais d’entretien d’immeubles'
+        de: 'Wegleitung Jura 2025, S. 51: Unterhaltskosten von Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 51: spese di manutenzione degli immobili'
+    source: 'ju-2025-guide-general p. 51'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=51'
+      label:
+        en: 'Jura tax guide 2025, p. 51: upkeep of property'
+        fr: 'Guide général 2025, p. 51 : Frais d’entretien d’immeubles'
+        de: 'Wegleitung Jura 2025, S. 51: Unterhaltskosten von Liegenschaften, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 51: spese di manutenzione degli immobili'
+    source: 'ju-2025-guide-general p. 51'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=32'
+      label:
+        en: 'Jura tax guide 2025, p. 32: debt interest (code 530)'
+        fr: 'Guide général 2025, p. 32 : Intérêts passifs (code 530)'
+        de: 'Wegleitung Jura 2025, S. 32: Schuldzinsen (Code 530), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 32: interessi passivi (codice 530)'
+    source: 'ju-2025-guide-general p. 32, p. 41'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=20'
+      label:
+        en: 'Jura tax guide 2025, p. 20: self-employment (code 140)'
+        fr: 'Guide général 2025, p. 20 : Activité indépendante (code 140)'
+        de: 'Wegleitung Jura 2025, S. 20: Selbständige Erwerbstätigkeit (Code 140), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 20: attività indipendente (codice 140)'
+    source: 'ju-2025-guide-general p. 20'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=20'
+      label:
+        en: 'Jura tax guide 2025, p. 20: your own AVS contributions (code 182)'
+        fr: 'Guide général 2025, p. 20 : Cotisations AVS personnelles (code 182)'
+        de: 'Wegleitung Jura 2025, S. 20: eigene AHV-Beiträge (Code 182), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 20: i tuoi contributi AVS (codice 182)'
+    source: 'ju-2025-guide-general p. 20'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=42'
+      label:
+        en: 'Jura tax guide 2025, p. 42: lump sums (code 905)'
+        fr: 'Guide général 2025, p. 42 : Prestations en capital (code 905)'
+        de: 'Wegleitung Jura 2025, S. 42: Kapitalleistungen (prestations en capital, Code 905), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 42: prestazioni in capitale (codice 905)'
+    source: 'ju-2025-guide-general p. 42'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=42'
+      label:
+        en: 'Jura tax guide 2025, p. 42: lump sums (code 905)'
+        fr: 'Guide général 2025, p. 42 : Prestations en capital (code 905)'
+        de: 'Wegleitung Jura 2025, S. 42: Kapitalleistungen (prestations en capital, Code 905), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 42: prestazioni in capitale (codice 905)'
+    source: 'ju-2025-guide-general p. 42'
+
+  - use: alimony
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=32'
+      label:
+        en: 'Jura tax guide 2025, p. 32: alimony and child support (codes 540 and 545)'
+        fr: 'Guide général 2025, p. 32 : Pensions alimentaires (codes 540 et 545)'
+        de: 'Wegleitung Jura 2025, S. 32: Unterhaltsbeiträge (Codes 540 und 545), auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 32: alimenti e contributi di mantenimento (codici 540 e 545)'
+    source: 'ju-2025-guide-general p. 22, p. 32'
+
+  - use: separation_judgment
+    learnMore:
+      url: 'https://www.jura.ch/Htdocs/Files/v/81cc78891c5f1637d43c7c3fa46061ce931b57ab3a48c0e43a09d8c662c2395d.pdf#page=15'
+      label:
+        en: 'Jura tax guide 2025, p. 15: personal and family situation'
+        fr: 'Guide général 2025, p. 15 : Situation personnelle, professionnelle et familiale'
+        de: 'Wegleitung Jura 2025, S. 15: persönliche und familiäre Verhältnisse, auf Französisch'
+        it: 'Guida fiscale del Giura 2025, p. 15: situazione personale e familiare'
+    source: 'ju-2025-guide-general p. 15'

@@ -1,4 +1,4 @@
-// The source-tax tables of the eleven cantons other than Geneva, tax year 2026, and the tax they
+// The source-tax tables of the cantons other than Geneva, tax year 2026, and the tax they
 // give on a gross amount. The tables are data (data/<c>/2026/source-tax/tariffs.json), packed by
 // scripts/source-tax-tables.mjs from the official files <c>-2026-source-tariff-ascii: monthly
 // incomes, a rate per row, and in three cantons a minimum tax (ch-na-is-recordformat-salaires p. 8,
@@ -12,9 +12,12 @@ import be from '../../../../data/be/2026/source-tax/tariffs.json';
 import bl from '../../../../data/bl/2026/source-tax/tariffs.json';
 import bs from '../../../../data/bs/2026/source-tax/tariffs.json';
 import fr from '../../../../data/fr/2026/source-tax/tariffs.json';
+import ju from '../../../../data/ju/2026/source-tax/tariffs.json';
 import lu from '../../../../data/lu/2026/source-tax/tariffs.json';
+import ne from '../../../../data/ne/2026/source-tax/tariffs.json';
 import sg from '../../../../data/sg/2026/source-tax/tariffs.json';
 import vd from '../../../../data/vd/2026/source-tax/tariffs.json';
+import vs from '../../../../data/vs/2026/source-tax/tariffs.json';
 import zg from '../../../../data/zg/2026/source-tax/tariffs.json';
 import zh from '../../../../data/zh/2026/source-tax/tariffs.json';
 import type { SourceTaxCanton } from './law.js';
@@ -40,9 +43,12 @@ export const TARIFF_DATA: Record<TableCanton, TariffData> = {
   BL: bl as unknown as TariffData,
   BS: bs as unknown as TariffData,
   FR: fr as unknown as TariffData,
+  JU: ju as unknown as TariffData,
   LU: lu as unknown as TariffData,
+  NE: ne as unknown as TariffData,
   SG: sg as unknown as TariffData,
   VD: vd as unknown as TariffData,
+  VS: vs as unknown as TariffData,
   ZG: zg as unknown as TariffData,
   ZH: zh as unknown as TariffData,
 };
@@ -68,9 +74,13 @@ export function cantonTables(canton: SourceTaxCanton): Map<string, TariffTable> 
   return t;
 }
 
-/** A code without a church letter ("A0"): only where the tariff is the same with and without. */
+/**
+ * A code without a church letter ("A0"): only where the tariff is the same with and without, or where
+ * the canton's file has it with church tax alone, because everyone pays it at source (Jura).
+ */
 function letterless(tables: Map<string, TariffTable>, tariff: string): TariffTable | undefined {
   const [n, y] = [tables.get(`${tariff}N`), tables.get(`${tariff}Y`)];
+  if (y && !n) return y;
   if (!n || !y || n.minimum !== y.minimum || n.top !== y.top) return undefined;
   const same = (a: ArrayLike<number>, b: ArrayLike<number>) =>
     a.length === b.length && Array.from(a).every((x, i) => x === b[i]);

@@ -1,0 +1,1040 @@
+# Neuchâtel questionnaire for tax year 2026 (SPEC.md section 6; docs/design/cantons.md). Data, not
+# code: packages/questionnaire reads it, and every key and value must exist in Neuchâtel's keys
+# (packages/rules-ne, src/keys.ts; a test checks).
+#
+# The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), in the order
+# of the Neuchâtel return as its guide shows it line by line (ne-2025-guide-instructions-generales-pp:
+# who files, p. 9 and 10; the income of lines 1 and 2, p. 16 to 20; accounts and wealth, 3 to 5,
+# p. 21 to 34; the deductions, 6, p. 35 to 46; the social deductions, 7, p. 47 and 48), with
+# Neuchâtel's own explanations and official pages. The questions only Neuchâtel asks are written out
+# here, as packages/rules-ne reads them (NeuchatelCantonal): each child's age band (the child
+# deduction, 7.2, and childcare under 14, 6.13), which follows from the age, and the childcare paid
+# for each child (the limit is per child); the commune by name and whether you moved. No church is
+# asked for: the churches' contribution is voluntary (ne-na-law-lcdir; the AFC's sheet,
+# ne-2026-tariff-afc-feuille-cantonale p. 25). No question asks the life insurance premiums or the
+# interest on savings: they share one maximum with the health premiums (6.8, guide p. 41), which the
+# insurer's attestation gives and which reach it for nearly everyone.
+#
+# Wording and documents follow the Neuchâtel guide for 2025 (Instructions générales, the latest
+# published); the amounts of 2026 are in the guide for departures and deaths of 2026
+# (ne-2026-guide-depart-deces-pp). "p." is the page of the PDF file, as in the links; the guide
+# prints the same number.
+#
+# German: informal "du", Swiss spelling (ss). French: write plain spaces before ? ! : ; and the
+# loader makes them non-breaking. The return is in French only: its terms stay French next to the
+# gloss.
+
+taxYear: 2026
+
+place: { en: 'Neuchâtel', fr: 'Neuchâtel', de: 'Neuenburg', it: 'Neuchâtel' }
+
+people:
+  p1: { en: 'You', fr: 'Vous', de: 'Du', it: 'Tu' }
+  p2:
+    en: 'Your spouse or partner'
+    fr: 'Votre conjoint ou partenaire'
+    de: 'Dein Partner oder deine Partnerin'
+    it: 'Il tuo coniuge o partner'
+  p2Chip: { en: 'Partner', fr: 'Conjoint', de: 'Partner', it: 'Partner' }
+  child: { en: 'Child {n}', fr: 'Enfant {n}', de: 'Kind {n}', it: 'Figlio {n}' }
+
+# Clic&Tax is the canton's free program, installed on the computer
+# (ne-na-efiling-clictax-page; guide p. 7).
+notSupported:
+  en: 'Taxpresso can’t prepare this part yet. Clic&Tax, the canton’s free program (clictax.ch), or a fiduciary can.'
+  fr: 'Taxpresso ne peut pas encore préparer cette partie. Clic&Tax, le programme gratuit du canton (clictax.ch), ou une fiduciaire le peuvent.'
+  de: 'Diesen Teil kann Taxpresso noch nicht vorbereiten. Clic&Tax, das kostenlose Programm des Kantons (clictax.ch), oder eine Treuhand kann es.'
+  it: 'Taxpresso non può ancora preparare questa parte. Può farlo Clic&Tax, il programma gratuito del Cantone (clictax.ch), o una fiduciaria.'
+
+questions:
+  - use: canton
+
+  # ne-2025-guide-instructions-generales-pp p. 9 (Personnes mariées, Partenariats enregistrés: one return together, also
+  # in the year of the wedding; each their own in the year of a separation or divorce).
+  - use: civil_status
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=9'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 9: married couples and registered partners'
+        fr: 'Instructions générales 2025, p. 9 : Personnes mariées, partenariats enregistrés'
+        de: 'Wegleitung Neuenburg 2025, S. 9: Ehepaare und eingetragene Partnerschaften, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 9: coppie sposate e unioni domestiche registrate'
+    help:
+      en: 'A registered partnership files like a married couple, on one return. In the year of the wedding you file one return for the whole year; in the year of a separation or divorce, one each.'
+      fr: 'Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration. L’année du mariage, une seule déclaration pour toute l’année ; l’année d’une séparation ou d’un divorce, une chacun.'
+      de: 'Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus. Im Jahr der Heirat gilt eine für das ganze Jahr, im Jahr einer Trennung oder Scheidung füllt jede Person ihre eigene aus.'
+      it: 'Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata. Nell’anno del matrimonio una sola dichiarazione per tutto l’anno; nell’anno di una separazione o di un divorzio, una a testa.'
+
+  # ne-2025-guide-instructions-generales-pp p. 47 (7.2: minors, and older children in apprenticeship or
+  # studies, at your charge).
+  - use: children
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=47'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 47: child deduction'
+        fr: 'Instructions générales 2025, p. 47 : Enfants à charge'
+        de: 'Wegleitung Neuenburg 2025, S. 47: Kinderabzug, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 47: deduzione per i figli'
+    help:
+      en: 'Minors, and older children in apprenticeship or studies whose upkeep you bear. On the return: line 7.2, enfants à charge.'
+      fr: 'Les mineurs, et les enfants plus âgés en apprentissage ou aux études dont vous assumez l’entretien. Sur la déclaration : chiffre 7.2, enfants à charge.'
+      de: 'Minderjährige und ältere Kinder in Lehre oder Studium, deren Unterhalt du bestreitest. Auf der Steuererklärung: Ziffer 7.2, enfants à charge (Kinderabzug).'
+      it: 'I figli minorenni, e quelli più grandi in apprendistato o agli studi che mantieni tu. Nella dichiarazione: cifra 7.2, enfants à charge.'
+
+  # ne-2025-guide-instructions-generales-pp p. 51 (the rate of a family: a single parent living with their
+  # children; alternating custody: ne-na-law-relcdir art. 4, p. 1 and 2).
+  - use: children_custody
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=51'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 51: the rate for couples and single parents'
+        fr: 'Instructions générales 2025, p. 51 : Splitting et rabais d’impôt'
+        de: 'Wegleitung Neuenburg 2025, S. 51: der Satz für Paare und Alleinerziehende, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 51: l’aliquota per le coppie e i genitori soli'
+
+  # Alternating custody (garde alternée; ne-na-law-relcdir art. 4, p. 1 and 2): child support decides.
+  # The parent who receives it counts the children; without it each counts half, and the lower rate
+  # goes to the parent with the higher net income, for the federal tax too
+  # (ch-na-circulaire-30-epoux-famille p. 24).
+  - use: child_support
+    explain:
+      en: 'With shared custody (garde alternée), child support decides who counts the children. The parent who receives it (contribution d’entretien) gets the child deduction in full; without child support, you each get half. A lower rate, for the canton and the commune as for the federal tax, goes to the parent who receives child support or, without it, to the one with the higher net income.'
+      fr: 'En garde alternée, la contribution d’entretien décide qui compte les enfants. Le parent qui la reçoit a droit à toute la déduction pour enfants ; sans contribution, chacun en a la moitié. Un taux plus bas, pour le canton et la commune comme pour l’impôt fédéral, revient au parent qui reçoit la contribution ou, sans contribution, à celui dont le revenu net est le plus élevé.'
+      de: 'Bei alternierender Obhut (garde alternée) entscheiden die Unterhaltsbeiträge (contribution d’entretien), wer die Kinder zählt. Wer sie erhält, bekommt den ganzen Kinderabzug; ohne Unterhaltsbeiträge erhält jeder die Hälfte. Ein tieferer Satz, bei Kanton und Gemeinde wie bei der Bundessteuer, geht an den Elternteil, der Unterhaltsbeiträge erhält, oder ohne Unterhaltsbeiträge an den mit dem höheren Nettoeinkommen.'
+      it: 'Con la custodia alternata (garde alternée), sono i contributi di mantenimento (contribution d’entretien) a decidere chi conta i figli. Il genitore che li riceve ha diritto all’intera deduzione per i figli; senza contributi, ognuno ne ha la metà. Un’aliquota più bassa, per il Cantone e il Comune come per l’imposta federale, va al genitore che riceve i contributi o, senza contributi, a quello con il reddito netto più alto.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=51'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 51: the rate for couples and single parents'
+        fr: 'Instructions générales 2025, p. 51 : Splitting et rabais d’impôt'
+        de: 'Wegleitung Neuenburg 2025, S. 51: der Satz für Paare und Alleinerziehende, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 51: l’aliquota per le coppie e i genitori soli'
+    help:
+      en: 'Child support is a regular amount for the children, set by a judgment or an agreement. Earning more means a higher net income.'
+      fr: 'La contribution d’entretien est un montant régulier pour les enfants, fixé par un jugement ou une convention. Gagner plus signifie un revenu net plus élevé.'
+      de: 'Unterhaltsbeiträge sind ein regelmässiger Betrag für die Kinder, festgelegt durch ein Urteil oder eine Vereinbarung. Mehr verdienen heisst ein höheres Nettoeinkommen.'
+      it: 'I contributi di mantenimento sono un importo regolare per i figli, fissato da una sentenza o da una convenzione. Guadagnare di più significa avere un reddito netto più alto.'
+
+  - use: child_age
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=47'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 47: child deduction by age'
+        fr: 'Instructions générales 2025, p. 47 : Enfants à charge, selon l’âge'
+        de: 'Wegleitung Neuenburg 2025, S. 47: Kinderabzug nach Alter, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 47: deduzione per i figli secondo l’età'
+
+  # Each child's age band at the end of the year (7.2, three amounts: ne-2025-guide-instructions-generales-pp
+  # p. 47; ne-na-law-lcdir art. 39d al. 1, p. 24; and childcare under 14, guide p. 44). It follows from
+  # the age, so it is asked only when the age isn't given.
+  - id: child_age_band
+    key: ne.child_age
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 13 }
+        value: from14
+        because:
+          en: '14 or older on 31 December, by the age you gave.'
+          fr: '14 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 oder älter, nach dem angegebenen Alter.'
+          it: '14 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'ne-2025-guide-instructions-generales-pp p. 47 (chiffre 7.2)'
+      - when: { key: profile.child_age, gt: 3 }
+        value: under14
+        because:
+          en: '4 to 13 on 31 December, by the age you gave.'
+          fr: 'De 4 à 13 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 4 bis 13, nach dem angegebenen Alter.'
+          it: 'Da 4 a 13 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ne-2025-guide-instructions-generales-pp p. 47 (chiffre 7.2)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under4
+        because:
+          en: 'Under 4 on 31 December, by the age you gave.'
+          fr: 'Moins de 4 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 4, nach dem angegebenen Alter.'
+          it: 'Meno di 4 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'ne-2025-guide-instructions-generales-pp p. 47 (chiffre 7.2)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'Neuchâtel’s child deduction (enfants à charge, line 7.2) grows with the child: one amount under 4, a higher one from 4, the highest from 14. Childcare (frais de garde, line 6.13) counts for a child under 14.'
+      fr: 'La déduction neuchâteloise pour enfants à charge (chiffre 7.2) augmente avec l’âge : un montant avant 4 ans, un plus élevé dès 4 ans, le plus élevé dès 14 ans. Les frais de garde (chiffre 6.13) comptent pour un enfant de moins de 14 ans.'
+      de: 'Der Neuenburger Kinderabzug (enfants à charge, Ziffer 7.2) steigt mit dem Alter: ein Betrag unter 4, ein höherer ab 4, der höchste ab 14. Betreuungskosten (frais de garde, Ziffer 6.13) zählen für ein Kind unter 14.'
+      it: 'La deduzione di Neuchâtel per i figli a carico (enfants à charge, cifra 7.2) cresce con l’età: un importo prima dei 4 anni, uno più alto dai 4, il più alto dai 14. Le spese di custodia (frais de garde, cifra 6.13) contano per un figlio sotto i 14 anni.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=47'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 47: child deduction by age'
+        fr: 'Instructions générales 2025, p. 47 : Enfants à charge, selon l’âge'
+        de: 'Wegleitung Neuenburg 2025, S. 47: Kinderabzug nach Alter, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 47: deduzione per i figli secondo l’età'
+    text:
+      en: 'How old was child {n} at the end of 2026?'
+      fr: 'Quel âge avait l’enfant {n} à la fin de 2026 ?'
+      de: 'Wie alt war Kind {n} Ende 2026?'
+      it: 'Quanti anni aveva il figlio {n} alla fine del 2026?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: under4
+        label: { en: 'Under 4', fr: 'Moins de 4 ans', de: 'Unter 4', it: 'Meno di 4 anni' }
+      - value: under14
+        label: { en: '4 to 13', fr: 'De 4 à 13 ans', de: '4 bis 13', it: 'Da 4 a 13 anni' }
+      - value: from14
+        label: { en: '14 or older', fr: '14 ans ou plus', de: '14 oder älter', it: '14 anni o più' }
+
+  # ne-2025-guide-instructions-generales-pp p. 44 (6.13: care by a third person of a child under 14 living
+  # with you, while both parents, or the parent alone, work; a relative's paid care counts too).
+  - use: childcare
+    explain:
+      en: 'What you paid so someone else looks after your children under 14 while you work (frais de garde, line 6.13): a crèche, after-school care, a day mother or a nanny. A couple must both work, a parent alone too; an AI pension counts as work.'
+      fr: 'Ce que vous avez payé pour faire garder vos enfants de moins de 14 ans par un tiers pendant que vous travaillez (frais de garde, chiffre 6.13) : crèche, accueil parascolaire, maman de jour ou garde à domicile. Un couple doit travailler tous les deux, un parent seul aussi ; une rente AI compte comme un travail.'
+      de: 'Was du bezahlt hast, damit jemand anderes deine Kinder unter 14 betreut, während du arbeitest (frais de garde, Ziffer 6.13): Kita, Tagesstruktur, Tagesmutter oder Nanny. Bei einem Paar müssen beide arbeiten, ein Elternteil allein auch; eine IV-Rente zählt wie Arbeit.'
+      it: 'Quello che hai pagato perché qualcun altro custodisca i tuoi figli sotto i 14 anni mentre lavori (frais de garde, cifra 6.13): un asilo nido, l’accoglienza parascolastica, una mamma diurna o una tata. In una coppia devono lavorare entrambi, e così un genitore solo; una rendita AI conta come lavoro.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=44'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 44: childcare'
+        fr: 'Instructions générales 2025, p. 44 : Frais de garde'
+        de: 'Wegleitung Neuenburg 2025, S. 44: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 44: spese di custodia'
+    help:
+      en: 'Not school fees, holiday camps or preschool workshops. Keep the invoices: annex 9 of the return asks for them.'
+      fr: 'Pas l’écolage, les camps de vacances ni les ateliers préscolaires. Gardez les factures : l’annexe 9 de la déclaration les demande.'
+      de: 'Nicht Schulgeld, Ferienlager oder Spielgruppen. Bewahr die Rechnungen auf: Die Beilage 9 der Steuererklärung verlangt sie.'
+      it: 'Non le rette scolastiche, i campi di vacanza o gli atelier prescolastici. Conserva le fatture: le chiede l’allegato 9 della dichiarazione.'
+
+  # The limit of 6.13 is per child (ne-na-law-lcdir art. 36, p. 19 and 20; guide p. 44): with several
+  # children, how the invoices' total splits can decide the deduction. Asked per child.
+  - id: child_care
+    key: ne.child_care
+    group: deduction
+    type: money
+    perChild: true
+    when:
+      all:
+        - { key: profile.children_count, gt: 1 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: 0
+        because:
+          en: 'Childcare counts until a child’s 14th birthday, and this child had it before {year}.'
+          fr: 'Les frais de garde comptent jusqu’au 14e anniversaire de l’enfant, et celui-ci l’a eu avant {year}.'
+          de: 'Kinderbetreuung zählt bis zum 14. Geburtstag, und den hatte dieses Kind vor {year}.'
+          it: 'Le spese di custodia contano fino al 14° compleanno, e questo figlio l’ha compiuto prima del {year}.'
+        source: 'ch-na-law-lifd p. 27 (art. 33 al. 3); ch-na-law-lhid p. 16 (art. 9 al. 2 let. m)'
+    explain:
+      en: 'Neuchâtel’s limit for childcare (frais de garde, line 6.13) is per child, so the split between your children can change the deduction. Your invoices give the total.'
+      fr: 'La limite neuchâteloise des frais de garde (chiffre 6.13) est par enfant : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'
+      de: 'Der Neuenburger Höchstbetrag für Kinderbetreuung (frais de garde, Ziffer 6.13) gilt pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
+      it: 'Il limite di Neuchâtel per la custodia dei figli (frais de garde, cifra 6.13) vale per ogni figlio: la ripartizione tra i tuoi figli può quindi cambiare la deduzione. Le tue fatture danno il totale.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=44'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 44: childcare'
+        fr: 'Instructions générales 2025, p. 44 : Frais de garde'
+        de: 'Wegleitung Neuenburg 2025, S. 44: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 44: spese di custodia'
+    text:
+      en: 'How much of the childcare you paid in 2026 was for child {n}?'
+      fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
+      de: 'Wie viel der 2026 bezahlten Betreuungskosten (frais de garde) war für Kind {n}?'
+      it: 'Quanto delle spese di custodia pagate nel 2026 era per il figlio {n}?'
+    help:
+      en: 'In CHF, 0 if child {n} had none. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'En CHF, 0 si l’enfant {n} n’en a pas eu. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'In CHF, 0, wenn Kind {n} keine hatte. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'In CHF, 0 se il figlio {n} non ne ha avute. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
+  # The canton and the commune each take a coefficient of the same base tax, on income and wealth
+  # (ne-na-law-lcdir art. 3, p. 2; ne-na-coefficients-decree-rsn-631-00). The list is Neuchâtel's 2026
+  # communes by their federal number, each with its 2026 coefficient (packages/rules-ne,
+  # communeOptions(2026)).
+  - id: commune
+    key: profile.commune
+    group: basics
+    type: commune
+    assume:
+      value: '6458'
+      say:
+        en: 'No commune yet: the rate of the town of Neuchâtel is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Neuchâtel est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Neuenburg.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Neuchâtel.'
+    explain:
+      en: 'Each commune sets its own coefficient (coefficient d’impôt communal), the same on income and wealth, a percentage of the base tax (impôt de base) that the canton’s own coefficient multiplies too.'
+      fr: 'Chaque commune fixe son propre coefficient d’impôt communal, le même sur le revenu et la fortune, un pourcentage de l’impôt de base que le coefficient du canton multiplie aussi.'
+      de: 'Jede Gemeinde legt ihren eigenen Steuerfuss (coefficient d’impôt communal) fest, gleich auf Einkommen und Vermögen, einen Prozentsatz der Grundsteuer (impôt de base), auf die auch der Steuerfuss des Kantons gerechnet wird.'
+      it: 'Ogni Comune fissa il proprio moltiplicatore (coefficient d’impôt communal), lo stesso sul reddito e sulla sostanza, una percentuale dell’imposta di base (impôt de base) a cui si applica anche il moltiplicatore del Cantone.'
+    learnMore:
+      url: 'https://www.ne.ch/themes/impots/coefficients-et-baremes'
+      label:
+        en: 'Neuchâtel: tax coefficients and scales'
+        fr: 'Coefficients et barèmes'
+        de: 'Neuenburg: Steuerfüsse und Tarife, auf Französisch'
+        it: 'Neuchâtel: moltiplicatori e tariffe d’imposta'
+    text:
+      en: 'Which commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'The official name, such as Neuchâtel, La Chaux-de-Fonds or Val-de-Ruz.'
+      fr: 'Le nom officiel, par exemple Neuchâtel, La Chaux-de-Fonds ou Val-de-Ruz.'
+      de: 'Der offizielle Name, zum Beispiel Neuchâtel, La Chaux-de-Fonds oder Val-de-Ruz.'
+      it: 'Il nome ufficiale, per esempio Neuchâtel, La Chaux-de-Fonds o Val-de-Ruz.'
+
+  # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile): from another canton, the canton of
+  # 31 December taxes the whole year; between communes of the canton, the communal tax splits by the
+  # time in each (ne-na-law-lcdir art. 271, p. 97), which packages/rules-ne doesn't compute;
+  # from abroad or to it, only the time here (packages/rules-ne, part-year.ts).
+  - id: moved
+    key: profile.moved
+    group: special
+    type: choice
+    explain:
+      en: 'Arriving from another canton changes nothing: Neuchâtel taxes your whole year. A move between communes of the canton splits the communal tax between them by the time in each. Arriving from abroad, or leaving Switzerland, means you were taxed here for part of the year only.'
+      fr: 'Arriver d’un autre canton ne change rien : Neuchâtel vous impose pour toute l’année. Un déménagement entre communes du canton répartit l’impôt communal entre elles selon le temps passé dans chacune. Arriver de l’étranger, ou quitter la Suisse, signifie que vous n’étiez imposé ici qu’une partie de l’année.'
+      de: 'Ein Zuzug aus einem anderen Kanton ändert nichts: Neuenburg besteuert dein ganzes Jahr. Ein Umzug zwischen Gemeinden des Kantons teilt die Gemeindesteuer nach der Zeit in jeder auf. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
+      it: 'Arrivare da un altro Cantone non cambia niente: Neuchâtel ti tassa per tutto l’anno. Un trasloco tra Comuni del Cantone ripartisce l’imposta comunale tra di loro secondo il tempo passato in ciascuno. Arrivare dall’estero, o lasciare la Svizzera, significa che qui hai pagato le imposte solo per una parte dell’anno.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=10'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 10: moving during the year'
+        fr: 'Instructions générales 2025, p. 10 : Changement de domicile'
+        de: 'Wegleitung Neuenburg 2025, S. 10: Wohnsitzwechsel, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 10: trasloco nel corso dell’anno'
+    text:
+      en: 'Did you move in 2026?'
+      fr: 'Avez-vous déménagé en 2026 ?'
+      de: 'Bist du 2026 umgezogen?'
+      it: 'Hai traslocato nel 2026?'
+    options:
+      - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }
+      - value: within_ne
+        label:
+          en: 'Yes, from another commune in the canton of Neuchâtel'
+          fr: 'Oui, depuis une autre commune neuchâteloise'
+          de: 'Ja, aus einer anderen Neuenburger Gemeinde'
+          it: 'Sì, da un altro Comune del Cantone di Neuchâtel'
+        notSupported:
+          en: 'A move between Neuchâtel communes during the year (the communal tax is shared between them)'
+          fr: 'Un déménagement entre communes neuchâteloises en cours d’année (l’impôt communal est réparti entre elles)'
+          de: 'Ein Umzug zwischen Neuenburger Gemeinden während des Jahres (die Gemeindesteuer wird zwischen ihnen aufgeteilt)'
+          it: 'Un trasloco tra Comuni di Neuchâtel nel corso dell’anno (l’imposta comunale viene ripartita tra di loro)'
+      - value: from_other_canton
+        label:
+          en: 'Yes, from another canton'
+          fr: 'Oui, depuis un autre canton'
+          de: 'Ja, aus einem anderen Kanton'
+          it: 'Sì, da un altro Cantone'
+        chip:
+          en: 'Moved from another canton'
+          fr: 'Arrivé(e) d’un autre canton'
+          de: 'Zuzug aus einem anderen Kanton'
+          it: 'Arrivo da un altro Cantone'
+      - value: from_abroad
+        label:
+          en: 'Yes, I arrived from abroad'
+          fr: 'Oui, je suis arrivé(e) de l’étranger'
+          de: 'Ja, ich bin aus dem Ausland zugezogen'
+          it: 'Sì, sono arrivato o arrivata dall’estero'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
+      - value: leaving_switzerland
+        label:
+          en: 'I left, or I’m leaving, Switzerland'
+          fr: 'J’ai quitté ou je quitte la Suisse'
+          de: 'Ich habe die Schweiz verlassen oder verlasse sie'
+          it: 'Ho lasciato o sto per lasciare la Svizzera'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day (guide p. 10; the year's part, ne-2026-guide-depart-deces-pp p. 2).
+  - use: arrival_date
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=10'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 10: arriving from abroad'
+        fr: 'Instructions générales 2025, p. 10 : arrivée de l’étranger'
+        de: 'Wegleitung Neuenburg 2025, S. 10: Zuzug aus dem Ausland, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 10: arrivo dall’estero'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I759_InstructionsGeneralesIntermediaires_PP.pdf#page=2'
+      label:
+        en: 'Neuchâtel guide for departures 2026, p. 2: leaving for abroad'
+        fr: 'Instructions générales en cas de départ 2026, p. 2 : départ à l’étranger'
+        de: 'Wegleitung Neuenburg bei Wegzug 2026, S. 2: Wegzug ins Ausland, auf Französisch'
+        it: 'Guida di Neuchâtel per la partenza 2026, p. 2: partenza per l’estero'
+
+  # ne-2025-guide-instructions-generales-pp p. 16 to 20 (1.11 to 1.42, 2.1 to 2.5).
+  - use: income_sources
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=16'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 16: income from work'
+        fr: 'Instructions générales 2025, p. 16 : Revenu de l’activité'
+        de: 'Wegleitung Neuenburg 2025, S. 16: Einkommen aus Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 16: reddito da attività lucrativa'
+    options:
+      - value: salary
+        label: { en: 'A salary', fr: 'Un salaire', de: 'Ein Lohn', it: 'Un salario' }
+      - value: replacement_income
+        label:
+          en: 'Unemployment, sickness or accident benefits'
+          fr: 'Des indemnités (chômage, maladie, accident)'
+          de: 'Taggelder (Arbeitslosigkeit, Krankheit, Unfall)'
+          it: 'Indennità di disoccupazione, malattia o infortunio'
+        chip: { en: 'Benefits', fr: 'Indemnités', de: 'Taggelder', it: 'Indennità' }
+      - value: pension
+        label:
+          en: 'A pension (AVS, AI or pension fund)'
+          fr: 'Une rente (AVS, AI ou caisse de pension)'
+          de: 'Eine Rente (AHV, IV oder Pensionskasse)'
+          it: 'Una rendita (AVS, AI o cassa pensione)'
+        chip: { en: 'Pension', fr: 'Rente', de: 'Rente', it: 'Rendita' }
+      - value: alimony
+        label:
+          en: 'Alimony or child support received'
+          fr: 'Une pension alimentaire reçue'
+          de: 'Erhaltene Unterhaltsbeiträge'
+          it: 'Alimenti o contributi di mantenimento ricevuti'
+        chip:
+          en: 'Receives alimony'
+          fr: 'Reçoit une pension'
+          de: 'Erhält Unterhalt'
+          it: 'Riceve alimenti'
+      - value: self_employment
+        label:
+          en: 'Income from self-employment'
+          fr: 'Un revenu d’activité indépendante'
+          de: 'Einkommen aus selbständiger Erwerbstätigkeit'
+          it: 'Reddito da attività lucrativa indipendente'
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
+
+  - use: employers
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=16'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 16: salaried work'
+        fr: 'Instructions générales 2025, p. 16 : Activité dépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 16: unselbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 16: attività dipendente'
+    help:
+      en: 'Each one gives you a salary certificate (certificat de salaire).'
+      fr: 'Chacun vous remet un certificat de salaire.'
+      de: 'Jeder gibt dir einen Lohnausweis (certificat de salaire).'
+      it: 'Ognuno ti dà un certificato di salario (certificat de salaire).'
+
+  # Swiss, a C permit or another permit: whether tax is taken at source follows from it and the
+  # income (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
+  - use: residence
+
+  # Tax at source (impôt à la source): an ordinary assessment afterwards (TOU) from a gross salary of
+  # 120,000 francs a year, or on request by 31 March of the next year, which can't be withdrawn
+  # (ne-na-law-reglement-is art. 6 and 7, p. 2 and 3).
+  - use: taxed_at_source
+    learnMore:
+      url: 'https://www.ne.ch/themes/impots/impot-la-source-et-frontaliers'
+      label:
+        en: 'Neuchâtel: tax at source'
+        fr: 'Impôt à la source et frontaliers'
+        de: 'Neuenburg: Quellensteuer, auf Französisch'
+        it: 'Neuchâtel: imposta alla fonte'
+    help:
+      en: 'If so, it shows on the salary certificate (certificat de salaire).'
+      fr: 'Si c’est le cas, cela figure sur le certificat de salaire.'
+      de: 'Wenn ja, steht es auf dem Lohnausweis (certificat de salaire).'
+      it: 'Se è così, lo trovi sul certificato di salario (certificat de salaire).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/ne.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
+
+  # Travel to work (frais de déplacements, 6.4, annex 2, letter A): ne-2025-guide-instructions-generales-pp
+  # p. 37 (public transport, what it cost; a bike or moped, a flat amount; a car or motorbike, per km
+  # when public transport can't be used, else what it would have cost). No cantonal maximum; the
+  # federal one, ne-2026-guide-depart-deces-pp p. 4. No "over 2 hours a day" choice: only Geneva's
+  # meal rule needs it.
+  - use: commute
+    explain:
+      en: 'Getting to work is deducted as travel costs (frais de déplacements, line 6.4), for the cantonal and communal tax and, up to a yearly limit, the federal tax. How you get there decides how they are counted.'
+      fr: 'Le trajet pour le travail se déduit comme frais de déplacements (chiffre 6.4), pour l’impôt cantonal et communal et, jusqu’à une limite annuelle, pour l’impôt fédéral. Votre moyen de transport décide comment ils sont comptés.'
+      de: 'Der Arbeitsweg wird als Fahrkosten (frais de déplacements, Ziffer 6.4) abgezogen, bei der Kantons- und Gemeindesteuer und, bis zu einem jährlichen Höchstbetrag, bei der Bundessteuer. Wie du hinkommst, entscheidet, wie sie gezählt werden.'
+      it: 'Il tragitto per andare al lavoro si deduce come spese di trasferta (frais de déplacements, cifra 6.4), per l’imposta cantonale e comunale e, fino a un limite annuo, per l’imposta federale. Il mezzo che usi decide come vengono calcolate.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: travel to work'
+        fr: 'Instructions générales 2025, p. 37 : Frais de déplacement'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Fahrkosten zur Arbeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: tragitto casa-lavoro'
+    help:
+      en: 'Choose how you went on most work days. On the return: line 6.4, from annex 2, letter A.'
+      fr: 'Choisissez comment vous y alliez la plupart des jours de travail. Sur la déclaration : chiffre 6.4, de l’annexe 2, lettre A.'
+      de: 'Wähl, wie du an den meisten Arbeitstagen hingekommen bist. Auf der Steuererklärung: Ziffer 6.4, aus der Beilage 2, Buchstabe A.'
+      it: 'Scegli come ci andavi nella maggior parte dei giorni di lavoro. Nella dichiarazione: cifra 6.4, dall’allegato 2, lettera A.'
+    options:
+      - value: public_transport
+        label:
+          en: 'Public transport'
+          fr: 'Transports publics'
+          de: 'Öffentlicher Verkehr'
+          it: 'Trasporti pubblici'
+      - { value: car, label: { en: 'Car', fr: 'Voiture', de: 'Auto', it: 'Auto' } }
+      - value: motorbike
+        label:
+          en: 'Motorbike or scooter with a white number plate'
+          fr: 'Moto ou scooter à plaque blanche'
+          de: 'Motorrad oder Roller mit weissem Kontrollschild'
+          it: 'Moto o scooter con targa bianca'
+      - value: bike
+        label:
+          en: 'Bike, e-bike or moped with a yellow number plate'
+          fr: 'Vélo, vélo électrique ou cyclomoteur à plaque jaune'
+          de: 'Velo, E-Bike oder Mofa mit gelbem Kontrollschild'
+          it: 'Bicicletta, e-bike o ciclomotore con targa gialla'
+      - { value: walk, label: { en: 'On foot', fr: 'À pied', de: 'Zu Fuss', it: 'A piedi' } }
+      - value: mostly_home
+        label:
+          en: 'From home, almost every day'
+          fr: 'Depuis chez moi, presque tous les jours'
+          de: 'Von zu Hause, fast jeden Tag'
+          it: 'Da casa, quasi tutti i giorni'
+        chip: { en: 'Works from home', fr: 'Télétravail', de: 'Homeoffice', it: 'Telelavoro' }
+
+  - use: commute_transit_cost
+    explain:
+      en: 'You deduct what public transport to work cost you, 2nd class (frais de déplacements, line 6.4), for the cantonal and communal tax and, up to a yearly limit, the federal tax.'
+      fr: 'Vous déduisez ce que les transports publics vous ont coûté pour aller au travail, en 2e classe (frais de déplacements, chiffre 6.4), pour l’impôt cantonal et communal et, jusqu’à une limite annuelle, pour l’impôt fédéral.'
+      de: 'Du ziehst ab, was dich der öffentliche Verkehr zur Arbeit gekostet hat, 2. Klasse (frais de déplacements, Ziffer 6.4), bei der Kantons- und Gemeindesteuer und, bis zu einem jährlichen Höchstbetrag, bei der Bundessteuer.'
+      it: 'Deduci quanto ti sono costati i trasporti pubblici per andare al lavoro, in seconda classe (frais de déplacements, cifra 6.4), per l’imposta cantonale e comunale e, fino a un limite annuo, per l’imposta federale.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: travel to work'
+        fr: 'Instructions générales 2025, p. 37 : Frais de déplacement'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Fahrkosten zur Arbeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: tragitto casa-lavoro'
+
+  # Per km only with proof that there is no public transport or it can't be used: distance,
+  # unsuitable timetable, disability (guide p. 37).
+  - use: commute_transit_usable
+    explain:
+      en: 'A driver deducts what public transport would have cost. The kilometres count only if you can show there is no public transport for the trip or you can’t use it: the distance to a stop, a timetable that doesn’t fit, or a disability.'
+      fr: 'Un conducteur déduit ce qu’auraient coûté les transports publics. Les kilomètres ne comptent que si vous prouvez qu’il n’y a pas de transports publics pour ce trajet ou que vous ne pouvez pas les utiliser : éloignement, horaire défavorable, infirmité.'
+      de: 'Wer fährt, zieht ab, was der öffentliche Verkehr gekostet hätte. Die Kilometer zählen nur, wenn du zeigst, dass es für diesen Weg keinen öffentlichen Verkehr gibt oder du ihn nicht benutzen kannst: die Entfernung zur Haltestelle, ein ungünstiger Fahrplan oder eine Behinderung.'
+      it: 'Chi guida deduce quanto sarebbero costati i trasporti pubblici. I chilometri contano solo se puoi dimostrare che per quel tragitto non ci sono trasporti pubblici o che non puoi usarli: la distanza da una fermata, un orario che non va bene o una disabilità.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: travel to work'
+        fr: 'Instructions générales 2025, p. 37 : Frais de déplacement'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Fahrkosten zur Arbeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: tragitto casa-lavoro'
+    options:
+      - value: 'yes'
+        label:
+          en: 'Yes, I could have used public transport'
+          fr: 'Oui, j’aurais pu prendre les transports publics'
+          de: 'Ja, ich hätte den öffentlichen Verkehr nutzen können'
+          it: 'Sì, avrei potuto usare i trasporti pubblici'
+      - value: 'no'
+        label:
+          en: 'No: none for the trip, the distance to a stop, the timetable or a disability'
+          fr: 'Non : aucun pour ce trajet, l’éloignement, l’horaire ou une infirmité'
+          de: 'Nein: keiner für diesen Weg, die Entfernung, der Fahrplan oder eine Behinderung'
+          it: 'No: non ce ne sono per quel tragitto, la distanza da una fermata, l’orario o una disabilità'
+
+  - use: commute_transit_equivalent
+    explain:
+      en: 'That price is what you deduct for driving to work (frais de déplacements, line 6.4), for the cantonal and communal tax and, up to a yearly limit, the federal tax.'
+      fr: 'C’est ce prix que vous déduisez pour le trajet en véhicule (frais de déplacements, chiffre 6.4), pour l’impôt cantonal et communal et, jusqu’à une limite annuelle, pour l’impôt fédéral.'
+      de: 'Diesen Preis ziehst du für die Fahrt zur Arbeit ab (frais de déplacements, Ziffer 6.4), bei der Kantons- und Gemeindesteuer und, bis zu einem jährlichen Höchstbetrag, bei der Bundessteuer.'
+      it: 'È questo prezzo che deduci per andare al lavoro con il tuo veicolo (frais de déplacements, cifra 6.4), per l’imposta cantonale e comunale e, fino a un limite annuo, per l’imposta federale.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: travel to work'
+        fr: 'Instructions générales 2025, p. 37 : Frais de déplacement'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Fahrkosten zur Arbeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: tragitto casa-lavoro'
+
+  - use: commute_distance
+    explain:
+      en: 'With a reason to drive, Neuchâtel counts a rate per kilometre, lower once you drive a lot in the year, with no yearly limit; the federal tax counts its own rate, up to a yearly limit.'
+      fr: 'Avec une raison de prendre le véhicule, Neuchâtel compte un montant par kilomètre, plus bas pour un long kilométrage annuel, sans limite annuelle ; l’impôt fédéral compte le sien, jusqu’à une limite annuelle.'
+      de: 'Mit einem Grund fürs Fahren zählt Neuenburg einen Betrag pro Kilometer, tiefer bei vielen Kilometern im Jahr, ohne jährlichen Höchstbetrag; die Bundessteuer zählt ihren eigenen, bis zu einem jährlichen Höchstbetrag.'
+      it: 'Se hai un motivo per usare il veicolo, Neuchâtel conta un importo per chilometro, più basso se percorri molti chilometri all’anno, senza limite annuo; l’imposta federale conta il proprio, fino a un limite annuo.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: travel to work'
+        fr: 'Instructions générales 2025, p. 37 : Frais de déplacement'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Fahrkosten zur Arbeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: tragitto casa-lavoro'
+
+  # ne-2025-guide-instructions-generales-pp p. 37 (230 working days a year for a full-time job).
+  - use: commute_drive_days
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=37'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 37: working days'
+        fr: 'Instructions générales 2025, p. 37 : Jours de travail'
+        de: 'Wegleitung Neuenburg 2025, S. 37: Arbeitstage, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 37: giorni lavorativi'
+    help:
+      en: 'The days you actually worked there; a full year of work counts 230 days, less for a part-time job. Leave out holidays, sick days and days worked from home.'
+      fr: 'Les jours effectivement travaillés sur place ; une année entière compte 230 jours, moins à temps partiel. Sans les vacances, les jours de maladie et les jours de télétravail.'
+      de: 'Die effektiven Arbeitstage am Arbeitsort; ein ganzes Jahr zählt 230 Tage, bei Teilzeit weniger. Ohne Ferien, Krankheitstage und Tage im Homeoffice.'
+      it: 'I giorni in cui hai effettivamente lavorato sul posto; un anno intero di lavoro conta 230 giorni, meno a tempo parziale. Senza le vacanze, i giorni di malattia e i giorni di telelavoro.'
+
+  # ne-2025-guide-instructions-generales-pp p. 37 and 38 (letter B: a fixed amount per day up to a yearly limit,
+  # half with a canteen or meal vouchers).
+  - use: meal_days
+    explain:
+      en: 'Lunch away from home because of work counts as a fixed amount per day, up to a yearly limit (repas pris hors du domicile, line 6.4), for both taxes; half of it when your employer pays part of the meal (box G of your salary certificate).'
+      fr: 'Le repas de midi pris hors du domicile à cause du travail compte pour un montant fixe par jour, jusqu’à une limite annuelle (repas pris hors du domicile, chiffre 6.4), pour les deux impôts ; la moitié quand l’employeur paie une partie du repas (case G du certificat de salaire).'
+      de: 'Das Mittagessen auswärts wegen der Arbeit zählt mit einem festen Betrag pro Tag, bis zu einem jährlichen Höchstbetrag (repas pris hors du domicile, Ziffer 6.4), bei beiden Steuern; die Hälfte, wenn dein Arbeitgeber einen Teil bezahlt (Feld G des Lohnausweises).'
+      it: 'Il pranzo fuori casa per motivi di lavoro conta come un importo fisso al giorno, fino a un limite annuo (repas pris hors du domicile, cifra 6.4), per entrambe le imposte; la metà quando il tuo datore di lavoro paga una parte del pasto (casella G del tuo certificato di salario).'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=38'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 38: lunch away from home'
+        fr: 'Instructions générales 2025, p. 38 : Frais de repas'
+        de: 'Wegleitung Neuenburg 2025, S. 38: Mahlzeiten auswärts, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 38: pranzo fuori casa'
+
+  # ne-2025-guide-instructions-generales-pp p. 21 (annex 1, état des titres: accounts, securities and other
+  # investments, the children's included, line 3.1).
+  - use: banks
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=21'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 21: accounts and securities'
+        fr: 'Instructions générales 2025, p. 21 : État des titres'
+        de: 'Wegleitung Neuenburg 2025, S. 21: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 21: titoli e conti'
+    help:
+      en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. On the return: annex 1, état des titres, line 3.1.'
+      fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Sur la déclaration : annexe 1, état des titres, chiffre 3.1.'
+      de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Auf der Steuererklärung: Beilage 1, état des titres (Wertschriftenverzeichnis), Ziffer 3.1.'
+      it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Nella dichiarazione: allegato 1, état des titres, cifra 3.1.'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=21'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 21: accounts and securities'
+        fr: 'Instructions générales 2025, p. 21 : État des titres'
+        de: 'Wegleitung Neuenburg 2025, S. 21: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 21: titoli e conti'
+
+  # ne-2025-guide-instructions-generales-pp p. 35 (6.1: only with the attestation).
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=35'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 35: pillar 3a'
+        fr: 'Instructions générales 2025, p. 35 : Prévoyance individuelle liée (3e pilier A)'
+        de: 'Wegleitung Neuenburg 2025, S. 35: Säule 3a, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 35: pilastro 3a'
+    help:
+      en: 'Your bank or insurer sends an attestation: attach it to your return. On the return: line 6.1, prévoyance individuelle liée (3ème pilier A).'
+      fr: 'Votre banque ou votre assurance vous envoie une attestation : joignez-la à votre déclaration. Sur la déclaration : chiffre 6.1, prévoyance individuelle liée (3ème pilier A).'
+      de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung: Leg sie der Steuererklärung bei. Auf der Steuererklärung: Ziffer 6.1, prévoyance individuelle liée (Säule 3a).'
+      it: 'La tua banca o la tua assicurazione ti manda un’attestazione: allegala alla dichiarazione. Nella dichiarazione: cifra 6.1, prévoyance individuelle liée (3ème pilier A).'
+
+  # ne-2025-guide-instructions-generales-pp p. 35 (6.1: only what the salary certificate has not deducted yet).
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=35'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 35: pension fund buy-ins'
+        fr: 'Instructions générales 2025, p. 35 : Rachats d’années d’assurance'
+        de: 'Wegleitung Neuenburg 2025, S. 35: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 35: riscatti nella cassa pensione'
+    help:
+      en: 'A voluntary payment on top of the usual contributions. Count only a buy-in your salary certificate doesn’t show (box 10.2). On the return: line 6.1, from annex 2.'
+      fr: 'Un versement volontaire en plus des cotisations habituelles. Ne comptez qu’un rachat que votre certificat de salaire n’indique pas (chiffre 10.2). Sur la déclaration : chiffre 6.1, de l’annexe 2.'
+      de: 'Eine freiwillige Zahlung zusätzlich zu den üblichen Beiträgen. Zähl nur einen Einkauf, den dein Lohnausweis nicht zeigt (Ziffer 10.2). Auf der Steuererklärung: Ziffer 6.1, aus der Beilage 2.'
+      it: 'Un versamento volontario oltre ai contributi abituali. Conta solo un riscatto che il tuo certificato di salario non indica (cifra 10.2). Nella dichiarazione: cifra 6.1, dall’allegato 2.'
+
+  # ne-2025-guide-instructions-generales-pp p. 36 (6.2, annex 2), p. 42 (6.10), p. 45 (6.17, annex 3), p. 46
+  # (6.18, annex 4).
+  - use: payments
+    explain:
+      en: 'Each of these can lower your tax if you keep the proof: debt interest (intérêts passifs, line 6.2), alimony paid (pensions alimentaires versées, 6.10), medical and dental costs (frais médicaux, 6.17) and donations (versements bénévoles, 6.18).'
+      fr: 'Chacun de ces frais peut diminuer votre impôt si vous en gardez la preuve : intérêts passifs (chiffre 6.2), pensions alimentaires versées (6.10), frais médicaux et dentaires (6.17) et versements bénévoles (6.18).'
+      de: 'Jede dieser Ausgaben kann deine Steuer senken, wenn du den Beleg aufbewahrst: Schuldzinsen (intérêts passifs, Ziffer 6.2), bezahlte Unterhaltsbeiträge (pensions alimentaires versées, 6.10), Arzt- und Zahnarztkosten (frais médicaux, 6.17) und Spenden (versements bénévoles, 6.18).'
+      it: 'Ognuna di queste spese può ridurre le tue imposte se ne conservi la prova: interessi passivi (intérêts passifs, cifra 6.2), alimenti versati (pensions alimentaires versées, 6.10), spese mediche e dentarie (frais médicaux, 6.17) e donazioni (versements bénévoles, 6.18).'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=45'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 45: medical costs'
+        fr: 'Instructions générales 2025, p. 45 : Frais médicaux'
+        de: 'Wegleitung Neuenburg 2025, S. 45: Krankheitskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 45: spese di malattia'
+
+  # What Taxpresso can't prepare for Neuchâtel yet: property but the home below, inheritances and
+  # gifts, income from abroad. Clic&Tax is the canton's free program (ne-na-efiling-clictax-page).
+  - use: special
+    learnMore:
+      url: 'https://www.ne.ch/themes/impots/clic-tax'
+      label:
+        en: 'Clic&Tax, the canton’s free program'
+        fr: 'Clic&Tax, le programme gratuit du canton'
+        de: 'Clic&Tax, das kostenlose Programm des Kantons, auf Französisch'
+        it: 'Clic&Tax, il programma gratuito del Cantone'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-ne, capital.ts): guide p. 50.
+  - use: pension_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
+
+  # The home they own and live in (annex 5, line 4.1; guide p. 28 to 32): its cadastral value is on
+  # the canton's letter; its rental value follows from it (packages/rules-ne, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home'
+        fr: 'Instructions générales 2025, p. 28 : Immeubles neuchâtelois'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Liegenschaften, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: la tua abitazione'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home'
+        fr: 'Instructions générales 2025, p. 28 : Immeubles neuchâtelois'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Liegenschaften, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: la tua abitazione'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=29'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 29: the rental value'
+        fr: 'Instructions générales 2025, p. 29 : Valeur locative'
+        de: 'Wegleitung Neuenburg 2025, S. 29: Eigenmietwert, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 29: valore locativo'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 36: debts and their interest'
+        fr: 'Instructions générales 2025, p. 36 : Intérêts passifs et dettes'
+        de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
+
+  # One sole proprietorship (annex 6, lines 1.21, 1.22 and 1.24; guide p. 17 and 18); the losses of
+  # earlier years, 6.6 (guide p. 40; ne-na-law-lcdir art. 34, p. 18).
+  - use: business_form
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: self-employment'
+        fr: 'Instructions générales 2025, p. 17 : Activité indépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 17: selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=40'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 40: losses of earlier years'
+        fr: 'Instructions générales 2025, p. 40 : Report de perte'
+        de: 'Wegleitung Neuenburg 2025, S. 40: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 40: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=40'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 40: losses of earlier years'
+        fr: 'Instructions générales 2025, p. 40 : Report de perte'
+        de: 'Wegleitung Neuenburg 2025, S. 40: Verluste aus Vorjahren, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 40: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
+# The documents, with the page of the Neuchâtel guide for 2025.
+requirements:
+  - use: salary_certificate
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=16'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 16: salaried work'
+        fr: 'Instructions générales 2025, p. 16 : Activité dépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 16: unselbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 16: attività dipendente'
+    source: 'ne-2025-guide-instructions-generales-pp p. 16'
+
+  - use: replacement_income
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=18'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 18: loss-of-earnings allowances'
+        fr: 'Instructions générales 2025, p. 18 : Indemnités pour perte de gain'
+        de: 'Wegleitung Neuenburg 2025, S. 18: Erwerbsausfallentschädigungen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 18: indennità per perdita di guadagno'
+    source: 'ne-2025-guide-instructions-generales-pp p. 18'
+
+  - use: pension
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=19'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 19: pensions'
+        fr: 'Instructions générales 2025, p. 19 : Rentes et pensions'
+        de: 'Wegleitung Neuenburg 2025, S. 19: Renten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 19: rendite'
+    source: 'ne-2025-guide-instructions-generales-pp p. 19'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=35'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 35: pillar 3a'
+        fr: 'Instructions générales 2025, p. 35 : Prévoyance individuelle liée (3e pilier A)'
+        de: 'Wegleitung Neuenburg 2025, S. 35: Säule 3a, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 35: pilastro 3a'
+    source: 'ne-2025-guide-instructions-generales-pp p. 35'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=35'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 35: pension fund buy-ins'
+        fr: 'Instructions générales 2025, p. 35 : Rachats d’années d’assurance'
+        de: 'Wegleitung Neuenburg 2025, S. 35: Einkäufe in die Pensionskasse, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 35: riscatti nella cassa pensione'
+    source: 'ne-2025-guide-instructions-generales-pp p. 35'
+
+  - use: health_premiums
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=41'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 41: insurance premiums'
+        fr: 'Instructions générales 2025, p. 41 : Primes d’assurances'
+        de: 'Wegleitung Neuenburg 2025, S. 41: Versicherungsprämien, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 41: premi assicurativi'
+    source: 'ne-2025-guide-instructions-generales-pp p. 41'
+
+  - use: banks
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=21'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 21: accounts and securities'
+        fr: 'Instructions générales 2025, p. 21 : État des titres'
+        de: 'Wegleitung Neuenburg 2025, S. 21: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 21: titoli e conti'
+    source: 'ne-2025-guide-instructions-generales-pp p. 21'
+
+  - use: crypto
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=21'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 21: accounts and securities'
+        fr: 'Instructions générales 2025, p. 21 : État des titres'
+        de: 'Wegleitung Neuenburg 2025, S. 21: Wertschriften und Guthaben, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 21: titoli e conti'
+    source: 'ne-2025-guide-instructions-generales-pp p. 21'
+
+  - use: childcare
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=44'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 44: childcare'
+        fr: 'Instructions générales 2025, p. 44 : Frais de garde'
+        de: 'Wegleitung Neuenburg 2025, S. 44: Kinderbetreuungskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 44: spese di custodia'
+    source: 'ne-2025-guide-instructions-generales-pp p. 44'
+
+  - use: medical
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=45'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 45: medical costs'
+        fr: 'Instructions générales 2025, p. 45 : Frais médicaux'
+        de: 'Wegleitung Neuenburg 2025, S. 45: Krankheitskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 45: spese di malattia'
+    source: 'ne-2025-guide-instructions-generales-pp p. 45'
+
+  - use: donations
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=46'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 46: donations'
+        fr: 'Instructions générales 2025, p. 46 : Versements bénévoles (dons)'
+        de: 'Wegleitung Neuenburg 2025, S. 46: Spenden, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 46: donazioni'
+    source: 'ne-2025-guide-instructions-generales-pp p. 46'
+
+  - use: loan_interest
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 36: debts and their interest'
+        fr: 'Instructions générales 2025, p. 36 : Intérêts passifs et dettes'
+        de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
+    source: 'ne-2025-guide-instructions-generales-pp p. 36'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its cadastral value (estimation cadastrale)'
+      fr: 'Votre logement : son estimation cadastrale'
+      de: 'Dein Zuhause: sein Katasterwert (estimation cadastrale)'
+      it: 'La tua abitazione: il suo valore di stima catastale (estimation cadastrale)'
+    explain:
+      en: 'One figure is enough: the canton’s cadastral value (estimation cadastrale). It counts for the wealth tax, and Taxpresso works out the rental value (valeur locative) from it, as the canton does.'
+      fr: 'Un seul montant suffit : l’estimation cadastrale du canton. Elle compte pour l’impôt sur la fortune, et Taxpresso en tire la valeur locative, comme le canton.'
+      de: 'Eine Zahl genügt: der Katasterwert des Kantons (estimation cadastrale). Er zählt für die Vermögenssteuer, und Taxpresso rechnet daraus den Eigenmietwert (valeur locative) aus, wie der Kanton.'
+      it: 'Basta un importo: il valore di stima catastale del Cantone (estimation cadastrale). Conta per l’imposta sulla sostanza, e Taxpresso ne ricava il valore locativo (valeur locative), come fa il Cantone.'
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=28'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 28: your home’s values'
+        fr: 'Instructions générales 2025, p. 28 : Estimation cadastrale et valeur locative'
+        de: 'Wegleitung Neuenburg 2025, S. 28: Katasterwert und Eigenmietwert, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 28: stima catastale e valore locativo'
+    reason:
+      en: 'From the canton (Service de la géomatique et du registre foncier), or your last tax return.'
+      fr: 'Du canton (service de la géomatique et du registre foncier), ou de votre dernière déclaration.'
+      de: 'Vom Kanton (Service de la géomatique et du registre foncier) oder aus deiner letzten Steuererklärung.'
+      it: 'Dal Cantone (Service de la géomatique et du registre foncier), o dalla tua ultima dichiarazione.'
+    source: 'ne-2025-guide-instructions-generales-pp p. 28, p. 29'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+    source: 'ne-2025-guide-instructions-generales-pp p. 30, p. 31, p. 32'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=30'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 30: upkeep, flat or actual'
+        fr: 'Instructions générales 2025, p. 30 : Frais d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 30: Unterhaltskosten, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 30: spese di manutenzione'
+    source: 'ne-2025-guide-instructions-generales-pp p. 30, p. 31, p. 32'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=36'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 36: debts and their interest'
+        fr: 'Instructions générales 2025, p. 36 : Intérêts passifs et dettes'
+        de: 'Wegleitung Neuenburg 2025, S. 36: Schulden und Schuldzinsen, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 36: debiti e interessi passivi'
+    source: 'ne-2025-guide-instructions-generales-pp p. 36'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: self-employment'
+        fr: 'Instructions générales 2025, p. 17 : Activité indépendante'
+        de: 'Wegleitung Neuenburg 2025, S. 17: selbständige Erwerbstätigkeit, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: attività indipendente'
+    source: 'ne-2025-guide-instructions-generales-pp p. 17'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=17'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 17: your own AVS contributions'
+        fr: 'Instructions générales 2025, p. 17 : Vos propres cotisations AVS'
+        de: 'Wegleitung Neuenburg 2025, S. 17: eigene AHV-Beiträge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 17: i tuoi contributi AVS'
+    source: 'ne-2025-guide-instructions-generales-pp p. 17'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
+    source: 'ne-2025-guide-instructions-generales-pp p. 50'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=50'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 50: lump sums from pension savings'
+        fr: 'Instructions générales 2025, p. 50 : Prestations en capital'
+        de: 'Wegleitung Neuenburg 2025, S. 50: Kapitalleistungen aus Vorsorge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 50: prestazioni in capitale della previdenza'
+    source: 'ne-2025-guide-instructions-generales-pp p. 50'
+
+  - use: alimony
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=42'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 42: alimony and child support'
+        fr: 'Instructions générales 2025, p. 42 : Pensions alimentaires et contributions d’entretien'
+        de: 'Wegleitung Neuenburg 2025, S. 42: Unterhaltsbeiträge, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 42: alimenti e contributi di mantenimento'
+    source: 'ne-2025-guide-instructions-generales-pp p. 20, p. 42'
+
+  - use: separation_judgment
+    learnMore:
+      url: 'https://www.ne.ch/sites/default/files/2025-10/SCCO_I754_InstructionsGenerales_PP.pdf#page=9'
+      label:
+        en: 'Neuchâtel tax guide 2025, p. 9: separation or divorce'
+        fr: 'Instructions générales 2025, p. 9 : Séparation ou divorce'
+        de: 'Wegleitung Neuenburg 2025, S. 9: Trennung oder Scheidung, auf Französisch'
+        it: 'Guida fiscale di Neuchâtel 2025, p. 9: separazione o divorzio'
+    source: 'ne-2025-guide-instructions-generales-pp p. 9'

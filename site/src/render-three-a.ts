@@ -1,4 +1,4 @@
-// The pillar 3a page (/en/3a/): the calculator, the same salary in twelve cantons, what we would do
+// The pillar 3a page (/en/3a/): the calculator, the same salary in every canton, what we would do
 // ourselves, and the questions people ask. The page is complete without its script, for one example
 // (three-a-example.ts); with it, site/calc/main.ts redraws the cup and the cantons as you type.
 import { CALENDAR, calendarPath } from './calendar.ts';

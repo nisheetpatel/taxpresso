@@ -1,4 +1,4 @@
-// A lump sum from the 2nd pillar or pillar 3a in the eleven cantons other than Geneva, through the
+// A lump sum from the 2nd pillar or pillar 3a in the cantons other than Geneva, through the
 // server's tools the way the assistant uses them (./scenarios/runner.ts): what is asked, the tax
 // said apart from the income tax, the form's lines and the final check. The figures of every engine
 // against the federal calculator are in ./capital-golden.test.ts, Geneva's walk in
@@ -10,7 +10,22 @@ import { CANTONS } from '../src/cantons.js';
 import type { Paper, Person } from './scenarios/people.js';
 import { walk, type Walk } from './scenarios/runner.js';
 
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG'] as const;
+const CODES = [
+  'ZH',
+  'BE',
+  'VD',
+  'BS',
+  'BL',
+  'ZG',
+  'LU',
+  'SG',
+  'FR',
+  'TI',
+  'AG',
+  'JU',
+  'NE',
+  'VS',
+] as const;
 type Code = (typeof CODES)[number];
 
 it('is taxed in every canton', () => {
@@ -55,6 +70,18 @@ const PLACES: Record<Code, { commune: string; bfs: number; answers?: Person['ans
     },
   },
   AG: { commune: 'Baden', bfs: 4021 },
+  JU: { commune: 'Porrentruy', bfs: 6800, answers: { 'work_rate:p1': 100 } },
+  NE: { commune: 'Neuchâtel', bfs: 6458 },
+  VS: {
+    commune: 'Sion',
+    bfs: 6266,
+    answers: {
+      'church:p1': 'none',
+      'church:p2': 'none',
+      'capital_age:p2': 65,
+      'capital_column:p2': 'men',
+    },
+  },
 };
 
 /** The lump sums' lines on each return: what it prints, and what goes there. */
@@ -96,6 +123,12 @@ const FORM: Record<Code, [label: string, value: string][]> = {
     ['Totale delle prestazioni in capitale (Total)', '250000'],
   ],
   AG: [['Kapitalzahlungen aus Vorsorge und Versicherung', '250000']],
+  JU: [['905C Prestations en capital touchées', '250000']],
+  NE: [
+    ['3 Prestations en capital (caisses de pensions, 3ème pilier A, etc.)', '190000'],
+    ['3 Prestations en capital (caisses de pensions, 3ème pilier A, etc.)', '60000'],
+  ],
+  VS: [['1020 Contribuable 2 : 2e pilier (prév. prof.), 3e pilier (A)', '250000']],
 };
 
 /** The lines about lump sums in get_form_values' text: "- 510 Label (gloss) [column]: 250000. …". */
@@ -204,7 +237,8 @@ for (const code of CODES) {
       const { icc, ifd } = recorded(code);
       expect(tax.capital!.amount).toBe(25_000_000);
       expect(tax.capital!.items.map((i) => i.amount)).toEqual([19_000_000, 6_000_000]);
-      expect(Math.abs(tax.capital!.icc! / 100 - icc)).toBeLessThanOrEqual(2);
+      // Valais's rate, up to 0.0007 % of the lump sum per tax: ./capital-golden.test.ts says why.
+      expect(Math.abs(tax.capital!.icc! / 100 - icc)).toBeLessThanOrEqual(code === 'VS' ? 4 : 2);
       expect(Math.abs(tax.capital!.ifd! / 100 - ifd)).toBeLessThanOrEqual(1);
       expect(tax.capital!.total).toBe(tax.capital!.icc! + tax.capital!.ifd!);
       expect(w.tax).toMatch(/A tax of its own, apart from the tax on income/);

@@ -49,6 +49,8 @@ export interface FlatUpkeep {
   old: number;
   /** The age counts at the end of the tax year (Basel-Landschaft), not at its start. */
   endOfYear?: boolean;
+  /** The most the flat deduction can be, in centimes, by the same ages (Neuchâtel). */
+  max?: { young: number; old: number };
 }
 
 /** What a canton's documents say about the home its owners live in, with where they say it. */
@@ -260,7 +262,7 @@ function cantonalUpkeep(
 ): Upkeep {
   const tr = new Trace().from(rental).src(law.sources.upkeep);
   const actual = actualCosts(home, tr, property, law);
-  const { years, young, old, endOfYear } = law.flat.value;
+  const { years, young, old, endOfYear, max } = law.flat.value;
   const built = ageYear(law, home);
   const day = endOfYear ? taxYear + 1 : taxYear;
   const oneRate = young === old;
@@ -287,7 +289,11 @@ function cantonalUpkeep(
     };
   }
   tr.p(law.flat);
-  const flat = roundFranc(rental.amount * bp, 10_000);
+  const share = roundFranc(rental.amount * bp, 10_000);
+  const most = max?.[bp === old ? 'old' : 'young'];
+  const flat = most === undefined ? share : Math.min(share, most);
+  /** Said only when the maximum cuts the flat deduction. */
+  const capped = flat < share ? chf(flat) : undefined;
   const onTop = property && law.propertyTaxDeducted?.flat ? property.amount : 0;
   if (onTop) tr.from(property).src(law.propertyTaxDeducted!.source);
   const used = home.upkeepChoice ?? (actual > flat + onTop ? 'actual' : 'flat');
@@ -304,6 +310,10 @@ function cantonalUpkeep(
           de: ` (das Gebäude ist ${over ? 'über' : 'höchstens'} ${years} Jahre alt)`,
           it: ` (l’edificio ha ${over ? 'più di' : 'al massimo'} ${years} anni)`,
         }[lang];
+  const cap = (lang: TextLang) =>
+    capped
+      ? `, ${{ en: 'at most', fr: 'au plus', de: 'höchstens', it: 'al massimo' }[lang]} ${capped}`
+      : '';
   const plus = onTop
     ? {
         en: `, plus the property tax ${chf(onTop)}: ${chf(amount)}`,
@@ -321,16 +331,16 @@ function cantonalUpkeep(
     how:
       used === 'actual'
         ? {
-            en: `Actual upkeep costs ${chf(actual)}, ${lower ? ONE_CHOICE.en : 'more than'} the flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}, ${chf(flat)}${plus.en ? `, plus the property tax ${chf(onTop)}` : ''}.`,
-            fr: `Frais d’entretien effectifs ${chf(actual)}, ${lower ? ONE_CHOICE.fr : 'plus que'} le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}, ${chf(flat)}${plus.fr ? `, plus l’impôt sur l’immeuble ${chf(onTop)}` : ''}.`,
-            de: `Tatsächliche Unterhaltskosten ${chf(actual)}, ${lower ? ONE_CHOICE.de : 'mehr als'} die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}, ${chf(flat)}${plus.de ? `, plus die Liegenschaftssteuer ${chf(onTop)}` : ''}.`,
-            it: `Spese di manutenzione effettive ${chf(actual)}, ${lower ? `${ONE_CHOICE.it} il` : 'più del'} forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}, ${chf(flat)}${plus.it ? `, più l’imposta immobiliare ${chf(onTop)}` : ''}.`,
+            en: `Actual upkeep costs ${chf(actual)}, ${lower ? ONE_CHOICE.en : 'more than'} the flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}${cap('en')}, ${chf(flat)}${plus.en ? `, plus the property tax ${chf(onTop)}` : ''}.`,
+            fr: `Frais d’entretien effectifs ${chf(actual)}, ${lower ? ONE_CHOICE.fr : 'plus que'} le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}${cap('fr')}, ${chf(flat)}${plus.fr ? `, plus l’impôt sur l’immeuble ${chf(onTop)}` : ''}.`,
+            de: `Tatsächliche Unterhaltskosten ${chf(actual)}, ${lower ? ONE_CHOICE.de : 'mehr als'} die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}${cap('de')}, ${chf(flat)}${plus.de ? `, plus die Liegenschaftssteuer ${chf(onTop)}` : ''}.`,
+            it: `Spese di manutenzione effettive ${chf(actual)}, ${lower ? `${ONE_CHOICE.it} il` : 'più del'} forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}${cap('it')}, ${chf(flat)}${plus.it ? `, più l’imposta immobiliare ${chf(onTop)}` : ''}.`,
           }
         : {
-            en: `The flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}: ${chf(flat)}${plus.en}${actual > 0 ? `, ${lower ? ONE_CHOICE.en : 'more than'} the actual costs, ${chf(actual)}` : ''}.`,
-            fr: `Le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}${NB}: ${chf(flat)}${plus.fr}${actual > 0 ? `, ${lower ? ONE_CHOICE.fr : 'plus que'} les frais effectifs, ${chf(actual)}` : ''}.`,
-            de: `Die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}: ${chf(flat)}${plus.de}${actual > 0 ? `, ${lower ? ONE_CHOICE.de : 'mehr als'} die tatsächlichen Kosten, ${chf(actual)}` : ''}.`,
-            it: `Il forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}: ${chf(flat)}${plus.it}${actual > 0 ? `, ${lower ? `${ONE_CHOICE.it} le` : 'più delle'} spese effettive, ${chf(actual)}` : ''}.`,
+            en: `The flat ${percent(bp, 'en')} of ${BASE.en}${age('en')}${cap('en')}: ${chf(flat)}${plus.en}${actual > 0 ? `, ${lower ? ONE_CHOICE.en : 'more than'} the actual costs, ${chf(actual)}` : ''}.`,
+            fr: `Le forfait de ${percent(bp, 'fr')} ${BASE.fr}${age('fr')}${cap('fr')}${NB}: ${chf(flat)}${plus.fr}${actual > 0 ? `, ${lower ? ONE_CHOICE.fr : 'plus que'} les frais effectifs, ${chf(actual)}` : ''}.`,
+            de: `Die Pauschale von ${percent(bp, 'de')} ${BASE.de}${age('de')}${cap('de')}: ${chf(flat)}${plus.de}${actual > 0 ? `, ${lower ? ONE_CHOICE.de : 'mehr als'} die tatsächlichen Kosten, ${chf(actual)}` : ''}.`,
+            it: `Il forfait del ${percent(bp, 'it')} ${BASE.it}${age('it')}${cap('it')}: ${chf(flat)}${plus.it}${actual > 0 ? `, ${lower ? `${ONE_CHOICE.it} le` : 'più delle'} spese effettive, ${chf(actual)}` : ''}.`,
           },
   };
 }

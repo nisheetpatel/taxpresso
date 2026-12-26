@@ -30,7 +30,22 @@ export interface Paper {
 }
 
 export type CantonCode =
-  'GE' | 'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'FR' | 'TI' | 'LU' | 'AG' | 'SG' | 'ZG' | 'other';
+  | 'GE'
+  | 'ZH'
+  | 'BE'
+  | 'VD'
+  | 'BS'
+  | 'BL'
+  | 'FR'
+  | 'TI'
+  | 'LU'
+  | 'AG'
+  | 'SG'
+  | 'ZG'
+  | 'JU'
+  | 'NE'
+  | 'VS'
+  | 'other';
 
 export interface Person {
   id: string;
@@ -1126,6 +1141,80 @@ export const PEOPLE: Person[] = [
     rough: [salary(52_000), salary(18_000, 'p2')],
   },
 
+  // --- Jura ---------------------------------------------------------------------------------------
+  {
+    id: 'ju-family-part-time',
+    story:
+      'Ayla and Loris Fictif, 4 and 15, Loris at 60 %, a day nanny for the younger, in Delémont.',
+    canton: 'JU',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 15,
+      'child_age:child2': 4,
+      childcare: 'creche_or_daycare',
+      'child_care:child2': 6_500,
+      commune: 'Delémont',
+      'church:p1': 'none',
+      'church:p2': 'none',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+      'work_rate:p1': 100,
+      'work_rate:p2': 60,
+    },
+    rough: [salary(78_000), salary(39_000, 'p2')],
+  },
+  {
+    id: 'ju-retired-moutier',
+    story: 'Odile Exemple, 71, lives alone in Moutier on her AVS and a pension.',
+    canton: 'JU',
+    answers: {
+      civil_status: 'widowed',
+      children: 0,
+      commune: 'Moutier',
+      'church:p1': 'reformed',
+      'income_sources:p1': ['pension'],
+    },
+    rough: [pension(46_000)],
+    neverAsk: [...NO_JOB, ...NO_CHILD],
+  },
+
+  // --- Neuchâtel ----------------------------------------------------------------------------------
+  {
+    id: 'ne-family-creche',
+    story: 'Lou and Sami Beispiel, 2 and 6, two salaries, a crèche for the younger, in Le Locle.',
+    canton: 'NE',
+    answers: {
+      civil_status: 'married',
+      children: 2,
+      children_custody: 'with_household',
+      'child_age:child1': 6,
+      'child_age:child2': 2,
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 0,
+      'child_care:child2': 11_000,
+      commune: 'Le Locle',
+      'income_sources:p1': ['salary'],
+      'income_sources:p2': ['salary'],
+    },
+    rough: [salary(74_000), salary(41_000, 'p2')],
+  },
+  {
+    id: 'ne-moved-within',
+    story: 'Mika Modèle moved from Boudry to Neuchâtel in May, both in the canton.',
+    canton: 'NE',
+    answers: {
+      civil_status: 'single',
+      children: 0,
+      commune: 'Neuchâtel',
+      moved: 'within_ne',
+      'income_sources:p1': ['salary'],
+    },
+    rough: [salary(69_000)],
+    neverAsk: NO_CHILD,
+  },
+
   // --- Ticino -------------------------------------------------------------------------------------
   {
     id: 'ti-sick-pay',
@@ -1290,6 +1379,79 @@ export const PEOPLE: Person[] = [
     neverAsk: NO_CHILD,
   },
 
+  // --- Valais -------------------------------------------------------------------------------------
+  {
+    id: 'vs-unmarried-parents',
+    story:
+      'Dora Fictif lives in Naters with her partner, unmarried, and their daughter of 5; she has a job and pays a crèche.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'single',
+      living: 'partner',
+      children: 1,
+      children_custody: 'with_household',
+      child_support: 'none',
+      'child_age:child1': 5,
+      childcare: 'creche_or_daycare',
+      'child_care:child1': 7_000,
+      own_childcare: false,
+      commune: 'Naters',
+      'income_sources:p1': ['salary'],
+    },
+    rough: [salary(72_000)],
+  },
+  {
+    id: 'vs-retired-couple',
+    story:
+      'Emil and Flora Beispiel, retired in Savièse, both Catholic, both past the reference age, he with a pension fund.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'married',
+      children: 0,
+      commune: 'Savièse',
+      'church:p1': 'catholic',
+      'church:p2': 'catholic',
+      'income_sources:p1': ['pension'],
+      'income_sources:p2': ['pension'],
+      'residence:p1': 'swiss',
+      'avs_age:p1': true,
+      'avs_age:p2': true,
+    },
+    rough: [pension(52_000), pension(21_000, 'p2')],
+    neverAsk: [...NO_JOB, ...NO_CHILD, 'pillar3a', 'living'],
+  },
+  {
+    id: 'vs-lump-sum-moved',
+    story:
+      'Gion Muster, 65, moved from Sierre to Monthey in the autumn, after he took his pension fund out.',
+    canton: 'VS',
+    answers: {
+      civil_status: 'single',
+      living: 'alone',
+      children: 0,
+      commune: 'Monthey',
+      moved: 'within_vs',
+      'income_sources:p1': ['salary'],
+      special: ['pension_capital'],
+      'pension_capital:p1': ['pillar2'],
+      'capital_age:p1': 65,
+      'capital_column:p1': 'men',
+    },
+    rough: [salary(68_000)],
+    papers: [
+      {
+        kind: 'lpp_capital_attestation',
+        person: 'p1',
+        values: {
+          'capital.amount': "240'000.00",
+          'capital.date': '31.05.2026',
+          'capital.reason': 'retirement',
+        },
+      },
+    ],
+    neverAsk: NO_CHILD,
+  },
+
   // --- St. Gallen ---------------------------------------------------------------------------------
   {
     id: 'sg-jewish-community',
@@ -1403,8 +1565,8 @@ export const PEOPLE: Person[] = [
 
   // --- Outside the cantons Taxpresso prepares ------------------------------------------------------
   {
-    id: 'valais-resident',
-    story: 'Enzo Modèle lives in Sion and has a plain salary.',
+    id: 'solothurn-resident',
+    story: 'Enzo Modèle lives in Olten and has a plain salary.',
     canton: 'other',
     answers: {
       civil_status: 'single',

@@ -206,7 +206,7 @@ export function declarationCheckResult(
   };
   if (view.status === 'not_available') {
     return {
-      text: `The check of the declaration PDF reads Geneva declarations only for now, and this is a ${canton?.name.en ?? 'non-Geneva'} return. Tell the user plainly; they compare what they typed in ${canton?.software ?? "their canton's software"} with the values to type (get_form_values) themselves. ${TRANSMIT}`,
+      text: `The check of the declaration PDF reads Geneva declarations only for now, and this is a ${canton?.name.en ?? 'non-Geneva'} return. Tell the user plainly; they compare what they typed in ${canton?.software ?? "their canton's software"} with the values to type (get_form_values) themselves. They transmit it themselves, there, once they have checked it. Taxpresso and ${ASSISTANT} never transmit it.`,
       structured: base,
     };
   }

@@ -1,4 +1,4 @@
-// The communes page (/en/communes/): one salary, every commune of the twelve cantons, and where
+// The communes page (/en/communes/): one salary, every commune of the cantons that work, and where
 // yours stands. The page is complete without its script, for one example (communes-example.ts);
 // with it, site/calc/communes.ts pours the beans and counts again as you type.
 import { chf, grouped } from '../calc/francs.ts';
