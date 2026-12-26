@@ -3,7 +3,8 @@
 // files the objection.
 import './documents.css';
 import type { Language } from './i18n';
-import { formatChf, showOfficial, td } from './i18n-docs';
+import { showOfficial, td } from './i18n-docs';
+import { chfColumn } from './money';
 import type { State } from './types';
 import type { AssessmentCard } from './types-docs';
 
@@ -72,9 +73,9 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
                     ) : null}
                   </th>
                   <td class="dc-num tnum">
-                    {i.declared !== undefined ? formatChf(i.declared, lang) : ''}
+                    {i.declared !== undefined ? chfColumn(i.declared) : ''}
                   </td>
-                  <td class="dc-num tnum">{formatChf(i.assessed, lang)}</td>
+                  <td class="dc-num tnum">{chfColumn(i.assessed)}</td>
                   <td>
                     {i.difference === undefined ? (
                       <span class="chip chip-missing">{td(lang, 'notDeclared')}</span>
@@ -83,7 +84,7 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
                     ) : (
                       <span class="chip chip-fix tnum">
                         {td(lang, 'different', {
-                          amount: `${i.difference > 0 ? '+' : ''}${formatChf(i.difference, lang)}`,
+                          amount: `${i.difference > 0 ? '+' : ''}${chfColumn(i.difference)}`,
                         })}
                       </span>
                     )}
@@ -109,7 +110,7 @@ function One({ a, lang }: { a: AssessmentCard; lang: Language }) {
                   </span>
                 ) : null}
                 {td(lang, 'colon')}
-                <span class="tnum">{formatChf(t.assessed, lang)}</span>
+                <span class="tnum">{chfColumn(t.assessed)}</span>
               </li>
             ))}
           </ul>

@@ -4,6 +4,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { askClaude } from './api';
 import type { Language } from './i18n';
+import { copyText } from './clipboard';
 import { pg } from './i18n-pages';
 import { parseFrancs } from './money';
 
@@ -176,12 +177,7 @@ export function AskClaude({
   const [done, setDone] = useState<'no' | 'sent' | 'copied' | 'failed'>('no');
   const ask = async () => {
     if (await askClaude(text)) return setDone('sent');
-    try {
-      await navigator.clipboard.writeText(text);
-      setDone('copied');
-    } catch {
-      setDone('failed');
-    }
+    setDone((await copyText(text)) ? 'copied' : 'failed');
   };
   return (
     <span class="ask-claude">

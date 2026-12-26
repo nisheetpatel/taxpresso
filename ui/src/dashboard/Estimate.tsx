@@ -5,6 +5,7 @@
 import type { JSX } from 'preact';
 import { ASSISTANT } from '../shared/distribution';
 import { cantonKey, t, type Language } from './i18n';
+import { chfColumn } from './money';
 import './estimate.css';
 
 /** extension/src/estimate.ts, EstimateView. */
@@ -360,28 +361,14 @@ const AND: Record<Language, string> = { en: ' and ', fr: ' et ', de: ' und ', it
 const tr = (lang: Language, key: Key, vars: Record<string, string | number> = {}) =>
   text[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
 
-/** Centimes as an exact decimal string: 123456 -> "1234.56". */
-function centimesString(centimes: number): `${number}` {
-  const negative = centimes < 0;
-  const digits = String(Math.abs(centimes)).padStart(3, '0');
-  return `${negative ? '-' : ''}${digits.slice(0, -2)}.${digits.slice(-2)}` as `${number}`;
-}
-
-function chf(centimes: number | null, lang: Language): string {
-  if (centimes === null) return '-';
-  return new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    minimumFractionDigits: 2,
-  }).format(centimesString(centimes));
-}
+const chf = (centimes: number | null) => (centimes === null ? '-' : chfColumn(centimes));
 
 /** One figure, or the cantonal and federal ones when they differ. */
 function pair(p: { icc?: number; ifd?: number }, lang: Language): string {
   if (p.icc !== undefined && p.ifd !== undefined && p.icc !== p.ifd) {
-    return `${chf(p.icc, lang)} (${tr(lang, 'icc')}), ${chf(p.ifd, lang)} (${tr(lang, 'ifd')})`;
+    return `${chf(p.icc)} (${tr(lang, 'icc')}), ${chf(p.ifd)} (${tr(lang, 'ifd')})`;
   }
-  return chf(p.icc ?? p.ifd ?? null, lang);
+  return chf(p.icc ?? p.ifd ?? null);
 }
 
 function Flags({
@@ -443,7 +430,7 @@ export function Estimate({
           <strong class="tnum">
             {view.total === null
               ? tr(lang, 'notComputed')
-              : `${view.complete ? '' : `${tr(lang, 'incomplete')} `}${chf(view.total, lang)}`}
+              : `${view.complete ? '' : `${tr(lang, 'incomplete')} `}${chf(view.total)}`}
           </strong>
         </div>
         <ul class="est-rows">
@@ -451,7 +438,7 @@ export function Estimate({
             <li key={r.id} class="est-row">
               <span class="est-label">{r.label}</span>
               <span class="est-amount">
-                <span class="tnum">{chf(r.amount, lang)}</span>
+                <span class="tnum">{chf(r.amount)}</span>
                 <Flags estimate={r.estimate} needsOk={r.needsOk} lang={lang} />
               </span>
             </li>
@@ -464,7 +451,7 @@ export function Estimate({
               {view.parts.map((r) => (
                 <li key={r.id} class="est-row">
                   <span class="est-label">{r.label}</span>
-                  <span class="tnum">{chf(r.amount, lang)}</span>
+                  <span class="tnum">{chf(r.amount)}</span>
                 </li>
               ))}
             </ul>
@@ -472,9 +459,9 @@ export function Estimate({
         ) : null}
         <p class="est-note">
           {tr(lang, own('taxable'), {
-            icc: chf(view.taxable.icc, lang),
-            ifd: chf(view.taxable.ifd, lang),
-            wealth: chf(view.taxable.wealth, lang),
+            icc: chf(view.taxable.icc),
+            ifd: chf(view.taxable.ifd),
+            wealth: chf(view.taxable.wealth),
           })}
         </p>
         {view.items.length ? (
@@ -488,7 +475,7 @@ export function Estimate({
                     {i.who ? <span class="muted"> · {i.who}</span> : null}
                   </span>
                   <span class="est-amount">
-                    <span class="tnum">{chf(i.amount, lang)}</span>
+                    <span class="tnum">{chf(i.amount)}</span>
                     <Flags estimate={i.estimate} needsOk={i.needsOk} lang={lang} />
                   </span>
                 </li>

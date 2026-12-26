@@ -6,9 +6,10 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { api, ApiError } from './api';
 import type { Language } from './i18n';
-import { formatChf, td } from './i18n-docs';
+import { td } from './i18n-docs';
 import { pg } from './i18n-pages';
 import type { Act } from './page-props';
+import { chf } from './money';
 import type { CardValue, DocumentCard } from './types-docs';
 
 export function ValueCheck({
@@ -75,7 +76,7 @@ export function ValueRow({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(v.copy ?? '');
   const [problem, setProblem] = useState('');
-  const shown = v.centimes !== undefined ? formatChf(v.centimes, lang) : (v.text ?? '');
+  const shown = v.centimes !== undefined ? chf(v.centimes) : (v.text ?? '');
   const numeric = v.centimes !== undefined || v.type === 'date' || v.type === 'integer';
   // Saved here rather than through `act`, so a value Taxpresso can't read is explained next to it.
   const save = async (value: string | boolean) => {

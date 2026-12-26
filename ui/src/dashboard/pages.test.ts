@@ -2,7 +2,6 @@
 // plain function of the state, expanded here into its element tree; the parts that keep their own
 // state (a question being answered, an amount being typed, the reused cards) stay as they are,
 // with their props. Synthetic households only.
-import { isValidElement, type VNode } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setTransport } from './api';
 import { AskOne } from './Ask';
@@ -36,15 +35,9 @@ import { TaxCard, TaxStrip } from './TaxCard';
 import type { ApiRequest } from './transport';
 import type { State } from './types';
 import type { FinalCheckState } from './types-final-check';
+import { all, expander, ofType, textOf, type El, type Tree } from './test-tree';
 import { AmountInput, AskClaude } from './ui';
 import { chipsOf, MakeItExact, Special } from './YourTax';
-
-interface El {
-  type: string;
-  props: Record<string, unknown>;
-  children: Tree[];
-}
-type Tree = El | string;
 
 /** Kept as they are, with their props: they hold their own state, or are covered elsewhere. */
 const OPAQUE = new Set<unknown>([
@@ -67,29 +60,7 @@ const OPAQUE = new Set<unknown>([
   Assessment,
 ]);
 
-/** The element tree a component renders, its plain function components called in turn. */
-function expand(node: unknown): Tree[] {
-  if (Array.isArray(node)) return node.flatMap(expand);
-  if (node === null || node === undefined || typeof node === 'boolean') return [];
-  if (typeof node === 'string' || typeof node === 'number') return [String(node)];
-  if (!isValidElement(node)) return [];
-  const v = node as VNode<Record<string, unknown>>;
-  if (typeof v.type === 'function') {
-    const fn = v.type as (props: Record<string, unknown>) => unknown;
-    if (OPAQUE.has(fn)) return [{ type: fn.name, props: v.props, children: [] }];
-    return expand(fn(v.props));
-  }
-  const { children, ...props } = v.props;
-  return [{ type: v.type, props, children: expand(children) }];
-}
-
-const textOf = (t: Tree | Tree[]): string =>
-  Array.isArray(t) ? t.map(textOf).join('') : typeof t === 'string' ? t : textOf(t.children);
-const all = (t: Tree[], match: (e: El) => boolean): El[] =>
-  t.flatMap((x) =>
-    typeof x === 'string' ? [] : [...(match(x) ? [x] : []), ...all(x.children, match)],
-  );
-const ofType = (t: Tree[], type: string) => all(t, (e) => e.type === type);
+const expand = expander(OPAQUE);
 const button = (t: Tree[], text: string | RegExp) =>
   all(
     t,

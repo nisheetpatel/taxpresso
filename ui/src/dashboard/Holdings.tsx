@@ -8,8 +8,9 @@ import type { ComponentChildren, JSX } from 'preact';
 import './holdings.css';
 import { api, ApiError } from './api';
 import type { Language } from './i18n';
-import { formatChf, td } from './i18n-docs';
+import { td } from './i18n-docs';
 import { th } from './i18n-holdings';
+import { chf } from './money';
 import type { State } from './types';
 import type { HoldingLine, HoldingsView, OtherHolding, ValueState } from './types-holdings';
 
@@ -203,7 +204,7 @@ function LineRow({
       </div>
       <dl class="hold-figures">
         <Figure label={th(lang, 'colValue')} wide>
-          <span class="tnum hold-amount">{formatChf(c.taxableValue, lang)}</span>
+          <span class="tnum hold-amount">{chf(c.taxableValue)}</span>
           {line.valueBasis === 'official' && line.official ? (
             <span class="chip chip-stated">
               {td(lang, line.official.via === 'chat' ? 'statusConfirmedChat' : 'statusConfirmed')}
@@ -217,7 +218,7 @@ function LineRow({
                 ? th(lang, 'officialFrom', { from: line.official.from })
                 : th(lang, 'official_')}
               {line.brokerChf !== undefined
-                ? ` · ${th(lang, 'brokerValue', { amount: formatChf(line.brokerChf, lang) })}`
+                ? ` · ${th(lang, 'brokerValue', { amount: chf(line.brokerChf) })}`
                 : ''}
             </span>
           ) : line.valueBasis === 'broker' ? (
@@ -225,27 +226,27 @@ function LineRow({
           ) : null}
         </Figure>
         <Figure label={th(lang, 'colSubject')}>
-          <span class="tnum">{formatChf(c.subjectIa, lang)}</span>
+          <span class="tnum">{chf(c.subjectIa)}</span>
         </Figure>
         <Figure label={th(lang, 'colNotSubject')}>
-          <span class="tnum">{formatChf(c.notSubjectIa, lang)}</span>
+          <span class="tnum">{chf(c.notSubjectIa)}</span>
         </Figure>
         {line.withholdingSwiss ? (
           <Figure label={th(lang, 'colWithheld')}>
-            <span class="tnum">{formatChf(line.withholdingSwiss, lang)}</span>
+            <span class="tnum">{chf(line.withholdingSwiss)}</span>
           </Figure>
         ) : null}
         {line.foreign ? (
           <Figure label={th(lang, 'colForeign')}>
-            <span class="tnum">{formatChf(line.foreign.withheld, lang)}</span>
+            <span class="tnum">{chf(line.foreign.withheld)}</span>
             {line.foreign.nonRecoverable !== undefined && line.foreign.rateBp !== undefined ? (
               <span class="hold-sub muted">
                 {th(lang, 'nonRecoverable', {
-                  amount: formatChf(line.foreign.nonRecoverable, lang),
+                  amount: chf(line.foreign.nonRecoverable),
                   rate: percent(line.foreign.rateBp, lang),
                 })}
                 {line.foreign.recoverableAbroad
-                  ? ` · ${th(lang, 'recoverable', { amount: formatChf(line.foreign.recoverableAbroad, lang) })}`
+                  ? ` · ${th(lang, 'recoverable', { amount: chf(line.foreign.recoverableAbroad) })}`
                   : ''}
               </span>
             ) : null}
@@ -253,7 +254,7 @@ function LineRow({
         ) : null}
         {c.fees ? (
           <Figure label={th(lang, 'colFees')}>
-            <span class="tnum">{formatChf(c.fees, lang)}</span>
+            <span class="tnum">{chf(c.fees)}</span>
           </Figure>
         ) : null}
       </dl>
@@ -319,12 +320,12 @@ function OtherRow({
       <dl class="hold-figures">
         {item.value !== undefined ? (
           <Figure label={`${item.label} (${item.code})`}>
-            <span class="tnum">{formatChf(item.value, lang)}</span>
+            <span class="tnum">{chf(item.value)}</span>
           </Figure>
         ) : null}
         {item.flow !== undefined && item.flowLabel ? (
           <Figure label={`${item.flowLabel} (${item.flowCode ?? ''})`}>
-            <span class="tnum">{formatChf(item.flow, lang)}</span>
+            <span class="tnum">{chf(item.flow)}</span>
           </Figure>
         ) : null}
       </dl>
@@ -406,13 +407,13 @@ export function Holdings({
               {s.lines.length > 1 ? (
                 <dl class="hold-figures hold-subtotal">
                   <Figure label={`${th(lang, 'subtotal')} · ${th(lang, 'colValue')}`}>
-                    <span class="tnum">{formatChf(s.subtotal.taxableValue, lang)}</span>
+                    <span class="tnum">{chf(s.subtotal.taxableValue)}</span>
                   </Figure>
                   <Figure label={th(lang, 'colSubject')}>
-                    <span class="tnum">{formatChf(s.subtotal.subjectIa, lang)}</span>
+                    <span class="tnum">{chf(s.subtotal.subjectIa)}</span>
                   </Figure>
                   <Figure label={th(lang, 'colNotSubject')}>
-                    <span class="tnum">{formatChf(s.subtotal.notSubjectIa, lang)}</span>
+                    <span class="tnum">{chf(s.subtotal.notSubjectIa)}</span>
                   </Figure>
                 </dl>
               ) : null}
@@ -466,22 +467,22 @@ function Summary({ view, lang }: { view: HoldingsView; lang: Language }) {
     <div class="hold-summary">
       <div class="hold-stat hold-stat-back">
         <span class="hold-stat-label">{th(lang, 'back')}</span>
-        <strong class="tnum">{formatChf(ia.claim, lang)}</strong>
+        <strong class="tnum">{chf(ia.claim)}</strong>
         <span class="small-text muted">
-          {th(lang, 'backLead', { subject: formatChf(ia.subject, lang) })}
+          {th(lang, 'backLead', { subject: chf(ia.subject) })}
           {ia.complete ? '' : ` ${th(lang, 'backSoFar')}`}
         </span>
       </div>
       <div class="hold-stat">
         <span class="hold-stat-label">{th(lang, 'value')}</span>
-        <strong class="tnum">{formatChf(view.totals.taxableValue, lang)}</strong>
+        <strong class="tnum">{chf(view.totals.taxableValue)}</strong>
         <span class="small-text muted" lang="fr">
           {th(lang, 'valueOfficial', { code: view.rubrics.wealth })}
         </span>
       </div>
       <div class="hold-stat">
         <span class="hold-stat-label">{th(lang, 'income')}</span>
-        <strong class="tnum">{formatChf(view.income, lang)}</strong>
+        <strong class="tnum">{chf(view.income)}</strong>
         <span class="small-text muted" lang="fr">
           {th(lang, 'incomeOfficial', { code: view.rubrics.income })}
         </span>
@@ -491,12 +492,12 @@ function Summary({ view, lang }: { view: HoldingsView; lang: Language }) {
           <span class="hold-stat-label">{th(lang, 'foreign')}</span>
           <span class="small-text">
             {ies.claimable
-              ? th(lang, 'foreignCredit', { amount: formatChf(ies.requested, lang) })
+              ? th(lang, 'foreignCredit', { amount: chf(ies.requested) })
               : ies.claimable === false
-                ? th(lang, 'foreignSmall', { amount: formatChf(ies.incomeReduction, lang) })
+                ? th(lang, 'foreignSmall', { amount: chf(ies.incomeReduction) })
                 : th(lang, 'foreignPending')}
             {ies.recoverableAbroad
-              ? ` ${th(lang, 'foreignAbroad', { amount: formatChf(ies.recoverableAbroad, lang) })}`
+              ? ` ${th(lang, 'foreignAbroad', { amount: chf(ies.recoverableAbroad) })}`
               : ''}
           </span>
         </div>

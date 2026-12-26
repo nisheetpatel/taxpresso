@@ -8,6 +8,7 @@ import './reconcile.css';
 import { api } from './api';
 import type { Language } from './i18n';
 import { rck, tr } from './i18n-reconcile';
+import { wholeFrancs } from './money';
 import type { State } from './types';
 import type {
   ByEyeLine,
@@ -20,14 +21,6 @@ import type {
 type Act = (fn: () => Promise<State>, label?: string) => Promise<boolean>;
 
 const COLUMN = { icc: 'ICC', ifd: 'IFD', wealth: 'Fortune', amount: '' } as const;
-
-/** Whole francs as the page's language writes them. */
-const francs = (n: number, lang: Language) =>
-  new Intl.NumberFormat(`${lang}-CH`, {
-    style: 'currency',
-    currency: 'CHF',
-    maximumFractionDigits: 0,
-  }).format(n);
 
 type AnyCell = Pick<CheckCell, 'column' | 'pdf' | 'taxpresso'> & { expected?: number };
 
@@ -47,7 +40,7 @@ function Amounts({
       {shown.map((c) => (
         <span key={c.column}>
           {COLUMN[c.column] ? <span class="rc-col">{COLUMN[c.column]}</span> : null}
-          {francs(c[side]!, lang)}
+          {wholeFrancs(c[side]!)}
         </span>
       ))}
     </span>
@@ -178,7 +171,7 @@ function Computed({
 }) {
   const expected = line.cells
     .filter((c) => c.expected !== undefined && c.expected !== c.pdf)
-    .map((c) => `${COLUMN[c.column] ? `${COLUMN[c.column]} ` : ''}${francs(c.expected!, lang)}`)
+    .map((c) => `${COLUMN[c.column] ? `${COLUMN[c.column]} ` : ''}${wholeFrancs(c.expected!)}`)
     .join(', ');
   const what =
     line.check === 'adds_up'

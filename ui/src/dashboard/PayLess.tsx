@@ -73,8 +73,8 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
   );
   const room = (r: (typeof result.people)[number]) =>
     r.capIsMaximum
-      ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes, lang) })
-      : francs(r.roomCentimes, lang);
+      ? t(lang, 'planUpTo', { amount: francs(r.roomCentimes) })
+      : francs(r.roomCentimes);
   return (
     <section class={`card save-card${counted ? ' save-card-on' : ''}`} aria-labelledby="p3a-title">
       <div class="save-head">
@@ -102,7 +102,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
       {result.roomCentimes === 0 ? null : result.saving ? (
         <p class="saving">
           {pg(lang, 'save.saves', {
-            amount: aboutFrancs(result.saving.totalCentimes, lang),
+            amount: aboutFrancs(result.saving.totalCentimes),
           })}
         </p>
       ) : noTax ? (
@@ -126,7 +126,7 @@ function Pillar3aCard({ p }: { p: Planned }): JSX.Element {
                 {input.paidFromDocuments ? (
                   // This year's 3a attestations say what was paid: a fact, nothing to type.
                   <p class="field-label">
-                    {pg(lang, 'p3a.paidDocs', { year, amount: francs(input.paid, lang) })}
+                    {pg(lang, 'p3a.paidDocs', { year, amount: francs(input.paid) })}
                   </p>
                 ) : (
                   <AmountInput
@@ -227,7 +227,7 @@ function PlanCard({
           <h2 id={`${id}-title`}>{title}</h2>
           <p class="muted">{lead}</p>
           {saving ? (
-            <p class="saving">{pg(lang, 'save.saves', { amount: aboutFrancs(saving, lang) })}</p>
+            <p class="saving">{pg(lang, 'save.saves', { amount: aboutFrancs(saving) })}</p>
           ) : null}
         </div>
         <div class="save-side">
@@ -548,7 +548,7 @@ export function PayLess(p: PageProps): JSX.Element {
               <span class="strip-amount">
                 {exact ? null : <span class="strip-about">{pg(lang, 'tax.about')} </span>}
                 <span class="tnum">
-                  {(exact ? francs : roughFrancs)(Math.max(0, total - saving), lang)}
+                  {(exact ? francs : roughFrancs)(Math.max(0, total - saving))}
                 </span>
               </span>
             </div>

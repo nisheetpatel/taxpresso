@@ -166,25 +166,3 @@ export function td(
 export function showOfficial(label: string, official: string | undefined): official is string {
   return !!official && official.toLowerCase() !== label.toLowerCase();
 }
-
-/** CHF from integer centimes, formatted for the page language without ever dividing money. */
-export function formatChf(centimes: number, lang: Language): string {
-  const locale = `${lang}-CH`;
-  const abs = Math.abs(centimes);
-  const francs = (abs - (abs % 100)) / 100;
-  const parts = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'CHF',
-    maximumFractionDigits: 0,
-  }).formatToParts(francs);
-  const decimal =
-    new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ??
-    '.';
-  const last = parts.map((p) => p.type).lastIndexOf('integer');
-  const body = parts
-    .map((p, i) =>
-      i === last ? `${p.value}${decimal}${String(abs % 100).padStart(2, '0')}` : p.value,
-    )
-    .join('');
-  return centimes < 0 ? `−${body}` : body;
-}
