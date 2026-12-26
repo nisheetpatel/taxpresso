@@ -25,7 +25,8 @@ export type CantonCode =
   | 'SG'
   | 'JU'
   | 'NE'
-  | 'VS';
+  | 'VS'
+  | 'SO';
 
 /** A commune of residence, with its multiplier for the tax year. */
 export interface Commune {
