@@ -25,6 +25,8 @@ const CODES = [
   'JU',
   'NE',
   'VS',
+  'SO',
+  'TG',
 ] as const;
 type Code = (typeof CODES)[number];
 
@@ -82,6 +84,8 @@ const PLACES: Record<Code, { commune: string; bfs: number; answers?: Person['ans
       'capital_column:p2': 'men',
     },
   },
+  SO: { commune: 'Olten', bfs: 2581, answers: { 'so.church:p1': 'none', 'so.church:p2': 'none' } },
+  TG: { commune: 'Frauenfeld', bfs: 4566 },
 };
 
 /** The lump sums' lines on each return: what it prints, and what goes there. */
@@ -129,6 +133,15 @@ const FORM: Record<Code, [label: string, value: string][]> = {
     ['3 Prestations en capital (caisses de pensions, 3ème pilier A, etc.)', '60000'],
   ],
   VS: [['1020 Contribuable 2 : 2e pilier (prév. prof.), 3e pilier (A)', '250000']],
+  // One line for each payment; Solothurn's form couldn't be had, so no line has a number.
+  SO: [
+    ['Kapitalleistungen aus Vorsorge', '190000'],
+    ['Kapitalleistungen aus Vorsorge', '60000'],
+  ],
+  TG: [
+    ['Kapitalleistungen aus Vorsorge', '190000; Datum der Auszahlung: 31.03.2026'],
+    ['Kapitalleistungen aus Vorsorge', '60000; Datum der Auszahlung: 15.05.2026'],
+  ],
 };
 
 /** The lines about lump sums in get_form_values' text: "- 510 Label (gloss) [column]: 250000. …". */

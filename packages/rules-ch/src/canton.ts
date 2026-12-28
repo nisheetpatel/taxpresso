@@ -25,7 +25,9 @@ export type CantonCode =
   | 'SG'
   | 'JU'
   | 'NE'
-  | 'VS';
+  | 'VS'
+  | 'SO'
+  | 'TG';
 
 /** A commune of residence, with its multiplier for the tax year. */
 export interface Commune {
@@ -121,6 +123,11 @@ export interface CantonFiling<FormMap = unknown, FormItem = unknown, Labels = un
   lineOf(key: string, person: string): string | undefined;
   /** The line of a person's salary, for a rough salary given as an estimate. */
   salaryLine(person: string): string;
+  /**
+   * The return's numbers couldn't be read in an official document: its lines' codes are the program's
+   * own names ("lohn-p1"), used inside and never shown as if the form printed them. Absent: printed.
+   */
+  unnumbered?: true;
   /** Shown when the form's codes and labels come from an earlier year. */
   formNote(taxYear: number): Text | undefined;
   /**

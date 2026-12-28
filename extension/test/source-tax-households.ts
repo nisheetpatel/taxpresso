@@ -100,11 +100,23 @@ export const PLACES: Record<SourceTaxCanton, Place> = {
     wealth:
       /^Wealth of more than CHF 50,000 on 31 December \(more than CHF 100,000 for a couple\)\. .*movable wealth/,
   },
+  TG: {
+    commune: 'Frauenfeld',
+    church: { yes: 'catholic', no: 'none' },
+    otherIncome: /Thurgau publishes no amount from which it counts/,
+    wealth: /^Taxable wealth on 31 December\. Thurgau publishes no amount/,
+  },
   VS: {
     commune: 'Sierre',
     otherIncome: /of more than CHF 1,000 in the year/,
     wealth:
       /^Taxable wealth of more than CHF 60,000 on 31 December \(more than CHF 120,000 for a couple\)/,
+  },
+  SO: {
+    commune: 'Olten',
+    church: { yes: 'catholic', no: 'none' },
+    otherIncome: /Solothurn publishes no amount from which it counts/,
+    wealth: /^Taxable wealth on 31 December\. Solothurn publishes no amount/,
   },
   VD: {
     commune: 'Lausanne',

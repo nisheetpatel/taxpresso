@@ -19,7 +19,24 @@ import { walk } from './scenarios/runner.js';
 
 const amt = (francs: number) => ({ value: Math.round(francs * 100) });
 const ENTRIES = Object.values(CANTONS).filter((c) => c.rules.business && c.plan);
-const CODES = ['ZH', 'BE', 'VD', 'BS', 'BL', 'ZG', 'LU', 'SG', 'FR', 'TI', 'AG', 'JU', 'NE', 'VS'];
+const CODES = [
+  'ZH',
+  'BE',
+  'VD',
+  'BS',
+  'BL',
+  'ZG',
+  'LU',
+  'SG',
+  'FR',
+  'TI',
+  'AG',
+  'JU',
+  'NE',
+  'VS',
+  'SO',
+  'TG',
+];
 
 it('is computed in the cantons whose documents settle it', () => {
   expect(ENTRIES.map((c) => c.code).sort()).toEqual([...CODES].sort());
@@ -416,6 +433,19 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['34', '15000'],
     ],
   },
+  TG: {
+    commune: 'Kreuzlingen',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    // Thurgau's form map has no line numbers: the lines by their terms.
+    form: [
+      ['selbständiger Erwerbstätigkeit', '65000'],
+      ['Verluste aus den sieben', '5000'],
+      ['Familienzulagen', '3000'],
+      ['Säule 3a', '8000'],
+      ['Geschäftsvermögen', '40000'],
+      ['Geschäftsschulden', '15000'],
+    ],
+  },
   // The return has its own lines for the contributions (182) and the losses (180).
   JU: {
     commune: 'Porrentruy',
@@ -428,6 +458,17 @@ const CASES: Partial<Record<CantonCode, Case>> = {
       ['520C', '8000'],
       ['735', '40000'],
       ['810', '15000'],
+    ],
+  },
+  SO: {
+    commune: 'Grenchen',
+    answers: { 'church:p1': 'none', 'church:p2': 'none' },
+    form: [
+      ['Selbständige Erwerbstätigkeit', '65000'],
+      ['Verluste aus früheren Geschäftsjahren', '5000'],
+      ['Familienzulagen', '3000'],
+      ['Beiträge an die gebundene Selbstvorsorge', '8000'],
+      ['Geschäftsvermögen, Eigenkapital', '25000'],
     ],
   },
 };

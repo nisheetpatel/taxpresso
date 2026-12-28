@@ -15,6 +15,8 @@ export const ASK_EXAMPLE = {
     { canton: 'LU', need: 0 },
     { canton: 'BS', need: 2400 },
     { canton: 'FR', need: 2700 },
+    { canton: 'SO', need: 3200 },
+    { canton: 'TG', need: 3700 },
     { canton: 'VS', need: 4500 },
     { canton: 'GE', need: 4800 },
     { canton: 'NE', need: 5300 },

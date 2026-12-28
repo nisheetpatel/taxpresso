@@ -228,7 +228,9 @@ export interface State extends DocumentsState, PagesFields {
       | 'AG'
       | 'JU'
       | 'NE'
-      | 'VS';
+      | 'VS'
+      | 'SO'
+      | 'TG';
     name: string;
     from: 'answer' | 'earlier_answers' | 'none';
     because: string[];

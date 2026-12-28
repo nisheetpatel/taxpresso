@@ -152,10 +152,20 @@ export const text = {
       'What the cantonal and communal tax (impôt direct cantonal et communal) is made of',
     taxableNe:
       'Taxable income (revenu imposable): cantonal {icc}, federal {ifd}. Taxable wealth (fortune imposable): {wealth}.',
+    officialTg: 'Steuern {year}',
+    breakdownTg:
+      'What the cantonal, communal and church tax (Staats-, Gemeinde- und Kirchensteuern) is made of',
+    taxableTg:
+      'Taxable income (steuerbares Einkommen): cantonal {icc}, federal {ifd}. Taxable wealth (steuerbares Vermögen): {wealth}.',
     officialVs: 'impôts {year}',
     breakdownVs: 'What the cantonal and communal tax (impôts cantonal et communal) is made of',
     taxableVs:
       'Taxable income (revenu imposable): cantonal {icc}, federal {ifd}. Taxable wealth (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'What the state and communal tax (Staats- und Gemeindesteuern) is made of, with the church tax and the Personalsteuer',
+    taxableSo:
+      'Taxable income (steuerbares Einkommen): cantonal {icc}, federal {ifd}. Taxable wealth (steuerbares Vermögen): {wealth}.',
   },
   fr: {
     title: 'Votre impôt',
@@ -220,9 +230,17 @@ export const text = {
     officialNe: 'impôts {year}',
     breakdownNe: 'Ce qui compose l’impôt direct cantonal et communal',
     taxableNe: `Revenu imposable${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable${NB}: {wealth}.`,
+    officialTg: 'Steuern {year}',
+    breakdownTg:
+      'Ce qui compose les impôts cantonal, communal et ecclésiastique (Staats-, Gemeinde- und Kirchensteuern)',
+    taxableTg: `Revenu imposable (steuerbares Einkommen)${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable (steuerbares Vermögen)${NB}: {wealth}.`,
     officialVs: 'impôts {year}',
     breakdownVs: 'Ce qui compose les impôts cantonal et communal',
     taxableVs: `Revenu imposable${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable${NB}: {wealth}.`,
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'Ce qui compose les impôts cantonal et communal (Staats- und Gemeindesteuern), avec l’impôt ecclésiastique et la Personalsteuer',
+    taxableSo: `Revenu imposable (steuerbares Einkommen)${NB}: cantonal {icc}, fédéral {ifd}. Fortune imposable (steuerbares Vermögen)${NB}: {wealth}.`,
   },
   de: {
     title: 'Deine Steuer',
@@ -296,10 +314,17 @@ export const text = {
       'Woraus die Kantons- und Gemeindesteuern (impôt direct cantonal et communal) bestehen',
     taxableNe:
       'Steuerbares Einkommen (revenu imposable): Kanton {icc}, Bund {ifd}. Steuerbares Vermögen (fortune imposable): {wealth}.',
+    officialTg: 'Steuern {year}',
+    breakdownTg: 'Woraus die Staats-, Gemeinde- und Kirchensteuern bestehen',
+    taxableTg: 'Steuerbares Einkommen: Kanton {icc}, Bund {ifd}. Steuerbares Vermögen: {wealth}.',
     officialVs: 'impôts {year}',
     breakdownVs: 'Woraus die Kantons- und Gemeindesteuern (impôts cantonal et communal) bestehen',
     taxableVs:
       'Steuerbares Einkommen (revenu imposable): kantonal {icc}, Bund {ifd}. Steuerbares Vermögen (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo: 'Woraus die Staats- und Gemeindesteuern bestehen, mit Kirchen- und Personalsteuer',
+    taxableSo:
+      'Steuerbares Einkommen: Staatssteuer {icc}, Bundessteuer {ifd}. Steuerbares Vermögen: {wealth}.',
   },
   it: {
     title: 'La tua imposta',
@@ -380,11 +405,21 @@ export const text = {
       'Di cosa si compongono le imposte cantonale e comunale (impôt direct cantonal et communal)',
     taxableNe:
       'Reddito imponibile (revenu imposable): cantonale {icc}, federale {ifd}. Sostanza imponibile (fortune imposable): {wealth}.',
+    officialTg: 'Steuern {year}',
+    breakdownTg:
+      'Di cosa si compongono le imposte cantonale, comunale e di culto (Staats-, Gemeinde- und Kirchensteuern)',
+    taxableTg:
+      'Reddito imponibile (steuerbares Einkommen): cantonale {icc}, federale {ifd}. Sostanza imponibile (steuerbares Vermögen): {wealth}.',
     officialVs: 'impôts {year}',
     breakdownVs:
       'Di cosa si compongono le imposte cantonale e comunale (impôts cantonal et communal)',
     taxableVs:
       'Reddito imponibile (revenu imposable): cantonale {icc}, federale {ifd}. Sostanza imponibile (fortune imposable): {wealth}.',
+    officialSo: 'Steuern {year}',
+    breakdownSo:
+      'Di cosa si compongono le imposte cantonale e comunale (Staats- und Gemeindesteuern), con l’imposta di culto e la Personalsteuer',
+    taxableSo:
+      'Reddito imponibile (steuerbares Einkommen): cantonale {icc}, federale {ifd}. Sostanza imponibile (steuerbares Vermögen): {wealth}.',
   },
 } as const;
 

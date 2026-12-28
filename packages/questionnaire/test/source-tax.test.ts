@@ -14,9 +14,11 @@ import { communeOptions as juCommunes, juKeys } from '@taxpresso/rules-ju';
 import { luKeys, communeOptions as luCommunes } from '@taxpresso/rules-lu';
 import { neKeys, communeOptions as neCommunes } from '@taxpresso/rules-ne';
 import { sgKeys, communeOptions as sgCommunes } from '@taxpresso/rules-sg';
+import { tgKeys, communeOptions as tgCommunes } from '@taxpresso/rules-tg';
 import { tiKeys, communeOptions as tiCommunes } from '@taxpresso/rules-ti';
 import { vaudKeys, communeOptions as vdCommunes } from '@taxpresso/rules-vd';
 import { vsKeys, communeOptions as vsCommunes } from '@taxpresso/rules-vs';
+import { soKeys, communeOptions as soCommunes } from '@taxpresso/rules-so';
 import { zgKeys, communeOptions as zgCommunes } from '@taxpresso/rules-zg';
 import { zurichKeys, communeOptions as zhCommunes } from '@taxpresso/rules-zh';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +35,8 @@ import {
   QuestionnaireEngine,
   type QuestionnaireFile,
   sgQuestionnaire2026,
+  soQuestionnaire2026,
+  tgQuestionnaire2026,
   tiQuestionnaire2026,
   vdQuestionnaire2026,
   vsQuestionnaire2026,
@@ -45,6 +49,7 @@ type Communes = ConstructorParameters<typeof QuestionnaireEngine>[2];
 const FILES: [string, () => QuestionnaireFile, number, Keys, Communes][] = [
   ['AG', agQuestionnaire2026, 2026, agKeys(2026), agCommunes(2026)],
   ['VS', vsQuestionnaire2026, 2026, vsKeys(2026), vsCommunes(2026)],
+  ['SO', soQuestionnaire2026, 2026, soKeys(2026), soCommunes(2026)],
   ['BE', beQuestionnaire2026, 2026, bernKeys(2026), beCommunes(2026)],
   ['BL', blQuestionnaire2026, 2026, blKeys(2026), blCommunes(2026)],
   ['BS', bsQuestionnaire2026, 2026, bsKeys(2026), bsCommunes(2026)],
@@ -53,6 +58,7 @@ const FILES: [string, () => QuestionnaireFile, number, Keys, Communes][] = [
   ['LU', luQuestionnaire2026, 2026, luKeys(2026), luCommunes(2026)],
   ['NE', neQuestionnaire2026, 2026, neKeys(2026), neCommunes(2026)],
   ['SG', sgQuestionnaire2026, 2026, sgKeys(2026), sgCommunes(2026)],
+  ['TG', tgQuestionnaire2026, 2026, tgKeys(2026), tgCommunes(2026)],
   ['TI', tiQuestionnaire2026, 2026, tiKeys(2026), tiCommunes(2026)],
   ['VD', vdQuestionnaire2026, 2026, vaudKeys(2026), vdCommunes(2026)],
   ['ZG', zgQuestionnaire2026, 2026, zgKeys(2026), zgCommunes(2026)],

@@ -46,6 +46,10 @@ export const FILING_DEADLINES: Readonly<Record<SupportedCanton, Rule>> = {
   NE: { source: 'ne-2026-guide-depart-deces-pp p. 2' },
   // "jusqu'au 31 mars de l'année suivant la période fiscale": every year's.
   VS: { day: [3, 31], source: 'vs-2025-guide-declaration p. 8' },
+  // As a rule 30 days after the office asks for the return: no document gives a day of the year.
+  SO: { source: 'so-2026-law-vollzugsverordnung § 52 (p. 14)' },
+  // "bis am 30. April des auf die Steuerperiode folgenden Kalenderjahres": every year's.
+  TG: { day: [4, 30], source: 'tg-na-stp-155-1-steuererklaerung (3.2)' },
 };
 
 export interface FilingDeadline {

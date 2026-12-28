@@ -11,6 +11,7 @@ import {
   partYear,
   toYear,
   Trace,
+  yearHousehold,
   type Line,
 } from '../src/index.js';
 
@@ -20,6 +21,47 @@ const line = (francs: number): Line =>
     { en: 'x', fr: 'x', de: 'x', it: 'x' },
     { en: 'x', fr: 'x', de: 'x', it: 'x' },
   );
+
+describe('the household of the year, for the rate', () => {
+  const amt = (francs: number) => ({ value: francs * 100 });
+  const input = {
+    taxYear: 2026,
+    commune: 1,
+    civilStatus: 'single' as const,
+    people: [{ id: 'p1' as const, commuteCost: amt(500), otherProfessionalCosts: amt(1_000) }],
+    children: [{ custody: 'full' as const, childcare: amt(3_000) }],
+    household: { healthPremiums: amt(2_000), childcare: amt(3_000), debtInterest: amt(400) },
+  };
+  const py = partYear(2026, 'departure', '2026-06-30');
+
+  it('converts what is paid by the month', () => {
+    const year = yearHousehold(input, py, {});
+    expect(year.people[0]).toMatchObject({
+      commuteCost: { value: 100_000 },
+      otherProfessionalCosts: { value: 200_000 },
+    });
+    expect(year.children![0]!.childcare!.value).toBe(600_000);
+    expect(year.household).toMatchObject({
+      healthPremiums: { value: 400_000 },
+      childcare: { value: 600_000 },
+      debtInterest: { value: 40_000 },
+    });
+  });
+
+  it('keeps childcare and proven work costs as paid where the canton’s practice does', () => {
+    const year = yearHousehold(input, py, { asPaid: 'xx-practice p. 1' });
+    expect(year.people[0]).toMatchObject({
+      commuteCost: { value: 100_000 },
+      otherProfessionalCosts: { value: 100_000 },
+    });
+    expect(year.children![0]!.childcare!.value).toBe(300_000);
+    expect(year.household).toMatchObject({
+      healthPremiums: { value: 400_000 },
+      childcare: { value: 300_000 },
+      debtInterest: { value: 40_000 },
+    });
+  });
+});
 
 describe('a part year for the federal tax', () => {
   it('converts to a year and reduces in proportion, x 360 / days', () => {

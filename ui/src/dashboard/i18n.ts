@@ -1,8 +1,8 @@
 // UI strings in English, French, German and Italian (SPEC.md section 1). Second person, plain words
 // (German: the informal "du"; Italian: the informal "tu"), official terms next to their gloss:
 // French for Geneva, Vaud, Neuchâtel, Jura, Fribourg and Valais (two bilingual cantons: their French
-// guide is the one in the library), German for Zurich, Bern, Basel-Landschaft, Basel-Stadt, Zug, Lucerne and St. Gallen,
-// Italian for Ticino.
+// guide is the one in the library), German for Zurich, Bern, Basel-Landschaft, Basel-Stadt, Zug,
+// Lucerne, St. Gallen, Aargau and Thurgau, Italian for Ticino.
 // Status labels follow SPEC.md section 11b.
 import { ASSISTANT, ASSISTANT_APP } from '../shared/distribution';
 
@@ -141,9 +141,19 @@ export const messages = {
       'Neuchâtel: the rules its documents don’t spell out are applied as in your estimate.',
     planExplainNe:
       'Pillar 3a (3ème pilier A) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
+    'assume.tg_commune_default': 'Commune not answered yet: Frauenfeld assumed.',
+    'assume.tg_preview':
+      'Thurgau: the rules its documents don’t spell out are applied as in your estimate.',
+    planExplainTg:
+      'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
     'assume.vs_commune_default': 'Commune not answered yet: Sion assumed.',
     'assume.vs_preview':
       'Valais: the rules its documents don’t spell out are applied as in your estimate.',
+    'assume.so_commune_default': 'Commune not answered yet: the town of Solothurn assumed.',
+    'assume.so_preview':
+      'Solothurn: the rules its documents don’t spell out are applied as in your estimate.',
+    planExplainSo:
+      'Pillar 3a (Säule 3a) is a retirement account at a bank or insurer. What you pay in during the year lowers your taxable income, up to a yearly limit.',
   },
   fr: {
     docTitle: 'Taxpresso · Vos impôts, le temps d’un espresso.',
@@ -256,8 +266,16 @@ export const messages = {
     'assume.ne_preview': `Neuchâtel${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
     planExplainNe:
       'Le pilier 3a (3ème pilier A) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
+    'assume.tg_commune_default': `Commune pas encore indiquée${NB}: Frauenfeld par défaut.`,
+    'assume.tg_preview': `Thurgovie${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    planExplainTg:
+      'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
     'assume.vs_commune_default': `Commune pas encore indiquée${NB}: Sion par défaut.`,
     'assume.vs_preview': `Valais${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    'assume.so_commune_default': `Commune pas encore indiquée${NB}: la ville de Soleure par défaut.`,
+    'assume.so_preview': `Soleure${NB}: les règles que ses documents ne précisent pas sont appliquées comme dans votre estimation.`,
+    planExplainSo:
+      'Le pilier 3a (Säule 3a) est un compte de prévoyance dans une banque ou une assurance. Ce que vous y versez dans l’année diminue votre revenu imposable, jusqu’à une limite annuelle.',
   },
   de: {
     docTitle: 'Taxpresso · Deine Steuern, erledigt bei einem Espresso.',
@@ -392,9 +410,19 @@ export const messages = {
       'Neuenburg: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
     planExplainNe:
       'Die Säule 3a (3ème pilier A) ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
+    'assume.tg_commune_default': 'Gemeinde noch nicht angegeben: Frauenfeld angenommen.',
+    'assume.tg_preview':
+      'Thurgau: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+    planExplainTg:
+      'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
     'assume.vs_commune_default': 'Gemeinde noch nicht angegeben: Sitten angenommen.',
     'assume.vs_preview':
       'Wallis: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+    'assume.so_commune_default': 'Gemeinde noch nicht angegeben: Stadt Solothurn angenommen.',
+    'assume.so_preview':
+      'Solothurn: Regeln, die seine Dokumente nicht genau festlegen, gelten wie in deiner Schätzung.',
+    planExplainSo:
+      'Die Säule 3a ist ein Vorsorgekonto bei einer Bank oder Versicherung. Was du im Jahr einzahlst, senkt dein steuerbares Einkommen, bis zu einer jährlichen Grenze.',
   },
   it: {
     docTitle: 'Taxpresso · Le tue tasse, il tempo di un espresso.',
@@ -530,9 +558,19 @@ export const messages = {
       'Neuchâtel: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
     planExplainNe:
       'Il pilastro 3a (3ème pilier A) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
+    'assume.tg_commune_default': 'Comune non ancora indicato: consideriamo Frauenfeld.',
+    'assume.tg_preview':
+      'Turgovia: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+    planExplainTg:
+      'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
     'assume.vs_commune_default': 'Comune non ancora indicato: consideriamo Sion.',
     'assume.vs_preview':
       'Vallese: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+    'assume.so_commune_default': 'Comune non ancora indicato: consideriamo la città di Soletta.',
+    'assume.so_preview':
+      'Soletta: le regole che i suoi documenti non precisano vengono applicate come nella tua stima.',
+    planExplainSo:
+      'Il pilastro 3a (Säule 3a) è un conto di previdenza presso una banca o un’assicurazione. Quello che versi durante l’anno riduce il tuo reddito imponibile, fino a un limite annuo.',
   },
 } as const;
 

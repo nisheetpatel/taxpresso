@@ -1,0 +1,1286 @@
+# Solothurn questionnaire for tax year 2026 (SPEC.md section 6; docs/design/cantons.md). Data, not
+# code: packages/questionnaire reads it, and every key and value must exist in Solothurn's keys
+# (packages/rules-so, src/keys.ts; a test checks).
+#
+# The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), in the order
+# of Solothurn's tax law (so-2026-law-steuergesetz): who is taxed (§§ 13 to 14bis), the income
+# (§§ 21 to 31), the costs of work (§ 33), the general deductions (§ 41), the wealth (§§ 60 to 70).
+# The canton's guide (Wegleitung) and form couldn't be had: so.ch didn't answer
+# (docs/sources/so/NOTES.md), so the explanations and the official pages are the law's and its
+# regulations' (Steuerverordnungen, StVO), and no line number of the return is given.
+#
+# The questions only Solothurn asks are written out here, as packages/rules-so reads them
+# (SolothurnCantonal): whether a widowed person's spouse died in one of the two years before (the
+# divisor 1.9, § 44 Abs. 2 Bst. c); each child's age band (childcare under 14, the church tax under
+# 16, the child deduction of a child of age), which follows from the age; who mainly bears the
+# children's upkeep in shared custody (§ 43 Abs. 1 Bst. a, § 44 Abs. 2 Bst. b); the childcare paid for
+# each child (the limit is per child); the commune by name and whether you moved; each adult's church
+# and, under 16, each child's (the family's churches share the church tax, § 249 Abs. 3).
+#
+# No question asks the life insurance premiums or the interest on savings: they share one maximum
+# with the health premiums (§ 41 Abs. 2), which the insurer's attestation gives and which reach it
+# for nearly everyone.
+#
+# German: informal "du", Swiss spelling (ss). French: write plain spaces before ? ! : ; and the
+# loader makes them non-breaking. The return is in German: its terms stay German next to the gloss.
+
+taxYear: 2026
+
+place: { en: 'Solothurn', fr: 'Soleure', de: 'Solothurn', it: 'Soletta' }
+
+people:
+  p1: { en: 'You', fr: 'Vous', de: 'Du', it: 'Tu' }
+  p2:
+    en: 'Your spouse or partner'
+    fr: 'Votre conjoint ou partenaire'
+    de: 'Dein Partner oder deine Partnerin'
+    it: 'Il tuo coniuge o partner'
+  p2Chip: { en: 'Partner', fr: 'Conjoint', de: 'Partner', it: 'Partner' }
+  child: { en: 'Child {n}', fr: 'Enfant {n}', de: 'Kind {n}', it: 'Figlio {n}' }
+
+# eTax Solothurn is the canton's own online return (so-na-efiling-steuerverordnung-21-etax § 1, p. 1).
+notSupported:
+  en: 'Taxpresso can’t prepare this part yet. eTax Solothurn, the canton’s online return, or a fiduciary can.'
+  fr: 'Taxpresso ne peut pas encore préparer cette partie. eTax Solothurn, la déclaration en ligne du canton, ou une fiduciaire le peuvent.'
+  de: 'Diesen Teil kann Taxpresso noch nicht vorbereiten. eTax Solothurn, die Online-Steuererklärung des Kantons, oder eine Treuhand kann es.'
+  it: 'Taxpresso non può ancora preparare questa parte. Può farlo eTax Solothurn, la dichiarazione online del Cantone, o una fiduciaria.'
+
+questions:
+  - use: canton
+
+  # so-2026-law-steuergesetz § 14 and 14bis (p. 5 and 6: spouses and registered partners together),
+  # § 78 (p. 35: the year of a wedding, a separation or a death).
+  - use: civil_status
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=35'
+      label:
+        en: 'Solothurn tax law (StG), § 78, p. 35: marriage, separation and death during the year'
+        fr: 'Loi fiscale soleuroise (StG), § 78, p. 35 : mariage, séparation et décès en cours d’année'
+        de: 'Steuergesetz (StG), § 78, S. 35: Begründung und Auflösung der Ehe'
+        it: 'Legge tributaria solettese (StG), § 78, p. 35: matrimonio, separazione e decesso durante l’anno'
+    help:
+      en: 'A registered partnership files like a married couple, on one return. In the year of the wedding you file one return for the whole year; in the year of a separation or divorce, one each.'
+      fr: 'Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration. L’année du mariage, une seule déclaration pour toute l’année ; l’année d’une séparation ou d’un divorce, une chacun.'
+      de: 'Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus. Im Jahr der Heirat gilt eine für das ganze Jahr, im Jahr einer Trennung oder Scheidung füllt jede Person ihre eigene aus.'
+      it: 'Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata. Nell’anno del matrimonio una sola dichiarazione per tutto l’anno; nell’anno di una separazione o di un divorzio, una a testa.'
+
+  # A widowed person keeps the couples' lower rate (the divisor 1.9) in the year of the death and the
+  # two after it (so-2026-law-steuergesetz § 44 Abs. 2 Bst. c, p. 24). In the year of the death itself
+  # there are two returns (§ 78 Abs. 3, p. 35), which packages/rules-so doesn't compute.
+  - id: widowed_recent
+    key: so.widowed_recent
+    group: detail
+    type: yesno
+    when: { key: profile.civil_status, in: [widowed] }
+    assume:
+      value: false
+      say:
+        en: 'If your spouse died in 2024 or 2025, your tax is lower: that isn’t counted yet.'
+        fr: 'Si votre conjoint est décédé en 2024 ou 2025, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn dein Ehepartner oder deine Ehepartnerin 2024 oder 2025 gestorben ist, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se il tuo coniuge è morto nel 2024 o nel 2025, la tua imposta è più bassa: non è ancora contato.'
+    explain:
+      en: 'Solothurn keeps the lower rate of couples for a widowed person in the two years after the year of the death.'
+      fr: 'Soleure garde le taux plus bas des couples pour une personne veuve pendant les deux années qui suivent celle du décès.'
+      de: 'Solothurn belässt einer verwitweten Person den tieferen Satz der Ehepaare in den zwei Jahren nach dem Todesjahr.'
+      it: 'Soletta mantiene per una persona vedova l’aliquota più bassa delle coppie nei due anni dopo quello del decesso.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=24'
+      label:
+        en: 'Solothurn tax law (StG), § 44, p. 24: the lower rate of couples and families'
+        fr: 'Loi fiscale soleuroise (StG), § 44, p. 24 : le taux plus bas des couples et des familles'
+        de: 'Steuergesetz (StG), § 44, S. 24: Steuersätze, Divisor 1,9'
+        it: 'Legge tributaria solettese (StG), § 44, p. 24: l’aliquota più bassa delle coppie e delle famiglie'
+    text:
+      en: 'Did your spouse or registered partner die in 2024 or 2025?'
+      fr: 'Votre conjoint ou partenaire enregistré est-il décédé en 2024 ou 2025 ?'
+      de: 'Ist dein Ehepartner oder deine Ehepartnerin, oder die eingetragene Partnerin oder der Partner, 2024 oder 2025 gestorben?'
+      it: 'Il tuo coniuge o partner registrato è morto nel 2024 o nel 2025?'
+    help:
+      en: 'If it was in 2026, the year splits into two returns, which Taxpresso can’t prepare: the tax office or a fiduciary can help.'
+      fr: 'Si c’était en 2026, l’année se partage en deux déclarations, que Taxpresso ne peut pas préparer : l’administration fiscale ou une fiduciaire peuvent vous aider.'
+      de: 'War es 2026, teilt sich das Jahr in zwei Steuererklärungen, die Taxpresso nicht vorbereiten kann: Das Steueramt oder eine Treuhand hilft dir.'
+      it: 'Se è successo nel 2026, l’anno si divide in due dichiarazioni, che Taxpresso non può preparare: possono aiutarti l’ufficio delle imposte o una fiduciaria.'
+
+  # so-2026-law-steuergesetz § 43 Abs. 1 Bst. a (p. 23): a minor, or a child in vocational training,
+  # whose upkeep you have to bear.
+  - use: children
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=23'
+      label:
+        en: 'Solothurn tax law (StG), § 43, p. 23: the child deduction (Kinderabzug)'
+        fr: 'Loi fiscale soleuroise (StG), § 43, p. 23 : la déduction pour enfants (Kinderabzug)'
+        de: 'Steuergesetz (StG), § 43, S. 23: Sozialabzüge, Kinderabzug'
+        it: 'Legge tributaria solettese (StG), § 43, p. 23: la deduzione per figli (Kinderabzug)'
+    help:
+      en: 'Minors, and older children in vocational training or studies whose upkeep you bear (Kinderabzug).'
+      fr: 'Les mineurs, et les enfants plus âgés en formation professionnelle ou aux études dont vous assumez l’entretien (Kinderabzug).'
+      de: 'Minderjährige und ältere Kinder in beruflicher Ausbildung oder im Studium, für deren Unterhalt du sorgst (Kinderabzug).'
+      it: 'I figli minorenni, e quelli più grandi in formazione professionale o agli studi che mantieni tu (Kinderabzug).'
+
+  - use: children_custody
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=23'
+      label:
+        en: 'Solothurn tax law (StG), § 43, p. 23: the child deduction of parents taxed apart'
+        fr: 'Loi fiscale soleuroise (StG), § 43, p. 23 : la déduction pour enfants de parents imposés séparément'
+        de: 'Steuergesetz (StG), § 43, S. 23: Kinderabzug getrennt besteuerter Eltern'
+        it: 'Legge tributaria solettese (StG), § 43, p. 23: la deduzione per figli di genitori tassati separatamente'
+
+  # so-2026-law-steuergesetz § 43 Abs. 1 Bst. a (p. 23): with joint parental authority the parent who
+  # deducts child support has no child deduction; without child support, half each. The federal tax:
+  # ch-na-circulaire-30-epoux-famille p. 24.
+  - use: child_support
+    explain:
+      en: 'With shared custody, child support (Unterhaltsbeiträge) decides who counts a minor child. The parent who receives it gets the child deduction (Kinderabzug) in full; without child support, you each get half. For the federal tax, the lower parental rate goes to the parent who receives it or, without it, to the one with the higher net income.'
+      fr: 'En garde partagée, la contribution d’entretien (Unterhaltsbeiträge) décide qui compte un enfant mineur. Le parent qui la reçoit a droit à toute la déduction pour enfants (Kinderabzug) ; sans contribution, chacun en a la moitié. Pour l’impôt fédéral, le barème parental plus bas revient au parent qui la reçoit ou, sans contribution, à celui dont le revenu net est le plus élevé.'
+      de: 'Bei geteilter Obhut entscheiden die Unterhaltsbeiträge, wer ein minderjähriges Kind zählt. Wer sie erhält, bekommt den ganzen Kinderabzug; ohne Unterhaltsbeiträge erhält jeder die Hälfte. Bei der Bundessteuer geht der tiefere Elterntarif an den Elternteil, der sie erhält, oder ohne Unterhaltsbeiträge an den mit dem höheren Nettoeinkommen.'
+      it: 'Con la custodia alternata, sono i contributi di mantenimento (Unterhaltsbeiträge) a decidere chi conta un figlio minorenne. Il genitore che li riceve ha diritto all’intera deduzione per figli (Kinderabzug); senza contributi, ognuno ne ha la metà. Per l’imposta federale, la tariffa per i genitori, più bassa, va al genitore che li riceve o, senza contributi, a quello con il reddito netto più alto.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=23'
+      label:
+        en: 'Solothurn tax law (StG), § 43, p. 23: the child deduction of parents taxed apart'
+        fr: 'Loi fiscale soleuroise (StG), § 43, p. 23 : la déduction pour enfants de parents imposés séparément'
+        de: 'Steuergesetz (StG), § 43, S. 23: Kinderabzug getrennt besteuerter Eltern'
+        it: 'Legge tributaria solettese (StG), § 43, p. 23: la deduzione per figli di genitori tassati separatamente'
+    help:
+      en: 'Child support is a regular amount for the children, set by a judgment or an agreement. Earning more means a higher net income.'
+      fr: 'La contribution d’entretien est un montant régulier pour les enfants, fixé par un jugement ou une convention. Gagner plus signifie un revenu net plus élevé.'
+      de: 'Unterhaltsbeiträge sind ein regelmässiger Betrag für die Kinder, festgelegt durch ein Urteil oder eine Vereinbarung. Mehr verdienen heisst ein höheres Nettoeinkommen.'
+      it: 'I contributi di mantenimento sono un importo regolare per i figli, fissato da una sentenza o da una convenzione. Guadagnare di più significa avere un reddito netto più alto.'
+
+  - use: child_age
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=23'
+      label:
+        en: 'Solothurn tax law (StG), § 43, p. 23: the child deduction (Kinderabzug)'
+        fr: 'Loi fiscale soleuroise (StG), § 43, p. 23 : la déduction pour enfants (Kinderabzug)'
+        de: 'Steuergesetz (StG), § 43, S. 23: Sozialabzüge, Kinderabzug'
+        it: 'Legge tributaria solettese (StG), § 43, p. 23: la deduzione per figli (Kinderabzug)'
+
+  # Each child's age at the end of the year: childcare counts under 14 (so-2026-law-steuergesetz § 41
+  # Abs. 1 Bst. d, p. 21), the church tax counts a child's church under 16 (§ 249 Abs. 3, p. 93), and a
+  # child of age goes to the parent who mainly bears its upkeep (§ 43 Abs. 1 Bst. a, p. 23). It
+  # follows from the age, so it is asked only when the age isn't given.
+  - id: child_age_band
+    key: so.child_age
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 17 }
+        value: adult
+        because:
+          en: '18 or older on 31 December, by the age you gave.'
+          fr: '18 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 18 oder älter, nach dem angegebenen Alter.'
+          it: '18 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'so-2026-law-steuergesetz § 43 Abs. 1 Bst. a (p. 23)'
+      - when: { key: profile.child_age, gt: 15 }
+        value: under18
+        because:
+          en: '16 or 17 on 31 December, by the age you gave.'
+          fr: '16 ou 17 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 16 oder 17, nach dem angegebenen Alter.'
+          it: '16 o 17 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'so-2026-law-steuergesetz § 249 Abs. 3 (p. 93)'
+      - when: { key: profile.child_age, gt: 13 }
+        value: under16
+        because:
+          en: '14 or 15 on 31 December, by the age you gave.'
+          fr: '14 ou 15 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 14 oder 15, nach dem angegebenen Alter.'
+          it: '14 o 15 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'so-2026-law-steuergesetz § 249 Abs. 3 (p. 93)'
+      - when: { key: profile.child_age, gt: -1 }
+        value: under14
+        because:
+          en: 'Under 14 on 31 December, by the age you gave.'
+          fr: 'Moins de 14 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 14, nach dem angegebenen Alter.'
+          it: 'Meno di 14 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. d (p. 21)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    explain:
+      en: 'Three things turn on a child’s age in Solothurn: childcare counts until the 14th birthday, the child’s church counts for the church tax under 16, and from 18 the child deduction (Kinderabzug) goes to the parent who mainly bears the upkeep.'
+      fr: 'Trois choses dépendent de l’âge d’un enfant à Soleure : la garde compte jusqu’au 14e anniversaire, son Église compte pour l’impôt ecclésiastique avant 16 ans, et dès 18 ans la déduction pour enfants (Kinderabzug) revient au parent qui assume l’essentiel de l’entretien.'
+      de: 'Drei Dinge hängen in Solothurn vom Alter eines Kindes ab: Die Betreuung zählt bis zum 14. Geburtstag, seine Konfession zählt unter 16 für die Kirchensteuer, und ab 18 steht der Kinderabzug dem Elternteil zu, der den Unterhalt überwiegend bestreitet.'
+      it: 'A Soletta tre cose dipendono dall’età di un figlio: la custodia conta fino al 14° compleanno, la sua Chiesa conta per l’imposta di culto prima dei 16 anni, e dai 18 anni la deduzione per figli (Kinderabzug) spetta al genitore che provvede in prevalenza al mantenimento.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=23'
+      label:
+        en: 'Solothurn tax law (StG), § 43, p. 23: the child deduction (Kinderabzug)'
+        fr: 'Loi fiscale soleuroise (StG), § 43, p. 23 : la déduction pour enfants (Kinderabzug)'
+        de: 'Steuergesetz (StG), § 43, S. 23: Sozialabzüge, Kinderabzug'
+        it: 'Legge tributaria solettese (StG), § 43, p. 23: la deduzione per figli (Kinderabzug)'
+    text:
+      en: 'How old was child {n} on 31 December 2026?'
+      fr: 'Quel âge avait l’enfant {n} au 31 décembre 2026 ?'
+      de: 'Wie alt war Kind {n} am 31. Dezember 2026?'
+      it: 'Quanti anni aveva il figlio {n} il 31 dicembre 2026?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: under14
+        label: { en: 'Under 14', fr: 'Moins de 14 ans', de: 'Unter 14', it: 'Meno di 14 anni' }
+      - value: under16
+        label: { en: '14 or 15', fr: '14 ou 15 ans', de: '14 oder 15', it: '14 o 15 anni' }
+      - value: under18
+        label: { en: '16 or 17', fr: '16 ou 17 ans', de: '16 oder 17', it: '16 o 17 anni' }
+      - value: adult
+        label: { en: '18 or older', fr: '18 ans ou plus', de: '18 oder älter', it: '18 anni o più' }
+
+  # The couples' lower rate (the divisor 1.9) goes to a parent alone who lives with the children and
+  # mainly bears their upkeep (so-2026-law-steuergesetz § 44 Abs. 2 Bst. b, p. 24); in shared custody
+  # without child support that has to be asked, and for a child of age whatever the child support
+  # (§ 43 Abs. 1 Bst. a, p. 23).
+  - id: main_upkeep
+    key: so.main_upkeep
+    group: detail
+    type: yesno
+    when:
+      all:
+        - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+        - { key: profile.children_custody, in: [shared] }
+        - any:
+            - key: profile.child_support
+              in: [none_i_earn_more, none_other_earns_more, none_unsure]
+            - { key: so.child_age, in: [adult], anyPerson: true }
+    assume:
+      value: false
+      say:
+        en: 'If you bear most of the children’s upkeep, your tax is lower: that isn’t counted yet.'
+        fr: 'Si vous assumez l’essentiel de l’entretien des enfants, votre impôt est plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du den grösseren Teil des Unterhalts der Kinder trägst, ist deine Steuer tiefer: Das ist noch nicht gezählt.'
+        it: 'Se ti fai carico della maggior parte del mantenimento dei figli, la tua imposta è più bassa: non è ancora contato.'
+    explain:
+      en: 'With shared custody, Solothurn gives the lower rate of couples (Divisor 1,9) to the parent who lives with the children and bears the main part of their upkeep (zur Hauptsache). For a child of age, the child deduction (Kinderabzug) goes to that parent too.'
+      fr: 'En garde partagée, Soleure donne le taux plus bas des couples (Divisor 1,9) au parent qui vit avec les enfants et assume l’essentiel de leur entretien (zur Hauptsache). Pour un enfant majeur, la déduction pour enfants (Kinderabzug) lui revient aussi.'
+      de: 'Bei geteilter Obhut gibt Solothurn den tieferen Satz der Ehepaare (Divisor 1,9) dem Elternteil, der mit den Kindern zusammenlebt und ihren Unterhalt zur Hauptsache bestreitet. Bei einem volljährigen Kind steht ihm auch der Kinderabzug zu.'
+      it: 'Con la custodia alternata, Soletta concede l’aliquota più bassa delle coppie (Divisor 1,9) al genitore che vive con i figli e provvede in prevalenza al loro mantenimento (zur Hauptsache). Per un figlio maggiorenne gli spetta anche la deduzione per figli (Kinderabzug).'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=24'
+      label:
+        en: 'Solothurn tax law (StG), § 44, p. 24: the lower rate of couples and families'
+        fr: 'Loi fiscale soleuroise (StG), § 44, p. 24 : le taux plus bas des couples et des familles'
+        de: 'Steuergesetz (StG), § 44, S. 24: Steuersätze, Divisor 1,9'
+        it: 'Legge tributaria solettese (StG), § 44, p. 24: l’aliquota più bassa delle coppie e delle famiglie'
+    text:
+      en: 'In 2026, did you bear the main part of the children’s upkeep, rather than the other parent?'
+      fr: 'En 2026, assumiez-vous l’essentiel de l’entretien des enfants, plutôt que l’autre parent ?'
+      de: 'Hast du 2026 den Unterhalt der Kinder zur Hauptsache bestritten, und nicht der andere Elternteil?'
+      it: 'Nel 2026 eri tu, e non l’altro genitore, a provvedere in prevalenza al mantenimento dei figli?'
+    help:
+      en: 'Food, housing, clothes, insurance, training: who paid more. Not sure? Your last assessment (Veranlagung) shows the rate you got.'
+      fr: 'Nourriture, logement, habits, assurances, formation : qui a payé le plus. Un doute ? Votre dernière taxation (Veranlagung) indique le taux que vous avez eu.'
+      de: 'Essen, Wohnen, Kleider, Versicherungen, Ausbildung: wer mehr bezahlt hat. Unsicher? Deine letzte Veranlagung zeigt, welchen Satz du erhalten hast.'
+      it: 'Cibo, alloggio, vestiti, assicurazioni, formazione: chi ha pagato di più. Hai un dubbio? La tua ultima decisione di tassazione (Veranlagung) indica l’aliquota che hai avuto.'
+    chip:
+      {
+        en: 'Bears the upkeep',
+        fr: 'Assume l’entretien',
+        de: 'Trägt den Unterhalt',
+        it: 'Provvede al mantenimento',
+      }
+
+  # so-2026-law-steuergesetz § 41 Abs. 1 Bst. d (p. 21): care by a third person of a child under 14 of
+  # your household, because of work, training or being unable to work.
+  - use: childcare
+    explain:
+      en: 'What you paid so someone else looks after your children under 14 (Kosten für die Drittbetreuung von Kindern) while you work, train or can’t work: a crèche, after-school care, a day mother or a nanny. Solothurn and the federal tax both deduct it, up to a limit per child.'
+      fr: 'Ce que vous avez payé pour faire garder vos enfants de moins de 14 ans par un tiers (Kosten für die Drittbetreuung von Kindern) pendant que vous travaillez, vous formez ou ne pouvez pas travailler : crèche, accueil parascolaire, maman de jour ou garde à domicile. Soleure et l’impôt fédéral le déduisent, jusqu’à une limite par enfant.'
+      de: 'Was du bezahlt hast, damit jemand anderes deine Kinder unter 14 betreut (Kosten für die Drittbetreuung von Kindern), während du arbeitest, in Ausbildung oder erwerbsunfähig bist: Kita, Tagesstruktur, Tagesmutter oder Nanny. Solothurn und die Bundessteuer ziehen es ab, bis zu einem Höchstbetrag pro Kind.'
+      it: 'Quello che hai pagato perché qualcun altro custodisca i tuoi figli sotto i 14 anni (Kosten für die Drittbetreuung von Kindern) mentre lavori, ti formi o non puoi lavorare: un asilo nido, l’accoglienza parascolastica, una mamma diurna o una tata. Soletta e l’imposta federale lo deducono, fino a un limite per figlio.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, childcare (Drittbetreuung)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, frais de garde (Drittbetreuung)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Drittbetreuung von Kindern'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, spese di custodia (Drittbetreuung)'
+    help:
+      en: 'Keep the invoices: the law asks for costs you can prove.'
+      fr: 'Gardez les factures : la loi demande des frais prouvés.'
+      de: 'Bewahr die Rechnungen auf: Das Gesetz verlangt nachgewiesene Kosten.'
+      it: 'Conserva le fatture: la legge chiede spese comprovate.'
+
+  # The limit is per child (so-2026-law-steuergesetz § 41 Abs. 1 Bst. d, p. 21): with several
+  # children, how the invoices' total splits can decide the deduction. Asked per child.
+  - id: child_care
+    key: so.child_care
+    group: deduction
+    type: money
+    perChild: true
+    when:
+      all:
+        - { key: profile.children_count, gt: 1 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: 0
+        because:
+          en: 'Childcare counts until a child’s 14th birthday, and this child had it before {year}.'
+          fr: 'Les frais de garde comptent jusqu’au 14e anniversaire de l’enfant, et celui-ci l’a eu avant {year}.'
+          de: 'Kinderbetreuung zählt bis zum 14. Geburtstag, und den hatte dieses Kind vor {year}.'
+          it: 'Le spese di custodia contano fino al 14° compleanno, e questo figlio l’ha compiuto prima del {year}.'
+        source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. d (p. 21); ch-na-law-lifd p. 27 (art. 33 al. 3)'
+    explain:
+      en: 'Solothurn’s limit for childcare (Drittbetreuung von Kindern) is per child, so the split between your children can change the deduction. Your invoices give the total.'
+      fr: 'La limite soleuroise des frais de garde (Drittbetreuung von Kindern) est par enfant : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'
+      de: 'Der Solothurner Höchstbetrag für die Drittbetreuung von Kindern gilt pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
+      it: 'Il limite di Soletta per la custodia dei figli (Drittbetreuung von Kindern) vale per ogni figlio: la ripartizione tra i tuoi figli può quindi cambiare la deduzione. Le tue fatture danno il totale.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, childcare (Drittbetreuung)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, frais de garde (Drittbetreuung)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Drittbetreuung von Kindern'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, spese di custodia (Drittbetreuung)'
+    text:
+      en: 'How much of the childcare you paid in 2026 was for child {n}?'
+      fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
+      de: 'Wie viel der 2026 bezahlten Betreuungskosten war für Kind {n}?'
+      it: 'Quanto delle spese di custodia pagate nel 2026 era per il figlio {n}?'
+    help:
+      en: 'In CHF, 0 if child {n} had none. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'En CHF, 0 si l’enfant {n} n’en a pas eu. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'In CHF, 0, wenn Kind {n} keine hatte. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'In CHF, 0 se il figlio {n} non ne ha avute. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
+  # The canton and the commune each take a percentage of the same whole state tax (ganze Staatssteuer),
+  # on income and wealth (so-2026-law-steuergesetz § 5, p. 2; § 253, p. 95). The list is Solothurn's
+  # 2026 communes by their federal number, each with its 2026 rate as the federal calculator holds it
+  # (packages/rules-so, communeOptions(2026)).
+  - id: commune
+    key: profile.commune
+    group: basics
+    type: commune
+    assume:
+      value: '2601'
+      say:
+        en: 'No commune yet: the rate of the town of Solothurn is counted.'
+        fr: 'Pas encore de commune : le taux de la ville de Soleure est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss der Stadt Solothurn.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore della città di Soletta.'
+    explain:
+      en: 'Each commune sets its own rate every year (Steuerfuss), a percentage of the whole state tax (ganze Staatssteuer) that the canton’s own rate multiplies too, on income and wealth.'
+      fr: 'Chaque commune fixe chaque année son propre taux (Steuerfuss), un pourcentage de l’impôt cantonal entier (ganze Staatssteuer) que le taux du canton multiplie aussi, sur le revenu et la fortune.'
+      de: 'Jede Gemeinde legt jedes Jahr ihren eigenen Steuerfuss fest, einen Prozentsatz der ganzen Staatssteuer, auf die auch der Steuerfuss des Kantons gerechnet wird, auf Einkommen und Vermögen.'
+      it: 'Ogni Comune fissa ogni anno il proprio moltiplicatore (Steuerfuss), una percentuale dell’intera imposta cantonale (ganze Staatssteuer) a cui si applica anche il moltiplicatore del Cantone, sul reddito e sulla sostanza.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=95'
+      label:
+        en: 'Solothurn tax law (StG), § 253, p. 95: the commune’s rate (Steuerfuss)'
+        fr: 'Loi fiscale soleuroise (StG), § 253, p. 95 : le taux communal (Steuerfuss)'
+        de: 'Steuergesetz (StG), § 253, S. 95: Steuerfuss der Gemeinden'
+        it: 'Legge tributaria solettese (StG), § 253, p. 95: il moltiplicatore comunale (Steuerfuss)'
+    text:
+      en: 'Which commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'The official name, such as Solothurn, Grenchen or Olten.'
+      fr: 'Le nom officiel, par exemple Solothurn, Grenchen ou Olten.'
+      de: 'Der offizielle Name, zum Beispiel Solothurn, Grenchen oder Olten.'
+      it: 'Il nome ufficiale, per esempio Solothurn, Grenchen o Olten.'
+
+  # so-2026-law-steuergesetz § 13 (p. 5): between cantons the federal harmonisation law applies (the
+  # canton of 31 December taxes the whole year, ch-na-law-lifd art. 105 al. 1, p. 58, for the federal
+  # tax); § 249bis (p. 94) applies it between communes too: the commune of 31 December takes the whole
+  # year, so a move within the canton changes nothing. From abroad or to it, only the time here
+  # (packages/rules-so, part-year.ts).
+  - id: moved
+    key: profile.moved
+    group: special
+    type: choice
+    explain:
+      en: 'Arriving from another canton, or from another commune of the canton, changes nothing: Solothurn, and the commune where you lived on 31 December, tax your whole year. Arriving from abroad, or leaving Switzerland, means you were taxed here for part of the year only.'
+      fr: 'Arriver d’un autre canton, ou d’une autre commune du canton, ne change rien : Soleure, et la commune où vous habitiez au 31 décembre, vous imposent pour toute l’année. Arriver de l’étranger, ou quitter la Suisse, signifie que vous n’étiez imposé ici qu’une partie de l’année.'
+      de: 'Ein Zuzug aus einem anderen Kanton oder aus einer anderen Gemeinde des Kantons ändert nichts: Solothurn und die Gemeinde, in der du am 31. Dezember gewohnt hast, besteuern dein ganzes Jahr. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
+      it: 'Arrivare da un altro Cantone, o da un altro Comune del Cantone, non cambia niente: Soletta, e il Comune in cui abitavi il 31 dicembre, ti tassano per tutto l’anno. Arrivare dall’estero, o lasciare la Svizzera, significa che qui hai pagato le imposte solo per una parte dell’anno.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=5'
+      label:
+        en: 'Solothurn tax law (StG), § 13, p. 5: when the tax starts and ends'
+        fr: 'Loi fiscale soleuroise (StG), § 13, p. 5 : début et fin de l’assujettissement'
+        de: 'Steuergesetz (StG), § 13, S. 5: Beginn und Ende der Steuerpflicht'
+        it: 'Legge tributaria solettese (StG), § 13, p. 5: inizio e fine dell’assoggettamento'
+    text:
+      en: 'Did you move in 2026?'
+      fr: 'Avez-vous déménagé en 2026 ?'
+      de: 'Bist du 2026 umgezogen?'
+      it: 'Hai traslocato nel 2026?'
+    options:
+      - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }
+      - value: within_so
+        label:
+          en: 'Yes, from another commune in the canton of Solothurn'
+          fr: 'Oui, depuis une autre commune soleuroise'
+          de: 'Ja, aus einer anderen Solothurner Gemeinde'
+          it: 'Sì, da un altro Comune del Cantone di Soletta'
+        chip:
+          en: 'Moved within the canton'
+          fr: 'Déménagement dans le canton'
+          de: 'Umzug im Kanton'
+          it: 'Trasloco nel Cantone'
+      - value: from_other_canton
+        label:
+          en: 'Yes, from another canton'
+          fr: 'Oui, depuis un autre canton'
+          de: 'Ja, aus einem anderen Kanton'
+          it: 'Sì, da un altro Cantone'
+        chip:
+          en: 'Moved from another canton'
+          fr: 'Arrivé(e) d’un autre canton'
+          de: 'Zuzug aus einem anderen Kanton'
+          it: 'Arrivo da un altro Cantone'
+      - value: from_abroad
+        label:
+          en: 'Yes, I arrived from abroad'
+          fr: 'Oui, je suis arrivé(e) de l’étranger'
+          de: 'Ja, ich bin aus dem Ausland zugezogen'
+          it: 'Sì, sono arrivato o arrivata dall’estero'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
+      - value: leaving_switzerland
+        label:
+          en: 'I left, or I’m leaving, Switzerland'
+          fr: 'J’ai quitté ou je quitte la Suisse'
+          de: 'Ich habe die Schweiz verlassen oder verlasse sie'
+          it: 'Ho lasciato o sto per lasciare la Svizzera'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day (so-2026-law-steuergesetz § 13, p. 5; the year's part, § 74 Abs. 3 and § 77 Abs. 3, p. 34
+  # and 35).
+  - use: arrival_date
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=34'
+      label:
+        en: 'Solothurn tax law (StG), § 74, p. 34: taxed for part of the year'
+        fr: 'Loi fiscale soleuroise (StG), § 74, p. 34 : imposé pour une partie de l’année'
+        de: 'Steuergesetz (StG), § 74, S. 34: Steuerperiode, Steuerpflicht während eines Teils'
+        it: 'Legge tributaria solettese (StG), § 74, p. 34: assoggettato per una parte dell’anno'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=34'
+      label:
+        en: 'Solothurn tax law (StG), § 74, p. 34: taxed for part of the year'
+        fr: 'Loi fiscale soleuroise (StG), § 74, p. 34 : imposé pour une partie de l’année'
+        de: 'Steuergesetz (StG), § 74, S. 34: Steuerperiode, Steuerpflicht während eines Teils'
+        it: 'Legge tributaria solettese (StG), § 74, p. 34: assoggettato per una parte dell’anno'
+
+  # The church tax: so-2026-law-steuergesetz § 249 (p. 93); the parishes' rates, by commune, as the
+  # federal calculator holds them (packages/rules-so, communes.ts). A person who joined or left a
+  # church in the year pays for the days (so-2026-law-vollzugsverordnung § 70 Abs. 2, p. 18): not
+  # computed, and said.
+  - id: church
+    key: so.church
+    group: detail
+    type: choice
+    perPerson: true
+    explain:
+      en: 'Members of the Evangelical Reformed, Roman Catholic or Christ Catholic church pay church tax (Kirchensteuer) at their parish’s rate. When a couple, or a parent and children under 16, belong to different churches or to none, each church gets its share only.'
+      fr: 'Les membres de l’Église évangélique réformée, catholique romaine ou catholique-chrétienne paient l’impôt ecclésiastique (Kirchensteuer) au taux de leur paroisse. Quand un couple, ou un parent et des enfants de moins de 16 ans, appartiennent à des Églises différentes ou à aucune, chaque Église ne reçoit que sa part.'
+      de: 'Mitglieder der evangelisch-reformierten, der römisch-katholischen oder der christkatholischen Kirche zahlen Kirchensteuer zum Steuerfuss ihrer Kirchgemeinde. Gehören die Ehegatten, oder ein Elternteil und Kinder unter 16, verschiedenen oder keiner Konfession an, erhält jede Kirche nur ihren Teil.'
+      it: 'I membri della Chiesa evangelica riformata, cattolica romana o cattolica cristiana pagano l’imposta di culto (Kirchensteuer) al moltiplicatore della loro parrocchia. Quando una coppia, o un genitore e figli sotto i 16 anni, appartengono a Chiese diverse o a nessuna, ogni Chiesa riceve solo la sua parte.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=93'
+      label:
+        en: 'Solothurn tax law (StG), § 249, p. 93: the church tax (Kirchensteuer)'
+        fr: 'Loi fiscale soleuroise (StG), § 249, p. 93 : l’impôt ecclésiastique (Kirchensteuer)'
+        de: 'Steuergesetz (StG), § 249, S. 93: Kirchgemeinden, Kirchensteuer'
+        it: 'Legge tributaria solettese (StG), § 249, p. 93: l’imposta di culto (Kirchensteuer)'
+    text:
+      p1:
+        en: 'On 31 December 2026, were you a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, étiez-vous membre de l’une de ces Églises ?'
+        de: 'Warst du am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026 eri membro di una di queste Chiese?'
+      p2:
+        en: 'On 31 December 2026, was your spouse or partner a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, votre conjoint ou partenaire était-il membre de l’une de ces Églises ?'
+        de: 'War dein Partner oder deine Partnerin am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026 il tuo coniuge o partner era membro di una di queste Chiese?'
+    help:
+      en: 'Another religion, or none, pays no church tax. If you joined or left in 2026, the tax counts for those days only: Taxpresso counts the whole year.'
+      fr: 'Une autre religion, ou aucune, ne paie pas d’impôt ecclésiastique. Si vous êtes entré ou sorti en 2026, l’impôt ne vaut que pour ces jours : Taxpresso compte toute l’année.'
+      de: 'Eine andere Religion oder keine zahlt keine Kirchensteuer. Bist du 2026 ein- oder ausgetreten, gilt die Steuer nur für diese Tage: Taxpresso rechnet mit dem ganzen Jahr.'
+      it: 'Con un’altra religione, o nessuna, non si paga l’imposta di culto. Se sei entrato o uscito nel 2026, l’imposta vale solo per quei giorni: Taxpresso conta tutto l’anno.'
+    options:
+      - value: reformed
+        label:
+          en: 'Evangelical Reformed (evangelisch-reformiert)'
+          fr: 'Évangélique réformée (evangelisch-reformiert)'
+          de: 'Evangelisch-reformiert'
+          it: 'Evangelica riformata (evangelisch-reformiert)'
+        chip: { en: 'Reformed', fr: 'Réformé(e)', de: 'Reformiert', it: 'Chiesa riformata' }
+      - value: catholic
+        label:
+          en: 'Roman Catholic (römisch-katholisch)'
+          fr: 'Catholique romaine (römisch-katholisch)'
+          de: 'Römisch-katholisch'
+          it: 'Cattolica romana (römisch-katholisch)'
+        chip: { en: 'Catholic', fr: 'Catholique', de: 'Katholisch', it: 'Chiesa cattolica' }
+      - value: christ_catholic
+        label:
+          en: 'Christ Catholic (christkatholisch)'
+          fr: 'Catholique-chrétienne (christkatholisch)'
+          de: 'Christkatholisch'
+          it: 'Cattolica cristiana (christkatholisch)'
+        chip:
+          en: 'Christ Catholic'
+          fr: 'Catholique-chrétien(ne)'
+          de: 'Christkatholisch'
+          it: 'Chiesa cattolica cristiana'
+      - value: none
+        label:
+          en: 'None of these'
+          fr: 'Aucune de ces Églises'
+          de: 'Keine davon'
+          it: 'Nessuna di queste'
+
+  # Under 16 a child's church counts too: the children together carry a third of the church tax
+  # (so-2026-law-steuergesetz § 249 Abs. 3 and 4, p. 93). Asked for the children the household counts
+  # (Abs. 4bis): not when the other parent counts them (child support paid).
+  - id: child_church
+    key: so.child_church
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: so.child_age
+    derive:
+      - when: { key: so.child_age, in: [under18, adult] }
+        value: none
+        because:
+          en: 'Only the church of a child under 16 counts for the church tax.'
+          fr: 'Seule l’Église d’un enfant de moins de 16 ans compte pour l’impôt ecclésiastique.'
+          de: 'Nur die Konfession eines Kindes unter 16 zählt für die Kirchensteuer.'
+          it: 'Per l’imposta di culto conta solo la Chiesa di un figlio sotto i 16 anni.'
+        source: 'so-2026-law-steuergesetz § 249 Abs. 3 (p. 93)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - any:
+            - { key: profile.children_custody, in: [with_household] }
+            - { key: profile.civil_status, in: [married, registered_partnership] }
+            - key: profile.child_support
+              in: [i_receive, none_i_earn_more, none_other_earns_more, none_unsure]
+    explain:
+      en: 'Children under 16 carry a third of a family’s church tax (Kirchensteuer), for the churches they belong to: in a family of several churches, or partly of none, their church changes the tax.'
+      fr: 'Les enfants de moins de 16 ans portent un tiers de l’impôt ecclésiastique d’une famille (Kirchensteuer), pour les Églises auxquelles ils appartiennent : dans une famille de plusieurs Églises, ou en partie sans Église, la leur change l’impôt.'
+      de: 'Kinder unter 16 tragen einen Drittel der Kirchensteuer einer Familie, für die Kirchen, denen sie angehören: In einer Familie mit mehreren Konfessionen, oder teils ohne, ändert ihre Konfession die Steuer.'
+      it: 'I figli sotto i 16 anni portano un terzo dell’imposta di culto di una famiglia (Kirchensteuer), per le Chiese a cui appartengono: in una famiglia di più Chiese, o in parte senza Chiesa, la loro cambia l’imposta.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=93'
+      label:
+        en: 'Solothurn tax law (StG), § 249, p. 93: the church tax (Kirchensteuer)'
+        fr: 'Loi fiscale soleuroise (StG), § 249, p. 93 : l’impôt ecclésiastique (Kirchensteuer)'
+        de: 'Steuergesetz (StG), § 249, S. 93: Kirchgemeinden, Kirchensteuer'
+        it: 'Legge tributaria solettese (StG), § 249, p. 93: l’imposta di culto (Kirchensteuer)'
+    text:
+      en: 'On 31 December 2026, was child {n} a member of one of these churches?'
+      fr: 'Au 31 décembre 2026, l’enfant {n} était-il membre de l’une de ces Églises ?'
+      de: 'War Kind {n} am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+      it: 'Il 31 dicembre 2026 il figlio {n} era membro di una di queste Chiese?'
+    help:
+      en: 'Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: reformed
+        label:
+          en: 'Evangelical Reformed (evangelisch-reformiert)'
+          fr: 'Évangélique réformée (evangelisch-reformiert)'
+          de: 'Evangelisch-reformiert'
+          it: 'Evangelica riformata (evangelisch-reformiert)'
+      - value: catholic
+        label:
+          en: 'Roman Catholic (römisch-katholisch)'
+          fr: 'Catholique romaine (römisch-katholisch)'
+          de: 'Römisch-katholisch'
+          it: 'Cattolica romana (römisch-katholisch)'
+      - value: christ_catholic
+        label:
+          en: 'Christ Catholic (christkatholisch)'
+          fr: 'Catholique-chrétienne (christkatholisch)'
+          de: 'Christkatholisch'
+          it: 'Cattolica cristiana (christkatholisch)'
+      - value: none
+        label:
+          en: 'None of these'
+          fr: 'Aucune de ces Églises'
+          de: 'Keine davon'
+          it: 'Nessuna di queste'
+
+  # so-2026-law-steuergesetz §§ 21 to 31 (p. 9 to 16): every income, by its kind.
+  - use: income_sources
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=9'
+      label:
+        en: 'Solothurn tax law (StG), § 21, p. 9: taxable income'
+        fr: 'Loi fiscale soleuroise (StG), § 21, p. 9 : les revenus imposables'
+        de: 'Steuergesetz (StG), § 21, S. 9: Steuerbare Einkünfte'
+        it: 'Legge tributaria solettese (StG), § 21, p. 9: i redditi imponibili'
+    options:
+      - value: salary
+        label: { en: 'A salary', fr: 'Un salaire', de: 'Ein Lohn', it: 'Un salario' }
+      - value: replacement_income
+        label:
+          en: 'Unemployment, sickness or accident benefits'
+          fr: 'Des indemnités (chômage, maladie, accident)'
+          de: 'Taggelder (Arbeitslosigkeit, Krankheit, Unfall)'
+          it: 'Indennità di disoccupazione, malattia o infortunio'
+        chip: { en: 'Benefits', fr: 'Indemnités', de: 'Taggelder', it: 'Indennità' }
+      - value: pension
+        label:
+          en: 'A pension (AHV, IV or pension fund)'
+          fr: 'Une rente (AVS, AI ou caisse de pension)'
+          de: 'Eine Rente (AHV, IV oder Pensionskasse)'
+          it: 'Una rendita (AVS, AI o cassa pensione)'
+        chip: { en: 'Pension', fr: 'Rente', de: 'Rente', it: 'Rendita' }
+      - value: alimony
+        label:
+          en: 'Alimony or child support received'
+          fr: 'Une pension alimentaire reçue'
+          de: 'Erhaltene Unterhaltsbeiträge'
+          it: 'Alimenti o contributi di mantenimento ricevuti'
+        chip:
+          en: 'Receives alimony'
+          fr: 'Reçoit une pension'
+          de: 'Erhält Unterhalt'
+          it: 'Riceve alimenti'
+      - value: self_employment
+        label:
+          en: 'Income from self-employment'
+          fr: 'Un revenu d’activité indépendante'
+          de: 'Einkommen aus selbständiger Erwerbstätigkeit'
+          it: 'Reddito da attività lucrativa indipendente'
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
+
+  # so-2026-law-steuergesetz § 141 Abs. 1 Bst. a (p. 61): a salary certificate for every job.
+  - use: employers
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=61'
+      label:
+        en: 'Solothurn tax law (StG), § 141, p. 61: what goes with the return'
+        fr: 'Loi fiscale soleuroise (StG), § 141, p. 61 : ce qui accompagne la déclaration'
+        de: 'Steuergesetz (StG), § 141, S. 61: Beilagen zur Steuererklärung'
+        it: 'Legge tributaria solettese (StG), § 141, p. 61: gli allegati alla dichiarazione'
+    help:
+      en: 'Each one gives you a salary certificate (Lohnausweis).'
+      fr: 'Chacun vous remet un certificat de salaire (Lohnausweis).'
+      de: 'Jeder gibt dir einen Lohnausweis.'
+      it: 'Ognuno ti rilascia un certificato di salario (Lohnausweis).'
+
+  # Swiss, a C permit or another permit: whether tax is taken at source follows from it and the
+  # income (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
+  - use: residence
+
+  # Tax at source (Quellensteuer): an ordinary assessment afterwards (NOV) from the federal threshold
+  # on, or on a written request by 31 March of the next year, which can't be withdrawn
+  # (so-na-law-steuerverordnung-3-quellensteuer § 5 and 6, p. 3).
+  - use: taxed_at_source
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5537/pdf_file_with_annexes#page=3'
+      label:
+        en: 'Solothurn rules on tax at source (StVO 3), § 6, p. 3: an ordinary assessment on request'
+        fr: 'Règles soleuroises sur l’impôt à la source (StVO 3), § 6, p. 3 : une taxation ordinaire sur demande'
+        de: 'Steuerverordnung Nr. 3 (StVO 3), § 6, S. 3: Nachträgliche ordentliche Veranlagung auf Antrag'
+        it: 'Regole solettesi sull’imposta alla fonte (StVO 3), § 6, p. 3: una tassazione ordinaria su richiesta'
+    help:
+      en: 'If so, it shows on the salary certificate (Lohnausweis, Ziffer 12).'
+      fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
+      de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
+      it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
+  # Tax at source: the canton's law is packages/rules-ch/src/source-tax/cantons/so.ts; the
+  # questions are in data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
+
+  # Travel to work: so-2026-law-steuerverordnung-13-berufskosten § 3 (p. 2): what public transport
+  # cost; a bike or a moped, a flat amount; a car or a motorbike, what public transport would have
+  # cost, or per km when there is none or it can't be expected. A yearly maximum
+  # (so-2026-tariff-steuerverordnung-20 § 1ter, p. 2). No "over 2 hours a day" choice: only Geneva's
+  # meal rule needs it.
+  - use: commute
+    explain:
+      en: 'Getting to work is deducted (Fahrkosten zwischen Wohn- und Arbeitsstätte), up to a yearly limit in Solothurn and another one for the federal tax. How you get there decides how it is counted.'
+      fr: 'Le trajet pour le travail se déduit (Fahrkosten zwischen Wohn- und Arbeitsstätte), jusqu’à une limite annuelle à Soleure et une autre pour l’impôt fédéral. Votre moyen de transport décide comment il est compté.'
+      de: 'Der Arbeitsweg wird abgezogen (Fahrkosten zwischen Wohn- und Arbeitsstätte), bis zu einem jährlichen Höchstbetrag in Solothurn und einem anderen bei der Bundessteuer. Wie du hinkommst, entscheidet, wie er gezählt wird.'
+      it: 'Il tragitto per andare al lavoro si deduce (Fahrkosten zwischen Wohn- und Arbeitsstätte), fino a un limite annuo a Soletta e a un altro per l’imposta federale. Il mezzo che usi decide come viene calcolato.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+    help:
+      en: 'Choose how you went on most work days.'
+      fr: 'Choisissez comment vous y alliez la plupart des jours de travail.'
+      de: 'Wähl, wie du an den meisten Arbeitstagen hingekommen bist.'
+      it: 'Scegli come ci andavi nella maggior parte dei giorni di lavoro.'
+    options:
+      - value: public_transport
+        label:
+          en: 'Public transport'
+          fr: 'Transports publics'
+          de: 'Öffentlicher Verkehr'
+          it: 'Trasporti pubblici'
+      - { value: car, label: { en: 'Car', fr: 'Voiture', de: 'Auto', it: 'Auto' } }
+      - value: motorbike
+        label:
+          en: 'Motorbike or scooter with a white number plate'
+          fr: 'Moto ou scooter à plaque blanche'
+          de: 'Motorrad oder Roller mit weissem Kontrollschild'
+          it: 'Moto o scooter con targa bianca'
+      - value: bike
+        label:
+          en: 'Bike, e-bike or moped with a yellow number plate'
+          fr: 'Vélo, vélo électrique ou cyclomoteur à plaque jaune'
+          de: 'Velo, E-Bike oder Mofa mit gelbem Kontrollschild'
+          it: 'Bicicletta, e-bike o ciclomotore con targa gialla'
+      - { value: walk, label: { en: 'On foot', fr: 'À pied', de: 'Zu Fuss', it: 'A piedi' } }
+      - value: mostly_home
+        label:
+          en: 'From home, almost every day'
+          fr: 'Depuis chez moi, presque tous les jours'
+          de: 'Von zu Hause, fast jeden Tag'
+          it: 'Da casa, quasi tutti i giorni'
+        chip: { en: 'Works from home', fr: 'Télétravail', de: 'Homeoffice', it: 'Telelavoro' }
+
+  - use: commute_transit_cost
+    explain:
+      en: 'You deduct what public transport to work cost you (Fahrkosten), up to a yearly limit in Solothurn and another one for the federal tax.'
+      fr: 'Vous déduisez ce que les transports publics vous ont coûté pour aller au travail (Fahrkosten), jusqu’à une limite annuelle à Soleure et une autre pour l’impôt fédéral.'
+      de: 'Du ziehst ab, was dich der öffentliche Verkehr zur Arbeit gekostet hat (Fahrkosten), bis zu einem jährlichen Höchstbetrag in Solothurn und einem anderen bei der Bundessteuer.'
+      it: 'Deduci quanto ti sono costati i trasporti pubblici per andare al lavoro (Fahrkosten), fino a un limite annuo a Soletta e a un altro per l’imposta federale.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+
+  # Per km only when there is no public transport or it can't be expected of you: frailty, the distance
+  # to the next stop, an unfavourable timetable (so-2026-law-steuerverordnung-13-berufskosten § 3
+  # Abs. 1 Bst. d, p. 2).
+  - use: commute_transit_usable
+    explain:
+      en: 'A driver deducts what public transport would have cost. The kilometres count only if there is none for the trip, or you can’t be expected to use it: frailty, a long way to the next stop or an unfavourable timetable.'
+      fr: 'Un conducteur déduit ce qu’auraient coûté les transports publics. Les kilomètres ne comptent que s’il n’y en a pas pour ce trajet, ou si on ne peut pas l’exiger de vous : infirmité, arrêt éloigné ou horaire défavorable.'
+      de: 'Wer fährt, zieht ab, was der öffentliche Verkehr gekostet hätte. Die Kilometer zählen nur, wenn es für diesen Weg keinen gibt oder er dir nicht zugemutet werden kann: Gebrechlichkeit, eine weit entfernte Haltestelle oder ein ungünstiger Fahrplan.'
+      it: 'Chi guida deduce quanto sarebbero costati i trasporti pubblici. I chilometri contano solo se per quel tragitto non ce ne sono, o se non si può pretendere che tu li usi: infermità, fermata lontana o orario sfavorevole.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+    options:
+      - value: 'yes'
+        label:
+          en: 'Yes, I could have used public transport'
+          fr: 'Oui, j’aurais pu prendre les transports publics'
+          de: 'Ja, ich hätte den öffentlichen Verkehr nutzen können'
+          it: 'Sì, avrei potuto usare i trasporti pubblici'
+      - value: 'no'
+        label:
+          en: 'No: none for the trip, a long way to the stop, the timetable or frailty'
+          fr: 'Non : aucun pour ce trajet, un arrêt éloigné, l’horaire ou une infirmité'
+          de: 'Nein: keiner für diesen Weg, eine weit entfernte Haltestelle, der Fahrplan oder Gebrechlichkeit'
+          it: 'No: non ce ne sono per quel tragitto, una fermata lontana, l’orario o un’infermità'
+
+  - use: commute_transit_equivalent
+    explain:
+      en: 'That price is what you deduct for driving to work (Fahrkosten), up to a yearly limit in Solothurn and another one for the federal tax.'
+      fr: 'C’est ce prix que vous déduisez pour le trajet en véhicule (Fahrkosten), jusqu’à une limite annuelle à Soleure et une autre pour l’impôt fédéral.'
+      de: 'Diesen Preis ziehst du für die Fahrt zur Arbeit ab (Fahrkosten), bis zu einem jährlichen Höchstbetrag in Solothurn und einem anderen bei der Bundessteuer.'
+      it: 'È questo prezzo che deduci per andare al lavoro con il tuo veicolo (Fahrkosten), fino a un limite annuo a Soletta e a un altro per l’imposta federale.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+
+  - use: commute_distance
+    explain:
+      en: 'When public transport can’t be expected of you, a rate per kilometre counts, for a trip of at least one kilometre each way, up to a yearly limit in Solothurn and another one for the federal tax.'
+      fr: 'Quand on ne peut pas exiger les transports publics de vous, un montant par kilomètre compte, pour un trajet d’au moins un kilomètre par sens, jusqu’à une limite annuelle à Soleure et une autre pour l’impôt fédéral.'
+      de: 'Ist dir der öffentliche Verkehr nicht zumutbar, zählt ein Betrag pro Kilometer, ab einem Kilometer pro Weg, bis zu einem jährlichen Höchstbetrag in Solothurn und einem anderen bei der Bundessteuer.'
+      it: 'Quando non si può pretendere che tu usi i trasporti pubblici, conta un importo per chilometro, per un tragitto di almeno un chilometro, fino a un limite annuo a Soletta e a un altro per l’imposta federale.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+
+  - use: commute_drive_days
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=2'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 3, p. 2: travel to work'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 3, p. 2 : les trajets pour le travail'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 3, S. 2: Fahrtkosten'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 3, p. 2: il tragitto per andare al lavoro'
+    help:
+      en: 'The days you actually worked there. Leave out holidays, sick days and days worked from home. Lunch at home in between counts at most as a meal away.'
+      fr: 'Les jours effectivement travaillés sur place. Sans les vacances, les jours de maladie et les jours de télétravail. Un retour à midi compte au plus comme un repas à l’extérieur.'
+      de: 'Die effektiven Arbeitstage am Arbeitsort. Ohne Ferien, Krankheitstage und Tage im Homeoffice. Eine Heimfahrt über Mittag zählt höchstens wie eine auswärtige Mahlzeit.'
+      it: 'I giorni in cui hai effettivamente lavorato sul posto. Senza le vacanze, i giorni di malattia e i giorni di telelavoro. Un rientro a mezzogiorno conta al massimo come un pasto fuori casa.'
+
+  # so-2026-law-steuerverordnung-13-berufskosten § 4 (p. 3: a fixed amount per main meal up to a yearly
+  # limit, half with a canteen or meal vouchers).
+  - use: meal_days
+    explain:
+      en: 'Lunch away from home because of work (Mehrkosten für Verpflegung) counts as a fixed amount per day, up to a yearly limit, for both taxes; half of it when your employer makes the meal cheaper (box G of your salary certificate).'
+      fr: 'Le repas de midi pris hors du domicile à cause du travail (Mehrkosten für Verpflegung) compte pour un montant fixe par jour, jusqu’à une limite annuelle, pour les deux impôts ; la moitié quand l’employeur réduit le prix du repas (case G du certificat de salaire).'
+      de: 'Das Mittagessen auswärts wegen der Arbeit (Mehrkosten für Verpflegung) zählt mit einem festen Betrag pro Tag, bis zu einem jährlichen Höchstbetrag, bei beiden Steuern; die Hälfte, wenn dein Arbeitgeber die Mahlzeit verbilligt (Feld G des Lohnausweises).'
+      it: 'Il pranzo fuori casa per motivi di lavoro (Mehrkosten für Verpflegung) conta come un importo fisso al giorno, fino a un limite annuo, per entrambe le imposte; la metà quando il tuo datore di lavoro riduce il prezzo del pasto (casella G del tuo certificato di salario).'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5577/pdf_file_with_annexes#page=3'
+      label:
+        en: 'Solothurn rules on the costs of work (StVO 13), § 4, p. 3: meals away from home'
+        fr: 'Règles soleuroises sur les frais professionnels (StVO 13), § 4, p. 3 : les repas hors du domicile'
+        de: 'Steuerverordnung Nr. 13 (StVO 13), § 4, S. 3: Mehrkosten für Verpflegung'
+        it: 'Regole solettesi sulle spese professionali (StVO 13), § 4, p. 3: i pasti fuori casa'
+
+  # so-2026-law-steuergesetz § 141 Abs. 1 Bst. c (p. 61): lists of all securities, claims and debts; the
+  # children's go with their parents' (§ 14 Abs. 2, p. 6).
+  - use: banks
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=61'
+      label:
+        en: 'Solothurn tax law (StG), § 141, p. 61: what goes with the return, the list of securities'
+        fr: 'Loi fiscale soleuroise (StG), § 141, p. 61 : ce qui accompagne la déclaration, l’état des titres'
+        de: 'Steuergesetz (StG), § 141, S. 61: Beilagen, Verzeichnis der Wertschriften'
+        it: 'Legge tributaria solettese (StG), § 141, p. 61: gli allegati, l’elenco dei titoli'
+    help:
+      en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. They all go into the list of securities (Wertschriftenverzeichnis).'
+      fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Ils vont tous dans l’état des titres (Wertschriftenverzeichnis).'
+      de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Sie gehören alle ins Wertschriftenverzeichnis.'
+      it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Vanno tutti nell’elenco dei titoli (Wertschriftenverzeichnis).'
+
+  # so-2026-law-steuergesetz § 61 (p. 31): every asset, at its market value.
+  - use: crypto
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=31'
+      label:
+        en: 'Solothurn tax law (StG), § 61, p. 31: taxable assets'
+        fr: 'Loi fiscale soleuroise (StG), § 61, p. 31 : les actifs imposables'
+        de: 'Steuergesetz (StG), § 61, S. 31: Aktiven, Allgemeines'
+        it: 'Legge tributaria solettese (StG), § 61, p. 31: gli attivi imponibili'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, pillar 3a (Selbstvorsorge)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, 3e pilier A (Selbstvorsorge)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, gebundene Selbstvorsorge (Säule 3a)'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, pilastro 3a (Selbstvorsorge)'
+    help:
+      en: 'Your bank or insurer sends an attestation: keep it for your return (gebundene Selbstvorsorge, Säule 3a).'
+      fr: 'Votre banque ou votre assurance vous envoie une attestation : gardez-la pour votre déclaration (gebundene Selbstvorsorge, Säule 3a).'
+      de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung: Bewahr sie für deine Steuererklärung auf (gebundene Selbstvorsorge, Säule 3a).'
+      it: 'La tua banca o la tua assicurazione ti manda un’attestazione: conservala per la dichiarazione (gebundene Selbstvorsorge, Säule 3a).'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, pension fund buy-ins'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, rachats dans la caisse de pension'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Einkauf in die berufliche Vorsorge'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, riscatti nella cassa pensione'
+    help:
+      en: 'A voluntary payment on top of the usual contributions (Einkauf in die berufliche Vorsorge). Count only a buy-in your salary certificate doesn’t show (box 10.2).'
+      fr: 'Un versement volontaire en plus des cotisations habituelles (Einkauf in die berufliche Vorsorge). Ne comptez qu’un rachat que votre certificat de salaire n’indique pas (chiffre 10.2).'
+      de: 'Eine freiwillige Zahlung zusätzlich zu den üblichen Beiträgen (Einkauf in die berufliche Vorsorge). Zähl nur einen Einkauf, den dein Lohnausweis nicht zeigt (Ziffer 10.2).'
+      it: 'Un versamento volontario oltre ai contributi abituali (Einkauf in die berufliche Vorsorge). Conta solo un riscatto che il tuo certificato di salario non indica (cifra 10.2).'
+
+  # so-2026-law-steuergesetz § 41 Abs. 1 Bst. a, f, k and l (p. 21 and 22).
+  - use: payments
+    explain:
+      en: 'Each of these can lower your tax if you keep the proof: debt interest (Schuldzinsen), alimony paid (Unterhaltsbeiträge), medical and dental costs above a share of your income (Krankheits- und Unfallkosten) and donations (freiwillige Leistungen).'
+      fr: 'Chacun de ces frais peut diminuer votre impôt si vous en gardez la preuve : intérêts passifs (Schuldzinsen), pensions alimentaires versées (Unterhaltsbeiträge), frais médicaux et dentaires au-delà d’une part de votre revenu (Krankheits- und Unfallkosten) et dons (freiwillige Leistungen).'
+      de: 'Jede dieser Ausgaben kann deine Steuer senken, wenn du den Beleg aufbewahrst: Schuldzinsen, bezahlte Unterhaltsbeiträge, Krankheits- und Unfallkosten über einem Anteil deines Einkommens und Spenden (freiwillige Leistungen).'
+      it: 'Ognuna di queste spese può ridurre le tue imposte se ne conservi la prova: interessi passivi (Schuldzinsen), alimenti versati (Unterhaltsbeiträge), spese mediche e dentarie oltre una parte del tuo reddito (Krankheits- und Unfallkosten) e donazioni (freiwillige Leistungen).'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali'
+
+  # What Taxpresso can't prepare for Solothurn yet: property but the home below, inheritances and
+  # gifts, income from abroad. eTax Solothurn is the canton's online return
+  # (so-na-efiling-steuerverordnung-21-etax § 1, p. 1).
+  - use: special
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5539/pdf_file_with_annexes#page=1'
+      label:
+        en: 'Solothurn rules on the online return (StVO 21), § 1, p. 1: eTax Solothurn, the canton’s online return'
+        fr: 'Règles soleuroises sur la déclaration en ligne (StVO 21), § 1, p. 1 : eTax Solothurn, la déclaration en ligne du canton'
+        de: 'Steuerverordnung Nr. 21 (StVO 21), § 1, S. 1: Elektronische Steuerdeklarationslösung (eTax Solothurn)'
+        it: 'Regole solettesi sulla dichiarazione online (StVO 21), § 1, p. 1: eTax Solothurn, la dichiarazione online del Cantone'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-so, capital.ts):
+  # so-2026-law-steuergesetz § 47 (p. 25).
+  - use: pension_capital
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=25'
+      label:
+        en: 'Solothurn tax law (StG), § 47, p. 25: lump sums from pension savings'
+        fr: 'Loi fiscale soleuroise (StG), § 47, p. 25 : les capitaux de prévoyance'
+        de: 'Steuergesetz (StG), § 47, S. 25: Kapitalleistungen und Kapitalzahlungen'
+        it: 'Legge tributaria solettese (StG), § 47, p. 25: le prestazioni in capitale della previdenza'
+
+  # The home they own and live in: its value and its rental value are set by the tax office
+  # (so-2026-law-steuergesetz § 28, p. 14, and § 62, p. 31; packages/rules-so, home.ts).
+  - use: swiss_property
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=14'
+      label:
+        en: 'Solothurn tax law (StG), § 28, p. 14: the rental value of your home (Mietwert)'
+        fr: 'Loi fiscale soleuroise (StG), § 28, p. 14 : la valeur locative de votre logement (Mietwert)'
+        de: 'Steuergesetz (StG), § 28, S. 14: Mietwert der eigenen Wohnung'
+        it: 'Legge tributaria solettese (StG), § 28, p. 14: il valore locativo della tua abitazione (Mietwert)'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=14'
+      label:
+        en: 'Solothurn tax law (StG), § 28, p. 14: the rental value of your home (Mietwert)'
+        fr: 'Loi fiscale soleuroise (StG), § 28, p. 14 : la valeur locative de votre logement (Mietwert)'
+        de: 'Steuergesetz (StG), § 28, S. 14: Mietwert der eigenen Wohnung'
+        it: 'Legge tributaria solettese (StG), § 28, p. 14: il valore locativo della tua abitazione (Mietwert)'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/4884/pdf_file_with_annexes#page=5'
+      label:
+        en: 'Solothurn rules on a home’s upkeep (StVO 16), § 11, p. 5: the flat deduction by the building’s age'
+        fr: 'Règles soleuroises sur l’entretien d’un logement (StVO 16), § 11, p. 5 : la déduction forfaitaire selon l’âge du bâtiment'
+        de: 'Steuerverordnung Nr. 16 (StVO 16), § 11, S. 5: Höhe des Pauschalabzuges'
+        it: 'Regole solettesi sulla manutenzione di un’abitazione (StVO 16), § 11, p. 5: la deduzione forfettaria secondo l’età dello stabile'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=20'
+      label:
+        en: 'Solothurn tax law (StG), § 39, p. 20: a home’s costs'
+        fr: 'Loi fiscale soleuroise (StG), § 39, p. 20 : les frais d’un logement'
+        de: 'Steuergesetz (StG), § 39, S. 20: Abzüge bei Privatvermögen, Liegenschaften'
+        it: 'Legge tributaria solettese (StG), § 39, p. 20: le spese di un’abitazione'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, debt interest (Schuldzinsen)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, intérêts passifs (Schuldzinsen)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, private Schuldzinsen'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, interessi passivi (Schuldzinsen)'
+
+  # One sole proprietorship (so-2026-law-steuergesetz § 23, p. 10; § 34, p. 18); the losses of the
+  # seven years before (§ 37, p. 20).
+  - use: business_form
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=10'
+      label:
+        en: 'Solothurn tax law (StG), § 23, p. 10: self-employment'
+        fr: 'Loi fiscale soleuroise (StG), § 23, p. 10 : l’activité indépendante'
+        de: 'Steuergesetz (StG), § 23, S. 10: Selbständige Erwerbstätigkeit'
+        it: 'Legge tributaria solettese (StG), § 23, p. 10: l’attività indipendente'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=20'
+      label:
+        en: 'Solothurn tax law (StG), § 37, p. 20: losses of earlier years'
+        fr: 'Loi fiscale soleuroise (StG), § 37, p. 20 : les pertes des années précédentes'
+        de: 'Steuergesetz (StG), § 37, S. 20: Abzug von Verlusten'
+        it: 'Legge tributaria solettese (StG), § 37, p. 20: le perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=20'
+      label:
+        en: 'Solothurn tax law (StG), § 37, p. 20: losses of earlier years'
+        fr: 'Loi fiscale soleuroise (StG), § 37, p. 20 : les pertes des années précédentes'
+        de: 'Steuergesetz (StG), § 37, S. 20: Abzug von Verlusten'
+        it: 'Legge tributaria solettese (StG), § 37, p. 20: le perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
+# The documents, with the article of Solothurn's law.
+requirements:
+  - use: salary_certificate
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=61'
+      label:
+        en: 'Solothurn tax law (StG), § 141, p. 61: what goes with the return'
+        fr: 'Loi fiscale soleuroise (StG), § 141, p. 61 : ce qui accompagne la déclaration'
+        de: 'Steuergesetz (StG), § 141, S. 61: Beilagen zur Steuererklärung'
+        it: 'Legge tributaria solettese (StG), § 141, p. 61: gli allegati alla dichiarazione'
+    source: 'so-2026-law-steuergesetz § 141 (p. 61)'
+
+  - use: replacement_income
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=16'
+      label:
+        en: 'Solothurn tax law (StG), § 31, p. 16: other income, daily allowances'
+        fr: 'Loi fiscale soleuroise (StG), § 31, p. 16 : autres revenus, indemnités journalières'
+        de: 'Steuergesetz (StG), § 31, S. 16: Übrige Einkünfte, Erwerbsersatz'
+        it: 'Legge tributaria solettese (StG), § 31, p. 16: altri redditi, indennità giornaliere'
+    source: 'so-2026-law-steuergesetz § 31 (p. 16)'
+
+  - use: pension
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=15'
+      label:
+        en: 'Solothurn tax law (StG), § 29, p. 15: pensions (Renten)'
+        fr: 'Loi fiscale soleuroise (StG), § 29, p. 15 : rentes (Renten)'
+        de: 'Steuergesetz (StG), § 29, S. 15: Renten und andere wiederkehrende Einkünfte'
+        it: 'Legge tributaria solettese (StG), § 29, p. 15: rendite (Renten)'
+    source: 'so-2026-law-steuergesetz § 29 and 30 (p. 15)'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, pillar 3a (Selbstvorsorge)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, 3e pilier A (Selbstvorsorge)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, gebundene Selbstvorsorge (Säule 3a)'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, pilastro 3a (Selbstvorsorge)'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. i (p. 21)'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, pension fund buy-ins'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, rachats dans la caisse de pension'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Einkauf in die berufliche Vorsorge'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, riscatti nella cassa pensione'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. h (p. 21)'
+
+  - use: health_premiums
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=22'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 22: general deductions, insurance premiums'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 22 : déductions générales, primes d’assurance'
+        de: 'Steuergesetz (StG), § 41, S. 22: Allgemeine Abzüge, Versicherungsprämien'
+        it: 'Legge tributaria solettese (StG), § 41, p. 22: deduzioni generali, premi assicurativi'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 2 and 3 (p. 22)'
+
+  - use: banks
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=61'
+      label:
+        en: 'Solothurn tax law (StG), § 141, p. 61: what goes with the return, the list of securities'
+        fr: 'Loi fiscale soleuroise (StG), § 141, p. 61 : ce qui accompagne la déclaration, l’état des titres'
+        de: 'Steuergesetz (StG), § 141, S. 61: Beilagen, Verzeichnis der Wertschriften'
+        it: 'Legge tributaria solettese (StG), § 141, p. 61: gli allegati, l’elenco dei titoli'
+    source: 'so-2026-law-steuergesetz § 141 (p. 61)'
+
+  - use: crypto
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=31'
+      label:
+        en: 'Solothurn tax law (StG), § 61, p. 31: taxable assets'
+        fr: 'Loi fiscale soleuroise (StG), § 61, p. 31 : les actifs imposables'
+        de: 'Steuergesetz (StG), § 61, S. 31: Aktiven, Allgemeines'
+        it: 'Legge tributaria solettese (StG), § 61, p. 31: gli attivi imponibili'
+    source: 'so-2026-law-steuergesetz § 61 (p. 31)'
+
+  - use: childcare
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, childcare (Drittbetreuung)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, frais de garde (Drittbetreuung)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Drittbetreuung von Kindern'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, spese di custodia (Drittbetreuung)'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. d (p. 21)'
+
+  - use: medical
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, medical costs'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, frais médicaux'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Krankheits- und Unfallkosten'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, spese di malattia'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. k (p. 21)'
+
+  - use: donations
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=22'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 22: general deductions, donations'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 22 : déductions générales, dons'
+        de: 'Steuergesetz (StG), § 41, S. 22: Allgemeine Abzüge, freiwillige Leistungen'
+        it: 'Legge tributaria solettese (StG), § 41, p. 22: deduzioni generali, donazioni'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. l (p. 22)'
+
+  - use: loan_interest
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, debt interest (Schuldzinsen)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, intérêts passifs (Schuldzinsen)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, private Schuldzinsen'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, interessi passivi (Schuldzinsen)'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. a (p. 21)'
+
+  - use: property_values_home
+    label:
+      en: 'Your home: its value (Katasterwert) and its rental value (Mietwert)'
+      fr: 'Votre logement : sa valeur cadastrale (Katasterwert) et sa valeur locative (Mietwert)'
+      de: 'Dein Zuhause: sein Katasterwert und sein Mietwert'
+      it: 'La tua abitazione: il suo valore di stima (Katasterwert) e il suo valore locativo (Mietwert)'
+    explain:
+      en: 'Both are set by the canton. The Katasterwert counts for the wealth tax, the Mietwert for the income tax; for the federal tax, Taxpresso adds the surcharge a home of modest value has.'
+      fr: 'Le canton fixe les deux. Le Katasterwert compte pour l’impôt sur la fortune, le Mietwert pour l’impôt sur le revenu ; pour l’impôt fédéral, Taxpresso ajoute le supplément qui vaut pour un logement de valeur modeste.'
+      de: 'Beide legt der Kanton fest. Der Katasterwert zählt für die Vermögenssteuer, der Mietwert für die Einkommenssteuer; für die Bundessteuer rechnet Taxpresso den Zuschlag dazu, der für ein Zuhause mit bescheidenem Wert gilt.'
+      it: 'Li fissa entrambi il Cantone. Il Katasterwert conta per l’imposta sulla sostanza, il Mietwert per l’imposta sul reddito; per l’imposta federale, Taxpresso aggiunge il supplemento previsto per un’abitazione di valore modesto.'
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=31'
+      label:
+        en: 'Solothurn tax law (StG), § 62, p. 31: a home’s value for the wealth tax (Katasterwert)'
+        fr: 'Loi fiscale soleuroise (StG), § 62, p. 31 : la valeur d’un logement pour l’impôt sur la fortune (Katasterwert)'
+        de: 'Steuergesetz (StG), § 62, S. 31: Grundstücke, Katasterwert'
+        it: 'Legge tributaria solettese (StG), § 62, p. 31: il valore di un’abitazione per l’imposta sulla sostanza (Katasterwert)'
+    reason:
+      en: 'From your last assessment, or the canton’s notice of your home’s value.'
+      fr: 'De votre dernière taxation, ou de la décision du canton sur la valeur de votre logement.'
+      de: 'Aus deiner letzten Veranlagung oder der Schätzungsverfügung des Kantons.'
+      it: 'Dalla tua ultima tassazione, o dalla decisione del Cantone sul valore della tua abitazione.'
+    source: 'so-2026-law-steuergesetz § 28 (p. 14), § 62 (p. 31)'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/4884/pdf_file_with_annexes#page=5'
+      label:
+        en: 'Solothurn rules on a home’s upkeep (StVO 16), § 11, p. 5: the flat deduction by the building’s age'
+        fr: 'Règles soleuroises sur l’entretien d’un logement (StVO 16), § 11, p. 5 : la déduction forfaitaire selon l’âge du bâtiment'
+        de: 'Steuerverordnung Nr. 16 (StVO 16), § 11, S. 5: Höhe des Pauschalabzuges'
+        it: 'Regole solettesi sulla manutenzione di un’abitazione (StVO 16), § 11, p. 5: la deduzione forfettaria secondo l’età dello stabile'
+    source: 'so-na-law-steuerverordnung-16-liegenschaftskosten § 11 (p. 5); so-2026-law-steuergesetz § 39 (p. 20)'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/4884/pdf_file_with_annexes#page=5'
+      label:
+        en: 'Solothurn rules on a home’s upkeep (StVO 16), § 11, p. 5: the flat deduction by the building’s age'
+        fr: 'Règles soleuroises sur l’entretien d’un logement (StVO 16), § 11, p. 5 : la déduction forfaitaire selon l’âge du bâtiment'
+        de: 'Steuerverordnung Nr. 16 (StVO 16), § 11, S. 5: Höhe des Pauschalabzuges'
+        it: 'Regole solettesi sulla manutenzione di un’abitazione (StVO 16), § 11, p. 5: la deduzione forfettaria secondo l’età dello stabile'
+    source: 'so-na-law-steuerverordnung-16-liegenschaftskosten § 11 (p. 5); so-2026-law-steuergesetz § 39 (p. 20)'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, debt interest (Schuldzinsen)'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, intérêts passifs (Schuldzinsen)'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, private Schuldzinsen'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, interessi passivi (Schuldzinsen)'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. a (p. 21), § 70 (p. 33)'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=61'
+      label:
+        en: 'Solothurn tax law (StG), § 141, p. 61: what goes with the return, the accounts'
+        fr: 'Loi fiscale soleuroise (StG), § 141, p. 61 : ce qui accompagne la déclaration, les comptes'
+        de: 'Steuergesetz (StG), § 141, S. 61: Beilagen, Jahresrechnung oder Aufstellungen'
+        it: 'Legge tributaria solettese (StG), § 141, p. 61: gli allegati, i conti'
+    source: 'so-2026-law-steuergesetz § 141 Abs. 2 (p. 61)'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, your own AHV contributions'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, vos propres cotisations AVS'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, eigene AHV-Beiträge'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, i tuoi contributi AVS'
+    source: 'so-2026-law-steuergesetz § 41 Abs. 1 Bst. g (p. 21)'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=25'
+      label:
+        en: 'Solothurn tax law (StG), § 47, p. 25: lump sums from pension savings'
+        fr: 'Loi fiscale soleuroise (StG), § 47, p. 25 : les capitaux de prévoyance'
+        de: 'Steuergesetz (StG), § 47, S. 25: Kapitalleistungen und Kapitalzahlungen'
+        it: 'Legge tributaria solettese (StG), § 47, p. 25: le prestazioni in capitale della previdenza'
+    source: 'so-2026-law-steuergesetz § 47 (p. 25)'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=25'
+      label:
+        en: 'Solothurn tax law (StG), § 47, p. 25: lump sums from pension savings'
+        fr: 'Loi fiscale soleuroise (StG), § 47, p. 25 : les capitaux de prévoyance'
+        de: 'Steuergesetz (StG), § 47, S. 25: Kapitalleistungen und Kapitalzahlungen'
+        it: 'Legge tributaria solettese (StG), § 47, p. 25: le prestazioni in capitale della previdenza'
+    source: 'so-2026-law-steuergesetz § 47 (p. 25)'
+
+  - use: alimony
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=21'
+      label:
+        en: 'Solothurn tax law (StG), § 41, p. 21: general deductions, alimony and child support'
+        fr: 'Loi fiscale soleuroise (StG), § 41, p. 21 : déductions générales, pensions alimentaires et contributions d’entretien'
+        de: 'Steuergesetz (StG), § 41, S. 21: Allgemeine Abzüge, Unterhaltsbeiträge'
+        it: 'Legge tributaria solettese (StG), § 41, p. 21: deduzioni generali, alimenti e contributi di mantenimento'
+    source: 'so-2026-law-steuergesetz § 31 Bst. f (p. 16), § 41 Abs. 1 Bst. f (p. 21)'
+
+  - use: separation_judgment
+    learnMore:
+      url: 'https://bgs.so.ch/api/de/versions/5504/pdf_file#page=35'
+      label:
+        en: 'Solothurn tax law (StG), § 78, p. 35: marriage, separation and death during the year'
+        fr: 'Loi fiscale soleuroise (StG), § 78, p. 35 : mariage, séparation et décès en cours d’année'
+        de: 'Steuergesetz (StG), § 78, S. 35: Begründung und Auflösung der Ehe'
+        it: 'Legge tributaria solettese (StG), § 78, p. 35: matrimonio, separazione e decesso durante l’anno'
+    source: 'so-2026-law-steuergesetz § 78 (p. 35)'

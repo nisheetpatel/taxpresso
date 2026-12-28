@@ -22,6 +22,8 @@ export const FIGURE_MODULES: Readonly<Record<string, () => Promise<{ figures: Ca
   JU: () => import('./figures/ju.ts'),
   NE: () => import('./figures/ne.ts'),
   VS: () => import('./figures/vs.ts'),
+  SO: () => import('./figures/so.ts'),
+  TG: () => import('./figures/tg.ts'),
 };
 
 /**

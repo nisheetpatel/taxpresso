@@ -65,8 +65,10 @@ questions:
   # taxable for the whole year), ti-2025-guide-istruzioni-pf-pdf p. 10 (Arrivo in Ticino di
   # contribuenti provenienti da altri cantoni: assoggettato per l'intero anno),
   # ag-2025-guide-wegleitung p. 7 and 8 (Wer füllt eine Steuererklärung aus?; Wohnsitzverlegung),
-  # ju-2025-guide-general p. 50 (Départ dans un autre canton, Arrivée d'un autre canton) and
-  # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile).
+  # ju-2025-guide-general p. 50 (Départ dans un autre canton, Arrivée d'un autre canton),
+  # ne-2025-guide-instructions-generales-pp p. 10 (Changement de domicile),
+  # so-2026-law-steuergesetz § 13 Abs. 3 (p. 5) and
+  # tg-na-stp-55-2-unterjaehrig (1.2: Zuzug aus oder Wegzug in anderen Kanton).
   - id: canton
     key: profile.canton
     group: basics
@@ -222,6 +224,24 @@ questions:
             it: 'Cantone Vallese',
           }
         chip: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese' }
+      - value: SO
+        label:
+          {
+            en: 'Canton of Solothurn',
+            fr: 'Canton de Soleure',
+            de: 'Kanton Solothurn',
+            it: 'Cantone di Soletta',
+          }
+        chip: { en: 'Solothurn', fr: 'Soleure', de: 'Solothurn', it: 'Soletta' }
+      - value: TG
+        label:
+          {
+            en: 'Canton of Thurgau',
+            fr: 'Canton de Thurgovie',
+            de: 'Kanton Thurgau',
+            it: 'Canton Turgovia',
+          }
+        chip: { en: 'Thurgau', fr: 'Thurgovie', de: 'Thurgau', it: 'Turgovia' }
       # The cantons Taxpresso covers are named from the options above ({cantonsOr}, {cantons}:
       # packages/questionnaire, schema.ts), so adding a canton adds its option only.
       - value: other

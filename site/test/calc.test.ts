@@ -248,9 +248,9 @@ describe('the payout page: sums', () => {
 describe('what the browser loads', () => {
   // What a phone loads for one page, before compression.
   const most = {
-    'engine.ts': 1_450_000,
-    'payout-engine.ts': 1_500_000,
-    'ask-engine.ts': 2_550_000,
+    'engine.ts': 1_600_000,
+    'payout-engine.ts': 1_650_000,
+    'ask-engine.ts': 2_850_000,
   };
   const load = async (entry: keyof typeof most) => {
     const code = await bundle(entry);

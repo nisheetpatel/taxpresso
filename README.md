@@ -1,6 +1,6 @@
 # Taxpresso
 
-**Your Swiss tax return, done over an espresso.** With Claude or ChatGPT, on your own computer, in fifteen cantons. Free and open source.
+**Your Swiss tax return, done over an espresso.** With Claude or ChatGPT, on your own computer, in seventeen cantons. Free and open source.
 
 [Get started](https://www.taxpresso.ch/en/start/) · [Try it without installing anything](https://www.taxpresso.ch/en/demo/) · [taxpresso.ch](https://www.taxpresso.ch/en/)
 
@@ -19,7 +19,7 @@ You get a first figure from your first message. It gets sharper as you answer an
 
 ## What it covers
 
-Tax year 2026, in Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel and Valais. All 26 cantons is the goal: [vote for yours](https://github.com/nisheetpatel/taxpresso/issues/1).
+Tax year 2026, in Geneva, Zurich, Bern, Vaud, Basel-Stadt, Basel-Landschaft, Zug, Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel, Valais, Solothurn and Thurgau. All 26 cantons is the goal: [vote for yours](https://github.com/nisheetpatel/taxpresso/issues/1).
 
 | | Geneva | The other cantons |
 | --- | :---: | :---: |

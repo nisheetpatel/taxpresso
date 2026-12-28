@@ -53,7 +53,22 @@ const HOUSEHOLDS: Record<string, { couple?: true; children?: number; church?: [C
 /** What a canton's household input needs besides, and where it parts from the calculator. */
 interface Canton {
   code:
-    'ZH' | 'BE' | 'VD' | 'BS' | 'BL' | 'ZG' | 'LU' | 'SG' | 'FR' | 'TI' | 'AG' | 'JU' | 'NE' | 'VS';
+    | 'ZH'
+    | 'BE'
+    | 'VD'
+    | 'BS'
+    | 'BL'
+    | 'ZG'
+    | 'LU'
+    | 'SG'
+    | 'FR'
+    | 'TI'
+    | 'AG'
+    | 'JU'
+    | 'NE'
+    | 'VS'
+    | 'SO'
+    | 'TG';
   /** The canton's own answers, by church, commune number and children. */
   cantonal?(church: [Church, Church?] | undefined, bfs: number, children: number): object;
   /** What the engine should give where it isn't the calculator's figure, in francs. */
@@ -278,6 +293,21 @@ const CANTONS: Canton[] = [
     expected: (c, _, [cantonal, communal]) => ({
       ...(cantonal === 197_560 ? { canton: cantonal - 10, commune: communal - 10 } : {}),
       within: 1 + c.amount * 0.000007,
+    }),
+  },
+  { code: 'SO', cantonal: both },
+  {
+    code: 'TG',
+    // Thurgau has no Christian Catholic church tax, nor has the calculator.
+    cantonal: (church, _, children) => ({
+      ...(church
+        ? {
+            church: Object.fromEntries(
+              church.map((c, i) => [`p${i + 1}`, c === 'christ_catholic' ? 'none' : c]),
+            ),
+          }
+        : {}),
+      children: Array.from({ length: children }, () => ({ band: 'under16', under14: true })),
     }),
   },
 ];

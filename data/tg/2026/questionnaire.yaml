@@ -1,0 +1,1322 @@
+# Thurgau questionnaire for tax year 2026 (SPEC.md section 6; docs/design/cantons.md). Data, not
+# code: packages/questionnaire reads it, and every key and value must exist in Thurgau's keys
+# (packages/rules-tg, src/keys.ts; a test checks).
+#
+# The questions every canton asks come from data/ch/2026/questions.yaml (`use: <id>`), with Thurgau's
+# own explanations and official pages, in the order of the tax law: who files, the children, the
+# commune, the income (StG § 18 to 25), the deductions (§ 28 to 36), the wealth (§ 41 to 54). The
+# questions only Thurgau asks are written out here, as packages/rules-tg reads them
+# (ThurgauCantonal): each child's age and training (the child deduction), which follows from the age
+# but for a child of 16 or 17; who counts the children in shared custody without child support; the
+# childcare paid for each child (the limit is per child); the commune by name and whether you moved;
+# each adult's church; and, for someone with a pension or benefits, whether they are at the AHV age
+# or can't work.
+#
+# The 2026 guide and forms are on the tax administration's site, which didn't answer
+# (docs/sources/tg/NOTES.md, Gaps): the questions name no number of the return, and they link the tax
+# administration's own instructions (Thurgauer Steuerpraxis, StP), by article of the law.
+#
+# German: informal "du", Swiss spelling (ss), the official German term next to its gloss. French:
+# write plain spaces before ? ! : ; and the loader makes them non-breaking.
+
+taxYear: 2026
+
+place: { en: 'Thurgau', fr: 'Thurgovie', de: 'Thurgau', it: 'Turgovia' }
+
+people:
+  p1: { en: 'You', fr: 'Vous', de: 'Du', it: 'Tu' }
+  p2:
+    en: 'Your spouse or partner'
+    fr: 'Votre conjoint ou partenaire'
+    de: 'Dein Partner oder deine Partnerin'
+    it: 'Il tuo coniuge o partner'
+  p2Chip: { en: 'Partner', fr: 'Conjoint', de: 'Partner', it: 'Partner' }
+  child: { en: 'Child {n}', fr: 'Enfant {n}', de: 'Kind {n}', it: 'Figlio {n}' }
+
+# eFisc is the canton's program (docs/sources/tg/NOTES.md, Filing). No document of the library says
+# it is free, so the text doesn't.
+notSupported:
+  en: 'Taxpresso can’t prepare this part yet. eFisc, the canton’s own program, or a fiduciary can.'
+  fr: 'Taxpresso ne peut pas encore préparer cette partie. eFisc, le programme du canton, ou une fiduciaire le peuvent.'
+  de: 'Diesen Teil kann Taxpresso noch nicht vorbereiten. eFisc, das Programm des Kantons, oder eine Treuhand kann es.'
+  it: 'Taxpresso non può ancora preparare questa parte. Può farlo eFisc, il programma del Cantone, o una fiduciaria.'
+
+questions:
+  - use: canton
+
+  # Spouses in ungetrennter Ehe and registered partners are taxed together (StG § 12, p. 4; StP 12
+  # Nr. 1); a wedding counts for the whole year (StP 58 Nr. 1).
+  - use: civil_status
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-1-einkommen-und-vermogen-von-ehegatten-sowie-von-personen-in-eingetragener-partnerschaft'
+      label:
+        en: 'Thurgau tax practice, StP 12 Nr. 1: married couples and registered partners'
+        fr: 'Pratique fiscale thurgovienne, StP 12 Nr. 1 : couples mariés et partenaires enregistrés'
+        de: 'Thurgauer Steuerpraxis, StP 12 Nr. 1: Ehegatten und eingetragene Partnerschaften'
+        it: 'Prassi fiscale turgoviese, StP 12 Nr. 1: coniugi e partner registrati'
+    help:
+      en: 'A registered partnership files like a married couple, on one return. In the year of the wedding you file one return for the whole year; in the year of a separation or divorce, one each.'
+      fr: 'Un partenariat enregistré déclare comme un couple marié, sur une seule déclaration. L’année du mariage, une seule déclaration pour toute l’année ; l’année d’une séparation ou d’un divorce, une chacun.'
+      de: 'Eine eingetragene Partnerschaft füllt wie ein Ehepaar eine gemeinsame Steuererklärung aus. Im Jahr der Heirat gilt eine für das ganze Jahr, im Jahr einer Trennung oder Scheidung füllt jede Person ihre eigene aus.'
+      it: 'Un’unione domestica registrata presenta una sola dichiarazione, come una coppia sposata. Nell’anno del matrimonio una sola dichiarazione per tutto l’anno; nell’anno di una separazione o di un divorzio, una a testa.'
+
+  # StG § 36 Abs. 2 Ziff. 1 (p. 20): children not taxed on their own, in training or unable to work,
+  # whose upkeep you bear.
+  - use: children
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-2-kinder-und-ausbildungsabzuge'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 2: child deductions'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 2 : déductions pour enfants'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 2: Kinder- und Ausbildungsabzüge'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 2: deduzioni per i figli'
+    help:
+      en: 'Children whose upkeep you bear: minors, and older children still in training or unable to work (Kinder- und Ausbildungsabzug).'
+      fr: 'Les enfants dont vous assumez l’entretien : les mineurs, et les plus grands encore en formation ou incapables de travailler (Kinder- und Ausbildungsabzug).'
+      de: 'Kinder, für deren Unterhalt du aufkommst: Minderjährige und ältere Kinder, die noch in Ausbildung oder erwerbsunfähig sind (Kinder- und Ausbildungsabzug).'
+      it: 'I figli che mantieni: i minorenni, e quelli più grandi ancora in formazione o inabili al lavoro (Kinder- und Ausbildungsabzug).'
+
+  # Parents taxed apart: StG § 36 Abs. 7 (p. 21), StV § 12a (p. 7), StP 36 Nr. 6.
+  - use: children_custody
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-6-kinder-und-ausbildungsabzuge-bei-getrennt-besteuerten-eltern'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 6: children of parents taxed apart'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 6 : enfants de parents taxés séparément'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 6: Kinderabzüge bei getrennt besteuerten Eltern'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 6: figli di genitori tassati separatamente'
+
+  # Shared custody: the parent who receives child support counts the children (StG § 36 Abs. 7, p.
+  # 21); without it, the next question. The federal tax: ch-na-circulaire-30-epoux-famille p. 24.
+  - use: child_support
+    explain:
+      en: 'With shared custody, child support (Unterhaltsbeiträge) decides who counts the children. The parent who receives it counts them; without child support, Thurgau looks at whether you live together and at who pays more for them. For the federal tax, each parent then has half the child deduction, and the lower parental rate goes to the one who earns more.'
+      fr: 'En garde partagée, la contribution d’entretien (Unterhaltsbeiträge) décide qui compte les enfants. Le parent qui la reçoit les compte ; sans contribution, la Thurgovie regarde si vous vivez ensemble et qui paie le plus pour eux. Pour l’impôt fédéral, chacun a alors la moitié de la déduction pour enfant, et le taux plus bas des parents revient à celui qui gagne le plus.'
+      de: 'Bei geteilter Obhut entscheiden die Unterhaltsbeiträge, wer die Kinder zählt. Wer sie erhält, zählt sie; ohne Unterhaltsbeiträge kommt es im Thurgau darauf an, ob ihr zusammenlebt und wer mehr für sie bezahlt. Bei der Bundessteuer hat dann jeder den halben Kinderabzug, und den tieferen Elterntarif erhält, wer mehr verdient.'
+      it: 'Con la custodia alternata, sono i contributi di mantenimento (Unterhaltsbeiträge) a decidere chi conta i figli. Li conta il genitore che li riceve; senza contributi, la Turgovia guarda se vivete insieme e chi paga di più per loro. Per l’imposta federale ognuno ha allora metà della deduzione per i figli, e l’aliquota più bassa dei genitori va a chi guadagna di più.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-6-kinder-und-ausbildungsabzuge-bei-getrennt-besteuerten-eltern'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 6: children of parents taxed apart'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 6 : enfants de parents taxés séparément'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 6: Kinderabzüge bei getrennt besteuerten Eltern'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 6: figli di genitori tassati separatamente'
+    help:
+      en: 'Child support is a regular amount for the children, set by a judgment or an agreement. Earning more means a higher net income.'
+      fr: 'La contribution d’entretien est un montant régulier pour les enfants, fixé par un jugement ou une convention. Gagner plus signifie un revenu net plus élevé.'
+      de: 'Unterhaltsbeiträge sind ein regelmässiger Betrag für die Kinder, festgelegt durch ein Urteil oder eine Vereinbarung. Mehr verdienen heisst ein höheres Nettoeinkommen.'
+      it: 'I contributi di mantenimento sono un importo regolare per i figli, fissato da una sentenza o da una convenzione. Guadagnare di più significa avere un reddito netto più alto.'
+
+  # Without child support (StV § 12a, p. 7; StP 36 Nr. 6 ch. 2.3.3; StP 37 Nr. 1 ch. 3): living
+  # together, the parent who pays more for the children counts them; living apart, each counts half,
+  # and the lower rate goes to the one who looks after them or pays for them more.
+  - id: shared_children
+    key: tg.shared_children
+    group: detail
+    type: choice
+    when:
+      all:
+        - { key: profile.civil_status, in: [single, separated, divorced, widowed] }
+        - { key: profile.children_custody, in: [shared] }
+        - { key: profile.child_support, in: [none_i_earn_more, none_other_earns_more, none_unsure] }
+    assume:
+      value: apart_less
+      say:
+        en: 'If you live with the other parent, or pay for the children or look after them more, your tax can be lower: that isn’t counted yet.'
+        fr: 'Si vous vivez avec l’autre parent, ou si vous payez davantage pour les enfants ou les gardez plus, votre impôt peut être plus bas : ce n’est pas encore compté.'
+        de: 'Wenn du mit dem anderen Elternteil zusammenlebst oder mehr für die Kinder bezahlst oder sie mehr betreust, kann deine Steuer tiefer sein: Das ist noch nicht gezählt.'
+        it: 'Se vivi con l’altro genitore, o se paghi di più per i figli o te ne occupi di più, la tua imposta può essere più bassa: non è ancora contato.'
+    explain:
+      en: 'Without child support, Thurgau counts the children like this. If you live together, the parent who pays more for them has the whole child deduction (Kinderabzug). If you live apart, each of you has half of it. The lower rate for families (Vollsplitting) goes to the parent who bears more of their upkeep.'
+      fr: 'Sans contribution d’entretien, la Thurgovie compte les enfants ainsi. Si vous vivez ensemble, le parent qui paie le plus pour eux a toute la déduction pour enfant (Kinderabzug). Si vous vivez séparément, chacun en a la moitié. Le taux plus bas des familles (Vollsplitting) revient au parent qui assume la plus grande part de leur entretien.'
+      de: 'Ohne Unterhaltsbeiträge zählt der Thurgau die Kinder so: Lebt ihr zusammen, hat der Elternteil, der mehr für sie bezahlt, den ganzen Kinderabzug. Lebt ihr getrennt, hat jeder die Hälfte. Den tieferen Satz für Familien (Vollsplitting) erhält, wer den grösseren Teil ihres Unterhalts trägt.'
+      it: 'Senza contributi di mantenimento, la Turgovia conta i figli così. Se vivete insieme, il genitore che paga di più per loro ha l’intera deduzione per i figli (Kinderabzug). Se vivete separati, ognuno ne ha la metà. L’aliquota più bassa per le famiglie (Vollsplitting) va al genitore che sostiene la parte maggiore del loro mantenimento.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-6-kinder-und-ausbildungsabzuge-bei-getrennt-besteuerten-eltern'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 6: children of parents taxed apart'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 6 : enfants de parents taxés séparément'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 6: Kinderabzüge bei getrennt besteuerten Eltern'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 6: figli di genitori tassati separatamente'
+    text:
+      en: 'In 2026, did you live with the other parent, and which of you bore more of the children’s upkeep?'
+      fr: 'En 2026, viviez-vous avec l’autre parent, et qui de vous deux assumait la plus grande part de l’entretien des enfants ?'
+      de: 'Hast du 2026 mit dem anderen Elternteil zusammengelebt, und wer von euch hat mehr zum Unterhalt der Kinder beigetragen?'
+      it: 'Nel 2026 vivevi con l’altro genitore, e chi di voi due ha sostenuto la parte maggiore del mantenimento dei figli?'
+    help:
+      en: 'Upkeep (Unterhalt) means what the children cost and the time spent looking after them. It is usually more for the parent who earns more, or the one they stay with more.'
+      fr: 'L’entretien (Unterhalt) comprend ce que coûtent les enfants et le temps passé à s’en occuper. La part est en général plus grande pour le parent qui gagne le plus, ou chez qui ils sont le plus souvent.'
+      de: 'Zum Unterhalt gehören die Kosten für die Kinder und die Zeit, in der sie betreut werden. Meist trägt mehr, wer mehr verdient oder bei wem sie häufiger sind.'
+      it: 'Il mantenimento (Unterhalt) comprende quello che costano i figli e il tempo passato a occuparsene. Di solito la parte è maggiore per il genitore che guadagna di più, o con cui stanno più spesso.'
+    options:
+      - value: apart_more
+        label:
+          en: 'Apart, and I bore more of it'
+          fr: 'Séparément, et j’en assumais plus'
+          de: 'Getrennt, und ich trug mehr'
+          it: 'Separati, e ne sostenevo io la parte maggiore'
+        chip:
+          en: 'Lives apart, bears more'
+          fr: 'Vit séparément, assume plus'
+          de: 'Lebt getrennt, trägt mehr'
+          it: 'Vive separato, sostiene di più'
+      - value: apart_less
+        label:
+          en: 'Apart, and the other parent bore more, or the same'
+          fr: 'Séparément, et l’autre parent en assumait plus, ou autant'
+          de: 'Getrennt, und der andere Elternteil trug mehr oder gleich viel'
+          it: 'Separati, e l’altro genitore ne sosteneva di più, o altrettanto'
+        chip:
+          en: 'Lives apart, bears less'
+          fr: 'Vit séparément, assume moins'
+          de: 'Lebt getrennt, trägt weniger'
+          it: 'Vive separato, sostiene di meno'
+      - value: together_more
+        label:
+          en: 'Together, and I bore more of it'
+          fr: 'Ensemble, et j’en assumais plus'
+          de: 'Zusammen, und ich trug mehr'
+          it: 'Insieme, e ne sostenevo io la parte maggiore'
+        chip:
+          en: 'Lives together, bears more'
+          fr: 'Vit avec l’autre parent, assume plus'
+          de: 'Lebt zusammen, trägt mehr'
+          it: 'Vive insieme, sostiene di più'
+      - value: together_less
+        label:
+          en: 'Together, and the other parent bore more, or the same'
+          fr: 'Ensemble, et l’autre parent en assumait plus, ou autant'
+          de: 'Zusammen, und der andere Elternteil trug mehr oder gleich viel'
+          it: 'Insieme, e l’altro genitore ne sosteneva di più, o altrettanto'
+        chip:
+          en: 'Lives together, bears less'
+          fr: 'Vit avec l’autre parent, assume moins'
+          de: 'Lebt zusammen, trägt weniger'
+          it: 'Vive insieme, sostiene di meno'
+
+  - use: child_age
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-2-kinder-und-ausbildungsabzuge'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 2: child deductions'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 2 : déductions pour enfants'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 2: Kinder- und Ausbildungsabzüge'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 2: deduzioni per i figli'
+
+  # The child deduction by age and training on 31 December (StG § 36 Abs. 2 Ziff. 1, p. 20; StP 36
+  # Nr. 1 ch. 4.2.1): one amount for every child; more for a child in training from the 16th
+  # birthday, and more again from the 20th to the 26th; from 26, the first amount. It follows from
+  # the age but for a child of 16 or 17, who may be in training or not: from 18, a child counts only
+  # in training or unable to work.
+  - id: child_band
+    key: tg.child_band
+    group: detail
+    type: choice
+    perChild: true
+    settledBy: profile.child_age
+    derive:
+      - when: { key: profile.child_age, gt: 25 }
+        value: adult_26
+        because:
+          en: '26 or older on 31 December, by the age you gave.'
+          fr: '26 ans ou plus au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember 26 oder älter, nach dem angegebenen Alter.'
+          it: '26 anni o più il 31 dicembre, secondo l’età indicata.'
+        source: 'tg-na-law-steuergesetz § 36 Abs. 2 Ziff. 1 (p. 20); tg-na-stp-36-1-sozialabzuege (4.2.1)'
+      - when: { key: profile.child_age, gt: 19 }
+        value: training_20
+        because:
+          en: '20 to 25 on 31 December, by the age you gave: counted as in training.'
+          fr: 'De 20 à 25 ans au 31 décembre, selon l’âge indiqué : compté comme en formation.'
+          de: 'Am 31. Dezember 20 bis 25, nach dem angegebenen Alter: zählt als in Ausbildung.'
+          it: 'Da 20 a 25 anni il 31 dicembre, secondo l’età indicata: contato come in formazione.'
+        source: 'tg-na-law-steuergesetz § 36 Abs. 2 Ziff. 1 (p. 20); tg-na-stp-36-1-sozialabzuege (4.2.1)'
+      - when: { key: profile.child_age, gt: 17 }
+        value: training
+        because:
+          en: '18 or 19 on 31 December, by the age you gave: counted as in training.'
+          fr: '18 ou 19 ans au 31 décembre, selon l’âge indiqué : compté comme en formation.'
+          de: 'Am 31. Dezember 18 oder 19, nach dem angegebenen Alter: zählt als in Ausbildung.'
+          it: '18 o 19 anni il 31 dicembre, secondo l’età indicata: contato come in formazione.'
+        source: 'tg-na-law-steuergesetz § 36 Abs. 2 Ziff. 1 (p. 20); tg-na-stp-36-1-sozialabzuege (4.2.1)'
+      - when:
+          any:
+            - { key: profile.child_age, eq: 0 }
+            - { key: profile.child_age, eq: 1 }
+            - { key: profile.child_age, eq: 2 }
+            - { key: profile.child_age, eq: 3 }
+            - { key: profile.child_age, eq: 4 }
+            - { key: profile.child_age, eq: 5 }
+            - { key: profile.child_age, eq: 6 }
+            - { key: profile.child_age, eq: 7 }
+            - { key: profile.child_age, eq: 8 }
+            - { key: profile.child_age, eq: 9 }
+            - { key: profile.child_age, eq: 10 }
+            - { key: profile.child_age, eq: 11 }
+            - { key: profile.child_age, eq: 12 }
+            - { key: profile.child_age, eq: 13 }
+            - { key: profile.child_age, eq: 14 }
+            - { key: profile.child_age, eq: 15 }
+        value: under16
+        because:
+          en: 'Under 16 on 31 December, by the age you gave.'
+          fr: 'Moins de 16 ans au 31 décembre, selon l’âge indiqué.'
+          de: 'Am 31. Dezember jünger als 16, nach dem angegebenen Alter.'
+          it: 'Meno di 16 anni il 31 dicembre, secondo l’età indicata.'
+        source: 'tg-na-law-steuergesetz § 36 Abs. 2 Ziff. 1 (p. 20); tg-na-stp-36-1-sozialabzuege (4.2.1)'
+    when:
+      all:
+        - { key: profile.children_count, gt: 0 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+    assume:
+      value: minor
+      say:
+        en: 'A child of 16 or 17 is counted as not in training: in training, the deduction is higher.'
+        fr: 'Un enfant de 16 ou 17 ans est compté comme n’étant pas en formation : en formation, la déduction est plus élevée.'
+        de: 'Ein Kind von 16 oder 17 ist als nicht in Ausbildung gezählt: In Ausbildung ist der Abzug höher.'
+        it: 'Un figlio di 16 o 17 anni è contato come non in formazione: in formazione, la deduzione è più alta.'
+    explain:
+      en: 'Thurgau’s child deduction (Kinderabzug) goes up for a child in training: a higher amount from the 16th birthday (Ausbildungsabzug), a higher one again from the 20th to the 26th. A child who is not in training counts with the first amount, until 18.'
+      fr: 'La déduction thurgovienne pour enfant (Kinderabzug) augmente pour un enfant en formation : un montant plus élevé dès 16 ans (Ausbildungsabzug), encore plus élevé de 20 à 26 ans. Un enfant qui n’est pas en formation compte pour le premier montant, jusqu’à 18 ans.'
+      de: 'Der Thurgauer Kinderabzug steigt für ein Kind in Ausbildung: ein höherer Betrag ab dem 16. Geburtstag (Ausbildungsabzug), ein noch höherer ab dem 20. bis zum 26. Ein Kind, das nicht in Ausbildung ist, zählt mit dem ersten Betrag, bis 18.'
+      it: 'La deduzione turgoviese per i figli (Kinderabzug) aumenta per un figlio in formazione: un importo più alto dai 16 anni (Ausbildungsabzug), ancora più alto dai 20 ai 26. Un figlio che non è in formazione conta con il primo importo, fino ai 18 anni.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-2-kinder-und-ausbildungsabzuge'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 2: child deductions'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 2 : déductions pour enfants'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 2: Kinder- und Ausbildungsabzüge'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 2: deduzioni per i figli'
+    text:
+      en: 'On 31 December 2026, was child {n} in training (in Ausbildung)?'
+      fr: 'Au 31 décembre 2026, l’enfant {n} était-il en formation (in Ausbildung) ?'
+      de: 'War Kind {n} am 31. Dezember 2026 in Ausbildung?'
+      it: 'Il 31 dicembre 2026, il figlio {n} era in formazione (in Ausbildung)?'
+    help:
+      en: 'An apprenticeship or a school after compulsory school counts. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'Un apprentissage ou une école après l’école obligatoire compte. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'Eine Lehre oder eine Schule nach der obligatorischen Schulzeit zählt. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'Conta un apprendistato o una scuola dopo l’obbligo. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+    options:
+      - value: minor_training
+        when: { key: profile.child_age, gt: 15 }
+        label:
+          en: 'Yes, 16 or 17 and in training'
+          fr: 'Oui, 16 ou 17 ans et en formation'
+          de: 'Ja, 16 oder 17 und in Ausbildung'
+          it: 'Sì, 16 o 17 anni e in formazione'
+        chip:
+          en: '16 or 17, in training'
+          fr: '16 ou 17 ans, en formation'
+          de: '16 oder 17, in Ausbildung'
+          it: '16 o 17 anni, in formazione'
+      - value: minor
+        when: { key: profile.child_age, gt: 15 }
+        label:
+          en: 'No, 16 or 17 and not in training'
+          fr: 'Non, 16 ou 17 ans et pas en formation'
+          de: 'Nein, 16 oder 17 und nicht in Ausbildung'
+          it: 'No, 16 o 17 anni e non in formazione'
+        chip:
+          en: '16 or 17, not in training'
+          fr: '16 ou 17 ans, pas en formation'
+          de: '16 oder 17, nicht in Ausbildung'
+          it: '16 o 17 anni, non in formazione'
+      - value: under16
+        when: { key: profile.child_age, eq: 15 }
+        label:
+          en: 'Under 16'
+          fr: 'Moins de 16 ans'
+          de: 'Unter 16'
+          it: 'Meno di 16 anni'
+        chip:
+          en: 'Under 16'
+          fr: 'Moins de 16 ans'
+          de: 'Unter 16'
+          it: 'Meno di 16 anni'
+      - value: training
+        when: { key: profile.child_age, gt: 17 }
+        label:
+          en: '18 or 19, in training'
+          fr: '18 ou 19 ans, en formation'
+          de: '18 oder 19, in Ausbildung'
+          it: '18 o 19 anni, in formazione'
+        chip:
+          en: '18 or 19, in training'
+          fr: '18 ou 19 ans, en formation'
+          de: '18 oder 19, in Ausbildung'
+          it: '18 o 19 anni, in formazione'
+      - value: training_20
+        when: { key: profile.child_age, gt: 19 }
+        label:
+          en: '20 to 25, in training'
+          fr: 'De 20 à 25 ans, en formation'
+          de: '20 bis 25, in Ausbildung'
+          it: 'Da 20 a 25 anni, in formazione'
+        chip:
+          en: '20 to 25, in training'
+          fr: 'De 20 à 25 ans, en formation'
+          de: '20 bis 25, in Ausbildung'
+          it: 'Da 20 a 25 anni, in formazione'
+      - value: adult_26
+        when: { key: profile.child_age, gt: 25 }
+        label:
+          en: '26 or older, in training or unable to work'
+          fr: '26 ans ou plus, en formation ou incapable de travailler'
+          de: '26 oder älter, in Ausbildung oder erwerbsunfähig'
+          it: '26 anni o più, in formazione o inabile al lavoro'
+        chip:
+          en: '26 or older'
+          fr: '26 ans ou plus'
+          de: '26 oder älter'
+          it: '26 anni o più'
+
+  # StG § 34 Abs. 1 Ziff. 13 (p. 19), StV § 11c (p. 7), StP 34 Nr. 24 ch. 2 and 3: a child under 14
+  # living with you, because you work, train or can’t work; as a rule 75 % of the costs.
+  - use: childcare
+    explain:
+      en: 'What you paid so someone else looks after your children under 14 while you work or train (Drittbetreuungskosten): a crèche, after-school care, a day mother or a nanny. As a rule three quarters of the bill count, because the rest is for food and rooms, up to a limit per child.'
+      fr: 'Ce que vous avez payé pour faire garder vos enfants de moins de 14 ans par un tiers pendant que vous travaillez ou vous formez (Drittbetreuungskosten) : crèche, accueil parascolaire, maman de jour ou garde à domicile. En règle générale, trois quarts de la facture comptent, le reste étant pour les repas et les locaux, jusqu’à une limite par enfant.'
+      de: 'Was du bezahlt hast, damit jemand anderes deine Kinder unter 14 betreut, während du arbeitest oder eine Ausbildung machst (Drittbetreuungskosten): Kita, Hort, Tagesmutter oder Nanny. In der Regel zählen drei Viertel der Rechnung, weil der Rest für Essen und Räume ist, bis zu einem Höchstbetrag pro Kind.'
+      it: 'Quello che hai pagato perché qualcun altro custodisca i tuoi figli sotto i 14 anni mentre lavori o segui una formazione (Drittbetreuungskosten): un asilo nido, un doposcuola, una mamma diurna o una tata. Di regola contano tre quarti della fattura, perché il resto è per i pasti e i locali, fino a un limite per figlio.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-24-drittbetreuungskosten'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 24: childcare'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 24 : frais de garde'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 24: Drittbetreuungskosten'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 24: spese di custodia dei figli'
+    help:
+      en: 'Keep the invoices. School fees and the cost of meals don’t count.'
+      fr: 'Gardez les factures. L’écolage et le prix des repas ne comptent pas.'
+      de: 'Bewahr die Rechnungen auf. Schulgeld und Essen zählen nicht.'
+      it: 'Conserva le fatture. Le rette scolastiche e i pasti non contano.'
+
+  # The limit is per child (StG § 34 Abs. 1 Ziff. 13): with several children, how the invoices’
+  # total splits can decide the deduction. Asked per child, up to the year of the 14th birthday.
+  - id: child_care
+    key: tg.child_care
+    group: deduction
+    type: money
+    perChild: true
+    when:
+      all:
+        - { key: profile.children_count, gt: 1 }
+        - { key: profile.children_custody, in: [with_household, shared] }
+        - { key: profile.childcare, in: [creche_or_daycare, nanny] }
+    derive:
+      - when: { key: profile.child_age, gt: 14 }
+        value: 0
+        because:
+          en: 'Childcare counts until a child’s 14th birthday, and this child had it before {year}.'
+          fr: 'Les frais de garde comptent jusqu’au 14e anniversaire de l’enfant, et celui-ci l’a eu avant {year}.'
+          de: 'Kinderbetreuung zählt bis zum 14. Geburtstag, und den hatte dieses Kind vor {year}.'
+          it: 'Le spese di custodia contano fino al 14° compleanno, e questo figlio l’ha compiuto prima del {year}.'
+        source: 'tg-na-stp-34-24-drittbetreuung (1.)'
+    explain:
+      en: 'The limit for childcare (Drittbetreuungskosten) is per child, so the split between your children can change the deduction. Your invoices give the total.'
+      fr: 'La limite des frais de garde (Drittbetreuungskosten) est par enfant : la répartition entre vos enfants peut changer la déduction. Vos factures donnent le total.'
+      de: 'Der Höchstbetrag für Drittbetreuungskosten gilt pro Kind: Die Aufteilung auf deine Kinder kann den Abzug ändern. Deine Rechnungen geben das Total.'
+      it: 'Il limite per la custodia dei figli (Drittbetreuungskosten) vale per ogni figlio: la ripartizione tra i tuoi figli può quindi cambiare la deduzione. Le tue fatture danno il totale.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-24-drittbetreuungskosten'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 24: childcare'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 24 : frais de garde'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 24: Drittbetreuungskosten'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 24: spese di custodia dei figli'
+    text:
+      en: 'How much of the childcare you paid in 2026 was for child {n}?'
+      fr: 'Combien des frais de garde payés en 2026 étaient pour l’enfant {n} ?'
+      de: 'Wie viel der 2026 bezahlten Betreuungskosten war für Kind {n}?'
+      it: 'Quanto delle spese di custodia pagate nel 2026 era per il figlio {n}?'
+    help:
+      en: 'In CHF, 0 if child {n} had none. Number your children the same way in every answer, for example from the oldest.'
+      fr: 'En CHF, 0 si l’enfant {n} n’en a pas eu. Numérotez vos enfants de la même façon dans chaque réponse, par exemple du plus âgé au plus jeune.'
+      de: 'In CHF, 0, wenn Kind {n} keine hatte. Nummerier deine Kinder in jeder Antwort gleich, zum Beispiel vom ältesten an.'
+      it: 'In CHF, 0 se il figlio {n} non ne ha avute. Numera i tuoi figli allo stesso modo in ogni risposta, per esempio dal più grande.'
+
+  # The canton, the commune with its schools and the church each levy their multiplier on the same
+  # simple tax (StG § 6, p. 2; § 222, p. 80). The list is Thurgau’s 80 communes by their federal
+  # number (packages/rules-tg, communeOptions), each with its multiplier of 2026.
+  - id: commune
+    key: profile.commune
+    group: basics
+    type: commune
+    assume:
+      value: '4566'
+      say:
+        en: 'No commune yet: the rate of Frauenfeld, the capital, is counted.'
+        fr: 'Pas encore de commune : le taux de Frauenfeld, le chef-lieu, est compté.'
+        de: 'Noch keine Gemeinde: Gerechnet wird mit dem Steuerfuss von Frauenfeld, dem Hauptort.'
+        it: 'Ancora nessun Comune: è contato il moltiplicatore di Frauenfeld, il capoluogo.'
+    explain:
+      en: 'The canton, the commune (Politische Gemeinde) and its schools (Schulgemeinden) each set a multiplier (Steuerfuss), a percentage of the same simple tax (einfache Steuer), on income and on wealth. So your commune decides a good part of your tax.'
+      fr: 'Le canton, la commune (Politische Gemeinde) et ses écoles (Schulgemeinden) fixent chacun un coefficient (Steuerfuss), un pourcentage du même impôt simple (einfache Steuer), sur le revenu et la fortune. Votre commune décide donc d’une bonne partie de votre impôt.'
+      de: 'Der Kanton, die Politische Gemeinde und ihre Schulgemeinden legen je einen Steuerfuss fest, einen Prozentsatz derselben einfachen Steuer, auf Einkommen und Vermögen. Deine Gemeinde bestimmt also einen guten Teil deiner Steuer.'
+      it: 'Il Cantone, il Comune (Politische Gemeinde) e le sue scuole (Schulgemeinden) fissano ognuno un moltiplicatore (Steuerfuss), una percentuale della stessa imposta semplice (einfache Steuer), sul reddito e sulla sostanza. Il tuo Comune decide quindi buona parte della tua imposta.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-222-nr-1-gemeinde-schul-und-kirchensteuern'
+      label:
+        en: 'Thurgau tax practice, StP 222 Nr. 1: communal, school and church taxes'
+        fr: 'Pratique fiscale thurgovienne, StP 222 Nr. 1 : impôts communal, scolaire et ecclésiastique'
+        de: 'Thurgauer Steuerpraxis, StP 222 Nr. 1: Gemeinde-, Schul- und Kirchensteuern'
+        it: 'Prassi fiscale turgoviese, StP 222 Nr. 1: imposte comunale, scolastica e di culto'
+    text:
+      en: 'Which commune did you live in on 31 December 2026?'
+      fr: 'Dans quelle commune habitiez-vous au 31 décembre 2026 ?'
+      de: 'In welcher Gemeinde hast du am 31. Dezember 2026 gewohnt?'
+      it: 'In quale Comune abitavi il 31 dicembre 2026?'
+    help:
+      en: 'The political commune (Politische Gemeinde), such as Frauenfeld, Kreuzlingen or Arbon.'
+      fr: 'La commune politique (Politische Gemeinde), par exemple Frauenfeld, Kreuzlingen ou Arbon.'
+      de: 'Die Politische Gemeinde, zum Beispiel Frauenfeld, Kreuzlingen oder Arbon.'
+      it: 'Il Comune politico (Politische Gemeinde), per esempio Frauenfeld, Kreuzlingen o Arbon.'
+
+  # The commune and the canton of 31 December tax the whole year, after a move within Thurgau or
+  # from another canton (StP 55 Nr. 2 ch. 1.1 to 1.3); from abroad or to it, only the time here (ch.
+  # 2; packages/rules-tg, part-year.ts).
+  - id: moved
+    key: profile.moved
+    group: special
+    type: choice
+    explain:
+      en: 'A move within Thurgau, or from another canton, changes nothing: the commune where you live on 31 December taxes your whole year. Arriving from abroad, or leaving Switzerland, means you were taxed here for part of the year only.'
+      fr: 'Un déménagement en Thurgovie, ou depuis un autre canton, ne change rien : la commune où vous habitez le 31 décembre vous impose pour toute l’année. Arriver de l’étranger, ou quitter la Suisse, signifie que vous n’étiez imposé ici qu’une partie de l’année.'
+      de: 'Ein Umzug im Thurgau oder ein Zuzug aus einem anderen Kanton ändert nichts: Die Gemeinde, in der du am 31. Dezember wohnst, besteuert dein ganzes Jahr. Ein Zuzug aus dem Ausland oder ein Wegzug aus der Schweiz heisst, dass du nur einen Teil des Jahres hier steuerpflichtig warst.'
+      it: 'Un trasloco in Turgovia, o da un altro Cantone, non cambia niente: il Comune in cui abiti il 31 dicembre ti tassa per tutto l’anno. Arrivare dall’estero, o lasciare la Svizzera, significa che qui hai pagato le imposte solo per una parte dell’anno.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-55-nr-2-bemessung-bei-ganz-oder-unterjahriger-steuerpflicht'
+      label:
+        en: 'Thurgau tax practice, StP 55 Nr. 2: a whole year or part of it'
+        fr: 'Pratique fiscale thurgovienne, StP 55 Nr. 2 : toute l’année ou une partie'
+        de: 'Thurgauer Steuerpraxis, StP 55 Nr. 2: ganz- oder unterjährige Steuerpflicht'
+        it: 'Prassi fiscale turgoviese, StP 55 Nr. 2: tutto l’anno o una parte'
+    text:
+      en: 'Did you move in 2026?'
+      fr: 'Avez-vous déménagé en 2026 ?'
+      de: 'Bist du 2026 umgezogen?'
+      it: 'Hai traslocato nel 2026?'
+    options:
+      - { value: 'no', label: { en: 'No', fr: 'Non', de: 'Nein', it: 'No' } }
+      - value: within_tg
+        label:
+          en: 'Yes, from another commune in Thurgau'
+          fr: 'Oui, depuis une autre commune thurgovienne'
+          de: 'Ja, aus einer anderen Thurgauer Gemeinde'
+          it: 'Sì, da un altro Comune turgoviese'
+        chip:
+          en: 'Moved within Thurgau'
+          fr: 'Déménagement en Thurgovie'
+          de: 'Umzug im Thurgau'
+          it: 'Trasloco in Turgovia'
+      - value: from_other_canton
+        label:
+          en: 'Yes, from another canton'
+          fr: 'Oui, depuis un autre canton'
+          de: 'Ja, aus einem anderen Kanton'
+          it: 'Sì, da un altro Cantone'
+        chip:
+          en: 'Moved from another canton'
+          fr: 'Arrivé(e) d’un autre canton'
+          de: 'Zuzug aus einem anderen Kanton'
+          it: 'Arrivo da un altro Cantone'
+      - value: from_abroad
+        label:
+          en: 'Yes, I arrived from abroad'
+          fr: 'Oui, je suis arrivé(e) de l’étranger'
+          de: 'Ja, ich bin aus dem Ausland zugezogen'
+          it: 'Sì, sono arrivato o arrivata dall’estero'
+        chip:
+          en: 'Arrived in 2026'
+          fr: 'Arrivé(e) en 2026'
+          de: 'Zuzug 2026'
+          it: 'Arrivo nel 2026'
+      - value: leaving_switzerland
+        label:
+          en: 'I left, or I’m leaving, Switzerland'
+          fr: 'J’ai quitté ou je quitte la Suisse'
+          de: 'Ich habe die Schweiz verlassen oder verlasse sie'
+          it: 'Ho lasciato o sto per lasciare la Svizzera'
+        chip:
+          en: 'Leaving Switzerland in 2026'
+          fr: 'Départ de Suisse en 2026'
+          de: 'Wegzug aus der Schweiz 2026'
+          it: 'Partenza dalla Svizzera nel 2026'
+
+  # The day (StP 11 Nr. 4): the taxes of the time in Thurgau (StG § 55 Abs. 3, p. 26).
+  - use: arrival_date
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international'
+      label:
+        en: 'Thurgau tax practice, StP 11 Nr. 4: moving to or from another country'
+        fr: 'Pratique fiscale thurgovienne, StP 11 Nr. 4 : arrivée de l’étranger ou départ'
+        de: 'Thurgauer Steuerpraxis, StP 11 Nr. 4: Wohnsitzwechsel international'
+        it: 'Prassi fiscale turgoviese, StP 11 Nr. 4: arrivo dall’estero o partenza'
+
+  - use: departure_date
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-11-nr-4-wohnsitzwechsel-international'
+      label:
+        en: 'Thurgau tax practice, StP 11 Nr. 4: moving to or from another country'
+        fr: 'Pratique fiscale thurgovienne, StP 11 Nr. 4 : arrivée de l’étranger ou départ'
+        de: 'Thurgauer Steuerpraxis, StP 11 Nr. 4: Wohnsitzwechsel international'
+        it: 'Prassi fiscale turgoviese, StP 11 Nr. 4: arrivo dall’estero o partenza'
+
+  # The church tax (Kirchensteuer): the Evangelical and the Roman Catholic parishes levy a
+  # multiplier on their members’ simple tax (StG § 6, p. 2; § 222, p. 80); in a mixed marriage half
+  # to each church (StV § 56, p. 23); membership on 31 December counts (§ 55). Opt-in: Taxpresso
+  # adds the church tax only for a member.
+  - id: church
+    key: tg.church
+    group: detail
+    type: choice
+    perPerson: true
+    explain:
+      en: 'In Thurgau, members of the Evangelical and of the Roman Catholic church pay church tax (Kirchensteuer): a multiplier (Steuerfuss) of the simple tax (einfache Steuer), set by the parish (Kirchgemeinde). In a mixed marriage each church gets half. Taxpresso adds it only for a member.'
+      fr: 'En Thurgovie, les membres des Églises évangélique et catholique romaine paient l’impôt ecclésiastique (Kirchensteuer) : un coefficient (Steuerfuss) de l’impôt simple (einfache Steuer), fixé par la paroisse (Kirchgemeinde). Dans un mariage mixte, chaque Église en reçoit la moitié. Taxpresso ne l’ajoute que pour un membre.'
+      de: 'Im Thurgau zahlen Mitglieder der evangelischen und der römisch-katholischen Kirche Kirchensteuer: einen Steuerfuss der einfachen Steuer, den die Kirchgemeinde festlegt. In einer gemischten Ehe erhält jede Kirche die Hälfte. Taxpresso rechnet sie nur für Mitglieder dazu.'
+      it: 'In Turgovia i membri della Chiesa evangelica e di quella cattolica romana pagano l’imposta di culto (Kirchensteuer): un moltiplicatore (Steuerfuss) dell’imposta semplice (einfache Steuer), fissato dalla parrocchia (Kirchgemeinde). In un matrimonio misto ogni Chiesa ne riceve la metà. Taxpresso la aggiunge solo per un membro.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-222-nr-1-gemeinde-schul-und-kirchensteuern'
+      label:
+        en: 'Thurgau tax practice, StP 222 Nr. 1: communal, school and church taxes'
+        fr: 'Pratique fiscale thurgovienne, StP 222 Nr. 1 : impôts communal, scolaire et ecclésiastique'
+        de: 'Thurgauer Steuerpraxis, StP 222 Nr. 1: Gemeinde-, Schul- und Kirchensteuern'
+        it: 'Prassi fiscale turgoviese, StP 222 Nr. 1: imposte comunale, scolastica e di culto'
+    text:
+      p1:
+        en: 'On 31 December 2026, were you a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, étiez-vous membre de l’une de ces Églises ?'
+        de: 'Warst du am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026 eri membro di una di queste Chiese?'
+      p2:
+        en: 'On 31 December 2026, was your spouse or partner a member of one of these churches?'
+        fr: 'Au 31 décembre 2026, votre conjoint ou partenaire était-il membre de l’une de ces Églises ?'
+        de: 'War dein Partner oder deine Partnerin am 31. Dezember 2026 Mitglied einer dieser Kirchen?'
+        it: 'Il 31 dicembre 2026 il tuo coniuge o partner era membro di una di queste Chiese?'
+    help:
+      en: 'Another church or religion, or none, pays no church tax here.'
+      fr: 'Une autre Église ou religion, ou aucune, ne paie pas d’impôt ecclésiastique ici.'
+      de: 'Eine andere Kirche oder Religion oder keine zahlt hier keine Kirchensteuer.'
+      it: 'Con un’altra Chiesa o religione, o nessuna, qui non si paga l’imposta di culto.'
+    options:
+      - value: reformed
+        label:
+          en: 'Evangelical (evangelisch)'
+          fr: 'Évangélique (evangelisch)'
+          de: 'Evangelisch'
+          it: 'Evangelica (evangelisch)'
+        chip:
+          en: 'Evangelical'
+          fr: 'Église évangélique'
+          de: 'Evangelisch'
+          it: 'Chiesa evangelica'
+      - value: catholic
+        label:
+          en: 'Roman Catholic (römisch-katholisch)'
+          fr: 'Catholique romaine (römisch-katholisch)'
+          de: 'Römisch-katholisch'
+          it: 'Cattolica romana (römisch-katholisch)'
+        chip:
+          en: 'Roman Catholic'
+          fr: 'Église catholique'
+          de: 'Römisch-katholisch'
+          it: 'Chiesa cattolica'
+      - value: none
+        label:
+          en: 'No, another one or none'
+          fr: 'Non, une autre ou aucune'
+          de: 'Nein, eine andere oder keine'
+          it: 'No, un’altra o nessuna'
+        chip:
+          en: 'No church tax'
+          fr: 'Pas d’impôt ecclésiastique'
+          de: 'Keine Kirchensteuer'
+          it: 'Nessuna imposta di culto'
+
+  # StG § 18 to 25 (p. 8 to 14).
+  - use: income_sources
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-1-berufsauslagen'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 1: professional costs'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 1 : frais professionnels'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 1: Berufsauslagen'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 1: spese professionali'
+    options:
+      - value: salary
+        label: { en: 'A salary', fr: 'Un salaire', de: 'Ein Lohn', it: 'Un salario' }
+      - value: replacement_income
+        label:
+          en: 'Unemployment, sickness or accident benefits'
+          fr: 'Des indemnités (chômage, maladie, accident)'
+          de: 'Taggelder (Arbeitslosigkeit, Krankheit, Unfall)'
+          it: 'Indennità di disoccupazione, malattia o infortunio'
+        chip: { en: 'Benefits', fr: 'Indemnités', de: 'Taggelder', it: 'Indennità' }
+      - value: pension
+        label:
+          en: 'A pension (AHV, IV or pension fund)'
+          fr: 'Une rente (AVS, AI ou caisse de pension)'
+          de: 'Eine Rente (AHV, IV oder Pensionskasse)'
+          it: 'Una rendita (AVS, AI o cassa pensione)'
+        chip: { en: 'Pension', fr: 'Rente', de: 'Rente', it: 'Rendita' }
+      - value: alimony
+        label:
+          en: 'Alimony or child support received'
+          fr: 'Une pension alimentaire reçue'
+          de: 'Erhaltene Unterhaltsbeiträge'
+          it: 'Alimenti o contributi di mantenimento ricevuti'
+        chip:
+          en: 'Receives alimony'
+          fr: 'Reçoit une pension'
+          de: 'Erhält Unterhalt'
+          it: 'Riceve alimenti'
+      - value: self_employment
+        label:
+          en: 'Income from self-employment'
+          fr: 'Un revenu d’activité indépendante'
+          de: 'Einkommen aus selbständiger Erwerbstätigkeit'
+          it: 'Reddito da attività lucrativa indipendente'
+        chip: { en: 'Self-employed', fr: 'Indépendant(e)', de: 'Selbständig', it: 'Indipendente' }
+
+  # The deduction for people at the AHV age or unable to work (StG § 36 Abs. 2 Ziff. 3, p. 20; StP
+  # 36 Nr. 4), for the canton and the commune only. A widowed taxpayer has it in any case. Asked
+  # only of someone with a pension or benefits.
+  - id: old_age
+    key: tg.old_age
+    group: detail
+    type: yesno
+    perPerson: true
+    when:
+      all:
+        - { key: profile.income_sources, includesAny: [pension, replacement_income] }
+        - key: profile.civil_status
+          in: [single, married, registered_partnership, separated, divorced]
+    assume:
+      value: false
+      say:
+        en: 'At the AHV age, or unable to work, Thurgau can give a further deduction: that isn’t counted yet.'
+        fr: 'À l’âge de l’AVS, ou dans l’incapacité de travailler, la Thurgovie peut accorder une déduction de plus : ce n’est pas encore compté.'
+        de: 'Im AHV-Alter oder bei Erwerbsunfähigkeit kann der Thurgau einen weiteren Abzug geben: Das ist noch nicht gezählt.'
+        it: 'In età AVS, o in caso di inabilità al lavoro, la Turgovia può concedere un’altra deduzione: non è ancora contata.'
+    explain:
+      en: 'Thurgau gives people at the AHV age (AHV-Alter), or unable to work (erwerbsunfähig), a further deduction. It is full with a low income and goes down as the income goes up. The federal tax has none.'
+      fr: 'La Thurgovie accorde une déduction de plus aux personnes à l’âge de l’AVS (AHV-Alter) ou incapables de travailler (erwerbsunfähig). Elle est entière avec un petit revenu et diminue quand le revenu augmente. L’impôt fédéral n’en a pas.'
+      de: 'Der Thurgau gibt Personen im AHV-Alter oder Erwerbsunfähigen einen weiteren Abzug. Er ist bei kleinem Einkommen voll und nimmt ab, wenn das Einkommen steigt. Die Bundessteuer kennt keinen.'
+      it: 'La Turgovia concede un’altra deduzione a chi è in età AVS (AHV-Alter) o inabile al lavoro (erwerbsunfähig). È intera con un reddito basso e diminuisce quando il reddito aumenta. L’imposta federale non ne prevede.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-36-nr-4-abzuge-fur-im-ahv-alter-stehende-erwerbsunfahige-oder-verwitwete-steuerpflichtige'
+      label:
+        en: 'Thurgau tax practice, StP 36 Nr. 4: the AHV age, people unable to work or widowed'
+        fr: 'Pratique fiscale thurgovienne, StP 36 Nr. 4 : l’âge de l’AVS, incapacité de travailler, veuvage'
+        de: 'Thurgauer Steuerpraxis, StP 36 Nr. 4: AHV-Alter, erwerbsunfähige oder verwitwete Steuerpflichtige'
+        it: 'Prassi fiscale turgoviese, StP 36 Nr. 4: età AVS, inabilità al lavoro, vedovanza'
+    text:
+      p1:
+        en: 'On 31 December 2026, were you at the AHV age, or unable to work (erwerbsunfähig)?'
+        fr: 'Au 31 décembre 2026, étiez-vous à l’âge de l’AVS, ou incapable de travailler (erwerbsunfähig) ?'
+        de: 'Warst du am 31. Dezember 2026 im AHV-Alter oder erwerbsunfähig?'
+        it: 'Il 31 dicembre 2026 eri in età AVS, o inabile al lavoro (erwerbsunfähig)?'
+      p2:
+        en: 'On 31 December 2026, was your spouse or partner at the AHV age, or unable to work (erwerbsunfähig)?'
+        fr: 'Au 31 décembre 2026, votre conjoint ou partenaire était-il à l’âge de l’AVS, ou incapable de travailler (erwerbsunfähig) ?'
+        de: 'War dein Partner oder deine Partnerin am 31. Dezember 2026 im AHV-Alter oder erwerbsunfähig?'
+        it: 'Il 31 dicembre 2026 il tuo coniuge o partner era in età AVS, o inabile al lavoro (erwerbsunfähig)?'
+    help:
+      en: 'Unable to work: not able to hold a job because of your physical or mental health.'
+      fr: 'Incapable de travailler : pas en mesure d’exercer un emploi à cause de votre santé physique ou mentale.'
+      de: 'Erwerbsunfähig ist, wer wegen der körperlichen oder geistigen Gesundheit nicht arbeiten kann.'
+      it: 'Inabile al lavoro: non in grado di svolgere un’attività a causa della salute fisica o mentale.'
+    chip:
+      en: 'At the AHV age or unable to work'
+      fr: 'À l’âge de l’AVS ou incapable de travailler'
+      de: 'AHV-Alter oder erwerbsunfähig'
+      it: 'In età AVS o inabile al lavoro'
+
+  - use: employers
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-1-berufsauslagen'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 1: professional costs'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 1 : frais professionnels'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 1: Berufsauslagen'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 1: spese professionali'
+    help:
+      en: 'Each one gives you a salary certificate (Lohnausweis).'
+      fr: 'Chacun vous remet un certificat de salaire (Lohnausweis).'
+      de: 'Jeder gibt dir einen Lohnausweis.'
+      it: 'Ognuno ti dà un certificato di salario (Lohnausweis).'
+
+  # Swiss, a C permit or another permit: whether tax is taken at source follows from it and the
+  # income (ch-na-law-lifd p. 49, art. 83 al. 1 and 2; data/ch/2026/questions.yaml).
+  - use: residence
+
+  # Tax at source (Quellensteuer): StG § 109 to 113a (p. 42 to 45), StP 109 Nr. 1.
+  - use: taxed_at_source
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-109-nr-1-subjektive-steuerpflicht-bei-der-quellensteuer'
+      label:
+        en: 'Thurgau tax practice, StP 109 Nr. 1: who is taxed at source'
+        fr: 'Pratique fiscale thurgovienne, StP 109 Nr. 1 : qui est imposé à la source'
+        de: 'Thurgauer Steuerpraxis, StP 109 Nr. 1: Steuerpflicht bei der Quellensteuer'
+        it: 'Prassi fiscale turgoviese, StP 109 Nr. 1: chi paga l’imposta alla fonte'
+    help:
+      en: 'If so, it shows on the salary certificate (Lohnausweis, Ziffer 12).'
+      fr: 'Si c’est le cas, cela figure sur le certificat de salaire (Lohnausweis, Ziffer 12).'
+      de: 'Wenn ja, steht es auf dem Lohnausweis (Ziffer 12).'
+      it: 'Se è così, lo trovi sul certificato di salario (Lohnausweis, Ziffer 12).'
+  # The canton's law is packages/rules-ch/src/source-tax/cantons/tg.ts; the questions are in
+  # data/ch/2026/source-tax.yaml.
+  - use: back_to_source
+  - use: tou
+  - use: lives_with_other_parent
+  - use: parent_earns_more
+
+  # Travel to work: StG § 29 Abs. 1 Ziff. 1 (p. 16), BKV § 1 (p. 1), StP 29 Nr. 2; the federal
+  # limit, ch-2026-ifd-instructions-personnes-physiques p. 6. No "over 2 hours a day" choice: only
+  # Geneva’s meal rule needs it.
+  - use: commute
+    explain:
+      en: 'Getting to work is deducted as travel costs (Fahrkosten), up to a yearly limit in each tax. How you get there decides how they are counted.'
+      fr: 'Le trajet pour le travail se déduit comme frais de déplacement (Fahrkosten), jusqu’à une limite annuelle dans chaque impôt. Votre moyen de transport décide comment ils sont comptés.'
+      de: 'Der Arbeitsweg wird als Fahrkosten abgezogen, in jeder Steuer bis zu einem jährlichen Höchstbetrag. Wie du hinkommst, entscheidet, wie sie gezählt werden.'
+      it: 'Il tragitto per andare al lavoro si deduce come spese di trasferta (Fahrkosten), fino a un limite annuo in ciascuna imposta. Il mezzo che usi decide come vengono calcolate.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-2-fahrkosten-zwischen-wohn-und-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 2: travel to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 2 : trajet pour le travail'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 2: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 2: tragitto casa-lavoro'
+    help:
+      en: 'Choose how you went on most work days.'
+      fr: 'Choisissez comment vous y alliez la plupart des jours de travail.'
+      de: 'Wähl, wie du an den meisten Arbeitstagen hingekommen bist.'
+      it: 'Scegli come ci andavi nella maggior parte dei giorni di lavoro.'
+    options:
+      - value: public_transport
+        label:
+          en: 'Public transport'
+          fr: 'Transports publics'
+          de: 'Öffentlicher Verkehr'
+          it: 'Trasporti pubblici'
+      - { value: car, label: { en: 'Car', fr: 'Voiture', de: 'Auto', it: 'Auto' } }
+      - value: motorbike
+        label:
+          en: 'Motorbike or scooter with a white number plate'
+          fr: 'Moto ou scooter à plaque blanche'
+          de: 'Motorrad oder Roller mit weissem Kontrollschild'
+          it: 'Moto o scooter con targa bianca'
+      - value: bike
+        label:
+          en: 'Bike, e-bike or moped with a yellow number plate'
+          fr: 'Vélo, vélo électrique ou cyclomoteur à plaque jaune'
+          de: 'Velo, E-Bike oder Mofa mit gelbem Kontrollschild'
+          it: 'Bicicletta, e-bike o ciclomotore con targa gialla'
+      - { value: walk, label: { en: 'On foot', fr: 'À pied', de: 'Zu Fuss', it: 'A piedi' } }
+      - value: mostly_home
+        label:
+          en: 'From home, almost every day'
+          fr: 'Depuis chez moi, presque tous les jours'
+          de: 'Von zu Hause, fast jeden Tag'
+          it: 'Da casa, quasi tutti i giorni'
+        chip: { en: 'Works from home', fr: 'Télétravail', de: 'Homeoffice', it: 'Telelavoro' }
+
+  - use: commute_transit_cost
+    explain:
+      en: 'You deduct what public transport to work cost you (Fahrkosten), up to a yearly limit in each tax.'
+      fr: 'Vous déduisez ce que les transports publics vous ont coûté pour aller au travail (Fahrkosten), jusqu’à une limite annuelle dans chaque impôt.'
+      de: 'Du ziehst ab, was dich der öffentliche Verkehr zur Arbeit gekostet hat (Fahrkosten), in jeder Steuer bis zu einem jährlichen Höchstbetrag.'
+      it: 'Deduci quanto ti sono costati i trasporti pubblici per andare al lavoro (Fahrkosten), fino a un limite annuo in ciascuna imposta.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-2-fahrkosten-zwischen-wohn-und-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 2: travel to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 2 : trajet pour le travail'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 2: Fahrkosten zwischen Wohn- und Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 2: tragitto casa-lavoro'
+
+  # The car only when public transport is missing or can’t be asked of you (BKV § 1, p. 1; StP 29
+  # Nr. 3).
+  - use: commute_transit_usable
+    explain:
+      en: 'A driver deducts what public transport would have cost. The kilometres count only if there is no public transport for the trip or you can’t reasonably use it: the distance to a stop, a timetable that doesn’t fit, or an illness or disability.'
+      fr: 'Un conducteur déduit ce qu’auraient coûté les transports publics. Les kilomètres ne comptent que s’il n’y a pas de transports publics pour ce trajet ou qu’on ne peut raisonnablement vous demander de les utiliser : éloignement, horaire défavorable, maladie ou handicap.'
+      de: 'Wer fährt, zieht ab, was der öffentliche Verkehr gekostet hätte. Die Kilometer zählen nur, wenn es für diesen Weg keinen öffentlichen Verkehr gibt oder er dir nicht zumutbar ist: die Entfernung zur Haltestelle, ein ungünstiger Fahrplan, Krankheit oder Behinderung.'
+      it: 'Chi guida deduce quanto sarebbero costati i trasporti pubblici. I chilometri contano solo se per quel tragitto non ci sono trasporti pubblici o se non si può ragionevolmente chiederti di usarli: la distanza da una fermata, un orario che non va bene, una malattia o una disabilità.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 3: driving to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 3 : trajet en voiture'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 3: Autofahrt zur Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 3: andare al lavoro in auto'
+    options:
+      - value: 'yes'
+        label:
+          en: 'Yes, I could have used public transport'
+          fr: 'Oui, j’aurais pu prendre les transports publics'
+          de: 'Ja, ich hätte den öffentlichen Verkehr nutzen können'
+          it: 'Sì, avrei potuto usare i trasporti pubblici'
+      - value: 'no'
+        label:
+          en: 'No: none for the trip, the distance to a stop, the timetable, an illness or a disability'
+          fr: 'Non : aucun pour ce trajet, l’éloignement, l’horaire, une maladie ou un handicap'
+          de: 'Nein: keiner für diesen Weg, die Entfernung, der Fahrplan, Krankheit oder Behinderung'
+          it: 'No: non ce ne sono per quel tragitto, la distanza da una fermata, l’orario, una malattia o una disabilità'
+
+  - use: commute_transit_equivalent
+    explain:
+      en: 'That price is what you deduct for driving to work (Fahrkosten), up to a yearly limit in each tax.'
+      fr: 'C’est ce prix que vous déduisez pour le trajet en véhicule (Fahrkosten), jusqu’à une limite annuelle dans chaque impôt.'
+      de: 'Diesen Preis ziehst du für die Fahrt zur Arbeit ab (Fahrkosten), in jeder Steuer bis zu einem jährlichen Höchstbetrag.'
+      it: 'È questo prezzo che deduci per andare al lavoro con il tuo veicolo (Fahrkosten), fino a un limite annuo in ciascuna imposta.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 3: driving to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 3 : trajet en voiture'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 3: Autofahrt zur Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 3: andare al lavoro in auto'
+
+  - use: commute_distance
+    explain:
+      en: 'With a reason to drive, Thurgau counts a rate per kilometre, lower once you drive a lot in the year; the federal tax counts its own rate. Each tax has its own yearly limit.'
+      fr: 'Avec une raison de prendre le véhicule, la Thurgovie compte un montant par kilomètre, plus bas pour un long kilométrage annuel ; l’impôt fédéral compte le sien. Chaque impôt a sa limite annuelle.'
+      de: 'Mit einem Grund fürs Fahren zählt der Thurgau einen Betrag pro Kilometer, tiefer bei vielen Kilometern im Jahr; die Bundessteuer zählt ihren eigenen. Jede Steuer hat ihren jährlichen Höchstbetrag.'
+      it: 'Se hai un motivo per usare il veicolo, la Turgovia conta un importo per chilometro, più basso se percorri molti chilometri all’anno; l’imposta federale conta il proprio. Ogni imposta ha il suo limite annuo.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 3: driving to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 3 : trajet en voiture'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 3: Autofahrt zur Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 3: andare al lavoro in auto'
+
+  - use: commute_drive_days
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-3-autofahrt-zur-arbeitsstatte'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 3: driving to work'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 3 : trajet en voiture'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 3: Autofahrt zur Arbeitsstätte'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 3: andare al lavoro in auto'
+    help:
+      en: 'The days you actually worked there. Leave out holidays, sick days and days worked from home.'
+      fr: 'Les jours effectivement travaillés sur place. Sans les vacances, les jours de maladie et les jours de télétravail.'
+      de: 'Die effektiven Arbeitstage am Arbeitsort. Ohne Ferien, Krankheitstage und Tage im Homeoffice.'
+      it: 'I giorni in cui hai effettivamente lavorato sul posto. Senza le vacanze, i giorni di malattia e i giorni di telelavoro.'
+
+  # StG § 29 Abs. 1 Ziff. 2 (p. 16), BKV § 2 (p. 2), StP 29 Nr. 4 ch. 3: per day up to a yearly
+  # amount, half with a canteen or vouchers.
+  - use: meal_days
+    explain:
+      en: 'Lunch away from home because of work counts as a fixed amount per day, up to a yearly limit (Mehrkosten für Verpflegung), for both taxes; half of it when your employer pays part of the meal or has a canteen.'
+      fr: 'Le repas de midi pris hors du domicile à cause du travail compte pour un montant fixe par jour, jusqu’à une limite annuelle (Mehrkosten für Verpflegung), pour les deux impôts ; la moitié quand l’employeur paie une partie du repas ou a une cantine.'
+      de: 'Das Mittagessen auswärts wegen der Arbeit zählt mit einem festen Betrag pro Tag, bis zu einem jährlichen Höchstbetrag (Mehrkosten für Verpflegung), bei beiden Steuern; die Hälfte, wenn dein Arbeitgeber einen Teil bezahlt oder eine Kantine hat.'
+      it: 'Il pranzo fuori casa per motivi di lavoro conta come un importo fisso al giorno, fino a un limite annuo (Mehrkosten für Verpflegung), per entrambe le imposte; la metà quando il tuo datore di lavoro paga una parte del pasto o ha una mensa.'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-29-nr-4-mehrkosten-der-verpflegung'
+      label:
+        en: 'Thurgau tax practice, StP 29 Nr. 4: lunch away from home'
+        fr: 'Pratique fiscale thurgovienne, StP 29 Nr. 4 : repas hors du domicile'
+        de: 'Thurgauer Steuerpraxis, StP 29 Nr. 4: Mehrkosten der Verpflegung'
+        it: 'Prassi fiscale turgoviese, StP 29 Nr. 4: pasti fuori casa'
+
+  # StG § 22 (p. 11), § 43 and § 46 (p. 24); a list of securities, claims and debts goes with the
+  # return (§ 156 Abs. 1 Ziff. 3, p. 58).
+  - use: banks
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-1-einkunfte-aus-beweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 22 Nr. 1: income from accounts and securities'
+        fr: 'Pratique fiscale thurgovienne, StP 22 Nr. 1 : rendement des comptes et des titres'
+        de: 'Thurgauer Steuerpraxis, StP 22 Nr. 1: Einkünfte aus beweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 22 Nr. 1: redditi di conti e titoli'
+    help:
+      en: 'Count PostFinance too, your minor children’s accounts, and online or foreign brokers. They all go in the securities list (Wertschriftenverzeichnis).'
+      fr: 'Comptez aussi PostFinance, les comptes de vos enfants mineurs et les courtiers en ligne ou étrangers. Ils vont tous dans l’état des titres (Wertschriftenverzeichnis).'
+      de: 'Zähl auch PostFinance, die Konten deiner minderjährigen Kinder und Online- oder ausländische Broker. Alle gehören ins Wertschriftenverzeichnis.'
+      it: 'Conta anche PostFinance, i conti dei tuoi figli minorenni e i broker online o esteri. Vanno tutti nell’elenco dei titoli (Wertschriftenverzeichnis).'
+
+  # Bitcoin and other cryptocurrencies count as wealth, in the securities list (StP 43 Nr. 1).
+  - use: crypto
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-1-bewertung-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 43 Nr. 1: what your assets are worth'
+        fr: 'Pratique fiscale thurgovienne, StP 43 Nr. 1 : évaluation de la fortune'
+        de: 'Thurgauer Steuerpraxis, StP 43 Nr. 1: Bewertung Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 43 Nr. 1: valutazione della sostanza'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-15-beitrage-an-die-gebundene-selbstvorsorge-saule-3a'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 15: pillar 3a'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 15 : pilier 3a'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 15: Säule 3a'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 15: pilastro 3a'
+    help:
+      en: 'Your bank or insurer sends an attestation. On the return: gebundene Selbstvorsorge (Säule 3a).'
+      fr: 'Votre banque ou votre assurance vous envoie une attestation. Sur la déclaration : gebundene Selbstvorsorge (Säule 3a).'
+      de: 'Deine Bank oder Versicherung schickt dir eine Bescheinigung. Auf der Steuererklärung: gebundene Selbstvorsorge (Säule 3a).'
+      it: 'La tua banca o la tua assicurazione ti manda un’attestazione. Nella dichiarazione: gebundene Selbstvorsorge (Säule 3a).'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 13: pension fund contributions and buy-ins'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 13 : cotisations et rachats dans la caisse de pension'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 13: Beiträge an die Säulen 1 und 2'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 13: contributi e riscatti nella cassa pensione'
+    help:
+      en: 'A voluntary payment on top of the usual contributions (Einkauf). Count only a buy-in your salary certificate doesn’t show (Ziffer 10.2).'
+      fr: 'Un versement volontaire en plus des cotisations habituelles (Einkauf). Ne comptez qu’un rachat que votre certificat de salaire n’indique pas (Ziffer 10.2).'
+      de: 'Eine freiwillige Zahlung zusätzlich zu den üblichen Beiträgen. Zähl nur einen Einkauf, den dein Lohnausweis nicht zeigt (Ziffer 10.2).'
+      it: 'Un versamento volontario oltre ai contributi abituali (Einkauf). Conta solo un riscatto che il tuo certificato di salario non indica (Ziffer 10.2).'
+
+  # StG § 34 Abs. 1 Ziff. 3, 5, 10 and 11 (p. 18 and 19).
+  - use: payments
+    explain:
+      en: 'Each of these can lower your tax if you keep the proof: debt interest (Schuldzinsen), alimony paid (Unterhaltsbeiträge), medical and dental costs (Krankheits- und Unfallkosten) and donations (freiwillige Zuwendungen).'
+      fr: 'Chacun de ces frais peut diminuer votre impôt si vous en gardez la preuve : intérêts des dettes (Schuldzinsen), pensions alimentaires versées (Unterhaltsbeiträge), frais médicaux et dentaires (Krankheits- und Unfallkosten) et dons (freiwillige Zuwendungen).'
+      de: 'Jede dieser Ausgaben kann deine Steuer senken, wenn du den Beleg aufbewahrst: Schuldzinsen, bezahlte Unterhaltsbeiträge, Krankheits- und Unfallkosten, freiwillige Zuwendungen (Spenden).'
+      it: 'Ognuna di queste spese può ridurre le tue imposte se ne conservi la prova: interessi dei debiti (Schuldzinsen), alimenti versati (Unterhaltsbeiträge), spese mediche e dentarie (Krankheits- und Unfallkosten) e donazioni (freiwillige Zuwendungen).'
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-27-allgemeine-abzuge-ansatze'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 27: general deductions and their limits'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 27 : déductions générales et leurs limites'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 27: Allgemeine Abzüge, Ansätze'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 27: deduzioni generali e i loro limiti'
+
+  # What Taxpresso can’t prepare for Thurgau yet: property but the home below, inheritances and
+  # gifts, income from abroad.
+  - use: special
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-155-nr-1-mitwirkung-des-steuerpflichtigen-die-steuererklarung'
+      label:
+        en: 'Thurgau tax practice, StP 155 Nr. 1: the tax return'
+        fr: 'Pratique fiscale thurgovienne, StP 155 Nr. 1 : la déclaration d’impôt'
+        de: 'Thurgauer Steuerpraxis, StP 155 Nr. 1: die Steuererklärung'
+        it: 'Prassi fiscale turgoviese, StP 155 Nr. 1: la dichiarazione d’imposta'
+
+  # A lump sum from the 2nd pillar or pillar 3a (packages/rules-tg, capital.ts): StG § 39 (p. 23),
+  # StP 39 Nr. 1.
+  - use: pension_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
+
+  # The home they own and live in (packages/rules-tg, home.ts): StG § 23 (p. 13 and 14), StP 23 Nr.
+  # 1.
+  - use: swiss_property
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_owner
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_built
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+
+  - use: swiss_property_special
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-23-nr-1-ertrage-aus-unbeweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 23 Nr. 1: income from property'
+        fr: 'Pratique fiscale thurgovienne, StP 23 Nr. 1 : rendement des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 23 Nr. 1: Erträge aus unbeweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 23 Nr. 1: redditi immobiliari'
+
+  - use: swiss_property_loan
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 7: interest on private debts'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 7 : intérêts des dettes privées'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
+
+  # One sole proprietorship (packages/rules-tg, business.ts): StG § 20 (p. 9), § 30 to 32 (p. 16 and
+  # 17).
+  - use: business_form
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand'
+      label:
+        en: 'Thurgau tax practice, StP 30 Nr. 1: business costs'
+        fr: 'Pratique fiscale thurgovienne, StP 30 Nr. 1 : frais commerciaux'
+        de: 'Thurgauer Steuerpraxis, StP 30 Nr. 1: Geschäftsmässig begründeter Aufwand'
+        it: 'Prassi fiscale turgoviese, StP 30 Nr. 1: costi aziendali'
+
+  - use: business_year
+
+  - use: business_place
+
+  - use: business_special
+
+  - use: business_losses
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden'
+      label:
+        en: 'Thurgau tax practice, StP 32 Nr. 1: losses of earlier years'
+        fr: 'Pratique fiscale thurgovienne, StP 32 Nr. 1 : pertes des années précédentes'
+        de: 'Thurgauer Steuerpraxis, StP 32 Nr. 1: Verlustverrechnung bei Selbständigerwerbenden'
+        it: 'Prassi fiscale turgoviese, StP 32 Nr. 1: perdite degli anni precedenti'
+
+  - use: business_losses_icc
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-32-nr-1-verlustverrechnung-bei-selbstandigerwerbenden'
+      label:
+        en: 'Thurgau tax practice, StP 32 Nr. 1: losses of earlier years'
+        fr: 'Pratique fiscale thurgovienne, StP 32 Nr. 1 : pertes des années précédentes'
+        de: 'Thurgauer Steuerpraxis, StP 32 Nr. 1: Verlustverrechnung bei Selbständigerwerbenden'
+        it: 'Prassi fiscale turgoviese, StP 32 Nr. 1: perdite degli anni precedenti'
+
+  - use: business_losses_ifd
+
+# The documents, with the tax administration's instruction on each.
+requirements:
+  - use: salary_certificate
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-156-nr-1-beilagepflicht'
+      label:
+        en: 'Thurgau tax practice, StP 156 Nr. 1: what goes with the return'
+        fr: 'Pratique fiscale thurgovienne, StP 156 Nr. 1 : annexes à la déclaration'
+        de: 'Thurgauer Steuerpraxis, StP 156 Nr. 1: Beilagepflicht'
+        it: 'Prassi fiscale turgoviese, StP 156 Nr. 1: allegati alla dichiarazione'
+    source: 'tg-na-law-steuergesetz § 156 Abs. 1 Ziff. 1 (p. 58); tg-na-stp-156-1-beilagen'
+
+  - use: replacement_income
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-25-nr-1-ubrige-einkunfte'
+      label:
+        en: 'Thurgau tax practice, StP 25 Nr. 1: other income'
+        fr: 'Pratique fiscale thurgovienne, StP 25 Nr. 1 : autres revenus'
+        de: 'Thurgauer Steuerpraxis, StP 25 Nr. 1: Übrige Einkünfte'
+        it: 'Prassi fiscale turgoviese, StP 25 Nr. 1: altri redditi'
+    source: 'tg-na-law-steuergesetz § 25 Abs. 1 Ziff. 1 (p. 14); tg-na-stp-25-1-uebrige-einkuenfte'
+
+  - use: pension
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-24-nr-1-einkunfte-aus-alters-hinterlassenen-und-invalidenversicherung'
+      label:
+        en: 'Thurgau tax practice, StP 24 Nr. 1: pensions'
+        fr: 'Pratique fiscale thurgovienne, StP 24 Nr. 1 : rentes'
+        de: 'Thurgauer Steuerpraxis, StP 24 Nr. 1: Einkünfte aus AHV und IV'
+        it: 'Prassi fiscale turgoviese, StP 24 Nr. 1: rendite'
+    source: 'tg-na-law-steuergesetz § 24 (p. 14); tg-na-stp-24-1-ahv-iv'
+
+  - use: pillar3a
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-15-beitrage-an-die-gebundene-selbstvorsorge-saule-3a'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 15: pillar 3a'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 15 : pilier 3a'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 15: Säule 3a'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 15: pilastro 3a'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 7 (p. 18); tg-na-stp-34-15-saeule-3a'
+
+  - use: lpp_buyin
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 13: pension fund contributions and buy-ins'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 13 : cotisations et rachats dans la caisse de pension'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 13: Beiträge an die Säulen 1 und 2'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 13: contributi e riscatti nella cassa pensione'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 6 (p. 18); tg-na-stp-34-13-saeulen-1-und-2'
+
+  - use: health_premiums
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-19-pramien-fur-lebens-renten-kranken-und-unfallversicherungen-sowie-zinsen-von-sparkapitalien'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 19: insurance premiums and savings interest'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 19 : primes d’assurance et intérêts de l’épargne'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 19: Versicherungsprämien und Zinsen von Sparkapitalien'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 19: premi assicurativi e interessi del risparmio'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 9 (p. 18); tg-na-stp-34-19-versicherungspraemien'
+
+  - use: banks
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-22-nr-1-einkunfte-aus-beweglichem-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 22 Nr. 1: income from accounts and securities'
+        fr: 'Pratique fiscale thurgovienne, StP 22 Nr. 1 : rendement des comptes et des titres'
+        de: 'Thurgauer Steuerpraxis, StP 22 Nr. 1: Einkünfte aus beweglichem Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 22 Nr. 1: redditi di conti e titoli'
+    source: 'tg-na-law-steuergesetz § 156 Abs. 1 Ziff. 3 (p. 58); tg-na-stp-22-1-bewegliches-vermoegen'
+
+  - use: crypto
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-1-bewertung-vermogen'
+      label:
+        en: 'Thurgau tax practice, StP 43 Nr. 1: what your assets are worth'
+        fr: 'Pratique fiscale thurgovienne, StP 43 Nr. 1 : évaluation de la fortune'
+        de: 'Thurgauer Steuerpraxis, StP 43 Nr. 1: Bewertung Vermögen'
+        it: 'Prassi fiscale turgoviese, StP 43 Nr. 1: valutazione della sostanza'
+    source: 'tg-na-stp-43-1-bewertung'
+
+  - use: childcare
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-24-drittbetreuungskosten'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 24: childcare'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 24 : frais de garde'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 24: Drittbetreuungskosten'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 24: spese di custodia dei figli'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 13 (p. 19); tg-na-stp-34-24-drittbetreuung'
+
+  - use: medical
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-20-krankheits-und-unfallkosten-sowie-behinderungsbedingte-kosten'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 20: illness and accident costs'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 20 : frais de maladie et d’accident'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 20: Krankheits- und Unfallkosten'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 20: spese di malattia e infortunio'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 10 (p. 19); tg-na-stp-34-20-krankheitskosten'
+
+  - use: donations
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-23-freiwillige-zuwendungen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 23: donations'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 23 : dons'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 23: Freiwillige Zuwendungen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 23: donazioni'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 11 (p. 19); tg-na-stp-34-23-zuwendungen'
+
+  - use: loan_interest
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 7: interest on private debts'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 7 : intérêts des dettes privées'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 3 (p. 18); tg-na-stp-34-7-schuldzinsen'
+
+  - use: property_values_home
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-43-nr-3-verkehrswert-liegenschaften'
+      label:
+        en: 'Thurgau tax practice, StP 43 Nr. 3: the tax value of property'
+        fr: 'Pratique fiscale thurgovienne, StP 43 Nr. 3 : valeur fiscale des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 43 Nr. 3: Verkehrswert Liegenschaften'
+        it: 'Prassi fiscale turgoviese, StP 43 Nr. 3: valore fiscale degli immobili'
+    source: 'tg-na-law-steuergesetz § 23 (p. 13 and 14) and § 43 (p. 24); tg-na-stp-23-1-unbewegliches-vermoegen; tg-na-stp-43-3-liegenschaften'
+
+  - use: property_upkeep_house
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+    source: 'tg-na-law-steuerverordnung § 9 (p. 5); tg-na-stp-34-1-liegenschaftsunterhalt'
+
+  - use: property_upkeep_flat
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-1-liegenschaftsunterhalt'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 1: upkeep of property'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 1 : entretien des immeubles'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 1: Liegenschaftsunterhalt'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 1: manutenzione degli immobili'
+    source: 'tg-na-law-steuerverordnung § 9 (p. 5); tg-na-stp-34-1-liegenschaftsunterhalt'
+
+  - use: property_mortgage
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-7-private-schuldzinsen'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 7: interest on private debts'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 7 : intérêts des dettes privées'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 7: Private Schuldzinsen'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 7: interessi dei debiti privati'
+    source: 'tg-na-law-steuergesetz § 34 Abs. 1 Ziff. 3 (p. 18); tg-na-stp-34-7-schuldzinsen'
+
+  - use: business_accounts
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-30-nr-1-geschaftsmassig-begrundeter-aufwand'
+      label:
+        en: 'Thurgau tax practice, StP 30 Nr. 1: business costs'
+        fr: 'Pratique fiscale thurgovienne, StP 30 Nr. 1 : frais commerciaux'
+        de: 'Thurgauer Steuerpraxis, StP 30 Nr. 1: Geschäftsmässig begründeter Aufwand'
+        it: 'Prassi fiscale turgoviese, StP 30 Nr. 1: costi aziendali'
+    source: 'tg-na-law-steuergesetz § 156 Abs. 2 (p. 58 and 59); tg-na-stp-30-1-geschaeftsaufwand'
+
+  - use: avs_contributions
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-13-beitrage-an-die-ahv-iv-eo-alv-saule-1-sowie-an-die-berufliche-vorsorge-saule-2'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 13: pension fund contributions and buy-ins'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 13 : cotisations et rachats dans la caisse de pension'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 13: Beiträge an die Säulen 1 und 2'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 13: contributi e riscatti nella cassa pensione'
+    source: 'tg-na-stp-34-13-saeulen-1-und-2'
+
+  - use: lpp_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
+    source: 'tg-na-law-steuergesetz § 39 (p. 23); tg-na-stp-39-1-kapitalleistungen'
+
+  - use: pillar3a_capital
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-39-nr-1-kapitalleistungen-aus-vorsorge'
+      label:
+        en: 'Thurgau tax practice, StP 39 Nr. 1: lump sums from pension savings'
+        fr: 'Pratique fiscale thurgovienne, StP 39 Nr. 1 : prestations en capital de la prévoyance'
+        de: 'Thurgauer Steuerpraxis, StP 39 Nr. 1: Kapitalleistungen aus Vorsorge'
+        it: 'Prassi fiscale turgoviese, StP 39 Nr. 1: prestazioni in capitale della previdenza'
+    source: 'tg-na-law-steuergesetz § 39 (p. 23); tg-na-stp-39-1-kapitalleistungen'
+
+  - use: alimony
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-34-nr-12-abzug-der-unterhaltsbeitrage'
+      label:
+        en: 'Thurgau tax practice, StP 34 Nr. 12: alimony and child support'
+        fr: 'Pratique fiscale thurgovienne, StP 34 Nr. 12 : contributions d’entretien'
+        de: 'Thurgauer Steuerpraxis, StP 34 Nr. 12: Abzug der Unterhaltsbeiträge'
+        it: 'Prassi fiscale turgoviese, StP 34 Nr. 12: alimenti e contributi di mantenimento'
+    source: 'tg-na-law-steuergesetz § 25 Abs. 1 Ziff. 5 (p. 14) and § 34 Abs. 1 Ziff. 5 (p. 18); tg-na-stp-34-12-unterhaltsbeitraege'
+
+  - use: separation_judgment
+    learnMore:
+      url: 'https://steuerpraxis.tg.ch/steuerpraxis/2026-09/stp-12-nr-1-einkommen-und-vermogen-von-ehegatten-sowie-von-personen-in-eingetragener-partnerschaft'
+      label:
+        en: 'Thurgau tax practice, StP 12 Nr. 1: married couples and registered partners'
+        fr: 'Pratique fiscale thurgovienne, StP 12 Nr. 1 : couples mariés et partenaires enregistrés'
+        de: 'Thurgauer Steuerpraxis, StP 12 Nr. 1: Ehegatten und eingetragene Partnerschaften'
+        it: 'Prassi fiscale turgoviese, StP 12 Nr. 1: coniugi e partner registrati'
+    source: 'tg-na-law-steuergesetz § 12 (p. 4); tg-na-stp-12-1-ehegatten'

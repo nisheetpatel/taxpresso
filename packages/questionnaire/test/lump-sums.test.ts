@@ -31,7 +31,24 @@ const ATTESTATIONS = ['lpp_capital', 'pillar3a_capital'];
 describe('a lump sum from the 2nd pillar or pillar 3a in the questionnaires', () => {
   it('is asked in every canton but Geneva', () => {
     expect(files.map(([c]) => c).sort()).toEqual(
-      ['AG', 'BE', 'BL', 'BS', 'FR', 'JU', 'NE', 'VS', 'LU', 'SG', 'TI', 'VD', 'ZG', 'ZH'].sort(),
+      [
+        'AG',
+        'BE',
+        'BL',
+        'BS',
+        'FR',
+        'JU',
+        'NE',
+        'VS',
+        'LU',
+        'SG',
+        'TI',
+        'VD',
+        'ZG',
+        'ZH',
+        'SO',
+        'TG',
+      ].sort(),
     );
   });
 

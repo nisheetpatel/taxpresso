@@ -8,7 +8,7 @@ a pillar 3a payment (3e pilier A) before 31 December would save you, and later c
 (avis de taxation) against what you declared.
 
 It works for the tax year 2026 in Geneva, Zurich, Bern, Basel-Landschaft, Vaud, Basel-Stadt, Zug,
-Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel and Valais, and for 2025 in Geneva. If your situation isn't
+Lucerne, St. Gallen, Fribourg, Ticino, Aargau, Jura, Neuchâtel, Valais, Solothurn and Thurgau, and for 2025 in Geneva. If your situation isn't
 supported in your canton yet, it says so instead of guessing. Taxpresso never files for you: you type
 the values into your canton's official software yourself.
 

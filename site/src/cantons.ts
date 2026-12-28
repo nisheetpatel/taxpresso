@@ -144,6 +144,30 @@ export const CANTONS: readonly (Canton & { status: CantonStatus })[] = [
     status: 'preview',
     name: { en: 'Valais', fr: 'Valais', de: 'Wallis', it: 'Vallese', es: 'Valais', pt: 'Valais' },
   },
+  {
+    code: 'SO',
+    status: 'preview',
+    name: {
+      en: 'Solothurn',
+      fr: 'Soleure',
+      de: 'Solothurn',
+      it: 'Soletta',
+      es: 'Soleura',
+      pt: 'Soleura',
+    },
+  },
+  {
+    code: 'TG',
+    status: 'preview',
+    name: {
+      en: 'Thurgau',
+      fr: 'Thurgovie',
+      de: 'Thurgau',
+      it: 'Turgovia',
+      es: 'Turgovia',
+      pt: 'Turgóvia',
+    },
+  },
 ];
 
 /** When a canton that doesn't work yet should come: the next ones, then the ones after. */

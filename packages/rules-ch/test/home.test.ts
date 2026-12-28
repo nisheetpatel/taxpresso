@@ -123,6 +123,31 @@ describe('the rental value and its upkeep', () => {
     expect(open.incomplete).toHaveLength(1);
   });
 
+  it('takes each tax’s own share of the letter’s rental value (Thurgau)', () => {
+    const law: OwnHomeLaw = {
+      ...LAW,
+      rentalShare: {
+        value: 6000,
+        source: 'xx-share p. 1',
+        of: words('of the letter’s value'),
+        federal: { value: 8000, source: 'xx-share p. 2' },
+      },
+    };
+    const h = ownHome(law, HOME, 2026, 1);
+    expect(h.icc.rental?.amount).toBe(12_000_00);
+    expect(h.icc.upkeep?.amount).toBe(-2_400_00);
+    expect(h.ifd.rental?.amount).toBe(16_000_00);
+    expect(h.ifd.upkeep?.amount).toBe(-3_200_00);
+    expect(h.ifd.rental?.sources).toContain('xx-share p. 2');
+    expect(h.ifd.rental?.sources).not.toContain('xx-share p. 1');
+    // Without a federal share, both taxes take the same one, as before.
+    const same = { ...law.rentalShare! };
+    delete same.federal;
+    expect(ownHome({ ...law, rentalShare: same }, HOME, 2026, 1).ifd.rental?.amount).toBe(
+      12_000_00,
+    );
+  });
+
   it('says what is not known yet, and counts nothing for it', () => {
     const f = ownHome(
       LAW,

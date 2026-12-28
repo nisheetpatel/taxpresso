@@ -106,9 +106,10 @@ export interface OwnHomeLaw {
   /**
    * The share of the letter's rental value that both taxes take for a home lived in all year, in
    * basis points (St. Gallen: 30 % less; Ticino: 90 % of an income value). `of`: what the share is
-   * taken of, which isn't the rental value of the last return. Absent: all of it.
+   * taken of, which isn't the rental value of the last return. `federal`: the federal tax's own
+   * share, where it differs (Thurgau: 20 % less instead of 40 %). Absent: all of it.
    */
-  rentalShare?: Cited<number> & { of: Words };
+  rentalShare?: Cited<number> & { of: Words; federal?: Cited<number> };
   /**
    * The share of the letter's value the wealth tax takes for a home its owners live in, in basis
    * points (Lucerne: 75 %). Absent: all of it.
@@ -120,6 +121,12 @@ export interface OwnHomeLaw {
    * so. Only with one value for both taxes (`federalValue` false).
    */
   federalOpen?: Words;
+  /**
+   * The federal tax takes the canton's rental value plus this share of it (basis points), for a home
+   * whose value for the wealth tax is at most `upTo`, in centimes (Solothurn). Without that value the
+   * federal rental value isn't known. Only with one value for both taxes (`federalValue` false).
+   */
+  federalSurcharge?: Cited<{ bp: number; upTo: number }>;
   /**
    * Where no letter gives the rental value: the canton's own way of working it out (Vaud). It takes
    * the place of the two values of the input; undefined while an answer is missing.
@@ -351,8 +358,12 @@ function rentalLine(
   a: Amount | undefined,
   tax: 'icc' | 'ifd',
   taxYear: number,
+  /** The home's value for the wealth tax, where it decides the federal surcharge. */
+  taxValue?: Amount,
 ): Line | undefined {
   if (!a || a.value <= 0) return undefined;
+  const surcharge = tax === 'ifd' ? law.federalSurcharge : undefined;
+  if (surcharge && (!taxValue || taxValue.value <= 0)) return undefined;
   const tr = new Trace().src(
     tax === 'ifd' && law.sources.rentalFederal ? law.sources.rentalFederal : law.sources.rental,
   );
@@ -365,7 +376,8 @@ function rentalLine(
   const letter = roundFranc(tr.a(a));
   const federal = law.federalValue && tax === 'ifd';
   if (law.rentalShare) {
-    const bp = tr.p(law.rentalShare);
+    const share = (tax === 'ifd' && law.rentalShare.federal) || law.rentalShare;
+    const bp = tr.p(share);
     const v = roundFranc(letter * bp, 10_000);
     return tr.line(v, LABEL.rental(law), {
       en: `${percent(bp, 'en')} of ${law.rentalShare.of.en}, ${chf(letter)}, as you live there all year: ${chf(v)}.`,
@@ -373,6 +385,18 @@ function rentalLine(
       de: `${percent(bp, 'de')} ${law.rentalShare.of.de}, ${chf(letter)}, da du das ganze Jahr dort wohnst: ${chf(v)}.`,
       it: `${percent(bp, 'it')} ${law.rentalShare.of.it}, ${chf(letter)}, perché ci abiti tutto l’anno: ${chf(v)}.`,
     });
+  }
+  if (surcharge) {
+    const { bp, upTo } = tr.p(surcharge);
+    if (roundFranc(tr.a(taxValue)) <= upTo) {
+      const v = roundFranc(letter * (10_000 + bp), 10_000);
+      return tr.line(v, LABEL.rental(law), {
+        en: `The rental value your papers give, ${chf(letter)}, plus the federal tax’s surcharge of ${percent(bp, 'en')} for a home valued at ${chf(upTo)} or less (${law.terms.value}): ${chf(v)}.`,
+        fr: `La valeur locative que donnent vos papiers, ${chf(letter)}, plus le supplément de ${percent(bp, 'fr')} de l’impôt fédéral pour un logement estimé à ${chf(upTo)} au plus (${law.terms.value})${NB}: ${chf(v)}.`,
+        de: `Der Eigenmietwert, den deine Unterlagen angeben, ${chf(letter)}, plus der Zuschlag der direkten Bundessteuer von ${percent(bp, 'de')} für ein Zuhause mit einem Wert bis ${chf(upTo)} (${law.terms.value}): ${chf(v)}.`,
+        it: `Il valore locativo indicato dai tuoi documenti, ${chf(letter)}, più il supplemento del ${percent(bp, 'it')} dell’imposta federale per un’abitazione stimata al massimo ${chf(upTo)} (${law.terms.value}): ${chf(v)}.`,
+      });
+    }
   }
   const v = letter;
   return tr.line(v, LABEL.rental(law), {
@@ -439,6 +463,7 @@ export function ownHome(
         law.federalValue ? home.rentalValueFederal : home.rentalValue,
         'ifd',
         taxYear,
+        home.taxValue,
       );
   const missing = (what: Words): Text =>
     w(

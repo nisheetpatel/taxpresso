@@ -228,9 +228,11 @@ export function cantonCheckWords(
   taxYear: number,
 ): FinalCheckCanton {
   const sw = canton.software;
+  const free = !canton.softwareNotSaidFree;
   const lumpSums = lumpSumCheckWords(canton, taxYear);
   return {
     label: (code) => terms.label(code),
+    ...(canton.filing.unnumbered ? { unnumbered: true as const } : {}),
     given: (l: LimitApplied) => {
       const term = l.rule ? terms.given[l.rule] : undefined;
       const gloss = l.rule ? GIVEN[l.rule] : undefined;
@@ -244,10 +246,10 @@ export function cantonCheckWords(
       both: g('cantonal and federal tax', 'impôts cantonal et fédéral', terms.taxes.both),
     },
     notSupported: {
-      en: `Taxpresso can’t prepare this part. ${sw}, the canton’s free software, or a fiduciary can.`,
-      fr: `Taxpresso ne peut pas préparer cette partie. ${sw}, le logiciel gratuit du canton, ou une fiduciaire le peuvent.`,
-      de: `Taxpresso kann diesen Teil nicht vorbereiten. ${sw}, die kostenlose Software des Kantons, oder ein Treuhandbüro können das.`,
-      it: `Taxpresso non può preparare questa parte. ${sw}, il programma gratuito del Cantone, o una fiduciaria possono farlo.`,
+      en: `Taxpresso can’t prepare this part. ${sw}, the canton’s ${free ? 'free' : 'own'} software, or a fiduciary can.`,
+      fr: `Taxpresso ne peut pas préparer cette partie. ${sw}, le logiciel ${free ? 'gratuit ' : ''}du canton, ou une fiduciaire le peuvent.`,
+      de: `Taxpresso kann diesen Teil nicht vorbereiten. ${sw}, die ${free ? 'kostenlose ' : ''}Software des Kantons, oder ein Treuhandbüro können das.`,
+      it: `Taxpresso non può preparare questa parte. ${sw}, il programma ${free ? 'gratuito ' : ''}del Cantone, o una fiduciaria possono farlo.`,
     },
     limitEstimate: {
       en: ' This limit is an estimate until its amount for the year is published.',
@@ -497,12 +499,12 @@ export interface FinalCheckView {
   moreTime?: string;
 }
 
-function itemView(i: FinalCheckItem, lang: Lang): FinalCheckItemView {
+function itemView(i: FinalCheckItem, lang: Lang, unnumbered = false): FinalCheckItemView {
   return {
     id: i.id,
     kind: i.kind,
     ...(i.status ? { status: i.status } : {}),
-    ...(i.code ? { code: i.code } : {}),
+    ...(i.code && !unnumbered ? { code: i.code } : {}),
     title: say(i.title, lang),
     detail: say(i.detail, lang),
     ...(i.todo ? { todo: say(i.todo, lang) } : {}),
@@ -529,7 +531,9 @@ function itemView(i: FinalCheckItem, lang: Lang): FinalCheckItemView {
 export function finalCheckView(ws: Workspace, lang: Lang): FinalCheckView {
   const input = finalCheckInput(ws);
   const check = named(finalCheck(input));
-  const terms = ws.canton().canton?.terms;
+  const own = ws.canton().canton;
+  const terms = own?.terms;
+  const view = (i: FinalCheckItem) => itemView(i, lang, own?.filing.unnumbered);
   const moreTime =
     check.fix.some((i) => i.kind === 'estimate') && !ws.outsideCantons()
       ? terms
@@ -539,8 +543,8 @@ export function finalCheckView(ws: Workspace, lang: Lang): FinalCheckView {
   return {
     taxYear: check.taxYear,
     verdict: check.verdict,
-    fix: check.fix.map((i) => itemView(i, lang)),
-    know: check.know.map((i) => itemView(i, lang)),
+    fix: check.fix.map(view),
+    know: check.know.map(view),
     margin: { ...check.margin },
     ...(moreTime ? { moreTime } : {}),
   };

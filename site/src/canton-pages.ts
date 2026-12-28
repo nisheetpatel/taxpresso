@@ -192,6 +192,7 @@ const en: CantonPagesCopy = {
       atMost: 'At most {max}',
       perPersonMax: 'At most {max} per person',
       perChildMax: 'At most {max} per child',
+      shareChildMax: '{share} of what you pay, at most {max} per child',
       debtInterest: 'Up to your income from wealth plus {extra}',
       twoEarnerMax: 'At most {max}, and no more than the lower earned income',
       twoEarnerShare: '{share} of the lower earned income, at least {min} and at most {max}',
@@ -200,6 +201,8 @@ const en: CantonPagesCopy = {
       twoEarnerFixed: '{amount} when you both have earned income',
       donations: 'From {min} in the year, up to {share} of your net income',
       donationsShare: 'Up to {share} of your net income',
+      donationsOver:
+        'When above {over} in the year; up to {max}, or {share} of your net income if that is more',
       medical: 'The part above {share} of your net income',
       child: '{amount} per child',
       childAge:
@@ -215,6 +218,8 @@ const en: CantonPagesCopy = {
         '{small} until a child turns six, {young} until sixteen and {older} after that; {extra} more for each child from the third on',
       childThird:
         '{first} per child, {fromThird} from the third child on; less above an income limit',
+      childTraining:
+        '{base} per child, {training} for one in education from sixteen on, {older} from twenty on',
       taxReduction: '{amount} off the tax itself, per child',
     },
   },
@@ -351,6 +356,7 @@ const fr: CantonPagesCopy = frenchSpacing({
       atMost: 'Au plus {max}',
       perPersonMax: 'Au plus {max} par personne',
       perChildMax: 'Au plus {max} par enfant',
+      shareChildMax: '{share} de ce que vous payez, au plus {max} par enfant',
       debtInterest: 'Jusqu’au rendement de votre fortune plus {extra}',
       twoEarnerMax: 'Au plus {max}, et pas plus que le revenu d’activité le plus bas',
       twoEarnerShare: '{share} du revenu d’activité le plus bas, au moins {min} et au plus {max}',
@@ -359,6 +365,8 @@ const fr: CantonPagesCopy = frenchSpacing({
       twoEarnerFixed: '{amount} si vous avez tous deux un revenu d’activité',
       donations: 'À partir de {min} dans l’année, jusqu’à {share} du revenu net',
       donationsShare: 'Jusqu’à {share} du revenu net',
+      donationsOver:
+        'Dès que vous dépassez {over} dans l’année ; jusqu’à {max}, ou {share} du revenu net si c’est plus',
       medical: 'La part qui dépasse {share} du revenu net',
       child: '{amount} par enfant',
       childAge:
@@ -374,6 +382,8 @@ const fr: CantonPagesCopy = frenchSpacing({
         '{small} jusqu’à six ans, {young} de six à seize ans et {older} dès seize ans ; {extra} de plus par enfant à partir du troisième',
       childThird:
         '{first} par enfant, {fromThird} dès le troisième ; moins au-delà d’une limite de revenu',
+      childTraining:
+        '{base} par enfant, {training} dès seize ans en formation, {older} dès vingt ans',
       taxReduction: '{amount} de moins sur l’impôt lui-même, par enfant',
     },
   },
@@ -509,6 +519,7 @@ const de: CantonPagesCopy = {
       atMost: 'Höchstens {max}',
       perPersonMax: 'Höchstens {max} pro Person',
       perChildMax: 'Höchstens {max} pro Kind',
+      shareChildMax: '{share} deiner Kosten, höchstens {max} pro Kind',
       debtInterest: 'Bis zum Vermögensertrag plus {extra}',
       twoEarnerMax: 'Höchstens {max}, und nicht mehr als das tiefere Erwerbseinkommen',
       twoEarnerShare:
@@ -518,6 +529,8 @@ const de: CantonPagesCopy = {
       twoEarnerFixed: '{amount}, wenn ihr beide ein Erwerbseinkommen habt',
       donations: 'Ab {min} im Jahr, bis {share} des Nettoeinkommens',
       donationsShare: 'Bis {share} des Nettoeinkommens',
+      donationsOver:
+        'Sobald es im Jahr mehr als {over} sind; bis {max}, oder {share} des Nettoeinkommens, wenn das mehr ist',
       medical: 'Der Teil über {share} des Nettoeinkommens',
       child: '{amount} pro Kind',
       childAge:
@@ -533,6 +546,8 @@ const de: CantonPagesCopy = {
         '{small} bis zum sechsten Geburtstag, {young} bis zum sechzehnten und {older} danach; ab dem dritten Kind {extra} mehr pro Kind',
       childThird:
         '{first} pro Kind, {fromThird} ab dem dritten; weniger über einer Einkommensgrenze',
+      childTraining:
+        '{base} pro Kind, {training} in Ausbildung ab sechzehn Jahren, {older} ab zwanzig',
       taxReduction: '{amount} weniger Steuer, pro Kind',
     },
   },
@@ -669,6 +684,7 @@ const it: CantonPagesCopy = {
       atMost: 'Al massimo {max}',
       perPersonMax: 'Al massimo {max} per persona',
       perChildMax: 'Al massimo {max} per figlio',
+      shareChildMax: '{share} di quello che paghi, al massimo {max} per figlio',
       debtInterest: 'Fino al reddito della sostanza più {extra}',
       twoEarnerMax: 'Al massimo {max}, e non più del reddito da lavoro più basso',
       twoEarnerShare: '{share} del reddito da lavoro più basso, almeno {min} e al massimo {max}',
@@ -677,6 +693,8 @@ const it: CantonPagesCopy = {
       twoEarnerFixed: '{amount} se avete entrambi un reddito da lavoro',
       donations: 'Da {min} nell’anno, fino a {share} del reddito netto',
       donationsShare: 'Fino a {share} del reddito netto',
+      donationsOver:
+        'Se superi {over} nell’anno; fino a {max}, o {share} del reddito netto se è di più',
       medical: 'La parte oltre {share} del reddito netto',
       child: '{amount} per figlio',
       childAge:
@@ -692,6 +710,8 @@ const it: CantonPagesCopy = {
         '{small} fino ai sei anni, {young} dai sei ai sedici e {older} dai sedici in poi; {extra} in più per ogni figlio dal terzo',
       childThird:
         '{first} per figlio, {fromThird} dal terzo in poi; meno oltre un limite di reddito',
+      childTraining:
+        '{base} per figlio, {training} in formazione dai sedici anni, {older} dai venti',
       taxReduction: '{amount} in meno sull’imposta, per figlio',
     },
   },
@@ -828,6 +848,7 @@ const es: CantonPagesCopy = {
       atMost: 'Como máximo {max}',
       perPersonMax: 'Como máximo {max} por persona',
       perChildMax: 'Como máximo {max} por hijo',
+      shareChildMax: '{share} de lo que pagas, como máximo {max} por hijo',
       debtInterest: 'Hasta los rendimientos de tu patrimonio más {extra}',
       twoEarnerMax: 'Como máximo {max}, y no más que los ingresos del trabajo más bajos',
       twoEarnerShare:
@@ -837,6 +858,8 @@ const es: CantonPagesCopy = {
       twoEarnerFixed: '{amount} si los dos tenéis ingresos del trabajo',
       donations: 'Desde {min} en el año, hasta {share} de los ingresos netos',
       donationsShare: 'Hasta {share} de los ingresos netos',
+      donationsOver:
+        'Si superas {over} en el año; hasta {max}, o {share} de los ingresos netos si es más',
       medical: 'La parte que supera {share} de los ingresos netos',
       child: '{amount} por hijo',
       childAge:
@@ -852,6 +875,8 @@ const es: CantonPagesCopy = {
         '{small} hasta los seis años, {young} de los seis a los dieciséis y {older} desde los dieciséis; {extra} más por cada hijo a partir del tercero',
       childThird:
         '{first} por hijo, {fromThird} a partir del tercero; menos por encima de un límite de ingresos',
+      childTraining:
+        '{base} por hijo, {training} si estudia y ha cumplido dieciséis años, {older} desde los veinte',
       taxReduction: '{amount} menos de impuesto, por hijo',
     },
   },
@@ -987,6 +1012,7 @@ const pt: CantonPagesCopy = {
       atMost: 'No máximo {max}',
       perPersonMax: 'No máximo {max} por pessoa',
       perChildMax: 'No máximo {max} por filho',
+      shareChildMax: '{share} do que pagas, no máximo {max} por filho',
       debtInterest: 'Até ao rendimento do teu património mais {extra}',
       twoEarnerMax: 'No máximo {max}, e não mais do que o rendimento do trabalho mais baixo',
       twoEarnerShare:
@@ -996,6 +1022,8 @@ const pt: CantonPagesCopy = {
       twoEarnerFixed: '{amount} se ambos tiverem rendimentos do trabalho',
       donations: 'A partir de {min} no ano, até {share} do rendimento líquido',
       donationsShare: 'Até {share} do rendimento líquido',
+      donationsOver:
+        'Se passares {over} no ano; até {max}, ou {share} do rendimento líquido se for mais',
       medical: 'A parte acima de {share} do rendimento líquido',
       child: '{amount} por filho',
       childAge:
@@ -1011,6 +1039,8 @@ const pt: CantonPagesCopy = {
         '{small} até aos seis anos, {young} dos seis aos dezasseis e {older} a partir dos dezasseis; mais {extra} por cada filho a partir do terceiro',
       childThird:
         '{first} por filho, {fromThird} a partir do terceiro; menos acima de um limite de rendimento',
+      childTraining:
+        '{base} por filho, {training} se estudar e já tiver dezasseis anos, {older} a partir dos vinte',
       taxReduction: '{amount} a menos no imposto, por filho',
     },
   },
